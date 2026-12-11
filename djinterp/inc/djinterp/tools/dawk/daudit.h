@@ -95,7 +95,8 @@ struct dj_audit_claim
     size_t             head2;     // SWAP: the second run
     size_t             run2;
     const char*        expect2;
-    bool               replaces;  // INSERT: discards a single-word block comment
+
+    bool replaces;  // INSERT: discards a single-word block comment
 };
 
 

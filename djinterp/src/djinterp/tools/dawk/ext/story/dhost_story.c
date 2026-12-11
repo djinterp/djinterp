@@ -446,7 +446,8 @@ d_story_add_slide(
         _story->slide_capacity = capacity;
     }
 
-    struct dj_internal_slide* const slide = &_story->slides[_story->slide_count];
+    struct dj_internal_slide* const slide =
+        &_story->slides[_story->slide_count];
 
     memset(slide,
            0,
@@ -2301,7 +2302,8 @@ d_internal_match_with(
     size_t           _capacity
 )
 {
-    const char* const     name                          = d_internal_base_name(_path);
+    const char* const name = d_internal_base_name(_path);
+
     struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
 
     _key[0] = '\0';

@@ -82,6 +82,10 @@ d_internal_cell(
  * @param[in]     _line_number  the line's number.
  * @return true when the line has the shape of an include row and its cells were
  *         added; false otherwise, and none are.
+ *
+ * Long as the line is read left to right once, each cell found where the one
+ * before it ends: the directive, the header's name and its delimiters, and
+ * the summary comment.
  */
 static
 bool

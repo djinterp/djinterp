@@ -1871,22 +1871,23 @@ d_internal_toc_section(
         size_t                               m      = 0u;
         size_t                               l      = 0u;
         size_t                               t      = 0u;
-        const bool                           child  = ( (under->length > 0u) &&
-                                                        (under->text[0] == ' ') &&
-                                                        (d_internal_toc_entry(under,
-                                                                              0u,
-                                                                              &m,
-                                                                              &l,
-                                                                              &t)) );
-        const bool                           ok     = ( (child)                          &&
+
+        const bool child = ( (under->length > 0u) &&
+                             (under->text[0] == ' ') &&
+                             (d_internal_toc_entry(under,
+                                                   0u,
+                                                   &m,
+                                                   &l,
+                                                   &t)) );
+        const bool ok    = ( (child)                          &&
                              (kind == D_INTERNAL_GROUP_ROMAN) )
-                               ? d_internal_toc_child(_out,
-                                                      under,
-                                                      shift)
-                               : d_internal_toc_shifted(_out,
-                                                        under,
-                                                        shift,
-                                                        &indent);
+                         ? d_internal_toc_child(_out,
+                                                under,
+                                                shift)
+                         : d_internal_toc_shifted(_out,
+                                                  under,
+                                                  shift,
+                                                  &indent);
 
         if (!ok)
         {
@@ -2515,12 +2516,13 @@ d_internal_write_toc(
     for (size_t s = 0u; ( (ok)                      &&
                           (s < _doc->section_count) ); ++s)
     {
-        const struct dj_internal_section* const section    = &_doc->sections[s];
-        const size_t                            stop       = (s + 1u < _doc->section_count)
-                                   ? _doc->sections[s + 1u].start
-                                   : _lines->count;
-        char                                    number[16] = {0};
-        char                                    padded[24] = {0};
+        const struct dj_internal_section* const section = &_doc->sections[s];
+
+        const size_t stop       = (s + 1u < _doc->section_count)
+                                ? _doc->sections[s + 1u].start
+                                : _lines->count;
+        char         number[16] = {0};
+        char         padded[24] = {0};
 
         (void)snprintf(number,
                        sizeof(number),

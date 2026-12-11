@@ -79,8 +79,8 @@ extern "C"
 // comes first; the interpreter copies before returning to the loop.
 typedef bool
 (*dj_awk_fn_next_record)(void*        _user,
-                        const char** _out_text,
-                        size_t*      _out_length);
+                         const char** _out_text,
+                         size_t*      _out_length);
 
 // 1.1.2
 // dj_awk_fn_release_source

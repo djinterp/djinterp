@@ -1736,11 +1736,12 @@ d_internal_gitdir_pattern(
     size_t*     _out_prefix
 )
 {
-    char* const          written  = d_internal_dup(_condition,
-                                                   _length);
-    char* const          expanded = (written) ? d_internal_interpolate(written) : NULL;
-    char*                real     = NULL;
-    struct dj_git_buffer pattern  = {0};
+    char* const written  = d_internal_dup(_condition,
+                                          _length);
+    char* const expanded = (written) ? d_internal_interpolate(written) : NULL;
+    char*       real     = NULL;
+
+    struct dj_git_buffer pattern = {0};
 
     memset(&pattern,
            0,
@@ -3992,13 +3993,14 @@ d_internal_walk_refs(
     for (size_t at = 0u; ( (walked)     &&
                            (at < count) ); ++at)
     {
-        char* const                 name  = d_git_path_join(_name,
-                                                            names[at]);
-        char* const                 there = (name) ? d_git_path_join(_walk->base,
-                                                                     name)
-                                    : NULL;
-        const enum dj_git_file_kind kind  = (there) ? d_internal_kind(there)
-                                                   : D_GIT_FILE_NONE;
+        char* const name  = d_git_path_join(_name,
+                                            names[at]);
+        char* const there = (name) ? d_git_path_join(_walk->base,
+                                                     name)
+                          : NULL;
+
+        const enum dj_git_file_kind kind = (there) ? d_internal_kind(there)
+                                                  : D_GIT_FILE_NONE;
 
         // a directory walked, a ref listed, a work tree's own passed
         if ( (!name) ||
@@ -5170,9 +5172,9 @@ d_internal_upstream(
                                            : d_git_repo_symbolic(_repo,
                                                                  "HEAD");
     const char* const    name   = ( (branch) &&
-                                  (strncmp(branch,
-                                           "refs/heads/",
-                                           11u) == 0) )
+                                    (strncmp(branch,
+                                             "refs/heads/",
+                                             11u) == 0) )
                                 ? &branch[11]
                                 : branch;
     struct dj_git_buffer key    = {0};

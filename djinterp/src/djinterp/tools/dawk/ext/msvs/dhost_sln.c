@@ -643,9 +643,9 @@ d_internal_project_id(
     const char* const back                  = strrchr(solution,
                                                       '\\');
     const char* const parts                 = ( (slash)            &&
-                                   ( (!back)        ||
-                                     (slash > back) ) )
-                               ? slash : back;
+                                                ( (!back)        ||
+                                                  (slash > back) ) )
+                                            ? slash : back;
     char              file[D_INTERNAL_PATH] = {0};
 
     (void)snprintf(file,
@@ -1452,8 +1452,9 @@ d_internal_sln_add_line(
         return false;
     }
 
-    const struct dj_msvs* const records                     = d_msvs_doc_records(_doc);
-    char                        text[D_INTERNAL_PATH + 16u] = {0};
+    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
+
+    char text[D_INTERNAL_PATH + 16u] = {0};
 
     (void)snprintf(text,
                    sizeof(text),
@@ -1493,11 +1494,12 @@ d_internal_sln_project_lines(
         return false;
     }
 
-    const struct dj_msvs* const records                             = d_msvs_doc_records(_doc);
-    const char* const           eol                                 = d_internal_eol(_doc);
-    char                        type[48]                            = {0};
-    char                        id[48]                              = {0};
-    char                        text[(3u * D_INTERNAL_PATH) + 128u] = {0};
+    const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
+    const char* const           eol      = d_internal_eol(_doc);
+    char                        type[48] = {0};
+    char                        id[48]   = {0};
+
+    char text[(3u * D_INTERNAL_PATH) + 128u] = {0};
 
     d_internal_upper(_type,
                      type,
@@ -3166,7 +3168,7 @@ d_internal_sln_find(
     const size_t                    at  = (doc) ? d_internal_project_at(
         d_msvs_doc_records(doc),
         d_internal_text(_args[1]))
-                            : D_MSVS_NONE;
+                                        : D_MSVS_NONE;
 
     (void)_count;
     (void)_problem;
@@ -3880,11 +3882,12 @@ d_internal_sln_remove_dependency_fn(
         return true;
     }
 
-    const struct dj_msvs* const         records               = d_msvs_doc_records(doc);
-    const struct dj_msvs_project* const holder                = &records->projects[project];
-    const size_t                        before                = holder->dependency_count;
-    char                                path[D_INTERNAL_PATH] = {0};
-    bool                                kept                  = true;
+    const struct dj_msvs* const         records = d_msvs_doc_records(doc);
+    const struct dj_msvs_project* const holder  = &records->projects[project];
+    const size_t                        before  = holder->dependency_count;
+
+    char path[D_INTERNAL_PATH] = {0};
+    bool kept                  = true;
 
     (void)snprintf(path,
                    sizeof(path),

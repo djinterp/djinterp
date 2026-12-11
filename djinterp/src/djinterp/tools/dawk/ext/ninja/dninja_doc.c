@@ -1602,7 +1602,7 @@ d_internal_paths_back(
     for (size_t k = 0; k < count; ++k)
     {
         const struct dj_ninja_path* const y = &_fresh->paths[_b->first_path +
-                                                            k];
+                                                             k];
 
         // the one written holds the text, in its section
         if ( (!_expect->path_removed) &&
@@ -1628,7 +1628,7 @@ d_internal_paths_back(
               (k >= _expect->path) ) ? (k + 1u)
           :                                                       k;
         const struct dj_ninja_path* const x = &old->paths[_a->first_path +
-                                                         from];
+                                                          from];
 
         // the rest, as they were
         if ( (x->section != y->section) ||
@@ -2982,8 +2982,9 @@ d_internal_statements_change(
 )
 {
     struct dj_internal_candidate candidate = {0};
-    const size_t                 made      = (_written) ? _written->statement_count
-                                                  : 0u;
+
+    const size_t made = (_written) ? _written->statement_count
+                             : 0u;
 
     // the splice
     if (!d_internal_try(_doc,
@@ -3048,7 +3049,8 @@ d_internal_lead(
     // the comments before the statement, from the nearest up
     for (size_t at = ninja->comment_count; at > 0u; --at)
     {
-        const struct dj_ninja_comment* const comment = &ninja->comments[at - 1u];
+        const struct dj_ninja_comment* const comment =
+            &ninja->comments[at - 1u];
 
         // one on the statement's line or after it leads into nothing
         if (comment->start >= start)

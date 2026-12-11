@@ -282,13 +282,13 @@ d_tests_building(void)
 
     d_msvs_doc_free(doc);
 
-    static const char                tabbed[]       =
+    static const char tabbed[]       =
         "<Solution>\n"
         "\t<Configurations>\n"
         "\t\t<Platform Name=\"x64\"/>\n"
         "\t</Configurations>\n"
         "</Solution>\n";
-    static const char                tabbed_built[] =
+    static const char tabbed_built[] =
         "<Solution>\n"
         "\t<Configurations>\n"
         "\t\t<Platform Name=\"x64\"/>\n"
@@ -297,12 +297,13 @@ d_tests_building(void)
         "\t\t<BuildDependency Project=\"b.vcxproj\" />\n"
         "\t</Project>\n"
         "</Solution>\n";
-    const char* const                path[]         = { "Path", "a.vcxproj" };
-    const char* const                depends[]      = { "Project", "b.vcxproj" };
-    const struct dj_msvs_new_element project        = { "Project", NULL, path,
-                                                       1u };
-    const struct dj_msvs_new_element dependency     = { "BuildDependency", NULL,
-                                                       depends, 1u };
+    const char* const path[]         = { "Path", "a.vcxproj" };
+    const char* const depends[]      = { "Project", "b.vcxproj" };
+
+    const struct dj_msvs_new_element project    = { "Project", NULL, path,
+                                                   1u };
+    const struct dj_msvs_new_element dependency = { "BuildDependency", NULL,
+                                                   depends, 1u };
 
     struct dj_msvs_doc* const solution = d_tests_make("x.slnx",
                                                       tabbed);
@@ -838,20 +839,21 @@ d_tests_fuzz_change(
     size_t*             _parent
 )
 {
-    static const char* const    names[]  = { "ClCompile", "Filter", "X", "a:b" };
-    static const char* const    values[] = { "", "a&b", "<x>", "q\"'t", "\t\n",
-                                             "$(Dir)\\a.c", "\xC3\xA9" };
-    const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
-    const size_t                element  =
+    static const char* const names[]  = { "ClCompile", "Filter", "X", "a:b" };
+    static const char* const values[] = { "", "a&b", "<x>", "q\"'t", "\t\n",
+                                          "$(Dir)\\a.c", "\xC3\xA9" };
+
+    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
+    const size_t                element =
         d_tests_random(_state,
                        records->element_count);
-    const size_t                which    = d_tests_random(_state,
-                                                          6u);
-    const char* const           name     = names[d_tests_random(_state,
-                                                                4u)];
-    const char* const           value    = values[d_tests_random(_state,
-                                                                 7u)];
-    const char* const           pair[]   = { "Include", value };
+    const size_t                which   = d_tests_random(_state,
+                                                         6u);
+    const char* const           name    = names[d_tests_random(_state,
+                                                               4u)];
+    const char* const           value   = values[d_tests_random(_state,
+                                                                7u)];
+    const char* const           pair[]  = { "Include", value };
 
     *_touched = element;
     *_parent  = D_MSVS_NONE;
@@ -985,11 +987,12 @@ d_tests_fuzz_file(
         // every element not touched is where its handle says, as it was
         for (size_t at = 0; at < count; ++at)
         {
-            const size_t now   = d_msvs_doc_element(doc,
-                                                    shapes[at].handle);
-            const bool   below = ( (touched != D_MSVS_NONE) &&
-                                   (shapes[at].start >= shapes[touched].start) &&
-                                   (shapes[at].end <= shapes[touched].end) );
+            const size_t now = d_msvs_doc_element(doc,
+                                                  shapes[at].handle);
+
+            const bool below = ( (touched != D_MSVS_NONE) &&
+                                 (shapes[at].start >= shapes[touched].start) &&
+                                 (shapes[at].end <= shapes[touched].end) );
 
             // the touched element, and a parent given a child, may differ
             if ( (kept)             &&

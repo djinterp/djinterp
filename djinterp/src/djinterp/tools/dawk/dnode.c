@@ -138,6 +138,8 @@ d_internal_node_rehash(
 /*
 d_node_intern
   Returns the identifier for a counted string, adding it when new.
+  Long as the table's first making, its growth past two thirds full and the
+text buffer's growth stand beside the probe they serve, each a few lines.
 */
 uint32_t
 d_node_intern(

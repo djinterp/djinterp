@@ -2394,8 +2394,9 @@ d_internal_closes_up(
     const struct dj_cmake_command* const  command = &_doc->records.commands[_n];
     const struct dj_cmake_argument* const first   =
         &_doc->records.arguments[command->first_argument];
-    const size_t                          from    = (_argument > first) ? _argument[-1].end
-                                                                        : (command->open + 1u);
+
+    const size_t from = (_argument > first) ? _argument[-1].end
+                                            : (command->open + 1u);
 
     // only the command's own `)` after it
     if ( (_after != (command->end - 1u)) ||
@@ -2788,7 +2789,8 @@ d_internal_lead(
     // the comments before the command, from the nearest up
     for (size_t at = cmake->comment_count; at > 0u; --at)
     {
-        const struct dj_cmake_comment* const comment = &cmake->comments[at - 1u];
+        const struct dj_cmake_comment* const comment =
+            &cmake->comments[at - 1u];
 
         // one after the command's line, or on it, leads into nothing
         if (comment->start >= start)
@@ -2851,15 +2853,16 @@ d_internal_same_values(
     // each argument, by its kind and its value
     for (size_t at = 0; at < _a->argument_count; ++at)
     {
-        const struct dj_cmake_argument* const x     =
+        const struct dj_cmake_argument* const x =
             &_left->arguments[_a->first_argument + at];
-        const struct dj_cmake_argument* const y     =
+        const struct dj_cmake_argument* const y =
             &_right->arguments[_b->first_argument + at];
-        char* const                           one   = malloc((x->end - x->start) + 1u);
-        char* const                           other = malloc((y->end - y->start) + 1u);
-        bool                                  same  = ( (one)                &&
-                                                        (other)              &&
-                                                        (x->kind == y->kind) );
+
+        char* const one   = malloc((x->end - x->start) + 1u);
+        char* const other = malloc((y->end - y->start) + 1u);
+        bool        same  = ( (one)                &&
+                              (other)              &&
+                              (x->kind == y->kind) );
 
         // the values, compared
         if (same)
@@ -3028,8 +3031,9 @@ d_internal_command_change(
 )
 {
     struct dj_internal_candidate candidate = {0};
-    const size_t                 made      = (_written) ? _written->command_count
-                                                  : 0u;
+
+    const size_t made = (_written) ? _written->command_count
+                             : 0u;
 
     // the splice
     if (!d_internal_try(_doc,

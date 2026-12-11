@@ -465,7 +465,8 @@ d_internal_compound_matches(
 
     // one pointer compare per compound buys integer name tests below
     const bool bound = ( (d_dss_symbols(_sheet) != NULL) &&
-                         (d_dss_symbols(_sheet) == d_node_tree_symbols(_tree)) );
+                         (d_dss_symbols(_sheet) ==
+                          d_node_tree_symbols(_tree)) );
 
     // every part of the compound must match
     for (uint32_t at = 0; at < compound->simple_count; ++at)
@@ -829,15 +830,17 @@ d_internal_forward(
     uint32_t                      _part
 )
 {
-    const struct dj_dss_step* const step       = (_part == 0u)
-              ? NULL
-              : d_dss_step_at(_sheet,
-                              _selector->first_step + _part - 1u);
-    const uint32_t                  compound   = step ? step->compound : _selector->head;
-    const uint8_t                   combinator = step ? step->combinator : _selector->leading;
-    const bool                      last       = (_part == _selector->step_count);
-    const struct dj_node* const     anchor     = d_node_at(_tree,
-                                                           _anchor);
+    const struct dj_dss_step* const step = (_part == 0u)
+        ? NULL
+        : d_dss_step_at(_sheet,
+                        _selector->first_step + _part - 1u);
+
+    const uint32_t compound   = step ? step->compound : _selector->head;
+    const uint8_t  combinator = step ? step->combinator : _selector->leading;
+    const bool     last       = (_part == _selector->step_count);
+
+    const struct dj_node* const anchor = d_node_at(_tree,
+                                                   _anchor);
 
     // children and descendants start below the anchor, siblings beside it
     uint32_t at = ( (combinator == D_DSS_COMBINATOR_CHILD) ||

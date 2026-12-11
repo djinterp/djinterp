@@ -653,6 +653,9 @@ d_tests_banner(
     const char* _work
 )
 {
+    // each piece is a line of a CMake file whose banner is 80 columns wide,
+    // so the literal runs to 84 and is kept whole: split, it would no longer
+    // show the columns the test reads
     static const char text[] =
 "#*******************************************************************************\n"
 "# djinterp [tools]                                                CMakeLists.txt\n"

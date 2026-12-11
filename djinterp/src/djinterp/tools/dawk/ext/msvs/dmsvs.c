@@ -2049,12 +2049,13 @@ d_internal_read_slnx(
                         element,
                         "Folder")) )
         {
-            char* const                  id     = d_internal_decoded_attribute(msvs,
-                                                                               element,
-                                                                               "Id");
-            char* const                  ident  = (id) ? d_internal_lower_guid(id,
-                                                                               strlen(id))
-                                                       : NULL;
+            char* const id    = d_internal_decoded_attribute(msvs,
+                                                             element,
+                                                             "Id");
+            char* const ident = (id) ? d_internal_lower_guid(id,
+                                                             strlen(id))
+                                     : NULL;
+
             struct dj_msvs_folder* const folder =
                 d_internal_add_folder(_reader,
                                       d_internal_decoded_attribute(msvs,
@@ -2619,16 +2620,17 @@ d_internal_read_sln(
     struct dj_internal_sln_folder* nests           = NULL;
     size_t                         nest_count      = 0;
     size_t                         nest_capacity   = 0;
-    char**                         ids             = NULL;   // dependencies, by id
-    size_t                         id_capacity     = 0;
-    size_t                         at              = _from;
-    size_t                         line            = 1;
-    enum dj_internal_sln_where     where           = D_INTERNAL_SLN_TOP;
-    enum dj_internal_sln_opened    opened          = D_INTERNAL_SLN_NOTHING;
-    bool                           header          = false;
-    bool                           global          = false;
-    bool                           ok              = true;
-    size_t                         open_line       = 0;
+
+    char**                      ids         = NULL;   // dependencies, by id
+    size_t                      id_capacity = 0;
+    size_t                      at          = _from;
+    size_t                      line        = 1;
+    enum dj_internal_sln_where  where       = D_INTERNAL_SLN_TOP;
+    enum dj_internal_sln_opened opened      = D_INTERNAL_SLN_NOTHING;
+    bool                        header      = false;
+    bool                        global      = false;
+    bool                        ok          = true;
+    size_t                      open_line   = 0;
 
     // one line at a time
     while ( (ok) &&

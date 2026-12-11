@@ -139,8 +139,8 @@ struct dj_awk_array;
 //   valid until the value is reassigned or released.
 typedef const char*
 (*dj_awk_fn_extern_text)(void*   _object,
-                        void*   _user,
-                        size_t* _out_length);
+                         void*   _user,
+                         size_t* _out_length);
 
 
 //==============================================================================

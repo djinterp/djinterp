@@ -82,11 +82,11 @@ extern "C"
 // its failure through `_out` instead, as getline does.
 typedef bool
 (*dj_awk_fn_host)(void*                _user,
-                 struct dj_awk_value** _args,
-                 size_t               _count,
-                 struct dj_awk_value*  _out,
-                 char*                _problem,
-                 size_t               _capacity);
+                  struct dj_awk_value** _args,
+                  size_t               _count,
+                  struct dj_awk_value*  _out,
+                  char*                _problem,
+                  size_t               _capacity);
 
 // 1.2    Descriptor
 //------------------------------------------------------------------------------

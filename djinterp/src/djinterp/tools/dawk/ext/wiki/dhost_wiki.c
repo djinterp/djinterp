@@ -1427,9 +1427,10 @@ d_internal_record(
         "problem"
     };
     const double             number  = d_awk_value_number(_index);
-    const size_t             count   = d_internal_count_of(d_wiki_doc_records(doc),
-                                                           _kind);
-    const size_t             first   = (_kind == D_INTERNAL_SECTIONS) ? 0u : 1u;
+
+    const size_t count = d_internal_count_of(d_wiki_doc_records(doc),
+                                             _kind);
+    const size_t first = (_kind == D_INTERNAL_SECTIONS) ? 0u : 1u;
 
     // an index past those the page has, or before its first
     if ( (!(number >= (double)first)) ||
@@ -5366,8 +5367,9 @@ d_internal_listing(
                                              ? d_internal_copy_arg(_args[1])
                                              : NULL;
     const size_t             deep_at   = (_patterned) ? 2u : 1u;
-    const bool               deep      = ( (_count > deep_at) &&
-                                           (d_awk_value_is_true(_args[deep_at])) );
+
+    const bool deep = ( (_count > deep_at) &&
+                        (d_awk_value_is_true(_args[deep_at])) );
 
     // a directory or patterns that could not be copied
     if ( (!directory)    ||

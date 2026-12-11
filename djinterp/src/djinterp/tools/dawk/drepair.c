@@ -285,15 +285,16 @@ d_internal_summary_column(
 {
     for (uint32_t which = 0u; which < 2u; ++which)
     {
-        char              near[D_BANNER_LINE_MAX] = "";
-        const uint32_t    line                    = (which == 0u) ? (_line - 1u) : (_line + 1u);
-        const bool        read                    = ( (line > 0u) &&
-                                                      (d_edit_read_line(_path,
-                                                                        line,
-                                                                        near,
-                                                                        sizeof(near))) );
-        const char* const note                    = read ? strstr(near,
-                                                                  "//") : NULL;
+        char near[D_BANNER_LINE_MAX] = "";
+
+        const uint32_t    line = (which == 0u) ? (_line - 1u) : (_line + 1u);
+        const bool        read = ( (line > 0u) &&
+                                   (d_edit_read_line(_path,
+                                                     line,
+                                                     near,
+                                                     sizeof(near))) );
+        const char* const note = read ? strstr(near,
+                                               "//") : NULL;
 
         // an include, with a summary after it
         if ( (note)             &&

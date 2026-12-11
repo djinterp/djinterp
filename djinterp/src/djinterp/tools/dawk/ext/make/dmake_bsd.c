@@ -1075,21 +1075,22 @@ d_internal_dot(
     bool*                   _taken
 )
 {
-    const struct dj_make_line* const line  =
+    const struct dj_make_line* const line =
         &_bsd->reader->make->lines.lines[*_index];
-    const char* const                text  = _bsd->text;
-    const size_t                     at    = d_make_skip_blanks(text,
-                                                                line->start + 1u,
-                                                                _comment);
-    struct dj_make_span              word  = {0};
-    enum dj_make_kind                kind  = D_MAKE_DIRECTIVE;
-    const int                        which = d_internal_conditional_word(
-                                                 text,
-                                                 at,
-                                                 _comment,
-                                                 &word);
-    const int                        loop  = d_internal_loop_line(text,
-                                                                  line);
+    const char* const                text = _bsd->text;
+    const size_t                     at   = d_make_skip_blanks(text,
+                                                               line->start + 1u,
+                                                               _comment);
+    struct dj_make_span              word = {0};
+    enum dj_make_kind                kind = D_MAKE_DIRECTIVE;
+
+    const int which = d_internal_conditional_word(
+                          text,
+                          at,
+                          _comment,
+                          &word);
+    const int loop  = d_internal_loop_line(text,
+                                           line);
 
     *_taken = true;
 

@@ -728,18 +728,20 @@ d_internal_dynamic(
     struct dj_internal_inflate* _inflate
 )
 {
-    static const uint8_t       order[19]                         = { 16u, 17u, 18u, 0u, 8u, 7u, 9u, 6u, 10u,
-                                                                     5u, 11u, 4u, 12u, 3u, 13u, 2u, 14u, 1u,
-                                                                     15u };
+    static const uint8_t order[19] = { 16u, 17u, 18u, 0u, 8u, 7u, 9u, 6u, 10u,
+                                       5u, 11u, 4u, 12u, 3u, 13u, 2u, 14u, 1u,
+                                       15u };
+
     struct dj_internal_huffman literals                          = {0};
     struct dj_internal_huffman distances                         = {0};
     uint8_t                    lengths[D_INTERNAL_SYMBOLS + 32u] = {0};
-    const unsigned             nlen                              = d_internal_take(_inflate,
-                                                                                   5u) + 257u;
-    const unsigned             ndist                             = d_internal_take(_inflate,
-                                                                                   5u) + 1u;
-    const unsigned             ncode                             = d_internal_take(_inflate,
-                                                                                   4u) + 4u;
+
+    const unsigned nlen  = d_internal_take(_inflate,
+                                           5u) + 257u;
+    const unsigned ndist = d_internal_take(_inflate,
+                                           5u) + 1u;
+    const unsigned ncode = d_internal_take(_inflate,
+                                           4u) + 4u;
 
     // counts that are within the codes
     if ( (nlen > 286u) ||

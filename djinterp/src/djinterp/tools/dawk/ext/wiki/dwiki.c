@@ -1585,11 +1585,11 @@ d_internal_order_links(
 {
     const size_t                    count  = _wiki->link_count;
     struct dj_internal_order* const order  = malloc((count + 1u) *
-                                                   sizeof(*order));
+                                                    sizeof(*order));
     size_t* const                   placed = malloc((count + 1u) *
                                                     sizeof(size_t));
     struct dj_wiki_link* const      sorted = malloc((count + 1u) *
-                                                   sizeof(*sorted));
+                                                    sizeof(*sorted));
 
     // everything at once, or nothing
     if ( (!order) ||
@@ -1663,9 +1663,9 @@ d_internal_order_templates(
 {
     const size_t                    count  = _wiki->template_count;
     struct dj_internal_order* const order  = malloc((count + 1u) *
-                                                   sizeof(*order));
+                                                    sizeof(*order));
     struct dj_wiki_template* const  sorted = malloc((count + 1u) *
-                                                   sizeof(*sorted));
+                                                    sizeof(*sorted));
     size_t* const                   stack  = malloc((count + 1u) *
                                                     sizeof(size_t));
     size_t                          depth  = 0;
@@ -2030,10 +2030,11 @@ d_internal_make_sections(
     for (size_t index = 0; index < count; ++index)
     {
         struct dj_wiki_section* const section = &_wiki->sections[index];
-        const size_t                  next    = ((index + 1u) < count)
-                                                    ? _wiki->sections[index + 1u]
-                                                          .start
-                                                    : _wiki->length;
+
+        const size_t next = ((index + 1u) < count)
+                                ? _wiki->sections[index + 1u]
+                                      .start
+                                : _wiki->length;
 
         section->own_end = next;
         section->end     = _wiki->length;
@@ -3367,7 +3368,8 @@ d_wiki_write_toc(
     size_t                 _most
 )
 {
-    const struct dj_wiki_driver* const driver = d_wiki_driver_of(_wiki->dialect);
+    const struct dj_wiki_driver* const driver =
+        d_wiki_driver_of(_wiki->dialect);
     size_t                             last   = 0;
 
     // a list needs a dialect that writes one

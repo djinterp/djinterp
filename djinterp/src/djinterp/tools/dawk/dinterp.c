@@ -2585,13 +2585,14 @@ d_internal_format(
 
             case 'c':
             {
-                size_t                      length  = 0;
-                const char* const           text    = d_awk_value_text(cell,
-                                                                       NULL,
-                                                                       &length);
-                const enum dj_awk_value_tag tag     = d_awk_value_tag_of(cell);
-                const bool                  numeric = ( (tag == D_AWK_VAL_NUMBER) ||
-                                                        (tag == D_AWK_VAL_STRNUM) );
+                size_t                      length = 0;
+                const char* const           text   = d_awk_value_text(cell,
+                                                                      NULL,
+                                                                      &length);
+                const enum dj_awk_value_tag tag    = d_awk_value_tag_of(cell);
+
+                const bool numeric = ( (tag == D_AWK_VAL_NUMBER) ||
+                                       (tag == D_AWK_VAL_STRNUM) );
 
                 // the empty string has no first character, and renders as
                 // nothing, padded, rather than as a NUL byte
@@ -3196,10 +3197,10 @@ d_internal_builtin(
 
         bool                   owned = false;
         struct dj_regex* const regex = ok
-                                    ? d_internal_regex_of(_in,
-                                                          _node->list[1],
-                                                          &owned)
-                                    : NULL;
+                                     ? d_internal_regex_of(_in,
+                                                           _node->list[1],
+                                                           &owned)
+                                     : NULL;
 
         if (regex)
         {
@@ -3276,12 +3277,13 @@ d_internal_builtin(
         struct dj_internal_frame* frame = d_internal_local(_in,
                                                            _node->list[0]->text,
                                                            &at);
-        struct dj_awk_value*      cell  = frame
-                                 ? NULL
-                                 : d_awk_array_find(_in->globals,
-                                                    _node->list[0]->text,
-                                                    strlen(
-                                                        _node->list[0]->text));
+
+        struct dj_awk_value* cell = frame
+                                  ? NULL
+                                  : d_awk_array_find(_in->globals,
+                                                     _node->list[0]->text,
+                                                     strlen(
+                                                         _node->list[0]->text));
 
         // only a name already holding an array is counted
         if ( (frame)             &&
@@ -4088,10 +4090,10 @@ d_internal_eval(
 
             // referencing a subscript CREATES the element, as awk specifies
             struct dj_awk_value* const cell = array
-                                           ? d_awk_array_lookup(array,
-                                                                key,
-                                                                length)
-                                           : NULL;
+                                            ? d_awk_array_lookup(array,
+                                                                 key,
+                                                                 length)
+                                            : NULL;
 
             free(key);
 
@@ -4348,10 +4350,10 @@ d_internal_eval(
 
             bool                   owned = false;
             struct dj_regex* const regex = ok
-                                        ? d_internal_regex_of(_in,
-                                                              _node->b,
-                                                              &owned)
-                                        : NULL;
+                                         ? d_internal_regex_of(_in,
+                                                               _node->b,
+                                                               &owned)
+                                         : NULL;
 
             if (regex)
             {
@@ -5456,10 +5458,11 @@ d_internal_exec(
                 if (_node->c)
                 {
                     struct dj_awk_value* const cell = d_internal_acquire(_in);
-                    const bool                 ok   = ( (cell) &&
-                                                        (d_internal_eval(_in,
-                                                                         _node->c,
-                                                                         cell)) );
+
+                    const bool ok = ( (cell) &&
+                                      (d_internal_eval(_in,
+                                                       _node->c,
+                                                       cell)) );
 
                     d_internal_release(_in,
                                        cell);

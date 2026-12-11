@@ -1642,12 +1642,13 @@ d_internal_ninja_path_at(
 {
     d_internal_clear(_user);
 
-    static const char* const    fields[] = { "text", "value", "section", "line" };
-    struct dj_host_ninja* const host     = _user;
-    const struct dj_ninja*      records  = NULL;
-    char* const                 field    = (_count > 3u)
-                                               ? d_internal_copy_arg(_args[3])
-                                               : NULL;
+    static const char* const fields[] = { "text", "value", "section", "line" };
+
+    struct dj_host_ninja* const host    = _user;
+    const struct dj_ninja*      records = NULL;
+    char* const                 field   = (_count > 3u)
+                                              ? d_internal_copy_arg(_args[3])
+                                              : NULL;
 
     (void)_problem;
     (void)_capacity;
@@ -1673,12 +1674,13 @@ d_internal_ninja_path_at(
                                            : host->error);
     }
 
-    const struct dj_ninja_path* const path  =
+    const struct dj_ninja_path* const path =
         &records->paths[statement->first_path + k - 1u];
-    const size_t                      which = d_internal_field((field) ? field : "text",
-                                                               fields,
-                                                               4u);
-    bool                              ok    = false;
+
+    const size_t which = d_internal_field((field) ? field : "text",
+                                          fields,
+                                          4u);
+    bool         ok    = false;
 
     // a table of the fields
     switch (which)

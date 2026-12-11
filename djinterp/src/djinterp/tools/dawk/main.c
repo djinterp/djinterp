@@ -53,9 +53,9 @@
 
 // D_INTERNAL_ENVIRON
 //   constant: the environment, which ENVIRON is built from; POSIX declares
-// it, and no header of ISO C does. On Windows it is <stdlib.h>'s _environ, which a
-// declaration of environ would take for another (MinGW-w64 makes environ
-// _environ, a call of the C runtime's).
+// it, and no header of ISO C does. On Windows it is <stdlib.h>'s _environ,
+// which a declaration of environ would take for another (MinGW-w64 makes
+// environ _environ, a call of the C runtime's).
 #if defined(_WIN32)
     #define D_INTERNAL_ENVIRON _environ
 #else
@@ -1223,12 +1223,13 @@ d_internal_explain(
                       _origin);
     const bool                       json        = (strcmp(_options->explain,
                                                            "json") == 0);
-    char* const                      text        = (!explanation)
-                                                       ? NULL
-                                                       : (json) ? d_awk_explain_json(explanation,
-                                                                                     NULL)
-                                                                : d_awk_explain_text(explanation,
-                                                                                     NULL);
+
+    char* const text = (!explanation)
+                           ? NULL
+                           : (json) ? d_awk_explain_json(explanation,
+                                                         NULL)
+                                    : d_awk_explain_text(explanation,
+                                                         NULL);
 
     // an explanation that could not be made is reported
     if (!text)

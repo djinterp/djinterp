@@ -255,7 +255,7 @@ d_internal_validate(
         (void)snprintf(_error,
                        _error_size,
                        "'%s' is a flag; '%s' is not "
-  "true or false",
+                       "true or false",
                        _def->name,
                        _value);
 
@@ -279,7 +279,7 @@ d_internal_validate(
             (void)snprintf(_error,
                            _error_size,
                            "'%s' takes an integer from "
-      "%ld to %ld, not '%s'",
+                           "%ld to %ld, not '%s'",
                            _def->name,
                            _def->minimum,
                            _def->maximum,
@@ -322,7 +322,7 @@ d_internal_validate(
             (void)snprintf(_error,
                            _error_size,
                            "'%s=%s' is ruled but not yet "
-      "built",
+                           "built",
                            _def->name,
                            _value);
 
@@ -585,7 +585,7 @@ d_settings_set(
             (void)snprintf(_error,
                            _error_size,
                            "unknown setting '%s'; did "
-      "you mean '%s'?",
+                           "you mean '%s'?",
                            _name,
                            nearest);
         }

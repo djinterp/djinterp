@@ -961,13 +961,15 @@ static
 void
 d_tests_wildmatch(void)
 {
-    static const unsigned flags[4]     = {
+    static const unsigned flags[4] = {
         D_GIT_TEXT_PATHNAME, D_GIT_TEXT_PATHNAME | D_GIT_TEXT_CASEFOLD, 0u,
         D_GIT_TEXT_CASEFOLD };
-    const size_t          count        = sizeof(d_tests_wilds) / sizeof(d_tests_wilds[0]);
-    char                  what[256]    = {0};
-    char                  text[4096]   = {0};
-    char                  pattern[256] = {0};
+
+    const size_t count      = sizeof(d_tests_wilds) / sizeof(d_tests_wilds[0]);
+    char         what[256]  = {0};
+    char         text[4096] = {0};
+
+    char pattern[256] = {0};
 
     puts("wildmatch");
 
@@ -1149,10 +1151,11 @@ d_tests_ignoring(void)
             3u,
             &query,
             &match);
-        const size_t                          line     = (decided)
-                             ? texts[match.scope].patterns[match.pattern].line
-                               + 1u
-                             : 0u;
+
+        const size_t line = (decided)
+                          ? texts[match.scope].patterns[match.pattern].line
+                            + 1u
+                          : 0u;
 
         (void)snprintf(what,
                        sizeof(what),
@@ -3476,11 +3479,12 @@ d_tests_reflogs(
     const struct dj_tests_history* _history
 )
 {
-    static const char zero[]                             = "0000000000000000000000000000000000000000";
-    struct dj_git_oid oid                                = {0};
-    char              hex[5][(2u * D_GIT_OID_MOST) + 1u] = {0};
-    char              text[2048]                         = {0};
-    char              path[1100]                         = {0};
+    static const char zero[] = "0000000000000000000000000000000000000000";
+    struct dj_git_oid oid    = {0};
+
+    char hex[5][(2u * D_GIT_OID_MOST) + 1u] = {0};
+    char text[2048]                         = {0};
+    char path[1100]                         = {0};
 
     // each commit's name, in hex
     for (size_t at = 0u; at < 5u; ++at)
@@ -3819,7 +3823,7 @@ d_tests_objects(
         {
             (void)snprintf(&names[strlen(names)],
                            sizeof(names)
-    - strlen(names),
+                           - strlen(names),
                            "%.*s:%o ",
                            (int)entry.name_length,
                            entry.name,
@@ -4371,12 +4375,12 @@ struct dj_tests_counts
 // dj_tests_fn_file
 //   type: what a walk does with each file of a kind git reads.
 typedef void (*dj_tests_fn_file)(const char*            _path,
-                                struct dj_tests_counts* _counts);
+                                 struct dj_tests_counts* _counts);
 
 // dj_tests_fn_repo
 //   type: what a walk does with each repository it finds.
 typedef void (*dj_tests_fn_repo)(const char*            _path,
-                                struct dj_tests_counts* _counts);
+                                 struct dj_tests_counts* _counts);
 
 /**
  * @brief Names in byte order, for qsort.
@@ -6323,10 +6327,10 @@ d_tests_oracle(
     char                      why[512] = {0};
     struct dj_git_repo* const repo     = (strcmp(_command,
                                                  "config-file") == 0)
-                                     ? NULL
-                                     : d_git_repo_open(_path,
-                                                       why,
-                                                       sizeof(why));
+                                       ? NULL
+                                       : d_git_repo_open(_path,
+                                                         why,
+                                                         sizeof(why));
     struct dj_git_oid         oid      = {0};
     struct dj_git_oid         other    = {0};
     struct dj_git_object      object   = {0};

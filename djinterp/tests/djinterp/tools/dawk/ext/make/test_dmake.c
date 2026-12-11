@@ -1032,7 +1032,7 @@ d_tests_bsd(void)
                " body=[X+=$i\\n] || #@3:0=[# e]");
     d_tests_as(b,
                ".include <bsd.prog.mk>\n.-include \"x\"\n"
-            "include foo.mk\n",
+               "include foo.mk\n",
                "include@1 word=[include] text=[<bsd.prog.mk>]"
                " | include@2 word=[-include] text=[\"x\"]"
                " | include@3 word=[include] text=[foo.mk]");
@@ -1093,10 +1093,10 @@ d_tests_nmake(void)
 
     d_tests_as(n,
                "# Comment\nOPTIONS = /MAP  # on a macro\n\n"
-            "all.exe : one.obj two.obj  # on a dependency\n"
-            "    link one.obj two.obj  # in commands\n"
-            "#   copy *.obj \\objects\n"
-            "    copy one.exe \\release\n",
+               "all.exe : one.obj two.obj  # on a dependency\n"
+               "    link one.obj two.obj  # in commands\n"
+               "#   copy *.obj \\objects\n"
+               "    copy one.exe \\release\n",
                "assignment@2 name=[OPTIONS] op=[=] text=[/MAP]"
                " | rule@4 targets=[all.exe] colon=[:] text=[one.obj two.obj]"
                " | recipe@5 word=[    ] text=[link one.obj two.obj]"
@@ -1117,7 +1117,7 @@ d_tests_nmake(void)
                " | recipe@3 word=[\\t@] text=[cl $<]");
     d_tests_as(n,
                "!IF \"$(X)\" == \"1\"\nY = 1\n!ELSE IF 1\n"
-            "!  ELSEIFDEF Z\n!else\n!ENDIF\n",
+               "!  ELSEIFDEF Z\n!else\n!ENDIF\n",
                "conditional@1 word=[IF] text=[\"$(X)\" == \"1\"] d0 n2"
                " | assignment@2 name=[Y] op=[=] text=[1]"
                " | conditional@3 word=[ELSE] text=[IF 1] d0 n3"
@@ -1130,7 +1130,7 @@ d_tests_nmake(void)
                " | directive@2 word=[MESSAGE] text=[hi ^# there]");
     d_tests_as(n,
                "a.exe: a.obj\n\t-2 link @<< # x\na.obj\n/out:a.exe\n"
-            "<<\n",
+               "<<\n",
                "rule@1 targets=[a.exe] colon=[:] text=[a.obj]"
                " | recipe@2-5 word=[\\t-2 ] text=[link @<<]"
                " body=[a.obj\\n/out:a.exe\\n] || #@2:1=[# x]");
@@ -1680,8 +1680,9 @@ d_tests_sound(
     // each statement: in order, apart, over whole lines, its parts in it
     for (size_t index = 0; index < _make->statement_count; index++)
     {
-        const struct dj_make_statement* const s       = &_make->statements[index];
-        const struct dj_make_span             parts[] =
+        const struct dj_make_statement* const s = &_make->statements[index];
+
+        const struct dj_make_span parts[] =
         {
             s->modifiers, s->word, s->targets, s->colon, s->pattern,
             s->name, s->separator, s->text, s->order_only, s->recipe,
@@ -1925,23 +1926,24 @@ d_tests_random_change(
     unsigned long*      _state
 )
 {
-    const struct dj_make* const    make      = d_make_doc_records(_doc);
-    const size_t                   count     = make->statement_count;
-    const size_t                   n         = d_tests_random(_state,
-                                                              count + 1u);
-    const size_t                   k         = d_tests_random(_state,
-                                                              4u);
-    const enum dj_make_part        part      = (enum dj_make_part)d_tests_random(
-                _state,
-                6u);
-    static const enum dj_make_part lists[]   =
+    const struct dj_make* const    make    = d_make_doc_records(_doc);
+    const size_t                   count   = make->statement_count;
+    const size_t                   n       = d_tests_random(_state,
+                                                            count + 1u);
+    const size_t                   k       = d_tests_random(_state,
+                                                            4u);
+    const enum dj_make_part        part    = (enum dj_make_part)d_tests_random(
+              _state,
+              6u);
+    static const enum dj_make_part lists[] =
     {
         D_MAKE_PART_TEXT, D_MAKE_PART_TARGETS, D_MAKE_PART_ORDER_ONLY
     };
-    const enum dj_make_part        words     = lists[d_tests_random(_state,
-                                                                    3u)];
-    size_t                         length    = 0;
-    char                           text[128] = {0};
+    const enum dj_make_part        words   = lists[d_tests_random(_state,
+                                                                  3u)];
+    size_t                         length  = 0;
+
+    char text[128] = {0};
 
     (void)d_make_doc_text(_doc,
                           &length);

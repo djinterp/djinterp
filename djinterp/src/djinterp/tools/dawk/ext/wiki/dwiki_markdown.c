@@ -4628,10 +4628,11 @@ d_internal_emphasis(
             continue;
         }
 
-        const size_t kind   = (end->c == '*') ? 0u : (end->c == '_') ? 1u : 2u;
-        const size_t which  = ((end->can_open) ? 3u : 0u) + (end->original % 3u);
-        size_t       opener = end->previous;
-        bool         found  = false;
+        const size_t kind  = (end->c == '*') ? 0u : (end->c == '_') ? 1u : 2u;
+        const size_t which = ((end->can_open) ? 3u : 0u) + (end->original % 3u);
+
+        size_t opener = end->previous;
+        bool   found  = false;
 
         // the nearest opener it may close
         while ( (opener != D_WIKI_NONE) &&
@@ -4640,10 +4641,12 @@ d_internal_emphasis(
         {
             const struct dj_internal_inline* const begin =
                 &_line->nodes[opener];
-            const bool odd = ( ( (end->can_open)    ||
-                                 (begin->can_close) ) &&
-                               ((end->original % 3u) != 0u) &&
-                               (((begin->original + end->original) % 3u) == 0u) );
+
+            const bool odd =
+                ( ( (end->can_open)    ||
+                    (begin->can_close) )                          &&
+                  ((end->original % 3u) != 0u)                     &&
+                  (((begin->original + end->original) % 3u) == 0u) );
 
             // an opener of the same byte, by the rule of three
             if ( (begin->c == end->c) &&
@@ -6224,7 +6227,7 @@ d_internal_gollum(
     const bool   image   = d_wiki_is_image(&text[parts[0][0]],
                                            parts[0][1] - parts[0][0]);
     const size_t which   = ( (image)      ||
-                           (count < 2u) ) ? 0u : 1u;
+                             (count < 2u) ) ? 0u : 1u;
     const size_t target  = parts[which][0];
     const size_t span    = parts[which][1] - parts[which][0];
     const bool   include = d_internal_starts_with(&text[target],

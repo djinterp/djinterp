@@ -1833,8 +1833,10 @@ d_internal_edit(
     // grow the list when it is full
     if (_edits->count == _edits->capacity)
     {
-        const size_t capacity = (_edits->capacity == 0) ? 16u
-                                                        : (_edits->capacity * 2u);
+        const size_t capacity = (_edits->capacity == 0)
+                                    ? 16u
+                                    : (_edits->capacity * 2u);
+
         struct dj_internal_edit* const grown =
             realloc(_edits->list,
                     capacity * sizeof(*grown));
@@ -4365,15 +4367,17 @@ d_internal_write_assets(
                         if ( (has_props) &&
                              (change->measured) )
                         {
-                            char                     file[600]   = {0};
-                            char*                    old         = d_internal_attribute(&props,
-                                                                                        "file");
-                            const unsigned long long samples     =
+                            char  file[600] = {0};
+                            char* old       = d_internal_attribute(&props,
+                                                                   "file");
+
+                            const unsigned long long samples =
                                 change->facts.samples;
-                            const long               start_point = d_internal_long_attribute(
-                                              &props,
-                                              "startPt",
-                                              (long)D_INTERNAL_START_POINT);
+
+                            const long start_point = d_internal_long_attribute(
+                                &props,
+                                "startPt",
+                                (long)D_INTERNAL_START_POINT);
 
                             (void)snprintf(file,
                                            sizeof(file),
@@ -5370,11 +5374,13 @@ d_internal_replace(
     const bool                           measured = d_audio_facts(_bytes,
                                                                   _length,
                                                                   &facts);
-    char* const                          full     = (_source) ? d_fs_full_path(_source) : NULL;
-    const char* const                    named    = (full) ? full : (_source) ? _source : "";
-    struct dj_internal_addition* const   added    = d_internal_addition_of(state,
-                                                                           _media);
-    unsigned char                        md5[16]  = {0};
+
+    char* const       full  = (_source) ? d_fs_full_path(_source) : NULL;
+    const char* const named = (full) ? full : (_source) ? _source : "";
+
+    struct dj_internal_addition* const added   = d_internal_addition_of(state,
+                                                                        _media);
+    unsigned char                      md5[16] = {0};
 
     d_internal_md5(_bytes,
                    _length,

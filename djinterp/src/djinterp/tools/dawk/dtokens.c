@@ -1518,9 +1518,10 @@ d_internal_tokens_space_call(
 {
     const struct dj_token* const token    = &_file->tokens[_at];
     const struct dj_token* const previous = &_file->tokens[_state->previous];
-    const bool                   spaced   = ((token->flags & D_TOKEN_FLAG_LEADING_SPACE) != 0u);
-    const bool                   outer    = (_state->call_depth == 1);
-    int                          space    = (spaced) ? 1 : 0;
+
+    const bool spaced = ((token->flags & D_TOKEN_FLAG_LEADING_SPACE) != 0u);
+    const bool outer  = (_state->call_depth == 1);
+    int        space  = (spaced) ? 1 : 0;
 
     // spaces around a call's commas and parentheses do not count
     if ( (outer) &&
@@ -2452,8 +2453,9 @@ d_internal_moved_line_delta(
 )
 {
     const struct dj_internal_side* const before = &_moved->before;
-    const size_t                         first  = before->line[before->code[_c]];
-    const size_t                         h      = before->of[first];
+
+    const size_t first = before->line[before->code[_c]];
+    const size_t h     = before->of[first];
 
     if ( (h == D_INTERNAL_MOVED_NONE) ||
          (!d_internal_moved_first(&_moved->after,
@@ -3049,8 +3051,9 @@ d_internal_moved_ref(
     const struct dj_tokens_file* const before = _moved->before.file;
     const struct dj_tokens_file* const after  = _moved->after.file;
     const size_t                       c      = _moved->before.of[_r];
-    const size_t                       a      = (c != D_INTERNAL_MOVED_NONE) ? _moved->after.code[c]
-                                                                             : _map[_r];
+
+    const size_t a = (c != D_INTERNAL_MOVED_NONE) ? _moved->after.code[c]
+                                                  : _map[_r];
 
     if ( (a == D_INTERNAL_MOVED_NONE) ||
          (!_moved->after.first[a]) )
@@ -3086,10 +3089,11 @@ d_internal_moved_comment(
     const struct dj_token* const       k      = &before->tokens[_k];
     const struct dj_token* const       to     =
         &_moved->after.file->tokens[_map[_k]];
-    const int                          moved  = (int)to->span.column - (int)k->span.column;
-    size_t                             next   = _k + 1u;
-    int                                delta  = 0;
-    uint32_t                           line   = 0u;
+
+    const int moved = (int)to->span.column - (int)k->span.column;
+    size_t    next  = _k + 1u;
+    int       delta = 0;
+    uint32_t  line  = 0u;
 
     while ( (next < before->count) &&
             (before->tokens[next].span.line <= k->end_line) )
@@ -3166,10 +3170,11 @@ d_internal_moved_comments(
 {
     const struct dj_tokens_file* const before = _moved->before.file;
     const struct dj_tokens_file* const after  = _moved->after.file;
-    size_t* const                      map    = malloc(((before->count) ? before->count : 1u) *
-                                                       sizeof(size_t));
-    size_t                             b      = 0u;
-    size_t                             a      = 0u;
+
+    size_t* const map = malloc(((before->count) ? before->count : 1u) *
+                               sizeof(size_t));
+    size_t        b   = 0u;
+    size_t        a   = 0u;
 
     // no room for the map
     if (!map)
@@ -3395,7 +3400,7 @@ d_internal_moved_files(
         {
             (void)fprintf(_report,
                           "%s: not the same tokens as %s, and only "
-                 "files that are can be compared line by line\n",
+                          "files that are can be compared line by line\n",
                           _after->path,
                           _before->path);
             result = 1;

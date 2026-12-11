@@ -592,11 +592,11 @@ d_internal_index_read(
 
     const char* const        named = getenv("GIT_INDEX_FILE");
     char* const              path  = ( (named)            &&
-                                (named[0] != '\0') )
-                              ? d_git_path_join("",
-                                                named)
-                              : d_git_path_join(_repo->git_dir,
-                                                "index");
+                                       (named[0] != '\0') )
+                                   ? d_git_path_join("",
+                                                     named)
+                                   : d_git_path_join(_repo->git_dir,
+                                                     "index");
     struct dj_internal_index index = {0};
     struct dj_git_file_info  info  = {0};
     uint32_t                 count = 0u;
@@ -1358,15 +1358,17 @@ d_internal_scope_file(
         return true;
     }
 
-    char* const                          name   = d_internal_under_work_tree(_repo,
-                                                                             _path);
+    char* const name = d_internal_under_work_tree(_repo,
+                                                  _path);
+
     const struct dj_internal_rule_source source = { name, _path, "", _kind,
                                                    true,
                                                    D_INTERNAL_FROM_FILE };
-    const bool                           added  = ( (name) &&
-                                                    (d_internal_scope_add(_repo,
-                                                                          _scopes,
-                                                                          &source)) );
+
+    const bool added = ( (name) &&
+                         (d_internal_scope_add(_repo,
+                                               _scopes,
+                                               &source)) );
 
     free(name);
 
@@ -1398,11 +1400,11 @@ d_internal_scope_directories(
 )
 {
     const char* const           file  = (_kind == D_GIT_TEXT_IGNORE)
-                                       ? ".gitignore"
-                                       : ".gitattributes";
+                                      ? ".gitignore"
+                                      : ".gitattributes";
     const enum dj_internal_from from  = (_kind == D_GIT_TEXT_IGNORE)
-                                       ? D_INTERNAL_FROM_WORK_IGNORE
-                                       : (_repo->attr_from_tree)
+                                      ? D_INTERNAL_FROM_WORK_IGNORE
+                                      : (_repo->attr_from_tree)
                                          ? D_INTERNAL_FROM_TREE
                                          : D_INTERNAL_FROM_WORK_ATTRIBUTES;
     struct dj_git_buffer        base  = {0};
@@ -1429,13 +1431,14 @@ d_internal_scope_directories(
                                _path,
                                at);
 
-        char* const                          name   = d_git_path_join((base.text) ? base.text : "",
-                                                                      file);
-        char* const                          where  = ( (name)             &&
-                                                        (_repo->work_tree) )
-                                                      ? d_git_path_join(_repo->work_tree,
-                                                                        name)
-                                                      : NULL;
+        char* const name  = d_git_path_join((base.text) ? base.text : "",
+                                            file);
+        char* const where = ( (name)             &&
+                              (_repo->work_tree) )
+                            ? d_git_path_join(_repo->work_tree,
+                                              name)
+                            : NULL;
+
         const struct dj_internal_rule_source source =
             { name, where, (base.text) ? base.text : "", _kind, (at == 0u),
               from };
@@ -1507,12 +1510,12 @@ d_git_repo_ignored(
               (info.kind == D_GIT_FILE_DIRECTORY) ) );
     free(where);
 
-    char* const                    exclude  = d_internal_user_file(_repo,
-                                                                   "core.excludesfile",
-                                                                   "git/ignore");
-    char* const                    info_dir = d_git_path_join(_repo->common_dir,
-                                                              "info/exclude");
-    const bool                     scoped   =
+    char* const exclude  = d_internal_user_file(_repo,
+                                                "core.excludesfile",
+                                                "git/ignore");
+    char* const info_dir = d_git_path_join(_repo->common_dir,
+                                           "info/exclude");
+    const bool  scoped   =
         ( (info_dir) &&
           (d_internal_scope_file(_repo,
                                  &scopes,
@@ -1527,10 +1530,11 @@ d_git_repo_ignored(
                                         _path,
                                         length,
                                         D_GIT_TEXT_IGNORE)) );
-    const struct dj_git_text_query query    = { _path, length, dir,
-                                               d_git_repo_flag(_repo,
-                                                               "core.ignorecase",
-                                                               false) };
+
+    const struct dj_git_text_query query = { _path, length, dir,
+                                            d_git_repo_flag(_repo,
+                                                            "core.ignorecase",
+                                                            false) };
 
     d_internal_scopes_point(_repo,
                             &scopes);
@@ -1591,18 +1595,19 @@ d_internal_attribute_source(
                : true;
     }
 
-    const char* const env                             = getenv("GIT_ATTR_SOURCE");
-    bool              set                             = false;
-    const char* const value                           = d_git_repo_config(
+    const char* const env   = getenv("GIT_ATTR_SOURCE");
+    bool              set   = false;
+    const char* const value = d_git_repo_config(
         _repo,
         "attr.tree",
         &set);
-    const char* const name                            = (env) ? env
-                                    : ( (set)   &&
-                                        (value) )
-                                      ? value
-                                      : (!_repo->work_tree) ? "HEAD" : NULL;
-    char              hex[(2u * D_GIT_OID_MOST) + 8u] = {0};
+    const char* const name  = (env) ? env
+                            : ( (set)   &&
+                                (value) )
+                            ? value
+                            : (!_repo->work_tree) ? "HEAD" : NULL;
+
+    char hex[(2u * D_GIT_OID_MOST) + 8u] = {0};
 
     _repo->attr_source_read = true;
 
@@ -3307,8 +3312,8 @@ d_internal_submodule_changed(
               "diff.ignoresubmodules",
               &set);
     enum dj_internal_ignoring       ignoring = (set)
-                                              ? d_internal_ignoring_of(value)
-                                              : D_INTERNAL_IGNORE_NONE;
+                                             ? d_internal_ignoring_of(value)
+                                             : D_INTERNAL_IGNORE_NONE;
     const enum dj_internal_ignoring own      =
         d_internal_gitmodules_ignore(_repo,
                                      _entry->path);
@@ -4373,19 +4378,20 @@ d_internal_status_tracked(
             ++next;
         }
 
-        const struct dj_internal_tree_file* const head  =
+        const struct dj_internal_tree_file* const head =
             (order == 0) ? &_head->items[file] : NULL;
-        const char* const                         code  = d_internal_unmerged_code(mask);
-        const char                                index = (mask != 0u) ? code[0]
-                                                        : d_internal_against_head(_repo,
-                                                                                  entry,
-                                                                                  head);
-        const char                                work  = (mask != 0u) ? code[1]
-                                                        : ( (entry->skip_worktree)
-                                                            ? ' '
-                                                            : d_internal_against_work(_repo,
-                                                                                      entry,
-                                                                                      _untracked) );
+
+        const char* const code  = d_internal_unmerged_code(mask);
+        const char        index = (mask != 0u) ? code[0]
+                                : d_internal_against_head(_repo,
+                                                          entry,
+                                                          head);
+        const char        work  = (mask != 0u) ? code[1]
+                                : ( (entry->skip_worktree)
+                                    ? ' '
+                                    : d_internal_against_work(_repo,
+                                                              entry,
+                                                              _untracked) );
 
         // a line when anything changed
         if ( (index != ' ') ||
@@ -4450,14 +4456,15 @@ d_git_repo_status(
 
     struct dj_internal_untracked walk = { _repo, _options, &untracked,
                                          &ignored };
-    bool                         went = ( (d_internal_status_tracked(
-        _repo,
-        &head,
-        (_options->untracked != D_GIT_UNTRACKED_NO),
-        _out))                                                              &&
-                                          ( (_options->untracked == D_GIT_UNTRACKED_NO) ||
-                                            (d_internal_walk_tracked(&walk,
-                                                                     "")) ) );
+
+    bool went = ( (d_internal_status_tracked(
+                       _repo,
+                       &head,
+                       (_options->untracked != D_GIT_UNTRACKED_NO),
+                       _out))                                        &&
+                  ( (_options->untracked == D_GIT_UNTRACKED_NO) ||
+                    (d_internal_walk_tracked(&walk,
+                                             "")) ) );
 
     d_internal_tree_files_free(&head);
     went = ( (went) &&

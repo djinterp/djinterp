@@ -415,7 +415,7 @@ d_internal_fail(
         {
             _parser->error->line    = _parser->line;
             _parser->error->column  = (uint32_t)(_parser->at
-                                               - _parser->line_start) + 1u;
+                                                 - _parser->line_start) + 1u;
             _parser->error->message = _message;
         }
     }
@@ -1597,9 +1597,9 @@ d_internal_selector_list(
     for (uint32_t at = 0; at < count; ++at)
     {
         struct dj_dss_selector copy =
-            *(const struct dj_dss_selector*)(_parser->sheet->selectors.data +
-                                            (read[at] *
-                                             _parser->sheet->selectors.stride));
+            *(const struct dj_dss_selector*)(
+                _parser->sheet->selectors.data +
+                (read[at] * _parser->sheet->selectors.stride));
 
         copy.leading = leading[at];
 
@@ -2594,7 +2594,7 @@ d_dss_warning_at(
     }
 
     return (const struct dj_dss_warning*)(_sheet->warnings.data +
-                                         (_at * _sheet->warnings.stride));
+                                          (_at * _sheet->warnings.stride));
 }
 
 /*

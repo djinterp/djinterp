@@ -10,8 +10,9 @@
 * instead and proves each reading sound: every element lies within its
 * parent, its tags where its places say, its name the one its end tag
 * repeats, and its line the one its offset gives.  With --dump, it prints a
-* file's element tree as tests/djinterp/tools/dawk/ext/msvs/xml_tree.py prints the
-* same file's, read by Python's own XML parser, so the two can be compared.
+* file's element tree as tests/djinterp/tools/dawk/ext/msvs/xml_tree.py prints
+* the same file's, read by Python's own XML parser, so the two can be
+* compared.
 *
 *   test_dmsvs                    the unit checks
 *   test_dmsvs --corpus <dir>...  every Visual Studio file under each
@@ -429,8 +430,9 @@ d_tests_slnx(void)
                                  "app") == 0) &&
                          (strcmp(p[0].path,
                                  "app/app.vcxproj") == 0) &&
-                         (strcmp(p[0].type,
-                                 "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0) &&
+                         (strcmp(
+                              p[0].type,
+                              "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0) &&
                          (strcmp(p[0].id,
                                  "ab-cd") == 0) &&
                          (strcmp(p[0].folder,
@@ -469,7 +471,7 @@ d_tests_slnx(void)
                                        "<Folder")) &&
                        (d_tests_starts(&text[msvs.folders[0].end],
                                        "\n"
-           "</Solution>")) &&
+                                       "</Solution>")) &&
                        (d_tests_starts(&text[p[0].start],
                                        "<Project ")) &&
                        (d_tests_starts(&text[p[0].end],
@@ -553,8 +555,9 @@ d_tests_sln(void)
                                  "app") == 0) &&
                          (strcmp(p[0].path,
                                  "app\\app.vcxproj") == 0) &&
-                         (strcmp(p[0].id,
-                                 "11111111-0000-0000-0000-000000000001") == 0) &&
+                         (strcmp(
+                              p[0].id,
+                              "11111111-0000-0000-0000-000000000001") == 0) &&
                          (p[0].line == 5u) ),
                        "the projects, the folders not among them");
         d_tests_check( (strcmp(p[1].folder,

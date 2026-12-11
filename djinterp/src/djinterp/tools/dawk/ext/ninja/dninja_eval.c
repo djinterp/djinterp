@@ -2169,12 +2169,13 @@ d_internal_pool(
     size_t                           _env
 )
 {
-    const struct dj_ninja* const ninja        = &_graph->files[_file].records;
-    const char* const            name         = &ninja->text[_statement->name_start];
-    const size_t                 span         = _statement->name_end -
-                                         _statement->name_start;
-    int                          depth        = -1;
-    char                         message[256] = {0};
+    const struct dj_ninja* const ninja = &_graph->files[_file].records;
+    const char* const            name  = &ninja->text[_statement->name_start];
+    const size_t                 span  = _statement->name_end -
+                                  _statement->name_start;
+    int                          depth = -1;
+
+    char message[256] = {0};
 
     // a pool already
     if (d_internal_find_pool(_graph,
@@ -2646,9 +2647,10 @@ d_internal_edge_paths(
     size_t                           _line
 )
 {
-    struct dj_internal_edge* const edge         = &_graph->edges[_edge];
-    const struct dj_ninja* const   ninja        = &_graph->files[edge->file].records;
-    char                           message[640] = {0};
+    struct dj_internal_edge* const edge  = &_graph->edges[_edge];
+    const struct dj_ninja* const   ninja = &_graph->files[edge->file].records;
+
+    char message[640] = {0};
 
     // each path of the sections, in order
     for (size_t at = 0; at < _statement->path_count; ++at)
@@ -3095,10 +3097,11 @@ d_internal_partial(
     size_t                 _env
 )
 {
-    struct dj_ninja* const           ninja        = &_graph->files[_file].records;
-    const size_t                     index        = ninja->statement_count;
-    const struct dj_ninja_statement* statement    = &ninja->statements[index];
-    char                             message[256] = {0};
+    struct dj_ninja* const           ninja     = &_graph->files[_file].records;
+    const size_t                     index     = ninja->statement_count;
+    const struct dj_ninja_statement* statement = &ninja->statements[index];
+
+    char message[256] = {0};
 
     // a table of what each kind does before it is whole
     if ( (statement->kind == D_NINJA_BUILD) &&

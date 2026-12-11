@@ -1900,8 +1900,10 @@ d_msvs_doc_remove(
     bool                                only   = (parent->child_count == 1u);
 
     // whether the parent holds anything besides it
-    for (size_t at = parent->content_start; ( (only)                     &&
-                                              (at < parent->content_end) ); ++at)
+    for (size_t at = parent->content_start;
+         ( (only)                     &&
+           (at < parent->content_end) );
+         ++at)
     {
         // the parent holds nothing else but space
         only = ( ( (at >= element->start) &&

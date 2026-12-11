@@ -2713,15 +2713,16 @@ d_internal_add_element(
         (const char* const*)&texts[3],
         (_count > 3u) ? ((_count - 3u) / 2u) : 0u
     };
-    const size_t                     parent  = (_before) ? at.records->elements[at.element].parent
-                                                         : at.element;
-    const size_t                     made    = (ok)
-                                             ? d_msvs_doc_insert(at.doc,
-                                                                 parent,
-                                                                 (_before) ? at.element
-                                                                           : D_MSVS_NONE,
-                                                                 &element)
-                                             : D_MSVS_NONE;
+
+    const size_t parent = (_before) ? at.records->elements[at.element].parent
+                                    : at.element;
+    const size_t made   = (ok)
+                        ? d_msvs_doc_insert(at.doc,
+                                            parent,
+                                            (_before) ? at.element
+                                                      : D_MSVS_NONE,
+                                            &element)
+                        : D_MSVS_NONE;
 
     // the copies are freed, whether or not the element was added
     for (size_t at_arg = 1u; at_arg < _count; ++at_arg)

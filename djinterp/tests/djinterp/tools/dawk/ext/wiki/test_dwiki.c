@@ -1253,9 +1253,9 @@ d_tests_mediawiki_magic(void)
     // each kind, by MediaWiki's words
     if (d_tests_read(&wiki,
                      "{{PAGENAME}} {{pagename}} {{lc:X}} "
-              "{{safesubst:Foo|x}} {{subst:Bar}} {{msgnw:Baz}} "
-              "{{1x<!-- c -->\n|a}} {{CURRENTMONTHNAMEGEN}} "
-              "{{#if:a|b}}\n",
+                     "{{safesubst:Foo|x}} {{subst:Bar}} {{msgnw:Baz}} "
+                     "{{1x<!-- c -->\n|a}} {{CURRENTMONTHNAMEGEN}} "
+                     "{{#if:a|b}}\n",
                      D_WIKI_MEDIAWIKI,
                      "magic words"))
     {
@@ -1307,7 +1307,7 @@ d_tests_mediawiki_headings(void)
     // anchors told apart without ASCII's case, each number one not taken
     if ( (d_tests_read(&wiki,
                        "== a ==\n== A ==\n== a_2 ==\n== b ==\n"
-                "== 0 ==\n== &nbsp; X &nbsp; ==\n",
+                       "== 0 ==\n== &nbsp; X &nbsp; ==\n",
                        D_WIKI_MEDIAWIKI,
                        "anchors"))  &&
          (wiki.heading_count == 6u) )
@@ -1330,9 +1330,9 @@ d_tests_mediawiki_headings(void)
     // which headings are the page's own
     if (d_tests_read(&wiki,
                      "[[link\n== One ==\n{{x|\n== Two ==\n}}\n"
-              "<includeonly>\n== Three ==\n[[In Only]]\n"
-              "</includeonly>\n== [[Foo|\nbar]] ==\n"
-              "===a -{b===\n",
+                     "<includeonly>\n== Three ==\n[[In Only]]\n"
+                     "</includeonly>\n== [[Foo|\nbar]] ==\n"
+                     "===a -{b===\n",
                      D_WIKI_MEDIAWIKI,
                      "headings"))
     {
@@ -1389,9 +1389,9 @@ d_tests_mediawiki_urls(void)
     // what ends a URL
     if (d_tests_read(&wiki,
                      "http://e.example/x''y''\n\n"
-              "http://e.example/a&amp;\n\nhttp://e.example/z\\\n\n"
-              "[http://[::1]/p x] [[//e.example/r]]\n\n"
-              "{|\n| http://e.example/t||next\n|}\n",
+                     "http://e.example/a&amp;\n\nhttp://e.example/z\\\n\n"
+                     "[http://[::1]/p x] [[//e.example/r]]\n\n"
+                     "{|\n| http://e.example/t||next\n|}\n",
                      D_WIKI_MEDIAWIKI,
                      "URLs"))
     {
@@ -1423,7 +1423,7 @@ d_tests_mediawiki_urls(void)
     // titles percent-decoded, and {{!}} the pipe
     if (d_tests_read(&wiki,
                      "[[7%25 Solution]] [[Category%3AFoo]] "
-              "[[Main Page{{!}}Else]] [[7%2525 Bad]]\n",
+                     "[[Main Page{{!}}Else]] [[7%2525 Bad]]\n",
                      D_WIKI_MEDIAWIKI,
                      "titles"))
     {
@@ -1463,10 +1463,10 @@ d_tests_mediawiki_images(void)
     // link=, a caption shown, a gallery
     if (d_tests_read(&wiki,
                      "[[File:A.png|link=Page Z|thumb|cap "
-              "http://e.example/c]] [[File:A.png|link=https://e."
-              "example/o|plain http://e.example/n]]\n"
-              "<gallery>\nB.png|caption [[In Gallery]]\n"
-              "</gallery>\n",
+                     "http://e.example/c]] [[File:A.png|link=https://e."
+                     "example/o|plain http://e.example/n]]\n"
+                     "<gallery>\nB.png|caption [[In Gallery]]\n"
+                     "</gallery>\n",
                      D_WIKI_MEDIAWIKI,
                      "images"))
     {
@@ -1664,7 +1664,7 @@ d_tests_link_reads(
     (void)snprintf(what,
                    sizeof(what),
                    "a link to [%s#%s] shown as [%s] "
-"reads back, in %s",
+                   "reads back, in %s",
                    _page,
                    (_anchor) ? _anchor : "",
                    (_label) ? _label : "",
@@ -2305,16 +2305,17 @@ d_tests_doc_markdown_sections(
     struct dj_wiki_doc* _doc
 )
 {
-    const char* const head       = "# Title\n\nIntro a link and [[Added|New Page]]"
-                             " and [[Shown|New Page#sec]].\n\n";
-    const char* const tail       = "## Notes\n\n[r]: https://new.example.com\n"
-                             "See [ref][r].\n";
-    char              want[1024] = {0};
+    const char* const head = "# Title\n\nIntro a link and [[Added|New Page]]"
+                       " and [[Shown|New Page#sec]].\n\n";
+    const char* const tail = "## Notes\n\n[r]: https://new.example.com\n"
+                       "See [ref][r].\n";
+
+    char want[1024] = {0};
 
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n### Sub\n\n"
-"sub text\n\n%s",
+                   "sub text\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2341,7 +2342,7 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"### Subsection # #\n\nsub text\n\n%s",
+                   "### Subsection # #\n\nsub text\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2354,8 +2355,8 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"### Subsection # #\n\nsub text\n\n## Inserted\n\n"
-"Its body.\n\n%s",
+                   "### Subsection # #\n\nsub text\n\n## Inserted\n\n"
+                   "Its body.\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2370,9 +2371,9 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"<!-- dawk:begin api -->\nmade\n<!-- dawk:end api -->\n\n"
-"### Subsection # #\n\nsub text\n\n## Inserted\n\n"
-"Its body.\n\n%s",
+                   "<!-- dawk:begin api -->\nmade\n<!-- dawk:end api -->\n\n"
+                   "### Subsection # #\n\nsub text\n\n## Inserted\n\n"
+                   "Its body.\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2394,10 +2395,10 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"<!-- dawk:begin api -->\nremade\ntwice\n"
-"<!-- dawk:end api -->\n\n"
-"### Subsection # #\n\nsub text\n\n## Inserted\n\n"
-"Its body.\n\n%s",
+                   "<!-- dawk:begin api -->\nremade\ntwice\n"
+                   "<!-- dawk:end api -->\n\n"
+                   "### Subsection # #\n\nsub text\n\n## Inserted\n\n"
+                   "Its body.\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2417,9 +2418,9 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"<!-- dawk:begin api -->\nremade\ntwice\n"
-"<!-- dawk:end api -->\n\n## Inserted\n\n"
-"Its body.\n\n%s",
+                   "<!-- dawk:begin api -->\nremade\ntwice\n"
+                   "<!-- dawk:end api -->\n\n## Inserted\n\n"
+                   "Its body.\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -2431,7 +2432,7 @@ d_tests_doc_markdown_sections(
     (void)snprintf(want,
                    sizeof(want),
                    "%s## Usage\n\nNew text.\n\n"
-"remade\ntwice\n\n## Inserted\n\nIts body.\n\n%s",
+                   "remade\ntwice\n\n## Inserted\n\nIts body.\n\n%s",
                    head,
                    tail);
     d_tests_changed(_doc,
@@ -3275,7 +3276,7 @@ d_tests_compare_names(
 // dj_tests_fn_page
 //   function: what a walk does with each page it finds.
 typedef void (*dj_tests_fn_page)(const char*            _path,
-                                struct dj_tests_counts* _counts);
+                                 struct dj_tests_counts* _counts);
 
 /**
  * @brief Every page under a directory, in name order, given to `_each`: a file

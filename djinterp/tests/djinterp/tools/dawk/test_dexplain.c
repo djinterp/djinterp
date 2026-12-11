@@ -589,15 +589,16 @@ d_tests_storyboard(void)
 
     for (size_t at = 0u; at < (sizeof(cases) / sizeof(cases[0])); ++at)
     {
-        struct dj_awk_explanation* const ex   =
+        struct dj_awk_explanation* const ex =
             d_awk_explain(cases[at].program,
                           strlen(cases[at].program),
                           "-");
-        char* const                      text = (ex) ? d_awk_explain_text(ex,
-                                                                          NULL) : NULL;
-        const int                        same = ( (text) &&
-                                                  (strcmp(text,
-                                                          cases[at].storyboard) == 0) );
+
+        char* const text = (ex) ? d_awk_explain_text(ex,
+                                                     NULL) : NULL;
+        const int   same = ( (text) &&
+                             (strcmp(text,
+                                     cases[at].storyboard) == 0) );
 
         d_tests_check(same,
                       "storyboard: read aloud as expected");
@@ -697,13 +698,14 @@ static
 void
 d_tests_json(void)
 {
-    const char* const                source = "/a\"b/ { print \"tab\\there\" }  # \"q\"\n";
-    struct dj_awk_explanation* const ex     = d_awk_explain(source,
-                                                            strlen(source),
-                                                            "-");
-    char* const                      json   = (ex) ? d_awk_explain_json(
-            ex,
-            NULL) : NULL;
+    const char* const source = "/a\"b/ { print \"tab\\there\" }  # \"q\"\n";
+
+    struct dj_awk_explanation* const ex   = d_awk_explain(source,
+                                                          strlen(source),
+                                                          "-");
+    char* const                      json = (ex) ? d_awk_explain_json(
+          ex,
+          NULL) : NULL;
 
     d_tests_check(json != NULL,
                   "json: rendered");

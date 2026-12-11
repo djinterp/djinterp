@@ -89,8 +89,9 @@ d_tests_dawk_output_redirected
 bool
 d_tests_dawk_output_redirected(void)
 {
-    static const char       path[] = D_TEST_OUTPUT_DIR "/dawk_host_redirected.txt";
-    struct d_tests_dawk_run run    = {0};
+    static const char path[] = D_TEST_OUTPUT_DIR "/dawk_host_redirected.txt";
+
+    struct d_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print \"to file\" > path; "

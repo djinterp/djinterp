@@ -75,17 +75,18 @@ TABLE OF CONTENTS
 // dj_schema_evaluate_fn
 //   type: evaluates one declaration at one node; sets *_out_evaluated false
 // when the declaration says nothing there.
-typedef bool (*dj_schema_evaluate_fn)(const struct dj_dss_sheet*       _sheet,
-                                     struct dj_node_tree*             _tree,
-                                     uint32_t                        _node,
-                                     const struct dj_dss_declaration* _decl,
-                                     bool*                           _out_evaluated);
+typedef bool (*dj_schema_evaluate_fn)(
+             const struct dj_dss_sheet*       _sheet,
+             struct dj_node_tree*             _tree,
+             uint32_t                         _node,
+             const struct dj_dss_declaration* _decl,
+             bool*                            _out_evaluated);
 // 1.1.2
 // dj_schema_check_fn
 //   type: checks a declaration's value at load; sets *_out_why on refusal.
 typedef bool (*dj_schema_check_fn)(const struct dj_dss_sheet*       _sheet,
-                                  const struct dj_dss_declaration* _decl,
-                                  const char**                    _out_why);
+                                   const struct dj_dss_declaration* _decl,
+                                   const char**                    _out_why);
 
 // 1.2    Records
 //------------------------------------------------------------------------------

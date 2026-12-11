@@ -1039,10 +1039,11 @@ d_internal_find_end(
         return false;
     }
 
-    const bool found = d_internal_read_at(_zip,
-                                          (unsigned long)(_zip->file_size - window),
-                                          tail,
-                                          (size_t)window);
+    const bool found = d_internal_read_at(
+                           _zip,
+                           (unsigned long)(_zip->file_size - window),
+                           tail,
+                           (size_t)window);
 
     // the last signature in the window is the record; a comment may hold
     // the signature's bytes, so the search starts from the end
@@ -1880,9 +1881,10 @@ d_internal_write_directory(
 
     for (size_t at = 0; at < _zip->count; ++at)
     {
-        const struct dj_internal_zip_entry* const entry       = &_zip->entries[at];
-        const size_t                              name_length = strlen(entry->name);
-        unsigned char                             record[46]  = {0};
+        const struct dj_internal_zip_entry* const entry = &_zip->entries[at];
+
+        const size_t  name_length = strlen(entry->name);
+        unsigned char record[46]  = {0};
 
         d_internal_put32(&record[0],
                          D_INTERNAL_ZIP_CENTRAL);

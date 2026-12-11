@@ -553,6 +553,11 @@ d_internal_claims(
  * one's finding at the earlier one's level.  An exemption - a rule holding
  * nothing but a severity - still outranks every rule below it, which is how a
  * sheet turns a subtree off.
+ *
+ * Long as one walk over the node's matches, best first, judges each severity
+ * declaration where it stands: whose claims it scopes, whether its level is
+ * one the sheet names, and whether its list covers the property; the walk
+ * stops at the first that covers it.
  */
 static
 enum dj_check_severity
@@ -1344,7 +1349,7 @@ d_internal_expand(
             (void)snprintf(_x->error,
                            sizeof(_x->error),
                            "%s: imports itself "
-"by way of %s",
+                           "by way of %s",
                            _path,
                            _x->stack[_x->depth - 1u]);
 
@@ -1358,7 +1363,7 @@ d_internal_expand(
         (void)snprintf(_x->error,
                        sizeof(_x->error),
                        "%s: imports nest more "
-"than %u deep",
+                       "than %u deep",
                        _path,
                        D_CHECK_IMPORT_DEPTH_MAX);
 
@@ -1517,7 +1522,7 @@ d_internal_expand(
                 (void)snprintf(_x->error,
                                sizeof(_x->error),
                                "%s:%u: @import "
- "needs a quoted path",
+                               "needs a quoted path",
                                _path,
                                line);
                 ok = false;
@@ -1847,10 +1852,10 @@ d_internal_tokens_command(
     {
         (void)fprintf(stderr,
                       "usage: dcheck --tokens <file>\n"
-              "       dcheck --same-tokens <before> <after>\n"
-              "       dcheck --moved-lines <before> <after>\n"
-              "       dcheck --clang-tokens=<dump> <file>\n"
-              "       dcheck --renumber --base <tree>\n");
+                      "       dcheck --same-tokens <before> <after>\n"
+                      "       dcheck --moved-lines <before> <after>\n"
+                      "       dcheck --clang-tokens=<dump> <file>\n"
+                      "       dcheck --renumber --base <tree>\n");
 
         return 2;
     }
@@ -1994,7 +1999,7 @@ main(
     {
         (void)fprintf(stderr,
                       "usage: dcheck [--settings] [--name=value ...] "
-              "<sheet.dss> <root>\n");
+                      "<sheet.dss> <root>\n");
 
         return 2;
     }
@@ -2210,7 +2215,7 @@ main(
         D_INTERNAL_WHERE(bad_line);
         (void)fprintf(stderr,
                       "%s: selector '%s' is not supported and "
-              "would match nothing\n",
+                      "would match nothing\n",
                       where,
                       bad_name);
         d_dss_free(sheet);
@@ -2270,7 +2275,7 @@ main(
                 D_INTERNAL_WHERE(declaration->line);
                 (void)fprintf(stderr,
                               "%s: severity must be off, advise, "
-                      "warn or error\n",
+                              "warn or error\n",
                               where);
                 d_dss_free(sheet);
                 d_internal_expansion_free(&expansion);

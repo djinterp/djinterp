@@ -1619,14 +1619,15 @@ d_internal_check_bindings(
     {
         const struct dj_ninja_binding* const binding =
             &ninja->bindings[statement->first_binding + at];
-        const char* const                    name    = &_reader->text[binding->name_start];
-        const size_t                         span    = binding->name_end - binding->name_start;
-        const bool                           own     = (_kind == D_NINJA_RULE)
-                                                           ? d_ninja_is_reserved(name,
-                                                                                 span)
-                                                           : d_internal_binding_is(_reader,
-                                                                                   binding,
-                                                                                   "depth");
+
+        const char* const name = &_reader->text[binding->name_start];
+        const size_t      span = binding->name_end - binding->name_start;
+        const bool        own  = (_kind == D_NINJA_RULE)
+                                     ? d_ninja_is_reserved(name,
+                                                           span)
+                                     : d_internal_binding_is(_reader,
+                                                             binding,
+                                                             "depth");
 
         depth = ( (depth) ||
                   (own) );

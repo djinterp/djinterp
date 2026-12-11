@@ -1621,11 +1621,13 @@ d_tests_slide_xml(
         for (unsigned k = 0; ( (k < 2u)          &&
                                (slide->layer[k]) ); ++k)
         {
-            const struct d_tests_clip* const clip         =
+            const struct d_tests_clip* const clip =
                 &CLIPS[slide->layer_clip[k]];
-            const long                       ends         = clip->start + d_tests_clip_ms(clip->frames);
-            const long                       grid         = ((ends + 249L) / 250L) * 250L;
-            char                             layer[2][40] = {0};
+
+            const long ends = clip->start + d_tests_clip_ms(clip->frames);
+            const long grid = ((ends + 249L) / 250L) * 250L;
+
+            char layer[2][40] = {0};
 
             d_tests_guid(layer[0],
                          30u + k,
@@ -1679,9 +1681,9 @@ d_tests_make_course(
 
     d_tests_say(&xml,
                 "%s<Types xmlns=\"http://schemas.openxmlformats.org/"
-          "package/2006/content-types\"><Default Extension=\"xml\" "
-          "ContentType=\"application/story+xml\" /><Default "
-          "Extension=\"mp3\" ContentType=\"audio/mp3\" /></Types>",
+                "package/2006/content-types\"><Default Extension=\"xml\" "
+                "ContentType=\"application/story+xml\" /><Default "
+                "Extension=\"mp3\" ContentType=\"audio/mp3\" /></Types>",
                 XML_HEAD);
     ok = ( (ok)                       &&
            (xml.ok)                   &&
@@ -1743,7 +1745,7 @@ d_tests_make_course(
     {
         d_tests_say(&xml,
                     "<Relationship Type=\"slide\" Target=\"/story/"
-              "slides/slide%zu.xml\" Id=\"S%zu\" />",
+                    "slides/slide%zu.xml\" Id=\"S%zu\" />",
                     at + 1u,
                     at + 1u);
     }
@@ -1802,7 +1804,7 @@ d_tests_make_course(
             {
                 d_tests_say(&xml,
                             "<Relationship Type=\"media\" "
-                      "Target=\"/story/media/%s\" Id=\"M%u\" />",
+                            "Target=\"/story/media/%s\" Id=\"M%u\" />",
                             CLIPS[held[k]].name,
                             k);
             }
@@ -1825,7 +1827,7 @@ d_tests_make_course(
     xml.used = 0u;
     d_tests_say(&xml,
                 "%s%s<Relationship Type=\"media\" Target=\"/story/"
-          "media/MUSIC_bed.mp3\" Id=\"M0\" /></Relationships>",
+                "media/MUSIC_bed.mp3\" Id=\"M0\" /></Relationships>",
                 XML_HEAD,
                 RELS_OPEN);
     ok = ( (ok)                       &&

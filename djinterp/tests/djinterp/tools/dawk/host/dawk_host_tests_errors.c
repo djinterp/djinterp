@@ -225,8 +225,9 @@ d_tests_dawk_errors_reset(void)
     d_tests_dawk_close(&run);
 
     // printf "" writes nothing to standard error, and nothing to the sink
-    D_TEST_REQUIRE(d_tests_dawk_open(&run,
-                                     "BEGIN { printf \"\" > \"/dev/stderr\" }"));
+    D_TEST_REQUIRE(d_tests_dawk_open(
+                       &run,
+                       "BEGIN { printf \"\" > \"/dev/stderr\" }"));
     D_TEST_REQUIRE(d_tests_dawk_errors_hold(&run,
                                             &err));
     D_TEST_EXPECT(d_awk_interp_set_error_output(run.interp,

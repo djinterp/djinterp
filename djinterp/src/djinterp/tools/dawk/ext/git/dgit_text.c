@@ -3719,9 +3719,10 @@ d_internal_wild_match(
     const unsigned char*           _t
 )
 {
-    const unsigned char* const start    = _p;
-    const bool                 fold     = ((_wild->flags & D_GIT_TEXT_CASEFOLD) != 0u);
-    const bool                 pathname = ((_wild->flags & D_GIT_TEXT_PATHNAME) != 0u);
+    const unsigned char* const start = _p;
+
+    const bool fold     = ((_wild->flags & D_GIT_TEXT_CASEFOLD) != 0u);
+    const bool pathname = ((_wild->flags & D_GIT_TEXT_PATHNAME) != 0u);
 
     // a pattern byte at a time
     for (; d_internal_at(_p,
@@ -4380,16 +4381,18 @@ d_internal_decide(
     size_t                    _pattern
 )
 {
-    const struct dj_git_text* const         text   = _attrs->scopes[_scope].text;
+    const struct dj_git_text* const text = _attrs->scopes[_scope].text;
+
     const struct dj_git_text_pattern* const record = &text->patterns[_pattern];
 
     // the line's states, its last first
     for (size_t at = record->attribute_count; at-- > 0u;)
     {
-        const struct dj_git_text_attribute* const state  =
+        const struct dj_git_text_attribute* const state =
             &text->attributes[record->first_attribute + at];
-        const char* const                         name   = &text->text[state->name_start];
-        const size_t                              length = state->name_end - state->name_start;
+
+        const char* const name   = &text->text[state->name_start];
+        const size_t      length = state->name_end - state->name_start;
 
         // a higher line decided it already
         if (d_internal_decided_of(&_attrs->decided,
@@ -4462,14 +4465,15 @@ d_internal_compare_values(
     const void* _right
 )
 {
-    const struct dj_git_text_value* const left    = _left;
-    const struct dj_git_text_value* const right   = _right;
-    const size_t                          shorter = (left->name_length < right->name_length)
-                             ? left->name_length
-                             : right->name_length;
-    const int                             order   = memcmp(left->name,
-                                                           right->name,
-                                                           shorter);
+    const struct dj_git_text_value* const left  = _left;
+    const struct dj_git_text_value* const right = _right;
+
+    const size_t shorter = (left->name_length < right->name_length)
+                         ? left->name_length
+                         : right->name_length;
+    const int    order   = memcmp(left->name,
+                                  right->name,
+                                  shorter);
 
     // the bytes they share, then their lengths
     if (order != 0)

@@ -962,16 +962,17 @@ d_tests_one_change(
     const size_t                 count       = cmake->command_count;
     const size_t                 n           = d_tests_random(_fuzz,
                                                               count + 1u);
-    const size_t                 args        = (n < count)
-                                                  ? cmake->commands[n].argument_count
-                                                  : 0u;
-    const size_t                 k           = d_tests_random(_fuzz,
-                                                              args + 1u);
-    const char* const            arg         =
+
+    const size_t      args   = (n < count)
+                                  ? cmake->commands[n].argument_count
+                                  : 0u;
+    const size_t      k      = d_tests_random(_fuzz,
+                                              args + 1u);
+    const char* const arg    =
         arguments[d_tests_random(_fuzz,
                                  sizeof(arguments) /
                                  sizeof(arguments[0]))];
-    size_t                       length      = 0;
+    size_t            length = 0;
 
     (void)d_cmake_doc_text(_doc,
                            &length);

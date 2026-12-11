@@ -2766,19 +2766,20 @@ d_internal_include_only(
     size_t                 _depth
 )
 {
-    const char* const                text   = _mw->text;
-    size_t                           end_at = _end;
-    const bool                       empty  = ( (_open_end >= (_at + 2u))     &&
-                                                (text[_open_end - 2u] == '/') );
-    const size_t                     close  = (empty)
-                                                  ? _open_end
-                                                  : d_internal_find_close_tag(text,
-                                                                              _end,
-                                                                              _open_end,
-                                                                              "includeonly",
-                                                                              11u,
-                                                                              &end_at);
-    const size_t                     inner  = (close == D_WIKI_NONE) ? _end : close;
+    const char* const text   = _mw->text;
+    size_t            end_at = _end;
+    const bool        empty  = ( (_open_end >= (_at + 2u))     &&
+                                 (text[_open_end - 2u] == '/') );
+    const size_t      close  = (empty)
+                                   ? _open_end
+                                   : d_internal_find_close_tag(text,
+                                                               _end,
+                                                               _open_end,
+                                                               "includeonly",
+                                                               11u,
+                                                               &end_at);
+    const size_t      inner  = (close == D_WIKI_NONE) ? _end : close;
+
     struct dj_internal_hidden* const hidden =
         d_internal_hide(_mw,
                         D_INTERNAL_INCLUDED,

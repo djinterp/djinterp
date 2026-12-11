@@ -568,10 +568,11 @@ d_internal_command(
 
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
-    size_t                          files     = d_internal_inline_files(text,
-                                                                        flags,
-                                                                        comment);
-    size_t                          last      = *_index;
+
+    size_t files = d_internal_inline_files(text,
+                                           flags,
+                                           comment);
+    size_t last  = *_index;
 
     statement->text.start = flags;
     statement->orphan     = !_nmake->in_rule;
@@ -651,15 +652,16 @@ d_internal_definition(
                                             (text[stop] == ';') ) ? _line->end
                                                                   : stop;
     const struct dj_make_span empty     = { _line->start, _line->start };
-    const size_t              index     = d_internal_record(
-                                              _nmake,
-                                              _line,
-                                              (separator == comment)
-                                                  ? D_MAKE_EXPANSION
-                                                  : ( rule ? D_MAKE_RULE
-                                                           : D_MAKE_ASSIGNMENT ),
-                                              empty,
-                                              end);
+
+    const size_t index = d_internal_record(
+                             _nmake,
+                             _line,
+                             (separator == comment)
+                                 ? D_MAKE_EXPANSION
+                                 : ( rule ? D_MAKE_RULE
+                                          : D_MAKE_ASSIGNMENT ),
+                             empty,
+                             end);
 
     _nmake->in_rule  = rule;
     _nmake->commands = 0;

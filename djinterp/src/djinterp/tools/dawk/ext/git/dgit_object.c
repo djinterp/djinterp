@@ -1154,8 +1154,8 @@ d_internal_entry_header(
                                                   _offset,
                                                   hash);
     const size_t   want     = ((end - _offset) < sizeof(head))
-                           ? (size_t)(end - _offset)
-                           : sizeof(head);
+                            ? (size_t)(end - _offset)
+                            : sizeof(head);
     size_t         at       = 0u;
 
     memset(_out,
@@ -2104,7 +2104,7 @@ d_internal_loose_read(
     uint8_t* const         bytes    = (path) ? (uint8_t*)d_git_file_read(
         path,
         &length)
-                                   : NULL;
+                                    : NULL;
     struct dj_git_inflated inflated = {0};
 
     free(path);
@@ -2237,7 +2237,8 @@ d_internal_read_any(
         // each pack
         for (size_t pack = 0u; pack < _repo->stores[store].pack_count; ++pack)
         {
-            struct dj_git_pack* const record = &_repo->stores[store].packs[pack];
+            struct dj_git_pack* const record =
+                &_repo->stores[store].packs[pack];
             const size_t              index  = d_internal_pack_find(record,
                                                                     _oid,
                                                                     hash);
@@ -3764,8 +3765,9 @@ d_git_repo_abbreviate(
     char*                    _out
 )
 {
-    const size_t most                            = d_git_repo_hash_size(_repo) * 2u;
-    char         hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
+    const size_t most = d_git_repo_hash_size(_repo) * 2u;
+
+    char hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
     d_git_repo_hex(_repo,
                    _oid,

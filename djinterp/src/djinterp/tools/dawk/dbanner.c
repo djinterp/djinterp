@@ -393,10 +393,11 @@ d_banner_file(
         ++split;
     }
 
-    char         repository[256]          = {0};
-    char         below[D_BANNER_LINE_MAX] = "";
-    const size_t lower                    = (split < root_length) ? (root_length - split - 1u)
-                                               : 0u;
+    char repository[256]          = {0};
+    char below[D_BANNER_LINE_MAX] = "";
+
+    const size_t lower = (split < root_length) ? (root_length - split - 1u)
+                            : 0u;
 
     // what the root reaches below those two joins the path
     if ( (lower > 0u)                                      &&

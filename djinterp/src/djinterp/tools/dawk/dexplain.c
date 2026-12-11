@@ -4702,12 +4702,13 @@ d_internal_most_given(
         return 0u;
     }
 
-    size_t                          most     = ( (_node->kind == D_AWK_N_CALL) &&
+    size_t most = ( (_node->kind == D_AWK_N_CALL) &&
                     (_node->text) &&
                     (strcmp(_node->text,
                             _name) == 0) )
-                      ? (_node->count + 1u)
-                      : 0u;
+                ? (_node->count + 1u)
+                : 0u;
+
     const struct dj_awk_node* const fixed[4] = { _node->a, _node->b,
                                                  _node->c, _node->d };
 
@@ -6389,7 +6390,8 @@ d_internal_regex_class(
         { "[:digit:]", "a digit" }, { "[:alpha:]", "a letter" },
         { "[:alnum:]", "a letter or digit" }, { "[:upper:]", "a capital" },
         { "[:lower:]", "a small letter" }, { "[:space:]", "a blank" },
-        { "[:blank:]", "a space or tab" }, { "[:punct:]", "a punctuation mark" },
+        { "[:blank:]", "a space or tab" },
+        { "[:punct:]", "a punctuation mark" },
         { "[:xdigit:]", "a hex digit" }, { "[:cntrl:]", "a control character" },
         { "[:print:]", "a printable character" },
         { "[:graph:]", "a visible character" }

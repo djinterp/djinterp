@@ -352,10 +352,10 @@ d_tests_reading(
     struct dj_zip* const bad    = (d_tests_write(path,
                                                  damaged,
                                                  sizeof(damaged)))
-                             ? d_zip_open(path,
-                                          why,
-                                          sizeof(why))
-                             : NULL;
+                                ? d_zip_open(path,
+                                             why,
+                                             sizeof(why))
+                                : NULL;
     unsigned char*       got    = NULL;
     size_t               length = 0;
 

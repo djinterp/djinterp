@@ -610,12 +610,10 @@ d_internal_same_statement(
         &_doc->records.statements[_left];
     const struct dj_make_statement* const b                   =
         &_candidate->records.statements[_right];
-    const bool                            whole               = (_left >=
-                                                  _candidate->old_after);
-    const ptrdiff_t                       shift               = (a->start >=
-                                                  _candidate->old_end)
-                                                     ? _candidate->lines
-                                                     : 0;
+    const bool                            whole               =
+        (_left >= _candidate->old_after);
+    const ptrdiff_t                       shift               =
+        (a->start >= _candidate->old_end) ? _candidate->lines : 0;
     struct dj_make_span                   x[D_INTERNAL_SPANS] = {0};
     struct dj_make_span                   y[D_INTERNAL_SPANS] = {0};
 
@@ -1390,10 +1388,11 @@ d_make_doc_set(
     struct dj_make_span spans[D_INTERNAL_SPANS] = {0};
     const size_t        index                   = d_internal_part_index(_part);
     const size_t        length                  = strlen(_text);
-    const bool          ended                   = ( (_part != D_MAKE_PART_BODY) ||
-                                                    (length == 0u) ||
-                                                    (_text[length - 1u] == '\n') );
-    char* const         text                    = malloc(length + 2u);
+
+    const bool  ended = ( (_part != D_MAKE_PART_BODY) ||
+                          (length == 0u) ||
+                          (_text[length - 1u] == '\n') );
+    char* const text  = malloc(length + 2u);
 
     // memory that ran out
     if (!text)
@@ -2446,7 +2445,7 @@ d_internal_statements_change(
         return (tried) ? d_internal_refuse(_doc,
                                            &candidate,
                                            "the change does "
-                         "not read back as asked")
+                                           "not read back as asked")
                        : false;
     }
 

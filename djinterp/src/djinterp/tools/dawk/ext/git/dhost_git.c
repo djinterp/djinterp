@@ -978,9 +978,9 @@ d_internal_git_open(
 {
     struct dj_host_git* const   host     = _user;
     const enum dj_git_text_kind kind     = (_count > 1u)
-                                       ? d_internal_kind_arg(host,
-                                                             _args[1])
-                                       : D_GIT_TEXT_OTHER;
+                                         ? d_internal_kind_arg(host,
+                                                               _args[1])
+                                         : D_GIT_TEXT_OTHER;
     char                        why[512] = {0};
 
     (void)_problem;
@@ -3551,8 +3551,8 @@ d_internal_values_of(
     }
 
     const struct dj_git_text* const text = (slot->doc)
-                                          ? d_git_doc_records(slot->doc)
-                                          : NULL;
+                                         ? d_git_doc_records(slot->doc)
+                                         : NULL;
 
     // a file's entries of the key
     for (size_t at = (text) ? d_git_text_find_entry(text,
@@ -4336,9 +4336,9 @@ d_internal_git_repo(
 {
     struct dj_host_git* const host     = _user;
     char* const               path     = (_count > 0u)
-                                     ? d_internal_copy(_args[0],
-                                                       NULL)
-                                     : NULL;
+                                       ? d_internal_copy(_args[0],
+                                                         NULL)
+                                       : NULL;
     char                      why[512] = {0};
 
     (void)_problem;
@@ -4854,9 +4854,9 @@ d_internal_git_setting(
     const size_t                    index    = d_internal_index(_args[1]);
     const struct dj_git_setting*    setting  = ( (repo)       &&
                                                  (index > 0u) )
-                                              ? d_git_repo_setting(repo,
-                                                                   index - 1u)
-                                              : NULL;
+                                             ? d_git_repo_setting(repo,
+                                                                  index - 1u)
+                                             : NULL;
 
     (void)_count;
     (void)_problem;
@@ -5089,14 +5089,15 @@ d_internal_git_short(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host                            = _user;
-    struct dj_git_repo* const repo                            = d_internal_repo(host,
-                                                                                _args[0]);
-    const size_t              least                           = (_count > 2u)
-                                                                ? d_internal_index(_args[2])
-                                                                : 0u;
-    struct dj_git_oid         oid                             = {0};
-    char                      hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
+    struct dj_host_git* const host  = _user;
+    struct dj_git_repo* const repo  = d_internal_repo(host,
+                                                      _args[0]);
+    const size_t              least = (_count > 2u)
+                                      ? d_internal_index(_args[2])
+                                      : 0u;
+    struct dj_git_oid         oid   = {0};
+
+    char hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -5835,15 +5836,16 @@ d_internal_list_tree(
     struct dj_git_buffer*    _list
 )
 {
-    struct dj_git_object     tree                              = {0};
-    struct dj_git_tree_entry entry                             = {0};
-    size_t                   at                                = 0u;
-    bool                     ok                                = d_git_repo_read(_repo,
-                                                                                 _tree,
-                                                                                 &tree);
-    const size_t             stem                              = _prefix->length;
-    char                     line[(2u * D_GIT_OID_MOST) + 32u] = {0};
-    char                     hex[(2u * D_GIT_OID_MOST) + 1u]   = {0};
+    struct dj_git_object     tree  = {0};
+    struct dj_git_tree_entry entry = {0};
+    size_t                   at    = 0u;
+    bool                     ok    = d_git_repo_read(_repo,
+                                                     _tree,
+                                                     &tree);
+    const size_t             stem  = _prefix->length;
+
+    char line[(2u * D_GIT_OID_MOST) + 32u] = {0};
+    char hex[(2u * D_GIT_OID_MOST) + 1u]   = {0};
 
     // each entry, while the walk is sound
     while ( (ok) &&
@@ -6181,16 +6183,17 @@ d_internal_git_ref(
     size_t                _capacity
 )
 {
-    static const char* const  fields[]                         = { "oid", "target", "peeled" };
-    struct dj_host_git* const host                             = _user;
-    struct dj_git_repo* const repo                             = d_internal_repo(host,
-                                                                                 _args[0]);
-    char* const               name                             = (repo) ? d_internal_copy(_args[1],
-                                                                                          NULL)
-                                                                        : NULL;
-    char*                     target                           = NULL;
-    struct dj_git_oid         oid                              = {0};
-    char                      peel[(2u * D_GIT_OID_MOST) + 4u] = {0};
+    static const char* const  fields[] = { "oid", "target", "peeled" };
+    struct dj_host_git* const host     = _user;
+    struct dj_git_repo* const repo     = d_internal_repo(host,
+                                                         _args[0]);
+    char* const               name     = (repo) ? d_internal_copy(_args[1],
+                                                                  NULL)
+                                                : NULL;
+    char*                     target   = NULL;
+    struct dj_git_oid         oid      = {0};
+
+    char peel[(2u * D_GIT_OID_MOST) + 4u] = {0};
 
     (void)_count;
     (void)_problem;
@@ -6276,10 +6279,10 @@ d_internal_symbolic(
     struct dj_git_repo* const repo = d_internal_repo(_host,
                                                      _handle);
     char* const               name = ( (repo) &&
-                                      (_ref) )
-                                    ? d_internal_copy(_ref,
-                                                      NULL)
-                                    : NULL;
+                                       (_ref) )
+                                   ? d_internal_copy(_ref,
+                                                     NULL)
+                                   : NULL;
 
     // a repository, and the ref's name copied
     if ( (!repo)     ||
@@ -6520,10 +6523,10 @@ d_internal_git_log(
                                                                  NULL)
                                             : NULL;
     char* const               path    = ( (text)        &&
-                                       (_count > 3u) )
-                                     ? d_internal_copy(_args[3],
-                                                       NULL)
-                                     : NULL;
+                                          (_count > 3u) )
+                                      ? d_internal_copy(_args[3],
+                                                        NULL)
+                                      : NULL;
     const char**              words   = NULL;
     struct dj_git_log_options options = {0};
     struct dj_git_oids        oids    = {0};
@@ -7252,10 +7255,10 @@ d_internal_git_attr(
     char* const               path   = d_internal_copy(_args[1],
                                                        NULL);
     char* const               name   = ( (path)        &&
-                                      (_count > 2u) )
-                                    ? d_internal_copy(_args[2],
-                                                      NULL)
-                                    : NULL;
+                                         (_count > 2u) )
+                                     ? d_internal_copy(_args[2],
+                                                       NULL)
+                                     : NULL;
     struct dj_git_text_values values = {0};
     struct dj_git_buffer      text   = {0};
 
@@ -7419,9 +7422,9 @@ d_internal_git_status(
     struct dj_git_repo* const    repo    = d_internal_repo(host,
                                                            _args[0]);
     char* const                  text    = (_count > 1u)
-                                       ? d_internal_copy(_args[1],
-                                                         NULL)
-                                       : d_internal_dup("");
+                                         ? d_internal_copy(_args[1],
+                                                           NULL)
+                                         : d_internal_dup("");
     struct dj_git_status_options options = {0};
     struct dj_git_status         status  = {0};
     struct dj_git_buffer         list    = {0};

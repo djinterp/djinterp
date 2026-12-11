@@ -1648,9 +1648,9 @@ d_git_doc_insert_line(
     const size_t             count = _doc->records.line_count;
     const bool               last  = (_before == count);
     const size_t             at    = (last)
-                                ? _doc->length
-                                : d_internal_line_text_start(_doc,
-                                                             _before);
+                                   ? _doc->length
+                                   : d_internal_line_text_start(_doc,
+                                                                _before);
     struct dj_git_buffer     text  = {0};
     struct dj_internal_saved saved = {0};
 
@@ -2006,18 +2006,19 @@ d_git_doc_set_state(
         d_internal_last_state(text,
                               _pattern,
                               _name);
-    const size_t                            at      = (state != D_GIT_TEXT_NONE)
-                                        ? text->attributes[state].start
-                                        : ( (pattern->attribute_count > 0u)
-                                            ? text->attributes[pattern->first_attribute
-                                                               + pattern->attribute_count
-                                                               - 1u].end
-                                            : pattern->end );
-    const size_t                            end     = (state != D_GIT_TEXT_NONE)
-                                        ? text->attributes[state].end
-                                        : at;
-    struct dj_git_buffer                    token   = {0};
-    struct dj_internal_saved                saved   = {0};
+
+    const size_t             at    = (state != D_GIT_TEXT_NONE)
+                                   ? text->attributes[state].start
+                                   : ( (pattern->attribute_count > 0u)
+                           ? text->attributes[pattern->first_attribute
+                                              + pattern->attribute_count
+                                              - 1u].end
+                           : pattern->end );
+    const size_t             end   = (state != D_GIT_TEXT_NONE)
+                                   ? text->attributes[state].end
+                                   : at;
+    struct dj_git_buffer     token = {0};
+    struct dj_internal_saved saved = {0};
 
     memset(&token,
            0,
@@ -2112,12 +2113,13 @@ d_git_doc_remove_state(
                                     _pattern,
                                     _name))
     {
-        const struct dj_git_text* const         text     = &_doc->records;
-        const struct dj_git_text_pattern* const pattern  =
+        const struct dj_git_text* const         text    = &_doc->records;
+        const struct dj_git_text_pattern* const pattern =
             &text->patterns[_pattern];
-        const size_t                            previous = (at > pattern->first_attribute)
-                                                           ? text->attributes[at - 1u].end
-                                                           : pattern->end;
+
+        const size_t previous = (at > pattern->first_attribute)
+                                ? text->attributes[at - 1u].end
+                                : pattern->end;
 
         kept = d_internal_splice_text(_doc,
                                       previous,
@@ -3062,7 +3064,8 @@ d_internal_emptied_begin(
 {
     const struct dj_git_text* const       text  = &_doc->records;
     const struct dj_git_text_entry* const entry = &text->entries[_entry];
-    bool                                  seen  = (text->lines[entry->line].kind == D_GIT_TEXT_SECTION);
+
+    bool seen = (text->lines[entry->line].kind == D_GIT_TEXT_SECTION);
 
     *_out_begin = d_internal_line_text_start(_doc,
                                              0u);
@@ -3318,7 +3321,7 @@ d_internal_remove_entries(
 {
     const size_t                   count = _doc->records.entry_count;
     struct dj_internal_span* const spans = malloc((count + 1u)
-                                                 * sizeof(*spans));
+                                                  * sizeof(*spans));
     size_t                         used  = 0u;
 
     // room for a span for each

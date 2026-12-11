@@ -1927,8 +1927,9 @@ d_tests_paths(void)
     // each insertion, into a build of its own
     for (size_t at = 0; at < (sizeof(inserts) / sizeof(inserts[0])); ++at)
     {
-        struct dj_ninja_doc* const doc       = d_tests_doc("build a.o: cc a.c\n");
-        char                       what[128] = {0};
+        struct dj_ninja_doc* const doc = d_tests_doc("build a.o: cc a.c\n");
+
+        char what[128] = {0};
 
         (void)snprintf(what,
                        sizeof(what),
@@ -2422,18 +2423,19 @@ d_tests_one_change(
         "", " ", "\n", "  ", "#", "$", "$\n", "|", ":", "x", "\n  x = 1\n",
         "build"
     };
-    const size_t             count        = d_ninja_doc_records(_doc)->statement_count;
-    const size_t             n            = d_tests_random(_fuzz,
-                                                           count + 2u);
-    const size_t             k            = d_tests_random(_fuzz,
-                                                           6u);
-    const char*              text         = d_tests_pick(_fuzz,
-                                                         texts,
-                                                         12u);
-    const char*              name         = d_tests_pick(_fuzz,
-                                                         names,
-                                                         10u);
-    size_t                   length       = 0;
+
+    const size_t count  = d_ninja_doc_records(_doc)->statement_count;
+    const size_t n      = d_tests_random(_fuzz,
+                                         count + 2u);
+    const size_t k      = d_tests_random(_fuzz,
+                                         6u);
+    const char*  text   = d_tests_pick(_fuzz,
+                                       texts,
+                                       12u);
+    const char*  name   = d_tests_pick(_fuzz,
+                                       names,
+                                       10u);
+    size_t       length = 0;
 
     (void)d_ninja_doc_text(_doc,
                            &length);

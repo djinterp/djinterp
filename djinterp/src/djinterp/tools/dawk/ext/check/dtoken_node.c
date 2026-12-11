@@ -728,12 +728,15 @@ d_internal_comment_names(
     for (size_t at = 0u; ( (size > 0u)           &&
                            (at + size <= length) ); ++at)
     {
-        const bool bounded_before = ( (at == 0u) ||
-                                      ( (text[at - 1u] != '_') &&
-                                        (!isalnum((unsigned char)text[at - 1u])) ) );
-        const bool bounded_after  = ( (at + size == length) ||
-                                      ( (text[at + size] != '_') &&
-                                        (!isalnum((unsigned char)text[at + size])) ) );
+        const bool bounded_before =
+            ( (at == 0u) ||
+              ( (text[at - 1u] != '_') &&
+                (!isalnum((unsigned char)text[at - 1u])) ) );
+
+        const bool bounded_after =
+            ( (at + size == length) ||
+              ( (text[at + size] != '_') &&
+                (!isalnum((unsigned char)text[at + size])) ) );
 
         // an occurrence with no identifier character touching it
         if ( (bounded_before) &&
@@ -808,8 +811,8 @@ d_internal_blank_attribute(
  * @brief Reports whether one line of a comment is exactly a name.
  *
  * @note Comment punctuation (`/`, `*`, `!`) and spaces around the name are
- *       passed over, so `// D_NAME`, and the `d_fn` line of a block comment, both
- *       name their entity.
+ *       passed over, so `// D_NAME`, and the `d_fn` line of a block
+ *       comment, both name their entity.
  *
  * @param[in] _build   the build.
  * @param[in] _at      the comment token's index.

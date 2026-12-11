@@ -123,8 +123,9 @@ d_tests_value_is(
 
     const struct dj_cmake_argument* const argument =
         &_cmake->arguments[_argument];
-    char* const                           value    = malloc((argument->end - argument->start) + 1u);
-    bool                                  same     = false;
+
+    char* const value = malloc((argument->end - argument->start) + 1u);
+    bool        same  = false;
 
     // a value that cannot be held cannot be compared
     if (value)

@@ -1033,18 +1033,18 @@ d_internal_same_region(
 // dj_internal_fn_same
 //   function: whether a record of the old text is one of the new.
 typedef bool (*dj_internal_fn_same)(const struct dj_wiki* _old,
-                                   size_t               _left,
-                                   const struct dj_wiki* _new,
-                                   size_t               _right,
-                                   ptrdiff_t            _shift);
+                                    size_t               _left,
+                                    const struct dj_wiki* _new,
+                                    size_t               _right,
+                                    ptrdiff_t            _shift);
 
 // 4.1.2
 // dj_internal_fn_span
 //   function: where a record of a kind begins and ends, by its index.
 typedef void (*dj_internal_fn_span)(const struct dj_wiki* _wiki,
-                                   size_t               _index,
-                                   size_t*              _out_start,
-                                   size_t*              _out_end);
+                                    size_t               _index,
+                                    size_t*              _out_start,
+                                    size_t*              _out_end);
 
 // 4.1.3
 // dj_internal_kind
@@ -1993,9 +1993,9 @@ d_internal_label_change(
 {
     const struct dj_wiki_driver* const driver = d_wiki_driver_of(_doc->dialect);
     const bool                         wiki   = (_link->form ==
-                                                D_WIKI_FORM_WIKI);
+                                                 D_WIKI_FORM_WIKI);
     const bool                         gollum = (_doc->dialect ==
-                                                D_WIKI_MARKDOWN);
+                                                 D_WIKI_MARKDOWN);
 
     // a link that shows its destination has no label
     if ( ( (_link->label_start == D_WIKI_NONE) &&
@@ -2233,14 +2233,15 @@ d_internal_link_reads_back(
     const struct dj_internal_candidate*   _candidate
 )
 {
-    const struct dj_wiki_link* const link  = &_change->link;
-    const struct dj_wiki* const      now   = &_candidate->records;
-    const size_t                     moved = (link->start >= _candidate->old_end)
-                                                 ? (link->start +
-                                                    _candidate->new_end -
-                                                    _candidate->old_end)
-                                                 : link->start;
-    const size_t                     found = d_internal_find_link_at(
+    const struct dj_wiki_link* const link = &_change->link;
+    const struct dj_wiki* const      now  = &_candidate->records;
+
+    const size_t moved = (link->start >= _candidate->old_end)
+                             ? (link->start +
+                                _candidate->new_end -
+                                _candidate->old_end)
+                             : link->start;
+    const size_t found = d_internal_find_link_at(
          now,
          moved,
          link->form);
@@ -2627,7 +2628,7 @@ d_internal_body_text(
     const bool                          follows = (section->own_end <
                                                    _doc->length);
     const bool                          empty   = (section->own_end ==
-                                                  section->body);
+                                                   section->body);
     bool                                gap     = false;
 
     // a heading that ends the page without a line ending gets one
@@ -3082,13 +3083,14 @@ d_wiki_doc_rename_section(
                             0u);
 
     struct dj_internal_candidate candidate = {0};
-    bool                         ok        = ( (!title.failed)              &&
-                                               (d_internal_try(_doc,
-                                                               heading.title_start,
-                                                               heading.title_end,
-                                                               title.text,
-                                                               title.length,
-                                                               &candidate)) );
+
+    bool ok = ( (!title.failed)              &&
+                (d_internal_try(_doc,
+                                heading.title_start,
+                                heading.title_end,
+                                title.text,
+                                title.length,
+                                &candidate)) );
 
     d_wiki_buffer_free(&title);
 
@@ -4038,7 +4040,7 @@ d_wiki_doc_save(
 )
 {
     const char* const path   = ( (_path)            &&
-                               (_path[0] != '\0') )
+                                 (_path[0] != '\0') )
                                  ? _path
                                  : (_doc) ? _doc->path : NULL;
     size_t            length = 0;
