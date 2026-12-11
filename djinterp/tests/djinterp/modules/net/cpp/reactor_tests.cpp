@@ -176,7 +176,7 @@ NS_INTERNAL
         net::DEventServer    server;
         DEchoCounts          tallied;
         net::DIoError::value outcome;
-        dj_thread_t           thread;
+        dj_thread_t          thread;
         bool                 started;
     };
 

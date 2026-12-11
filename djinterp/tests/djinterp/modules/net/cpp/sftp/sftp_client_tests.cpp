@@ -453,9 +453,9 @@ t_session(
     // the value-returning forms, at every level
     typedef re_std::expected<sftp::DAttributes, sftp::DError::value>
                                                               attributes_result;
-    typedef re_std::expected<std::string, sftp::DError::value> text_result;
+    typedef re_std::expected<std::string, sftp::DError::value>   text_result;
     typedef re_std::expected<sftp::DHandle, sftp::DError::value> handle_result;
-    typedef re_std::expected<std::size_t, sftp::DError::value>  count_result;
+    typedef re_std::expected<std::size_t, sftp::DError::value>   count_result;
     const attributes_result stat = _c.stat(file.c_str());
     D_TESTS_SFTP_CLIENT_CHECK( (stat.has_value()) &&
                                ((*stat).size == 300000u) );

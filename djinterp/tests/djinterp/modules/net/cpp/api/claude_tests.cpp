@@ -82,7 +82,7 @@ NS_INTERNAL
         std::size_t       serving;
         std::size_t       retrieved;
         std::string       last;
-        dj_thread_t        thread;
+        dj_thread_t       thread;
         bool              started;
     };
 

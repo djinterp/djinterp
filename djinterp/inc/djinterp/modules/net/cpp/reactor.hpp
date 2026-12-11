@@ -853,13 +853,13 @@ private:
 
     int                             m_epoll;
     int                             m_wake;
-    std::map<int, DEntry>            m_entries;
+    std::map<int, DEntry>           m_entries;
     std::vector<struct epoll_event> m_events;
     std::vector<int>                m_deferred;
     bool                            m_stop;     // under m_flags
     bool                            m_running;  // under m_flags
     bool                            m_dispatching;
-    mutable dj_mutex_t               m_flags;
+    mutable dj_mutex_t              m_flags;
 };
 
 

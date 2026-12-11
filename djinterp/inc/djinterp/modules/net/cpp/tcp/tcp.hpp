@@ -654,7 +654,7 @@ private:
     D_DELETED_FN(DTcpAcceptor& operator=(const DTcpAcceptor&))
 
     ::dj_tcp_listener m_listener;
-    DSocketOptions   m_options;
+    DSocketOptions    m_options;
 };
 
 

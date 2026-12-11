@@ -137,7 +137,7 @@ NS_INTERNAL
     {
         ::dj_tls_context kernel;
         dj_mutex_t       lock;
-        long            holders;
+        long             holders;
     };
 
     // 1.1.2
@@ -772,10 +772,10 @@ private:
 
     const ::dj_tls_engine* m_engine;            // null: not valid
     ::dj_tls_config        m_config;            // all but the use_* files
-    std::string           m_ca_file;           // use_verify_file's
-    std::string           m_certificate_file;  // use_certificate_file's
-    std::string           m_private_key_file;  // use_private_key_file's
-    internal::DTlsShare*  m_share;             // the live context, or null
+    std::string            m_ca_file;           // use_verify_file's
+    std::string            m_certificate_file;  // use_certificate_file's
+    std::string            m_private_key_file;  // use_private_key_file's
+    internal::DTlsShare*   m_share;             // the live context, or null
     ::dj_tls_error         m_failure;           // the last prepare's reason
 };
 
@@ -1136,7 +1136,7 @@ private:
         {}
 
         DCConnectionAdapter adapter;
-        ::dj_tls_session      session;
+        ::dj_tls_session    session;
     };
 
     DTlsConnection(

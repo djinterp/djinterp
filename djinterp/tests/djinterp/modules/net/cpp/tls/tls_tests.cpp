@@ -165,7 +165,7 @@ NS_INTERNAL
         net::DIoError::value outcome;
         bool                 ended;
         bool                 abrupt;
-        dj_thread_t           thread;
+        dj_thread_t          thread;
         bool                 running;
     };
 
@@ -507,8 +507,8 @@ NS_INTERNAL
     struct DWatcher
     {
         ::dj_tls_engine engine;
-        int            contexts;
-        bool           refuses;
+        int             contexts;
+        bool            refuses;
     };
 
     /*
@@ -649,7 +649,7 @@ NS_INTERNAL
         net::DTlsContext     context;
         std::string          received;
         net::DIoError::value outcome;
-        dj_thread_t           thread;
+        dj_thread_t          thread;
         bool                 running;
     };
 
@@ -1016,8 +1016,8 @@ tests_tls_remaking
 bool
 tests_tls_remaking()
 {
-    const ::dj_tls_engine* const engine  = internal::watched_engine();
-    const int&                  made    = internal::watching().contexts;
+    const ::dj_tls_engine* const engine = internal::watched_engine();
+    const int&                   made   = internal::watching().contexts;
     net::DTlsContext            client(net::DTlsContext::DRole::client,
                                        engine);
     net::DTlsContext            server(net::DTlsContext::DRole::server,
@@ -1082,8 +1082,8 @@ bool
 tests_tls_identity()
 {
     const ::dj_tls_engine* const engine = internal::watched_engine();
-    const int&                  made   = internal::watching().contexts;
-    const std::string&          bundle = internal::pem().certificate;
+    const int&                   made   = internal::watching().contexts;
+    const std::string&           bundle = internal::pem().certificate;
     const ::dj_pack_text         chain  = { internal::CERTIFICATE,
                                            std::strlen(
                                                internal::CERTIFICATE) };

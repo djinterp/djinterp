@@ -72,11 +72,11 @@ NS_INTERNAL
 
         ~DClientState();
 
-        ::dj_smtp_client            kernel;
-        net::DConnection*           stream;   // owned; null unless attached
-        net::DCConnectionAdapter* adapter;  // owned; over `stream`
+        ::dj_smtp_client           kernel;
+        net::DConnection*          stream;   // owned; null unless attached
+        net::DCConnectionAdapter*  adapter;  // owned; over `stream`
         std::string                host;     // open()'s; empty if attached
-        ::dj_tls_context*           context;  // owned; null unless made
+        ::dj_tls_context*          context;  // owned; null unless made
         DTlsLease                  lease;    // held while TLS may use it
         DSendReport                report;   // the last send's
 
@@ -127,17 +127,17 @@ NS_INTERNAL
             (void)::d_mutex_destroy(&mutex);
         }
 
-        DServerOptions         options;
-        DServerHandler         handler;
+        DServerOptions          options;
+        DServerHandler          handler;
         ::dj_smtp_server_config config;
         ::dj_tcp_listener       listener;
         ::dj_tls_context        made;      // the context made from options
         const ::dj_tls_context* tls;       // the context in use, or null
-        unsigned int           port;      // bound by listen()
-        bool                   stopping;  // under mutex
-        std::size_t            active;    // under mutex
-        bool                   running;   // under mutex
-        std::size_t            counts;    // under mutex
+        unsigned int            port;      // bound by listen()
+        bool                    stopping;  // under mutex
+        std::size_t             active;    // under mutex
+        bool                    running;   // under mutex
+        std::size_t             counts;    // under mutex
         mutable dj_mutex_t      mutex;
         dj_cond_t               changed;
 
@@ -576,9 +576,9 @@ NS_INTERNAL
                                           std::string(sender));
         }
 
-        const DServerState*          state;
+        const DServerState*           state;
         const ::dj_smtp_session_info* info;
-        const char*                  sender;
+        const char*                   sender;
     };
 
     // DAskRcpt
@@ -592,9 +592,9 @@ NS_INTERNAL
                                           std::string(recipient));
         }
 
-        const DServerState*          state;
+        const DServerState*           state;
         const ::dj_smtp_session_info* info;
-        const char*                  recipient;
+        const char*                   recipient;
     };
 
     // DAskMessage
@@ -609,10 +609,10 @@ NS_INTERNAL
                                                                  length));
         }
 
-        const DServerState*          state;
+        const DServerState*           state;
         const ::dj_smtp_session_info* info;
-        const char*                  data;
-        std::size_t                  length;
+        const char*                   data;
+        std::size_t                   length;
     };
 
     // DAskDeliver
@@ -629,12 +629,12 @@ NS_INTERNAL
                                                                  length));
         }
 
-        const DServerState*          state;
+        const DServerState*           state;
         const ::dj_smtp_session_info* info;
-        std::size_t                  index;
-        const char*                  recipient;
-        const char*                  data;
-        std::size_t                  length;
+        std::size_t                   index;
+        const char*                   recipient;
+        const char*                   data;
+        std::size_t                   length;
     };
 
     // DAskAuth
@@ -799,7 +799,7 @@ NS_INTERNAL
     ) D_NOEXCEPT
     {
         const DTlsOptions& tls  = _state.options.tls;
-        ::dj_smtp_error     code = D_SMTP_OK;
+        ::dj_smtp_error    code = D_SMTP_OK;
 
         // a context of the caller's, or one made from files given
         if (tls.context)
@@ -970,7 +970,7 @@ NS_INTERNAL
     // state, and the accepted connection, which it owns.
     struct DSessionWork
     {
-        DServerState*      state;
+        DServerState*       state;
         ::dj_tcp_connection connection;
     };
 
@@ -2145,7 +2145,7 @@ way out waits for every session to finish.
 DVoidResult DServer::run()
 {
     internal::DServerState* const state = m_state;
-    ::dj_smtp_error                failed = D_SMTP_OK;
+    ::dj_smtp_error               failed = D_SMTP_OK;
 
     (void)::d_mutex_lock(&state->mutex);
 

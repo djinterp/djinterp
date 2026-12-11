@@ -107,7 +107,7 @@ NS_INTERNAL
 
         net::DTcpAcceptor acceptor;
         std::size_t       serving;
-        dj_thread_t        thread;
+        dj_thread_t       thread;
         bool              started;
     };
 

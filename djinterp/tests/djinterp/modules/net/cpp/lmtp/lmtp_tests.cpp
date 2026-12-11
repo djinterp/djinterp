@@ -86,7 +86,7 @@ NS_INTERNAL
         std::vector<std::size_t> places;
         std::string              message;
         std::string              client_domain;
-        dj_mutex_t                mutex;
+        dj_mutex_t               mutex;
     };
 
     // DRefuseRcpt
@@ -163,10 +163,10 @@ NS_INTERNAL
 
         DSeen          handled;
         lmtp::DServer* host;
-        unsigned int  port;
-        bool          outcome;
+        unsigned int   port;
+        bool           outcome;
         dj_thread_t    thread;
-        bool          started;
+        bool           started;
     };
 
     /*

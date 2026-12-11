@@ -925,7 +925,7 @@ method_from_string(
 {
     static const struct
     {
-        const char*        token;
+        const char*             token;
         net::DHttpMethod::value method;
     } methods[] =
     {
@@ -1281,9 +1281,9 @@ set_header(
 struct DRequest
 {
     net::DHttpMethod::value  method;
-    std::string         url;
-    DHeaderList         headers;
-    std::string         body;
+    std::string              url;
+    DHeaderList              headers;
+    std::string              body;
     net::DHttpVersion::value preferred_version;
 
     DRequest()

@@ -531,7 +531,7 @@ struct DEndpoint
 
         const ::dj_pack_text text       = { _text.data(), _text.size() };
         ::dj_pack_text       host_text  = { D_NULLPTR, 0 };
-        DPortType           port_value = 0;
+        DPortType            port_value = 0;
 
         // the C parser validates, and hands back the host within _text
         if (::d_net_endpoint_parse_parts(text,

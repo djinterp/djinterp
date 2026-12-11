@@ -687,7 +687,7 @@ tests_tcp_accept_wake()
     internal::DWaiter  work   = { &acceptor,
                                  net::DIoError::unknown };
     net::DOpenResult  late;
-    dj_thread_t        thread = dj_thread_t();
+    dj_thread_t       thread  = dj_thread_t();
     bool              result  = true;
 
     const bool bound = (acceptor.bind(internal::loopback()) ==

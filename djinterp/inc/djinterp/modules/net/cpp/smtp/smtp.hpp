@@ -424,13 +424,13 @@ struct DTlsOptions
           lease()
     {}
 
-    std::string            server_name;       // client: defaults to the host
-    std::string            ca_file;           // client: empty for the system
-    std::string            certificate_file;  // server
-    std::string            private_key_file;  // server
-    bool                   verify_peer;       // client
+    std::string             server_name;       // client: defaults to the host
+    std::string             ca_file;           // client: empty for the system
+    std::string             certificate_file;  // server
+    std::string             private_key_file;  // server
+    bool                    verify_peer;       // client
     const ::dj_tls_context* context;           // the caller's own, or null
-    DTlsLease              lease;             // a DTlsContext's, or empty
+    DTlsLease               lease;             // a DTlsContext's, or empty
 };
 
 // 2.1.2

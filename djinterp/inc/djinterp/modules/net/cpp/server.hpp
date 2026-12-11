@@ -1293,7 +1293,7 @@ private:
         DServer*          owner;
         net::DConnection* connection;  // owned
         dj_thread_t       thread;
-        bool             done;        // under the owner's lock
+        bool              done;        // under the owner's lock
     };
 
     // session_main
@@ -1441,11 +1441,11 @@ private:
         return;
     }
 
-    Acceptor              m_acceptor;
-    DServerOptions        m_options;
-    DRequestHandler       m_handler;
+    Acceptor               m_acceptor;
+    DServerOptions         m_options;
+    DRequestHandler        m_handler;
     std::vector<DSession*> m_sessions;  // under m_lock
-    bool                  m_stopping;  // under m_lock
+    bool                   m_stopping;  // under m_lock
     dj_mutex_t             m_lock;
     dj_cond_t              m_finished;
 };

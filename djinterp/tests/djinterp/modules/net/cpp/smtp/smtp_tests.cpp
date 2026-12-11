@@ -87,7 +87,7 @@ NS_INTERNAL
         std::vector<std::string> recipients;
         std::string              message;
         std::string              user;
-        dj_mutex_t                mutex;
+        dj_mutex_t               mutex;
     };
 
     // DRecordMail
@@ -191,11 +191,11 @@ NS_INTERNAL
 
         DSeen          handled;
         smtp::DServer* host;
-        unsigned int  port;
-        bool          outcome;
-        std::size_t   remaining;
+        unsigned int   port;
+        bool           outcome;
+        std::size_t    remaining;
         dj_thread_t    thread;
-        bool          started;
+        bool           started;
     };
 
     /*
@@ -356,7 +356,7 @@ NS_INTERNAL
     struct DCertificates
     {
         ::dj_tests_net_pki files;
-        int               state;
+        int                state;
     };
 
     /*
@@ -570,8 +570,8 @@ bool
 tests_smtp_vocabulary()
 {
     ::dj_smtp_status raw    = ::dj_smtp_status();
-    bool            mapped = true;
-    bool            result = true;
+    bool             mapped = true;
+    bool             result = true;
 
     // each error through the C++ face and the C one
     for (int i = 0; i <= static_cast<int>(D_SMTP_ERROR_INSECURE); ++i)
@@ -624,7 +624,7 @@ tests_smtp_lifting()
 {
     ::dj_smtp_reply        raw     = ::dj_smtp_reply();
     ::dj_smtp_capabilities offered = ::dj_smtp_capabilities();
-    bool                  result  = true;
+    bool                   result  = true;
 
     ::d_smtp_reply_clear(&raw);
     (void)::d_smtp_reply_feed(&raw,
@@ -962,7 +962,7 @@ tests_smtp_send_once()
     smtp::DCredentials nobody;
     bool               result = true;
 
-    const bool                started  = internal::start(server);
+    const bool                 started = internal::start(server);
     const smtp::DClientOptions options = internal::options_for(server);
     const smtp::DReportResult sent     = smtp::send(options,
                                                     nobody,

@@ -98,9 +98,9 @@ NS_INTERNAL
               started(false)
         {}
 
-        http::DServer<>       host;
+        http::DServer<>      host;
         net::DIoError::value outcome;
-        dj_thread_t           thread;
+        dj_thread_t          thread;
         bool                 started;
     };
 
@@ -351,9 +351,9 @@ NS_INTERNAL
         {}
 
         http::DServer<net::DTlsAcceptor<> > host;
-        net::DIoError::value               outcome;
+        net::DIoError::value                outcome;
         dj_thread_t                         thread;
-        bool                               started;
+        bool                                started;
     };
 
     /*

@@ -752,7 +752,7 @@ public:
 
 private:
     std::string  m_text;
-    ::dj_net_url  m_parts;
+    ::dj_net_url m_parts;
 
     // m_parse - parses the text in place; used only on text known to parse
     void m_parse() D_NOEXCEPT
@@ -914,8 +914,8 @@ DUrlResult DUrl::resolve(
 {
     const ::dj_net_url* const base      = &m_parts;
     const ::dj_net_url* const reference = &_reference.m_parts;
-    DUrlResult               result;
-    std::string              text;
+    DUrlResult                result;
+    std::string               text;
 
     result.error = internal::url_produce(text,
                                          internal::DUrlResolver(base,
@@ -935,8 +935,8 @@ inline
 DUrlResult DUrl::normalized() const
 {
     const ::dj_net_url* const parts = &m_parts;
-    DUrlResult               result;
-    std::string              text;
+    DUrlResult                result;
+    std::string               text;
 
     result.error = internal::url_produce(text,
                                          internal::DUrlNormalizer(parts));
@@ -964,7 +964,7 @@ url_encode(
 {
     const ::dj_pack_text  raw  = internal::url_pack(_raw);
     const dj_net_url_part part = to_c(_part);
-    std::string          text;
+    std::string           text;
 
     (void)internal::url_produce(text,
                                 internal::DUrlEncoder(raw,
@@ -988,7 +988,7 @@ url_decode(
 )
 {
     const ::dj_pack_text text = internal::url_pack(_text);
-    DUrlTextResult     result;
+    DUrlTextResult       result;
 
     result.error = internal::url_produce(result.text,
                                          internal::DUrlDecoder(text));

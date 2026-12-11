@@ -277,15 +277,15 @@ tests_net_vocabulary()
     const net::DIoResult  torn(3u,
                                net::DIoError::connection_reset);
     const dj_net_io_result c_torn = net::to_c(torn);
-    const net::DIoResult  back    = net::from_c(c_torn);
-    bool                  same    = true;
-    bool                  result  = true;
+    const net::DIoResult   back   = net::from_c(c_torn);
+    bool                   same   = true;
+    bool                   result = true;
 
     // every enumerator is its C counterpart, and describes itself the same;
     // HOST_NOT_FOUND is the last
     for (int i = 0; i <= static_cast<int>(D_NET_ERROR_HOST_NOT_FOUND); ++i)
     {
-        const dj_net_error          c_error  = static_cast<dj_net_error>(i);
+        const dj_net_error         c_error   = static_cast<dj_net_error>(i);
         const net::DIoError::value cpp_error = net::from_c(c_error);
 
         same = ( (same)                             &&
@@ -404,9 +404,9 @@ tests_net_bridge_from_c
 bool
 tests_net_bridge_from_c()
 {
-    dj_tests_net_mock mock   = {};
-    char             text[5] = {};
-    bool             result  = true;
+    dj_tests_net_mock mock    = {};
+    char              text[5] = {};
+    bool              result  = true;
 
     // room for what the C++ side writes
     unsigned char output[16] = {};
@@ -474,7 +474,7 @@ tests_net_bridge_to_c()
 {
     internal::DMemoryConnection target(3u);
     net::DCConnectionAdapter   adapter(target);
-    dj_net_endpoint              address = {};
+    dj_net_endpoint             address = {};
     unsigned char               got[4]  = {};
     std::size_t                 done    = 0u;
     bool                        result  = true;

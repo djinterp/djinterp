@@ -217,7 +217,7 @@ tests_ftp_client_plain(void)
             c.store("up.txt",
                     std::string("from C++\r\n")) == ftp::DError::none);
 
-        std::string          listing;
+        std::string           listing;
         dj_ftp_listing_format format = D_FTP_LISTING_AUTO;
         D_TESTS_FTP_CLIENT_CHECK(c.list(NULL,
                                         listing,
