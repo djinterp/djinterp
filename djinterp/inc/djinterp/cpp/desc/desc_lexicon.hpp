@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -565,8 +565,9 @@ public:
         : DObject(),
           m_source()
     {
-        m_source.context = this;
-        m_source.entry   = &internal::d_internal_desc_cpp_source_entry;
+        m_source.object.meta = &::dj_desc_source_meta;
+        m_source.context     = this;
+        m_source.entry       = &internal::d_internal_desc_cpp_source_entry;
     }
 
     virtual ~DSource()

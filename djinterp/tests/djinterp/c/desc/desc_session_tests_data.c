@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -539,6 +539,7 @@ d_tests_desc_sources(
     live.name.lemma    = "Rex";
     live.name.category = D_DESC_CATEGORY_NAME;
     live.on            = 1;
+    source.object.meta = &dj_desc_source_meta;
     source.context     = &live;
     source.entry       = d_tests_desc_live_entry;
 

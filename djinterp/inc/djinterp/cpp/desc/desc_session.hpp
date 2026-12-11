@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -562,10 +562,12 @@ public:
           m_domain(_domain),
           m_receiver()
     {
-        m_receiver.name    = m_name.c_str();
-        m_receiver.context = this;
-        m_receiver.accept  = &internal::d_internal_desc_cpp_accept;
-        m_receiver.domain  = m_domain.empty() ? D_NULLPTR : m_domain.c_str();
+        m_receiver.object.meta = &::dj_desc_receiver_meta;
+        m_receiver.name        = m_name.c_str();
+        m_receiver.context     = this;
+        m_receiver.accept      = &internal::d_internal_desc_cpp_accept;
+        m_receiver.domain      = m_domain.empty() ? D_NULLPTR
+                                                  : m_domain.c_str();
     }
 
     virtual ~DReceiver()

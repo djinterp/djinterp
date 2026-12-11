@@ -84,6 +84,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"     // framework root
 #include "./desc_layout.h"  // D_DESC_FEATURE_*, D_DESC_DIMENSION_*
+#include "./desc_object.h"  // the root
 
 
 D_EXTERN_C_BEGIN
@@ -612,12 +613,20 @@ typedef const struct dj_desc_entry* (*fn_desc_source_entry)(
 );
 
 // dj_desc_source
-//   struct: a source of words.
+//   struct: a source of words; its root first (desc_object.h), its class
+// dj_desc_source_meta.
 struct dj_desc_source
 {
+    struct dj_desc_object  object;   // its root
     void*                  context;  // the source's own
     fn_desc_source_entry   entry;    // its entries
 };
+
+// D_DESC_SOURCE_INIT
+//   macro: a source's initialiser: its root of dj_desc_source_meta, its
+// context and its entries' function.
+#define D_DESC_SOURCE_INIT(_context, _entry)                                   \
+    { D_DESC_OBJECT_INIT(&dj_desc_source_meta), (_context), (_entry) }
 
 /**
  * @brief Has a lexicon read through a source after its own entries, in every

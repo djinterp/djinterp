@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -535,6 +535,7 @@ struct dj_desc_index_item
 // entries, and the index of their forms.
 struct dj_desc_lexicon
 {
+    struct dj_desc_object            object;         // its root
     const struct dj_desc_language*   language;       // its language
     char*                            name;           // its name
     struct dj_arena                  arena;          // its text
@@ -2246,6 +2247,7 @@ struct dj_desc_specs;
 // grammar, what it last read, and what its grammar and layers are made of.
 struct dj_desc
 {
+    struct dj_desc_object            object;    // its root
     const struct dj_desc_language*   language;  // its language
     struct dj_text_intern*           names;     // its symbols
     // what lasts the session; a reading's (its tokens, chart and terms,

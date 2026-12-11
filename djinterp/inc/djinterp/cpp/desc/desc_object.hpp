@@ -3,11 +3,17 @@
 *
 *   desc's root in C++: DObject, the one base of every C++ object of desc's
 * that has an identity - a language, a session, a lexicon, a receiver, a source
-* of live words - and DMeta, the class each one is, by name and base, which
-* object_cast reads to cast down without RTTI. Like Qt's QObject, a class says
-* what it is with one macro (D_DESC_OBJECT); unlike it, the root owns nothing
-* and signals nothing: a desc object's lifetime is the one its C core states
-* ("the session must outlive it").
+* of live words, a pack - and DMeta, the class each one is, by name and base,
+* which object_cast reads to cast down without RTTI. Like Qt's QObject, a class
+* says what it is with one macro (D_DESC_OBJECT); unlike it, the root owns
+* nothing and signals nothing: a desc object's lifetime is the one its C core
+* states ("the session must outlive it").
+*   It derives from C's root (desc_object.h, T1, DS50 C): DMeta derives from
+* C's dj_desc_meta, DObject's class is based on C's root's,
+* dj_desc_object_meta, and whether a class is or derives from another is C's
+* d_desc_meta_inherits. What C++ adds is what C cannot say: each class's DMeta
+* declared by its class, meta() virtual, and the casts typed by templates.
+* The C object a C++ one holds (core()) carries C's root too, its class C's.
 *
 *   Values are not objects. An entry, a term, a construction, a set of features
 * is a view over C data, copied freely, and none of them derives from DObject:
@@ -20,7 +26,8 @@
 *   A class derives from DObject (or a class that does) and opens with
 * D_DESC_OBJECT(DClass, DBase), which declares its DMeta; then
 * object_cast<DClass>(pointer) is the object as a DClass, or NULL when it is not
-* one, and object->meta().name names its class.
+* one, and object->meta().name names its class. DObject::static_meta().base is
+* C's root's class.
 *
 * OPTIONS
 * -------
@@ -34,7 +41,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,7 +63,8 @@ TABLE OF CONTENTS
 // std
 #include <string>  // std::string
 // djinterp
-#include "./desc_common.hpp"  // NS_DESC, D_NULLPTR
+#include "./desc_common.hpp"                  // NS_DESC, D_NULLPTR
+#include "../../c/desc/desc_object.h"         // C's root
 
 
 NS_DJINTERP
@@ -70,31 +78,30 @@ NS_DESC
 // 1.1    DMeta
 //------------------------------------------------------------------------------
 // DMeta
-//   struct: a class: its name and its base's DMeta (NULL for DObject's). One
-// for each class, made the first time it is asked for.
-struct DMeta
+//   struct: a class: C's dj_desc_meta, derived, its name and its base's class
+// (C's root's for DObject's). One for each class, made the first time it is
+// asked for.
+struct DMeta : public ::dj_desc_meta
 {
-    const char*  name;
-    const DMeta* base;
+    DMeta(
+        const char*           _name,
+        const ::dj_desc_meta* _base
+    ) D_NOEXCEPT
+    {
+        name = _name;
+        base = _base;
+    }
 
     // inherits
-    //   function: whether this class is _other or derives from it.
+    //   function: whether this class is _other, C's or C++'s, or derives
+    // from it (d_desc_meta_inherits).
     bool
     inherits(
-        const DMeta& _other
+        const ::dj_desc_meta& _other
     ) const D_NOEXCEPT
     {
-        const DMeta* m;
-
-        for (m = this; m != D_NULLPTR; m = m->base)
-        {
-            if (m == &_other)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return ::d_desc_meta_inherits(this,
+                                      &_other) != 0;
     }
 };
 
@@ -109,10 +116,8 @@ public:                                                                       \
     static const ::djinterp::desc::DMeta&                                     \
     static_meta()                                                             \
     {                                                                         \
-        static const ::djinterp::desc::DMeta meta =                           \
-        {                                                                     \
-            #_class, &_base::static_meta()                                    \
-        };                                                                    \
+        static const ::djinterp::desc::DMeta meta(#_class,                    \
+                                                  &_base::static_meta());     \
                                                                               \
         return meta;                                                          \
     }                                                                         \
@@ -145,7 +150,8 @@ public:
     static const DMeta&
     static_meta()
     {
-        static const DMeta meta = { "DObject", D_NULLPTR };
+        static const DMeta meta("DObject",
+                                &::dj_desc_object_meta);
 
         return meta;
     }

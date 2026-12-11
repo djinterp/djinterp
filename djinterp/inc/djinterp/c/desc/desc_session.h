@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -286,18 +286,27 @@ typedef int (*fn_desc_accept)(void*                          _context,
 // 2.3    The receiver
 //------------------------------------------------------------------------------
 // dj_desc_receiver
-//   struct: a receiver: its name, its context and its operation, and the domain
-// whose senses it takes (L21 A): a word the session's lexicons give senses in
-// more than one domain reaches it in this domain's sense, or the core's when
-// this domain gives the word none ("container.stack"; NULL for the core's
-// alone).
+//   struct: a receiver: its root (desc_object.h), its class
+// dj_desc_receiver_meta; its name, its context and its operation, and the
+// domain whose senses it takes (L21 A): a word the session's lexicons give
+// senses in more than one domain reaches it in this domain's sense, or the
+// core's when this domain gives the word none ("container.stack"; NULL for
+// the core's alone).
 struct dj_desc_receiver
 {
-    const char*      name;     // what it is called
-    void*            context;  // its own, given to accept
-    fn_desc_accept   accept;   // its operation
-    const char*      domain;   // whose senses it takes
+    struct dj_desc_object  object;   // its root
+    const char*            name;     // what it is called
+    void*                  context;  // its own, given to accept
+    fn_desc_accept         accept;   // its operation
+    const char*            domain;   // whose senses it takes
 };
+
+// D_DESC_RECEIVER_INIT
+//   macro: a receiver's initialiser: its root of dj_desc_receiver_meta, then
+// its name, context, operation and domain.
+#define D_DESC_RECEIVER_INIT(_name, _context, _accept, _domain)                \
+    { D_DESC_OBJECT_INIT(&dj_desc_receiver_meta), (_name), (_context),         \
+      (_accept), (_domain) }
 
 
 //==============================================================================

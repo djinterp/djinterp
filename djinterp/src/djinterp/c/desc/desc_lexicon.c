@@ -551,7 +551,8 @@ d_desc_lexicon_new(
     memset(lexicon,
            0,
            sizeof(*lexicon));
-    lexicon->language = _language;
+    lexicon->object.meta = &dj_desc_lexicon_meta;
+    lexicon->language    = _language;
     (void)d_arena_init(&lexicon->arena,
                        NULL);
     lexicon->name = d_desc_arena_text(&lexicon->arena,

@@ -521,6 +521,91 @@ d_tests_desc_lexicons(
 }
 
 /*
+d_tests_desc_root
+  desc's root in C (desc_object.h, T1, DS50 C).
+  Tests the following:
+  - each class's base, to the root's
+  - each object desc makes, its class and its casts
+  - a receiver and a source a program makes; one left zero has no class
+*/
+static
+void
+d_tests_desc_root(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_desc* const          session  = d_desc_new(&dj_desc_en);
+    struct dj_desc_lexicon* const  words    = d_desc_lexicon_new(&dj_desc_en,
+                                                                 "words");
+    const struct dj_desc_receiver  receiver = D_DESC_RECEIVER_INIT("root",
+                                                                   NULL,
+                                                                   NULL,
+                                                                   NULL);
+    const struct dj_desc_source    source   = D_DESC_SOURCE_INIT(NULL,
+                                                                 NULL);
+    const struct dj_desc_receiver  zero     = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "each class's base, to the root's");
+    D_TEST_CHECK(_suite,
+                 (d_desc_meta_inherits(&dj_desc_en_meta,
+                                       &dj_desc_language_meta) == 1) &&
+                 (d_desc_meta_inherits(&dj_desc_en_meta,
+                                       &dj_desc_object_meta) == 1) &&
+                 (d_desc_meta_inherits(&dj_desc_language_meta,
+                                       &dj_desc_en_meta) == 0) &&
+                 (d_desc_meta_inherits(&dj_desc_session_meta,
+                                       &dj_desc_lexicon_meta) == 0) &&
+                 (d_desc_meta_inherits(NULL,
+                                       &dj_desc_object_meta) == 0) &&
+                 (dj_desc_object_meta.base == NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "each object desc makes: its class, and cast");
+    D_TEST_CHECK(_suite,
+                 (session != NULL) &&
+                 (words != NULL) &&
+                 (strcmp(d_desc_object_name(D_DESC_ROOT(session)),
+                         "dj_desc") == 0) &&
+                 (strcmp(d_desc_object_name(D_DESC_ROOT(words)),
+                         "dj_desc_lexicon") == 0) &&
+                 (strcmp(d_desc_object_name(D_DESC_ROOT(&dj_desc_en)),
+                         "dj_desc_en") == 0));
+    D_TEST_CHECK(_suite,
+                 d_desc_object_is(D_DESC_ROOT(&dj_desc_en),
+                                  &dj_desc_language_meta) &&
+                 d_desc_object_is(D_DESC_ROOT(session),
+                                  &dj_desc_object_meta) &&
+                 !d_desc_object_is(D_DESC_ROOT(session),
+                                   &dj_desc_language_meta) &&
+                 (d_desc_object_cast(D_DESC_ROOT(session),
+                                     &dj_desc_session_meta) ==
+                  (void*)session) &&
+                 (d_desc_object_cast(D_DESC_ROOT(words),
+                                     &dj_desc_session_meta) == NULL) &&
+                 (d_desc_object_cast(NULL,
+                                     &dj_desc_object_meta) == NULL));
+
+    (void)d_test_suite_test(_suite,
+                            "a receiver and a source a program makes");
+    D_TEST_CHECK(_suite,
+                 d_desc_object_is(D_DESC_ROOT(&receiver),
+                                  &dj_desc_receiver_meta) &&
+                 d_desc_object_is(D_DESC_ROOT(&source),
+                                  &dj_desc_source_meta) &&
+                 (d_desc_object_meta(D_DESC_ROOT(&zero)) == NULL) &&
+                 (strcmp(d_desc_object_name(D_DESC_ROOT(&zero)),
+                         "") == 0) &&
+                 !d_desc_object_is(D_DESC_ROOT(&zero),
+                                   &dj_desc_object_meta));
+
+    d_desc_lexicon_free(words);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_place
   A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
   Tests the following:
@@ -1415,8 +1500,10 @@ d_tests_desc_tie_reading(
 )
 {
     static const char* const   top = "the top of the stack that is empty is 5";
-    struct dj_desc_receiver    take = { "take", NULL, &d_tests_desc_tie_take,
-                                        NULL };
+    struct dj_desc_receiver    take = D_DESC_RECEIVER_INIT("take",
+                                                       NULL,
+                                                       &d_tests_desc_tie_take,
+                                                       NULL);
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties = *d_desc_ties(_session);
@@ -1578,8 +1665,10 @@ d_tests_desc_tie_rules(
 {
     static const char* const   flat = "(statement (flat 5))";
     static const char* const   core = "(command (clause push (obj 5)))";
-    struct dj_desc_receiver    picky = { "picky", &picky,
-                                         &d_tests_desc_tie_take, NULL };
+    struct dj_desc_receiver    picky = D_DESC_RECEIVER_INIT("picky",
+                                                        &picky,
+                                                        &d_tests_desc_tie_take,
+                                                        NULL);
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties;
@@ -2003,6 +2092,7 @@ d_tests_desc(
                              "desc_lexicon");
     d_tests_desc_lexicons(_suite);
     d_tests_desc_place(_suite);
+    d_tests_desc_root(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

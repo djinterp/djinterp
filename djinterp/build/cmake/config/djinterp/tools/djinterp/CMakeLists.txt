@@ -19,7 +19,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.10
+#                                                            revised: 2026.12.11
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -150,6 +150,7 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_pack.c"
     "${_djinterp_sources}/c/desc/desc_specs_data.c"
     "${_djinterp_sources}/c/desc/desc_frames.c"
+    "${_djinterp_sources}/c/desc/desc_object.c"
     "${_djinterp_sources}/c/text/text_intern.c"
     "${_djinterp_sources}/c/memory/arena.c"
     "${_djinterp_sources}/c/text/symbol/emoji/emoji.c"

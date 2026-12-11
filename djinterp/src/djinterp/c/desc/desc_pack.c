@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"                               // the engine
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"     // its API
@@ -154,6 +154,7 @@ struct dj_internal_desc_say
 // messages.
 struct dj_desc_pack
 {
+    struct dj_desc_object           object;     // its root
     char*                           text;       // its own copy, NUL-ended
     size_t                          size;       // its size in bytes
     char                            name[D_INTERNAL_DESC_PACK_NAME];
@@ -2313,6 +2314,7 @@ d_internal_desc_pack_new(
     memcpy(pack->text,
            _text,
            _size);
+    pack->object.meta = &dj_desc_pack_meta;
     pack->text[_size] = '\0';
     pack->size        = _size;
     pack->holds       = 1u;

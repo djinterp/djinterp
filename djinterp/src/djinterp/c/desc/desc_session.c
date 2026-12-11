@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -289,8 +289,9 @@ d_desc_new(
         return NULL;
     }
 
-    session->language = _language;
-    session->names    = d_text_intern_new();
+    session->object.meta = &dj_desc_session_meta;
+    session->language    = _language;
+    session->names       = d_text_intern_new();
     session->scratch  = &session->reading;
     (void)d_arena_init(&session->keep,
                        NULL);

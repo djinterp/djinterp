@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -889,9 +889,10 @@ d_tests_desc_pack_senses(
         return;
     }
 
-    receiver.name    = "taker";
-    receiver.context = seen;
-    receiver.accept  = d_tests_desc_pack_take;
+    receiver.object.meta = &dj_desc_receiver_meta;
+    receiver.name        = "taker";
+    receiver.context     = seen;
+    receiver.accept      = d_tests_desc_pack_take;
 
     for (size_t i = 0; i < sizeof(d_tests_desc_senses) /
                     sizeof(d_tests_desc_senses[0]); ++i)

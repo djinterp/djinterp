@@ -2025,8 +2025,17 @@ static const char* const dj_internal_desc_en_grammar[] =
 // 6.  THE PACK
 //==============================================================================
 
+// dj_desc_en_meta
+//   constant: English's class, based on a language's (desc_object.h).
+const struct dj_desc_meta dj_desc_en_meta =
+{
+    "dj_desc_en",
+    &dj_desc_language_meta
+};
+
 const struct dj_desc_language dj_desc_en =
 {
+    D_DESC_OBJECT_INIT(&dj_desc_en_meta),
     "en",
     "English",
     {

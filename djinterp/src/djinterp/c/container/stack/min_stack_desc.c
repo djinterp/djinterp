@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -358,10 +358,11 @@ d_min_stack_desc_new(
 
     d_desc_lexicon_source(s->words,
                           &s->source);
-    s->receiver.name    = "stack";
-    s->receiver.context = s;
-    s->receiver.accept  = d_internal_min_stack_accept;
-    s->receiver.domain  = "container.stack";
+    s->receiver.object.meta = &dj_desc_receiver_meta;
+    s->receiver.name        = "stack";
+    s->receiver.context     = s;
+    s->receiver.accept      = d_internal_min_stack_accept;
+    s->receiver.domain      = "container.stack";
 
     return s;
 }

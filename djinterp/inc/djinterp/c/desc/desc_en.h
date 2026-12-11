@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/desc/desc_en.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -92,8 +92,15 @@ D_EXTERN_C_BEGIN
 // 1.2    English
 //------------------------------------------------------------------------------
 // dj_desc_en
-//   constant: English: its profile, tables, hooks and data.
+//   constant: English: its profile, tables, hooks and data, its root's class
+// dj_desc_en_meta.
 extern const struct dj_desc_language dj_desc_en;
+
+// dj_desc_en_meta
+//   constant: English's class, "dj_desc_en", based on a language's
+// (desc_object.h): a variant of English is a language whose class is based
+// on this one.
+extern const struct dj_desc_meta dj_desc_en_meta;
 
 // dj_desc_en_elicit
 //   constant: the word form's questions in English, elicit.def's lines,

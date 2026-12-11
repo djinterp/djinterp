@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -570,9 +570,12 @@ typedef size_t (*fn_desc_number_write)(
 // 2.4    The language
 //------------------------------------------------------------------------------
 // dj_desc_language
-//   struct: a language: what desc's engine asks of it.
+//   struct: a language: what desc's engine asks of it; its root first
+// (desc_object.h), its class its own, based on dj_desc_language_meta
+// (dj_desc_en_meta).
 struct dj_desc_language
 {
+    struct dj_desc_object              object;        // its root
     const char*                        tag;           // BCP 47: "en"
     const char*                        name;          // "English"
     struct dj_desc_profile             profile;       // its habits

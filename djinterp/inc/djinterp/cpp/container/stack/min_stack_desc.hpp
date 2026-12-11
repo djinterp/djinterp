@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/stack/min_stack_desc.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -130,9 +130,11 @@ public:
     const ::dj_desc_receiver&
     receiver() const D_NOEXCEPT
     {
-        static const ::dj_desc_receiver NONE = {   "stack", D_NULLPTR,
-                                                   D_NULLPTR,
-                                                   "container.stack" };
+        static const ::dj_desc_receiver NONE =
+            D_DESC_RECEIVER_INIT("stack",
+                                 D_NULLPTR,
+                                 D_NULLPTR,
+                                 "container.stack");
         const ::dj_desc_receiver* got =
             ::d_min_stack_desc_receiver(m_stack);
 

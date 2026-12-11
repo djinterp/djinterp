@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_object.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -202,6 +202,17 @@ d_tests_desc_object_root(
     D_TEST_CHECK(_suite,
                  (session.summary() == "DSession en") &&
                  (words.summary() == "DLexicon words"));
+
+    // C++'s root derives from C's (DS50 C): DObject's class is based on C's
+    // root's, and the C objects held carry C's root, their class C's
+    D_TEST_CHECK(_suite,
+                 (DObject::static_meta().base == &::dj_desc_object_meta) &&
+                 DSession::static_meta().inherits(::dj_desc_object_meta) &&
+                 !DSession::static_meta().inherits(::dj_desc_session_meta) &&
+                 ::d_desc_object_is(D_DESC_ROOT(&english.core()),
+                                    &::dj_desc_en_meta) &&
+                 ::d_desc_object_is(D_DESC_ROOT(words.core()),
+                                    &::dj_desc_lexicon_meta));
 
     // a language object's pack is its own, the same data as its base's
     D_TEST_CHECK(_suite,

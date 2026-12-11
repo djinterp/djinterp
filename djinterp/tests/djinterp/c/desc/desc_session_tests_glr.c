@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1041,9 +1041,10 @@ d_tests_desc_glr_read_as(
                             "a conversation puts the line before the "
                             "reply");
 
-    taker.name    = "taker";
-    taker.context = NULL;
-    taker.accept  = d_tests_desc_glr_take;
+    taker.object.meta = &dj_desc_receiver_meta;
+    taker.name        = "taker";
+    taker.context     = NULL;
+    taker.accept      = d_tests_desc_glr_take;
     lines[0]      = '\0';
     D_TEST_CHECK(_suite,
                  d_desc_converse(session,

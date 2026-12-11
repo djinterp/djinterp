@@ -990,7 +990,15 @@ def write_pack_c(t, lang, dims, placed, words, rules, lists, messages, lex,
                        for f in prof["number-flags"]) or "0u"
     hook = lambda k: lang["hooks"].get(k, "NULL")
     lines += ["", "", "//" + "=" * 78, "// 6.  THE PACK", "//" + "=" * 78, "",
+              "// dj_desc_%s_meta" % t,
+              "//   constant: %s's class, based on a language's "
+              "(desc_object.h)." % lang["name"],
+              "const struct dj_desc_meta dj_desc_%s_meta =" % t, "{",
+              "    %s," % c_string("dj_desc_" + t),
+              "    &dj_desc_language_meta",
+              "};", "",
               "const struct dj_desc_language dj_desc_%s =" % t, "{",
+              "    D_DESC_OBJECT_INIT(&dj_desc_%s_meta)," % t,
               "    %s," % c_string(t),
               "    %s," % c_string(lang["name"]),
               "    {",
