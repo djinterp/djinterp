@@ -26,6 +26,23 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dcmake reads it, and saved:
+*     struct dj_cmake_doc* d = d_cmake_doc_read(path, problem, cap);
+*     d_cmake_doc_set_argument(d, command, argument, "new_value");
+*     d_cmake_doc_save(d, path, problem, cap);
+*     d_cmake_doc_free(d);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/cmake/dcmake_doc.h
 * link(s):   TBA

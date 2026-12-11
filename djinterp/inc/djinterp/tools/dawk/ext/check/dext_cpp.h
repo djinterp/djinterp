@@ -11,6 +11,22 @@
 * is C in this tree; a host that knows a header is C++ binds it here
 * explicitly, which is what the path argument to d_ext_cpp_build is for.
 *
+* HOW TO USE
+* ----------
+*   dext_source.h calls it for a C++ file read from disk; a caller holding the
+* source in memory calls it directly, beneath a node of its own:
+*     if (d_ext_cpp_accepts(path))
+*         root = d_ext_cpp_build(tree, file, 0, &input, &stats);
+*
+* OPTIONS
+* -------
+*   The C++ level d_ext_cpp_build reads, a D_LEX_CPP* value such as D_LEX_CPP20;
+* zero reads the newest.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_cpp.h
 * link(s):   TBA

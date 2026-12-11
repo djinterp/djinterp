@@ -22,6 +22,23 @@
 * to its own path or another; saving writes only a file that would change,
 * and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dmsvs reads it, and saved:
+*     struct dj_msvs_doc* d = d_msvs_doc_read(path, problem, cap);
+*     d_msvs_doc_set_attribute(d, element, "Include", "dawk.c");
+*     d_msvs_doc_save(d, path);
+*     d_msvs_doc_free(d);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h
 * link(s):   TBA

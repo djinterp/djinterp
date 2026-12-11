@@ -22,6 +22,26 @@
 *   One of the two parts of the msvs extension, which adds vcxproj besides;
 * each can be installed alone.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x sln -f prog.awk app.sln
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_sln* h = d_host_sln_new();
+*     d_host_sln_install(h, interp);
+*     d_host_sln_free(h);
+*
+* OPTIONS
+* -------
+*   The form a new solution is written in, .slnx or .sln, by the name sln_new is
+* given.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h
 * link(s):   TBA

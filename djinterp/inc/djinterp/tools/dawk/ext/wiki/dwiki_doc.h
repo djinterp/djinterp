@@ -24,6 +24,25 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dwiki reads it, and saved:
+*     struct dj_wiki_doc* d = d_wiki_doc_read(path, D_WIKI_MARKDOWN,
+*                                            problem, cap);
+*     d_wiki_doc_set_link(d, link, "New-Page", NULL);
+*     d_wiki_doc_save(d, path, problem, cap);
+*     d_wiki_doc_free(d);
+*
+* OPTIONS
+* -------
+*   The dialect a page is read as, which d_wiki_doc_read and d_wiki_doc_make
+* take: Markdown or MediaWiki.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/wiki/dwiki_doc.h
 * link(s):   TBA

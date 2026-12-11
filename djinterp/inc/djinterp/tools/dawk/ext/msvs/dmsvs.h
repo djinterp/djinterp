@@ -29,6 +29,25 @@
 *   A stand-in, local to dawk: XML belongs to the parse tier, and when that
 * tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read, as the kind its name says, into records, which borrow
+* the text, and released:
+*     struct dj_msvs m;
+*     if (d_msvs_read(&m, text, length, d_msvs_kind_of(path),
+*                     problem, sizeof(problem)))
+*         // m's projects, folders, configurations, or its elements
+*     d_msvs_release(&m);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as: a solution, a project, its filters, its user
+* file, or a property sheet, by its name in any case.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dmsvs.h
 * link(s):   TBA

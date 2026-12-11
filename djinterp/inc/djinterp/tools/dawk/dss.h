@@ -13,6 +13,25 @@
 *   There is no cascade and no specificity: rules are held in source order and
 * the first match wins, as the grammar's committed ordered choice requires.
 *
+* HOW TO USE
+* ----------
+*   A sheet is parsed, bound to the symbol table its nodes are named in, then
+* read rule by rule:
+*     struct dj_dss_sheet* s = d_dss_parse(text, length, &error);
+*     d_dss_bind(s, symbols);
+*     for (i = 0; i < d_dss_rule_count(s); ++i)
+*         rule = d_dss_rule_at(s, i);
+*     d_dss_free(s);
+*
+* OPTIONS
+* -------
+*   The dialect, in the dj_dss_options d_dss_parse_ex takes: D_DSS_DIALECT_DSS,
+* djinterp's, or D_DSS_DIALECT_CSS. d_dss_parse reads DSS.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dss.h
 * link(s):   TBA

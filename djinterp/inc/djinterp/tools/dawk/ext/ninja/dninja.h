@@ -21,6 +21,23 @@
 *   The writers make the text of a path or a value from what it is to hold,
 * and give the paths ninja's canonical form and their shell-escaped form.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read into records, which borrow the text, and released:
+*     struct dj_ninja n;
+*     if (d_ninja_read(&n, text, length, problem, sizeof(problem)))
+*         // n's statements: variables, rules, builds, pools, defaults
+*     d_ninja_release(&n);
+*   dninja_eval.h loads a build as ninja would; this header reads one file.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dninja.h
 * link(s):   TBA

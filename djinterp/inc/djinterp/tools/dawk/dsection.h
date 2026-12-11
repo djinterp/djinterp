@@ -12,6 +12,21 @@
 * form is right.  That belongs to the sheet, so a migration between the two
 * is a change of rule rather than a change of code.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on each C or C++ file after the file's node is built, and on
+* a file whose comments open otherwise with the marker they open with:
+*     d_section_build(tree, file, path);
+*     d_section_build_marked(tree, file, path, "#");
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dsection.h
 * link(s):   TBA

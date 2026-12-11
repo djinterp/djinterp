@@ -35,6 +35,21 @@
 * how a block is indented, whether an endif repeats its condition, are the
 * sheet's to say.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it for each file whose name is CMake's, after the file's node
+* is built; text already in memory takes d_ext_cmake_build:
+*     if (d_ext_cmake_accepts(path))
+*         d_ext_cmake_build_path(tree, file, path, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_cmake.h
 * link(s):   TBA

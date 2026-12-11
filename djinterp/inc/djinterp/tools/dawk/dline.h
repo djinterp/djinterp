@@ -12,6 +12,20 @@
 * line of 81 characters carries `length=81`, and whether that is too long is
 * the sheet's to say, so the limit and its exemptions live in one place.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on every file it reads, so a sheet can test any file's text,
+* whatever its language; text already in memory takes d_line_build_text:
+*     d_line_build(tree, file, path);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dline.h
 * link(s):   TBA

@@ -9,6 +9,24 @@
 *   The matcher knows nothing about what the nodes mean.  It reads type,
 * class, attributes and tree position, and nothing else.
 *
+* HOW TO USE
+* ----------
+*   A sheet is indexed once, then each node is tested against only the rules its
+* type could match:
+*     struct dj_match_index* ix = d_match_index_new(sheet);
+*     n = d_match_index_candidates(ix, type, rules, capacity);
+*     if (d_match_rule(sheet, tree, node, d_dss_rule_at(sheet, rules[i])))
+*         // the rule applies to the node
+*     d_match_index_free(ix);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dmatch.h
 * link(s):   TBA

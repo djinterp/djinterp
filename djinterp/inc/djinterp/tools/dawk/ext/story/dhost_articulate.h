@@ -25,6 +25,22 @@
 * replacement of a different length may need its timeline adjusted in
 * Storyline.
 *
+* HOW TO USE
+* ----------
+*   The story extension's driver for Storyline's .story files; a host gives it
+* to d_story_open among the drivers it asks:
+*     const struct dj_story_driver* drivers[] = { d_articulate_driver() };
+*     struct dj_story* s = d_story_open("course.story", drivers, 1,
+*                                       problem, sizeof(problem));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/story/dhost_articulate.h
 * link(s):   TBA

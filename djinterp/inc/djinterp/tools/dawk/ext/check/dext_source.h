@@ -10,6 +10,21 @@
 * node with `lang`, skips generated files, and hands the text to the right
 * binding.  Keeping it here keeps the driver free of any knowledge of C.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it for each C or C++ file it walks, after the file's node is
+* built; the file's extension chooses dext_c or dext_cpp:
+*     if (d_ext_source_accepts(path))
+*         d_ext_source_build(tree, file, path, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_source.h
 * link(s):   TBA

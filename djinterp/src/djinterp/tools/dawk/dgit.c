@@ -1,4 +1,16 @@
-// SCRATCH STUB - see dgit.h.  Reports no history.
+/*******************************************************************************
+* djinterp [c][tools]                                                     dgit.c
+*
+* A scratch stub of dgit.h's three functions, so dcheck links without
+* reading git: no history is read, so every file is one git knows nothing of,
+* and no node is given a git fact.
+*
+*
+* path:      /src/djinterp/tools/dawk/dgit.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
+*******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dgit.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL

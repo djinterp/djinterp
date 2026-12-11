@@ -38,6 +38,25 @@
 * find. This is the edit collection dedit.h says its single-line path would
 * one day need.
 *
+* HOW TO USE
+* ----------
+*   A plan is kept per file: each failed rule that states a repair is noted, and
+* the plan is applied once, from the file's last line up:
+*     struct dj_repair_plan plan;
+*     d_repair_plan_init(&plan);
+*     d_repair_plan_note(&plan, sheet, tree, node, rule);   // per finding
+*     n = d_repair_plan_apply(&plan, path, touched, count, &refused);
+*     d_repair_plan_free(&plan);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; each rule's `repair`
+* declaration says what is done.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/drepair.h
 * link(s):   TBA

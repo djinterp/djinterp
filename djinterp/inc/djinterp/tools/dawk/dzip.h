@@ -17,6 +17,25 @@
 * ZIP, and when it can read and rewrite a package without a third-party
 * backend, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   An archive is opened, its entries read, some replaced or added, and the
+* whole saved:
+*     struct dj_zip* z = d_zip_open(path, problem, sizeof(problem));
+*     size_t i = d_zip_find(z, "word/document.xml");
+*     d_zip_read(z, i, &bytes, &length, problem, sizeof(problem));
+*     d_zip_replace(z, i, changed, changed_length);
+*     d_zip_save(z, path, problem, sizeof(problem));
+*     d_zip_free(z);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dzip.h
 * link(s):   TBA

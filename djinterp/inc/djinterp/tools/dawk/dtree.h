@@ -8,6 +8,21 @@
 *   The walk reads directories through dfs.h, behind this seam, so the
 * conforming core never links it.
 *
+* HOW TO USE
+* ----------
+*   A source made here gives dawk each file under a directory as a record:
+*     struct dj_awk_source source;
+*     if (d_awk_source_tree_init(&source, "src"))
+*         // each record is a file's path, depth first
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dtree.h
 * link(s):   TBA

@@ -16,6 +16,27 @@
 * shaped to be swapped onto it once the skew is resolved.  C11 only, no
 * dependencies, so the conforming core may use it.
 *
+* HOW TO USE
+* ----------
+*   A component registers what it reads; values then come from a sheet, the
+* environment and the command line, each set recording its source:
+*     struct dj_settings* s = d_settings_new();
+*     d_settings_register(s, defs, count);
+*     d_settings_apply(s, "fix=true", D_SETTING_COMMAND_LINE,
+*                      error, sizeof(error));
+*     bool fix = d_settings_bool(s, "fix");
+*     d_settings_free(s);
+*
+* OPTIONS
+* -------
+*   Every setting a component registers: its name, type, default and the values
+* it accepts are its definition's, and each value records whether it came from
+* the default, a sheet, the environment or the command line.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dsettings.h
 * link(s):   TBA

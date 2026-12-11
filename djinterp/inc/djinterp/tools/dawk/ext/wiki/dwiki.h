@@ -33,6 +33,25 @@
 *   A stand-in, local to dawk: markup belongs to the parse tier, and when
 * that tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A page's text is read, in the dialect its file's name says, into records,
+* which are read and released:
+*     struct dj_wiki w;
+*     if (d_wiki_read(&w, text, length, d_wiki_dialect_of(path),
+*                     problem, sizeof(problem)))
+*         // w's blocks, headings, links and templates
+*     d_wiki_release(&w);
+*
+* OPTIONS
+* -------
+*   The dialect a page is read as: Markdown as a GitHub wiki writes it, or
+* MediaWiki, by its file's extension or as a caller names it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/wiki/dwiki.h
 * link(s):   TBA

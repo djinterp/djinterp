@@ -22,6 +22,26 @@
 *   One of the two parts of the msvs extension, which adds sln besides; each
 * can be installed alone.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x vcxproj -f prog.awk app.vcxproj
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_vcxproj* h = d_host_vcxproj_new();
+*     d_host_vcxproj_install(h, interp);
+*     d_host_vcxproj_free(h);
+*
+* OPTIONS
+* -------
+*   The kind a new file is, by the name vcxproj_new is given, and the file it is
+* made from, when a template is named.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dhost_vcxproj.h
 * link(s):   TBA

@@ -14,6 +14,24 @@
 *   A stand-in, local to dawk: XML belongs to the parse tier, and when that
 * tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A buffer is scanned token by token; nothing is allocated:
+*     struct dj_xml x;
+*     struct dj_xml_token t;
+*     d_xml_begin(&x, text, length);
+*     while (d_xml_next(&x, &t))
+*         if (d_xml_is(&t, "sld") && d_xml_attribute(&t, "name", &v, &n))
+*             // v and n: the attribute's raw value
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dxml.h
 * link(s):   TBA

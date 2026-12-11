@@ -27,6 +27,25 @@
 *   Independent of the repository: what a path's ignore and attribute files
 * are, and where, is dgit_repo's to find; this unit takes them as scopes.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read, as the kind its name says, into records, which borrow
+* the text, and released; d_git_text_ignored and d_git_text_attributes then
+* answer, over the files a path is under, what git would:
+*     struct dj_git_text t;
+*     d_git_text_read(&t, text, length, d_git_text_kind_of(".gitignore"),
+*                     problem, sizeof(problem));
+*     d_git_text_release(&t);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as: ignore, attributes or configuration, by its name
+* or as a caller names it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_text.h
 * link(s):   TBA

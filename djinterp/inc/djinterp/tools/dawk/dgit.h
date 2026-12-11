@@ -7,11 +7,27 @@
 * "ext_git as a local hook", is NOT STARTED in the dawk decision register).
 * This stub reports "no history" so dcheck links; no sheet reads git facts.
 *
+* HOW TO USE
+* ----------
+*   dcheck reads a tree's history once, gives each file's node its facts, and
+* frees it; this stub reads no history, so the facts are never there:
+*     struct dj_git_history* h = d_git_read(root);
+*     d_git_build(h, tree, file, relative);
+*     d_git_free(h);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dgit.h
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                                   revised: TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DAWK_DGIT_H

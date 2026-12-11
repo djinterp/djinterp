@@ -10,6 +10,22 @@
 * from, as a line and column and as a range of bytes, so a front end can
 * point at a construct and say what it is (dexplain.h does).
 *
+* HOW TO USE
+* ----------
+*   dinterp runs what this returns; a program that does not parse gives NULL,
+* and d_awk_parse_error says why:
+*     struct dj_awk_program* p = d_awk_parse(source, length, "prog.awk");
+*     d_awk_program_free(p);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; the parser reads POSIX
+* awk alone.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA

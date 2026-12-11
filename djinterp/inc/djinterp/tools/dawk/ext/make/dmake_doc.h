@@ -28,6 +28,24 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dmake reads it, and saved:
+*     struct dj_make_doc* d = d_make_doc_read(path, D_MAKE_GNU, &problem);
+*     d_make_doc_set(d, statement, D_MAKE_PART_BODY, "-O2");
+*     d_make_doc_save(d, path, &problem);
+*     d_make_doc_free(d);
+*
+* OPTIONS
+* -------
+*   The make a file is read as, which d_make_doc_read and d_make_doc_make take:
+* GNU, POSIX, BSD or NMake.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/make/dmake_doc.h
 * link(s):   TBA

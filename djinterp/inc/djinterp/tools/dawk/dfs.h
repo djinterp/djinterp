@@ -11,6 +11,27 @@
 * `/` between its parts. Windows takes `/` as it takes `\`, so a path built
 * here reads the same on both.
 *
+* HOW TO USE
+* ----------
+*   The tools ask here, and nowhere else, what ISO C cannot answer:
+*     if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY &&
+*         d_fs_names(path, &names, &count))
+*     {
+*         // names[0] to names[count - 1], the directory's entries
+*         d_fs_names_free(names, count);
+*     }
+*     d_fs_make_parent("out/a/b.txt");   // makes out/a
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. The system's environment header,
+* through D_ENV_IS_OS_WINDOWS, chooses the Windows answers over the POSIX ones
+* when it is built.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dfs.h
 * link(s):   TBA

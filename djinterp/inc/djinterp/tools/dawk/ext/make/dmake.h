@@ -31,6 +31,26 @@
 * make nests none, and an `endef` led by the prefix ends one there too.
 *   GNU make is read as 4.3 reads it: `:::=` is not an operator there.
 *
+* HOW TO USE
+* ----------
+*   A makefile's text is read, as the make chosen for it, into records, which
+* borrow the text, and released:
+*     enum dj_make_dialect m = d_make_guess(text, length);
+*     struct dj_make mk;
+*     if (d_make_read(&mk, text, length, m, &problem))
+*         // mk's statements, each with its kind and its place
+*     d_make_release(&mk);
+*
+* OPTIONS
+* -------
+*   The make a file is read as: D_MAKE_GNU, D_MAKE_POSIX, D_MAKE_BSD or
+* D_MAKE_NMAKE, named by the caller, by d_make_dialect_of from a name, or
+* guessed from the text by d_make_guess.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/make/dmake.h
 * link(s):   TBA

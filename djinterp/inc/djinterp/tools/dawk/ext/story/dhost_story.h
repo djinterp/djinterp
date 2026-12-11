@@ -18,6 +18,25 @@
 * through one of them, and audio is replaced only by a file of the same kind
 * as the one it replaces. A driver can refuse more; it cannot refuse less.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x story -T audio -f place_audio.awk -v story=c.story
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_story* h = d_host_story_new();
+*     d_host_story_install(h, interp);
+*     d_host_story_free(h);
+*
+* OPTIONS
+* -------
+*   The driver that reads a file: the first, in the order given, that claims it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/story/dhost_story.h
 * link(s):   TBA

@@ -13,6 +13,20 @@
 * per rule, and it is what partitions a defect list into the part a tool can
 * close and the part it cannot.
 *
+* HOW TO USE
+* ----------
+*   The geometry properties' half of evaluation, called as dproperty.h's own:
+*     if (!d_registry_evaluate(sheet, tree, node, decl, &evaluated))
+*         d_registry_derive(sheet, tree, node, decl, want, sizeof(want));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dregistry.h
 * link(s):   TBA

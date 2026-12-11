@@ -10,6 +10,24 @@
 * Bound to a symbol table, a registry maps a declaration to its entry by
 * array index rather than by comparing names.
 *
+* HOW TO USE
+* ----------
+*   A host describes its properties once, as a dj_schema, and the engine checks
+* every sheet against it before matching, then binds it to the sheet's symbols:
+*     if (!d_schema_validate(schema, sheet, &line, &name, &why))
+*         // refuse the sheet: line, name and why say where and what
+*     struct dj_schema_binding* b = d_schema_bind(schema, symbols);
+*     d_schema_evaluate(b, sheet, tree, node, decl, &evaluated);
+*     d_schema_binding_free(b);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dschema.h
 * link(s):   TBA

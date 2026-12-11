@@ -18,6 +18,26 @@
 * git run. A function that takes a handle to either reads the one it is
 * given: git_config, git_ignored, git_attr.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x git -f git_survey.awk .
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_git* h = d_host_git_new();
+*     d_host_git_install(h, interp);
+*     d_host_git_free(h);
+*
+* OPTIONS
+* -------
+*   The kind each file is opened as, which git_open and git_new take after the
+* path; by default its name's.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dhost_git.h
 * link(s):   TBA

@@ -26,6 +26,23 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dninja reads it, and saved:
+*     struct dj_ninja_doc* d = d_ninja_doc_read(path, problem, cap);
+*     d_ninja_doc_set_value(d, statement, "-O2");
+*     d_ninja_doc_save(d, path, problem, cap);
+*     d_ninja_doc_free(d);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dninja_doc.h
 * link(s):   TBA

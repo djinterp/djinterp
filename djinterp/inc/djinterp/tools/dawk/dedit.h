@@ -12,6 +12,23 @@
 * belong here - it belongs in the edit-collection engine that replaces this
 * file once more than one extension produces repairs.
 *
+* HOW TO USE
+* ----------
+*   Reads and writes a file in place, one line or one run of lines at a time,
+* each call whole or not at all; lines count from 1.
+*     d_edit_read_line(path, line, text, sizeof(text));
+*     d_edit_rewrite_line(path, line, replacement);
+*     if (d_edit_may_shift_lines(path, first, last, delta))
+*         d_edit_shift_lines(path, first, last, delta);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dedit.h
 * link(s):   TBA

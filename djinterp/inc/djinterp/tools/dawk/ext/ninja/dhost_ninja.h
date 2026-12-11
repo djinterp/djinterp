@@ -19,6 +19,26 @@
 * must be, a path made canonical, and a path as ninja writes it into a
 * command.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x ninja -T build -f ninja_survey.awk
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_ninja* h = d_host_ninja_new();
+*     d_host_ninja_install(h, interp);
+*     d_host_ninja_free(h);
+*
+* OPTIONS
+* -------
+*   What ninja_load takes after the manifest's path: the directory its paths are
+* read from, and the ninja version to load as.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h
 * link(s):   TBA

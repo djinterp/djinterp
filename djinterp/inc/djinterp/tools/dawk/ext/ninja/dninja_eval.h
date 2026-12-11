@@ -22,6 +22,25 @@
 * refuses follow the version, from 1.11 to 1.14, as the banner of dninja.h
 * and each operation here say.
 *
+* HOW TO USE
+* ----------
+*   A build is loaded from its manifest, its edges and nodes read, and freed:
+*     struct dj_ninja_graph* g = d_ninja_load("build.ninja", &options,
+*                                             problem, sizeof(problem));
+*     for (e = 0; e < d_ninja_edge_count(g); ++e)
+*         rule = d_ninja_edge_rule(g, e);
+*     d_ninja_graph_free(g);
+*
+* OPTIONS
+* -------
+*   What a load takes as ninja's own, in its dj_ninja_options: the directory
+* paths are read from, the ninja version to load as, and whether it runs on
+* Windows.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h
 * link(s):   TBA

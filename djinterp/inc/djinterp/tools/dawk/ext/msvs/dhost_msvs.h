@@ -9,6 +9,26 @@
 * solutions can install sln alone, and one that only edits projects,
 * vcxproj alone.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x msvs -f msvs_survey.awk app.slnx
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_msvs* h = d_host_msvs_new();
+*     d_host_msvs_install(h, interp);
+*     d_host_msvs_free(h);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; it installs sln and
+* vcxproj both.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h
 * link(s):   TBA

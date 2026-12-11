@@ -10,6 +10,20 @@
 *   An include with no summary carries an absent summary node, so the guide's
 * rule that every include has one can be stated and reported.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on each C or C++ file after the file's node is built, and a
+* sheet reads its `include-group` and `include` nodes:
+*     d_include_build(tree, file, path);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dinclude.h
 * link(s):   TBA

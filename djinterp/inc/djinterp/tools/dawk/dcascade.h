@@ -11,6 +11,26 @@
 * property within its rule).  Computed values follow CSS inheritance: an
 * inherited property nobody declares takes its parent's.
 *
+* HOW TO USE
+* ----------
+*   Made once per sheet; for each file, reset to its node count, fed every
+* (node, rule) match, ranked, then asked who wins:
+*     struct dj_cascade* c = d_cascade_new(sheet, D_CASCADE_FIRST);
+*     d_cascade_reset(c, d_node_count(tree));
+*     d_cascade_add(c, node, rule, specificity);    // per match
+*     d_cascade_rank(c);
+*     winner = d_cascade_winning_rule(c, node, property);
+*     d_cascade_free(c);
+*
+* OPTIONS
+* -------
+*   The policy, given to d_cascade_new: D_CASCADE_FIRST, the linter's;
+* D_CASCADE_ALL, every declaration counts; D_CASCADE_CSS, CSS's own order.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dcascade.h
 * link(s):   TBA

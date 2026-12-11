@@ -21,6 +21,23 @@
 *   A stand-in, local to dawk: CMake belongs to the parse tier, and when that
 * tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read into records, which borrow the text, and released:
+*     struct dj_cmake c;
+*     if (d_cmake_read(&c, text, length, problem, sizeof(problem)))
+*         // c's commands, arguments and comments, each with its place
+*     d_cmake_release(&c);
+*   dcmake_doc.h changes a file; this header only reads one.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/cmake/dcmake.h
 * link(s):   TBA

@@ -11,6 +11,23 @@
 * a defect found after a rewrite still names a place in the original file.
 *   The tree is host-agnostic.  Nothing here knows what a banner is.
 *
+* HOW TO USE
+* ----------
+*   One tree is made, filled for a file, read, and cleared for the next:
+*     struct dj_node_tree* t = d_node_tree_new_shared(symbols);
+*     uint32_t n = d_node_add(t, parent, "include");
+*     d_node_set_attribute(t, n, "path", "stdio.h");
+*     d_node_tree_clear(t);   // keeps its storage for the next file
+*     d_node_tree_free(t);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dnode.h
 * link(s):   TBA

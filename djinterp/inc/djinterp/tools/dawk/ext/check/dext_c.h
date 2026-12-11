@@ -12,6 +12,22 @@
 * better binds it to dext_cpp explicitly.  The default follows the tree,
 * where `.h` is C and C++ headers are `.hpp`.
 *
+* HOW TO USE
+* ----------
+*   dext_source.h calls it for a C file read from disk; a caller holding the
+* source in memory calls it directly, beneath a node of its own:
+*     if (d_ext_c_accepts(path))
+*         root = d_ext_c_build(tree, file, 0, &input, &stats);
+*
+* OPTIONS
+* -------
+*   The C level d_ext_c_build reads, a D_LEX_C* value such as D_LEX_C17; zero
+* reads the newest.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_c.h
 * link(s):   TBA

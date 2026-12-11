@@ -15,6 +15,23 @@
 *   A uniform-slot grid, which is what text_lineup produces for a generated
 * token list, is the degenerate table in which every column has one width.
 *
+* HOW TO USE
+* ----------
+*   dcheck asks it for a property's computed value on a node, and whether a
+* table's columns line up, and repairs one that does not:
+*     const char* v = d_layout_computed(sheet, tree, node, "display");
+*     if (!d_layout_table_holds(sheet, tree, table, &evaluated))
+*         d_layout_table_repair(sheet, tree, table, path, &refusal);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; the sheet says where
+* each column starts.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dlayout.h
 * link(s):   TBA

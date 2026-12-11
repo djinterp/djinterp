@@ -14,6 +14,22 @@
 * nodes with `present` false, because a rule cannot match a node that does not
 * exist and `required` would otherwise assert nothing.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it once per file, first: d_banner_build adds the file's node
+* and its banner beneath it; for a file with no banner, d_banner_file adds the
+* file node alone, and the other extensions build beneath that.
+*     uint32_t banner = d_banner_build(tree, path, root);
+*     uint32_t file   = d_banner_file(tree, path, root);  // when no banner
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dbanner.h
 * link(s):   TBA

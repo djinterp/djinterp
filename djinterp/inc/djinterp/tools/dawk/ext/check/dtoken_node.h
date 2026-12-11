@@ -18,6 +18,21 @@
 * `:not([text^="D_"])`, so no attribute exists only to make a negation
 * expressible; the judgement stays in the sheet.
 *
+* HOW TO USE
+* ----------
+*   dext_c and dext_cpp call it with their own dialect; nothing else should:
+*     root = d_token_node_build(tree, parent, dialect, &input, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; the dialect is the
+* calling extension's.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSE_HEAP must be set, as D_CFG_ALL sets it: the builder grows its
+* arrays with parse's d_parse_grow, and its source refuses to build without it.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA

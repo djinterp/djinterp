@@ -11,6 +11,23 @@
 * plus a callback yielding its text, so a host layer's tree node is a first
 * class awk value and every builtin works on it unchanged.
 *
+* HOW TO USE
+* ----------
+*   dinterp's values: each is set, read as text or a number, and released:
+*     struct dj_awk_value v;
+*     d_awk_value_set_uninit(&v);
+*     d_awk_value_set_input(&v, "10", 2);   // a numeric string
+*     double n = d_awk_value_number(&v);
+*     d_awk_value_free(&v);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dvalue.h
 * link(s):   TBA

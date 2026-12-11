@@ -27,6 +27,25 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dgit_text reads it, and saved:
+*     struct dj_git_doc* d = d_git_doc_read(".gitignore", D_GIT_TEXT_IGNORE,
+*                                           problem, cap);
+*     d_git_doc_insert_line(d, line, "build/");
+*     d_git_doc_save(d, NULL, problem, cap);
+*     d_git_doc_free(d);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as, which d_git_doc_read and d_git_doc_make take:
+* ignore, attributes or configuration.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_doc.h
 * link(s):   TBA

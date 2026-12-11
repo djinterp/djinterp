@@ -10,6 +10,20 @@
 * banner extension is filling, beneath the same file node, and neither knows
 * the other is there.  A sheet may select across both.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on each header after the file's node is built, and a sheet
+* reads the `guard` node beneath it:
+*     d_guard_build(tree, file, path);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dguard.h
 * link(s):   TBA

@@ -22,6 +22,25 @@
 * textconv, a hook. A file a filter cleans is compared by its stat alone.
 *   Independent of dgit.h, which reads history for dcheck's sheets.
 *
+* HOW TO USE
+* ----------
+*   A repository is opened from any path inside it, read, and freed; nothing
+* runs git:
+*     struct dj_git_repo* r = d_git_repo_open(".", problem, cap);
+*     d_git_repo_rev(r, "HEAD", &oid);
+*     d_git_repo_log(r, &options, &oids);   // as git log lists them
+*     d_git_repo_free(r);
+*
+* OPTIONS
+* -------
+*   What d_git_repo_log lists, in its dj_git_log_options: the revisions to start
+* from, at most how many commits, only those touching a path, and whether to
+* follow first parents only.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_repo.h
 * link(s):   TBA

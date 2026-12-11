@@ -13,6 +13,22 @@
 * per rule, and it is what partitions a defect list into the part a tool can
 * close and the part it cannot.
 *
+* HOW TO USE
+* ----------
+*   dcheck evaluates each matched declaration, and asks for the derived value
+* and the repair when one fails:
+*     if (!d_property_evaluate(sheet, tree, node, decl, &evaluated) &&
+*         d_property_derive(sheet, tree, node, decl, want, sizeof(want)))
+*         // want is the value the node should have had
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dproperty.h
 * link(s):   TBA

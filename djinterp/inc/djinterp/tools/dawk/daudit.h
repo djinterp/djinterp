@@ -13,6 +13,24 @@
 * become caught them.  That audit was a script run by hand afterwards.  This
 * is the same audit as a gate the fixer cannot pass without.
 *
+* HOW TO USE
+* ----------
+*   A fixer states what a repair claims to change, as a dj_audit_claim, and asks
+* before it writes the line:
+*     if (!d_audit_verify(before, after, &claim, &reason))
+*     {
+*         // refused: the repair is not written; reason says why
+*     }
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; each claim names its own
+* kind.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/daudit.h
 * link(s):   TBA

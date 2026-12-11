@@ -18,6 +18,25 @@
 * other way, the value of an argument's text, and the items of a list as
 * CMake divides one.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x cmake -T build/cmake -f cmake_survey.awk
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_cmake* h = d_host_cmake_new();
+*     d_host_cmake_install(h, interp);
+*     d_host_cmake_free(h);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h
 * link(s):   TBA

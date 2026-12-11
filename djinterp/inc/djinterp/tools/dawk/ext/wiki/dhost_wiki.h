@@ -19,6 +19,26 @@
 * one page, a title's anchor; and the files of a directory, to find pages
 * and what a program makes pages from.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x wiki -f wiki_survey.awk wiki
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_wiki* h = d_host_wiki_new();
+*     d_host_wiki_install(h, interp);
+*     d_host_wiki_free(h);
+*
+* OPTIONS
+* -------
+*   The dialect each page is read as, which wiki_open and wiki_new take after
+* the path; by default its file's.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h
 * link(s):   TBA
