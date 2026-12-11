@@ -194,7 +194,7 @@ d_http1_parser_reset(
 //==============================================================================
 // 3.  PARSING
 //==============================================================================
-// Both parsers take the bytes received so far, from the head's start. While
+// both parsers take the bytes received so far, from the head's start. While
 // they answer D_HTTP_ERROR_INCOMPLETE, call again with the same bytes and
 // more after them; the parser resumes where it stopped. Any other answer
 // resets it, ready for the head after this one.

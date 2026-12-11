@@ -153,7 +153,7 @@ d_net_line_chomp(
 //==============================================================================
 // 2.  LINE SAFETY
 //==============================================================================
-// Text that is to become part of a line - a command's argument, a reply's
+// text that is to become part of a line - a command's argument, a reply's
 // text - must hold no byte that ends one, or a peer reads the rest as a
 // line of its own: the command injection every line protocol has to refuse.
 // A NUL cuts the text short wherever it meets a C string.
@@ -178,7 +178,7 @@ d_net_line_is_clean(
 //==============================================================================
 // 3.  LINE BUFFER
 //==============================================================================
-// The bytes a module has read from a stream and not yet consumed, kept in
+// the bytes a module has read from a stream and not yet consumed, kept in
 // storage the module owns, and the lines among them. The buffer holds offsets
 // only - the storage is passed to every call that reads or writes it - so a
 // structure holding both may be copied or moved.

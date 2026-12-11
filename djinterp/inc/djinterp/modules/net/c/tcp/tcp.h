@@ -125,7 +125,7 @@ typedef intptr_t dj_tcp_socket;
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-// The structures are public so they can live in caller storage. Their
+// the structures are public so they can live in caller storage. Their
 // fields are the module's: read them through the functions below.
 
 // 2.1    Options
@@ -273,7 +273,7 @@ d_tcp_options_init(
 //==============================================================================
 // 5.  CONNECTIONS
 //==============================================================================
-// Every function accepts a closed connection. NULL is refused where an error
+// every function accepts a closed connection. NULL is refused where an error
 // can be reported and ignored elsewhere.
 
 // 5.1    Opening

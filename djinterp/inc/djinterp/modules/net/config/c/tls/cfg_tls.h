@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KERNEL
 //==============================================================================
-// Knobs read by the common kernel, net/tls/tls.h. They size its buffers and
+// knobs read by the common kernel, net/tls/tls.h. They size its buffers and
 // fix the policy floor every configuration is validated against; none depends
 // on a TLS library.
 
@@ -134,7 +134,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ENGINES
 //==============================================================================
-// Which engines - the derived modules binding the kernel to a TLS library -
+// which engines - the derived modules binding the kernel to a TLS library -
 // are built. Each defaults to what env_ssl.h detected; forcing one on where
 // the environment cannot support it is an error in section 3.
 
@@ -187,7 +187,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  RESOLVED VALUES
 //==============================================================================
-// The effective values modules read. Module code reads these, never the
+// the effective values modules read. Module code reads these, never the
 // D_CFG_TLS_* knobs directly.
 
 // 4.1    Effective values

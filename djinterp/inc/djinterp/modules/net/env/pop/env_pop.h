@@ -183,7 +183,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  SASL LIBRARIES
 //==============================================================================
-// The AUTH command (RFC 5034) delegates to SASL. The simple mechanisms (PLAIN,
+// the AUTH command (RFC 5034) delegates to SASL. The simple mechanisms (PLAIN,
 // LOGIN) are base64 framing and need no library; GSSAPI, SCRAM and the like
 // do. These detect the general-purpose SASL libraries a derived AUTH module
 // may delegate to. Detection is presence-only: no SASL header is included and
@@ -302,7 +302,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  CAPABILITY SUMMARIES
 //==============================================================================
-// What a POP module can actually do on this target. None of these gate the
+// what a POP module can actually do on this target. None of these gate the
 // common kernel (pop.h), which is pure protocol grammar and builds anywhere;
 // they gate the transport-bound modules derived from it.
 

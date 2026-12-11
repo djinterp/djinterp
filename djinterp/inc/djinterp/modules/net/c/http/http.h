@@ -130,7 +130,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// Methods, versions, status codes, and errors. A method or status code no one
+// methods, versions, status codes, and errors. A method or status code no one
 // registered is still valid: HTTP extends both by registry, and a recipient
 // must handle what it does not know.
 
@@ -286,7 +286,7 @@ enum dj_http_error
 //==============================================================================
 // 2.  NAMES
 //==============================================================================
-// The canonical spellings of common field names, from IANA's field name
+// the canonical spellings of common field names, from IANA's field name
 // registry, and of common media types, as string literals, so that C++ can
 // make them constexpr. Field names compare without case; send these.
 

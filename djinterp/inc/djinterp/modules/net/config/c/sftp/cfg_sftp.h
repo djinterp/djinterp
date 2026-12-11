@@ -72,7 +72,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins. Besides its own
+// each is #ifndef-guarded, so a value defined earlier wins. Besides its own
 // bounds, a chunk must fit a packet with room for the header around it.
 
 // 1.1    Packets
@@ -151,7 +151,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESOLVED VALUES
 //==============================================================================
-// What sftp_common.h and sftp_client.h read. Nothing outside this file
+// what sftp_common.h and sftp_client.h read. Nothing outside this file
 // resolves them.
 
 // 2.1    Read by the modules

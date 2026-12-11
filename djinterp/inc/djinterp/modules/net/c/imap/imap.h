@@ -245,7 +245,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  BACKENDS
 //==============================================================================
-// Every implementation an IMAP module can sit on. The values are env_imap.h's
+// every implementation an IMAP module can sit on. The values are env_imap.h's
 // D_ENV_IMAP_BACKEND_* identifiers; imap.c asserts the identity, so that this
 // header need not include the detection layer to state it.
 
@@ -294,7 +294,7 @@ d_imap_backend_default(void);
 //==============================================================================
 // 2.  RESULTS
 //==============================================================================
-// One error vocabulary for every IMAP module. This module produces only the
+// one error vocabulary for every IMAP module. This module produces only the
 // first group; the others exist so that a caller sees the same codes whichever
 // backend it runs on. Every fallible function returns enum dj_imap_error, and
 // D_IMAP_OK is 0, so `if (error)` tests for failure.
@@ -441,7 +441,7 @@ d_imap_error_to_net(
 //==============================================================================
 // 4.  SESSION
 //==============================================================================
-// The connection state machine of RFC 9051 section 3, the commands and the
+// the connection state machine of RFC 9051 section 3, the commands and the
 // states each is valid in, and the tags a client prefixes to its commands.
 
 // 4.1    Connection states
@@ -635,7 +635,7 @@ d_imap_tag_matches(
 //==============================================================================
 // 5.  SECURITY AND AUTHENTICATION
 //==============================================================================
-// How a connection is protected, and the SASL mechanisms (RFC 4422) that
+// how a connection is protected, and the SASL mechanisms (RFC 4422) that
 // AUTHENTICATE names, together with the LOGIN command, which is not SASL but
 // is chosen among them.
 
@@ -756,7 +756,7 @@ d_imap_auth_from_name(
 //==============================================================================
 // 6.  CAPABILITIES
 //==============================================================================
-// What a server advertises: in its greeting, in a CAPABILITY response, or in a
+// what a server advertises: in its greeting, in a CAPABILITY response, or in a
 // [CAPABILITY ...] response code. A parse replaces a set rather than merging
 // into it, since each advertisement is complete, and the one after STARTTLS
 // or authentication supersedes the one before.
@@ -902,7 +902,7 @@ d_imap_capabilities_parse(
 //==============================================================================
 // 7.  OPTIONS
 //==============================================================================
-// The connection parameters every backend accepts, so that one option block
+// the connection parameters every backend accepts, so that one option block
 // configures any of them identically. Zero is the default for every field,
 // and the defaults are secure: implicit TLS, full certificate verification,
 // and no credential sent in the clear.
@@ -1033,7 +1033,7 @@ d_imap_auth_select(
 //==============================================================================
 // 8.  MESSAGE AND MAILBOX ATTRIBUTES
 //==============================================================================
-// The flags on a message, the attributes on a mailbox name, and the items a
+// the flags on a message, the attributes on a mailbox name, and the items a
 // STATUS command asks for. Names compare case-insensitively; anything outside
 // a vocabulary is counted, not rejected, since servers extend all three.
 
@@ -1307,7 +1307,7 @@ d_imap_status_data_parse(
 //==============================================================================
 // 9.  STRINGS AND MAILBOX NAMES
 //==============================================================================
-// An IMAP string travels as an atom when every character allows it, as a
+// an IMAP string travels as an atom when every character allows it, as a
 // quoted string when no character forbids it, and otherwise as a literal: a
 // "{n}" prefix, a line break, and n raw octets. The writers choose the most
 // compact form that is valid, and report it, because a synchronizing literal
@@ -1537,7 +1537,7 @@ d_imap_mailbox_is_inbox(
 //==============================================================================
 // 10.  SEQUENCE SETS
 //==============================================================================
-// Message sets such as "1:4,7,9:*", naming sequence numbers or UIDs. "*" is
+// message sets such as "1:4,7,9:*", naming sequence numbers or UIDs. "*" is
 // the largest number in use, and "4:2" means the same as "2:4". The saved
 // search result "$" (RFC 5182) is not represented.
 
@@ -1922,7 +1922,7 @@ d_imap_response_parse(
 //==============================================================================
 // 13.  LEXER
 //==============================================================================
-// Splits response data into tokens: atoms, numbers, NIL, quoted strings,
+// splits response data into tokens: atoms, numbers, NIL, quoted strings,
 // literals, backslash flags, and punctuation. Spaces separate tokens and are
 // not returned. Where IMAP's grammar depends on context, the caller says
 // which context applies: brackets are punctuation in FETCH data
@@ -2045,7 +2045,7 @@ d_imap_lexer_rest(
 //==============================================================================
 // 14.  RESPONSE DATA
 //==============================================================================
-// Parsers for the untagged data every client meets, built on the lexer. Each
+// parsers for the untagged data every client meets, built on the lexer. Each
 // takes the data after its keyword, as dj_imap_response.rest holds it: after
 // "LIST", after "SEARCH". FLAGS, STATUS, and CAPABILITY data parse through
 // sections 6 and 8; the lexer serves the rest.

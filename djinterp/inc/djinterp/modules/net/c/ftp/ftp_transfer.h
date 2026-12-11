@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_transfer.c.
 D_EXTERN_C_BEGIN
 
@@ -201,7 +201,7 @@ d_ftp_type_parse(
 
 // 3.2    Parameter codes
 //------------------------------------------------------------------------------
-// Single-letter STRU and MODE arguments, read case-insensitively. Each
+// single-letter STRU and MODE arguments, read case-insensitively. Each
 // returns false, leaving `_out` untouched, for an unknown code.
 bool
 d_ftp_structure_from_code(

@@ -56,7 +56,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  ENGINE
 //==============================================================================
-// The engine a build offers for the OpenSSL family, as the table the kernel's
+// the engine a build offers for the OpenSSL family, as the table the kernel's
 // d_tls_context_init takes. Its features follow the library found at compile
 // time:
 //     TLS1_3        where env_ssl.h reports D_ENV_SSL_OPENSSL_HAS_TLS1_3.

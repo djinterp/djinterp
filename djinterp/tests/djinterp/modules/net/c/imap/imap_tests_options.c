@@ -316,11 +316,13 @@ d_tests_imap_tags_counter(
     const bool wrapped = (strcmp(tag.text,
                                  "x0001") == 0);
 
-    result = D_TESTS_NET_ASSERT((four) && (five),
+    result = D_TESTS_NET_ASSERT(( (four) &&
+                                  (five) ),
                                 "d_imap_tagger_next",
                                 "four digits, widening as needed",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((last) && (wrapped),
+    result = D_TESTS_NET_ASSERT(( (last) &&
+                                  (wrapped) ),
                                 "d_imap_tagger_next",
                                 "after 4294967295 the counter wraps to 1",
                                 _suite) && result;
@@ -382,7 +384,8 @@ d_tests_imap_tags_refusals(
                                 "d_imap_tagger_init",
                                 "takes ASTRING-CHARs but +, up to eight",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((nulls) && (corrupt),
+    result = D_TESTS_NET_ASSERT(( (nulls) &&
+                                  (corrupt) ),
                                 "d_imap_tagger_next",
                                 "refuses NULL and a corrupt tagger",
                                 _suite) && result;
@@ -569,11 +572,14 @@ d_tests_imap_options_ports(
           (d_imap_security_default_port(
                (enum dj_imap_security)D_IMAP_SECURITY_COUNT) == 0u) );
 
-    result = D_TESTS_NET_ASSERT((tls) && (plain) && (explicit_port),
+    result = D_TESTS_NET_ASSERT(( (tls)   &&
+                                  (plain) &&
+                                  (explicit_port) ),
                                 "d_imap_options_port",
                                 "an explicit port, else the mode's default",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((high) && (unknown),
+    result = D_TESTS_NET_ASSERT(( (high) &&
+                                  (unknown) ),
                                 "d_imap_options_port",
                                 "0 for a port or mode out of range",
                                 _suite) && result;

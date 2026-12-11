@@ -126,7 +126,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONFIGURATION
 //==============================================================================
-// How a client connects, secures its channel, and proves who it is.
+// how a client connects, secures its channel, and proves who it is.
 
 // 1.1    Security modes
 //------------------------------------------------------------------------------
@@ -214,7 +214,7 @@ struct dj_smtp_client_attach_options
 //==============================================================================
 // 2.  TRANSACTIONS
 //==============================================================================
-// One message: who it is from, who it is for, and what became of each.
+// one message: who it is from, who it is for, and what became of each.
 
 // 2.1    Envelope
 //------------------------------------------------------------------------------

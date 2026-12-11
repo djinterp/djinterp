@@ -666,8 +666,11 @@ fs_handle(
     size_t                     _n
 )
 {
-    return (_h && _n == 2 && _h[0] == 'F' && _h[1] <
-            16 && _f->files[_h[1]].used)
+    return ( (_h)                    &&
+             (_n == 2)               &&
+             (_h[0] == 'F')          &&
+             (_h[1] < 16)            &&
+             (_f->files[_h[1]].used) )
                ? &_f->files[_h[1]]
                : NULL;
 }
@@ -2664,7 +2667,8 @@ toy_refused(
     D_TESTS_SFTP_CHECK(
         (_open_fails != D_SSH_OK)
             ? toy.opened == 0
-            : (toy.channels[0].freed && toy.channels[0].requests == 1));
+            : ( (toy.channels[0].freed) &&
+                (toy.channels[0].requests == 1) ));
     d_sftp_client_close(&g_client);
     (void)d_ssh_disconnect(&session,
                            NULL);

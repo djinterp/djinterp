@@ -182,7 +182,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PROTOCOL CONSTANTS
 //==============================================================================
-// Numbers fixed by the RFCs: RFC 1939 (POP3), RFC 2449 (extension mechanism),
+// numbers fixed by the RFCs: RFC 1939 (POP3), RFC 2449 (extension mechanism),
 // RFC 2595 (STLS), RFC 3206 (SYS and AUTH codes), RFC 5034 (SASL AUTH), and
 // RFC 6856 (UTF8 and LANG). Nothing in this section is configurable.
 
@@ -217,6 +217,8 @@ D_EXTERN_C_BEGIN
 // D_POP_KEYWORD_MIN / D_POP_KEYWORD_MAX
 //   constant: the length bounds of a command keyword (RFC 2449 section 3).
 #define D_POP_KEYWORD_MIN            3
+// D_POP_KEYWORD_MAX
+//   constant: the upper bound.
 #define D_POP_KEYWORD_MAX            4
 
 // 1.2.4
@@ -277,7 +279,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// Two kinds of failure, kept apart as in compress_common.h. A FORMAL failure
+// two kinds of failure, kept apart as in compress_common.h. A FORMAL failure
 // says the exchange is not valid POP3 - a malformed line, a command outside
 // its state. A MECHANICAL failure says the exchange may be fine and the
 // machinery ran short - a small buffer, a connection that would block or
@@ -357,7 +359,7 @@ d_pop_error_from_net(
 //==============================================================================
 // 3.  SESSION MODEL
 //==============================================================================
-// The RFC 1939 state machine and the command vocabulary, described once as
+// the RFC 1939 state machine and the command vocabulary, described once as
 // data. A client consults it to know what it may send and whether a body
 // follows; a server consults the same table to know what it must refuse and
 // whether it must send a body. Keeping one table is what stops the two sides
@@ -528,7 +530,7 @@ d_pop_state_next(
 //==============================================================================
 // 4.  EXTENSIONS
 //==============================================================================
-// The RFC 2449 extension mechanism: response codes a server may bracket onto a
+// the RFC 2449 extension mechanism: response codes a server may bracket onto a
 // -ERR line, and the capability list a server returns to CAPA.
 
 // 4.1    Extended response codes
@@ -578,6 +580,8 @@ enum dj_pop_capability
 //   constant: sentinels for dj_pop_capabilities' numeric fields - the
 // capability was not advertised, and EXPIRE NEVER, respectively.
 #define D_POP_VALUE_ABSENT (-1)
+// D_POP_EXPIRE_NEVER
+//   constant: EXPIRE NEVER's sentinel.
 #define D_POP_EXPIRE_NEVER (-2)
 
 // 4.2.3
@@ -662,7 +666,7 @@ d_pop_build_features(void);
 //==============================================================================
 // 5.  WIRE RECORDS
 //==============================================================================
-// Both directions of the line grammar. Parsers take a line WITHOUT its CRLF,
+// both directions of the line grammar. Parsers take a line WITHOUT its CRLF,
 // as d_pop_reader_read_line delivers it, and fill a record whose text members
 // BORROW from that line: they are valid exactly as long as the line is.
 // Formatters follow the two-call buffer protocol of compress_common.h: pass
@@ -972,7 +976,7 @@ d_pop_uid_is_valid(
 //==============================================================================
 // 6.  CONNECTIONS
 //==============================================================================
-// The byte stream a session runs over is a net.h connection: a socket
+// the byte stream a session runs over is a net.h connection: a socket
 // module's, a TLS session as one, net_memory.h's pipe for a test. Nothing
 // above this section knows which. A connection may be blocking or
 // non-blocking: a non-blocking one answers WOULD_BLOCK, and every consumer
@@ -1148,7 +1152,7 @@ d_pop_body_encode_finish(
 //==============================================================================
 // 8.  READER
 //==============================================================================
-// The single input buffer of a session. Status lines and bodies are read
+// the single input buffer of a session. Status lines and bodies are read
 // through the same reader because they share the stream: a +OK line and the
 // start of its body typically arrive in one read, and with PIPELINING the
 // next response may follow the body in the same read. Whatever is read and

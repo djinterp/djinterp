@@ -107,7 +107,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-// Numbers the RFCs fix, and the sizes of the kernel's own fixed buffers.
+// numbers the RFCs fix, and the sizes of the kernel's own fixed buffers.
 
 // 1.1    Ports
 //------------------------------------------------------------------------------
@@ -181,7 +181,7 @@ enum dj_smtp_dialect
 //==============================================================================
 // 2.  ERRORS AND BUFFERS
 //==============================================================================
-// The error vocabulary shared by every SMTP module, and the caller-owned
+// the error vocabulary shared by every SMTP module, and the caller-owned
 // buffer the kernel writes into.
 
 // 2.1    Error codes
@@ -493,7 +493,7 @@ d_smtp_reply_format(
 //==============================================================================
 // 4.  CAPABILITIES
 //==============================================================================
-// What a server offers, as discovered from its EHLO reply.
+// what a server offers, as discovered from its EHLO reply.
 
 // 4.1    Capability types
 //------------------------------------------------------------------------------
@@ -582,7 +582,7 @@ d_smtp_auth_from_name(
 //==============================================================================
 // 5.  ADDRESSES AND COMMANDS
 //==============================================================================
-// Validation keeps malformed or injected text off the wire; parsing is what a
+// validation keeps malformed or injected text off the wire; parsing is what a
 // server needs to read commands. Validation also rejects CR, LF and NUL
 // everywhere, which is the kernel's defence against command injection.
 
@@ -720,7 +720,7 @@ d_smtp_parameter_next(
 //==============================================================================
 // 6.  ENCODINGS
 //==============================================================================
-// Base64 carries SASL exchanges; the data encoder applies transparency (dot
+// base64 carries SASL exchanges; the data encoder applies transparency (dot
 // doubling) and normalizes every line ending to CRLF, since RFC 5321 forbids
 // bare CR and bare LF on the wire.
 

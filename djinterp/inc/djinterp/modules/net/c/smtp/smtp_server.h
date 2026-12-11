@@ -94,7 +94,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONFIGURATION
 //==============================================================================
-// What a server calls itself, what it accepts, and what it demands.
+// what a server calls itself, what it accepts, and what it demands.
 
 // 1.1    Limits
 //------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ struct dj_smtp_server_config
 //==============================================================================
 // 2.  HANDLERS
 //==============================================================================
-// The server decides nothing about mail on its own: senders, recipients and
+// the server decides nothing about mail on its own: senders, recipients and
 // messages go to the caller's callbacks, which answer with 0 to accept or a
 // 4yz or 5yz reply code to refuse. The server supplies the enhanced status
 // and text; a code outside 400-599 is treated as a local error (451).

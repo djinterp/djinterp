@@ -127,7 +127,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  SSH LIBRARIES
 //==============================================================================
-// The libraries are found by their headers. A library's version is read from
+// the libraries are found by their headers. A library's version is read from
 // its own version macro, because the header alone says nothing about which
 // algorithms the release can negotiate.
 
@@ -228,7 +228,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  LIBRARY FEATURES
 //==============================================================================
-// Features that arrived in a known release. A version test cannot see a fix a
+// features that arrived in a known release. A version test cannot see a fix a
 // distribution backported, so each flag can read 0 on a patched older build;
 // a project that knows better pre-defines it.
 
@@ -307,7 +307,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  AUTHENTICATION AGENT
 //==============================================================================
-// An agent holds private keys so that no program using them has to. Where it
+// an agent holds private keys so that no program using them has to. Where it
 // listens is a platform fact: OpenSSH's ssh-agent names a Unix-domain socket
 // in SSH_AUTH_SOCK, and OpenSSH for Windows listens on the named pipe
 // \\.\pipe\openssh-ssh-agent.

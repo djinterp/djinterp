@@ -106,7 +106,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
-// The three functions, the size of what each produces, and the state a digest
+// the three functions, the size of what each produces, and the state a digest
 // keeps between calls.
 
 // 1.1    Sizes
@@ -295,7 +295,7 @@ d_net_hmac(
 //==============================================================================
 // 3.  SECRETS
 //==============================================================================
-// What handling a digest of a secret takes besides the digest: comparing it
+// what handling a digest of a secret takes besides the digest: comparing it
 // without revealing where it differs, and erasing it afterwards.
 
 // 3.1    Comparison

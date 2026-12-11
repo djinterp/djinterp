@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_client.c.
 D_EXTERN_C_BEGIN
 
@@ -91,7 +91,7 @@ d_sftp_internal_client_status(
 
 // 1.2    Requests
 //------------------------------------------------------------------------------
-// Each sends one request under the next id, stored in `*_out_id`: a READ of
+// each sends one request under the next id, stored in `*_out_id`: a READ of
 // `_length` bytes at `_offset`, or a WRITE of `_data` there. A request past
 // the packet limit is D_SFTP_ERROR_MESSAGE_TOO_LARGE, one the writer could not
 // build D_SFTP_ERROR_OUT_OF_MEMORY, and a failed stream as for receiving.

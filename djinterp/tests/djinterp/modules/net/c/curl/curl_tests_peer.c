@@ -45,13 +45,29 @@
 //   constant: HTTP/2's frame types and flags, those the peer reads or writes
 // (RFC 9113, section 6).
 #define D_TESTS_H2_DATA          0x0u
+// D_TESTS_H2_HEADERS
+//   constant: a HEADERS frame.
 #define D_TESTS_H2_HEADERS       0x1u
+// D_TESTS_H2_SETTINGS
+//   constant: a SETTINGS frame.
 #define D_TESTS_H2_SETTINGS      0x4u
+// D_TESTS_H2_PING
+//   constant: a PING frame.
 #define D_TESTS_H2_PING          0x6u
+// D_TESTS_H2_GOAWAY
+//   constant: a GOAWAY frame.
 #define D_TESTS_H2_GOAWAY        0x7u
+// D_TESTS_H2_CONTINUATION
+//   constant: a CONTINUATION frame.
 #define D_TESTS_H2_CONTINUATION  0x9u
+// D_TESTS_H2_END_STREAM
+//   constant: DATA's and HEADERS' END_STREAM flag.
 #define D_TESTS_H2_END_STREAM    0x1u
+// D_TESTS_H2_ACK
+//   constant: SETTINGS' and PING's ACK flag.
 #define D_TESTS_H2_ACK           0x1u
+// D_TESTS_H2_END_HEADERS
+//   constant: HEADERS' END_HEADERS flag.
 #define D_TESTS_H2_END_HEADERS   0x4u
 
 // D_TESTS_H2_PREFACE
@@ -65,6 +81,8 @@ static const char D_TESTS_H2_PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
 // D_TESTS_CURL_BODY_H2, D_TESTS_CURL_BODY_H1
 //   constant: every answer's body; the HTTP/1 answer says "h1" instead.
 #define D_TESTS_CURL_BODY_H2 "hello h2"
+// D_TESTS_CURL_BODY_H1
+//   constant: the HTTP/1 answer's body.
 #define D_TESTS_CURL_BODY_H1 "hello h1"
 
 // g_peer_thread

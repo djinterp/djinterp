@@ -154,7 +154,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  VERSION PROBE
 //==============================================================================
-// Three libraries publish their version in a header that can be included on
+// three libraries publish their version in a header that can be included on
 // its own: libetpan (libetpan_version.h), GNU SASL (gsasl-version.h), and
 // VMime (vmime/config.hpp, C++ only). One switch governs all three,
 // cfg_env_imap.h's D_CFG_ENV_IMAP_PROBE_VERSION, as cfg_env_curl.h's
@@ -165,7 +165,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  NATIVE TRANSPORT
 //==============================================================================
-// What a native engine - the framework speaking IMAP itself over the net
+// what a native engine - the framework speaking IMAP itself over the net
 // transport - would run on. IMAP is a TCP protocol; implicit TLS (port 993)
 // and STARTTLS both need a TLS backend on top. Most servers accept
 // credentials only over TLS (RFC 8314), so plaintext-only readiness serves
@@ -685,7 +685,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 7.  BACKEND SELECTION
 //==============================================================================
-// Every IMAP implementation the framework can sit on, native engine included,
+// every IMAP implementation the framework can sit on, native engine included,
 // has an identifier, so a module or facade can name its backend in one
 // vocabulary. The automatic selection chooses among installed libraries only.
 
@@ -774,7 +774,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 8.  AVAILABILITY SUMMARY
 //==============================================================================
-// The common module, net/imap/imap.h, is pure protocol logic and compiles
+// the common module, net/imap/imap.h, is pure protocol logic and compiles
 // everywhere; it does not key on these. They are for the backend modules and
 // for a facade deciding whether any backend can exist at all.
 

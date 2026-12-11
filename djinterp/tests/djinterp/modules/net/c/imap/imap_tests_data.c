@@ -818,7 +818,8 @@ d_tests_imap_search(
                                NULL,
                                NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 
-    result = D_TESTS_NET_ASSERT((measured) && (short_room),
+    result = D_TESTS_NET_ASSERT(( (measured) &&
+                                  (short_room) ),
                                 "d_imap_search_parse",
                                 "counts every result whatever the room",
                                 _suite) && result;

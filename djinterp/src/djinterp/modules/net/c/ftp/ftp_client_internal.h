@@ -41,7 +41,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_client.c.
 D_EXTERN_C_BEGIN
 
@@ -52,7 +52,7 @@ D_EXTERN_C_BEGIN
 
 // 1.1    Transfers
 //------------------------------------------------------------------------------
-// Reads, writes and closes go through the client's security layer while it
+// reads, writes and closes go through the client's security layer while it
 // is in force on a connection and to its transport otherwise, both reported
 // as dj_ftp_io: CLOSED at the end of the stream, and TRANSPORT for a
 // transport failure. A write sends everything and flushes it; a plain

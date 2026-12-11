@@ -91,7 +91,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// Why a URL was refused, what kind of host it names, which component an
+// why a URL was refused, what kind of host it names, which component an
 // encoding is for, and the parsed URL itself.
 
 // 1.1    Enumerations
@@ -175,7 +175,7 @@ struct dj_net_url
 //==============================================================================
 // 2.  PARSING AND RECOMPOSITION
 //==============================================================================
-// Any URI reference in, its components out, and back again. A parsed URL
+// any URI reference in, its components out, and back again. A parsed URL
 // recomposes to the text it was parsed from.
 
 // 2.1    Parsing
@@ -247,7 +247,7 @@ d_net_url_format(
 //==============================================================================
 // 3.  RESOLUTION AND NORMALIZATION
 //==============================================================================
-// Where a link or a redirect leads, and the one text a URL has for
+// where a link or a redirect leads, and the one text a URL has for
 // comparison.
 
 // 3.1    Resolution
@@ -307,7 +307,7 @@ d_net_url_normalize(
 //==============================================================================
 // 4.  PERCENT-ENCODING
 //==============================================================================
-// Raw bytes to the text a component may hold, and back.
+// raw bytes to the text a component may hold, and back.
 
 // 4.1    Encoding and decoding
 //------------------------------------------------------------------------------
@@ -357,7 +357,7 @@ d_net_url_decode(
 //==============================================================================
 // 5.  SCHEMES AND ENDPOINTS
 //==============================================================================
-// What a scheme implies, and what a URL names on the network.
+// what a scheme implies, and what a URL names on the network.
 
 // 5.1    Schemes
 //------------------------------------------------------------------------------

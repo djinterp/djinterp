@@ -68,7 +68,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  CAPABILITIES
 //==============================================================================
-// What a build can do beyond running a session over a connection it is
+// what a build can do beyond running a session over a connection it is
 // given, which every build can.
 
 // 1.1    Rolled-up capabilities

@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -45,7 +45,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_internal.c.
 D_EXTERN_C_BEGIN
 
@@ -130,7 +130,7 @@ d_ftp_internal_parse_uint(
 
 // 2.3    Buffers
 //------------------------------------------------------------------------------
-// Every writer requires a buffer d_ftp_internal_buffer_ok() accepts: storage
+// every writer requires a buffer d_ftp_internal_buffer_ok() accepts: storage
 // present, and the length inside it with room left for the terminator, which
 // is always kept. d_ftp_internal_room() is the number of bytes such a buffer
 // can still take; d_ftp_internal_rollback() truncates it to an earlier
@@ -243,7 +243,7 @@ d_ftp_internal_telnet_accept(
 
 // 2.5    Calendar
 //------------------------------------------------------------------------------
-// Days from 1970-01-01 to a proleptic Gregorian date, negative before it, and
+// days from 1970-01-01 to a proleptic Gregorian date, negative before it, and
 // back again; `_month` is 1 through 12 and `_day` 1 through 31.
 int64_t
 d_ftp_internal_days_from_civil(

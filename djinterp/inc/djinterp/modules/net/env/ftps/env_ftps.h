@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  PREREQUISITES
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins. The transport is
+// each is #ifndef-guarded, so a value defined earlier wins. The transport is
 // env_ftp.h's; only TLS is added here.
 
 // 1.1    Layers
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CAPABILITIES
 //==============================================================================
-// What the prerequisites add up to. Each is #ifndef-guarded.
+// what the prerequisites add up to. Each is #ifndef-guarded.
 
 // 2.1    Summaries
 //------------------------------------------------------------------------------

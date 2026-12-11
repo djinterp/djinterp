@@ -211,7 +211,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PROTOCOL CONSTANTS
 //==============================================================================
-// Numbers the specifications fix - RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2),
+// numbers the specifications fix - RFC 8446 (TLS 1.3), RFC 5246 (TLS 1.2),
 // RFC 1035 (host names), RFC 7301 (ALPN) - and the two sizes cfg_tls.h
 // chooses. None depends on a TLS library.
 
@@ -306,7 +306,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// Two kinds of failure, kept apart as in the other kernels. A FORMAL failure
+// two kinds of failure, kept apart as in the other kernels. A FORMAL failure
 // says the TLS exchange, the peer, or the configuration is at fault: the same
 // call fails the same way again. A MECHANICAL failure says the machinery ran
 // short - a buffer, a transport that would block or broke, memory, the
@@ -367,7 +367,7 @@ enum dj_tls_error
 
 // 2.2    Error queries
 //------------------------------------------------------------------------------
-// Pure lookups; they never fail. d_tls_error_name returns the enumerator's
+// pure lookups; they never fail. d_tls_error_name returns the enumerator's
 // name without its prefix ("VERIFY"), or NULL for a value outside the
 // enum. The two predicates classify a value by range; OK is neither.
 // d_tls_error_to_net gives the dj_net_error an error maps to, by the rules
@@ -396,7 +396,7 @@ d_tls_error_to_net(
 //==============================================================================
 // 3.  PROTOCOL VOCABULARY
 //==============================================================================
-// The names TLS gives things: protocol versions (as their wire code points),
+// the names TLS gives things: protocol versions (as their wire code points),
 // the two roles, the libraries an engine may wrap, record content types, and
 // alerts. Engines translate their library's constants into these, so an
 // application reads one vocabulary whichever library runs underneath.
@@ -523,7 +523,7 @@ enum dj_tls_alert
 
 // 3.4    Vocabulary operations
 //------------------------------------------------------------------------------
-// Pure lookups; they never fail.
+// pure lookups; they never fail.
 //   d_tls_version_name gives the conventional log spelling - "TLSv1.3",
 // "SSLv3" - or NULL for NONE or an unknown value. d_tls_version_is_known is
 // true for SSL3 through TLS1_3; d_tls_version_is_deprecated is true for SSL3,
@@ -580,7 +580,7 @@ d_tls_alert_error(
 //==============================================================================
 // 4.  PEER VERIFICATION
 //==============================================================================
-// What a configuration asks of the peer, and what the session learned. The
+// what a configuration asks of the peer, and what the session learned. The
 // policy is one of three modes. The result is a set of flags, one per reason
 // a peer can fail: the engine reports what its library found in the chain,
 // and the kernel adds what it checks itself - the host name, pinned
@@ -631,7 +631,7 @@ enum dj_tls_verify_flag
 
 // 4.2    Verification operations
 //------------------------------------------------------------------------------
-// Pure lookups; they never fail. d_tls_verify_mode_name gives "none",
+// pure lookups; they never fail. d_tls_verify_mode_name gives "none",
 // "optional", or "required". d_tls_verify_flag_name gives a short phrase for
 // a single flag ("hostname mismatch"), or NULL for zero, several bits, or an
 // unassigned bit.
@@ -676,7 +676,7 @@ d_tls_verify_describe(
 //==============================================================================
 // 5.  IDENTITIES
 //==============================================================================
-// Whether a certificate names the host the client meant to reach - the check
+// whether a certificate names the host the client meant to reach - the check
 // that makes a verified chain mean anything - done once, here, by the rules
 // of RFC 9525 (which replaces RFC 6125):
 //     - DNS names compare case-insensitively, ignoring one trailing dot.
@@ -777,7 +777,7 @@ d_tls_sni_from_host(
 
 // 5.3    Identity matching
 //------------------------------------------------------------------------------
-// Pure predicates, by the rules at the head of this section; a malformed
+// pure predicates, by the rules at the head of this section; a malformed
 // input on either side never matches. d_tls_hostname_match compares one
 // presented DNS name (_pattern, possibly a wildcard) with the reference host.
 // d_tls_ip_match compares one presented iPAddress (4 or 16 octets) with a
@@ -807,7 +807,7 @@ d_tls_identity_match(
 //==============================================================================
 // 6.  WIRE HELPERS
 //==============================================================================
-// Two pieces of TLS wire format worth handling outside any library. ALPN
+// two pieces of TLS wire format worth handling outside any library. ALPN
 // lists are built by applications, checked by clients, and chosen from by
 // servers, and one library's own selection routine has been the source of a
 // memory disclosure (CVE-2024-5535). Stream sniffing tells a TLS record from
@@ -817,7 +817,7 @@ d_tls_identity_match(
 
 // 6.1    Application-layer protocol negotiation
 //------------------------------------------------------------------------------
-// An ALPN list travels as its wire encoding (RFC 7301 section 3.1): each
+// an ALPN list travels as its wire encoding (RFC 7301 section 3.1): each
 // protocol name as one length octet and 1 to 255 octets, concatenated. It is
 // a dj_pack_bytes throughout; protocol names are dj_pack_text, since the
 // registered ones ("http/1.1", "h2", "imap", "pop3") are ASCII.
@@ -959,7 +959,7 @@ d_tls_sniff(
 //==============================================================================
 // 7.  CERTIFICATES AND TRUST
 //==============================================================================
-// Library-independent certificate handling: PEM framing (RFC 7468) and its
+// library-independent certificate handling: PEM framing (RFC 7468) and its
 // base64 body, SHA-256 fingerprints of DER certificates, and where the
 // platform keeps its trusted authorities. Libraries that take only DER -
 // the OS-provided ones among them - get it from PEM here, and fingerprints
@@ -1091,7 +1091,7 @@ d_tls_fingerprint_parse(
 
 // 7.4    Platform trust stores
 //------------------------------------------------------------------------------
-// The CA bundle files and certificate directories env_ssl.h lists for this
+// the CA bundle files and certificate directories env_ssl.h lists for this
 // platform (D_ENV_SSL_CA_FILES, D_ENV_SSL_CA_DIRS), most likely first, for an
 // engine whose library cannot find the platform store itself. They are
 // candidates: the kernel opens nothing, and an engine uses the first that
@@ -1113,7 +1113,7 @@ d_tls_ca_dir_candidates(
 //==============================================================================
 // 8.  CONFIGURATION
 //==============================================================================
-// Everything a context needs to know, in one plain record the caller fills
+// everything a context needs to know, in one plain record the caller fills
 // and owns. Its pointers are borrowed only for the duration of
 // d_tls_context_init - the engine loads files and copies text while creating
 // its context - so a configuration may live on the stack.
@@ -1306,7 +1306,7 @@ d_tls_config_plan(
 //==============================================================================
 // 9.  ENGINES
 //==============================================================================
-// An engine binds the kernel to one TLS library. It is a table of functions
+// an engine binds the kernel to one TLS library. It is a table of functions
 // - struct dj_tls_engine - that a derived module fills in and exports, and
 // that an application hands to d_tls_context_init. The kernel names no
 // engine and links against no library; which engines exist is a matter of
@@ -1958,7 +1958,7 @@ d_tls_session_own_transport(
     bool                   _owns
 );
 
-// Session accessors; they never fail. d_tls_session_state and
+// session accessors; they never fail. d_tls_session_state and
 // d_tls_session_wants report where the session is and what it waits on (a
 // NULL or destroyed session reads as FAILED and NOTHING).
 // d_tls_session_failure reports the sticky failure of a FAILED session, and

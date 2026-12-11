@@ -525,7 +525,6 @@ d_ssh_internal_scan_host(
 )
 {
     // filled before it is read, so left uninitialized (#111)
-    // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
     struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =

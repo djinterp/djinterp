@@ -174,7 +174,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  SOCKET API AND BACKEND
 //==============================================================================
-// The two mutually-exclusive transport families: the BSD sockets API (POSIX-
+// the two mutually-exclusive transport families: the BSD sockets API (POSIX-
 // like systems) and the Windows Sockets 2 API (Winsock). These fold the
 // D_ENV_C_HAS_* network flags from env_c_lib.h into a single backend
 // identifier for switch-style dispatch.
@@ -268,7 +268,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  PLATFORM NETWORKING HEADERS
 //==============================================================================
-// Availability of the individual headers a sockets backend includes. Each is
+// availability of the individual headers a sockets backend includes. Each is
 // probed with __has_include where possible; on a toolchain without the probe,
 // it falls back to the socket-backend classification (BSD headers assumed
 // present with BSD sockets, Winsock headers with Winsock).
@@ -445,7 +445,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  READINESS BACKENDS
 //==============================================================================
-// Which readiness mechanism a future non-blocking / reactor backend can use.
+// which readiness mechanism a future non-blocking / reactor backend can use.
 // Probed by header presence; the summary identifier prefers the most scalable
 // available (epoll on Linux, kqueue on the BSDs/macOS, then poll, then
 // select). The blocking foundation does not require any of these - they are
@@ -636,7 +636,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  BYTE ORDER
 //==============================================================================
-// Network byte order is big-endian. These derive the host order from the
+// network byte order is big-endian. These derive the host order from the
 // architecture layer, so higher layers can decide at compile time whether
 // hton / ntoh-style swaps are actually needed.
 

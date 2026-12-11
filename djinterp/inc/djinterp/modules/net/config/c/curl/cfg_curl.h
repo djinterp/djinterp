@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BINDING
 //==============================================================================
-// Whether net/curl/curl.h runs over libcurl. Without it every transfer
+// whether net/curl/curl.h runs over libcurl. Without it every transfer
 // reports D_CURL_ERROR_UNSUPPORTED, so code using the binding compiles and
 // links everywhere and decides at run time.
 
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-// The effective values modules read. Module code reads these, never the
+// the effective values modules read. Module code reads these, never the
 // D_CFG_CURL knob directly.
 
 // 3.1    Effective values

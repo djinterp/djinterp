@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_endpoint.c.
 D_EXTERN_C_BEGIN
 
@@ -218,7 +218,7 @@ d_ftp_parse_eprt(
 
 // 3.2    Formatting
 //------------------------------------------------------------------------------
-// Each appends to `_out` and returns D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT
+// each appends to `_out` and returns D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT
 // for an endpoint the encoding cannot carry (a zero port always; any family
 // but IPv4 for PORT and PASV), or D_FTP_ERROR_BUFFER_TOO_SMALL. The PORT and
 // EPRT forms are command arguments; the PASV and EPSV forms are reply texts,

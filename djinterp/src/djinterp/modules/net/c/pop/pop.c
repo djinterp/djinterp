@@ -584,6 +584,8 @@ d_pop_error_from_net(
 // D_INTERNAL_POP_IN_AUTH / D_INTERNAL_POP_IN_TRANS
 //   constant: the state masks the command table is written in.
 #define D_INTERNAL_POP_IN_AUTH  D_POP_STATE_BIT(D_POP_STATE_AUTHORIZATION)
+// D_INTERNAL_POP_IN_TRANS
+//   constant: the transaction state's mask.
 #define D_INTERNAL_POP_IN_TRANS D_POP_STATE_BIT(D_POP_STATE_TRANSACTION)
 
 // d_internal_pop_commands
@@ -2238,8 +2240,9 @@ d_internal_pop_decode_step(
                             : lf_ends      ? D_INTERNAL_POP_DECODE_DONE
                                            : D_INTERNAL_POP_DECODE_IN_LINE;
 
-            return ( (_c == '\r') || lf_ends ) ? D_INTERNAL_POP_DECODE_DROP
-                                               : D_INTERNAL_POP_DECODE_REPLAY;
+            return ( (_c == '\r') ||
+                     (lf_ends) ) ? D_INTERNAL_POP_DECODE_DROP
+                                 : D_INTERNAL_POP_DECODE_REPLAY;
         }
         case D_INTERNAL_POP_DECODE_DOT_CR:
         {

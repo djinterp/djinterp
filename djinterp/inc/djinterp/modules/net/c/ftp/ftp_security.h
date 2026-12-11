@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_security.c.
 D_EXTERN_C_BEGIN
 

@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  HOST-KEY VERIFICATION
 //==============================================================================
-// The host key is SSH's only defense against a man in the middle: the
+// the host key is SSH's only defense against a man in the middle: the
 // transport is encrypted either way, but only a verified key says who is on
 // the other end. A connection that ends up with an unverified key never
 // reaches authentication, so no password or key signature is ever offered to
@@ -204,7 +204,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  SESSION DEFAULTS
 //==============================================================================
-// What d_ssh_options_default and d_ssh_credentials_default hand out.
+// what d_ssh_options_default and d_ssh_credentials_default hand out.
 
 // 3.1    Algorithms
 //------------------------------------------------------------------------------
@@ -287,7 +287,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  DERIVED VALUES
 //==============================================================================
-// What the module reads. Each value combines a knob with what env_ssh.h and
+// what the module reads. Each value combines a knob with what env_ssh.h and
 // env_net.h detected; ssh.h and ssh.c test these, never the knobs.
 
 // 5.1    Built-in implementations

@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins.
+// each is #ifndef-guarded, so a value defined earlier wins.
 
 // 1.1    The backend
 //------------------------------------------------------------------------------
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESOLVED VALUES
 //==============================================================================
-// What tcp.h and tcp.c read. Nothing outside this file resolves them.
+// what tcp.h and tcp.c read. Nothing outside this file resolves them.
 
 // 2.1    Read by the module
 //------------------------------------------------------------------------------

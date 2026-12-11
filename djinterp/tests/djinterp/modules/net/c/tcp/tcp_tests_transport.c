@@ -288,7 +288,8 @@ d_tests_tcp_refusals(
                                              &listener,
                                              &endpoint);
 
-    result = D_TESTS_NET_ASSERT((prepared) && (nulls),
+    result = D_TESTS_NET_ASSERT(( (prepared) &&
+                                  (nulls) ),
                                 TEST,
                                 "NULL arguments are refused",
                                 _suite) && result;
@@ -601,7 +602,8 @@ d_tests_tcp_names(
           (!d_tcp_connection_is_open(&pair.server)) );
 
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT((by_name) && (by_empty),
+    result = D_TESTS_NET_ASSERT(( (by_name) &&
+                                  (by_empty) ),
                                 TEST,
                                 "localhost and the empty host connect",
                                 _suite) && result;
@@ -1250,7 +1252,8 @@ d_tests_tcp_unix_paths(
                                                   &connection,
                                                   long_path);
 
-    result = D_TESTS_NET_ASSERT((replaced) && (missing),
+    result = D_TESTS_NET_ASSERT(( (replaced) &&
+                                  (missing) ),
                                 TEST,
                                 "a stale file is replaced; absence fails",
                                 _suite) && result;

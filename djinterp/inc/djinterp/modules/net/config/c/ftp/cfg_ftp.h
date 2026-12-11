@@ -69,7 +69,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins. The bounds keep
+// each is #ifndef-guarded, so a value defined earlier wins. The bounds keep
 // every buffer large enough for the protocol and small enough that the
 // transfer chunks, which live on the stack, stay modest.
 
@@ -134,7 +134,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESOLVED VALUES
 //==============================================================================
-// What ftp_client.h reads. Nothing outside this file resolves them.
+// what ftp_client.h reads. Nothing outside this file resolves them.
 
 // 2.1    Read by the module
 //------------------------------------------------------------------------------

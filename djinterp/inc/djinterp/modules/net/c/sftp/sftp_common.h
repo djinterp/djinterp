@@ -121,7 +121,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_common.c.
 D_EXTERN_C_BEGIN
 
@@ -174,7 +174,7 @@ D_EXTERN_C_BEGIN
 
 // 1.3    Attribute flags
 //------------------------------------------------------------------------------
-// The bits of an attribute record's flags, each naming the fields present.
+// the bits of an attribute record's flags, each naming the fields present.
 // They are constants rather than an enumeration because
 // D_SFTP_ATTR_EXTENDED does not fit in an int.
 
@@ -474,7 +474,7 @@ d_sftp_write_attributes(
 
 // 4.2    File types
 //------------------------------------------------------------------------------
-// Each reports whether a record's permissions name that file type; a record
+// each reports whether a record's permissions name that file type; a record
 // without D_SFTP_ATTR_PERMISSIONS names none.
 bool
 d_sftp_attributes_is_directory(
@@ -576,7 +576,7 @@ d_sftp_packet_parse(
 
 // 6.1    Replies
 //------------------------------------------------------------------------------
-// Each reads one reply body from a packet's reader and returns D_SFTP_OK, or
+// each reads one reply body from a packet's reader and returns D_SFTP_OK, or
 // D_SFTP_ERROR_PROTOCOL for a malformed body (or trailing bytes, where the
 // reply is complete), or D_SFTP_ERROR_INVALID_ARGUMENT for NULL arguments.
 // A status's message and language are optional, as some servers omit them;

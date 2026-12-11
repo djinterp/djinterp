@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_url.c.
 D_EXTERN_C_BEGIN
 
@@ -108,7 +108,7 @@ struct dj_ftp_url
 
 // 2.1    Schemes
 //------------------------------------------------------------------------------
-// The port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
+// the port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
 // control-connection security it asks for.
 uint16_t
 d_ftp_scheme_default_port(

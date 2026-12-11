@@ -42,7 +42,7 @@ TABLE OF CONTENTS
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions.
 D_EXTERN_C_BEGIN
 
@@ -90,7 +90,7 @@ d_ftp_internal_read_clock(
 //==============================================================================
 // 2.  DIALECTS
 //==============================================================================
-// Each parse function reads one line of its dialect into `_out`, returning
+// each parse function reads one line of its dialect into `_out`, returning
 // D_FTP_LINE_ENTRY, D_FTP_LINE_SKIP for a line that names nothing, or
 // D_FTP_LINE_MALFORMED. The recognizers are what detection sniffs with.
 

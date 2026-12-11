@@ -1192,9 +1192,12 @@ d_internal_smtp_utf8_sequence(
         return 1;
     }
 
-    const size_t needed = ( (lead >= 0xC2u) && (lead <= 0xDFu) ) ? 2
-                        : ( (lead >= 0xE0u) && (lead <= 0xEFu) ) ? 3
-                        : ( (lead >= 0xF0u) && (lead <= 0xF4u) ) ? 4
+    const size_t needed = ( (lead >= 0xC2u) &&
+                            (lead <= 0xDFu) ) ? 2
+                        : ( (lead >= 0xE0u) &&
+                            (lead <= 0xEFu) ) ? 3
+                        : ( (lead >= 0xF0u) &&
+                            (lead <= 0xF4u) ) ? 4
                         : 0;
 
     if ( (needed == 0) ||

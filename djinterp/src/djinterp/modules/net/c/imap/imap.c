@@ -3540,8 +3540,9 @@ d_imap_internal_mutf7_decode(
         {
             ++i;
             c = (i < _text.length) ? (unsigned char)_text.data[i] : 0;
-            error = ( (c == '"') || (c == '\\') ) ? D_IMAP_OK
-                                                  : D_IMAP_ERROR_MALFORMED;
+            error = ( (c == '"') ||
+                      (c == '\\') ) ? D_IMAP_OK
+                                    : D_IMAP_ERROR_MALFORMED;
         }
         else if ( (c < 0x20) ||
                   (c > 0x7E) )

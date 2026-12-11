@@ -82,7 +82,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  RINGS
 //==============================================================================
-// The storage behind a pipe, as plain data. A ring's fields are the
+// the storage behind a pipe, as plain data. A ring's fields are the
 // module's: a pipe keeps them consistent.
 
 // 1.1    The ring

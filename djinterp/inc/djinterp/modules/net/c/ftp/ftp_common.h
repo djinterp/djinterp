@@ -67,7 +67,7 @@ TABLE OF CONTENTS
 #include "../net_common.h"                   // dj_net_error
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_common.c.
 D_EXTERN_C_BEGIN
 
@@ -75,7 +75,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-// Numbers and syntax the protocol fixes.
+// numbers and syntax the protocol fixes.
 
 // 1.1    Well-known ports
 //------------------------------------------------------------------------------
@@ -114,13 +114,13 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  TYPES
 //==============================================================================
-// Plain data, with no hidden state and nothing to destroy: callers declare
+// plain data, with no hidden state and nothing to destroy: callers declare
 // these on the stack or embed them, and zero-initialization is always a valid
 // starting point.
 
 // 2.1    Text
 //------------------------------------------------------------------------------
-// Parsers hand back the parts of what they read as dj_pack_text spans
+// parsers hand back the parts of what they read as dj_pack_text spans
 // (c/util/sink_common.h): borrowed, unterminated, `data` NULL only when
 // `length` is 0, and valid exactly as long as the caller's memory they point
 // into.

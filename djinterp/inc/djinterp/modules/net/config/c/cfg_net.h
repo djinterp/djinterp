@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  FOUNDATION
 //==============================================================================
-// Knobs read by the net foundation, net/net.h. None depends on the platform:
+// knobs read by the net foundation, net/net.h. None depends on the platform:
 // the foundation performs no I/O of its own, so the environment has nothing
 // to say about them.
 
@@ -155,7 +155,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  RESOLVED VALUES
 //==============================================================================
-// The effective values the module reads. net/net.h reads these, never the
+// the effective values the module reads. net/net.h reads these, never the
 // D_CFG_NET_* knobs directly, and republishes them as size_t constants.
 
 // 3.1    Effective values

@@ -152,7 +152,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BACKEND LIBRARIES
 //==============================================================================
-// The TLS libraries this layer recognizes: the OpenSSL API family (OpenSSL,
+// the TLS libraries this layer recognizes: the OpenSSL API family (OpenSSL,
 // LibreSSL, and BoringSSL, which all present <openssl/ssl.h>, with
 // <openssl/opensslv.h> carrying the version macros), the standalone mbedTLS,
 // GnuTLS, and wolfSSL, detected by header, and the OS-integrated Schannel and
@@ -344,7 +344,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  LIBRARY VERSIONS AND CONFIGURATION
 //==============================================================================
-// What each library's own headers say about its release and its build. The
+// what each library's own headers say about its release and its build. The
 // OpenSSL family's number is OPENSSL_VERSION_NUMBER: the 1.x line packs it
 // as 0xMNNFFPPS (major, minor, fix, patch letter, status) and the 3.x line
 // as 0xMNN00PP0 (major, minor, patch), and the high nibble is the major
@@ -360,7 +360,7 @@ TABLE OF CONTENTS
 
 // 2.1    Version probes
 //------------------------------------------------------------------------------
-// The switches are cfg_env_tls.h's: D_CFG_ENV_TLS_PROBE_VERSION, 1 by default,
+// the switches are cfg_env_tls.h's: D_CFG_ENV_TLS_PROBE_VERSION, 1 by default,
 // turns the probes on, and D_CFG_ENV_TLS_PROBE_ALL, 0 by default, limits
 // mbedTLS's, GnuTLS's and wolfSSL's to the library D_ENV_TLS_BACKEND selects.
 // Each header carries macros and declarations, never code.
@@ -470,6 +470,8 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ENV_TLS_IS_BORINGSSL
 
+// D_ENV_TLS_IS_LIBRESSL
+//   feature: 1 when the OpenSSL headers are LibreSSL's.
 #ifndef D_ENV_TLS_IS_LIBRESSL
     #if defined(LIBRESSL_VERSION_NUMBER)
         #define D_ENV_TLS_IS_LIBRESSL 1
@@ -478,6 +480,8 @@ TABLE OF CONTENTS
     #endif
 #endif  // D_ENV_TLS_IS_LIBRESSL
 
+// D_ENV_TLS_IS_AWSLC
+//   feature: 1 when the OpenSSL headers are AWS-LC's.
 #ifndef D_ENV_TLS_IS_AWSLC
     #if defined(OPENSSL_IS_AWSLC)
         #define D_ENV_TLS_IS_AWSLC 1
@@ -635,7 +639,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  CAPABILITIES BY LIBRARY
 //==============================================================================
-// Each capability is answered for each library, D_ENV_TLS_<LIBRARY>_HAS_*,
+// each capability is answered for each library, D_ENV_TLS_<LIBRARY>_HAS_*,
 // from that library's version or build options, and reads 0 where the
 // library is absent. Where every library can be asked the same question,
 // D_ENV_TLS_HAS_* forwards the answer of the one D_ENV_TLS_BACKEND selects;
@@ -934,7 +938,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  RUNTIME PROBES
 //==============================================================================
-// Declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for
+// declared here and defined in src/djinterp/modules/net/env/tls/env_tls.c, for
 // what the build cannot know about the system the program runs on.
 
 // 5.1    Runtime probes

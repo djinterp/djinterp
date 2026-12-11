@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  BACKENDS
 //==============================================================================
-// Enables for the transport-bound modules derived from pop.h. Each defaults
+// enables for the transport-bound modules derived from pop.h. Each defaults
 // from env_pop.h (cascade layer 4), so a backend is on exactly when the
 // environment can build it. A user may switch one off; switching one on where
 // the environment cannot provide it is a configuration error, not a request,
@@ -211,7 +211,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  RESOLVED VALUES
 //==============================================================================
-// The only symbols pop.h and its derived modules read. Each normalizes its
+// the only symbols pop.h and its derived modules read. Each normalizes its
 // knob to a plain integer, so a module never sees an empty define.
 
 // 4.1    Effective values

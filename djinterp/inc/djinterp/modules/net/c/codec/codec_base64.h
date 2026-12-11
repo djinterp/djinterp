@@ -91,7 +91,7 @@ enum dj_net_base64_flag
 //==============================================================================
 // 2.  BASE64
 //==============================================================================
-// The flags each function reads are named in its contract; it ignores the
+// the flags each function reads are named in its contract; it ignores the
 // others, but refuses a bit that names no flag at all.
 
 // 2.1    Lengths

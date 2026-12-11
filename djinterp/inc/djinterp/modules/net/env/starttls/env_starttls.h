@@ -61,7 +61,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  AVAILABILITY GATE
 //==============================================================================
-// What a STARTTLS protocol module checks before it builds.
+// what a STARTTLS protocol module checks before it builds.
 
 // 1.1    Rolled-up availability
 //------------------------------------------------------------------------------

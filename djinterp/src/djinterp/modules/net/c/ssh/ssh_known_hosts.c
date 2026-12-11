@@ -698,7 +698,6 @@ d_ssh_known_hosts_check(
     }
 
     // filled before it is read, so left uninitialized (#111)
-    // filled before it is read, so left uninitialized (#111)
     char                       name[D_SSH_INTERNAL_HOST_MAX];
     struct dj_ssh_internal_scan scan = {0};
     enum dj_ssh_error           status =
@@ -1093,7 +1092,8 @@ d_ssh_known_hosts_add(
     }
 
     char             name[D_SSH_INTERNAL_HOST_MAX];  // filled before it is read
-    char             type[D_SSH_KEY_TYPE_SIZE];
+    char             type[D_SSH_KEY_TYPE_SIZE];      // filled before it is read
+    // filled before it is read, so left uninitialized (#111)
     char             prefix[D_SSH_INTERNAL_FIELD_MAX + D_SSH_KEY_TYPE_SIZE];
     enum dj_ssh_error status =
         d_ssh_internal_host_string(_host,

@@ -344,9 +344,10 @@ toy_handshake(
     {
         if (s->state == 0)
         {
-            uint32_t      id   = (s->ctx->cache && s->ctx->cached_id &&
-                                  !strcmp(s->ctx->cached_host,
-                                          s->host))
+            uint32_t      id   = ( (s->ctx->cache)     &&
+                                   (s->ctx->cached_id) &&
+                                   (!strcmp(s->ctx->cached_host,
+                                            s->host)) )
                                      ? s->ctx->cached_id
                                      : 0u;
             unsigned char m[6] = { 'C',

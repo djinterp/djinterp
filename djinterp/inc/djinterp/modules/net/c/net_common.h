@@ -172,7 +172,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-// The version, and the sizes cfg_net.h resolves, republished as size_t
+// the version, and the sizes cfg_net.h resolves, republished as size_t
 // constants. A caller sizes its own buffers with these.
 
 // 1.1    Version
@@ -258,7 +258,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  VOCABULARY
 //==============================================================================
-// Plain data with nothing to destroy. Every enumeration's values are pinned:
+// plain data with nothing to destroy. Every enumeration's values are pinned:
 // the C++ layer defines its own enumerators as these, and backends store
 // them.
 
@@ -458,7 +458,7 @@ struct dj_net_endpoint
 //==============================================================================
 // 3.  CONNECTIONS
 //==============================================================================
-// The live, polymorphic I/O object every backend produces. A backend defines
+// the live, polymorphic I/O object every backend produces. A backend defines
 // a struct whose first member is a struct dj_net_connection, and a table of
 // operations that struct's functions fill in; a pointer to the backend's
 // struct then converts to a pointer to its first member and back. Callers
@@ -572,7 +572,7 @@ struct dj_net_connection
 //==============================================================================
 // 4.  ERRORS, RESULTS, AND ADDRESSES
 //==============================================================================
-// Pure functions over the vocabulary: none performs I/O. The endpoint text
+// pure functions over the vocabulary: none performs I/O. The endpoint text
 // functions come in two forms. The record forms read and fill a
 // dj_net_endpoint; the _parts forms work on spans, so the C++ layer parses and
 // formats its std::string endpoints through the same code without copying.
@@ -842,7 +842,7 @@ d_net_endpoint_format(
 //==============================================================================
 // 5.  CONNECTION OPERATIONS
 //==============================================================================
-// How callers reach a connection. Every call accepts NULL, and a connection
+// how callers reach a connection. Every call accepts NULL, and a connection
 // whose table lacks a required operation: they fail the way a closed
 // connection would, never by crashing.
 
@@ -1014,7 +1014,7 @@ d_net_connection_destroy(
 //==============================================================================
 // 6.  STREAM ALGORITHMS
 //==============================================================================
-// Loops over the section 5 calls, so they work on every backend. Each takes
+// loops over the section 5 calls, so they work on every backend. Each takes
 // an optional counter reporting how far it got, in bytes, so that a caller
 // whose connection is non-blocking can resume after D_NET_ERROR_WOULD_BLOCK.
 // Scratch space is a stack buffer of D_NET_IO_CHUNK bytes; nothing
@@ -1271,7 +1271,7 @@ d_net_read_frame_sink(
 //==============================================================================
 // 8.  CHARACTERS
 //==============================================================================
-// Each takes a char as the protocols' text holds it, signed or not; an octet
+// each takes a char as the protocols' text holds it, signed or not; an octet
 // past 0x7F is in no class, and folds to itself.
 
 // 8.1    Classes

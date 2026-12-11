@@ -58,7 +58,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  HEX
 //==============================================================================
-// Single digits, and the flag that chooses their case, are net_common.h's.
+// single digits, and the flag that chooses their case, are net_common.h's.
 
 // 1.1    Encoding and decoding
 //------------------------------------------------------------------------------

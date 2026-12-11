@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  SESSION DEFAULTS
 //==============================================================================
-// What d_starttls_options_default returns. Each value only seeds a session's
+// what d_starttls_options_default returns. Each value only seeds a session's
 // options; a caller may change any of them before d_starttls_init.
 
 // 1.1    Upgrade policy
@@ -155,7 +155,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
-// Each knob is checked after defaulting, so a bad value stops the build here
+// each knob is checked after defaulting, so a bad value stops the build here
 // instead of misbehaving at run time.
 
 // 2.1    Knob validation
@@ -182,7 +182,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  DERIVED VALUES
 //==============================================================================
-// What the module reads. Every value is 0 or 1, or a normalized number. The
+// what the module reads. Every value is 0 or 1, or a normalized number. The
 // module names D_CFG_* symbols only in the static assertions that hold its
 // policy enumeration equal to the sentinels of section 1.
 

@@ -389,11 +389,13 @@ d_tests_imap_astring_refusals(
                                &longer) == D_IMAP_OK)           &&
           (longer == D_IMAP_STRING_LITERAL) );
 
-    result = D_TESTS_NET_ASSERT((nuls) && (capture.length == 0u),
+    result = D_TESTS_NET_ASSERT(( (nuls) &&
+                                  (capture.length == 0u) ),
                                 "d_imap_astring_write",
                                 "no string holding a NUL is written",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((invalid) && (capture.length == 0u),
+    result = D_TESTS_NET_ASSERT(( (invalid) &&
+                                  (capture.length == 0u) ),
                                 "d_imap_astring_write",
                                 "bad arguments are refused before writing",
                                 _suite) && result;
@@ -530,7 +532,8 @@ d_tests_imap_quoted(
                                   d_pack_text_from_cstr("a")) ==
            D_IMAP_ERROR_INVALID_ARGUMENT) );
 
-    result = D_TESTS_NET_ASSERT((refused) && (capture.length == 0u),
+    result = D_TESTS_NET_ASSERT(( (refused) &&
+                                  (capture.length == 0u) ),
                                 "d_imap_quoted_write",
                                 "a NUL and bad arguments are refused",
                                 _suite) && result;

@@ -132,7 +132,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// How a transfer ended, as seen from the transport: OK means a response
+// how a transfer ended, as seen from the transport: OK means a response
 // arrived, whatever its HTTP status. The categories are those of the C++
 // layer's transport_error, so the two translate one for one; the C binding
 // adds INVALID_ARGUMENT and UNSUPPORTED.
@@ -174,7 +174,7 @@ enum dj_curl_error
 
 // 2.2    Error queries
 //------------------------------------------------------------------------------
-// Pure lookups; they never fail. d_curl_error_string gives the error's name
+// pure lookups; they never fail. d_curl_error_string gives the error's name
 // in lower case ("timed out"), or "invalid status" for a value not listed.
 // d_curl_code_message gives libcurl's own text for one of its codes, as
 // dj_curl_result.code carries them, or NULL without libcurl.
@@ -199,7 +199,7 @@ d_curl_error_to_net(
 //==============================================================================
 // 3.  LIBRARY
 //==============================================================================
-// What the libcurl this program runs with can do. Whether the build has an
+// what the libcurl this program runs with can do. Whether the build has an
 // API is fixed at compile time (env_curl.h); whether the library supports a
 // feature - HTTP/2, a TLS backend - is a property of the library found at
 // run time, which these report.
@@ -233,7 +233,7 @@ enum dj_curl_feature
 
 // 3.2    Library queries
 //------------------------------------------------------------------------------
-// Pure queries of the libcurl in use; they never fail. d_curl_version gives
+// pure queries of the libcurl in use; they never fail. d_curl_version gives
 // its version text ("8.5.0") and d_curl_version_number its version as
 // 0xMMmmpp, or NULL and 0 without libcurl. d_curl_supports reports a
 // feature, false for one the build's headers predate and without libcurl.

@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_client.c.
 D_EXTERN_C_BEGIN
 
@@ -275,7 +275,7 @@ d_sftp_client_open_connection(
 
 // 3.2    Paths and attributes
 //------------------------------------------------------------------------------
-// Each needs an open client and returns D_SFTP_OK or the first failure: the
+// each needs an open client and returns D_SFTP_OK or the first failure: the
 // server's status (D_SFTP_ERROR_NO_SUCH_FILE, _PERMISSION_DENIED, _FAILURE, and
 // the rest, with `status_code` and `status_message` kept);
 // D_SFTP_ERROR_PROTOCOL for a reply of the wrong kind or shape;
@@ -474,7 +474,7 @@ d_sftp_client_symlink(
 
 // 3.3    Directories
 //------------------------------------------------------------------------------
-// These return as the functions of 3.2 do. d_sftp_client_mkdir() takes the
+// these return as the functions of 3.2 do. d_sftp_client_mkdir() takes the
 // new directory's attributes, or NULL for the server's defaults.
 // d_sftp_client_list() passes each entry to `_callback`, "." and ".."
 // included where the server sends them, and returns D_SFTP_OK once the
@@ -543,7 +543,7 @@ d_sftp_client_list(
 
 // 3.4    Open files
 //------------------------------------------------------------------------------
-// These return as the functions of 3.2 do. d_sftp_client_open_file() takes
+// these return as the functions of 3.2 do. d_sftp_client_open_file() takes
 // D_SFTP_OPEN_* flags and, for a file it creates, attributes or NULL; the
 // handle it fills must be closed with d_sftp_client_close_file(), whose
 // status is where some servers report a failed write. d_sftp_client_read()

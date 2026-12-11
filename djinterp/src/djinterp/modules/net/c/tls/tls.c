@@ -2580,9 +2580,11 @@ d_internal_tls_identity_ok(
     const bool has_key          = ( (key_file) ||
                                     (key_pem) );
 
-    return ( (!(certificate_file && certificate_pem)) &&
-             (!(key_file && key_pem))                 &&
-             (has_certificate == has_key)             &&
+    return ( (!( (certificate_file) &&
+                 (certificate_pem) ))     &&
+             (!( (key_file) &&
+                 (key_pem) ))             &&
+             (has_certificate == has_key) &&
              ( (_config->role == D_TLS_ROLE_CLIENT) ||
                (has_certificate) ) );
 }

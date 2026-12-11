@@ -363,21 +363,29 @@ d_internal_curl_report(
 #else
     #define D_INTERNAL_CURL_BIT_HTTP2      0
 #endif  // CURL_VERSION_HTTP2
+// D_INTERNAL_CURL_BIT_HTTP3
+//   constant: libcurl's bit for HTTP/3, or 0.
 #if defined(CURL_VERSION_HTTP3)
     #define D_INTERNAL_CURL_BIT_HTTP3      CURL_VERSION_HTTP3
 #else
     #define D_INTERNAL_CURL_BIT_HTTP3      0
 #endif  // CURL_VERSION_HTTP3
+// D_INTERNAL_CURL_BIT_BROTLI
+//   constant: libcurl's bit for brotli decoding, or 0.
 #if defined(CURL_VERSION_BROTLI)
     #define D_INTERNAL_CURL_BIT_BROTLI     CURL_VERSION_BROTLI
 #else
     #define D_INTERNAL_CURL_BIT_BROTLI     0
 #endif  // CURL_VERSION_BROTLI
+// D_INTERNAL_CURL_BIT_ZSTD
+//   constant: libcurl's bit for zstd decoding, or 0.
 #if defined(CURL_VERSION_ZSTD)
     #define D_INTERNAL_CURL_BIT_ZSTD       CURL_VERSION_ZSTD
 #else
     #define D_INTERNAL_CURL_BIT_ZSTD       0
 #endif  // CURL_VERSION_ZSTD
+// D_INTERNAL_CURL_BIT_THREADSAFE
+//   constant: libcurl's bit for a thread-safe global initialization, or 0.
 #if defined(CURL_VERSION_THREADSAFE)
     #define D_INTERNAL_CURL_BIT_THREADSAFE CURL_VERSION_THREADSAFE
 #else

@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_reply.c.
 D_EXTERN_C_BEGIN
 
@@ -223,7 +223,7 @@ struct dj_ftp_reply_parser
 
 // 2.1    Classification
 //------------------------------------------------------------------------------
-// Pure functions of a reply code. A code is valid when its first digit is 1
+// pure functions of a reply code. A code is valid when its first digit is 1
 // through 6 and its second 0 through 5; the parser is more lenient and
 // accepts any second digit, as servers occasionally send one.
 bool

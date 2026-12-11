@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_command.c.
 D_EXTERN_C_BEGIN
 
@@ -211,7 +211,7 @@ struct dj_ftp_command_line
 
 // 3.1    Vocabulary
 //------------------------------------------------------------------------------
-// Table lookups. An unknown verb is D_FTP_COMMAND_UNKNOWN, whose name is NULL
+// table lookups. An unknown verb is D_FTP_COMMAND_UNKNOWN, whose name is NULL
 // and whose argument policy is OPTIONAL; only the transfer commands (RETR,
 // STOR, STOU, APPE, LIST, NLST, MLSD) use the data connection.
 const char*

@@ -124,7 +124,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  ENGINE LIBRARIES
 //==============================================================================
-// An engine is the derived module that binds the kernel to one TLS library.
+// an engine is the derived module that binds the kernel to one TLS library.
 // Which libraries are installed is env_tls.h's question and is not asked a
 // second time: these forward its answers, so the C SSL modules, and the C++
 // tls.hpp built on them, cannot disagree about what is present.
@@ -161,7 +161,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  OPENSSL ENGINE API
 //==============================================================================
-// The OpenSSL-family engine is written against the 1.1.0 API: opaque handles,
+// the OpenSSL-family engine is written against the 1.1.0 API: opaque handles,
 // automatic initialization, SSL_CTX_set_min_proto_version, and memory BIOs.
 // Releases below that floor have been out of support since 2019 and are not
 // built for. A few calls the engine uses are newer still, and are gated here.
@@ -319,7 +319,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  PLATFORM TRUST
 //==============================================================================
-// Where this platform keeps the certificate authorities it trusts. Windows
+// where this platform keeps the certificate authorities it trusts. Windows
 // and Apple systems keep them in an OS store reached through an API; the Unix
 // family keeps them in PEM files whose location varies by distribution. An
 // engine whose library already knows the platform store uses it; one that
@@ -479,7 +479,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  CAPABILITY SUMMARIES
 //==============================================================================
-// What the SSL modules can do on this target. None of these gate the common
+// what the SSL modules can do on this target. None of these gate the common
 // kernel (net/tls/tls.h), which is library-free and builds anywhere; they gate
 // the engines derived from it, by way of the D_CFG_TLS_* defaults in
 // cfg_tls.h. As engines for further libraries arrive, each adds a CAN_ flag

@@ -130,7 +130,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_client.c.
 D_EXTERN_C_BEGIN
 
@@ -452,7 +452,7 @@ d_ftp_client_command(
 
 // 3.4    Transfers
 //------------------------------------------------------------------------------
-// Each transfer opens a data connection as the options' data_mode says, sending
+// each transfer opens a data connection as the options' data_mode says, sending
 // TYPE first if it has not been sent, and secures it with the layer while PROT
 // P is in force. Each needs a logged-in client, and returns D_FTP_OK only once
 // all the data has moved and the server has confirmed it. Failing, it returns
