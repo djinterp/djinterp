@@ -461,6 +461,49 @@ d_internal_desc_book_element_end(
 }
 
 /**
+ * @brief Writes a code point as UTF-8.
+ *
+ * @param[in]  _code  the code point.
+ * @param[out] _utf8  its bytes: room for 4.
+ * @return how many bytes, 1 to 4.
+ */
+static
+size_t
+d_internal_desc_book_utf8(
+    unsigned long _code,
+    char*         _utf8
+)
+{
+    size_t n = 0u;
+
+    // one byte, two, three or four, by the code's size
+    if (_code < 0x80ul)
+    {
+        _utf8[n++] = (char)_code;
+    }
+    else if (_code < 0x800ul)
+    {
+        _utf8[n++] = (char)(0xC0ul | (_code >> 6));
+        _utf8[n++] = (char)(0x80ul | (_code & 0x3Ful));
+    }
+    else if (_code < 0x10000ul)
+    {
+        _utf8[n++] = (char)(0xE0ul | (_code >> 12));
+        _utf8[n++] = (char)(0x80ul | ((_code >> 6) & 0x3Ful));
+        _utf8[n++] = (char)(0x80ul | (_code & 0x3Ful));
+    }
+    else
+    {
+        _utf8[n++] = (char)(0xF0ul | ((_code >> 18) & 0x07ul));
+        _utf8[n++] = (char)(0x80ul | ((_code >> 12) & 0x3Ful));
+        _utf8[n++] = (char)(0x80ul | ((_code >> 6) & 0x3Ful));
+        _utf8[n++] = (char)(0x80ul | (_code & 0x3Ful));
+    }
+
+    return n;
+}
+
+/**
  * @brief Decodes XML text: its five entities, character references, and
  *        SpreadsheetML's _xHHHH_ escapes, each written as UTF-8.
  *
@@ -552,31 +595,9 @@ d_internal_desc_book_decode(
         }
         else
         {
-            char utf8[4] = { 0 };
-            size_t n     = 0u;
-
-            if (code < 0x80ul)
-            {
-                utf8[n++] = (char)code;
-            }
-            else if (code < 0x800ul)
-            {
-                utf8[n++] = (char)(0xC0ul | (code >> 6));
-                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
-            }
-            else if (code < 0x10000ul)
-            {
-                utf8[n++] = (char)(0xE0ul | (code >> 12));
-                utf8[n++] = (char)(0x80ul | ((code >> 6) & 0x3Ful));
-                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
-            }
-            else
-            {
-                utf8[n++] = (char)(0xF0ul | ((code >> 18) & 0x07ul));
-                utf8[n++] = (char)(0x80ul | ((code >> 12) & 0x3Ful));
-                utf8[n++] = (char)(0x80ul | ((code >> 6) & 0x3Ful));
-                utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
-            }
+            char         utf8[4] = { 0 };
+            const size_t n       = d_internal_desc_book_utf8(code,
+                                                             utf8);
 
             held = d_internal_desc_book_add(_out,
                                             utf8,
@@ -3447,6 +3468,118 @@ d_internal_desc_book_relate(
     return held;
 }
 
+/**
+ * @brief Adds a new tab's parts: its <sheet> in the workbook, after the
+ *        others; the relationship to its part; its content type; and the
+ *        part, empty. Each is typed as the package's own parts are.
+ *
+ * @param[in,out] _book       the workbook.
+ * @param[in]     _name       the tab's name.
+ * @param[in]     _part       its part's name.
+ * @param[in]     _relations  the workbook's relationships' entry.
+ * @param[in]     _types      the content types' entry.
+ * @param[in]     _prefix     the prefix the workbook gives the
+ *                            relationships' namespace.
+ * @return 0, or -1 for no memory.
+ */
+static
+int
+d_internal_desc_book_add_parts(
+    struct dj_desc_book* _book,
+    const char*          _name,
+    const char*          _part,
+    size_t               _relations,
+    size_t               _types,
+    const char*          _prefix
+)
+{
+    char                              line[160] = { 0 };
+    char                              id[32]    = { 0 };
+    struct dj_internal_desc_book_text type      = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text kind      = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text ns        = { NULL, 0u, 0u };
+    struct dj_internal_desc_book_text out       = { NULL, 0u, 0u };
+    const struct dj_archive_entry*    book      = NULL;
+    int                               held      = 0;
+
+    book = &_book->entries[_book->workbook];
+
+    // the types and namespace the package's own parts use
+    held = d_internal_desc_book_kinds(_book,
+                                      _relations,
+                                      _types,
+                                      &type,
+                                      &kind,
+                                      &ns);
+
+    // the workbook's <sheet>, the relationship, the content type, the part
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%lu",
+                   d_internal_desc_book_largest((const char*)book->data.data,
+                                                book->data.size,
+                                                "sheet",
+                                                "sheetId",
+                                                "") + 1ul);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "sheet name=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&out,
+                                                     _name) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "\" sheetId=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  line) : held;
+    (void)snprintf(id,
+                   sizeof(id),
+                   "rId%lu",
+                   d_internal_desc_book_largest(
+                       (const char*)_book->entries[_relations].data.data,
+                       _book->entries[_relations].data.size,
+                       "Relationship",
+                       "Id",
+                       "rId") + 1ul);
+    (void)snprintf(line,
+                   sizeof(line),
+                   "\" %s:id=\"%s\"/>",
+                   _prefix,
+                   id);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  line) : held;
+    held = (held == 0) ? d_internal_desc_book_relate(
+                             _book,
+                             _relations,
+                             _types,
+                             id,
+                             _part,
+                             (type.length > 0u)
+                                 ? type.data
+                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE,
+                             (kind.length > 0u)
+                                 ? kind.data
+                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT)
+                       : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book,
+                                                     _book->workbook,
+                                                     "sheets",
+                                                     out.data)
+                       : held;
+    held = ( (held == 0) &&
+             (d_internal_desc_book_new_part(
+                  _book,
+                  _part,
+                  (ns.length > 0u)
+                      ? ns.data
+                      : "http://schemas.openxmlformats.org/spreadsheetml/"
+                        "2006/main") == D_INTERNAL_DESC_BOOK_NONE) ) ? -1
+                                                                    : held;
+    free(type.data);
+    free(kind.data);
+    free(ns.data);
+    free(out.data);
+
+    return held;
+}
+
 /*
 d_desc_book_add_tab
   The tab as it is where the workbook has it; else, a name Excel takes and
@@ -3463,20 +3596,13 @@ d_desc_book_add_tab(
     size_t               _why_capacity
 )
 {
-    char   part[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
-    char   prefix[32]                      = { 0 };
-    char   line[160]                       = { 0 };
-    char   id[32]                          = { 0 };
-    size_t found                           = D_INTERNAL_DESC_BOOK_NONE;
-    size_t types                           = D_INTERNAL_DESC_BOOK_NONE;
-    size_t relations                       = D_INTERNAL_DESC_BOOK_NONE;
-    unsigned long number                   = 1ul;
-    struct dj_internal_desc_book_text type = { NULL, 0u, 0u };
-    struct dj_internal_desc_book_text kind = { NULL, 0u, 0u };
-    struct dj_internal_desc_book_text ns   = { NULL, 0u, 0u };
-    struct dj_internal_desc_book_text out  = { NULL, 0u, 0u };
-    const struct dj_archive_entry*    book = NULL;
-    int    held                            = 0;
+    char          part[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
+    char          prefix[32]                      = { 0 };
+    size_t        found                           = D_INTERNAL_DESC_BOOK_NONE;
+    size_t        types                           = D_INTERNAL_DESC_BOOK_NONE;
+    size_t        relations                       = D_INTERNAL_DESC_BOOK_NONE;
+    unsigned long number                          = 1ul;
+    int           held                            = 0;
 
     if ( (_book == NULL) ||
          (_name == NULL) )
@@ -3494,8 +3620,6 @@ d_desc_book_add_tab(
                                _why,
                                _why_capacity);
     }
-
-    book = &_book->entries[_book->workbook];
 
     if (d_internal_desc_book_can_add(_book,
                                      _name,
@@ -3525,78 +3649,13 @@ d_desc_book_add_tab(
                                      part) !=
            D_INTERNAL_DESC_BOOK_NONE);
 
-    // the types and namespace the package's own parts use
-    held = d_internal_desc_book_kinds(_book,
-                                      relations,
-                                      types,
-                                      &type,
-                                      &kind,
-                                      &ns);
-
-    // the workbook's <sheet>, the relationship, the content type, the part
-    (void)snprintf(line,
-                   sizeof(line),
-                   "%lu",
-                   d_internal_desc_book_largest((const char*)book->data.data,
-                                                book->data.size,
-                                                "sheet",
-                                                "sheetId",
-                                                "") + 1ul);
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  "sheet name=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&out,
-                                                     _name) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  "\" sheetId=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  line) : held;
-    (void)snprintf(id,
-                   sizeof(id),
-                   "rId%lu",
-                   d_internal_desc_book_largest(
-                       (const char*)_book->entries[relations].data.data,
-                       _book->entries[relations].data.size,
-                       "Relationship",
-                       "Id",
-                       "rId") + 1ul);
-    (void)snprintf(line,
-                   sizeof(line),
-                   "\" %s:id=\"%s\"/>",
-                   prefix,
-                   id);
-    held = (held == 0) ? d_internal_desc_book_put(&out,
-                                                  line) : held;
-    held = (held == 0) ? d_internal_desc_book_relate(
-                             _book,
-                             relations,
-                             types,
-                             id,
-                             part,
-                             (type.length > 0u)
-                                 ? type.data
-                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE,
-                             (kind.length > 0u)
-                                 ? kind.data
-                                 : D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT)
-                       : held;
-    held = (held == 0) ? d_internal_desc_book_insert(_book,
-                                                     _book->workbook,
-                                                     "sheets",
-                                                     out.data)
-                       : held;
-    held = ( (held == 0) &&
-             (d_internal_desc_book_new_part(
-                  _book,
-                  part,
-                  (ns.length > 0u)
-                      ? ns.data
-                      : "http://schemas.openxmlformats.org/spreadsheetml/"
-                        "2006/main") == D_INTERNAL_DESC_BOOK_NONE) ) ? -1
-                                                                    : held;
-    free(type.data);
-    free(kind.data);
-    free(ns.data);
-    free(out.data);
+    // its parts
+    held = d_internal_desc_book_add_parts(_book,
+                                          _name,
+                                          part,
+                                          relations,
+                                          types,
+                                          prefix);
 
     if (held != 0)
     {
@@ -3829,6 +3888,42 @@ d_internal_desc_book_put_sheet(
 }
 
 /**
+ * @brief Writes the strings added since the workbook was read, each an
+ *        <si> of its own.
+ *
+ * @param[in]     _book  the workbook.
+ * @param[in,out] _out   the text they are written to.
+ * @return as d_internal_desc_book_add.
+ */
+static
+int
+d_internal_desc_book_put_added(
+    const struct dj_desc_book*         _book,
+    struct dj_internal_desc_book_text* _out
+)
+{
+    int held = 0;
+
+    // each string added, from the first not read
+    for (size_t i = _book->shared_read;
+         ( (held == 0) &&
+           (i < _book->shared_count) );
+         ++i)
+    {
+        held = d_internal_desc_book_put(_out,
+                                        "<si><t xml:space=\"preserve\">");
+        held = (held == 0) ? d_internal_desc_book_escape(_out,
+                                                         _book->shared[i])
+                           : held;
+        held = (held == 0) ? d_internal_desc_book_put(_out,
+                                                      "</t></si>")
+                           : held;
+    }
+
+    return held;
+}
+
+/**
  * @brief Writes the shared strings' part again: as read, the strings added
  *        before its end, and its counts set.
  *
@@ -3923,20 +4018,9 @@ d_internal_desc_book_put_strings(
                                                        ">") : held;
 
     // each string added
-    for (size_t i = _book->shared_read;
-         ( (held == 0) &&
-           (i < _book->shared_count) );
-         ++i)
-    {
-        held = d_internal_desc_book_put(_out,
-                                        "<si><t xml:space=\"preserve\">");
-        held = (held == 0) ? d_internal_desc_book_escape(_out,
-                                                         _book->shared[i])
-                           : held;
-        held = (held == 0) ? d_internal_desc_book_put(_out,
-                                                      "</t></si>")
-                           : held;
-    }
+    held = (held == 0) ? d_internal_desc_book_put_added(_book,
+                                                        _out)
+                       : held;
 
     held = ( (held == 0) &&
              (empty != 0) ) ? d_internal_desc_book_put(_out,

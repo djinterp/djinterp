@@ -5911,6 +5911,69 @@ d_internal_desc_elicit_list_name(
 }
 
 /**
+ * @brief The names CATEGORY.adjuncts asks: one a group, and
+ *        CATEGORY.adjuncts.other where a free preposition is in no group.
+ *
+ * @param[in]     _form      the form.
+ * @param[in]     _prefix    its category's prefix.
+ * @param[in,out] _names     the names listed.
+ * @param[in]     _capacity  how many names it has room for.
+ * @param[in,out] _count     how many it holds.
+ */
+static
+void
+d_internal_desc_elicit_ask_adjuncts(
+    const struct dj_desc_elicit* _form,
+    const char*                  _prefix,
+    char                       (*_names)[D_DESC_ELICIT_NAME],
+    size_t                       _capacity,
+    size_t*                      _count
+)
+{
+    const size_t groups = _form->q.counts[D_INTERNAL_DESC_ELICIT_GROUP];
+    char         name[D_DESC_ELICIT_NAME] = { 0 };
+    int          other  = 0;
+
+    // a question a group
+    for (size_t g = 0; g < groups; ++g)
+    {
+        const struct dj_internal_desc_pair* const group =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_GROUP][g];
+
+        (void)snprintf(name,
+                       sizeof(name),
+                       "%s.adjuncts.%.*s",
+                       _prefix,
+                       (int)group->name.n,
+                       group->name.at);
+        d_internal_desc_elicit_list_name(_names,
+                                         _capacity,
+                                         _count,
+                                         name);
+    }
+
+    // and one for the free prepositions in none
+    for (size_t i = 0; i < _form->free_count; ++i)
+    {
+        other = other ||
+                !d_internal_desc_elicit_in_group(_form,
+                                                 _form->free_[i]);
+    }
+
+    if (other)
+    {
+        (void)snprintf(name,
+                       sizeof(name),
+                       "%s.adjuncts.other",
+                       _prefix);
+        d_internal_desc_elicit_list_name(_names,
+                                         _capacity,
+                                         _count,
+                                         name);
+    }
+}
+
+/**
  * @brief Adds an ask's questions to a list: CATEGORY.form's one a form,
  *        CATEGORY.role's one a preposition (the word's own, then those any
  *        verb may take), CATEGORY.adjuncts's one a group and "other" where a
@@ -5988,44 +6051,11 @@ d_internal_desc_elicit_ask_names(
                       "adjuncts",
                       8u) == 0) )
     {
-        const size_t groups = _form->q.counts[D_INTERNAL_DESC_ELICIT_GROUP];
-        int          other  = 0;
-
-        for (size_t g = 0; g < groups; ++g)
-        {
-            const struct dj_internal_desc_pair* const group =
-                &_form->q.tables[D_INTERNAL_DESC_ELICIT_GROUP][g];
-
-            (void)snprintf(name,
-                           sizeof(name),
-                           "%s.adjuncts.%.*s",
-                           prefix,
-                           (int)group->name.n,
-                           group->name.at);
-            d_internal_desc_elicit_list_name(_names,
-                                             _capacity,
-                                             _count,
-                                             name);
-        }
-
-        for (size_t i = 0; i < _form->free_count; ++i)
-        {
-            other = other ||
-                    !d_internal_desc_elicit_in_group(_form,
-                                                     _form->free_[i]);
-        }
-
-        if (other)
-        {
-            (void)snprintf(name,
-                           sizeof(name),
-                           "%s.adjuncts.other",
-                           prefix);
-            d_internal_desc_elicit_list_name(_names,
-                                             _capacity,
-                                             _count,
-                                             name);
-        }
+        d_internal_desc_elicit_ask_adjuncts(_form,
+                                            prefix,
+                                            _names,
+                                            _capacity,
+                                            _count);
     }
     else
     {
