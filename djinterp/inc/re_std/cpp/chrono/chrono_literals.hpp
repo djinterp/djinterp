@@ -148,8 +148,7 @@ inline namespace chrono_literals
     //   function: milliseconds.
     RE_STD_CONSTEXPR chrono::milliseconds operator"" ms(unsigned long long _v)
     {
-        return chrono::milliseconds(
-            static_cast<chrono::milliseconds::rep>(_v));
+        return chrono::milliseconds(static_cast<chrono::milliseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, milli>
@@ -162,8 +161,7 @@ inline namespace chrono_literals
     //   function: microseconds.
     RE_STD_CONSTEXPR chrono::microseconds operator"" us(unsigned long long _v)
     {
-        return chrono::microseconds(
-            static_cast<chrono::microseconds::rep>(_v));
+        return chrono::microseconds(static_cast<chrono::microseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, micro>
@@ -176,8 +174,7 @@ inline namespace chrono_literals
     //   function: nanoseconds.
     RE_STD_CONSTEXPR chrono::nanoseconds operator"" ns(unsigned long long _v)
     {
-        return chrono::nanoseconds(
-            static_cast<chrono::nanoseconds::rep>(_v));
+        return chrono::nanoseconds(static_cast<chrono::nanoseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, nano>

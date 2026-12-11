@@ -120,8 +120,7 @@ class boyer_moore_searcher
         const ptrdiff_t m = m_size;
         if (m == 0) { return; }
 
-        internal::searcher_buffer<ptrdiff_t> suffix(
-            static_cast<size_t>(m), 0);
+        internal::searcher_buffer<ptrdiff_t> suffix(static_cast<size_t>(m), 0);
 
         // ---- intermediate: longest suffix of pat[0..i] that is also a
         //      suffix of the whole pattern

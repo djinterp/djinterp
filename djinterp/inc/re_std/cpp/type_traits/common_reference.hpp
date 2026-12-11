@@ -140,10 +140,9 @@ namespace re_std
         struct cond_res<
             X,
             Y,
-            re_std::void_t<decltype(
-                false
-                ? re_std::declval<X(&)()>()()
-                : re_std::declval<Y(&)()>()() )> >
+            re_std::void_t<decltype(false
+                                    ? re_std::declval<X(&)()>()()
+                                    : re_std::declval<Y(&)()>()() )> >
         {
             typedef decltype(
                 false

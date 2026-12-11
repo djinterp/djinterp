@@ -76,11 +76,10 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
 {
     typedef decltype(comp(*first1, *first2)) _Category;
 
-    static_assert(
-        is_convertible<_Category, strong_ordering>::value
-            || is_convertible<_Category, weak_ordering>::value
-            || is_convertible<_Category, partial_ordering>::value,
-        "the comparator must return a comparison category type");
+    static_assert(is_convertible<_Category, strong_ordering>::value
+                      || is_convertible<_Category, weak_ordering>::value
+                      || is_convertible<_Category, partial_ordering>::value,
+                  "the comparator must return a comparison category type");
 
     for (; first1 != last1 && first2 != last2; ++first1, ++first2)
     {

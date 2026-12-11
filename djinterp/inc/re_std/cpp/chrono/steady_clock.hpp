@@ -129,18 +129,16 @@ namespace chrono
             {
                 return time_point(duration::zero());
             }
-            return time_point(
-                seconds(static_cast<rep>(_ts.tv_sec)) +
-                nanoseconds(static_cast<rep>(_ts.tv_nsec)));
+            return time_point(seconds(static_cast<rep>(_ts.tv_sec)) +
+                              nanoseconds(static_cast<rep>(_ts.tv_nsec)));
 
 #else
 
             // No monotonic source. is_steady is false to match; the
             // reading is the wall clock's, re-tagged onto this clock's
             // timeline.
-            return time_point(
-                duration_cast<duration>(
-                    system_clock::now().time_since_epoch()));
+            return time_point(duration_cast<duration>(
+                                  system_clock::now().time_since_epoch()));
 
 #endif
         }

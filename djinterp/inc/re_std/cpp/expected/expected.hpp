@@ -184,9 +184,8 @@ public:
 
     // (3) move ctor
     RE_STD_CONSTEXPR_CPP20 expected(expected&& _other)
-        RE_STD_NOEXCEPT_IF(
-            re_std::is_nothrow_move_constructible<T>::value &&
-            re_std::is_nothrow_move_constructible<E>::value)
+        RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                           re_std::is_nothrow_move_constructible<E>::value)
         : m_storage(), m_has_value(_other.m_has_value)
     {
         if (_other.m_has_value)
@@ -343,9 +342,8 @@ public:
     operator=(
         expected&& _other
     )
-    RE_STD_NOEXCEPT_IF(
-        re_std::is_nothrow_move_constructible<T>::value &&
-        re_std::is_nothrow_move_constructible<E>::value)
+    RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                       re_std::is_nothrow_move_constructible<E>::value)
     {
         if (this != &_other)
         {
@@ -1940,8 +1938,7 @@ private:
     const E*
     m_error() const RE_STD_NOEXCEPT
     {
-        return static_cast<const E*>(
-                   static_cast<const void*>(m_storage.bytes));
+        return static_cast<const E*>(static_cast<const void*>(m_storage.bytes));
     }
 
     // m_destroy -- ends the error's lifetime, if one lives

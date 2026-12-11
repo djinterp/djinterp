@@ -116,10 +116,9 @@ namespace _weak_order_cpo_obj
                 _weak_order_cpo::priority<2>{},
                 static_cast<T&&>(_t),
                 static_cast<U&&>(_u))))
-            -> decltype(_weak_order_cpo::impl(
-                _weak_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u)))
+            -> decltype(_weak_order_cpo::impl(_weak_order_cpo::priority<2>{},
+                                              static_cast<T&&>(_t),
+                                              static_cast<U&&>(_u)))
         {
             return _weak_order_cpo::impl(
                 _weak_order_cpo::priority<2>{},

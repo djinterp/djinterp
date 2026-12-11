@@ -88,10 +88,8 @@ namespace re_std
         struct is_nothrow_invocable_helper<true, F, Args...>
             : integral_constant<
                   bool,
-                  noexcept(
-                      invoker::do_invoke(
-                          re_std::declval<F>(),
-                          re_std::declval<Args>()... ) ) >
+                  noexcept(invoker::do_invoke(re_std::declval<F>(),
+                                              re_std::declval<Args>()... ) ) >
         {};
 
     }  // internal

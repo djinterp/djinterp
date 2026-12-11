@@ -234,9 +234,8 @@ public:
     //   function: back-port of the C++23 deletion — forbids
     // constructing a view from a null pointer literal. C++11 and up: C++98
     // has no null pointer type to overload on.
-    basic_string_view(
-        decltype(nullptr)
-    ) = delete;
+    basic_string_view(decltype(nullptr)
+                  ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // basic_string_view(const std::basic_string<CharT, Traits, Alloc>&)

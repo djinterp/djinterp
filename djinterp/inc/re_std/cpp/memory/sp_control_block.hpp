@@ -146,10 +146,9 @@ typedef long sp_count_t;
             {
                 return false;
             }
-            if (__atomic_compare_exchange_n(
-                    _p, &_expected, _expected + 1,
-                    true /* weak */,
-                    __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
+            if (__atomic_compare_exchange_n(_p, &_expected, _expected + 1,
+                                            true /* weak */,
+                                            __ATOMIC_ACQ_REL, __ATOMIC_RELAXED))
             {
                 return true;
             }

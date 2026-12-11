@@ -110,8 +110,7 @@ push_heap(
         return;
     }
 
-    _push_heap_sift_up_<RandomIt, _Diff, Compare>(
-        _first, _length - 1, _comp);
+    _push_heap_sift_up_<RandomIt, _Diff, Compare>(_first, _length - 1, _comp);
 }
 
 // push_heap (default operator<)

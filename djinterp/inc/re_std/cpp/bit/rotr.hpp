@@ -115,10 +115,9 @@ rotr(
     int _s
 ) RE_STD_NOEXCEPT
 {
-    return internal::rotr_reduced<T>(
-        _v,
-        _s % internal::bit_digits<T>::value,
-        internal::bit_digits<T>::value);
+    return internal::rotr_reduced<T>(_v,
+                                     _s % internal::bit_digits<T>::value,
+                                     internal::bit_digits<T>::value);
 }
 
 }  // re_std

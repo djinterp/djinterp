@@ -762,9 +762,8 @@ public:
     RE_STD_CONSTEXPR any(
         Type _v
     ) RE_STD_NOEXCEPT
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<Type>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<Type>::value)),
           m_type_id(any_type_id_of<Type>::value),
           m_sbo(static_cast<unsigned long long>(
                     static_cast<
@@ -1025,9 +1024,8 @@ public:
     any(
         char _v
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<char>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<char>::value)),
           m_type_id(any_type_id_of<char>::value),
           m_sbo(static_cast<long long>(_v),
                 static_cast<DAnyCategory::Value>(
@@ -1041,9 +1039,8 @@ public:
     any(
         wchar_t _v
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<wchar_t>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<wchar_t>::value)),
           m_type_id(any_type_id_of<wchar_t>::value),
           m_sbo(static_cast<long long>(_v),
                 static_cast<DAnyCategory::Value>(
@@ -1109,9 +1106,8 @@ public:
         Type _v,
         typename enable_if<is_enum<Type>::value, int>::type = 0
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<Type>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<Type>::value)),
           m_type_id(any_type_id_of<Type>::value),
           m_sbo(static_cast<unsigned long long>(
                     static_cast<
@@ -1497,8 +1493,7 @@ public:
     {
         return static_cast<Type>(
             static_cast<
-                typename underlying_type<Type>::type>(
-                    m_sbo.v_unsigned));
+                typename underlying_type<Type>::type>(m_sbo.v_unsigned));
     }
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
@@ -1592,9 +1587,8 @@ public:
     Type
     get() const
     {
-        return get_impl<Type>(
-            internal::get_tag<
-                internal::any_category_of<Type>::value>());
+        return get_impl<Type>(internal::get_tag<
+                                  internal::any_category_of<Type>::value>());
     }
 
     // get (mutable reference - heap only)

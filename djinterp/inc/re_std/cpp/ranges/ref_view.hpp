@@ -98,9 +98,8 @@ public:
     // value ctor (rvalue ref)
     //   function: explicitly deleted. Prevents binding a ref_view
     // to a temporary.
-    ref_view(
-        Range&&
-    ) = delete;
+    ref_view(Range&&
+         ) = delete;
 
     // base
     //   function: returns the underlying range by reference.

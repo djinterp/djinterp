@@ -161,12 +161,11 @@ auto
 tuple_cat(
     A&& _a
 )
-    -> decltype(
-        internal::build_indexed_tuple(
-            static_cast<A&&>(_a),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<A>::type>::value
-            >()))
+    -> decltype(internal::build_indexed_tuple(
+                    static_cast<A&&>(_a),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<A>::type>::value
+                    >()))
 {
     return internal::build_indexed_tuple(
         static_cast<A&&>(_a),
@@ -185,16 +184,15 @@ tuple_cat(
     A&& _a,
     B&& _b
 )
-    -> decltype(
-        internal::tuple_cat_impl_2(
-            static_cast<A&&>(_a),
-            static_cast<B&&>(_b),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<A>::type>::value
-            >(),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<B>::type>::value
-            >()))
+    -> decltype(internal::tuple_cat_impl_2(
+                    static_cast<A&&>(_a),
+                    static_cast<B&&>(_b),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<A>::type>::value
+                    >(),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<B>::type>::value
+                    >()))
 {
     return internal::tuple_cat_impl_2(
         static_cast<A&&>(_a),
@@ -233,18 +231,15 @@ tuple_cat(
     C&&        _c,
     Rest&&...  _rest
 )
-    -> decltype(
-        tuple_cat(
-            tuple_cat(static_cast<A&&>(_a),
-                      static_cast<B&&>(_b)),
-            static_cast<C&&>(_c),
-            static_cast<Rest&&>(_rest)...))
+    -> decltype(tuple_cat(tuple_cat(static_cast<A&&>(_a),
+                                    static_cast<B&&>(_b)),
+                          static_cast<C&&>(_c),
+                          static_cast<Rest&&>(_rest)...))
 {
-    return tuple_cat(
-        tuple_cat(static_cast<A&&>(_a),
-                  static_cast<B&&>(_b)),
-        static_cast<C&&>(_c),
-        static_cast<Rest&&>(_rest)...);
+    return tuple_cat(tuple_cat(static_cast<A&&>(_a),
+                               static_cast<B&&>(_b)),
+                     static_cast<C&&>(_c),
+                     static_cast<Rest&&>(_rest)...);
 }
 
 }  // re_std

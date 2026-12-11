@@ -91,8 +91,7 @@ namespace internal
         for (std::size_t _i = 0; _i < _v.size(); ++_i)
         {
             _h = _h * static_cast<std::size_t>(131u)
-                 + static_cast<std::size_t>(
-                       static_cast<unsigned long>(_v[_i]));
+                 + static_cast<std::size_t>(static_cast<unsigned long>(_v[_i]));
         }
         return _h;
     }

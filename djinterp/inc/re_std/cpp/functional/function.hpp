@@ -316,8 +316,7 @@ namespace internal
 
         Ret do_call(Args... _a)
         {
-            return fn_call_impl<Ret>::call(
-                m_f, re_std::forward<Args>(_a)...);
+            return fn_call_impl<Ret>::call(m_f, re_std::forward<Args>(_a)...);
         }
 
         fn_base<Ret, Args...>* clone() const

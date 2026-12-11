@@ -134,9 +134,8 @@ namespace re_std
             : integral_constant<
                   bool,
                   (    noexcept(
-                           invoker::do_invoke(
-                               re_std::declval<F>(),
-                               re_std::declval<Args>()... ) )
+                           invoker::do_invoke(re_std::declval<F>(),
+                                              re_std::declval<Args>()... ) )
                     && is_nothrow_invocable_r_conv<
                            is_void<R>::value,
                            R, F, Args... >::value ) >

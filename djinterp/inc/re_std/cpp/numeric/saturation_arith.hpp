@@ -268,8 +268,7 @@ mul_sat(Int a, Int b) RE_STD_NOEXCEPT
                            : static_cast<_U>(a))
                       > static_cast<_U>(
                             static_cast<_U>(static_cast<_U>(0)
-                                - static_cast<_U>(
-                                    (numeric_limits<Int>::min)()))
+                                - static_cast<_U>((numeric_limits<Int>::min)()))
                             / (b < static_cast<Int>(0)
                                    ? static_cast<_U>(static_cast<_U>(0)
                                                      - static_cast<_U>(b))

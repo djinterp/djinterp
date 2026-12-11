@@ -145,9 +145,8 @@ to_array(
     static_assert(!re_std::is_array<Type>::value,
         "re_std::to_array: source array element type may not itself be an array");
 
-    return internal::to_array_lvalue(
-        _src,
-        re_std::make_index_sequence<N>{});
+    return internal::to_array_lvalue(_src,
+                                     re_std::make_index_sequence<N>{});
 }
 
 
@@ -168,9 +167,8 @@ to_array(
     static_assert(!re_std::is_array<Type>::value,
         "re_std::to_array: source array element type may not itself be an array");
 
-    return internal::to_array_rvalue(
-        static_cast<Type (&&)[N]>(_src),
-        re_std::make_index_sequence<N>{});
+    return internal::to_array_rvalue(static_cast<Type (&&)[N]>(_src),
+                                     re_std::make_index_sequence<N>{});
 }
 
 }  // re_std

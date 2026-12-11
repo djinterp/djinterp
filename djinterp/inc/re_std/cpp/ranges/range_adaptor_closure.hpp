@@ -118,9 +118,8 @@ private:
 
 public:
     static const bool value =
-        decltype(test(
-            static_cast<typename decay<T>::type*>(RE_STD_NULLPTR)
-        ))::value;
+        decltype(test(static_cast<typename decay<T>::type*>(RE_STD_NULLPTR)
+                  ))::value;
 };
 
 }  // internal

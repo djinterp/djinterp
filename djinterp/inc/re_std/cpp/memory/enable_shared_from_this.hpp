@@ -88,8 +88,7 @@ private:
     {
         if (_esft && _esft->m_weak_this.expired())
         {
-            _esft->m_weak_this._sp_internal_assign(
-                const_cast<Y*>(_p), _cb);
+            _esft->m_weak_this._sp_internal_assign(const_cast<Y*>(_p), _cb);
         }
     }
 

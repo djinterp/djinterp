@@ -88,19 +88,17 @@ namespace internal
                                       index_sequence<Index...>)
         -> decltype(re_std::invoke(
                func,
-               bind_resolve(
-                   typename bind_kind<typename tuple_element<
-                       Index, BoundTuple>::type>::type(),
-                   re_std::get<Index>(bound),
-                   static_cast<CallTuple&&>(call))...))
+               bind_resolve(typename bind_kind<typename tuple_element<
+                                Index, BoundTuple>::type>::type(),
+                            re_std::get<Index>(bound),
+                            static_cast<CallTuple&&>(call))...))
     {
         return re_std::invoke(
             func,
-            bind_resolve(
-                typename bind_kind<typename tuple_element<
-                    Index, BoundTuple>::type>::type(),
-                re_std::get<Index>(bound),
-                static_cast<CallTuple&&>(call))...);
+            bind_resolve(typename bind_kind<typename tuple_element<
+                             Index, BoundTuple>::type>::type(),
+                         re_std::get<Index>(bound),
+                         static_cast<CallTuple&&>(call))...);
     }
 
     // bind_expression

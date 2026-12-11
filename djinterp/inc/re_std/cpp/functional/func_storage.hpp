@@ -120,8 +120,7 @@ struct func_manager
 
     static const Target& get(const func_buffer& b)
     {
-        return *static_cast<const Target*>(
-            static_cast<const void*>(b.m_data));
+        return *static_cast<const Target*>(static_cast<const void*>(b.m_data));
     }
 
     template<typename... Args>

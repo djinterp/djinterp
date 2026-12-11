@@ -176,10 +176,9 @@ namespace chrono
                 // supporting it. Fall back rather than return garbage.
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
-            return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_ts.tv_sec)) +
-                    nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+            return time_point(duration_cast<duration>(
+                                  seconds(static_cast<rep>(_ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
 
 #elif RE_STD_CLOCK_SOURCE == 2
 
@@ -188,10 +187,9 @@ namespace chrono
             {
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
-            return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_ts.tv_sec)) +
-                    nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+            return time_point(duration_cast<duration>(
+                                  seconds(static_cast<rep>(_ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
 
 #else
 
@@ -216,8 +214,7 @@ namespace chrono
         static time_point from_time_t(::std::time_t _t) RE_STD_NOEXCEPT
         {
             return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_t))));
+                duration_cast<duration>(seconds(static_cast<rep>(_t))));
         }
     };
 

@@ -175,17 +175,15 @@ namespace re_std
                      typename T1,
                      typename... Args>
             static auto do_invoke(Pmf f, T1&& t1, Args&&... args)
-                noexcept( noexcept(
-                    ( static_cast<T1&&>(t1) .* f )
-                    ( static_cast<Args&&>(args)... ) ) )
+                noexcept( noexcept(( static_cast<T1&&>(t1) .* f )
+                                   ( static_cast<Args&&>(args)... ) ) )
                 -> typename enable_if<
                        (    is_member_function_pointer<Pmf>::value
                          && is_base_or_same<
                                 typename member_class<Pmf>::type,
                                 typename decay<T1>::type >::value ),
-                       decltype(
-                           ( static_cast<T1&&>(t1) .* f )
-                           ( static_cast<Args&&>(args)... ) ) >::type;
+                       decltype(( static_cast<T1&&>(t1) .* f )
+                                ( static_cast<Args&&>(args)... ) ) >::type;
 
             // form 1b: (t1.get().*f)(args...)
             //   pmf, t1 is a reference_wrapper. Constrained ONLY on
@@ -197,16 +195,14 @@ namespace re_std
                      typename T1,
                      typename... Args>
             static auto do_invoke(Pmf f, T1&& t1, Args&&... args)
-                noexcept( noexcept(
-                    ( t1.get() .* f )
-                    ( static_cast<Args&&>(args)... ) ) )
+                noexcept( noexcept(( t1.get() .* f )
+                                   ( static_cast<Args&&>(args)... ) ) )
                 -> typename enable_if<
                        (    is_member_function_pointer<Pmf>::value
                          && is_reference_wrapper<
                                 typename decay<T1>::type >::value ),
-                       decltype(
-                           ( t1.get() .* f )
-                           ( static_cast<Args&&>(args)... ) ) >::type;
+                       decltype(( t1.get() .* f )
+                                ( static_cast<Args&&>(args)... ) ) >::type;
 
             // form 2: ((*t1).*f)(args...)
             //   pmf, t1 is pointer-like (smart pointer, raw pointer).
@@ -214,9 +210,8 @@ namespace re_std
                      typename T1,
                      typename... Args>
             static auto do_invoke(Pmf f, T1&& t1, Args&&... args)
-                noexcept( noexcept(
-                    ( ( *static_cast<T1&&>(t1) ) .* f )
-                    ( static_cast<Args&&>(args)... ) ) )
+                noexcept( noexcept(( ( *static_cast<T1&&>(t1) ) .* f )
+                                   ( static_cast<Args&&>(args)... ) ) )
                 -> typename enable_if<
                        (    is_member_function_pointer<Pmf>::value
                          && !is_base_or_same<
@@ -224,17 +219,15 @@ namespace re_std
                                 typename decay<T1>::type >::value
                          && !is_reference_wrapper<
                                 typename decay<T1>::type >::value ),
-                       decltype(
-                           ( ( *static_cast<T1&&>(t1) ) .* f )
-                           ( static_cast<Args&&>(args)... ) ) >::type;
+                       decltype(( ( *static_cast<T1&&>(t1) ) .* f )
+                                ( static_cast<Args&&>(args)... ) ) >::type;
 
             // form 3: t1.*f
             //   pmd, t1 is an object reference (or derived).
             template<typename Pmd,
                      typename T1>
             static auto do_invoke(Pmd f, T1&& t1)
-                noexcept( noexcept(
-                    static_cast<T1&&>(t1) .* f ) )
+                noexcept( noexcept(static_cast<T1&&>(t1) .* f ) )
                 -> typename enable_if<
                        (    is_member_object_pointer<Pmd>::value
                          && is_base_or_same<
@@ -259,8 +252,7 @@ namespace re_std
             template<typename Pmd,
                      typename T1>
             static auto do_invoke(Pmd f, T1&& t1)
-                noexcept( noexcept(
-                    ( *static_cast<T1&&>(t1) ) .* f ) )
+                noexcept( noexcept(( *static_cast<T1&&>(t1) ) .* f ) )
                 -> typename enable_if<
                        (    is_member_object_pointer<Pmd>::value
                          && !is_base_or_same<
@@ -277,14 +269,12 @@ namespace re_std
             template<typename F,
                      typename... Args>
             static auto do_invoke(F&& f, Args&&... args)
-                noexcept( noexcept(
-                    static_cast<F&&>(f)
-                    ( static_cast<Args&&>(args)... ) ) )
+                noexcept( noexcept(static_cast<F&&>(f)
+                                   ( static_cast<Args&&>(args)... ) ) )
                 -> typename enable_if<
                        !is_member_pointer<typename decay<F>::type>::value,
-                       decltype(
-                           static_cast<F&&>(f)
-                           ( static_cast<Args&&>(args)... ) ) >::type;
+                       decltype(static_cast<F&&>(f)
+                                ( static_cast<Args&&>(args)... ) ) >::type;
 
         };
 

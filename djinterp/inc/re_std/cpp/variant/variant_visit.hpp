@@ -203,9 +203,8 @@ auto visit(Visitor&& visitor, Variants&&... variants)
 {
     typedef decltype(re_std::invoke(
         visitor,
-        re_std::get<0>(
-            static_cast<typename remove_reference<Variants>::type&>(
-                variants))...)) Result;
+        re_std::get<0>(static_cast<typename remove_reference<Variants>::type&>(
+                           variants))...)) Result;
 
     if (internal::any_valueless(variants...))
     {

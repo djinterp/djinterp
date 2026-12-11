@@ -101,8 +101,7 @@ namespace re_std
         struct is_nothrow_convertible_helper<From, To, true>
             : integral_constant<
                   bool,
-                  noexcept( implicit_takes<To>(
-                                re_std::declval<From>() ) ) >
+                  noexcept( implicit_takes<To>(re_std::declval<From>() ) ) >
         {};
 
     }  // internal
