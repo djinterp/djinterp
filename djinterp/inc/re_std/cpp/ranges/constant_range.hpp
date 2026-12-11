@@ -57,7 +57,8 @@ namespace re_std
 // constant_range<R>
 //   trait: true iff R is an input_range AND its reference type
 // already equals its const-projected reference type.
-template<typename R, typename = void>
+template<typename R,
+         typename = void>
 struct constant_range : false_type
 {};
 

@@ -81,36 +81,48 @@ namespace internal
     //   trait: tuple<Type, Type, ...> with Count members.  Needed because
     // adjacent's window is N copies of ONE reference type, which no pack
     // expansion over the view list can produce.
-    template<typename Type, size_t Count, typename... Acc>
-    struct repeat_tuple : repeat_tuple<Type, Count - 1, Type, Acc...> {};
+    template<typename Type,
+             size_t Count,
+             typename... Acc>
+    struct repeat_tuple
+        : repeat_tuple<Type, Count - 1, Type, Acc...>
+    {};
 
     // repeat_tuple<Type, 0, Acc...>
     //   struct: the recursion's end: a tuple of the Count copies of Type
     // gathered in Acc.
-    template<typename Type, typename... Acc>
+    template<typename Type,
+             typename... Acc>
     struct repeat_tuple<Type, 0, Acc...>
-
-    // type
-    //   type: the result of repeat_tuple.
-    { typedef tuple<Acc...> type; };
+    {
+        // type
+        //   type: tuple<Acc...>, the Count copies of Type.
+        typedef tuple<Acc...> type;
+    };
 
     // adjacent_result
     //   trait: the type of f applied to Count copies of Ref.  Needed
     // because the window is N repeats of ONE type, and there is no pack to
     // expand - the same reason repeat_tuple exists, but yielding a call
     // result rather than a tuple.
-    template<typename Func, typename Ref, size_t Count, typename... Acc>
+    template<typename Func,
+             typename Ref,
+             size_t Count,
+             typename... Acc>
     struct adjacent_result
-        : adjacent_result<Func, Ref, Count - 1, Ref, Acc...> {};
+        : adjacent_result<Func, Ref, Count - 1, Ref, Acc...>
+    {};
 
     // adjacent_result<Func, Ref, 0, Acc...>
     //   struct: the recursion's end: the type of Func called with the Count
     // references gathered in Acc.
-    template<typename Func, typename Ref, typename... Acc>
+    template<typename Func,
+             typename Ref,
+             typename... Acc>
     struct adjacent_result<Func, Ref, 0, Acc...>
     {
         // type
-        //   type: the result of adjacent_result.
+        //   type: what Func returns for the Count arguments of type Ref.
         typedef decltype(re_std::invoke(declval<const Func&>(),
                                         declval<Acc>()...)) type;
     };
@@ -119,7 +131,8 @@ namespace internal
 
 // adjacent_view
 //   class: sliding windows of N consecutive elements.
-template<typename View, size_t Count>
+template<typename View,
+         size_t Count>
 class adjacent_view : public view_interface<adjacent_view<View, Count> >
 {
 private:
@@ -472,7 +485,9 @@ private:
 
 // adjacent_transform_view
 //   class: f applied to each window, as zip_transform is to zip.
-template<typename View, typename Func, size_t Count>
+template<typename View,
+         typename Func,
+         size_t Count>
 class adjacent_transform_view
     : public view_interface<adjacent_transform_view<View, Func, Count> >
 {

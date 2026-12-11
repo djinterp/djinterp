@@ -221,7 +221,8 @@ public:
      * @param[in] _a2  the second constructor argument, forwarded.
      * @return a reference to the new value.
      */
-    template<typename A1, typename A2>
+    template<typename A1,
+             typename A2>
     T& emplace_deref(
         A1&& _a1,
         A2&& _a2

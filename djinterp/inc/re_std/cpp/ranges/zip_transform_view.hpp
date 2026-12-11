@@ -69,7 +69,8 @@ namespace ranges
 
 // zip_transform_view
 //   class: f applied to the lockstep elements of N ranges.
-template<typename Func, typename... Views>
+template<typename Func,
+         typename... Views>
 class zip_transform_view
     : public view_interface<zip_transform_view<Func, Views...> >
 {

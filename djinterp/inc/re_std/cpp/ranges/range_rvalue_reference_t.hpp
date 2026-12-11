@@ -53,7 +53,7 @@ template<typename R>
 struct range_rvalue_reference
 {
     // type
-    //   type: the result of range_rvalue_reference.
+    //   type: iter_rvalue_reference of the range's iterator.
     typedef typename iter_rvalue_reference<iterator_t<R> >::type type;
 };
 

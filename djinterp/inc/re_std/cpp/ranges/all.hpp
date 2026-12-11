@@ -93,11 +93,12 @@ struct all_dispatch;
 // all_dispatch<R, true, IsLvalueRef>
 //   struct: R is a view: passed through as its decayed type, copied from an
 // lvalue, moved from an rvalue.
-template<typename R, bool IsLvalueRef>
+template<typename R,
+         bool IsLvalueRef>
 struct all_dispatch<R, true, IsLvalueRef>
 {
     // type
-    //   type: the result of all_dispatch.
+    //   type: the view type, decayed: the view passes through.
     typedef typename decay<R>::type type;
 
     /**
@@ -122,7 +123,7 @@ template<typename R>
 struct all_dispatch<R, false, true>
 {
     // type
-    //   type: the result of all_dispatch.
+    //   type: ref_view of the range.
     typedef ref_view<typename remove_reference<R>::type> type;
 
     /**
@@ -146,7 +147,7 @@ template<typename R>
 struct all_dispatch<R, false, false>
 {
     // type
-    //   type: the result of all_dispatch.
+    //   type: owning_view of the range.
     typedef owning_view<typename decay<R>::type> type;
 
     /**

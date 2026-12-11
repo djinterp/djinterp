@@ -146,7 +146,8 @@ namespace begin_fn
      * @param[in] _arr  the array.
      * @return the array itself, decayed to a pointer.
      */
-    template<typename T, std::size_t N>
+    template<typename T,
+             std::size_t N>
     RE_STD_CONSTEXPR_INLINE
     T*
     impl(
@@ -239,7 +240,8 @@ namespace end_fn
      * @param[in] _arr  the array.
      * @return the array plus its bound.
      */
-    template<typename T, std::size_t N>
+    template<typename T,
+             std::size_t N>
     RE_STD_CONSTEXPR_INLINE
     T*
     impl(
@@ -330,7 +332,8 @@ namespace size_fn
      *
      * @return N.
      */
-    template<typename T, std::size_t N>
+    template<typename T,
+             std::size_t N>
     RE_STD_CONSTEXPR_INLINE
     std::size_t
     impl(
@@ -567,7 +570,8 @@ namespace data_fn
      * @param[in] _arr  the array.
      * @return the array, decayed to a pointer.
      */
-    template<typename T, std::size_t N>
+    template<typename T,
+             std::size_t N>
     RE_STD_CONSTEXPR_INLINE
     T*
     impl(

@@ -81,7 +81,8 @@ namespace internal
     // zip_ops
     //   struct: lockstep operations over a tuple of component iterators.
     // Recursive rather than a fold expression, which would need C++17.
-    template<size_t Index, size_t Count>
+    template<size_t Index,
+             size_t Count>
     struct zip_ops
     {
         /**
@@ -94,7 +95,8 @@ namespace internal
          * @param[in] _sents  the tuple of sentinels, one for each.
          * @return true when one of them is at its end.
          */
-        template<typename Its, typename Sents>
+        template<typename Its,
+                 typename Sents>
         static
         bool any_at_end(
             const Its&   _its,
@@ -137,7 +139,8 @@ namespace internal
          *
          * @return false.
          */
-        template<typename Its, typename Sents>
+        template<typename Its,
+                 typename Sents>
         static
         bool any_at_end(
             const Its&,

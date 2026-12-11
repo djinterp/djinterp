@@ -105,7 +105,10 @@ private:
 
     // no_type
     //   struct: the probe's answer for anything else, two chars in size.
-    struct       no_type { char m_pad[2]; };
+    struct no_type
+    {
+        char m_pad[2];
+    };
 
 public:
     /**

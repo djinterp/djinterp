@@ -70,7 +70,8 @@ namespace ranges
 
 // elements_view
 //   class: projects each element onto its N'th tuple member.
-template<typename View, size_t Index>
+template<typename View,
+         size_t Index>
 class elements_view : public view_interface<elements_view<View, Index> >
 {
 private:

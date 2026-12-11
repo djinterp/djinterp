@@ -81,13 +81,16 @@ namespace internal
 //   trait: detects whether *declval<I&>() = declval<T&&>() is a
 // valid expression. Mirrors a simplified form of C++20's
 // indirectly_writable concept.
-template<typename I, typename T, typename = void>
+template<typename I,
+         typename T,
+         typename = void>
 struct output_assignable : false_type
 {};
 
 // output_assignable<I, T>
 //   struct: true where a T can be assigned through *I.
-template<typename I, typename T>
+template<typename I,
+         typename T>
 struct output_assignable<
     I, T,
     void_t<
@@ -106,13 +109,16 @@ struct output_assignable<
 // output_range<R, T>
 //   trait: true iff R is a range AND its iterator type supports
 // the assignment *it = T-value.
-template<typename R, typename T, typename = void>
+template<typename R,
+         typename T,
+         typename = void>
 struct output_range : false_type
 {};
 
 // output_range<R, T>
 //   struct: true where R is a range a T can be written to through its iterator.
-template<typename R, typename T>
+template<typename R,
+         typename T>
 struct output_range<
     R, T,
     typename enable_if<
@@ -127,7 +133,8 @@ struct output_range<
 {};
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
-template<typename R, typename T>
+template<typename R,
+         typename T>
 RE_STD_CONSTEXPR bool output_range_v = output_range<R, T>::value;
 #endif
 
