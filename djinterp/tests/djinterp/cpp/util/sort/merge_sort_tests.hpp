@@ -33,23 +33,33 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ADAPTERS
+    --------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_MERGE_SORT_TESTS_
 #define DJINTERP_TESTS_MERGE_SORT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <vector>
+#include <cstddef>     // std::ptrdiff_t, std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/merge_sort.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/merge_sort.hpp"  // merge_sort_buffered
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -67,15 +77,17 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   ADAPTERS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ADAPTERS
+//==============================================================================
 
 // merge_runs_ints
 //   helper: merge_runs over vector<int>, ascending: merges [_begin, _mid) and
 // [_mid, _end) of _src into the same span of _dst.
 inline
-void merge_runs_ints(
+void
+merge_runs_ints(
     const std::vector<int>& _src,
     std::vector<int>&       _dst,
     std::ptrdiff_t          _begin,
@@ -98,7 +110,8 @@ void merge_runs_ints(
 // left-favouring tie - the source of the algorithm's stability - is
 // directly observable.
 inline
-void merge_runs_keyed(
+void
+merge_runs_keyed(
     const std::vector<DKeyedValue>& _src,
     std::vector<DKeyedValue>&       _dst,
     std::ptrdiff_t                  _begin,
@@ -120,7 +133,8 @@ void merge_runs_keyed(
 //   helper: one merge_pass of width _width over all of _src into _dst,
 // ascending.
 inline
-void merge_pass_ints(
+void
+merge_pass_ints(
     const std::vector<int>& _src,
     std::vector<int>&       _dst,
     std::ptrdiff_t          _width
@@ -139,12 +153,14 @@ void merge_pass_ints(
 //   helper: the internal driver over vector<int> iterators, with a scratch
 // buffer it owns for the call - what the three-argument entry point does.
 inline
-void merge_apply_ints(
+void
+merge_apply_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    std::vector<int> scratch(_first, _last);
+    std::vector<int> scratch(_first,
+                             _last);
 
     ::djinterp::internal::merge_sort_apply(_first,
                                            _last,
@@ -158,12 +174,14 @@ void merge_apply_ints(
 //   helper: merge_sort_buffered over vector<int>, with a fresh caller-owned
 // scratch of exactly the range's length.
 inline
-void merge_buffered_ints(
+void
+merge_buffered_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    std::vector<int> scratch(_first, _last);
+    std::vector<int> scratch(_first,
+                             _last);
 
     merge_sort_buffered(_first,
                         _last,
@@ -176,12 +194,14 @@ void merge_buffered_ints(
 // merge_buffered_keyed
 //   helper: merge_sort_buffered under the key-only comparator.
 inline
-void merge_buffered_keyed(
+void
+merge_buffered_keyed(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
 {
-    std::vector<DKeyedValue> scratch(_first, _last);
+    std::vector<DKeyedValue> scratch(_first,
+                                     _last);
 
     merge_sort_buffered(_first,
                         _last,
@@ -194,12 +214,14 @@ void merge_buffered_keyed(
 // merge_sort_ints
 //   helper: the two-argument public entry point over vector<int>.
 inline
-void merge_sort_ints(
+void
+merge_sort_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    merge_sort(_first, _last);
+    merge_sort(_first,
+               _last);
 
     return;
 }
@@ -207,12 +229,15 @@ void merge_sort_ints(
 // merge_sort_ints_descending
 //   helper: the three-argument public entry point under std::greater<int>.
 inline
-void merge_sort_ints_descending(
+void
+merge_sort_ints_descending(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    merge_sort(_first, _last, std::greater<int>());
+    merge_sort(_first,
+               _last,
+               std::greater<int>());
 
     return;
 }
@@ -220,12 +245,14 @@ void merge_sort_ints_descending(
 // merge_sort_ints_raw
 //   helper: the public entry point over raw pointers.
 inline
-void merge_sort_ints_raw(
+void
+merge_sort_ints_raw(
     int* _first,
     int* _last
 )
 {
-    merge_sort(_first, _last);
+    merge_sort(_first,
+               _last);
 
     return;
 }
@@ -233,12 +260,15 @@ void merge_sort_ints_raw(
 // merge_sort_keyed
 //   helper: the public entry point under the key-only comparator.
 inline
-void merge_sort_keyed(
+void
+merge_sort_keyed(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
 {
-    merge_sort(_first, _last, keyed_value_less());
+    merge_sort(_first,
+               _last,
+               keyed_value_less());
 
     return;
 }
@@ -246,7 +276,8 @@ void merge_sort_keyed(
 // merge_sort_keyed_ordered_ascending
 //   helper: merge_sort_ordered with sort_order::ascending.
 inline
-void merge_sort_keyed_ordered_ascending(
+void
+merge_sort_keyed_ordered_ascending(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
@@ -259,42 +290,80 @@ void merge_sort_keyed_ordered_ascending(
     return;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // traits - merge_sort_traits
-bool tests_merge_sort_traits_values();
-bool tests_merge_sort_traits_adaptivity();
+bool
+tests_merge_sort_traits_values();
+
+bool
+tests_merge_sort_traits_adaptivity();
 
 // merge - internal::merge_runs
-bool tests_merge_sort_merge_runs_basic();
-bool tests_merge_sort_merge_runs_empty_runs();
-bool tests_merge_sort_merge_runs_exhaustion_tails();
-bool tests_merge_sort_merge_runs_stability();
-bool tests_merge_sort_merge_runs_ordered_pair_copied();
+bool
+tests_merge_sort_merge_runs_basic();
+
+bool
+tests_merge_sort_merge_runs_empty_runs();
+
+bool
+tests_merge_sort_merge_runs_exhaustion_tails();
+
+bool
+tests_merge_sort_merge_runs_stability();
+
+bool
+tests_merge_sort_merge_runs_ordered_pair_copied();
 
 // pass - internal::merge_pass / the ping-pong
-bool tests_merge_sort_pass_short_and_lone_runs();
-bool tests_merge_sort_pass_degenerate_widths();
-bool tests_merge_sort_apply_ordering_battery();
-bool tests_merge_sort_apply_pass_parities();
+bool
+tests_merge_sort_pass_short_and_lone_runs();
+
+bool
+tests_merge_sort_pass_degenerate_widths();
+
+bool
+tests_merge_sort_apply_ordering_battery();
+
+bool
+tests_merge_sort_apply_pass_parities();
 
 // buffered - merge_sort_buffered
-bool tests_merge_sort_buffered_degenerate_ranges();
-bool tests_merge_sort_buffered_ordering_battery();
-bool tests_merge_sort_buffered_parity_with_merge_sort();
-bool tests_merge_sort_buffered_stability();
-bool tests_merge_sort_buffered_reuses_scratch();
+bool
+tests_merge_sort_buffered_degenerate_ranges();
+
+bool
+tests_merge_sort_buffered_ordering_battery();
+
+bool
+tests_merge_sort_buffered_parity_with_merge_sort();
+
+bool
+tests_merge_sort_buffered_stability();
+
+bool
+tests_merge_sort_buffered_reuses_scratch();
 
 // entry - merge_sort / merge_sort_ordered
-bool tests_merge_sort_entry_comparator();
-bool tests_merge_sort_entry_default();
-bool tests_merge_sort_entry_ordered();
-bool tests_merge_sort_entry_stability();
-bool tests_merge_sort_entry_pointer_iterators();
+bool
+tests_merge_sort_entry_comparator();
+
+bool
+tests_merge_sort_entry_default();
+
+bool
+tests_merge_sort_entry_ordered();
+
+bool
+tests_merge_sort_entry_stability();
+
+bool
+tests_merge_sort_entry_pointer_iterators();
 
 #ifdef DTEST_SPEC_MODE
 

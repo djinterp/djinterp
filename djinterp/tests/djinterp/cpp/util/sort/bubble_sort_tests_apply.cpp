@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "bubble_sort_tests.hpp"
-
+#include "./bubble_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_bubble_sort_apply_degenerate_ranges
-bool tests_bubble_sort_apply_degenerate_ranges()
+bool
+tests_bubble_sort_apply_degenerate_ranges()
 {
     verdict          result;
     std::vector<int> empty;
@@ -26,49 +30,59 @@ bool tests_bubble_sort_apply_degenerate_ranges()
     std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
-    bubble_apply_ints(empty.begin(), empty.end());
+    bubble_apply_ints(empty.begin(),
+                      empty.end());
     result.check(empty.empty());
 
     // a single element enters the outer loop, finds an empty inner range,
     // sees no exchange and exits on the first pass
     single.push_back(42);
-    bubble_apply_ints(single.begin(), single.end());
+    bubble_apply_ints(single.begin(),
+                      single.end());
     result.check(single.size() == 1);
     result.check(single[0] == 42);
 
     ordered_pair.push_back(1);
     ordered_pair.push_back(2);
-    bubble_apply_ints(ordered_pair.begin(), ordered_pair.end());
+    bubble_apply_ints(ordered_pair.begin(),
+                      ordered_pair.end());
     result.check(ordered_pair[0] == 1);
     result.check(ordered_pair[1] == 2);
 
     reversed_pair.push_back(2);
     reversed_pair.push_back(1);
-    bubble_apply_ints(reversed_pair.begin(), reversed_pair.end());
+    bubble_apply_ints(reversed_pair.begin(),
+                      reversed_pair.end());
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
     // an empty sub-range of a populated container must leave it untouched
     populated = shape_descending(8);
-    bubble_apply_ints(populated.begin(), populated.begin());
-    result.check(ranges_equal(populated, shape_descending(8)));
+    bubble_apply_ints(populated.begin(),
+                      populated.begin());
+    result.check(ranges_equal(populated,
+                              shape_descending(8)));
 
     return result.ok();
 }
 
 // tests_bubble_sort_apply_ordering_battery
-bool tests_bubble_sort_apply_ordering_battery()
+bool
+tests_bubble_sort_apply_ordering_battery()
 {
     verdict result;
 
     // every length and shape, checked against a std::stable_sort reference
-    verify_battery_reference(&bubble_apply_ints, std::less<int>(), result);
+    verify_battery_reference(&bubble_apply_ints,
+                             std::less<int>(),
+                             result);
 
     return result.ok();
 }
 
 // tests_bubble_sort_apply_early_exit
-bool tests_bubble_sort_apply_early_exit()
+bool
+tests_bubble_sort_apply_early_exit()
 {
     verdict          result;
     std::vector<int> data;
@@ -91,10 +105,10 @@ bool tests_bubble_sort_apply_early_exit()
         data        = shape_ascending(length);
         comparisons = 0;
 
-        ::djinterp::internal::bubble_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::bubble_sort_apply(data.begin(),
+                                                data.end(),
+                                                make_counting(std::less<int>(),
+                                                              &comparisons));
 
         result.check(comparisons == (length - 1));
 
@@ -103,10 +117,10 @@ bool tests_bubble_sort_apply_early_exit()
         data        = shape_constant(length);
         comparisons = 0;
 
-        ::djinterp::internal::bubble_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::bubble_sort_apply(data.begin(),
+                                                data.end(),
+                                                make_counting(std::less<int>(),
+                                                              &comparisons));
 
         result.check(comparisons == (length - 1));
     }
@@ -115,7 +129,8 @@ bool tests_bubble_sort_apply_early_exit()
 }
 
 // tests_bubble_sort_apply_shrinking_boundary
-bool tests_bubble_sort_apply_shrinking_boundary()
+bool
+tests_bubble_sort_apply_shrinking_boundary()
 {
     verdict          result;
     std::vector<int> leading_inversion;
@@ -137,10 +152,10 @@ bool tests_bubble_sort_apply_shrinking_boundary()
 
     comparisons = 0;
 
-    ::djinterp::internal::bubble_sort_apply(
-        leading_inversion.begin(),
-        leading_inversion.end(),
-        make_counting(std::less<int>(), &comparisons));
+    ::djinterp::internal::bubble_sort_apply(leading_inversion.begin(),
+                                            leading_inversion.end(),
+                                            make_counting(std::less<int>(),
+                                                          &comparisons));
 
     result.check(comparisons == 5);
     result.check(is_sorted_range(leading_inversion.begin(),
@@ -158,10 +173,10 @@ bool tests_bubble_sort_apply_shrinking_boundary()
 
     comparisons = 0;
 
-    ::djinterp::internal::bubble_sort_apply(
-        trailing_inversions.begin(),
-        trailing_inversions.end(),
-        make_counting(std::less<int>(), &comparisons));
+    ::djinterp::internal::bubble_sort_apply(trailing_inversions.begin(),
+                                            trailing_inversions.end(),
+                                            make_counting(std::less<int>(),
+                                                          &comparisons));
 
     result.check(comparisons == 12);
     result.check(is_sorted_range(trailing_inversions.begin(),
@@ -172,7 +187,8 @@ bool tests_bubble_sort_apply_shrinking_boundary()
 }
 
 // tests_bubble_sort_apply_exchange_traffic
-bool tests_bubble_sort_apply_exchange_traffic()
+bool
+tests_bubble_sort_apply_exchange_traffic()
 {
     verdict          result;
     std::vector<int> data;
@@ -191,10 +207,11 @@ bool tests_bubble_sort_apply_exchange_traffic()
     data      = shape_descending(length);
     exchanges = 0;
 
-    ::djinterp::internal::bubble_sort_apply(
-        data.begin(),
-        data.end(),
-        make_affirmation_counter(std::less<int>(), &exchanges));
+    ::djinterp::internal::bubble_sort_apply(data.begin(),
+                                            data.end(),
+                                            make_affirmation_counter(
+                                                std::less<int>(),
+                                                &exchanges));
 
     result.check(exchanges == ((length * (length - 1)) / 2));
     result.check(is_sorted_range(data.begin(),
@@ -206,10 +223,11 @@ bool tests_bubble_sort_apply_exchange_traffic()
     data      = shape_ascending(length);
     exchanges = 0;
 
-    ::djinterp::internal::bubble_sort_apply(
-        data.begin(),
-        data.end(),
-        make_affirmation_counter(std::less<int>(), &exchanges));
+    ::djinterp::internal::bubble_sort_apply(data.begin(),
+                                            data.end(),
+                                            make_affirmation_counter(
+                                                std::less<int>(),
+                                                &exchanges));
 
     result.check(exchanges == 0);
 

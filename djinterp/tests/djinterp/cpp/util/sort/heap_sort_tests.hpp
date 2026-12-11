@@ -25,25 +25,35 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ADAPTERS
+    --------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_HEAP_SORT_TESTS_
 #define DJINTERP_TESTS_HEAP_SORT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <vector>
+#include <cstddef>     // std::ptrdiff_t, std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/heap_sort.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/heap_sort.hpp"  // heap_sort
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
                                                        // the traits cross-check
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less, shape_descending
 
 NS_DJINTERP
 
@@ -60,15 +70,17 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   ADAPTERS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ADAPTERS
+//==============================================================================
 
 // heap_sift_ints
 //   helper: heap_sift_down over vector<int>, ascending, on the sub-range
 // [_first, _first + _size) rooted at _root.
 inline
-void heap_sift_ints(
+void
+heap_sift_ints(
     std::vector<int>::iterator _first,
     std::ptrdiff_t             _size,
     std::ptrdiff_t             _root
@@ -85,7 +97,8 @@ void heap_sift_ints(
 // heap_apply_ints
 //   helper: the internal driver over vector<int> iterators, ascending.
 inline
-void heap_apply_ints(
+void
+heap_apply_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
@@ -100,12 +113,14 @@ void heap_apply_ints(
 // heap_sort_ints
 //   helper: the two-argument public entry point over vector<int>.
 inline
-void heap_sort_ints(
+void
+heap_sort_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    heap_sort(_first, _last);
+    heap_sort(_first,
+              _last);
 
     return;
 }
@@ -113,12 +128,15 @@ void heap_sort_ints(
 // heap_sort_ints_descending
 //   helper: the three-argument public entry point under std::greater<int>.
 inline
-void heap_sort_ints_descending(
+void
+heap_sort_ints_descending(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    heap_sort(_first, _last, std::greater<int>());
+    heap_sort(_first,
+              _last,
+              std::greater<int>());
 
     return;
 }
@@ -126,12 +144,14 @@ void heap_sort_ints_descending(
 // heap_sort_ints_raw
 //   helper: the public entry point over raw pointers.
 inline
-void heap_sort_ints_raw(
+void
+heap_sort_ints_raw(
     int* _first,
     int* _last
 )
 {
-    heap_sort(_first, _last);
+    heap_sort(_first,
+              _last);
 
     return;
 }
@@ -140,12 +160,15 @@ void heap_sort_ints_raw(
 //   helper: the public entry point under the key-only comparator.  Heap sort
 // is NOT stable; this adapter drives the ordering and permutation checks.
 inline
-void heap_sort_keyed(
+void
+heap_sort_keyed(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
 {
-    heap_sort(_first, _last, keyed_value_less());
+    heap_sort(_first,
+              _last,
+              keyed_value_less());
 
     return;
 }
@@ -154,7 +177,8 @@ void heap_sort_keyed(
 //   helper: heap_sort_ordered with sort_order::ascending.  Heap sort's
 // ordered entry point takes a real sort_order::value, so it needs no probe.
 inline
-void heap_sort_keyed_ordered_ascending(
+void
+heap_sort_keyed_ordered_ascending(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
@@ -167,35 +191,64 @@ void heap_sort_keyed_ordered_ascending(
     return;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // traits - heap_sort_traits
-bool tests_heap_sort_traits_values();
+bool
+tests_heap_sort_traits_values();
 
 // sift - heap_parent / heap_left_child / heap_larger_child / heap_sift_down
-bool tests_heap_sort_index_arithmetic();
-bool tests_heap_sort_sift_down_leaf_exit();
-bool tests_heap_sort_sift_down_missing_right_child();
-bool tests_heap_sort_sift_down_already_satisfied();
-bool tests_heap_sort_sift_down_cascade();
-bool tests_heap_sort_larger_child_ties();
-bool tests_heap_sort_sift_down_matches_swapping_sift();
+bool
+tests_heap_sort_index_arithmetic();
+
+bool
+tests_heap_sort_sift_down_leaf_exit();
+
+bool
+tests_heap_sort_sift_down_missing_right_child();
+
+bool
+tests_heap_sort_sift_down_already_satisfied();
+
+bool
+tests_heap_sort_sift_down_cascade();
+
+bool
+tests_heap_sort_larger_child_ties();
+
+bool
+tests_heap_sort_sift_down_matches_swapping_sift();
 
 // apply - internal::heap_sort_apply
-bool tests_heap_sort_apply_degenerate_ranges();
-bool tests_heap_sort_apply_ordering_battery();
-bool tests_heap_sort_apply_heap_invariant();
+bool
+tests_heap_sort_apply_degenerate_ranges();
+
+bool
+tests_heap_sort_apply_ordering_battery();
+
+bool
+tests_heap_sort_apply_heap_invariant();
 
 // entry - heap_sort / heap_sort_ordered
-bool tests_heap_sort_entry_comparator();
-bool tests_heap_sort_entry_default();
-bool tests_heap_sort_entry_ordered();
-bool tests_heap_sort_entry_instability();
-bool tests_heap_sort_entry_pointer_iterators();
+bool
+tests_heap_sort_entry_comparator();
+
+bool
+tests_heap_sort_entry_default();
+
+bool
+tests_heap_sort_entry_ordered();
+
+bool
+tests_heap_sort_entry_instability();
+
+bool
+tests_heap_sort_entry_pointer_iterators();
 
 #ifdef DTEST_SPEC_MODE
 

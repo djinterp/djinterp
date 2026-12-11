@@ -7,17 +7,22 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+#include "./merge_sort_tests.hpp"  // corresponding header
 // std
-#include <type_traits>
-// djinterp
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less
+#include <type_traits>  // std::integral_constant
+#include <vector>       // std::vector
+
+
 // djinterp [test]
-#include "merge_sort_tests.hpp"
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_merge_sort_traits_values
-bool tests_merge_sort_traits_values()
+bool
+tests_merge_sort_traits_values()
 {
     verdict result;
 
@@ -39,7 +44,8 @@ bool tests_merge_sort_traits_values()
 }
 
 // tests_merge_sort_traits_adaptivity
-bool tests_merge_sort_traits_adaptivity()
+bool
+tests_merge_sort_traits_adaptivity()
 {
     verdict          result;
     std::vector<int> data;
@@ -66,7 +72,8 @@ bool tests_merge_sort_traits_adaptivity()
 
         merge_sort(data.begin(),
                    data.end(),
-                   make_counting(std::less<int>(), &comparisons));
+                   make_counting(std::less<int>(),
+                                 &comparisons));
 
         result.check(comparisons <= (length - 1));
         result.check(is_sorted_range(data.begin(),
@@ -80,7 +87,8 @@ bool tests_merge_sort_traits_adaptivity()
 
         merge_sort(data.begin(),
                    data.end(),
-                   make_counting(std::less<int>(), &comparisons));
+                   make_counting(std::less<int>(),
+                                 &comparisons));
 
         result.check(comparisons <= (length - 1));
     }
@@ -92,7 +100,8 @@ bool tests_merge_sort_traits_adaptivity()
 
     merge_sort(data.begin(),
                data.end(),
-               make_counting(std::less<int>(), &comparisons));
+               make_counting(std::less<int>(),
+                             &comparisons));
 
     result.check(comparisons > 511);
 

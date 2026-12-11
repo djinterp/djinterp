@@ -7,16 +7,19 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
 // djinterp [test]
-#include "quick_sort_tests.hpp"
-
+#include "./quick_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_quick_sort_partition_postcondition
-bool tests_quick_sort_partition_postcondition()
+bool
+tests_quick_sort_partition_postcondition()
 {
     verdict                    result;
     std::vector<int>           data;
@@ -53,11 +56,13 @@ bool tests_quick_sort_partition_postcondition()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            data        = make_shape(shape_index, length);
+            data        = make_shape(shape_index,
+                                     length);
             original    = data;
             pivot_value = data[0];
 
-            pivot = quick_partition_ints(data.begin(), data.end());
+            pivot = quick_partition_ints(data.begin(),
+                                         data.end());
 
             index = static_cast<std::size_t>(pivot - data.begin());
 
@@ -76,7 +81,8 @@ bool tests_quick_sort_partition_postcondition()
                 result.check(!(data[i] < pivot_value));
             }
 
-            result.check(is_permutation_of(data, original));
+            result.check(is_permutation_of(data,
+                                           original));
         }
     }
 
@@ -84,7 +90,8 @@ bool tests_quick_sort_partition_postcondition()
 }
 
 // tests_quick_sort_partition_all_equal
-bool tests_quick_sort_partition_all_equal()
+bool
+tests_quick_sort_partition_all_equal()
 {
     verdict                    result;
     std::vector<int>           data;
@@ -111,18 +118,21 @@ bool tests_quick_sort_partition_all_equal()
         }
 
         data  = shape_constant(length);
-        pivot = quick_partition_ints(data.begin(), data.end());
+        pivot = quick_partition_ints(data.begin(),
+                                     data.end());
         index = static_cast<std::size_t>(pivot - data.begin());
 
         result.check(index == ((length - 1) - (length / 2)));
-        result.check(ranges_equal(data, shape_constant(length)));
+        result.check(ranges_equal(data,
+                                  shape_constant(length)));
     }
 
     return result.ok();
 }
 
 // tests_quick_sort_partition_extreme_pivots
-bool tests_quick_sort_partition_extreme_pivots()
+bool
+tests_quick_sort_partition_extreme_pivots()
 {
     verdict                    result;
     std::vector<int>           data;
@@ -142,7 +152,8 @@ bool tests_quick_sort_partition_extreme_pivots()
     data.push_back(1);
     data.push_back(2);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
     index = static_cast<std::size_t>(pivot - data.begin());
 
     result.check(index == 0);
@@ -160,7 +171,8 @@ bool tests_quick_sort_partition_extreme_pivots()
     data.push_back(1);
     data.push_back(2);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
     index = static_cast<std::size_t>(pivot - data.begin());
 
     result.check(index == 5);
@@ -181,7 +193,8 @@ bool tests_quick_sort_partition_extreme_pivots()
     data.push_back(3);
     data.push_back(2);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
     index = static_cast<std::size_t>(pivot - data.begin());
 
     result.check(*pivot == 2);
@@ -200,7 +213,8 @@ bool tests_quick_sort_partition_extreme_pivots()
 }
 
 // tests_quick_sort_partition_minimal_ranges
-bool tests_quick_sort_partition_minimal_ranges()
+bool
+tests_quick_sort_partition_minimal_ranges()
 {
     verdict                    result;
     std::vector<int>           data;
@@ -212,7 +226,8 @@ bool tests_quick_sort_partition_minimal_ranges()
     data.clear();
     data.push_back(7);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
 
     result.check(pivot == data.begin());
     result.check(data[0] == 7);
@@ -223,7 +238,8 @@ bool tests_quick_sort_partition_minimal_ranges()
     data.push_back(1);
     data.push_back(2);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
 
     result.check(pivot == data.begin());
     result.check(data[0] == 1);
@@ -235,7 +251,8 @@ bool tests_quick_sort_partition_minimal_ranges()
     data.push_back(2);
     data.push_back(1);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
 
     result.check(pivot == (data.begin() + 1));
     result.check(data[0] == 1);
@@ -247,7 +264,8 @@ bool tests_quick_sort_partition_minimal_ranges()
     data.push_back(4);
     data.push_back(4);
 
-    pivot = quick_partition_ints(data.begin(), data.end());
+    pivot = quick_partition_ints(data.begin(),
+                                 data.end());
 
     result.check(pivot == data.begin());
     result.check(data[0] == 4);

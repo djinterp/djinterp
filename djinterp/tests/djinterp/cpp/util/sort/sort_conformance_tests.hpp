@@ -25,24 +25,35 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  UNQUALIFIED-CALL PROBE
+    ----------------------
+2.  ORDERED-ENTRY UNIFORMITY PROBES
+    -------------------------------
+3.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_CONFORMANCE_TESTS_
 #define DJINTERP_TESTS_SORT_CONFORMANCE_TESTS_ 1
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort.hpp"
-#include "sort_support.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort.hpp"  // DDefaultSortTag
+#include "./sort_support.hpp"  // D_TESTS_SORT_ORDERED_PROBE, shape_random
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -60,9 +71,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   UNQUALIFIED-CALL PROBE                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  UNQUALIFIED-CALL PROBE
+//==============================================================================
 
 //   djinterp::sort has the name and the (Iterator, Iterator[, Comparator])
 // shape of std::sort.  Were it a function template, an UNQUALIFIED
@@ -79,6 +91,8 @@ namespace dt = ::djinterp::test;
 
 // DUnqualifiedSort3Probe
 //   trait: true when sort(first, last, comparator) resolves unambiguously.
+// unqualified_sort3_probe_impl
+//   trait: the detection behind DUnqualifiedSort3Probe.
 template<typename Void,
          typename Iterator,
          typename Compare>
@@ -108,6 +122,8 @@ struct DUnqualifiedSort3Probe
 
 // DUnqualifiedSort2Probe
 //   trait: true when sort(first, last) resolves unambiguously.
+// unqualified_sort2_probe_impl
+//   trait: the detection behind DUnqualifiedSort2Probe.
 template<typename Void,
          typename Iterator>
 struct unqualified_sort2_probe_impl
@@ -130,34 +146,53 @@ struct DUnqualifiedSort2Probe
 {
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  ORDERED-ENTRY UNIFORMITY PROBES                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ORDERED-ENTRY UNIFORMITY PROBES
+//==============================================================================
 //   The per-module suites probe their own *_sort_ordered.  These declare the
 // same probe for all six so one test can assert the SURFACE is uniform, which
 // is the property a caller depends on when swapping one algorithm for
 // another.
 
-D_TESTS_SORT_ORDERED_PROBE(conf_bubble,    ::djinterp::bubble_sort_ordered)
-D_TESTS_SORT_ORDERED_PROBE(conf_selection, ::djinterp::selection_sort_ordered)
-D_TESTS_SORT_ORDERED_PROBE(conf_insertion, ::djinterp::insertion_sort_ordered)
-D_TESTS_SORT_ORDERED_PROBE(conf_merge,     ::djinterp::merge_sort_ordered)
-D_TESTS_SORT_ORDERED_PROBE(conf_quick,     ::djinterp::quick_sort_ordered)
-D_TESTS_SORT_ORDERED_PROBE(conf_heap,      ::djinterp::heap_sort_ordered)
+D_TESTS_SORT_ORDERED_PROBE(conf_bubble,
+                           ::djinterp::bubble_sort_ordered)
 
-///////////////////////////////////////////////////////////////////////////////
-///                    III. UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+D_TESTS_SORT_ORDERED_PROBE(conf_selection,
+                           ::djinterp::selection_sort_ordered)
+
+D_TESTS_SORT_ORDERED_PROBE(conf_insertion,
+                           ::djinterp::insertion_sort_ordered)
+
+D_TESTS_SORT_ORDERED_PROBE(conf_merge,
+                           ::djinterp::merge_sort_ordered)
+
+D_TESTS_SORT_ORDERED_PROBE(conf_quick,
+                           ::djinterp::quick_sort_ordered)
+
+D_TESTS_SORT_ORDERED_PROBE(conf_heap,
+                           ::djinterp::heap_sort_ordered)
+
+
+//==============================================================================
+// 3.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // adl - djinterp::sort must be usable unqualified
-bool tests_sort_conformance_unqualified_sort_unambiguous();
-bool tests_sort_conformance_qualified_sort_dispatches();
+bool
+tests_sort_conformance_unqualified_sort_unambiguous();
+
+bool
+tests_sort_conformance_qualified_sort_dispatches();
 
 // surface - subsystem-wide claims
-bool tests_sort_conformance_ordered_surface_is_uniform();
-bool tests_sort_conformance_ordered_means_the_same();
+bool
+tests_sort_conformance_ordered_surface_is_uniform();
+
+bool
+tests_sort_conformance_ordered_means_the_same();
 
 #ifdef DTEST_SPEC_MODE
 

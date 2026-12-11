@@ -32,28 +32,37 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  HELPERS
+    -------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_COMMON_TESTS_
 #define DJINTERP_TESTS_SORT_COMMON_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <functional>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less, std::greater
+#include <type_traits>  // std::is_class, std::is_enum, std::is_convertible
+#include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort_common.hpp"
-#include "../../../../../inc/djinterp/cpp/util/sort/insertion_sort.hpp"
-#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"
-#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort_common.hpp"     // sort_order
+#include "../../../../../inc/djinterp/cpp/util/sort/insertion_sort.hpp"  // insertion_sort
+#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"     // is_comparator
+#include "../../../../../inc/djinterp/c/util/sort/sort_common.h"         // D_SORT_ORDER_NONE
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, make_keyed, shape_random
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -71,9 +80,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   HELPERS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // DBoxedInt
 //   struct: a user-defined type with operator< and no other ordering support,
@@ -87,7 +97,8 @@ struct DBoxedInt
 // make_boxed
 //   function: builds a DBoxedInt.
 inline
-DBoxedInt make_boxed(
+DBoxedInt
+make_boxed(
     int _value
 )
 {
@@ -101,7 +112,8 @@ DBoxedInt make_boxed(
 // operator<
 //   function: ordering on the boxed value.
 inline
-bool operator<(
+bool
+operator<(
     const DBoxedInt& _left,
     const DBoxedInt& _right
 )
@@ -197,18 +209,22 @@ struct DGreedyLess
     {}
 
     template<typename Any>
-    explicit DGreedyLess(
+    explicit
+    DGreedyLess(
         Any&& _any
     )
         : inner(static_cast<Any&&>(_any))
-    {}
+    {
+        return;
+    }
 
     bool operator()(
         int _left,
         int _right
     ) const
     {
-        return inner(_left, _right);
+        return inner(_left,
+                     _right);
     }
 
     std::less<int> inner;
@@ -226,34 +242,61 @@ struct DIntKeyOf
     }
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // order - sort_order
-bool tests_sort_common_order_enumerators();
-bool tests_sort_common_order_matches_c_module();
-bool tests_sort_common_order_shape();
+bool
+tests_sort_common_order_enumerators();
+
+bool
+tests_sort_common_order_matches_c_module();
+
+bool
+tests_sort_common_order_shape();
 
 // order_comparator - internal::DOrderComparator
-bool tests_sort_common_order_comparator_ascending();
-bool tests_sort_common_order_comparator_descending();
-bool tests_sort_common_order_comparator_none();
-bool tests_sort_common_order_comparator_heterogeneous();
-bool tests_sort_common_order_comparator_non_const();
-bool tests_sort_common_order_comparator_copies_from_const();
-bool tests_sort_common_order_comparator_drives_a_sort();
+bool
+tests_sort_common_order_comparator_ascending();
+
+bool
+tests_sort_common_order_comparator_descending();
+
+bool
+tests_sort_common_order_comparator_none();
+
+bool
+tests_sort_common_order_comparator_heterogeneous();
+
+bool
+tests_sort_common_order_comparator_non_const();
+
+bool
+tests_sort_common_order_comparator_copies_from_const();
+
+bool
+tests_sort_common_order_comparator_drives_a_sort();
 
 // algebra - the functional comparator vocabulary
-bool tests_sort_common_is_comparator_trait();
-bool tests_sort_common_natural_matches_less();
-bool tests_sort_common_reversed_matches_greater();
-bool tests_sort_common_composed_comparator_sorts();
+bool
+tests_sort_common_is_comparator_trait();
+
+bool
+tests_sort_common_natural_matches_less();
+
+bool
+tests_sort_common_reversed_matches_greater();
+
+bool
+tests_sort_common_composed_comparator_sorts();
 
 // header - the include guard
-bool tests_sort_common_include_guard();
+bool
+tests_sort_common_include_guard();
 
 #ifdef DTEST_SPEC_MODE
 

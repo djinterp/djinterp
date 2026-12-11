@@ -7,16 +7,19 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_tests.hpp"
-
+#include "./sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_facade_include_guards
-bool tests_sort_facade_include_guards()
+bool
+tests_sort_facade_include_guards()
 {
     bool ok;
 
@@ -75,7 +78,8 @@ bool tests_sort_facade_include_guards()
 }
 
 // tests_sort_facade_view_is_not_included
-bool tests_sort_facade_view_is_not_included()
+bool
+tests_sort_facade_view_is_not_included()
 {
     bool ok;
 
@@ -98,7 +102,8 @@ bool tests_sort_facade_view_is_not_included()
 }
 
 // tests_sort_facade_core_symbols_visible
-bool tests_sort_facade_core_symbols_visible()
+bool
+tests_sort_facade_core_symbols_visible()
 {
     bool             ok;
     std::vector<int> data;
@@ -114,51 +119,84 @@ bool tests_sort_facade_core_symbols_visible()
     //
     //   From sort_common.hpp, the order enum; from comparator.hpp, the
     // algebra the facade brings in with it.
-    ok = (ok && (sort_order::ascending != sort_order::descending));
-    ok = (ok && natural<int>()(1, 2));
-    ok = (ok && (natural<int>() | reversed())(2, 1));
+    ok = ( (ok) &&
+           (sort_order::ascending != sort_order::descending) );
+    ok = ( (ok) &&
+           (natural<int>()(1, 2)) );
+    ok = ( (ok) &&
+           ((natural<int>() | reversed())(2, 1)) );
 
     //   From sort_dispatch.hpp: the selector, the tags, the traits bridge,
     // the DSorter and the free entry points.
-    ok = (ok && (DQuickSortTag::value == DSortAlgorithm::quick));
-    ok = (ok && is_sort_tag<DMergeSortTag>::value);
-    ok = (ok && (algorithm_tag_t<DSortAlgorithm::heap>::value ==
-                 DSortAlgorithm::heap));
+    ok = ( (ok) &&
+           (DQuickSortTag::value == DSortAlgorithm::quick) );
+    ok = ( (ok) &&
+           (is_sort_tag<DMergeSortTag>::value) );
+    ok = ( (ok) &&
+           (algorithm_tag_t<DSortAlgorithm::heap>::value ==
+            DSortAlgorithm::heap) );
 
     properties = properties_of(DSortAlgorithm::merge);
-    ok         = (ok && properties.is_stable);
-    ok         = (ok && (name_of(DSortAlgorithm::bubble) != nullptr));
+    ok         = ( (ok) &&
+                   (properties.is_stable) );
+    ok         = ( (ok) &&
+                   (name_of(DSortAlgorithm::bubble) != nullptr) );
 
     data.push_back(3);
     data.push_back(1);
     data.push_back(2);
 
     DSorter<DInsertionSortTag>()(data.begin(), data.end());
-    ok = (ok && (data[0] == 1) && (data[2] == 3));
+    ok = ( (ok)           &&
+           (data[0] == 1) &&
+           (data[2] == 3) );
 
-    sort(DSortAlgorithm::heap, data.begin(), data.end(), std::greater<int>());
-    ok = (ok && (data[0] == 3) && (data[2] == 1));
+    sort(DSortAlgorithm::heap,
+         data.begin(),
+         data.end(),
+         std::greater<int>());
+    ok = ( (ok)           &&
+           (data[0] == 3) &&
+           (data[2] == 1) );
 
-    sort(DMergeSortTag(), data.begin(), data.end());
-    ok = (ok && (data[0] == 1));
+    sort(DMergeSortTag(),
+         data.begin(),
+         data.end());
+    ok = ( (ok) &&
+           (data[0] == 1) );
 
     //   The six algorithm entry points, reachable through the facade
     // directly rather than only through a tag.
-    bubble_sort(data.begin(), data.end());
-    selection_sort(data.begin(), data.end());
-    insertion_sort(data.begin(), data.end());
-    merge_sort(data.begin(), data.end());
-    quick_sort(data.begin(), data.end());
-    heap_sort(data.begin(), data.end());
-    ok = (ok && (data[0] == 1) && (data[2] == 3));
+    bubble_sort(data.begin(),
+                data.end());
+    selection_sort(data.begin(),
+                   data.end());
+    insertion_sort(data.begin(),
+                   data.end());
+    merge_sort(data.begin(),
+               data.end());
+    quick_sort(data.begin(),
+               data.end());
+    heap_sort(data.begin(),
+              data.end());
+    ok = ( (ok)           &&
+           (data[0] == 1) &&
+           (data[2] == 3) );
 
     //   From sort_monoid.hpp: the run type, the algebra and the factories.
     run = make_sorted_run(data);
-    ok  = (ok && (run.size() == 3));
-    ok  = (ok && mappend(run, mempty<DSortedRun<int> >()).size() == 3);
-    ok  = (ok && (mconcat(to_singleton_runs(data)).data()[0] == 1));
-    ok  = (ok && singleton_run(4).size() == 1);
-    ok  = (ok && adopt_sorted_run(data, std::less<int>()).size() == 3);
+    ok  = ( (ok) &&
+            (run.size() == 3) );
+    ok  = ( (ok) &&
+            (mappend(run,
+                     mempty<DSortedRun<int> >()).size() == 3) );
+    ok  = ( (ok) &&
+            (mconcat(to_singleton_runs(data)).data()[0] == 1) );
+    ok  = ( (ok) &&
+            (singleton_run(4).size() == 1) );
+    ok  = ( (ok) &&
+            (adopt_sorted_run(data,
+                              std::less<int>()).size() == 3) );
 
     return ok;
 }

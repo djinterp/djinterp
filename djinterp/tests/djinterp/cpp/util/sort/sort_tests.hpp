@@ -24,22 +24,29 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_TESTS_
 #define DJINTERP_TESTS_SORT_TESTS_ 1
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <vector>
+#include <algorithm>  // std::sort, std::stable_sort, std::reverse
+#include <cstddef>    // std::size_t, std::ptrdiff_t
+#include <vector>     // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort.hpp"  // DSortAlgorithm
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -57,21 +64,32 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // surface - what sort.hpp includes
-bool tests_sort_facade_include_guards();
-bool tests_sort_facade_view_is_not_included();
-bool tests_sort_facade_core_symbols_visible();
+bool
+tests_sort_facade_include_guards();
+
+bool
+tests_sort_facade_view_is_not_included();
+
+bool
+tests_sort_facade_core_symbols_visible();
 
 // integration - the three headers used together
-bool tests_sort_facade_every_algorithm_agrees();
-bool tests_sort_facade_dispatch_and_monoid_agree();
-bool tests_sort_facade_comparator_algebra_end_to_end();
+bool
+tests_sort_facade_every_algorithm_agrees();
+
+bool
+tests_sort_facade_dispatch_and_monoid_agree();
+
+bool
+tests_sort_facade_comparator_algebra_end_to_end();
 
 #ifdef DTEST_SPEC_MODE
 

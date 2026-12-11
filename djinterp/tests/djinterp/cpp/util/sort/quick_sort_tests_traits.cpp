@@ -7,17 +7,19 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+#include "./quick_sort_tests.hpp"  // corresponding header
 // std
-#include <type_traits>
-// djinterp
+#include <type_traits>  // std::integral_constant
+
+
 // djinterp [test]
-#include "quick_sort_tests.hpp"
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_quick_sort_traits_values
-bool tests_quick_sort_traits_values()
+bool
+tests_quick_sort_traits_values()
 {
     verdict result;
 

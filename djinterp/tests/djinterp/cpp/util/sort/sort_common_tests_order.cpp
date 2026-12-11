@@ -7,16 +7,18 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_convertible, std::is_enum, std::is_class
 // djinterp
 // djinterp [test]
-#include "sort_common_tests.hpp"
-
+#include "./sort_common_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_common_order_enumerators
-bool tests_sort_common_order_enumerators()
+bool
+tests_sort_common_order_enumerators()
 {
     verdict result;
 
@@ -36,7 +38,8 @@ bool tests_sort_common_order_enumerators()
 }
 
 // tests_sort_common_order_matches_c_module
-bool tests_sort_common_order_matches_c_module()
+bool
+tests_sort_common_order_matches_c_module()
 {
     verdict result;
 
@@ -55,7 +58,8 @@ bool tests_sort_common_order_matches_c_module()
 }
 
 // tests_sort_common_order_shape
-bool tests_sort_common_order_shape()
+bool
+tests_sort_common_order_shape()
 {
     verdict result;
 

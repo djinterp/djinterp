@@ -7,16 +7,22 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>    // std::stable_sort
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less, std::greater
+#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_sorter_static_surface
-bool tests_sort_dispatch_sorter_static_surface()
+bool
+tests_sort_dispatch_sorter_static_surface()
 {
     verdict result;
 
@@ -42,7 +48,8 @@ bool tests_sort_dispatch_sorter_static_surface()
 
     result.check(names_equal(DSorter<DSelectionSortTag>::name(),
                              "selection_sort"));
-    result.check(names_equal(DSorter<DHeapSortTag>::name(), "heap_sort"));
+    result.check(names_equal(DSorter<DHeapSortTag>::name(),
+                             "heap_sort"));
 
     //   DSorter<DDefaultSortTag> is the compile-time form of the default.
     // Note that DSorter<> is NOT this type - the template parameter defaults
@@ -61,7 +68,8 @@ bool tests_sort_dispatch_sorter_static_surface()
 }
 
 // tests_sort_dispatch_sorter_static_calls
-bool tests_sort_dispatch_sorter_static_calls()
+bool
+tests_sort_dispatch_sorter_static_calls()
 {
     verdict          result;
     std::vector<int> data;
@@ -92,7 +100,9 @@ bool tests_sort_dispatch_sorter_static_calls()
     data     = shape_random(64);
     expected = data;
 
-    std::stable_sort(expected.begin(), expected.end(), std::greater<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::greater<int>());
 
     DSorter<DMergeSortTag>()(data.begin(), data.end(), std::greater<int>());
 
@@ -102,7 +112,8 @@ bool tests_sort_dispatch_sorter_static_calls()
 }
 
 // tests_sort_dispatch_sorter_dynamic_construction
-bool tests_sort_dispatch_sorter_dynamic_construction()
+bool
+tests_sort_dispatch_sorter_dynamic_construction()
 {
     verdict result;
 
@@ -114,7 +125,8 @@ bool tests_sort_dispatch_sorter_dynamic_construction()
     // matching the compile-time default.
     result.check(defaulted.algorithm() == DDefaultSortTag::value);
     result.check(defaulted.algorithm() == DSortAlgorithm::quick);
-    result.check(names_equal(defaulted.name(), "quick_sort"));
+    result.check(names_equal(defaulted.name(),
+                             "quick_sort"));
 
     //   DSorter<> and DSorter<DDynamicAlgorithm> are the same type: the
     // template parameter defaults to the sentinel.
@@ -125,7 +137,8 @@ bool tests_sort_dispatch_sorter_dynamic_construction()
     //   The converting constructor is explicit, so a bare DSortAlgorithm
     // never silently becomes a DSorter.
     result.check(explicit_bubble.algorithm() == DSortAlgorithm::bubble);
-    result.check(names_equal(explicit_bubble.name(), "bubble_sort"));
+    result.check(names_equal(explicit_bubble.name(),
+                             "bubble_sort"));
     result.check((!std::is_convertible<
                       DSortAlgorithm,
                       DSorter<DDynamicAlgorithm> >::value));
@@ -134,7 +147,8 @@ bool tests_sort_dispatch_sorter_dynamic_construction()
 }
 
 // tests_sort_dispatch_sorter_dynamic_rebinding
-bool tests_sort_dispatch_sorter_dynamic_rebinding()
+bool
+tests_sort_dispatch_sorter_dynamic_rebinding()
 {
     verdict          result;
     std::vector<int> data;
@@ -153,7 +167,9 @@ bool tests_sort_dispatch_sorter_dynamic_rebinding()
     every[5] = DSortAlgorithm::heap;
 
     expected = shape_random(64);
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     //   One instance, rebound six times: the selector is state, not a
     // compile-time property, and every observable follows it.
@@ -162,11 +178,13 @@ bool tests_sort_dispatch_sorter_dynamic_rebinding()
         dispatcher.set_algorithm(every[i]);
 
         result.check(dispatcher.algorithm() == every[i]);
-        result.check(names_equal(dispatcher.name(), name_of(every[i])));
+        result.check(names_equal(dispatcher.name(),
+                                 name_of(every[i])));
 
         data = shape_random(64);
 
-        dispatcher(data.begin(), data.end());
+        dispatcher(data.begin(),
+                   data.end());
 
         result.check(data == expected);
     }
@@ -178,16 +196,20 @@ bool tests_sort_dispatch_sorter_dynamic_rebinding()
     data     = shape_random(64);
     expected = data;
 
-    dispatcher(data.begin(), data.end());
+    dispatcher(data.begin(),
+               data.end());
 
-    result.check(ranges_equal(data, expected));
-    result.check(names_equal(dispatcher.name(), "unknown"));
+    result.check(ranges_equal(data,
+                              expected));
+    result.check(names_equal(dispatcher.name(),
+                             "unknown"));
 
     return result.ok();
 }
 
 // tests_sort_dispatch_sorter_dynamic_properties
-bool tests_sort_dispatch_sorter_dynamic_properties()
+bool
+tests_sort_dispatch_sorter_dynamic_properties()
 {
     verdict     result;
     std::size_t i;
@@ -243,7 +265,8 @@ bool tests_sort_dispatch_sorter_dynamic_properties()
 }
 
 // tests_sort_dispatch_sorter_ordered_overloads
-bool tests_sort_dispatch_sorter_ordered_overloads()
+bool
+tests_sort_dispatch_sorter_ordered_overloads()
 {
     verdict          result;
     std::vector<int> data;

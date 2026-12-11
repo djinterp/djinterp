@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <functional>   // std::less, std::greater
+#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_monoid_tests.hpp"
-
+#include "./sort_monoid_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_monoid_run_default_construction
-bool tests_sort_monoid_run_default_construction()
+bool
+tests_sort_monoid_run_default_construction()
 {
     verdict result;
     DIntRun run;
@@ -46,7 +50,8 @@ bool tests_sort_monoid_run_default_construction()
 }
 
 // tests_sort_monoid_run_comparator_construction
-bool tests_sort_monoid_run_comparator_construction()
+bool
+tests_sort_monoid_run_comparator_construction()
 {
     verdict result;
 
@@ -73,22 +78,33 @@ bool tests_sort_monoid_run_comparator_construction()
 }
 
 // tests_sort_monoid_run_adopting_construction
-bool tests_sort_monoid_run_adopting_construction()
+bool
+tests_sort_monoid_run_adopting_construction()
 {
     verdict result;
 
     static const int ordered[]   = { 1, 3, 3, 7, 9 };
     static const int unordered[] = { 9, 1, 7 };
 
-    DIntRun adopted(ints_of(ordered, 5), std::less<int>(), true);
-    DIntRun misused(ints_of(unordered, 3), std::less<int>(), true);
-    DIntRun adopted_empty((std::vector<int>()), std::less<int>(), true);
+    DIntRun adopted(ints_of(ordered,
+                            5),
+                    std::less<int>(),
+                    true);
+    DIntRun misused(ints_of(unordered,
+                            3),
+                    std::less<int>(),
+                    true);
+    DIntRun adopted_empty((std::vector<int>()),
+                          std::less<int>(),
+                          true);
 
     //   The three-argument constructor adopts a vector that the CALLER
     // guarantees is already ordered.  It performs no sort, which is the
     // whole point - it is the zero-cost path.
     result.check(adopted.size() == 5);
-    result.check(ranges_equal(adopted.data(), ints_of(ordered, 5)));
+    result.check(ranges_equal(adopted.data(),
+                              ints_of(ordered,
+                                      5)));
     result.check(!adopted.empty());
 
     //   The boolean tag exists only to disambiguate this constructor from a
@@ -98,7 +114,9 @@ bool tests_sort_monoid_run_adopting_construction()
     // reaches for this constructor by mistake will actually observe - and
     // because it is the sharpest available statement that no sort happens
     // here.
-    result.check(ranges_equal(misused.data(), ints_of(unordered, 3)));
+    result.check(ranges_equal(misused.data(),
+                              ints_of(unordered,
+                                      3)));
     result.check(misused.data()[0] == 9);
 
     //   An adopted empty vector is still the identity.
@@ -109,13 +127,17 @@ bool tests_sort_monoid_run_adopting_construction()
 }
 
 // tests_sort_monoid_run_accessors
-bool tests_sort_monoid_run_accessors()
+bool
+tests_sort_monoid_run_accessors()
 {
     verdict result;
 
     static const int values[] = { 2, 4, 6, 8 };
 
-    DIntRun run(ints_of(values, 4), std::less<int>(), true);
+    DIntRun run(ints_of(values,
+                        4),
+                std::less<int>(),
+                true);
 
     const DIntRun& frozen = run;
 
@@ -147,14 +169,18 @@ bool tests_sort_monoid_run_accessors()
 }
 
 // tests_sort_monoid_run_value_semantics
-bool tests_sort_monoid_run_value_semantics()
+bool
+tests_sort_monoid_run_value_semantics()
 {
     verdict result;
 
     static const int first_values[]  = { 1, 2, 3 };
     static const int second_values[] = { 7, 8 };
 
-    DIntRun original(ints_of(first_values, 3), std::less<int>(), true);
+    DIntRun original(ints_of(first_values,
+                             3),
+                     std::less<int>(),
+                     true);
     DIntRun  copy(original);
     DIntRun  assigned;
     DIntRun* self;
@@ -165,15 +191,20 @@ bool tests_sort_monoid_run_value_semantics()
     // returns a new run, so a caller's runs are never mutated underneath
     // them.
     result.check(copy.size() == 3);
-    result.check(ranges_equal(copy.data(), original.data()));
+    result.check(ranges_equal(copy.data(),
+                              original.data()));
 
     assigned = original;
 
     result.check(assigned.size() == 3);
-    result.check(ranges_equal(assigned.data(), original.data()));
+    result.check(ranges_equal(assigned.data(),
+                              original.data()));
 
     //   Reassigning one leaves the other alone.
-    assigned = DIntRun(ints_of(second_values, 2), std::less<int>(), true);
+    assigned = DIntRun(ints_of(second_values,
+                               2),
+                       std::less<int>(),
+                       true);
 
     result.check(assigned.size() == 2);
     result.check(assigned.data()[0] == 7);
@@ -189,7 +220,9 @@ bool tests_sort_monoid_run_value_semantics()
     original = *self;
 
     result.check(original.size() == 3);
-    result.check(ranges_equal(original.data(), ints_of(first_values, 3)));
+    result.check(ranges_equal(original.data(),
+                              ints_of(first_values,
+                                      3)));
 
     return result.ok();
 }

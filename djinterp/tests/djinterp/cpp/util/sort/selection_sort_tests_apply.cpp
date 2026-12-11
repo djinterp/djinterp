@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "selection_sort_tests.hpp"
-
+#include "./selection_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_selection_sort_apply_degenerate_ranges
-bool tests_selection_sort_apply_degenerate_ranges()
+bool
+tests_selection_sort_apply_degenerate_ranges()
 {
     verdict          result;
     std::vector<int> empty;
@@ -26,47 +30,57 @@ bool tests_selection_sort_apply_degenerate_ranges()
     std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
-    selection_apply_ints(empty.begin(), empty.end());
+    selection_apply_ints(empty.begin(),
+                         empty.end());
     result.check(empty.empty());
 
     //   a single element still runs one outer pass, whose inner scan is
     // empty and whose swap is skipped
     single.push_back(42);
-    selection_apply_ints(single.begin(), single.end());
+    selection_apply_ints(single.begin(),
+                         single.end());
     result.check(single.size() == 1);
     result.check(single[0] == 42);
 
     ordered_pair.push_back(1);
     ordered_pair.push_back(2);
-    selection_apply_ints(ordered_pair.begin(), ordered_pair.end());
+    selection_apply_ints(ordered_pair.begin(),
+                         ordered_pair.end());
     result.check(ordered_pair[0] == 1);
     result.check(ordered_pair[1] == 2);
 
     reversed_pair.push_back(2);
     reversed_pair.push_back(1);
-    selection_apply_ints(reversed_pair.begin(), reversed_pair.end());
+    selection_apply_ints(reversed_pair.begin(),
+                         reversed_pair.end());
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
     populated = shape_descending(8);
-    selection_apply_ints(populated.begin(), populated.begin());
-    result.check(ranges_equal(populated, shape_descending(8)));
+    selection_apply_ints(populated.begin(),
+                         populated.begin());
+    result.check(ranges_equal(populated,
+                              shape_descending(8)));
 
     return result.ok();
 }
 
 // tests_selection_sort_apply_ordering_battery
-bool tests_selection_sort_apply_ordering_battery()
+bool
+tests_selection_sort_apply_ordering_battery()
 {
     verdict result;
 
-    verify_battery_reference(&selection_apply_ints, std::less<int>(), result);
+    verify_battery_reference(&selection_apply_ints,
+                             std::less<int>(),
+                             result);
 
     return result.ok();
 }
 
 // tests_selection_sort_apply_comparison_count
-bool tests_selection_sort_apply_comparison_count()
+bool
+tests_selection_sort_apply_comparison_count()
 {
     verdict          result;
     std::vector<int> data;
@@ -95,13 +109,15 @@ bool tests_selection_sort_apply_comparison_count()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            data        = make_shape(shape_index, length);
+            data        = make_shape(shape_index,
+                                     length);
             comparisons = 0;
 
-            ::djinterp::internal::selection_sort_apply(
-                data.begin(),
-                data.end(),
-                make_counting(std::less<int>(), &comparisons));
+            ::djinterp::internal::selection_sort_apply(data.begin(),
+                                                       data.end(),
+                                                       make_counting(
+                                                           std::less<int>(),
+                                                           &comparisons));
 
             result.check(comparisons == expected);
         }
@@ -111,7 +127,8 @@ bool tests_selection_sort_apply_comparison_count()
 }
 
 // tests_selection_sort_apply_swap_bound
-bool tests_selection_sort_apply_swap_bound()
+bool
+tests_selection_sort_apply_swap_bound()
 {
     verdict                  result;
     std::vector<DTrackedInt> data;
@@ -137,7 +154,8 @@ bool tests_selection_sort_apply_swap_bound()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            values = make_shape(shape_index, length);
+            values = make_shape(shape_index,
+                                length);
             swaps  = 0;
 
             data.clear();
@@ -145,7 +163,8 @@ bool tests_selection_sort_apply_swap_bound()
 
             for (i = 0; i < length; ++i)
             {
-                data.push_back(make_tracked(values[i], &swaps));
+                data.push_back(make_tracked(values[i],
+                                            &swaps));
             }
 
             ::djinterp::internal::selection_sort_apply(data.begin(),
@@ -173,7 +192,8 @@ bool tests_selection_sort_apply_swap_bound()
 
     for (i = 0; i < length; ++i)
     {
-        data.push_back(make_tracked(static_cast<int>(length - i), &swaps));
+        data.push_back(make_tracked(static_cast<int>(length - i),
+                                    &swaps));
     }
 
     ::djinterp::internal::selection_sort_apply(data.begin(),
@@ -187,7 +207,8 @@ bool tests_selection_sort_apply_swap_bound()
 }
 
 // tests_selection_sort_apply_self_swap_skipped
-bool tests_selection_sort_apply_self_swap_skipped()
+bool
+tests_selection_sort_apply_self_swap_skipped()
 {
     verdict                  result;
     std::vector<DTrackedInt> data;
@@ -206,7 +227,8 @@ bool tests_selection_sort_apply_self_swap_skipped()
 
     for (i = 0; i < length; ++i)
     {
-        data.push_back(make_tracked(static_cast<int>(i), &swaps));
+        data.push_back(make_tracked(static_cast<int>(i),
+                                    &swaps));
     }
 
     ::djinterp::internal::selection_sort_apply(data.begin(),
@@ -224,7 +246,8 @@ bool tests_selection_sort_apply_self_swap_skipped()
 
     for (i = 0; i < length; ++i)
     {
-        data.push_back(make_tracked(7, &swaps));
+        data.push_back(make_tracked(7,
+                                    &swaps));
     }
 
     ::djinterp::internal::selection_sort_apply(data.begin(),

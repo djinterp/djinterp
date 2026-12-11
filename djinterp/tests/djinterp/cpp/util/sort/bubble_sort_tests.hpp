@@ -22,23 +22,33 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ADAPTERS
+    --------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_BUBBLE_SORT_TESTS_
 #define DJINTERP_TESTS_BUBBLE_SORT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <vector>
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/bubble_sort.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/bubble_sort.hpp"  // bubble_sort
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -56,9 +66,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   ADAPTERS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ADAPTERS
+//==============================================================================
 //   The battery drivers call their DSorter as DSorter(begin, end), so each
 // entry point under test is presented through a two-argument adapter.  These
 // are ordinary free functions rather than lambdas so a plain function pointer
@@ -67,7 +78,8 @@ namespace dt = ::djinterp::test;
 // bubble_apply_ints
 //   helper: the internal driver over vector<int> iterators, ascending.
 inline
-void bubble_apply_ints(
+void
+bubble_apply_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
@@ -82,12 +94,14 @@ void bubble_apply_ints(
 // bubble_sort_ints
 //   helper: the two-argument public entry point over vector<int>.
 inline
-void bubble_sort_ints(
+void
+bubble_sort_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    bubble_sort(_first, _last);
+    bubble_sort(_first,
+                _last);
 
     return;
 }
@@ -95,12 +109,15 @@ void bubble_sort_ints(
 // bubble_sort_ints_descending
 //   helper: the three-argument public entry point under std::greater<int>.
 inline
-void bubble_sort_ints_descending(
+void
+bubble_sort_ints_descending(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    bubble_sort(_first, _last, std::greater<int>());
+    bubble_sort(_first,
+                _last,
+                std::greater<int>());
 
     return;
 }
@@ -108,12 +125,14 @@ void bubble_sort_ints_descending(
 // bubble_sort_ints_raw
 //   helper: the public entry point over raw pointers.
 inline
-void bubble_sort_ints_raw(
+void
+bubble_sort_ints_raw(
     int* _first,
     int* _last
 )
 {
-    bubble_sort(_first, _last);
+    bubble_sort(_first,
+                _last);
 
     return;
 }
@@ -122,12 +141,15 @@ void bubble_sort_ints_raw(
 //   helper: the public entry point under the key-only comparator, so that
 // stability is observable.
 inline
-void bubble_sort_keyed(
+void
+bubble_sort_keyed(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
 {
-    bubble_sort(_first, _last, keyed_value_less());
+    bubble_sort(_first,
+                _last,
+                keyed_value_less());
 
     return;
 }
@@ -135,33 +157,60 @@ void bubble_sort_keyed(
 //   bubble_sort_ordered declares its fourth parameter as `bool` but passes it
 // to DOrderComparator, which takes a sort_order: the template cannot be
 // instantiated.  The probe detects that without naming the call directly.
-D_TESTS_SORT_ORDERED_PROBE(bubble, ::djinterp::bubble_sort_ordered)
+D_TESTS_SORT_ORDERED_PROBE(bubble,
+                           ::djinterp::bubble_sort_ordered)
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // primitives - bubble_compare_exchange / bubble_pass
-bool tests_bubble_sort_compare_exchange_is_strict();
-bool tests_bubble_sort_pass_reports_last_exchange();
-bool tests_bubble_sort_pass_degenerate_runs();
-bool tests_bubble_sort_pass_bound_invariant();
+bool
+tests_bubble_sort_compare_exchange_is_strict();
+
+bool
+tests_bubble_sort_pass_reports_last_exchange();
+
+bool
+tests_bubble_sort_pass_degenerate_runs();
+
+bool
+tests_bubble_sort_pass_bound_invariant();
 
 // apply - internal::bubble_sort_apply
-bool tests_bubble_sort_apply_degenerate_ranges();
-bool tests_bubble_sort_apply_ordering_battery();
-bool tests_bubble_sort_apply_early_exit();
-bool tests_bubble_sort_apply_shrinking_boundary();
-bool tests_bubble_sort_apply_exchange_traffic();
+bool
+tests_bubble_sort_apply_degenerate_ranges();
+
+bool
+tests_bubble_sort_apply_ordering_battery();
+
+bool
+tests_bubble_sort_apply_early_exit();
+
+bool
+tests_bubble_sort_apply_shrinking_boundary();
+
+bool
+tests_bubble_sort_apply_exchange_traffic();
 
 // entry - bubble_sort / bubble_sort_ordered
-bool tests_bubble_sort_entry_comparator();
-bool tests_bubble_sort_entry_default();
-bool tests_bubble_sort_entry_ordered();
-bool tests_bubble_sort_entry_stability();
-bool tests_bubble_sort_entry_pointer_iterators();
+bool
+tests_bubble_sort_entry_comparator();
+
+bool
+tests_bubble_sort_entry_default();
+
+bool
+tests_bubble_sort_entry_ordered();
+
+bool
+tests_bubble_sort_entry_stability();
+
+bool
+tests_bubble_sort_entry_pointer_iterators();
 
 #ifdef DTEST_SPEC_MODE
 

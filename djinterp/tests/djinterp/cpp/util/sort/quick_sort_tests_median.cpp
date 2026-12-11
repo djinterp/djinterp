@@ -7,16 +7,19 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
 // djinterp [test]
-#include "quick_sort_tests.hpp"
-
+#include "./quick_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_quick_sort_median_all_permutations
-bool tests_quick_sort_median_all_permutations()
+bool
+tests_quick_sort_median_all_permutations()
 {
     verdict          result;
     std::vector<int> data;
@@ -58,7 +61,8 @@ bool tests_quick_sort_median_all_permutations()
 }
 
 // tests_quick_sort_median_duplicates
-bool tests_quick_sort_median_duplicates()
+bool
+tests_quick_sort_median_duplicates()
 {
     verdict          result;
     std::vector<int> data;
@@ -72,7 +76,9 @@ bool tests_quick_sort_median_duplicates()
     data.push_back(5);
     data.push_back(5);
 
-    quick_median_ints(data.begin(), data.begin() + 1, data.begin() + 2);
+    quick_median_ints(data.begin(),
+                      data.begin() + 1,
+                      data.begin() + 2);
 
     result.check(data[0] == 5);
     result.check(data[1] == 5);
@@ -84,36 +90,52 @@ bool tests_quick_sort_median_duplicates()
     data.push_back(9);
     data.push_back(1);
 
-    quick_median_ints(data.begin(), data.begin() + 1, data.begin() + 2);
+    quick_median_ints(data.begin(),
+                      data.begin() + 1,
+                      data.begin() + 2);
 
     result.check(data[0] == 9);
-    result.check(is_permutation_of(data, make_triple(9, 9, 1)));
+    result.check(is_permutation_of(data,
+                                   make_triple(9,
+                                               9,
+                                               1)));
 
     data.clear();
     data.push_back(1);
     data.push_back(9);
     data.push_back(9);
 
-    quick_median_ints(data.begin(), data.begin() + 1, data.begin() + 2);
+    quick_median_ints(data.begin(),
+                      data.begin() + 1,
+                      data.begin() + 2);
 
     result.check(data[0] == 9);
-    result.check(is_permutation_of(data, make_triple(1, 9, 9)));
+    result.check(is_permutation_of(data,
+                                   make_triple(1,
+                                               9,
+                                               9)));
 
     data.clear();
     data.push_back(9);
     data.push_back(1);
     data.push_back(9);
 
-    quick_median_ints(data.begin(), data.begin() + 1, data.begin() + 2);
+    quick_median_ints(data.begin(),
+                      data.begin() + 1,
+                      data.begin() + 2);
 
     result.check(data[0] == 9);
-    result.check(is_permutation_of(data, make_triple(9, 1, 9)));
+    result.check(is_permutation_of(data,
+                                   make_triple(9,
+                                               1,
+                                               9)));
 
     return result.ok();
 }
 
 // tests_quick_sort_median_degenerate_positions
-bool tests_quick_sort_median_degenerate_positions()
+bool
+tests_quick_sort_median_degenerate_positions()
 {
     verdict          result;
     std::vector<int> data;
@@ -127,7 +149,9 @@ bool tests_quick_sort_median_degenerate_positions()
     data.clear();
     data.push_back(4);
 
-    quick_median_ints(data.begin(), data.begin(), data.begin());
+    quick_median_ints(data.begin(),
+                      data.begin(),
+                      data.begin());
 
     result.check(data.size() == 1);
     result.check(data[0] == 4);
@@ -139,18 +163,26 @@ bool tests_quick_sort_median_degenerate_positions()
     data.push_back(7);
     data.push_back(2);
 
-    quick_median_ints(data.begin(), data.begin(), data.begin() + 1);
+    quick_median_ints(data.begin(),
+                      data.begin(),
+                      data.begin() + 1);
 
-    result.check(is_permutation_of(data, make_pair_vector(7, 2)));
+    result.check(is_permutation_of(data,
+                                   make_pair_vector(7,
+                                                    2)));
 
     //   _mid aliased to _end.
     data.clear();
     data.push_back(7);
     data.push_back(2);
 
-    quick_median_ints(data.begin(), data.begin() + 1, data.begin() + 1);
+    quick_median_ints(data.begin(),
+                      data.begin() + 1,
+                      data.begin() + 1);
 
-    result.check(is_permutation_of(data, make_pair_vector(7, 2)));
+    result.check(is_permutation_of(data,
+                                   make_pair_vector(7,
+                                                    2)));
 
     return result.ok();
 }

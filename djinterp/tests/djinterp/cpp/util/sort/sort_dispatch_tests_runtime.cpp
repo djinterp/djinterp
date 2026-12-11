@@ -7,16 +7,21 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::stable_sort
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_runtime_every_case
-bool tests_sort_dispatch_runtime_every_case()
+bool
+tests_sort_dispatch_runtime_every_case()
 {
     verdict          result;
     std::vector<int> data;
@@ -36,7 +41,9 @@ bool tests_sort_dispatch_runtime_every_case()
     // is long enough that quicksort passes its insertion-sort threshold, so
     // no case is quietly answered by the same code as another.
     expected = shape_random(64);
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     for (i = 0; i < 6; ++i)
     {
@@ -53,7 +60,9 @@ bool tests_sort_dispatch_runtime_every_case()
     //   The comparator is forwarded, not defaulted: the same six cases under
     // a descending comparator.
     expected = shape_random(64);
-    std::stable_sort(expected.begin(), expected.end(), std::greater<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::greater<int>());
 
     for (i = 0; i < 6; ++i)
     {
@@ -71,7 +80,8 @@ bool tests_sort_dispatch_runtime_every_case()
 }
 
 // tests_sort_dispatch_runtime_unrecognised_is_noop
-bool tests_sort_dispatch_runtime_unrecognised_is_noop()
+bool
+tests_sort_dispatch_runtime_unrecognised_is_noop()
 {
     verdict          result;
     std::vector<int> data;
@@ -87,24 +97,28 @@ bool tests_sort_dispatch_runtime_unrecognised_is_noop()
     original    = data;
     comparisons = 0;
 
-    ::djinterp::internal::dispatch_runtime(
-        unrecognised_algorithm(),
-        data.begin(),
-        data.end(),
-        make_counting(std::less<int>(), &comparisons));
+    ::djinterp::internal::dispatch_runtime(unrecognised_algorithm(),
+                                           data.begin(),
+                                           data.end(),
+                                           make_counting(std::less<int>(),
+                                                         &comparisons));
 
-    result.check(ranges_equal(data, original));
+    result.check(ranges_equal(data,
+                              original));
     result.check(comparisons == 0);
 
     //   An unsorted range stays unsorted, which is the observable
     // consequence a caller has to be ready for.
-    result.check(!is_sorted_range(data.begin(), data.end(), std::less<int>()));
+    result.check(!is_sorted_range(data.begin(),
+                                  data.end(),
+                                  std::less<int>()));
 
     return result.ok();
 }
 
 // tests_sort_dispatch_runtime_battery
-bool tests_sort_dispatch_runtime_battery()
+bool
+tests_sort_dispatch_runtime_battery()
 {
     verdict result;
 

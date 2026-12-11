@@ -24,23 +24,33 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ADAPTERS
+    --------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_INSERTION_SORT_TESTS_
 #define DJINTERP_TESTS_INSERTION_SORT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <vector>
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/insertion_sort.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/insertion_sort.hpp"  // insertion_sort
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -58,14 +68,16 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   ADAPTERS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ADAPTERS
+//==============================================================================
 
 // insertion_apply_ints
 //   helper: the internal driver over vector<int> iterators, ascending.
 inline
-void insertion_apply_ints(
+void
+insertion_apply_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
@@ -80,12 +92,14 @@ void insertion_apply_ints(
 // insertion_sort_ints
 //   helper: the two-argument public entry point over vector<int>.
 inline
-void insertion_sort_ints(
+void
+insertion_sort_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    insertion_sort(_first, _last);
+    insertion_sort(_first,
+                   _last);
 
     return;
 }
@@ -93,12 +107,15 @@ void insertion_sort_ints(
 // insertion_sort_ints_descending
 //   helper: the three-argument public entry point under std::greater<int>.
 inline
-void insertion_sort_ints_descending(
+void
+insertion_sort_ints_descending(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    insertion_sort(_first, _last, std::greater<int>());
+    insertion_sort(_first,
+                   _last,
+                   std::greater<int>());
 
     return;
 }
@@ -106,12 +123,14 @@ void insertion_sort_ints_descending(
 // insertion_sort_ints_raw
 //   helper: the public entry point over raw pointers.
 inline
-void insertion_sort_ints_raw(
+void
+insertion_sort_ints_raw(
     int* _first,
     int* _last
 )
 {
-    insertion_sort(_first, _last);
+    insertion_sort(_first,
+                   _last);
 
     return;
 }
@@ -120,44 +139,72 @@ void insertion_sort_ints_raw(
 //   helper: the public entry point under the key-only comparator, so that
 // stability is observable.
 inline
-void insertion_sort_keyed(
+void
+insertion_sort_keyed(
     std::vector<DKeyedValue>::iterator _first,
     std::vector<DKeyedValue>::iterator _last
 )
 {
-    insertion_sort(_first, _last, keyed_value_less());
+    insertion_sort(_first,
+                   _last,
+                   keyed_value_less());
 
     return;
 }
 
 //   the probe asks whether insertion_sort_ordered takes the shared
 // (It, It, Cmp, sort_order::value) shape, without naming the call.
-D_TESTS_SORT_ORDERED_PROBE(insertion, ::djinterp::insertion_sort_ordered)
+D_TESTS_SORT_ORDERED_PROBE(insertion,
+                           ::djinterp::insertion_sort_ordered)
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // primitives - insertion_place / insertion_pass
-bool tests_insertion_sort_place_landing_index();
-bool tests_insertion_sort_place_stops_at_equivalent();
-bool tests_insertion_sort_pass_sub_run();
+bool
+tests_insertion_sort_place_landing_index();
+
+bool
+tests_insertion_sort_place_stops_at_equivalent();
+
+bool
+tests_insertion_sort_pass_sub_run();
 
 // apply - internal::insertion_sort_apply
-bool tests_insertion_sort_apply_degenerate_ranges();
-bool tests_insertion_sort_apply_ordering_battery();
-bool tests_insertion_sort_apply_fast_path();
-bool tests_insertion_sort_apply_full_shift();
-bool tests_insertion_sort_apply_comparison_counts();
+bool
+tests_insertion_sort_apply_degenerate_ranges();
+
+bool
+tests_insertion_sort_apply_ordering_battery();
+
+bool
+tests_insertion_sort_apply_fast_path();
+
+bool
+tests_insertion_sort_apply_full_shift();
+
+bool
+tests_insertion_sort_apply_comparison_counts();
 
 // entry - insertion_sort / insertion_sort_ordered
-bool tests_insertion_sort_entry_comparator();
-bool tests_insertion_sort_entry_default();
-bool tests_insertion_sort_entry_ordered();
-bool tests_insertion_sort_entry_stability();
-bool tests_insertion_sort_entry_pointer_iterators();
+bool
+tests_insertion_sort_entry_comparator();
+
+bool
+tests_insertion_sort_entry_default();
+
+bool
+tests_insertion_sort_entry_ordered();
+
+bool
+tests_insertion_sort_entry_stability();
+
+bool
+tests_insertion_sort_entry_pointer_iterators();
 
 #ifdef DTEST_SPEC_MODE
 

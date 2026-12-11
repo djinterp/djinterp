@@ -7,16 +7,21 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::stable_sort
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_entry_compile_time_forms
-bool tests_sort_dispatch_entry_compile_time_forms()
+bool
+tests_sort_dispatch_entry_compile_time_forms()
 {
     verdict          result;
     std::vector<int> data;
@@ -35,12 +40,17 @@ bool tests_sort_dispatch_entry_compile_time_forms()
 
     //   Form A1: sort(tag(), first, last, comp).
     data = shape_random(64);
-    sort(DMergeSortTag(), data.begin(), data.end(), std::greater<int>());
+    sort(DMergeSortTag(),
+         data.begin(),
+         data.end(),
+         std::greater<int>());
     result.check(data == expected_descending);
 
     //   Form A2: sort(tag(), first, last) - default comparator.
     data = shape_random(64);
-    sort(DHeapSortTag(), data.begin(), data.end());
+    sort(DHeapSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     //   Form A3: sort(tag(), first, last, comp, order).
@@ -70,30 +80,41 @@ bool tests_sort_dispatch_entry_compile_time_forms()
 
     //   All six tags reach an algorithm through the free compile-time form.
     data = shape_random(64);
-    sort(DBubbleSortTag(), data.begin(), data.end());
+    sort(DBubbleSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     data = shape_random(64);
-    sort(DSelectionSortTag(), data.begin(), data.end());
+    sort(DSelectionSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     data = shape_random(64);
-    sort(DInsertionSortTag(), data.begin(), data.end());
+    sort(DInsertionSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     data = shape_random(64);
-    sort(DMergeSortTag(), data.begin(), data.end());
+    sort(DMergeSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     data = shape_random(64);
-    sort(DQuickSortTag(), data.begin(), data.end());
+    sort(DQuickSortTag(),
+         data.begin(),
+         data.end());
     result.check(data == expected_ascending);
 
     return result.ok();
 }
 
 // tests_sort_dispatch_entry_runtime_forms
-bool tests_sort_dispatch_entry_runtime_forms()
+bool
+tests_sort_dispatch_entry_runtime_forms()
 {
     verdict          result;
     std::vector<int> data;
@@ -128,7 +149,9 @@ bool tests_sort_dispatch_entry_runtime_forms()
     for (i = 0; i < 6; ++i)
     {
         data = shape_random(64);
-        sort(every[i], data.begin(), data.end());
+        sort(every[i],
+             data.begin(),
+             data.end());
         result.check(data == expected_ascending);
     }
 
@@ -136,7 +159,10 @@ bool tests_sort_dispatch_entry_runtime_forms()
     for (i = 0; i < 6; ++i)
     {
         data = shape_random(64);
-        sort(every[i], data.begin(), data.end(), std::greater<int>());
+        sort(every[i],
+             data.begin(),
+             data.end(),
+             std::greater<int>());
         result.check(data == expected_descending);
     }
 
@@ -168,14 +194,19 @@ bool tests_sort_dispatch_entry_runtime_forms()
     sort(unrecognised_algorithm(),
          data.begin(),
          data.end(),
-         make_counting(std::less<int>(), &comparisons));
+         make_counting(std::less<int>(),
+                       &comparisons));
 
-    result.check(ranges_equal(data, shape_random(64)));
+    result.check(ranges_equal(data,
+                              shape_random(64)));
     result.check(comparisons == 0);
 
     data = shape_random(64);
-    sort(unrecognised_algorithm(), data.begin(), data.end());
-    result.check(ranges_equal(data, shape_random(64)));
+    sort(unrecognised_algorithm(),
+         data.begin(),
+         data.end());
+    result.check(ranges_equal(data,
+                              shape_random(64)));
 
     data = shape_random(64);
     sort(unrecognised_algorithm(),
@@ -183,13 +214,15 @@ bool tests_sort_dispatch_entry_runtime_forms()
          data.end(),
          std::less<int>(),
          sort_order::descending);
-    result.check(ranges_equal(data, shape_random(64)));
+    result.check(ranges_equal(data,
+                              shape_random(64)));
 
     return result.ok();
 }
 
 // tests_sort_dispatch_entry_default_tag
-bool tests_sort_dispatch_entry_default_tag()
+bool
+tests_sort_dispatch_entry_default_tag()
 {
     verdict          result;
     std::vector<int> defaulted;
@@ -217,14 +250,17 @@ bool tests_sort_dispatch_entry_default_tag()
     // WHICH sort, it does not supply a tag.
     ::djinterp::sort(defaulted.begin(),
                      defaulted.end(),
-                     make_counting(std::less<int>(), &defaulted_comparisons));
+                     make_counting(std::less<int>(),
+                                   &defaulted_comparisons));
 
     sort(DDefaultSortTag(),
          named.begin(),
          named.end(),
-         make_counting(std::less<int>(), &named_comparisons));
+         make_counting(std::less<int>(),
+                       &named_comparisons));
 
-    result.check(ranges_equal(defaulted, named));
+    result.check(ranges_equal(defaulted,
+                              named));
     result.check(defaulted_comparisons == named_comparisons);
     result.check(defaulted_comparisons > 0);
 
@@ -235,7 +271,8 @@ bool tests_sort_dispatch_entry_default_tag()
     sort(DBubbleSortTag(),
          named.begin(),
          named.end(),
-         make_counting(std::less<int>(), &foreign_comparisons));
+         make_counting(std::less<int>(),
+                       &foreign_comparisons));
 
     result.check(foreign_comparisons != defaulted_comparisons);
 
@@ -243,10 +280,14 @@ bool tests_sort_dispatch_entry_default_tag()
     defaulted = shape_random(64);
     named     = shape_random(64);
 
-    ::djinterp::sort(defaulted.begin(), defaulted.end());
-    sort(DDefaultSortTag(), named.begin(), named.end());
+    ::djinterp::sort(defaulted.begin(),
+                     defaulted.end());
+    sort(DDefaultSortTag(),
+         named.begin(),
+         named.end());
 
-    result.check(ranges_equal(defaulted, named));
+    result.check(ranges_equal(defaulted,
+                              named));
 
     defaulted = shape_random(64);
     named     = shape_random(64);
@@ -261,7 +302,8 @@ bool tests_sort_dispatch_entry_default_tag()
          std::less<int>(),
          sort_order::descending);
 
-    result.check(ranges_equal(defaulted, named));
+    result.check(ranges_equal(defaulted,
+                              named));
     result.check(is_sorted_range(defaulted.begin(),
                                  defaulted.end(),
                                  std::greater<int>()));
@@ -270,7 +312,8 @@ bool tests_sort_dispatch_entry_default_tag()
 }
 
 // tests_sort_dispatch_entry_battery
-bool tests_sort_dispatch_entry_battery()
+bool
+tests_sort_dispatch_entry_battery()
 {
     verdict result;
 
@@ -327,7 +370,8 @@ bool tests_sort_dispatch_entry_battery()
 }
 
 // tests_sort_dispatch_entry_pointer_iterators
-bool tests_sort_dispatch_entry_pointer_iterators()
+bool
+tests_sort_dispatch_entry_pointer_iterators()
 {
     verdict result;
 

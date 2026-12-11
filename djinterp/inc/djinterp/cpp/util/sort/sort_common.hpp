@@ -14,14 +14,28 @@
 * the same integer. It is scoped inside a struct at every language level, as
 * decision 3.4 has it for C++98-floor modules: `sort_order::descending` spells
 * the same at C++98 and C++23, and the type is `sort_order::value`.
-*   Reconstructed on 2026.09.30 from its users: the four sort headers named
-* both entities but nothing defined them, so none of the four could compile.
+*   Reconstructed on 2026.09.30 from its users: the four sort headers named both
+* entities but nothing defined them, so none of the four could compile.
+*
+* HOW TO USE
+* ----------
+*   The algorithm headers include it. A caller names a direction as
+* sort_order::ascending or sort_order::descending, of type sort_order::value,
+* and passes it to an algorithm's _ordered entry point.
+*
+* OPTIONS
+* -------
+*   The direction, a sort_order::value, at each call.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/sort/sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_UTIL_SORT_COMMON_HPP
@@ -71,6 +85,13 @@ NS_INTERNAL
     class DOrderComparator
     {
     public:
+        /**
+         * @brief Constructs a comparator that applies a comparison in the order
+         *        asked: as it is ascending, its operands swapped descending.
+         *
+         * @param[in] _comparator  the comparison.
+         * @param[in] _order       ascending or descending.
+         */
         DOrderComparator(
             const Comparator& _comparator,
             sort_order::value _order
@@ -79,6 +100,12 @@ NS_INTERNAL
               m_descending(_order == sort_order::descending)
         {}
 
+        /**
+         * @brief Copies another order comparator, its comparison taken by const
+         *        reference.
+         *
+         * @param[in] _other  the comparator copied.
+         */
         DOrderComparator(
             const DOrderComparator& _other
         )
@@ -87,6 +114,12 @@ NS_INTERNAL
               m_descending(_other.m_descending)
         {}
 
+        /**
+         * @brief Copies another order comparator into this one.
+         *
+         * @param[in] _other  the comparator copied.
+         * @return this comparator.
+         */
         DOrderComparator& operator=(
             const DOrderComparator& _other
         )
@@ -98,6 +131,15 @@ NS_INTERNAL
             return *this;
         }
 
+        /**
+         * @brief Compares two elements in the order asked.
+         *
+         * @tparam    Left    the left operand's type.
+         * @tparam    Right   the right operand's type.
+         * @param[in] _left   the left operand.
+         * @param[in] _right  the right operand.
+         * @return true if `_left` precedes `_right` in the order asked.
+         */
         template<typename Left,
                  typename Right>
         bool operator()(

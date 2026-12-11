@@ -7,16 +7,20 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::ptrdiff_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "selection_sort_tests.hpp"
-
+#include "./selection_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_selection_sort_min_index_earliest_wins
-bool tests_selection_sort_min_index_earliest_wins()
+bool
+tests_selection_sort_min_index_earliest_wins()
 {
     verdict                  result;
     std::vector<int>         data;
@@ -37,37 +41,53 @@ bool tests_selection_sort_min_index_earliest_wins()
     data.push_back(5);
 
     result.check(::djinterp::internal::selection_min_index(
-        data.begin(), zero, five, std::less<int>()) == 1);
+                                           data.begin(),
+                                           zero,
+                                           five,
+                                           std::less<int>()) == 1);
 
     //   The run is honoured: from index 2 the later 1 is the minimum.
     result.check(::djinterp::internal::selection_min_index(
-        data.begin(), static_cast<std::ptrdiff_t>(2), five,
-        std::less<int>()) == 3);
+                                           data.begin(),
+                                           static_cast<std::ptrdiff_t>(2),
+                                           five,
+                                           std::less<int>()) == 3);
 
     //   "Minimum" is under the comparator, so a reversed one finds the
     // largest without a second code path.
     result.check(::djinterp::internal::selection_min_index(
-        data.begin(), zero, five, std::greater<int>()) == 4);
+                                           data.begin(),
+                                           zero,
+                                           five,
+                                           std::greater<int>()) == 4);
 
     //   An empty run reports its own start.
     result.check(::djinterp::internal::selection_min_index(
-        data.begin(), static_cast<std::ptrdiff_t>(2),
-        static_cast<std::ptrdiff_t>(2), std::less<int>()) == 2);
+                                           data.begin(),
+                                           static_cast<std::ptrdiff_t>(2),
+                                           static_cast<std::ptrdiff_t>(2),
+                                           std::less<int>()) == 2);
 
     //   All equivalent: the first one wins.
-    keyed.push_back(make_keyed(7, 0));
-    keyed.push_back(make_keyed(7, 1));
-    keyed.push_back(make_keyed(7, 2));
+    keyed.push_back(make_keyed(7,
+                               0));
+    keyed.push_back(make_keyed(7,
+                               1));
+    keyed.push_back(make_keyed(7,
+                               2));
 
     result.check(::djinterp::internal::selection_min_index(
-        keyed.begin(), zero, static_cast<std::ptrdiff_t>(3),
-        keyed_value_less()) == 0);
+                                           keyed.begin(),
+                                           zero,
+                                           static_cast<std::ptrdiff_t>(3),
+                                           keyed_value_less()) == 0);
 
     return result.ok();
 }
 
 // tests_selection_sort_pass_sub_run
-bool tests_selection_sort_pass_sub_run()
+bool
+tests_selection_sort_pass_sub_run()
 {
     verdict          result;
     std::vector<int> data;
@@ -86,7 +106,8 @@ bool tests_selection_sort_pass_sub_run()
                                          static_cast<std::ptrdiff_t>(3),
                                          std::less<int>());
 
-    result.check(ranges_equal(data, original));
+    result.check(ranges_equal(data,
+                              original));
 
     //   The pass sorts [1, 4) and touches nothing outside it - the property
     // a driver handing out sub-runs relies on.
@@ -96,7 +117,9 @@ bool tests_selection_sort_pass_sub_run()
                                          std::less<int>());
 
     result.check(data[0] == 9);
-    result.check((data[1] == 1) && (data[2] == 2) && (data[3] == 3));
+    result.check( (data[1] == 1) &&
+                  (data[2] == 2) &&
+                  (data[3] == 3) );
     result.check(data[4] == 0);
 
     return result.ok();

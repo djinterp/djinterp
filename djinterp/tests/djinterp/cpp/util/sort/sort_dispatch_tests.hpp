@@ -34,25 +34,35 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  ADAPTERS
+    --------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_DISPATCH_TESTS_
 #define DJINTERP_TESTS_SORT_DISPATCH_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstring>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <cstring>      // std::strcmp
+#include <functional>   // std::less
+#include <type_traits>  // std::is_same, std::is_same, std::underlying_type
+#include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort_dispatch.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort_dispatch.hpp"  // DSortAlgorithm
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // shape_random, make_counting, ranges_equal
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint8_t
@@ -72,14 +82,16 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   ADAPTERS                                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  ADAPTERS
+//==============================================================================
 
 // names_equal
 //   helper: string comparison for the name_of / tag::name checks.
 inline
-bool names_equal(
+bool
+names_equal(
     const char* _a,
     const char* _b
 )
@@ -90,7 +102,8 @@ bool names_equal(
         return (_a == _b);
     }
 
-    return (std::strcmp(_a, _b) == 0);
+    return (std::strcmp(_a,
+                        _b) == 0);
 }
 
 // unrecognised_algorithm
@@ -100,7 +113,8 @@ bool names_equal(
 // untouched, properties_of must report all-false, and name_of must answer
 // "unknown".
 inline
-DSortAlgorithm unrecognised_algorithm()
+DSortAlgorithm
+unrecognised_algorithm()
 {
     return static_cast<DSortAlgorithm>(99);
 }
@@ -108,12 +122,15 @@ DSortAlgorithm unrecognised_algorithm()
 // tag_apply_ints
 //   helper: drives one algorithm tag's uniform apply over vector<int>.
 template<typename Tag>
-void tag_apply_ints(
+void
+tag_apply_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    Tag::apply(_first, _last, std::less<int>());
+    Tag::apply(_first,
+               _last,
+               std::less<int>());
 
     return;
 }
@@ -122,7 +139,8 @@ void tag_apply_ints(
 //   helper: drives internal::dispatch_runtime for a compile-time-known
 // enumerator, so a plain function pointer can be handed to the battery.
 template<DSortAlgorithm Algorithm>
-void runtime_dispatch_ints(
+void
+runtime_dispatch_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
@@ -138,14 +156,16 @@ void runtime_dispatch_ints(
 // static_sorter_ints
 //   helper: drives DSorter<Tag> through its two-argument call operator.
 template<typename Tag>
-void static_sorter_ints(
+void
+static_sorter_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
     DSorter<Tag> instance;
 
-    instance(_first, _last);
+    instance(_first,
+             _last);
 
     return;
 }
@@ -153,12 +173,15 @@ void static_sorter_ints(
 // free_sort_ints
 //   helper: drives the compile-time free sort(Tag(), first, last) overload.
 template<typename Tag>
-void free_sort_ints(
+void
+free_sort_ints(
     std::vector<int>::iterator _first,
     std::vector<int>::iterator _last
 )
 {
-    sort(Tag(), _first, _last);
+    sort(Tag(),
+         _first,
+         _last);
 
     return;
 }
@@ -166,12 +189,15 @@ void free_sort_ints(
 // free_sort_ints_raw
 //   helper: the compile-time free overload over raw pointers.
 template<typename Tag>
-void free_sort_ints_raw(
+void
+free_sort_ints_raw(
     int* _first,
     int* _last
 )
 {
-    sort(Tag(), _first, _last);
+    sort(Tag(),
+         _first,
+         _last);
 
     return;
 }
@@ -185,7 +211,8 @@ class dynamic_sorter_adapter
 public:
     // dynamic_sorter_adapter
     //   ctor: binds the wrapped DSorter to _algorithm.
-    explicit dynamic_sorter_adapter(
+    explicit
+    dynamic_sorter_adapter(
         DSortAlgorithm _algorithm
     )
         : m_sorter(_algorithm)
@@ -200,7 +227,8 @@ public:
         Iterator _last
     ) const
     {
-        m_sorter(_first, _last);
+        m_sorter(_first,
+                 _last);
 
         return;
     }
@@ -217,7 +245,8 @@ class free_runtime_sort_adapter
 public:
     // free_runtime_sort_adapter
     //   ctor: binds the adapter to _algorithm.
-    explicit free_runtime_sort_adapter(
+    explicit
+    free_runtime_sort_adapter(
         DSortAlgorithm _algorithm
     )
         : m_algorithm(_algorithm)
@@ -232,7 +261,9 @@ public:
         Iterator _last
     ) const
     {
-        sort(m_algorithm, _first, _last);
+        sort(m_algorithm,
+             _first,
+             _last);
 
         return;
     }
@@ -241,50 +272,99 @@ private:
     DSortAlgorithm m_algorithm;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // selector - DSortAlgorithm
-bool tests_sort_dispatch_algorithm_enumerators();
-bool tests_sort_dispatch_algorithm_underlying_type();
+bool
+tests_sort_dispatch_algorithm_enumerators();
+
+bool
+tests_sort_dispatch_algorithm_underlying_type();
 
 // tags - the six algorithm tags
-bool tests_sort_dispatch_tag_properties();
-bool tests_sort_dispatch_tag_names();
-bool tests_sort_dispatch_tag_values();
-bool tests_sort_dispatch_tag_apply();
-bool tests_sort_dispatch_is_sort_tag();
-bool tests_sort_dispatch_default_tag();
+bool
+tests_sort_dispatch_tag_properties();
+
+bool
+tests_sort_dispatch_tag_names();
+
+bool
+tests_sort_dispatch_tag_values();
+
+bool
+tests_sort_dispatch_tag_apply();
+
+bool
+tests_sort_dispatch_is_sort_tag();
+
+bool
+tests_sort_dispatch_default_tag();
 
 // bridge - sort_algorithm_traits / properties_of / name_of
-bool tests_sort_dispatch_algorithm_traits();
-bool tests_sort_dispatch_algorithm_tag_alias();
-bool tests_sort_dispatch_properties_of();
-bool tests_sort_dispatch_name_of();
-bool tests_sort_dispatch_unrecognised_enumerator();
+bool
+tests_sort_dispatch_algorithm_traits();
+
+bool
+tests_sort_dispatch_algorithm_tag_alias();
+
+bool
+tests_sort_dispatch_properties_of();
+
+bool
+tests_sort_dispatch_name_of();
+
+bool
+tests_sort_dispatch_unrecognised_enumerator();
 
 // runtime - internal::dispatch_runtime
-bool tests_sort_dispatch_runtime_every_case();
-bool tests_sort_dispatch_runtime_unrecognised_is_noop();
-bool tests_sort_dispatch_runtime_battery();
+bool
+tests_sort_dispatch_runtime_every_case();
+
+bool
+tests_sort_dispatch_runtime_unrecognised_is_noop();
+
+bool
+tests_sort_dispatch_runtime_battery();
 
 // DSorter - DSorter<tag> / DSorter<DDynamicAlgorithm>
-bool tests_sort_dispatch_sorter_static_surface();
-bool tests_sort_dispatch_sorter_static_calls();
-bool tests_sort_dispatch_sorter_dynamic_construction();
-bool tests_sort_dispatch_sorter_dynamic_rebinding();
-bool tests_sort_dispatch_sorter_dynamic_properties();
-bool tests_sort_dispatch_sorter_ordered_overloads();
+bool
+tests_sort_dispatch_sorter_static_surface();
+
+bool
+tests_sort_dispatch_sorter_static_calls();
+
+bool
+tests_sort_dispatch_sorter_dynamic_construction();
+
+bool
+tests_sort_dispatch_sorter_dynamic_rebinding();
+
+bool
+tests_sort_dispatch_sorter_dynamic_properties();
+
+bool
+tests_sort_dispatch_sorter_ordered_overloads();
 
 // entry - the six free sort() overloads
-bool tests_sort_dispatch_entry_compile_time_forms();
-bool tests_sort_dispatch_entry_runtime_forms();
-bool tests_sort_dispatch_entry_default_tag();
-bool tests_sort_dispatch_entry_battery();
-bool tests_sort_dispatch_entry_pointer_iterators();
+bool
+tests_sort_dispatch_entry_compile_time_forms();
+
+bool
+tests_sort_dispatch_entry_runtime_forms();
+
+bool
+tests_sort_dispatch_entry_default_tag();
+
+bool
+tests_sort_dispatch_entry_battery();
+
+bool
+tests_sort_dispatch_entry_pointer_iterators();
 
 #ifdef DTEST_SPEC_MODE
 

@@ -1,10 +1,9 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                              insertion_sort_common.hpp
 *
-*   The primitives every insertion sort is built from, sequential or otherwise.
-* An insertion sort is a driver wrapped around two operations: place one
-* element into the ordered run behind it, and do that for each element of a
-* run.
+* The primitives every insertion sort is built from, sequential or otherwise.
+*   An insertion sort is a driver wrapped around two operations: place one
+* element into the ordered run behind it, and do that for each element of a run.
 *
 *     - The sequential driver (insertion_sort.hpp) places every element of
 *       [0, count) into the run growing behind it.  One sweep is the whole
@@ -21,22 +20,36 @@
 *     - quick_sort.hpp calls into this family for the sub-ranges it stops
 *       subdividing, where insertion's low constant factor wins outright.
 *
-*   PLACEMENT SHIFTS; IT DOES NOT SWAP.  The candidate is moved out once, the
-* run is assigned over the slot it vacated, and it is moved back - k+2 element
+*   Placement shifts; it does not swap. The candidate is moved out once, the run
+* is assigned over the slot it vacated, and it is moved back - k+2 element
 * assignments to travel k places, against the 3k a chain of swaps would cost.
-* This is what separates insertion from bubble in cost rather than in shape,
-* and it is why insertion_place holds the candidate rather than calling
+* This is what separates insertion from bubble in cost rather than in shape, and
+* it is why insertion_place holds the candidate rather than calling
 * bubble_compare_exchange in a loop.
 *
-*   STABILITY LIVES IN THE SCAN.  Placement stops at the first element the
-* candidate does NOT strictly precede, so a candidate never travels past an
+*   Stability lives in the scan. Placement stops at the first element the
+* candidate does not strictly precede, so a candidate never travels past an
 * equivalent and equal elements keep their input order.
+*
+* HOW TO USE
+* ----------
+*   A caller sorting a range includes insertion_sort.hpp instead; this header is
+* for the drivers. insertion_sort_traits holds the family's properties, and the
+* primitives (insertion_place, insertion_pass) are in internal::.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/sort/insertion_sort_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.10
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -52,7 +65,7 @@ TABLE OF CONTENTS
 #define DJINTERP_UTIL_SORT_INSERTION_SORT_COMMON_HPP 1
 
 // std
-#include <iterator>               // std::iterator_traits
+#include <iterator>  // std::iterator_traits
 // djinterp
 #include "../../djinterp.hpp"  // framework root
 
@@ -86,22 +99,36 @@ struct insertion_sort_traits
 
 NS_INTERNAL
 
-    // insertion_place
-    //   function: places the element at _index into the ordered run
-    // [_lower, _index) and returns the index it landed at.
-    //
-    //   The candidate is compared in place first, so an element already in
-    // order relative to its predecessor is never moved out at all - that test
-    // is what gives ordered input its O(n) best case and its zero writes.
-    //
-    //   Otherwise the candidate is held while the run is assigned forward over
-    // the slot it vacated.  The loop stops at the first element the candidate
-    // does not strictly precede, which is what keeps equivalents in their
-    // input order.
+    /**
+     * @brief Places the element at _index into the ordered run [_lower, _index)
+     *        and returns the index it landed at.
+     *
+     * @note The candidate is compared in place first, so an element already in
+     *       order relative to its predecessor is never moved out at all - that
+     *       test is what gives ordered input its O(n) best case and its zero
+     *       writes.
+     *
+     * @note Otherwise the candidate is held while the run is assigned forward
+     *       over the slot it vacated. The loop stops at the first element the
+     *       candidate does not strictly precede, which is what keeps
+     *       equivalents in their input order.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Difference      the iterator's difference type.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element; the indices count
+     *                            from it.
+     * @param[in] _lower          the ordered run's first index.
+     * @param[in] _index          the element's index; [_lower, _index) is
+     *                            ordered.
+     * @param[in] _comparator     the comparison, a strict weak order.
+     * @return the index it landed at.
+     */
     template<typename RandomIterator,
              typename Difference,
              typename Comparator>
-    Difference insertion_place(
+    Difference
+    insertion_place(
         RandomIterator _first,
         Difference     _lower,
         Difference     _index,
@@ -120,7 +147,8 @@ NS_INTERNAL
         }
 
         // already in order relative to its predecessor: the O(n) best case
-        if (!_comparator(_first[_index], _first[_index - 1]))
+        if (!_comparator(_first[_index],
+                         _first[_index - 1]))
         {
             return _index;
         }
@@ -134,7 +162,8 @@ NS_INTERNAL
 
         // walk back over everything the candidate strictly precedes
         while ( (hole > _lower) &&
-                (_comparator(candidate, _first[hole - 1])) )
+                (_comparator(candidate,
+                             _first[hole - 1])) )
         {
             _first[hole] = _first[hole - 1];
 
@@ -146,20 +175,31 @@ NS_INTERNAL
         return hole;
     }
 
-    // insertion_pass
-    //   function: sorts the run [_begin, _end) by placing each of its elements
-    // into the ordered prefix growing behind it.
-    //
-    //   One sweep is the whole sort, which is where this differs from
-    // bubble_pass: that one must be called until it reports no exchange, this
-    // one is called once.
-    //
-    //   The caller owns the range; a pass does not check it, because it is
-    // called by a driver that checked once per sort.
+    /**
+     * @brief Sorts the run [_begin, _end) by placing each of its elements into
+     *        the ordered prefix growing behind it.
+     *
+     * @note One sweep is the whole sort, which is where this differs from
+     *       bubble_pass: that one must be called until it reports no exchange,
+     *       this one is called once.
+     *
+     * @note The caller owns the range; a pass does not check it, because it is
+     *       called by a driver that checked once per sort.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Difference      the iterator's difference type.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element; the indices count
+     *                            from it.
+     * @param[in] _begin          the run's first index.
+     * @param[in] _end            one past the run's last index.
+     * @param[in] _comparator     the comparison, a strict weak order.
+     */
     template<typename RandomIterator,
              typename Difference,
              typename Comparator>
-    void insertion_pass(
+    void
+    insertion_pass(
         RandomIterator _first,
         Difference     _begin,
         Difference     _end,

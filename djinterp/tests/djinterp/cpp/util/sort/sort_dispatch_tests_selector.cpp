@@ -7,16 +7,18 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_algorithm_enumerators
-bool tests_sort_dispatch_algorithm_enumerators()
+bool
+tests_sort_dispatch_algorithm_enumerators()
 {
     verdict result;
 
@@ -43,7 +45,8 @@ bool tests_sort_dispatch_algorithm_enumerators()
 }
 
 // tests_sort_dispatch_algorithm_underlying_type
-bool tests_sort_dispatch_algorithm_underlying_type()
+bool
+tests_sort_dispatch_algorithm_underlying_type()
 {
     verdict result;
 

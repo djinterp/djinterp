@@ -27,24 +27,34 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  HELPERS
+    -------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_MONOID_TESTS_
 #define DJINTERP_TESTS_SORT_MONOID_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less
+#include <type_traits>  // std::is_same, std::is_same, std::is_convertible
+#include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort_monoid.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort_monoid.hpp"  // DSortedRun
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // DKeyedValue, keyed_value_less, make_keyed
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -62,9 +72,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   HELPERS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // DIntRun
 //   type: the run under test in most cases - ints in the subsystem's default
@@ -80,7 +91,8 @@ typedef DSortedRun<DKeyedValue, keyed_value_less> DKeyedRun;
 //   function: builds a vector<int> from a C array, so the test bodies stay
 // free of aggregate-initialisation noise.
 inline
-std::vector<int> ints_of(
+std::vector<int>
+ints_of(
     const int*  _values,
     std::size_t _count
 )
@@ -101,7 +113,8 @@ std::vector<int> ints_of(
 // keyed_of
 //   function: builds a vector<DKeyedValue> from parallel key and tag arrays.
 inline
-std::vector<DKeyedValue> keyed_of(
+std::vector<DKeyedValue>
+keyed_of(
     const int*  _keys,
     const int*  _tags,
     std::size_t _count
@@ -114,46 +127,86 @@ std::vector<DKeyedValue> keyed_of(
 
     for (i = 0; i < _count; ++i)
     {
-        result.push_back(make_keyed(_keys[i], _tags[i]));
+        result.push_back(make_keyed(_keys[i],
+                                    _tags[i]));
     }
 
     return result;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // run - DSortedRun
-bool tests_sort_monoid_run_default_construction();
-bool tests_sort_monoid_run_comparator_construction();
-bool tests_sort_monoid_run_adopting_construction();
-bool tests_sort_monoid_run_accessors();
-bool tests_sort_monoid_run_value_semantics();
+bool
+tests_sort_monoid_run_default_construction();
+
+bool
+tests_sort_monoid_run_comparator_construction();
+
+bool
+tests_sort_monoid_run_adopting_construction();
+
+bool
+tests_sort_monoid_run_accessors();
+
+bool
+tests_sort_monoid_run_value_semantics();
 
 // merge - internal::merge_sorted_helper
-bool tests_sort_monoid_merge_interleaves();
-bool tests_sort_monoid_merge_empty_operands();
-bool tests_sort_monoid_merge_exhaustion_tails();
-bool tests_sort_monoid_merge_is_stable();
+bool
+tests_sort_monoid_merge_interleaves();
+
+bool
+tests_sort_monoid_merge_empty_operands();
+
+bool
+tests_sort_monoid_merge_exhaustion_tails();
+
+bool
+tests_sort_monoid_merge_is_stable();
 
 // algebra - semigroup / monoid registration and laws
-bool tests_sort_monoid_semigroup_registration();
-bool tests_sort_monoid_monoid_registration();
-bool tests_sort_monoid_mappend_merges();
-bool tests_sort_monoid_mempty_is_identity();
-bool tests_sort_monoid_identity_laws();
-bool tests_sort_monoid_associativity();
-bool tests_sort_monoid_mconcat_is_merge_sort();
+bool
+tests_sort_monoid_semigroup_registration();
+
+bool
+tests_sort_monoid_monoid_registration();
+
+bool
+tests_sort_monoid_mappend_merges();
+
+bool
+tests_sort_monoid_mempty_is_identity();
+
+bool
+tests_sort_monoid_identity_laws();
+
+bool
+tests_sort_monoid_associativity();
+
+bool
+tests_sort_monoid_mconcat_is_merge_sort();
 
 // factories - make / adopt / singleton / to_singleton_runs
-bool tests_sort_monoid_make_sorted_run();
-bool tests_sort_monoid_make_sorted_run_default();
-bool tests_sort_monoid_adopt_sorted_run();
-bool tests_sort_monoid_singleton_run();
-bool tests_sort_monoid_to_singleton_runs();
+bool
+tests_sort_monoid_make_sorted_run();
+
+bool
+tests_sort_monoid_make_sorted_run_default();
+
+bool
+tests_sort_monoid_adopt_sorted_run();
+
+bool
+tests_sort_monoid_singleton_run();
+
+bool
+tests_sort_monoid_to_singleton_runs();
 
 #ifdef DTEST_SPEC_MODE
 

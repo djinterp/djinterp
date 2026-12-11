@@ -7,16 +7,22 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>    // std::stable_sort
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less, std::greater
+#include <type_traits>  // std::is_same, std::is_same
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_view_tests.hpp"
-
+#include "./sort_view_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_view_default_terminal_applies
-bool tests_sort_view_default_terminal_applies()
+bool
+tests_sort_view_default_terminal_applies()
 {
     verdict          result;
     std::vector<int> source;
@@ -29,7 +35,9 @@ bool tests_sort_view_default_terminal_applies()
     source   = view_sample();
     expected = source;
 
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     //   The terminal drains the upstream view into a vector and orders it
     // with the element type's DEFAULT comparator - ascending.  Driving
@@ -41,7 +49,8 @@ bool tests_sort_view_default_terminal_applies()
 
     //   The upstream is not disturbed: the terminal owns the vector it
     // builds.
-    result.check(ranges_equal(source, view_sample()));
+    result.check(ranges_equal(source,
+                              view_sample()));
 
     //   The element type of the result follows the view's value_type, not
     // the source container's.  A transform that changes the values must be
@@ -55,7 +64,9 @@ bool tests_sort_view_default_terminal_applies()
         expected[i] = -expected[i];
     }
 
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     result.check(ranges_equal(
         terminal.apply(source | ::djinterp::transform(negate_int())),
@@ -67,29 +78,36 @@ bool tests_sort_view_default_terminal_applies()
 }
 
 // tests_sort_view_with_terminal_applies
-bool tests_sort_view_with_terminal_applies()
+bool
+tests_sort_view_with_terminal_applies()
 {
     verdict          result;
     std::vector<int> source;
     std::vector<int> expected;
 
     ::djinterp::internal::DSortWithTerminal<std::greater<int> > descending(
-        std::greater<int>(), DSortAlgorithm::quick);
+        std::greater<int>(),
+        DSortAlgorithm::quick);
 
     ::djinterp::internal::DSortWithTerminal<std::less<int> > ascending(
-        std::less<int>(), DSortAlgorithm::merge);
+        std::less<int>(),
+        DSortAlgorithm::merge);
 
     source   = view_sample();
     expected = source;
 
-    std::stable_sort(expected.begin(), expected.end(), std::greater<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::greater<int>());
 
     //   DSortWithTerminal carries an explicit comparator, stored by value.
     result.check(ranges_equal(
         descending.apply(source | ::djinterp::transform(identity_int())),
         expected));
 
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     result.check(ranges_equal(
         ascending.apply(source | ::djinterp::transform(identity_int())),
@@ -106,7 +124,8 @@ bool tests_sort_view_with_terminal_applies()
 }
 
 // tests_sort_view_terminal_algorithm_selection
-bool tests_sort_view_terminal_algorithm_selection()
+bool
+tests_sort_view_terminal_algorithm_selection()
 {
     verdict          result;
     std::vector<int> source;
@@ -125,21 +144,24 @@ bool tests_sort_view_terminal_algorithm_selection()
     source   = view_sample();
     expected = source;
 
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     //   The stored algorithm is forwarded to DSorter<DDynamicAlgorithm>, so
     // every enumerator must work and all six must agree on the answer.
     for (i = 0; i < 6; ++i)
     {
         result.check(ranges_equal(
-            ::djinterp::internal::DSortDefaultTerminal(every[i]).apply(
-                source | ::djinterp::transform(identity_int())),
+            ::djinterp::internal::DSortDefaultTerminal(every[i])
+                .apply(source | ::djinterp::transform(identity_int())),
             expected));
 
         result.check(ranges_equal(
             ::djinterp::internal::DSortWithTerminal<std::less<int> >(
-                std::less<int>(), every[i]).apply(
-                    source | ::djinterp::transform(identity_int())),
+                std::less<int>(),
+                every[i])
+                .apply(source | ::djinterp::transform(identity_int())),
             expected));
     }
 
@@ -149,15 +171,16 @@ bool tests_sort_view_terminal_algorithm_selection()
     // a diagnostic, so the behaviour is pinned here.
     result.check(ranges_equal(
         ::djinterp::internal::DSortDefaultTerminal(
-            unrecognised_view_algorithm()).apply(
-                source | ::djinterp::transform(identity_int())),
+            unrecognised_view_algorithm())
+            .apply(source | ::djinterp::transform(identity_int())),
         view_sample()));
 
     return result.ok();
 }
 
 // tests_sort_view_terminal_empty_pipeline
-bool tests_sort_view_terminal_empty_pipeline()
+bool
+tests_sort_view_terminal_empty_pipeline()
 {
     verdict          result;
     std::vector<int> empty;
@@ -167,7 +190,8 @@ bool tests_sort_view_terminal_empty_pipeline()
         DSortAlgorithm::quick);
 
     ::djinterp::internal::DSortWithTerminal<std::greater<int> > descending(
-        std::greater<int>(), DSortAlgorithm::heap);
+        std::greater<int>(),
+        DSortAlgorithm::heap);
 
     //   A pipeline that yields nothing produces an empty vector, and the
     // DSorter is handed an empty range - the case that would fault if
@@ -196,7 +220,8 @@ bool tests_sort_view_terminal_empty_pipeline()
 }
 
 // tests_sort_view_terminal_is_recognised
-bool tests_sort_view_terminal_is_recognised()
+bool
+tests_sort_view_terminal_is_recognised()
 {
     verdict result;
 

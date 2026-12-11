@@ -7,10 +7,14 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::sort, std::stable_sort, std::reverse
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_tests.hpp"
-
+#include "./sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
@@ -20,7 +24,8 @@ NS_TESTING
 // the six run-time selectors, the six tags and the six named entry points -
 // and reports whether every result equals _reference.
 static
-bool every_form_agrees(
+bool
+every_form_agrees(
     const std::vector<int>& _source,
     const std::vector<int>& _reference
 )
@@ -44,65 +49,99 @@ bool every_form_agrees(
     for (j = 0; j < 6; ++j)
     {
         c = _source;
-        sort(every[j], c.begin(), c.end());
-        ok = (ok && (c == _reference));
+        sort(every[j],
+             c.begin(),
+             c.end());
+        ok = ( (ok) &&
+               (c == _reference) );
     }
 
     //   The compile-time family, over the same input.
     c = _source;
-    sort(DBubbleSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DBubbleSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    sort(DSelectionSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DSelectionSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    sort(DInsertionSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DInsertionSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    sort(DMergeSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DMergeSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    sort(DQuickSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DQuickSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    sort(DHeapSortTag(), c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    sort(DHeapSortTag(),
+         c.begin(),
+         c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     //   And the six named entry points.
     c = _source;
-    bubble_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    bubble_sort(c.begin(),
+                c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    selection_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    selection_sort(c.begin(),
+                   c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    insertion_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    insertion_sort(c.begin(),
+                   c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    merge_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    merge_sort(c.begin(),
+               c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    quick_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    quick_sort(c.begin(),
+               c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     c = _source;
-    heap_sort(c.begin(), c.end());
-    ok = (ok && (c == _reference));
+    heap_sort(c.begin(),
+              c.end());
+    ok = ( (ok) &&
+           (c == _reference) );
 
     return ok;
 }
 
 // tests_sort_facade_every_algorithm_agrees
-bool tests_sort_facade_every_algorithm_agrees()
+bool
+tests_sort_facade_every_algorithm_agrees()
 {
     bool             ok;
     std::vector<int> source;
@@ -136,16 +175,20 @@ bool tests_sort_facade_every_algorithm_agrees()
         }
 
         reference = source;
-        std::sort(reference.begin(), reference.end());
+        std::sort(reference.begin(),
+                  reference.end());
 
-        ok = (ok && every_form_agrees(source, reference));
+        ok = ( (ok) &&
+               (every_form_agrees(source,
+                                  reference)) );
     }
 
     return ok;
 }
 
 // tests_sort_facade_dispatch_and_monoid_agree
-bool tests_sort_facade_dispatch_and_monoid_agree()
+bool
+tests_sort_facade_dispatch_and_monoid_agree()
 {
     bool             ok;
     std::vector<int> source;
@@ -174,32 +217,39 @@ bool tests_sort_facade_dispatch_and_monoid_agree()
         }
 
         reference = source;
-        std::stable_sort(reference.begin(), reference.end());
+        std::stable_sort(reference.begin(),
+                         reference.end());
 
-        ok = (ok && (mconcat(to_singleton_runs(source)).data() ==
-                     reference));
-        ok = (ok && (make_sorted_run(source).data() == reference));
-        ok = (ok && (make_sorted_run(source, std::less<int>()).data() ==
-                     reference));
+        ok = ( (ok) &&
+               (mconcat(to_singleton_runs(source)).data() == reference) );
+        ok = ( (ok) &&
+               (make_sorted_run(source).data() == reference) );
+        ok = ( (ok) &&
+               (make_sorted_run(source,
+                                std::less<int>()).data() == reference) );
 
         //   Two runs built from the halves of the input, merged through the
         // algebra, must equal the sort of the whole.
-        ok = (ok && (mappend(
-                         make_sorted_run(std::vector<int>(
-                             source.begin(),
-                             source.begin() +
-                                 static_cast<std::ptrdiff_t>(length / 2))),
-                         make_sorted_run(std::vector<int>(
-                             source.begin() +
-                                 static_cast<std::ptrdiff_t>(length / 2),
-                             source.end()))).data() == reference));
+        ok = ( (ok) &&
+               (mappend(
+                    make_sorted_run(
+                        std::vector<int>(
+                            source.begin(),
+                            source.begin() +
+                                static_cast<std::ptrdiff_t>(length / 2))),
+                    make_sorted_run(
+                        std::vector<int>(
+                            source.begin() +
+                                static_cast<std::ptrdiff_t>(length / 2),
+                            source.end()))).data() == reference) );
     }
 
     return ok;
 }
 
 // tests_sort_facade_comparator_algebra_end_to_end
-bool tests_sort_facade_comparator_algebra_end_to_end()
+bool
+tests_sort_facade_comparator_algebra_end_to_end()
 {
     bool             ok;
     std::vector<int> data;
@@ -218,19 +268,23 @@ bool tests_sort_facade_comparator_algebra_end_to_end()
     data.push_back(9);
 
     ascending = data;
-    std::stable_sort(ascending.begin(), ascending.end());
+    std::stable_sort(ascending.begin(),
+                     ascending.end());
 
     descending = ascending;
-    std::reverse(descending.begin(), descending.end());
+    std::reverse(descending.begin(),
+                 descending.end());
 
-    ok = (ok && is_comparator<std::less<int>, int>::value);
+    ok = ( (ok) &&
+           (is_comparator<std::less<int>, int>::value) );
 
     //   Through an algorithm.
     data = ascending;
     heap_sort(data.begin(),
               data.end(),
               ::djinterp::natural<int>() | ::djinterp::reversed());
-    ok = (ok && (data == descending));
+    ok = ( (ok) &&
+           (data == descending) );
 
     //   Through the compile-time dispatch surface.
     data = descending;
@@ -238,7 +292,8 @@ bool tests_sort_facade_comparator_algebra_end_to_end()
          data.begin(),
          data.end(),
          ::djinterp::natural<int>());
-    ok = (ok && (data == ascending));
+    ok = ( (ok) &&
+           (data == ascending) );
 
     //   Through the run-time dispatch surface.
     data = ascending;
@@ -246,7 +301,8 @@ bool tests_sort_facade_comparator_algebra_end_to_end()
          data.begin(),
          data.end(),
          ::djinterp::natural<int>() | ::djinterp::reversed());
-    ok = (ok && (data == descending));
+    ok = ( (ok) &&
+           (data == descending) );
 
     //   Through a DSorter's ordered overload, where the composed comparator
     // is itself wrapped by an DOrderComparator.
@@ -256,14 +312,16 @@ bool tests_sort_facade_comparator_algebra_end_to_end()
         data.end(),
         ::djinterp::natural<int>() | ::djinterp::reversed(),
         sort_order::descending);
-    ok = (ok && (data == ascending));
+    ok = ( (ok) &&
+           (data == ascending) );
 
     //   And through the monoid, whose runs are parameterised on the
     // comparator type.
-    ok = (ok && (make_sorted_run(
-                     data,
-                     ::djinterp::natural<int>() |
-                         ::djinterp::reversed()).data() == descending));
+    ok = ( (ok) &&
+           (make_sorted_run(
+                data,
+                ::djinterp::natural<int>() | ::djinterp::reversed()).data() ==
+                descending) );
 
     return ok;
 }

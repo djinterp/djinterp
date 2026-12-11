@@ -1,24 +1,23 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                        sort_monoid.hpp
 *
-*   The merge monoid: where the sort subsystem joins the functional algebra.
-* Sorting does not fit the Functor / Monad / Comonad cluster - it fixes the
+* The merge monoid: where the sort subsystem joins the functional algebra.
+*   Sorting does not fit the Functor / Monad / Comonad cluster - it fixes the
 * element type, rearranges rather than maps, and must see the whole sequence
-* before it yields anything.  It does fit Semigroup and Monoid: two sorted runs
-* combine, associatively, by merging, and the empty run is the identity.
-* "Sorted runs under merge" is a monoid, and mconcat over a Foldable of
-* singleton runs is a merge sort - bottom-up, written entirely in the
-* functional vocabulary.
+* before it yields anything. It does fit Semigroup and Monoid: two sorted runs
+* combine, associatively, by merging, and the empty run is the identity. "Sorted
+* runs under merge" is a monoid, and mconcat over a Foldable of singleton runs
+* is a merge sort - bottom-up, written entirely in the functional vocabulary.
 *
 *   DSortedRun<Type, Compare> is the newtype that carries the algebra: a
 * value-semantic sequence holding its elements in Compare order, together with
-* the Compare that ordered them.  It specializes both protocols against the
+* the Compare that ordered them. It specializes both protocols against the
 * SFINAE-hooked primaries of semigroup.hpp and monoid.hpp,
 *
 *     - semigroup_traits : combine is a stable merge of the two runs
 *     - monoid_traits    : empty is the empty run, the identity for merge
 *
-* so the rest of the monoid surface works on it unchanged:
+*   so the rest of the monoid surface works on it unchanged:
 *
 *     std::vector<DSortedRun<int> > runs =
 *         to_singleton_runs(std::vector<int>{ 5, 2, 8, 1, 9, 3 });
@@ -27,35 +26,52 @@
 *
 *   The algebra assumes one ordering: every run combined with another should
 * share the same Compare semantics, as monoid.hpp's numeric and container
-* monoids assume one operation per type.  combine is identity-exact even for a
+* monoids assume one operation per type. combine is identity-exact even for a
 * stateful Compare - an empty operand is returned as it is, so its
 * default-constructed comparator is never consulted.
 *
 *   mempty, and so mconcat, needs a Compare that default-constructs: the
 * identity is the empty run, and it carries a default-constructed comparator.
 * std::less, std::greater and natural<T>() do; the algebra's adapters -
-* reversed, by_key, then - do not, so a fold over runs ordered by one of
-* those starts from the first run with mappend rather than from mempty.
+* reversed, by_key, then - do not, so a fold over runs ordered by one of those
+* starts from the first run with mappend rather than from mempty.
 *
 *   The header requires C++11, as the functional protocols it specializes do;
 * before C++11 it is empty.
+*
+* HOW TO USE
+* ----------
+*   Make runs with make_sorted_run (which sorts), adopt_sorted_run (which trusts
+* the order), singleton_run or to_singleton_runs; combine them with mappend, or
+* fold a sequence of them with mconcat; data() is the merged sequence. The
+* example above shows all three.
+*
+* OPTIONS
+* -------
+*   The comparator, a template argument of DSortedRun given to each run.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/sort/sort_monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  SORTED RUN                DSortedRun<Type, Compare>
-2.  MERGE PRIMITIVE           internal::merge_sorted_helper
-3.  ALGEBRA REGISTRATION      semigroup_traits<DSortedRun<...> >,
-                              monoid_traits<DSortedRun<...> >
-4.  FACTORIES                 make_sorted_run, adopt_sorted_run,
-                              singleton_run, to_singleton_runs
+1.  SORTED RUN
+    ----------
+2.  MERGE PRIMITIVE
+    ---------------
+3.  ALGEBRA REGISTRATION
+    --------------------
+4.  FACTORIES
+    ---------
 */
 
 #ifndef DJINTERP_UTIL_SORT_MONOID_HPP
@@ -67,11 +83,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>                         // std::size_t
-#include <functional>                      // std::less
-#include <type_traits>                     // std::true_type
-#include <utility>                         // std::move
-#include <vector>                          // std::vector
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less
+#include <type_traits>  // std::true_type
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp
 #include "../../functional/semigroup.hpp"  // semigroup_traits, mappend
 #include "../../functional/monoid.hpp"     // monoid_traits, mempty, mconcat
@@ -103,28 +119,38 @@ public:
     typedef Compare           compare_type;
     typedef std::vector<Type> container_type;
 
-    // DSortedRun
-    //   constructor: the empty run, the monoid identity, with a
-    // default-constructed comparator.
+    /**
+     * @brief Constructs the empty run, the monoid's identity, with a default
+     *        comparator.
+     */
     DSortedRun()
         : m_data(),
           m_compare()
     {}
 
-    // DSortedRun
-    //   constructor: an empty run carrying _compare.
-    explicit DSortedRun(
+    /**
+     * @brief Constructs an empty run that carries a comparator.
+     *
+     * @param[in] _compare  the comparator.
+     */
+    explicit
+    DSortedRun(
         const Compare& _compare
     )
         : m_data(),
           m_compare(_compare)
     {}
 
-    // DSortedRun
-    //   constructor: adopts _sorted_data, which must ALREADY be sorted under
-    // _compare.  The trailing bool only tells this zero-cost constructor
-    // apart from a sorting one; passing unsorted data breaks the invariant.
-    // make_sorted_run sorts and then wraps.
+    /**
+     * @brief Adopts data already sorted under a comparator, at no cost;
+     *        make_sorted_run sorts and then wraps.
+     *
+     * @note The unnamed bool only tells this constructor from a sorting one;
+     *       data not in order breaks the run's invariant.
+     *
+     * @param[in] _sorted_data  the elements, in order.
+     * @param[in] _compare      the comparator they are ordered by.
+     */
     DSortedRun(
         container_type _sorted_data,
         const Compare& _compare,
@@ -134,32 +160,44 @@ public:
           m_compare(_compare)
     {}
 
-    // data
-    //   function: the elements, in order.
+    /**
+     * @brief Gives the elements.
+     *
+     * @return the elements, in order.
+     */
     D_NODISCARD
     const container_type& data() const
     {
         return m_data;
     }
 
-    // compare
-    //   function: the comparator that orders them.
+    /**
+     * @brief Gives the comparator that orders the elements.
+     *
+     * @return the comparator.
+     */
     D_NODISCARD
     const Compare& compare() const
     {
         return m_compare;
     }
 
-    // size
-    //   function: the number of elements.
+    /**
+     * @brief Counts the elements.
+     *
+     * @return how many.
+     */
     D_NODISCARD
     std::size_t size() const
     {
         return m_data.size();
     }
 
-    // empty
-    //   function: whether this is the identity, the empty run.
+    /**
+     * @brief Tells whether this is the identity, the empty run.
+     *
+     * @return true if it has no element.
+     */
     D_NODISCARD
     bool empty() const
     {
@@ -178,18 +216,27 @@ private:
 
 NS_INTERNAL
 
-    // merge_sorted_helper
-    //   function: the stable two-pointer merge of two vectors already ordered
-    // by _compare, into one ordered vector.
-    //
-    //   An element of _b is taken first only when it STRICTLY precedes the
-    // element of _a it is compared with; on equivalence _a's goes first.  That
-    // keeps equivalent elements in a-then-b order, which is what makes the
-    // merge - and every mconcat built on it - stable.  It is the rule
-    // merge_runs follows in merge_sort_common.hpp, for the same reason.
+    /**
+     * @brief Merges two vectors ordered by a comparator into one ordered
+     *        vector, two pointers at a time, stably.
+     *
+     * @note An element of `_b` goes first only when it strictly precedes the
+     *       element of `_a` it is compared with; on a tie `_a`'s goes first.
+     *       That keeps equivalent elements in a-then-b order, which makes the
+     *       merge, and every mconcat built on it, stable: the rule merge_runs
+     *       follows in merge_sort_common.hpp, for the same reason.
+     *
+     * @tparam    Type      the element type.
+     * @tparam    Compare   a strict weak order on Type.
+     * @param[in] _a        the first vector, in order.
+     * @param[in] _b        the second vector, in order.
+     * @param[in] _compare  the comparator.
+     * @return the merged vector.
+     */
     template<typename Type,
              typename Compare>
-    std::vector<Type> merge_sorted_helper(
+    std::vector<Type>
+    merge_sorted_helper(
         const std::vector<Type>& _a,
         const std::vector<Type>& _b,
         const Compare&           _compare
@@ -210,7 +257,8 @@ NS_INTERNAL
         while ( (i < _a.size()) &&
                 (j < _b.size()) )
         {
-            if (_compare(_b[j], _a[i]))
+            if (_compare(_b[j],
+                         _a[i]))
             {
                 result.push_back(_b[j]);
 
@@ -225,12 +273,16 @@ NS_INTERNAL
         }
 
         // at most one of the two tails is non-empty
-        result.insert(result.end(), _a.begin() + static_cast<
-                          typename std::vector<Type>::difference_type>(i),
-                      _a.end());
-        result.insert(result.end(), _b.begin() + static_cast<
-                          typename std::vector<Type>::difference_type>(j),
-                      _b.end());
+        result.insert(
+            result.end(),
+            _a.begin() +
+                static_cast<typename std::vector<Type>::difference_type>(i),
+            _a.end());
+        result.insert(
+            result.end(),
+            _b.begin() +
+                static_cast<typename std::vector<Type>::difference_type>(j),
+            _b.end());
 
         return result;
     }
@@ -259,6 +311,14 @@ struct semigroup_traits<DSortedRun<Type, Compare>, void>
 {
     using is_specialized = std::true_type;
 
+    /**
+     * @brief Combines two runs into one: the semigroup's operation, a stable
+     *        merge.
+     *
+     * @param[in] _a  the first run.
+     * @param[in] _b  the second run.
+     * @return the merged run; either run as it is where the other is empty.
+     */
     static
     DSortedRun<Type, Compare> combine(
         const DSortedRun<Type, Compare>& _a,
@@ -275,12 +335,12 @@ struct semigroup_traits<DSortedRun<Type, Compare>, void>
             return _a;
         }
 
-        return DSortedRun<Type, Compare>(
-            internal::merge_sorted_helper(_a.data(),
-                                          _b.data(),
-                                          _a.compare()),
-            _a.compare(),
-            true);
+        return DSortedRun<Type, Compare>(internal::merge_sorted_helper(
+                                                       _a.data(),
+                                                       _b.data(),
+                                                       _a.compare()),
+                                         _a.compare(),
+                                         true);
     }
 };
 
@@ -292,6 +352,11 @@ struct monoid_traits<DSortedRun<Type, Compare>, void>
 {
     using is_specialized = std::true_type;
 
+    /**
+     * @brief Gives the monoid's identity.
+     *
+     * @return the empty run.
+     */
     static
     DSortedRun<Type, Compare> empty()
     {
@@ -304,14 +369,21 @@ struct monoid_traits<DSortedRun<Type, Compare>, void>
 // 4.  FACTORIES
 //==============================================================================
 
-// make_sorted_run
-//   function: sorts _data under _compare with merge_sort, which is stable,
-// and wraps the result.  The sorting factory; adopt_sorted_run is the
-// zero-cost one for data already in order.
+/**
+ * @brief Sorts data with merge_sort, which is stable, and wraps the result;
+ *        adopt_sorted_run is the free one for data already in order.
+ *
+ * @tparam    Type      the element type.
+ * @tparam    Compare   a strict weak order on Type.
+ * @param[in] _data     the elements.
+ * @param[in] _compare  the comparator.
+ * @return the run.
+ */
 template<typename Type,
          typename Compare>
 D_NODISCARD
-DSortedRun<Type, Compare> make_sorted_run(
+DSortedRun<Type, Compare>
+make_sorted_run(
     std::vector<Type> _data,
     Compare           _compare
 )
@@ -325,11 +397,17 @@ DSortedRun<Type, Compare> make_sorted_run(
                                      true);
 }
 
-// make_sorted_run
-//   function: make_sorted_run under std::less<Type>, ascending.
+/**
+ * @brief Sorts data ascending, under std::less<Type>, and wraps the result.
+ *
+ * @tparam    Type   the element type.
+ * @param[in] _data  the elements.
+ * @return the run.
+ */
 template<typename Type>
 D_NODISCARD
-DSortedRun<Type> make_sorted_run(
+DSortedRun<Type>
+make_sorted_run(
     std::vector<Type> _data
 )
 {
@@ -337,13 +415,20 @@ DSortedRun<Type> make_sorted_run(
                            std::less<Type>());
 }
 
-// adopt_sorted_run
-//   function: wraps _data, which must ALREADY be ordered by _compare, without
-// sorting it.
+/**
+ * @brief Wraps data already ordered by a comparator, without sorting it.
+ *
+ * @tparam    Type      the element type.
+ * @tparam    Compare   a strict weak order on Type.
+ * @param[in] _data     the elements, in order.
+ * @param[in] _compare  the comparator.
+ * @return the run.
+ */
 template<typename Type,
          typename Compare>
 D_NODISCARD
-DSortedRun<Type, Compare> adopt_sorted_run(
+DSortedRun<Type, Compare>
+adopt_sorted_run(
     std::vector<Type> _data,
     Compare           _compare
 )
@@ -353,27 +438,42 @@ DSortedRun<Type, Compare> adopt_sorted_run(
                                      true);
 }
 
-// singleton_run
-//   function: a run of one element, sorted without a comparison - the atom of
-// the bottom-up merge sort that to_singleton_runs and mconcat spell out.
+/**
+ * @brief Makes a run of one element, sorted without a comparison: the atom of
+ *        the bottom-up merge sort that to_singleton_runs and mconcat spell out.
+ *
+ * @tparam    Type      the element type.
+ * @tparam    Compare   a strict weak order on Type.
+ * @param[in] _value    the element.
+ * @param[in] _compare  the comparator.
+ * @return the run.
+ */
 template<typename Type,
          typename Compare>
 D_NODISCARD
-DSortedRun<Type, Compare> singleton_run(
+DSortedRun<Type, Compare>
+singleton_run(
     const Type&    _value,
     const Compare& _compare
 )
 {
-    return DSortedRun<Type, Compare>(std::vector<Type>(1, _value),
+    return DSortedRun<Type, Compare>(std::vector<Type>(1,
+                                                       _value),
                                      _compare,
                                      true);
 }
 
-// singleton_run
-//   function: singleton_run under std::less<Type>, ascending.
+/**
+ * @brief Makes a run of one element, under std::less<Type>.
+ *
+ * @tparam    Type    the element type.
+ * @param[in] _value  the element.
+ * @return the run.
+ */
 template<typename Type>
 D_NODISCARD
-DSortedRun<Type> singleton_run(
+DSortedRun<Type>
+singleton_run(
     const Type& _value
 )
 {
@@ -381,16 +481,22 @@ DSortedRun<Type> singleton_run(
                          std::less<Type>());
 }
 
-// to_singleton_runs
-//   function: lifts every element of _values into its own singleton run,
-// giving a Foldable of runs for mconcat - which merges them back into one
-// ordered run:
-//
-//     std::vector<int> ordered = mconcat(to_singleton_runs(values)).data();
+/**
+ * @brief Lifts every element into a run of its own, a Foldable of runs that
+ *        mconcat merges back into one: std::vector<int> ordered =
+ *        mconcat(to_singleton_runs(values)).data();
+ *
+ * @tparam    Type      the element type.
+ * @tparam    Compare   a strict weak order on Type.
+ * @param[in] _values   the elements.
+ * @param[in] _compare  the comparator.
+ * @return the runs, in the elements' order.
+ */
 template<typename Type,
          typename Compare>
 D_NODISCARD
-std::vector<DSortedRun<Type, Compare> > to_singleton_runs(
+std::vector<DSortedRun<Type, Compare> >
+to_singleton_runs(
     const std::vector<Type>& _values,
     const Compare&           _compare
 )
@@ -409,11 +515,17 @@ std::vector<DSortedRun<Type, Compare> > to_singleton_runs(
     return runs;
 }
 
-// to_singleton_runs
-//   function: to_singleton_runs under std::less<Type>, ascending.
+/**
+ * @brief Lifts every element into a run of its own, under std::less<Type>.
+ *
+ * @tparam    Type     the element type.
+ * @param[in] _values  the elements.
+ * @return the runs, in the elements' order.
+ */
 template<typename Type>
 D_NODISCARD
-std::vector<DSortedRun<Type> > to_singleton_runs(
+std::vector<DSortedRun<Type> >
+to_singleton_runs(
     const std::vector<Type>& _values
 )
 {

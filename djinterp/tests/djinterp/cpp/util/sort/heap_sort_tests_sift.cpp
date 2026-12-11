@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "heap_sort_tests.hpp"
-
+#include "./heap_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_heap_sort_index_arithmetic
-bool tests_heap_sort_index_arithmetic()
+bool
+tests_heap_sort_index_arithmetic()
 {
     verdict        result;
     std::ptrdiff_t index;
@@ -53,7 +57,8 @@ bool tests_heap_sort_index_arithmetic()
 }
 
 // tests_heap_sort_sift_down_leaf_exit
-bool tests_heap_sort_sift_down_leaf_exit()
+bool
+tests_heap_sort_sift_down_leaf_exit()
 {
     verdict          result;
     std::vector<int> data;
@@ -65,10 +70,15 @@ bool tests_heap_sort_sift_down_leaf_exit()
     data     = shape_descending(8);
     original = data;
 
-    heap_sift_ints(data.begin(), 8, 4);
-    heap_sift_ints(data.begin(), 8, 7);
+    heap_sift_ints(data.begin(),
+                   8,
+                   4);
+    heap_sift_ints(data.begin(),
+                   8,
+                   7);
 
-    result.check(ranges_equal(data, original));
+    result.check(ranges_equal(data,
+                              original));
 
     //   The same exit reached because the heap has been shrunk out from
     // under the node: index 1 is an internal node of an 8-element heap but a
@@ -76,15 +86,20 @@ bool tests_heap_sort_sift_down_leaf_exit()
     data     = shape_descending(8);
     original = data;
 
-    heap_sift_ints(data.begin(), 3, 1);
+    heap_sift_ints(data.begin(),
+                   3,
+                   1);
 
-    result.check(ranges_equal(data, original));
+    result.check(ranges_equal(data,
+                              original));
 
     //   A single-element heap: the root is also a leaf.
     data.clear();
     data.push_back(5);
 
-    heap_sift_ints(data.begin(), 1, 0);
+    heap_sift_ints(data.begin(),
+                   1,
+                   0);
 
     result.check(data.size() == 1);
     result.check(data[0] == 5);
@@ -93,7 +108,8 @@ bool tests_heap_sort_sift_down_leaf_exit()
 }
 
 // tests_heap_sort_sift_down_missing_right_child
-bool tests_heap_sort_sift_down_missing_right_child()
+bool
+tests_heap_sort_sift_down_missing_right_child()
 {
     verdict          result;
     std::vector<int> data;
@@ -108,7 +124,9 @@ bool tests_heap_sort_sift_down_missing_right_child()
     data.push_back(1);
     data.push_back(9);
 
-    heap_sift_ints(data.begin(), 2, 0);
+    heap_sift_ints(data.begin(),
+                   2,
+                   0);
 
     result.check(data[0] == 9);
     result.check(data[1] == 1);
@@ -118,7 +136,9 @@ bool tests_heap_sort_sift_down_missing_right_child()
     data.push_back(9);
     data.push_back(1);
 
-    heap_sift_ints(data.begin(), 2, 0);
+    heap_sift_ints(data.begin(),
+                   2,
+                   0);
 
     result.check(data[0] == 9);
     result.check(data[1] == 1);
@@ -132,19 +152,24 @@ bool tests_heap_sort_sift_down_missing_right_child()
     data.push_back(8);
     data.push_back(7);
 
-    heap_sift_ints(data.begin(), 4, 1);
+    heap_sift_ints(data.begin(),
+                   4,
+                   1);
 
     result.check(data[0] == 9);
     result.check(data[1] == 7);
     result.check(data[2] == 8);
     result.check(data[3] == 2);
-    result.check(is_max_heap(data.begin(), data.end(), std::less<int>()));
+    result.check(is_max_heap(data.begin(),
+                             data.end(),
+                             std::less<int>()));
 
     return result.ok();
 }
 
 // tests_heap_sort_sift_down_already_satisfied
-bool tests_heap_sort_sift_down_already_satisfied()
+bool
+tests_heap_sort_sift_down_already_satisfied()
 {
     verdict                  result;
     std::vector<int>         data;
@@ -165,9 +190,12 @@ bool tests_heap_sort_sift_down_already_satisfied()
     data.push_back(2);
     original = data;
 
-    heap_sift_ints(data.begin(), 7, 0);
+    heap_sift_ints(data.begin(),
+                   7,
+                   0);
 
-    result.check(ranges_equal(data, original));
+    result.check(ranges_equal(data,
+                              original));
 
     //   Equivalent children take the same exit: the comparisons are strict,
     // so an equal child never displaces its parent.  Asserted through the
@@ -178,7 +206,8 @@ bool tests_heap_sort_sift_down_already_satisfied()
 
     for (i = 0; i < 7; ++i)
     {
-        keyed.push_back(make_keyed(4, static_cast<int>(i)));
+        keyed.push_back(make_keyed(4,
+                                   static_cast<int>(i)));
     }
 
     ::djinterp::internal::heap_sift_down(keyed.begin(),
@@ -195,7 +224,8 @@ bool tests_heap_sort_sift_down_already_satisfied()
 }
 
 // tests_heap_sort_sift_down_cascade
-bool tests_heap_sort_sift_down_cascade()
+bool
+tests_heap_sort_sift_down_cascade()
 {
     verdict          result;
     std::vector<int> data;
@@ -217,7 +247,9 @@ bool tests_heap_sort_sift_down_cascade()
     data.push_back(4);
     data.push_back(3);
 
-    heap_sift_ints(data.begin(), 7, 0);
+    heap_sift_ints(data.begin(),
+                   7,
+                   0);
 
     result.check(data[0] == 8);
     result.check(data[1] == 6);
@@ -226,7 +258,9 @@ bool tests_heap_sort_sift_down_cascade()
     result.check(data[4] == 5);
     result.check(data[5] == 4);
     result.check(data[6] == 3);
-    result.check(is_max_heap(data.begin(), data.end(), std::less<int>()));
+    result.check(is_max_heap(data.begin(),
+                             data.end(),
+                             std::less<int>()));
 
     //   The RIGHT child winning is a separate branch from the left child
     // winning, and it only fires when the right child beats a left child
@@ -236,7 +270,9 @@ bool tests_heap_sort_sift_down_cascade()
     data.push_back(2);
     data.push_back(9);
 
-    heap_sift_ints(data.begin(), 3, 0);
+    heap_sift_ints(data.begin(),
+                   3,
+                   0);
 
     result.check(data[0] == 9);
     result.check(data[1] == 2);
@@ -262,9 +298,13 @@ bool tests_heap_sort_sift_down_cascade()
     data.push_back(2);
     data.push_back(1);
 
-    heap_sift_ints(data.begin(), 15, 0);
+    heap_sift_ints(data.begin(),
+                   15,
+                   0);
 
-    result.check(is_max_heap(data.begin(), data.end(), std::less<int>()));
+    result.check(is_max_heap(data.begin(),
+                             data.end(),
+                             std::less<int>()));
     result.check(data[0] == 14);
     result.check(data[7] == 0);
 
@@ -277,7 +317,8 @@ bool tests_heap_sort_sift_down_cascade()
 // make the same comparisons in the same order and must leave the same heap.
 template<typename Compare>
 static
-void swapping_sift_reference(
+void
+swapping_sift_reference(
     std::vector<int>& _data,
     std::ptrdiff_t    _size,
     std::ptrdiff_t    _root,
@@ -329,7 +370,8 @@ void swapping_sift_reference(
 }
 
 // tests_heap_sort_larger_child_ties
-bool tests_heap_sort_larger_child_ties()
+bool
+tests_heap_sort_larger_child_ties()
 {
     verdict                  result;
     std::vector<DKeyedValue> keyed;
@@ -340,47 +382,54 @@ bool tests_heap_sort_larger_child_ties()
     // STRICTLY follow to win, so on a tie between the two children the
     // LEFT one is kept - one of the two choices that pin where heap sort
     // leaves equivalent elements.
-    keyed.push_back(make_keyed(1, 0));
-    keyed.push_back(make_keyed(5, 1));
-    keyed.push_back(make_keyed(5, 2));
+    keyed.push_back(make_keyed(1,
+                               0));
+    keyed.push_back(make_keyed(5,
+                               1));
+    keyed.push_back(make_keyed(5,
+                               2));
 
     result.check(::djinterp::internal::heap_larger_child(
-                     keyed.begin(),
-                     static_cast<std::ptrdiff_t>(3),
-                     static_cast<std::ptrdiff_t>(0),
-                     static_cast<std::ptrdiff_t>(1),
-                     keyed[0],
-                     compare) == 1);
+                                           keyed.begin(),
+                                           static_cast<std::ptrdiff_t>(3),
+                                           static_cast<std::ptrdiff_t>(0),
+                                           static_cast<std::ptrdiff_t>(1),
+                                           keyed[0],
+                                           compare) == 1);
 
     //   A strictly larger right child does win.
-    keyed[2] = make_keyed(6, 2);
+    keyed[2] = make_keyed(6,
+                          2);
 
     result.check(::djinterp::internal::heap_larger_child(
-                     keyed.begin(),
-                     static_cast<std::ptrdiff_t>(3),
-                     static_cast<std::ptrdiff_t>(0),
-                     static_cast<std::ptrdiff_t>(1),
-                     keyed[0],
-                     compare) == 2);
+                                           keyed.begin(),
+                                           static_cast<std::ptrdiff_t>(3),
+                                           static_cast<std::ptrdiff_t>(0),
+                                           static_cast<std::ptrdiff_t>(1),
+                                           keyed[0],
+                                           compare) == 2);
 
     //   And a sinking element equal to both children keeps its place: the
     // node itself is reported, so nothing moves.
-    keyed[0] = make_keyed(6, 0);
-    keyed[1] = make_keyed(6, 1);
+    keyed[0] = make_keyed(6,
+                          0);
+    keyed[1] = make_keyed(6,
+                          1);
 
     result.check(::djinterp::internal::heap_larger_child(
-                     keyed.begin(),
-                     static_cast<std::ptrdiff_t>(3),
-                     static_cast<std::ptrdiff_t>(0),
-                     static_cast<std::ptrdiff_t>(1),
-                     keyed[0],
-                     compare) == 0);
+                                           keyed.begin(),
+                                           static_cast<std::ptrdiff_t>(3),
+                                           static_cast<std::ptrdiff_t>(0),
+                                           static_cast<std::ptrdiff_t>(1),
+                                           keyed[0],
+                                           compare) == 0);
 
     return result.ok();
 }
 
 // tests_heap_sort_sift_down_matches_swapping_sift
-bool tests_heap_sort_sift_down_matches_swapping_sift()
+bool
+tests_heap_sort_sift_down_matches_swapping_sift()
 {
     verdict          result;
     std::vector<int> moved;
@@ -400,20 +449,24 @@ bool tests_heap_sort_sift_down_matches_swapping_sift()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            moved = make_shape(shape_index, battery_size_at(size_index));
+            moved = make_shape(shape_index,
+                               battery_size_at(size_index));
             size  = static_cast<std::ptrdiff_t>(moved.size());
 
             for (root = 0; root < size; ++root)
             {
                 swapped = moved;
 
-                heap_sift_ints(moved.begin(), size, root);
+                heap_sift_ints(moved.begin(),
+                               size,
+                               root);
                 swapping_sift_reference(swapped,
                                         size,
                                         root,
                                         std::less<int>());
 
-                result.check(ranges_equal(moved, swapped));
+                result.check(ranges_equal(moved,
+                                          swapped));
             }
         }
     }

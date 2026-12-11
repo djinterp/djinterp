@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_conformance_tests.hpp"
-
+#include "./sort_conformance_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_conformance_unqualified_sort_unambiguous
-bool tests_sort_conformance_unqualified_sort_unambiguous()
+bool
+tests_sort_conformance_unqualified_sort_unambiguous()
 {
     verdict result;
 
@@ -36,16 +40,16 @@ bool tests_sort_conformance_unqualified_sort_unambiguous()
     // argument really is a comparator both candidates stay viable, and a
     // constraint can only DROP djinterp::sort, handing the call to std::sort
     // without a diagnostic.
-    result.check(
-        DUnqualifiedSort3Probe<vector_iterator, std::less<int> >::value);
+    result.check(DUnqualifiedSort3Probe<vector_iterator,
+                 std::less<int> >::value);
     result.check(
         DUnqualifiedSort2Probe<vector_iterator>::value);
 
     //   A raw pointer has no associated namespace beyond the global one, so
     // std::sort would not be pulled in even for a function template.  This
     // is the control: the call resolves either way.
-    result.check(
-        DUnqualifiedSort3Probe<pointer_iterator, std::less<int> >::value);
+    result.check(DUnqualifiedSort3Probe<pointer_iterator,
+                 std::less<int> >::value);
     result.check(
         DUnqualifiedSort2Probe<pointer_iterator>::value);
 
@@ -53,7 +57,8 @@ bool tests_sort_conformance_unqualified_sort_unambiguous()
 }
 
 // tests_sort_conformance_qualified_sort_dispatches
-bool tests_sort_conformance_qualified_sort_dispatches()
+bool
+tests_sort_conformance_qualified_sort_dispatches()
 {
     verdict          result;
     std::vector<int> qualified;
@@ -72,17 +77,20 @@ bool tests_sort_conformance_qualified_sort_dispatches()
 
     ::djinterp::sort(qualified.begin(),
                      qualified.end(),
-                     make_counting(std::less<int>(), &qualified_comparisons));
+                     make_counting(std::less<int>(),
+                                   &qualified_comparisons));
 
     ::djinterp::sort(DDefaultSortTag(),
                      tagged.begin(),
                      tagged.end(),
-                     make_counting(std::less<int>(), &tagged_comparisons));
+                     make_counting(std::less<int>(),
+                                   &tagged_comparisons));
 
     result.check(is_sorted_range(qualified.begin(),
                                  qualified.end(),
                                  std::less<int>()));
-    result.check(ranges_equal(qualified, tagged));
+    result.check(ranges_equal(qualified,
+                              tagged));
     result.check(qualified_comparisons == tagged_comparisons);
     result.check(qualified_comparisons > 0);
 

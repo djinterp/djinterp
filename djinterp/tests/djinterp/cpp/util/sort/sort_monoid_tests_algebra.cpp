@@ -7,16 +7,21 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::stable_sort
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_monoid_tests.hpp"
-
+#include "./sort_monoid_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_monoid_semigroup_registration
-bool tests_sort_monoid_semigroup_registration()
+bool
+tests_sort_monoid_semigroup_registration()
 {
     verdict result;
 
@@ -36,7 +41,8 @@ bool tests_sort_monoid_semigroup_registration()
 }
 
 // tests_sort_monoid_monoid_registration
-bool tests_sort_monoid_monoid_registration()
+bool
+tests_sort_monoid_monoid_registration()
 {
     verdict result;
     DIntRun identity;
@@ -65,7 +71,8 @@ bool tests_sort_monoid_monoid_registration()
 }
 
 // tests_sort_monoid_mappend_merges
-bool tests_sort_monoid_mappend_merges()
+bool
+tests_sort_monoid_mappend_merges()
 {
     verdict result;
 
@@ -73,28 +80,46 @@ bool tests_sort_monoid_mappend_merges()
     static const int right_values[] = { 2, 4, 6 };
     static const int expected[]     = { 1, 2, 3, 4, 5, 6 };
 
-    DIntRun left(ints_of(left_values, 3), std::less<int>(), true);
-    DIntRun right(ints_of(right_values, 3), std::less<int>(), true);
+    DIntRun left(ints_of(left_values,
+                         3),
+                 std::less<int>(),
+                 true);
+    DIntRun right(ints_of(right_values,
+                          3),
+                  std::less<int>(),
+                  true);
     DIntRun combined;
     DIntRun merged;
 
     //   mappend on runs IS the merge: the algebra's whole claim.
-    combined = semigroup_traits<DIntRun, void>::combine(left, right);
-    merged   = mappend(left, right);
+    combined = semigroup_traits<DIntRun, void>::combine(left,
+                                                        right);
+    merged   = mappend(left,
+                       right);
 
-    result.check(ranges_equal(combined.data(), ints_of(expected, 6)));
-    result.check(ranges_equal(merged.data(), ints_of(expected, 6)));
-    result.check(ranges_equal(merged.data(), combined.data()));
+    result.check(ranges_equal(combined.data(),
+                              ints_of(expected,
+                                      6)));
+    result.check(ranges_equal(merged.data(),
+                              ints_of(expected,
+                                      6)));
+    result.check(ranges_equal(merged.data(),
+                              combined.data()));
 
     //   The operands are untouched - combine takes them by const reference
     // and returns a new run.
-    result.check(ranges_equal(left.data(), ints_of(left_values, 3)));
-    result.check(ranges_equal(right.data(), ints_of(right_values, 3)));
+    result.check(ranges_equal(left.data(),
+                              ints_of(left_values,
+                                      3)));
+    result.check(ranges_equal(right.data(),
+                              ints_of(right_values,
+                                      3)));
 
     //   The result carries the LEFT operand's comparator, and is itself a
     // run that can be combined again.
     result.check(merged.compare()(1, 2));
-    result.check(mappend(merged, left).size() == 9);
+    result.check(mappend(merged,
+                         left).size() == 9);
 
     //   The ordering used is the left run's, not the type's default.  Two
     // descending runs combine into a descending run.
@@ -102,26 +127,35 @@ bool tests_sort_monoid_mappend_merges()
     static const int low[]           = { 5, 1 };
     static const int high_then_low[] = { 9, 7, 5, 1 };
 
-    DSortedRun<int, std::greater<int> > descending_left(
-        ints_of(high, 2), std::greater<int>(), true);
-    DSortedRun<int, std::greater<int> > descending_right(
-        ints_of(low, 2), std::greater<int>(), true);
+    DSortedRun<int, std::greater<int> > descending_left(ints_of(high,
+                                                                2),
+                                                        std::greater<int>(),
+                                                        true);
+    DSortedRun<int, std::greater<int> > descending_right(ints_of(low,
+                                                                 2),
+                                                         std::greater<int>(),
+                                                         true);
 
-    result.check(ranges_equal(
-        mappend(descending_left, descending_right).data(),
-        ints_of(high_then_low, 4)));
+    result.check(ranges_equal(mappend(descending_left,
+                                      descending_right).data(),
+                              ints_of(high_then_low,
+                                      4)));
 
     return result.ok();
 }
 
 // tests_sort_monoid_mempty_is_identity
-bool tests_sort_monoid_mempty_is_identity()
+bool
+tests_sort_monoid_mempty_is_identity()
 {
     verdict result;
 
     static const int values[] = { 2, 4, 6 };
 
-    DIntRun run(ints_of(values, 3), std::less<int>(), true);
+    DIntRun run(ints_of(values,
+                        3),
+                std::less<int>(),
+                true);
     DIntRun identity;
 
     //   combine() short-circuits on an empty operand and returns the other
@@ -129,20 +163,27 @@ bool tests_sort_monoid_mempty_is_identity()
     // observable consequence is that a stateful comparator on the empty side
     // is never consulted, and that the identity laws hold exactly rather
     // than merely up to element order.
-    result.check(ranges_equal(mappend(identity, run).data(),
-                              ints_of(values, 3)));
-    result.check(ranges_equal(mappend(run, identity).data(),
-                              ints_of(values, 3)));
+    result.check(ranges_equal(mappend(identity,
+                                      run).data(),
+                              ints_of(values,
+                                      3)));
+    result.check(ranges_equal(mappend(run,
+                                      identity).data(),
+                              ints_of(values,
+                                      3)));
 
     //   Identity combined with identity is identity.
-    result.check(mappend(identity, identity).empty());
-    result.check(mappend(mempty<DIntRun>(), mempty<DIntRun>()).size() == 0);
+    result.check(mappend(identity,
+                         identity).empty());
+    result.check(mappend(mempty<DIntRun>(),
+                         mempty<DIntRun>()).size() == 0);
 
     return result.ok();
 }
 
 // tests_sort_monoid_identity_laws
-bool tests_sort_monoid_identity_laws()
+bool
+tests_sort_monoid_identity_laws()
 {
     verdict          result;
     std::vector<int> source;
@@ -167,14 +208,18 @@ bool tests_sort_monoid_identity_laws()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            source = make_shape(shape_index, length);
+            source = make_shape(shape_index,
+                                length);
             run    = make_sorted_run(source);
 
-            result.check(ranges_equal(
-                mappend(mempty<DIntRun>(), run).data(), run.data()));
-            result.check(ranges_equal(
-                mappend(run, mempty<DIntRun>()).data(), run.data()));
-            result.check(mappend(run, mempty<DIntRun>()).size() ==
+            result.check(ranges_equal(mappend(mempty<DIntRun>(),
+                                              run).data(),
+                                      run.data()));
+            result.check(ranges_equal(mappend(run,
+                                              mempty<DIntRun>()).data(),
+                                      run.data()));
+            result.check(mappend(run,
+                                 mempty<DIntRun>()).size() ==
                          run.size());
         }
     }
@@ -183,7 +228,8 @@ bool tests_sort_monoid_identity_laws()
 }
 
 // tests_sort_monoid_associativity
-bool tests_sort_monoid_associativity()
+bool
+tests_sort_monoid_associativity()
 {
     verdict result;
 
@@ -191,9 +237,18 @@ bool tests_sort_monoid_associativity()
     static const int b_values[] = { 2, 5, 8 };
     static const int c_values[] = { 3, 6, 9 };
 
-    DIntRun a(ints_of(a_values, 3), std::less<int>(), true);
-    DIntRun b(ints_of(b_values, 3), std::less<int>(), true);
-    DIntRun c(ints_of(c_values, 3), std::less<int>(), true);
+    DIntRun a(ints_of(a_values,
+                      3),
+              std::less<int>(),
+              true);
+    DIntRun b(ints_of(b_values,
+                      3),
+              std::less<int>(),
+              true);
+    DIntRun c(ints_of(c_values,
+                      3),
+              std::less<int>(),
+              true);
 
     std::vector<DKeyedValue> ka;
     std::vector<DKeyedValue> kb;
@@ -218,22 +273,42 @@ bool tests_sort_monoid_associativity()
     // obvious: a merge that broke ties inconsistently would still produce
     // sorted output from both groupings while disagreeing on the placement
     // of equivalents.
-    result.check(ranges_equal(mappend(mappend(a, b), c).data(),
-                              mappend(a, mappend(b, c)).data()));
+    result.check(ranges_equal(mappend(mappend(a,
+                                              b),
+                                      c).data(),
+                              mappend(a,
+                                      mappend(b,
+                                              c)).data()));
 
     //   So the sharp version of the law uses elements that are all
     // equivalent under the comparator but distinguishable to the test.  Both
     // groupings must yield tags 0..5 in order.
-    ka = keyed_of(shared_keys, a_tags, 2);
-    kb = keyed_of(shared_keys, b_tags, 2);
-    kc = keyed_of(shared_keys, c_tags, 2);
+    ka = keyed_of(shared_keys,
+                  a_tags,
+                  2);
+    kb = keyed_of(shared_keys,
+                  b_tags,
+                  2);
+    kc = keyed_of(shared_keys,
+                  c_tags,
+                  2);
 
-    ra = DKeyedRun(ka, keyed_value_less(), true);
-    rb = DKeyedRun(kb, keyed_value_less(), true);
-    rc = DKeyedRun(kc, keyed_value_less(), true);
+    ra = DKeyedRun(ka,
+                   keyed_value_less(),
+                   true);
+    rb = DKeyedRun(kb,
+                   keyed_value_less(),
+                   true);
+    rc = DKeyedRun(kc,
+                   keyed_value_less(),
+                   true);
 
-    left_grouped  = mappend(mappend(ra, rb), rc);
-    right_grouped = mappend(ra, mappend(rb, rc));
+    left_grouped  = mappend(mappend(ra,
+                                    rb),
+                            rc);
+    right_grouped = mappend(ra,
+                            mappend(rb,
+                                    rc));
 
     result.check(left_grouped.size() == 6);
     result.check(right_grouped.size() == 6);
@@ -245,18 +320,31 @@ bool tests_sort_monoid_associativity()
     }
 
     //   Empty operands in any position leave associativity intact.
-    result.check(ranges_equal(mappend(mappend(identity, a), b).data(),
-                              mappend(identity, mappend(a, b)).data()));
-    result.check(ranges_equal(mappend(mappend(a, identity), b).data(),
-                              mappend(a, mappend(identity, b)).data()));
-    result.check(ranges_equal(mappend(mappend(a, b), identity).data(),
-                              mappend(a, mappend(b, identity)).data()));
+    result.check(ranges_equal(mappend(mappend(identity,
+                                              a),
+                                      b).data(),
+                              mappend(identity,
+                                      mappend(a,
+                                              b)).data()));
+    result.check(ranges_equal(mappend(mappend(a,
+                                              identity),
+                                      b).data(),
+                              mappend(a,
+                                      mappend(identity,
+                                              b)).data()));
+    result.check(ranges_equal(mappend(mappend(a,
+                                              b),
+                                      identity).data(),
+                              mappend(a,
+                                      mappend(b,
+                                              identity)).data()));
 
     return result.ok();
 }
 
 // tests_sort_monoid_mconcat_is_merge_sort
-bool tests_sort_monoid_mconcat_is_merge_sort()
+bool
+tests_sort_monoid_mconcat_is_merge_sort()
 {
     verdict                         result;
     std::vector<int>                source;
@@ -284,16 +372,18 @@ bool tests_sort_monoid_mconcat_is_merge_sort()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            source   = make_shape(shape_index, length);
+            source   = make_shape(shape_index,
+                                  length);
             expected = source;
 
             std::stable_sort(expected.begin(),
                              expected.end(),
                              std::less<int>());
 
-            result.check(ranges_equal(
-                mconcat(to_singleton_runs(source, std::less<int>())).data(),
-                expected));
+            result.check(ranges_equal(mconcat(to_singleton_runs(
+                                                  source,
+                                                  std::less<int>())).data(),
+                                      expected));
         }
     }
 

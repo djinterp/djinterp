@@ -7,17 +7,22 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+#include "./merge_sort_tests.hpp"  // corresponding header
 // std
-#include <algorithm>
-// djinterp
+#include <algorithm>   // std::min, std::sort, std::stable_sort, std::equal
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
+
+
 // djinterp [test]
-#include "merge_sort_tests.hpp"
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_merge_sort_pass_short_and_lone_runs
-bool tests_merge_sort_pass_short_and_lone_runs()
+bool
+tests_merge_sort_pass_short_and_lone_runs()
 {
     verdict          result;
     std::vector<int> src;
@@ -38,13 +43,20 @@ bool tests_merge_sort_pass_short_and_lone_runs()
     src.push_back(2);
     src.push_back(8);
     src.push_back(0);
-    dst.assign(src.size(), -1);
+    dst.assign(src.size(),
+               -1);
 
-    merge_pass_ints(src, dst, 2);
+    merge_pass_ints(src,
+                    dst,
+                    2);
 
-    result.check((dst[0] == 1) && (dst[1] == 4) &&
-                 (dst[2] == 7) && (dst[3] == 9));
-    result.check((dst[4] == 0) && (dst[5] == 2) && (dst[6] == 8));
+    result.check( (dst[0] == 1) &&
+                  (dst[1] == 4) &&
+                  (dst[2] == 7) &&
+                  (dst[3] == 9) );
+    result.check( (dst[4] == 0) &&
+                  (dst[5] == 2) &&
+                  (dst[6] == 8) );
 
     //   Width 4 over the same seven: one pair, [0,4)+[4,7).  Then width 8:
     // a LONE run with no partner, which is copied through untouched.
@@ -56,19 +68,29 @@ bool tests_merge_sort_pass_short_and_lone_runs()
     src.push_back(0);
     src.push_back(2);
     src.push_back(8);
-    dst.assign(src.size(), -1);
+    dst.assign(src.size(),
+               -1);
 
-    merge_pass_ints(src, dst, 4);
+    merge_pass_ints(src,
+                    dst,
+                    4);
 
-    result.check(is_sorted_range(dst.begin(), dst.end(), std::less<int>()));
-    result.check(is_permutation_of(dst, src));
+    result.check(is_sorted_range(dst.begin(),
+                                 dst.end(),
+                                 std::less<int>()));
+    result.check(is_permutation_of(dst,
+                                   src));
 
     src = dst;
-    dst.assign(src.size(), -1);
+    dst.assign(src.size(),
+               -1);
 
-    merge_pass_ints(src, dst, 8);
+    merge_pass_ints(src,
+                    dst,
+                    8);
 
-    result.check(ranges_equal(dst, src));
+    result.check(ranges_equal(dst,
+                              src));
 
     //   Over a longer input whose width-3 runs are ordered - as the passes
     // before this one would have left them - every block of 6 comes out as
@@ -77,25 +99,31 @@ bool tests_merge_sort_pass_short_and_lone_runs()
 
     for (begin = 0; begin < src.size(); begin += 3)
     {
-        end = std::min(begin + 3, src.size());
+        end = std::min(begin + 3,
+                       src.size());
 
         std::sort(src.begin() + static_cast<std::ptrdiff_t>(begin),
                   src.begin() + static_cast<std::ptrdiff_t>(end));
     }
 
-    dst.assign(src.size(), -1);
+    dst.assign(src.size(),
+               -1);
 
-    merge_pass_ints(src, dst, 3);
+    merge_pass_ints(src,
+                    dst,
+                    3);
 
     for (begin = 0; begin < src.size(); begin += 6)
     {
-        end   = std::min(begin + 6, src.size());
+        end   = std::min(begin + 6,
+                         src.size());
         block = std::vector<int>(src.begin() + static_cast<std::ptrdiff_t>(
                                      begin),
                                  src.begin() + static_cast<std::ptrdiff_t>(
                                      end));
 
-        std::stable_sort(block.begin(), block.end());
+        std::stable_sort(block.begin(),
+                         block.end());
 
         result.check(std::equal(block.begin(),
                                 block.end(),
@@ -107,7 +135,8 @@ bool tests_merge_sort_pass_short_and_lone_runs()
 }
 
 // tests_merge_sort_pass_degenerate_widths
-bool tests_merge_sort_pass_degenerate_widths()
+bool
+tests_merge_sort_pass_degenerate_widths()
 {
     verdict          result;
     std::vector<int> src;
@@ -117,41 +146,59 @@ bool tests_merge_sort_pass_degenerate_widths()
 
     //   A zero or negative width would never advance, so the pass refuses it
     // and writes nothing.
-    dst.assign(src.size(), -1);
-    merge_pass_ints(src, dst, 0);
-    merge_pass_ints(src, dst, -3);
-    result.check(dst == std::vector<int>(src.size(), -1));
+    dst.assign(src.size(),
+               -1);
+    merge_pass_ints(src,
+                    dst,
+                    0);
+    merge_pass_ints(src,
+                    dst,
+                    -3);
+    result.check(dst == std::vector<int>(src.size(),
+                                         -1));
 
     //   An empty range has no runs.
     src.clear();
-    dst.assign(4, -1);
-    merge_pass_ints(src, dst, 1);
-    result.check(dst == std::vector<int>(4, -1));
+    dst.assign(4,
+               -1);
+    merge_pass_ints(src,
+                    dst,
+                    1);
+    result.check(dst == std::vector<int>(4,
+                                         -1));
 
     //   A width at least the length is a lone run: a copy.
     src = shape_random(9);
-    dst.assign(src.size(), -1);
-    merge_pass_ints(src, dst, 9);
-    result.check(ranges_equal(dst, src));
+    dst.assign(src.size(),
+               -1);
+    merge_pass_ints(src,
+                    dst,
+                    9);
+    result.check(ranges_equal(dst,
+                              src));
 
     return result.ok();
 }
 
 // tests_merge_sort_apply_ordering_battery
-bool tests_merge_sort_apply_ordering_battery()
+bool
+tests_merge_sort_apply_ordering_battery()
 {
     verdict result;
 
     //   The driver with a scratch it is handed: every length and shape,
     // against a std::stable_sort reference.  Driving it directly separates a
     // fault in the passes from one in the entry points that own the buffer.
-    verify_battery_reference(&merge_apply_ints, std::less<int>(), result);
+    verify_battery_reference(&merge_apply_ints,
+                             std::less<int>(),
+                             result);
 
     return result.ok();
 }
 
 // tests_merge_sort_apply_pass_parities
-bool tests_merge_sort_apply_pass_parities()
+bool
+tests_merge_sort_apply_pass_parities()
 {
     verdict                  result;
     std::vector<int>         work;
@@ -170,9 +217,11 @@ bool tests_merge_sort_apply_pass_parities()
     {
         work     = shape_random(length);
         expected = work;
-        std::stable_sort(expected.begin(), expected.end());
+        std::stable_sort(expected.begin(),
+                         expected.end());
 
-        merge_apply_ints(work.begin(), work.end());
+        merge_apply_ints(work.begin(),
+                         work.end());
 
         result.check(work == expected);
 

@@ -7,16 +7,22 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>    // std::stable_sort
+#include <cstddef>      // std::size_t
+#include <functional>   // std::less, std::greater
+#include <type_traits>  // std::is_same, std::is_same
+#include <vector>       // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_monoid_tests.hpp"
-
+#include "./sort_monoid_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_monoid_make_sorted_run
-bool tests_sort_monoid_make_sorted_run()
+bool
+tests_sort_monoid_make_sorted_run()
 {
     verdict          result;
     std::vector<int> source;
@@ -43,39 +49,48 @@ bool tests_sort_monoid_make_sorted_run()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            source   = make_shape(shape_index, length);
+            source   = make_shape(shape_index,
+                                  length);
             expected = source;
 
             std::stable_sort(expected.begin(),
                              expected.end(),
                              std::less<int>());
 
-            result.check(ranges_equal(
-                make_sorted_run(source, std::less<int>()).data(), expected));
+            result.check(ranges_equal(make_sorted_run(source,
+                                                      std::less<int>()).data(),
+                                      expected));
             result.check(
-                make_sorted_run(source, std::less<int>()).size() == length);
+                make_sorted_run(source,
+                                std::less<int>()).size() == length);
         }
     }
 
     //   An explicit comparator is honoured, and the run remembers it.
     source     = shape_random(32);
     expected   = source;
-    descending = make_sorted_run(source, std::greater<int>());
+    descending = make_sorted_run(source,
+                                 std::greater<int>());
 
-    std::stable_sort(expected.begin(), expected.end(), std::greater<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::greater<int>());
 
-    result.check(ranges_equal(descending.data(), expected));
+    result.check(ranges_equal(descending.data(),
+                              expected));
     result.check(descending.compare()(2, 1));
 
     //   The source vector is taken by value, so the caller's copy is
     // untouched.
-    result.check(!ranges_equal(source, expected));
+    result.check(!ranges_equal(source,
+                               expected));
 
     return result.ok();
 }
 
 // tests_sort_monoid_make_sorted_run_default
-bool tests_sort_monoid_make_sorted_run_default()
+bool
+tests_sort_monoid_make_sorted_run_default()
 {
     verdict          result;
     std::vector<int> source;
@@ -85,14 +100,17 @@ bool tests_sort_monoid_make_sorted_run_default()
     source   = shape_random(64);
     expected = source;
 
-    std::stable_sort(expected.begin(), expected.end(), std::less<int>());
+    std::stable_sort(expected.begin(),
+                     expected.end(),
+                     std::less<int>());
 
     //   The one-argument overload supplies std::less<T> - ascending.  Its
     // return type is the run parameterised on that comparator, so it
     // interoperates with DIntRun without a cast.
     defaulted = make_sorted_run(source);
 
-    result.check(ranges_equal(defaulted.data(), expected));
+    result.check(ranges_equal(defaulted.data(),
+                              expected));
     result.check((std::is_same<decltype(make_sorted_run(source)),
                                DIntRun>::value));
     result.check(defaulted.compare()(1, 2));
@@ -105,7 +123,8 @@ bool tests_sort_monoid_make_sorted_run_default()
 }
 
 // tests_sort_monoid_adopt_sorted_run
-bool tests_sort_monoid_adopt_sorted_run()
+bool
+tests_sort_monoid_adopt_sorted_run()
 {
     verdict result;
 
@@ -123,17 +142,26 @@ bool tests_sort_monoid_adopt_sorted_run()
     // quietly sorted would fail here, and that is exactly the regression
     // worth catching, because the two factories are one keyword apart at the
     // call site.
-    adopted = adopt_sorted_run(ints_of(ordered, 4), std::less<int>());
-    misused = adopt_sorted_run(ints_of(unordered, 3), std::less<int>());
+    adopted = adopt_sorted_run(ints_of(ordered,
+                                       4),
+                               std::less<int>());
+    misused = adopt_sorted_run(ints_of(unordered,
+                                       3),
+                               std::less<int>());
 
-    result.check(ranges_equal(adopted.data(), ints_of(ordered, 4)));
+    result.check(ranges_equal(adopted.data(),
+                              ints_of(ordered,
+                                      4)));
     result.check(adopted.size() == 4);
 
-    result.check(ranges_equal(misused.data(), ints_of(unordered, 3)));
+    result.check(ranges_equal(misused.data(),
+                              ints_of(unordered,
+                                      3)));
     result.check(misused.data()[0] == 5);
 
     //   For comparison, the sorting factory on the same input.
-    sorted_the_other_way = make_sorted_run(ints_of(unordered, 3));
+    sorted_the_other_way = make_sorted_run(ints_of(unordered,
+                                                   3));
 
     result.check(sorted_the_other_way.data()[0] == 1);
     result.check(!ranges_equal(sorted_the_other_way.data(),
@@ -141,16 +169,19 @@ bool tests_sort_monoid_adopt_sorted_run()
 
     //   Adopting nothing yields the identity.
     result.check(
-        adopt_sorted_run(std::vector<int>(), std::less<int>()).empty());
+        adopt_sorted_run(std::vector<int>(),
+                         std::less<int>()).empty());
 
     //   An adopted run participates in the algebra like any other.
-    result.check(mappend(adopted, adopted).size() == 8);
+    result.check(mappend(adopted,
+                         adopted).size() == 8);
 
     return result.ok();
 }
 
 // tests_sort_monoid_singleton_run
-bool tests_sort_monoid_singleton_run()
+bool
+tests_sort_monoid_singleton_run()
 {
     verdict result;
 
@@ -171,7 +202,8 @@ bool tests_sort_monoid_singleton_run()
 
     //   With an explicit comparator, which the run carries into any later
     // combine.
-    descending_one = singleton_run(7, std::greater<int>());
+    descending_one = singleton_run(7,
+                                   std::greater<int>());
 
     result.check(descending_one.size() == 1);
     result.check(descending_one.data()[0] == 7);
@@ -179,22 +211,30 @@ bool tests_sort_monoid_singleton_run()
 
     //   Two singletons combine into an ordered pair, which is the base case
     // of the fold.
-    result.check(mappend(singleton_run(2), singleton_run(1)).data()[0] == 1);
-    result.check(mappend(singleton_run(1), singleton_run(2)).data()[0] == 1);
+    result.check(mappend(singleton_run(2),
+                         singleton_run(1)).data()[0] == 1);
+    result.check(mappend(singleton_run(1),
+                         singleton_run(2)).data()[0] == 1);
 
     //   And under a descending comparator the same pair comes out the other
     // way round - the comparator travels with the LEFT operand.
-    result.check(mappend(singleton_run(1, std::greater<int>()),
-                         singleton_run(2, std::greater<int>())).data()[0] == 2);
+    result.check(mappend(singleton_run(1,
+                                       std::greater<int>()),
+                         singleton_run(2,
+                                       std::greater<int>())).data()[0] == 2);
 
     //   Singletons of a user type work the same way, and the merge's
     // a-before-b rule makes two equivalent singletons keep their order.
-    keyed_one = singleton_run(make_keyed(1, 0), keyed_value_less());
+    keyed_one = singleton_run(make_keyed(1,
+                                         0),
+                              keyed_value_less());
 
     result.check(keyed_one.size() == 1);
-    result.check(keyed_one.data()[0] == make_keyed(1, 0));
+    result.check(keyed_one.data()[0] == make_keyed(1,
+                                                   0));
     result.check(mappend(keyed_one,
-                         singleton_run(make_keyed(1, 1),
+                         singleton_run(make_keyed(1,
+                                                  1),
                                        keyed_value_less())).data()[0].tag ==
                  0);
 
@@ -202,7 +242,8 @@ bool tests_sort_monoid_singleton_run()
 }
 
 // tests_sort_monoid_to_singleton_runs
-bool tests_sort_monoid_to_singleton_runs()
+bool
+tests_sort_monoid_to_singleton_runs()
 {
     verdict                  result;
     std::vector<int>         source;
@@ -215,8 +256,10 @@ bool tests_sort_monoid_to_singleton_runs()
     //   to_singleton_runs lifts a sequence into a Foldable of atoms.  Every
     // run holds exactly one element, in input order - the lift itself sorts
     // nothing.
-    source = ints_of(values, 3);
-    runs   = to_singleton_runs(source, std::less<int>());
+    source = ints_of(values,
+                     3);
+    runs   = to_singleton_runs(source,
+                               std::less<int>());
 
     result.check(runs.size() == 3);
 

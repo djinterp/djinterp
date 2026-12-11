@@ -7,36 +7,47 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::stable_sort
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "quick_sort_tests.hpp"
-
+#include "./quick_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_quick_sort_entry_default
-bool tests_quick_sort_entry_default()
+bool
+tests_quick_sort_entry_default()
 {
     verdict          result;
     std::vector<int> through_entry;
     std::vector<int> through_apply;
 
-    verify_battery_reference(&quick_sort_ints, std::less<int>(), result);
+    verify_battery_reference(&quick_sort_ints,
+                             std::less<int>(),
+                             result);
 
     through_entry = shape_random(64);
     through_apply = through_entry;
 
-    quick_sort_ints(through_entry.begin(), through_entry.end());
-    quick_apply_ints(through_apply.begin(), through_apply.end());
+    quick_sort_ints(through_entry.begin(),
+                    through_entry.end());
+    quick_apply_ints(through_apply.begin(),
+                     through_apply.end());
 
-    result.check(ranges_equal(through_entry, through_apply));
+    result.check(ranges_equal(through_entry,
+                              through_apply));
 
     return result.ok();
 }
 
 // tests_quick_sort_entry_comparator
-bool tests_quick_sort_entry_comparator()
+bool
+tests_quick_sort_entry_comparator()
 {
     verdict          result;
     std::vector<int> data;
@@ -51,16 +62,20 @@ bool tests_quick_sort_entry_comparator()
 
     quick_sort(data.begin(),
                data.end(),
-               make_counting(std::less<int>(), &comparisons));
+               make_counting(std::less<int>(),
+                             &comparisons));
 
     result.check(comparisons > 0);
-    result.check(is_sorted_range(data.begin(), data.end(), std::less<int>()));
+    result.check(is_sorted_range(data.begin(),
+                                 data.end(),
+                                 std::less<int>()));
 
     return result.ok();
 }
 
 // tests_quick_sort_entry_ordered
-bool tests_quick_sort_entry_ordered()
+bool
+tests_quick_sort_entry_ordered()
 {
     verdict          result;
     std::vector<int> ascending_out;
@@ -102,9 +117,12 @@ bool tests_quick_sort_entry_ordered()
                        std::less<int>(),
                        sort_order::none);
 
-    result.check(ranges_equal(ascending_out, expected_ascending));
-    result.check(ranges_equal(descending_out, expected_descending));
-    result.check(ranges_equal(none_out, expected_ascending));
+    result.check(ranges_equal(ascending_out,
+                              expected_ascending));
+    result.check(ranges_equal(descending_out,
+                              expected_descending));
+    result.check(ranges_equal(none_out,
+                              expected_ascending));
 
     //   Ordering and permutation hold across the keyed corpus too; no
     // stability is claimed, because quicksort does not have it.
@@ -116,7 +134,8 @@ bool tests_quick_sort_entry_ordered()
 }
 
 // tests_quick_sort_entry_short_range_guard
-bool tests_quick_sort_entry_short_range_guard()
+bool
+tests_quick_sort_entry_short_range_guard()
 {
     verdict          result;
     std::vector<int> data;
@@ -131,7 +150,8 @@ bool tests_quick_sort_entry_short_range_guard()
     {
         data = shape_descending(length);
 
-        quick_sort_ints(data.begin(), data.end());
+        quick_sort_ints(data.begin(),
+                        data.end());
 
         result.check(data.size() == length);
         result.check(is_sorted_range(data.begin(),
@@ -143,24 +163,31 @@ bool tests_quick_sort_entry_short_range_guard()
     // is the same guard reached a different way.
     data = shape_random(32);
 
-    quick_sort_ints(data.begin() + 8, data.begin() + 8);
+    quick_sort_ints(data.begin() + 8,
+                    data.begin() + 8);
 
-    result.check(ranges_equal(data, shape_random(32)));
+    result.check(ranges_equal(data,
+                              shape_random(32)));
 
     //   A single-element sub-range likewise.
-    quick_sort_ints(data.begin() + 8, data.begin() + 9);
+    quick_sort_ints(data.begin() + 8,
+                    data.begin() + 9);
 
-    result.check(ranges_equal(data, shape_random(32)));
+    result.check(ranges_equal(data,
+                              shape_random(32)));
 
     return result.ok();
 }
 
 // tests_quick_sort_entry_pointer_iterators
-bool tests_quick_sort_entry_pointer_iterators()
+bool
+tests_quick_sort_entry_pointer_iterators()
 {
     verdict result;
 
-    verify_battery_raw(&quick_sort_ints_raw, std::less<int>(), result);
+    verify_battery_raw(&quick_sort_ints_raw,
+                       std::less<int>(),
+                       result);
 
     return result.ok();
 }

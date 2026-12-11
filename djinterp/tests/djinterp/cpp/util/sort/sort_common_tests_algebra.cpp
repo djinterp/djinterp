@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_common_tests.hpp"
-
+#include "./sort_common_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_common_is_comparator_trait
-bool tests_sort_common_is_comparator_trait()
+bool
+tests_sort_common_is_comparator_trait()
 {
     verdict result;
 
@@ -50,7 +54,8 @@ bool tests_sort_common_is_comparator_trait()
 }
 
 // tests_sort_common_natural_matches_less
-bool tests_sort_common_natural_matches_less()
+bool
+tests_sort_common_natural_matches_less()
 {
     verdict        result;
     std::less<int> primitive;
@@ -74,7 +79,8 @@ bool tests_sort_common_natural_matches_less()
         for (j = 0; j < 6; ++j)
         {
             result.check(::djinterp::natural<int>()(values[i], values[j]) ==
-                         primitive(values[i], values[j]));
+                         primitive(values[i],
+                                   values[j]));
         }
     }
 
@@ -85,7 +91,8 @@ bool tests_sort_common_natural_matches_less()
 }
 
 // tests_sort_common_reversed_matches_greater
-bool tests_sort_common_reversed_matches_greater()
+bool
+tests_sort_common_reversed_matches_greater()
 {
     verdict           result;
     std::greater<int> primitive;
@@ -109,7 +116,8 @@ bool tests_sort_common_reversed_matches_greater()
             result.check(
                 (::djinterp::natural<int>() |
                  ::djinterp::reversed())(values[i], values[j]) ==
-                primitive(values[i], values[j]));
+                primitive(values[i],
+                          values[j]));
         }
     }
 
@@ -117,7 +125,8 @@ bool tests_sort_common_reversed_matches_greater()
 }
 
 // tests_sort_common_composed_comparator_sorts
-bool tests_sort_common_composed_comparator_sorts()
+bool
+tests_sort_common_composed_comparator_sorts()
 {
     verdict                  result;
     std::vector<DKeyedValue> data;
@@ -128,22 +137,32 @@ bool tests_sort_common_composed_comparator_sorts()
     // the key; then() breaks the resulting ties on the tag, which turns a
     // partial order into a total one and makes the expected output unique
     // even for an unstable algorithm.
-    data.push_back(make_keyed(2, 30));
-    data.push_back(make_keyed(1, 20));
-    data.push_back(make_keyed(2, 10));
-    data.push_back(make_keyed(1, 40));
-    data.push_back(make_keyed(3, 0));
+    data.push_back(make_keyed(2,
+                              30));
+    data.push_back(make_keyed(1,
+                              20));
+    data.push_back(make_keyed(2,
+                              10));
+    data.push_back(make_keyed(1,
+                              40));
+    data.push_back(make_keyed(3,
+                              0));
 
     insertion_sort(data.begin(),
                    data.end(),
                    ::djinterp::by_key(DIntKeyOf()) |
                        ::djinterp::then(DKeyedTagLess()));
 
-    result.check(data[0] == make_keyed(1, 20));
-    result.check(data[1] == make_keyed(1, 40));
-    result.check(data[2] == make_keyed(2, 10));
-    result.check(data[3] == make_keyed(2, 30));
-    result.check(data[4] == make_keyed(3, 0));
+    result.check(data[0] == make_keyed(1,
+                                       20));
+    result.check(data[1] == make_keyed(1,
+                                       40));
+    result.check(data[2] == make_keyed(2,
+                                       10));
+    result.check(data[3] == make_keyed(2,
+                                       30));
+    result.check(data[4] == make_keyed(3,
+                                       0));
 
     //   Reversed composes on top of that, and the result is still a
     // comparator the algorithms accept.

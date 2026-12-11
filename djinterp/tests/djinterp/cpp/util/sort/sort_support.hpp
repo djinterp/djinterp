@@ -37,15 +37,36 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  VERDICT
+    -------
+2.  ELEMENT TYPES
+    -------------
+3.  INSTRUMENTED COMPARATORS
+    ------------------------
+4.  RANGE PREDICATES
+    ----------------
+5.  DETERMINISTIC GENERATORS
+    ------------------------
+6.  INPUT BATTERIES
+    ---------------
+7.  BATTERY DRIVERS
+    ---------------
+8.  ORDERED-ENTRY PROBE
+    -------------------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_SUPPORT_
 #define DJINTERP_TESTS_SORT_SUPPORT_ 1
 
 // std
-#include <algorithm>
-#include <cstddef>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <algorithm>    // std::sort, std::stable_sort
+#include <cstddef>      // std::size_t, std::ptrdiff_t
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>      // std::declval
+#include <vector>       // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
@@ -55,9 +76,10 @@
 NS_DJINTERP
 NS_TESTING
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   VERDICT                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  VERDICT
+//==============================================================================
 
 // verdict
 //   class: a non-short-circuiting conjunction accumulator.  check() records a
@@ -120,9 +142,10 @@ private:
     std::size_t m_failures;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  ELEMENT TYPES                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ELEMENT TYPES
+//==============================================================================
 
 // DKeyedValue
 //   struct: the element type used to observe stability.  `key` is what the
@@ -138,7 +161,8 @@ struct DKeyedValue
 //   function: builds a DKeyedValue without relying on aggregate
 // initialisation at the call site.
 inline
-DKeyedValue make_keyed(
+DKeyedValue
+make_keyed(
     int _key,
     int _tag
 )
@@ -156,7 +180,8 @@ DKeyedValue make_keyed(
 // used only by the permutation oracle - never as the sort comparator, since
 // a total order would make stability unobservable.
 inline
-bool operator<(
+bool
+operator<(
     const DKeyedValue& _a,
     const DKeyedValue& _b
 )
@@ -172,7 +197,8 @@ bool operator<(
 // operator==
 //   function: memberwise equality.
 inline
-bool operator==(
+bool
+operator==(
     const DKeyedValue& _a,
     const DKeyedValue& _b
 )
@@ -184,7 +210,8 @@ bool operator==(
 // operator!=
 //   function: the negation of memberwise equality.
 inline
-bool operator!=(
+bool
+operator!=(
     const DKeyedValue& _a,
     const DKeyedValue& _b
 )
@@ -234,7 +261,8 @@ struct DTrackedInt
 // make_tracked
 //   function: builds a DTrackedInt bound to _counter.
 inline
-DTrackedInt make_tracked(
+DTrackedInt
+make_tracked(
     int          _value,
     std::size_t* _counter
 )
@@ -256,7 +284,8 @@ DTrackedInt make_tracked(
 // one counter, but reading first keeps the accounting correct even when they
 // do not.
 inline
-void swap(
+void
+swap(
     DTrackedInt& _a,
     DTrackedInt& _b
 )
@@ -299,7 +328,8 @@ struct tracked_int_less
 //   function: projects a DTrackedInt sequence onto its plain values, so the
 // ordering can be checked with the ordinary int predicates.
 inline
-std::vector<int> tracked_values(
+std::vector<int>
+tracked_values(
     const std::vector<DTrackedInt>& _data
 )
 {
@@ -316,9 +346,10 @@ std::vector<int> tracked_values(
     return result;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    III. INSTRUMENTED COMPARATORS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  INSTRUMENTED COMPARATORS
+//==============================================================================
 
 // DCountingComparator
 //   class: wraps a comparator and counts the calls made through it.
@@ -347,7 +378,7 @@ public:
     template<typename Left,
              typename Right>
     bool operator()(
-        const Left& _a,
+        const Left&  _a,
         const Right& _b
     ) const
     {
@@ -356,7 +387,8 @@ public:
             ++(*m_counter);
         }
 
-        return m_compare(_a, _b);
+        return m_compare(_a,
+                         _b);
     }
 
 private:
@@ -368,12 +400,14 @@ private:
 //   function: deduces Compare and builds a DCountingComparator sharing
 // _counter.
 template<typename Compare>
-DCountingComparator<Compare> make_counting(
-    Compare     _compare,
+DCountingComparator<Compare>
+make_counting(
+    Compare      _compare,
     std::size_t* _counter
 )
 {
-    return DCountingComparator<Compare>(_compare, _counter);
+    return DCountingComparator<Compare>(_compare,
+                                        _counter);
 }
 
 // DAffirmationCounter
@@ -411,7 +445,8 @@ public:
     {
         bool answer;
 
-        answer = m_compare(_left, _right);
+        answer = m_compare(_left,
+                           _right);
 
         if ( (answer) &&
              (m_counter != nullptr) )
@@ -431,17 +466,20 @@ private:
 //   function: deduces Compare and builds a DAffirmationCounter sharing
 // _counter.
 template<typename Compare>
-DAffirmationCounter<Compare> make_affirmation_counter(
+DAffirmationCounter<Compare>
+make_affirmation_counter(
     Compare      _compare,
     std::size_t* _counter
 )
 {
-    return DAffirmationCounter<Compare>(_compare, _counter);
+    return DAffirmationCounter<Compare>(_compare,
+                                        _counter);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    IV.  RANGE PREDICATES                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  RANGE PREDICATES
+//==============================================================================
 
 // is_sorted_range
 //   function: true when no element in [_first, _last) strictly precedes its
@@ -449,7 +487,8 @@ DAffirmationCounter<Compare> make_affirmation_counter(
 // suites never depend on the standard algorithm they are validating against.
 template<typename Iterator,
          typename Compare>
-bool is_sorted_range(
+bool
+is_sorted_range(
     Iterator _first,
     Iterator _last,
     Compare  _compare
@@ -470,7 +509,8 @@ bool is_sorted_range(
     for (; current != _last; ++previous, ++current)
     {
         // an inversion: the successor strictly precedes its predecessor
-        if (_compare(*current, *previous))
+        if (_compare(*current,
+                     *previous))
         {
             return false;
         }
@@ -485,7 +525,8 @@ bool is_sorted_range(
 // and compares - an independent implementation, so a bug in the subsystem
 // cannot mask itself.
 template<typename Type>
-bool is_permutation_of(
+bool
+is_permutation_of(
     const std::vector<Type>& _a,
     const std::vector<Type>& _b
 )
@@ -501,8 +542,10 @@ bool is_permutation_of(
     left  = _a;
     right = _b;
 
-    std::sort(left.begin(), left.end());
-    std::sort(right.begin(), right.end());
+    std::sort(left.begin(),
+              left.end());
+    std::sort(right.begin(),
+              right.end());
 
     return (left == right);
 }
@@ -510,7 +553,8 @@ bool is_permutation_of(
 // ranges_equal
 //   function: elementwise equality of two vectors.
 template<typename Type>
-bool ranges_equal(
+bool
+ranges_equal(
     const std::vector<Type>& _a,
     const std::vector<Type>& _b
 )
@@ -524,7 +568,8 @@ bool ranges_equal(
 // equal keys are contiguous and consecutive pairs therefore cover each group
 // completely.
 inline
-bool is_stable_result(
+bool
+is_stable_result(
     const std::vector<DKeyedValue>& _values
 )
 {
@@ -556,7 +601,8 @@ bool is_stable_result(
 // way every other predicate here takes a range.
 template<typename Iterator,
          typename Compare>
-bool is_max_heap(
+bool
+is_max_heap(
     Iterator _first,
     Iterator _last,
     Compare  _compare
@@ -573,7 +619,8 @@ bool is_max_heap(
         child = ((2 * parent) + 1);
 
         if ( (child < size) &&
-             (_compare(*(_first + parent), *(_first + child))) )
+             (_compare(*(_first + parent),
+                       *(_first + child))) )
         {
             return false;
         }
@@ -581,7 +628,8 @@ bool is_max_heap(
         ++child;
 
         if ( (child < size) &&
-             (_compare(*(_first + parent), *(_first + child))) )
+             (_compare(*(_first + parent),
+                       *(_first + child))) )
         {
             return false;
         }
@@ -590,9 +638,10 @@ bool is_max_heap(
     return true;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    V.   DETERMINISTIC GENERATORS                        ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  DETERMINISTIC GENERATORS
+//==============================================================================
 
 // lcg
 //   class: a 32-bit linear-congruential generator (Numerical Recipes
@@ -603,7 +652,8 @@ class DLcg
 public:
     // lcg
     //   ctor: seeds the generator.
-    explicit DLcg(
+    explicit
+    DLcg(
         re_std::uint32_t _seed
     )
         : m_state(_seed)
@@ -650,7 +700,8 @@ const std::size_t battery_shape_count = 10;
 //   function: 0, 1, 2, ... - the adaptive best case, and the input on which
 // an early-exit pass must terminate after a single sweep.
 inline
-std::vector<int> shape_ascending(
+std::vector<int>
+shape_ascending(
     std::size_t _size
 )
 {
@@ -671,7 +722,8 @@ std::vector<int> shape_ascending(
 //   function: the strict reverse - the quadratic worst case, and the input
 // that forces the maximum number of swaps.
 inline
-std::vector<int> shape_descending(
+std::vector<int>
+shape_descending(
     std::size_t _size
 )
 {
@@ -692,7 +744,8 @@ std::vector<int> shape_descending(
 //   function: every element identical.  Exercises the all-equivalent
 // partition in quicksort and the never-swap path everywhere else.
 inline
-std::vector<int> shape_constant(
+std::vector<int>
+shape_constant(
     std::size_t _size
 )
 {
@@ -713,7 +766,8 @@ std::vector<int> shape_constant(
 //   function: alternating 0 and 1 - maximal duplication with a real
 // inversion count.
 inline
-std::vector<int> shape_two_valued(
+std::vector<int>
+shape_two_valued(
     std::size_t _size
 )
 {
@@ -733,7 +787,8 @@ std::vector<int> shape_two_valued(
 // shape_few_unique
 //   function: four distinct values in a scrambled order.
 inline
-std::vector<int> shape_few_unique(
+std::vector<int>
+shape_few_unique(
     std::size_t _size
 )
 {
@@ -754,7 +809,8 @@ std::vector<int> shape_few_unique(
 //   function: repeated ascending runs of sixteen - many already-ordered
 // stretches separated by single large drops.
 inline
-std::vector<int> shape_sawtooth(
+std::vector<int>
+shape_sawtooth(
     std::size_t _size
 )
 {
@@ -775,7 +831,8 @@ std::vector<int> shape_sawtooth(
 //   function: ascending to the midpoint then descending - the median of
 // three lands on the maximum, the pathological pivot choice.
 inline
-std::vector<int> shape_organ_pipe(
+std::vector<int>
+shape_organ_pipe(
     std::size_t _size
 )
 {
@@ -804,7 +861,8 @@ std::vector<int> shape_organ_pipe(
 // the input an adaptive algorithm must still finish quickly, and the one
 // that exercises a bubble pass whose last swap is far from the end.
 inline
-std::vector<int> shape_nearly_sorted(
+std::vector<int>
+shape_nearly_sorted(
     std::size_t _size
 )
 {
@@ -828,7 +886,8 @@ std::vector<int> shape_nearly_sorted(
 //   function: pseudo-random values drawn from the local generator, with a
 // deliberately small range so duplicates are common.
 inline
-std::vector<int> shape_random(
+std::vector<int>
+shape_random(
     std::size_t _size
 )
 {
@@ -851,7 +910,8 @@ std::vector<int> shape_random(
 // element has to travel the whole range: the maximal-shift case for
 // insertion sort and the maximal-distance case for a bubble pass.
 inline
-std::vector<int> shape_single_outlier(
+std::vector<int>
+shape_single_outlier(
     std::size_t _size
 )
 {
@@ -870,7 +930,8 @@ std::vector<int> shape_single_outlier(
 // shape_name
 //   function: the identifying name of shape index _shape.
 inline
-const char* shape_name(
+const char*
+shape_name(
     std::size_t _shape
 )
 {
@@ -899,7 +960,8 @@ const char* shape_name(
 // make_shape
 //   function: builds shape _shape at length _size.
 inline
-std::vector<int> make_shape(
+std::vector<int>
+make_shape(
     std::size_t _shape,
     std::size_t _size
 )
@@ -965,9 +1027,10 @@ std::vector<int> make_shape(
     return shape_ascending(_size);
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    VI.  INPUT BATTERIES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  INPUT BATTERIES
+//==============================================================================
 
 // DBatteryCase
 //   struct: one input in the standard corpus, carrying enough identity to
@@ -992,7 +1055,8 @@ const std::size_t battery_size_count = 17;
 // side of powers of two, where merge sort's pass count changes parity; 127
 // and 512 give depth without cost.
 inline
-std::size_t battery_size_at(
+std::size_t
+battery_size_at(
     std::size_t _index
 )
 {
@@ -1013,7 +1077,8 @@ std::size_t battery_size_at(
 //   function: the cross-product of every length and every shape - the
 // shared int corpus each algorithm is driven over.
 inline
-std::vector<DBatteryCase> standard_battery()
+std::vector<DBatteryCase>
+standard_battery()
 {
     std::vector<DBatteryCase> cases;
     std::size_t               size_index;
@@ -1059,7 +1124,8 @@ const std::size_t keyed_modulus_count = 6;
 // equivalent (the hardest stability case); the large final value makes
 // collisions rare, so the ordering itself is exercised too.
 inline
-std::size_t keyed_modulus_at(
+std::size_t
+keyed_modulus_at(
     std::size_t _index
 )
 {
@@ -1081,7 +1147,8 @@ std::size_t keyed_modulus_at(
 // so the input is never already ordered, and tags are the input positions, so
 // a stable result leaves them ascending within each key group.
 inline
-std::vector<DKeyedBatteryCase> keyed_battery()
+std::vector<DKeyedBatteryCase>
+keyed_battery()
 {
     static const std::size_t sizes[] =
     {
@@ -1122,9 +1189,10 @@ std::vector<DKeyedBatteryCase> keyed_battery()
     return cases;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    VII. BATTERY DRIVERS                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  BATTERY DRIVERS
+//==============================================================================
 
 // verify_battery_reference
 //   function: drives _sorter over the whole standard battery and compares
@@ -1141,9 +1209,10 @@ std::vector<DKeyedBatteryCase> keyed_battery()
 // adapter or a functor.
 template<typename Sorter,
          typename Compare>
-bool verify_battery_reference(
-    Sorter  _sorter,
-    Compare _compare,
+bool
+verify_battery_reference(
+    Sorter   _sorter,
+    Compare  _compare,
     verdict& _verdict
 )
 {
@@ -1159,9 +1228,12 @@ bool verify_battery_reference(
         work     = cases[i].data;
         expected = cases[i].data;
 
-        std::stable_sort(expected.begin(), expected.end(), _compare);
+        std::stable_sort(expected.begin(),
+                         expected.end(),
+                         _compare);
 
-        _sorter(work.begin(), work.end());
+        _sorter(work.begin(),
+                work.end());
 
         _verdict.check(work == expected);
     }
@@ -1180,9 +1252,10 @@ bool verify_battery_reference(
 // the empty case so first == last is still a valid comparison.
 template<typename Sorter,
          typename Compare>
-bool verify_battery_raw(
-    Sorter  _sorter,
-    Compare _compare,
+bool
+verify_battery_raw(
+    Sorter   _sorter,
+    Compare  _compare,
     verdict& _verdict
 )
 {
@@ -1199,12 +1272,15 @@ bool verify_battery_raw(
         work     = cases[i].data;
         expected = cases[i].data;
 
-        std::stable_sort(expected.begin(), expected.end(), _compare);
+        std::stable_sort(expected.begin(),
+                         expected.end(),
+                         _compare);
 
         work.reserve(work.size() + 1);
         base = work.data();
 
-        _sorter(base, base + work.size());
+        _sorter(base,
+                base + work.size());
 
         _verdict.check(work == expected);
     }
@@ -1221,8 +1297,9 @@ bool verify_battery_raw(
 // unstable algorithm is permitted to preserve order by accident, so the
 // negative is not an assertion, it is measured separately where it matters.
 template<typename Sorter>
-bool verify_stability_battery(
-    Sorter  _sorter,
+bool
+verify_stability_battery(
+    Sorter   _sorter,
     bool     _expect_stable,
     verdict& _verdict
 )
@@ -1237,12 +1314,14 @@ bool verify_stability_battery(
     {
         work = cases[i].data;
 
-        _sorter(work.begin(), work.end());
+        _sorter(work.begin(),
+                work.end());
 
         _verdict.check(is_sorted_range(work.begin(),
                                        work.end(),
                                        keyed_value_less()));
-        _verdict.check(is_permutation_of(work, cases[i].data));
+        _verdict.check(is_permutation_of(work,
+                                         cases[i].data));
 
         if (_expect_stable)
         {
@@ -1253,9 +1332,10 @@ bool verify_stability_battery(
     return _verdict.ok();
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    VIII. ORDERED-ENTRY PROBE                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 8.  ORDERED-ENTRY PROBE
+//==============================================================================
 
 // D_TESTS_SORT_ORDERED_PROBE
 //   macro: for the entry point FN, defines
@@ -1303,10 +1383,11 @@ bool verify_stability_battery(
                                                                               \
     template<typename Iterator,                                               \
              typename Compare>                                                \
-    void NAME##_call_ordered(                                                 \
-        Iterator              _first,                                         \
-        Iterator              _last,                                          \
-        Compare               _compare,                                       \
+    void                                                                      \
+    NAME##_call_ordered(                                                      \
+        Iterator                      _first,                                 \
+        Iterator                      _last,                                  \
+        Compare                       _compare,                               \
         ::djinterp::sort_order::value _order,                                 \
         std::true_type                                                        \
     )                                                                         \
@@ -1318,7 +1399,8 @@ bool verify_stability_battery(
                                                                               \
     template<typename Iterator,                                               \
              typename Compare>                                                \
-    void NAME##_call_ordered(                                                 \
+    void                                                                      \
+    NAME##_call_ordered(                                                      \
         Iterator,                                                             \
         Iterator,                                                             \
         Compare,                                                              \

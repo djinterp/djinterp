@@ -7,16 +7,19 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <functional>   // std::less
+#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_tag_values
-bool tests_sort_dispatch_tag_values()
+bool
+tests_sort_dispatch_tag_values()
 {
     verdict result;
 
@@ -35,7 +38,8 @@ bool tests_sort_dispatch_tag_values()
 }
 
 // tests_sort_dispatch_tag_properties
-bool tests_sort_dispatch_tag_properties()
+bool
+tests_sort_dispatch_tag_properties()
 {
     verdict result;
 
@@ -79,11 +83,11 @@ bool tests_sort_dispatch_tag_properties()
     //   Merge sort is the only algorithm in the set that is not in place -
     // it is the one that allocates a buffer.
     result.check(!DMergeSortTag::is_in_place);
-    result.check(DBubbleSortTag::is_in_place &&
-                 DSelectionSortTag::is_in_place &&
-                 DInsertionSortTag::is_in_place &&
-                 DQuickSortTag::is_in_place &&
-                 DHeapSortTag::is_in_place);
+    result.check( (DBubbleSortTag::is_in_place)    &&
+                  (DSelectionSortTag::is_in_place) &&
+                  (DInsertionSortTag::is_in_place) &&
+                  (DQuickSortTag::is_in_place)     &&
+                  (DHeapSortTag::is_in_place) );
 
     //   The matrix has one source: each tag inherits its algorithm's traits
     // struct rather than restating the three values, so the tag and the
@@ -105,16 +109,23 @@ bool tests_sort_dispatch_tag_properties()
 }
 
 // tests_sort_dispatch_tag_names
-bool tests_sort_dispatch_tag_names()
+bool
+tests_sort_dispatch_tag_names()
 {
     verdict result;
 
-    result.check(names_equal(DBubbleSortTag::name(), "bubble_sort"));
-    result.check(names_equal(DSelectionSortTag::name(), "selection_sort"));
-    result.check(names_equal(DInsertionSortTag::name(), "insertion_sort"));
-    result.check(names_equal(DMergeSortTag::name(), "merge_sort"));
-    result.check(names_equal(DQuickSortTag::name(), "quick_sort"));
-    result.check(names_equal(DHeapSortTag::name(), "heap_sort"));
+    result.check(names_equal(DBubbleSortTag::name(),
+                             "bubble_sort"));
+    result.check(names_equal(DSelectionSortTag::name(),
+                             "selection_sort"));
+    result.check(names_equal(DInsertionSortTag::name(),
+                             "insertion_sort"));
+    result.check(names_equal(DMergeSortTag::name(),
+                             "merge_sort"));
+    result.check(names_equal(DQuickSortTag::name(),
+                             "quick_sort"));
+    result.check(names_equal(DHeapSortTag::name(),
+                             "heap_sort"));
 
     //   Never null, and never accidentally shared between two tags.
     result.check(DBubbleSortTag::name() != nullptr);
@@ -127,7 +138,8 @@ bool tests_sort_dispatch_tag_names()
 }
 
 // tests_sort_dispatch_tag_apply
-bool tests_sort_dispatch_tag_apply()
+bool
+tests_sort_dispatch_tag_apply()
 {
     verdict result;
 
@@ -159,7 +171,8 @@ bool tests_sort_dispatch_tag_apply()
 }
 
 // tests_sort_dispatch_is_sort_tag
-bool tests_sort_dispatch_is_sort_tag()
+bool
+tests_sort_dispatch_is_sort_tag()
 {
     verdict result;
 
@@ -189,7 +202,8 @@ bool tests_sort_dispatch_is_sort_tag()
 }
 
 // tests_sort_dispatch_default_tag
-bool tests_sort_dispatch_default_tag()
+bool
+tests_sort_dispatch_default_tag()
 {
     verdict result;
 
@@ -199,7 +213,8 @@ bool tests_sort_dispatch_default_tag()
     // on elsewhere.
     result.check((std::is_same<DDefaultSortTag, DQuickSortTag>::value));
     result.check(DDefaultSortTag::value == DSortAlgorithm::quick);
-    result.check(names_equal(DDefaultSortTag::name(), "quick_sort"));
+    result.check(names_equal(DDefaultSortTag::name(),
+                             "quick_sort"));
     result.check(is_sort_tag<DDefaultSortTag>::value);
 
     return result.ok();

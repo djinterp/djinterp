@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "insertion_sort_tests.hpp"
-
+#include "./insertion_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_insertion_sort_apply_degenerate_ranges
-bool tests_insertion_sort_apply_degenerate_ranges()
+bool
+tests_insertion_sort_apply_degenerate_ranges()
 {
     verdict          result;
     std::vector<int> empty;
@@ -26,47 +30,57 @@ bool tests_insertion_sort_apply_degenerate_ranges()
     std::vector<int> populated;
 
     // an empty range takes the _first == _last early return
-    insertion_apply_ints(empty.begin(), empty.end());
+    insertion_apply_ints(empty.begin(),
+                         empty.end());
     result.check(empty.empty());
 
     //   a single element sets current to _last immediately, so the outer
     // loop body never runs
     single.push_back(42);
-    insertion_apply_ints(single.begin(), single.end());
+    insertion_apply_ints(single.begin(),
+                         single.end());
     result.check(single.size() == 1);
     result.check(single[0] == 42);
 
     ordered_pair.push_back(1);
     ordered_pair.push_back(2);
-    insertion_apply_ints(ordered_pair.begin(), ordered_pair.end());
+    insertion_apply_ints(ordered_pair.begin(),
+                         ordered_pair.end());
     result.check(ordered_pair[0] == 1);
     result.check(ordered_pair[1] == 2);
 
     reversed_pair.push_back(2);
     reversed_pair.push_back(1);
-    insertion_apply_ints(reversed_pair.begin(), reversed_pair.end());
+    insertion_apply_ints(reversed_pair.begin(),
+                         reversed_pair.end());
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
     populated = shape_descending(8);
-    insertion_apply_ints(populated.begin(), populated.begin());
-    result.check(ranges_equal(populated, shape_descending(8)));
+    insertion_apply_ints(populated.begin(),
+                         populated.begin());
+    result.check(ranges_equal(populated,
+                              shape_descending(8)));
 
     return result.ok();
 }
 
 // tests_insertion_sort_apply_ordering_battery
-bool tests_insertion_sort_apply_ordering_battery()
+bool
+tests_insertion_sort_apply_ordering_battery()
 {
     verdict result;
 
-    verify_battery_reference(&insertion_apply_ints, std::less<int>(), result);
+    verify_battery_reference(&insertion_apply_ints,
+                             std::less<int>(),
+                             result);
 
     return result.ok();
 }
 
 // tests_insertion_sort_apply_fast_path
-bool tests_insertion_sort_apply_fast_path()
+bool
+tests_insertion_sort_apply_fast_path()
 {
     verdict          result;
     std::vector<int> data;
@@ -90,10 +104,11 @@ bool tests_insertion_sort_apply_fast_path()
         data        = shape_ascending(length);
         comparisons = 0;
 
-        ::djinterp::internal::insertion_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::insertion_sort_apply(data.begin(),
+                                                   data.end(),
+                                                   make_counting(
+                                                       std::less<int>(),
+                                                       &comparisons));
 
         result.check(comparisons == (length - 1));
 
@@ -102,10 +117,11 @@ bool tests_insertion_sort_apply_fast_path()
         data        = shape_constant(length);
         comparisons = 0;
 
-        ::djinterp::internal::insertion_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::insertion_sort_apply(data.begin(),
+                                                   data.end(),
+                                                   make_counting(
+                                                       std::less<int>(),
+                                                       &comparisons));
 
         result.check(comparisons == (length - 1));
     }
@@ -114,7 +130,8 @@ bool tests_insertion_sort_apply_fast_path()
 }
 
 // tests_insertion_sort_apply_full_shift
-bool tests_insertion_sort_apply_full_shift()
+bool
+tests_insertion_sort_apply_full_shift()
 {
     verdict                  result;
     std::vector<int>         data;
@@ -136,14 +153,16 @@ bool tests_insertion_sort_apply_full_shift()
     data        = shape_single_outlier(length);
     comparisons = 0;
 
-    ::djinterp::internal::insertion_sort_apply(
-        data.begin(),
-        data.end(),
-        make_counting(std::less<int>(), &comparisons));
+    ::djinterp::internal::insertion_sort_apply(data.begin(),
+                                               data.end(),
+                                               make_counting(std::less<int>(),
+                                                             &comparisons));
 
     result.check(comparisons == ((2 * length) - 2));
     result.check(data[0] == -1);
-    result.check(is_sorted_range(data.begin(), data.end(), std::less<int>()));
+    result.check(is_sorted_range(data.begin(),
+                                 data.end(),
+                                 std::less<int>()));
 
     //   Insertion sort is shift-based, not exchange-based: it assigns over
     // the hole and never calls swap.  A tracked element type therefore sees
@@ -155,7 +174,8 @@ bool tests_insertion_sort_apply_full_shift()
 
     for (i = 0; i < length; ++i)
     {
-        tracked.push_back(make_tracked(values[i], &swaps));
+        tracked.push_back(make_tracked(values[i],
+                                       &swaps));
     }
 
     ::djinterp::internal::insertion_sort_apply(tracked.begin(),
@@ -173,7 +193,8 @@ bool tests_insertion_sort_apply_full_shift()
 }
 
 // tests_insertion_sort_apply_comparison_counts
-bool tests_insertion_sort_apply_comparison_counts()
+bool
+tests_insertion_sort_apply_comparison_counts()
 {
     verdict          result;
     std::vector<int> data;
@@ -199,10 +220,11 @@ bool tests_insertion_sort_apply_comparison_counts()
         comparisons = 0;
         expected    = (((length - 1) * (length + 2)) / 2);
 
-        ::djinterp::internal::insertion_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::insertion_sort_apply(data.begin(),
+                                                   data.end(),
+                                                   make_counting(
+                                                       std::less<int>(),
+                                                       &comparisons));
 
         result.check(comparisons == expected);
         result.check(is_sorted_range(data.begin(),
@@ -215,10 +237,11 @@ bool tests_insertion_sort_apply_comparison_counts()
         data        = shape_random(length);
         comparisons = 0;
 
-        ::djinterp::internal::insertion_sort_apply(
-            data.begin(),
-            data.end(),
-            make_counting(std::less<int>(), &comparisons));
+        ::djinterp::internal::insertion_sort_apply(data.begin(),
+                                                   data.end(),
+                                                   make_counting(
+                                                       std::less<int>(),
+                                                       &comparisons));
 
         result.check(comparisons >= (length - 1));
         result.check(comparisons <= expected);

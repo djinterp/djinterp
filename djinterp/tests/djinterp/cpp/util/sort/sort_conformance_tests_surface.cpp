@@ -7,16 +7,20 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <cstddef>     // std::size_t
+#include <functional>  // std::less, std::greater
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "sort_conformance_tests.hpp"
-
+#include "./sort_conformance_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_conformance_ordered_surface_is_uniform
-bool tests_sort_conformance_ordered_surface_is_uniform()
+bool
+tests_sort_conformance_ordered_surface_is_uniform()
 {
     verdict result;
 
@@ -30,17 +34,17 @@ bool tests_sort_conformance_ordered_surface_is_uniform()
     // *_entry sections each report their own algorithm's half of this.  The
     // claim HERE is the cross-cutting one: the surface is uniform.
     result.check(conf_bubble_ordered_probe<iterator_type,
-                                           compare_type>::value);
+                 compare_type>::value);
     result.check(conf_selection_ordered_probe<iterator_type,
-                                              compare_type>::value);
+                 compare_type>::value);
     result.check(conf_insertion_ordered_probe<iterator_type,
-                                              compare_type>::value);
+                 compare_type>::value);
     result.check(conf_merge_ordered_probe<iterator_type,
-                                          compare_type>::value);
+                 compare_type>::value);
     result.check(conf_quick_ordered_probe<iterator_type,
-                                          compare_type>::value);
+                 compare_type>::value);
     result.check(conf_heap_ordered_probe<iterator_type,
-                                         compare_type>::value);
+                 compare_type>::value);
 
     return result.ok();
 }
@@ -61,7 +65,8 @@ typedef void (*plain_entry)(std::vector<int>::iterator,
                             std::greater<int>);
 
 // tests_sort_conformance_ordered_means_the_same
-bool tests_sort_conformance_ordered_means_the_same()
+bool
+tests_sort_conformance_ordered_means_the_same()
 {
     verdict          result;
     std::vector<int> ordered;
@@ -120,7 +125,8 @@ bool tests_sort_conformance_ordered_means_the_same()
                                          reversed.end(),
                                          std::greater<int>());
 
-                result.check(ranges_equal(ordered, reversed));
+                result.check(ranges_equal(ordered,
+                                          reversed));
 
                 ordered_entries[algorithm](unspecified.begin(),
                                            unspecified.end(),
@@ -131,7 +137,8 @@ bool tests_sort_conformance_ordered_means_the_same()
                                            std::less<int>(),
                                            sort_order::ascending);
 
-                result.check(ranges_equal(unspecified, ascending));
+                result.check(ranges_equal(unspecified,
+                                          ascending));
             }
         }
     }

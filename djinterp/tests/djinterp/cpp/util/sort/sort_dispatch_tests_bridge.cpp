@@ -7,16 +7,18 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <type_traits>  // std::is_same, std::is_same
 // djinterp
 // djinterp [test]
-#include "sort_dispatch_tests.hpp"
-
+#include "./sort_dispatch_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_dispatch_algorithm_traits
-bool tests_sort_dispatch_algorithm_traits()
+bool
+tests_sort_dispatch_algorithm_traits()
 {
     verdict result;
 
@@ -62,7 +64,8 @@ bool tests_sort_dispatch_algorithm_traits()
 }
 
 // tests_sort_dispatch_algorithm_tag_alias
-bool tests_sort_dispatch_algorithm_tag_alias()
+bool
+tests_sort_dispatch_algorithm_tag_alias()
 {
     verdict result;
 
@@ -94,7 +97,8 @@ bool tests_sort_dispatch_algorithm_tag_alias()
 }
 
 // tests_sort_dispatch_properties_of
-bool tests_sort_dispatch_properties_of()
+bool
+tests_sort_dispatch_properties_of()
 {
     verdict     result;
     sort_traits properties;
@@ -135,7 +139,8 @@ bool tests_sort_dispatch_properties_of()
 }
 
 // tests_sort_dispatch_name_of
-bool tests_sort_dispatch_name_of()
+bool
+tests_sort_dispatch_name_of()
 {
     verdict result;
 
@@ -152,13 +157,15 @@ bool tests_sort_dispatch_name_of()
     result.check(names_equal(name_of(DSortAlgorithm::heap),
                              DHeapSortTag::name()));
 
-    result.check(names_equal(name_of(DSortAlgorithm::quick), "quick_sort"));
+    result.check(names_equal(name_of(DSortAlgorithm::quick),
+                             "quick_sort"));
 
     return result.ok();
 }
 
 // tests_sort_dispatch_unrecognised_enumerator
-bool tests_sort_dispatch_unrecognised_enumerator()
+bool
+tests_sort_dispatch_unrecognised_enumerator()
 {
     verdict     result;
     sort_traits properties;
@@ -178,7 +185,8 @@ bool tests_sort_dispatch_unrecognised_enumerator()
     result.check(!properties.is_adaptive);
 
     //   name_of: the string "unknown".
-    result.check(names_equal(name_of(unrecognised_algorithm()), "unknown"));
+    result.check(names_equal(name_of(unrecognised_algorithm()),
+                             "unknown"));
     result.check(name_of(unrecognised_algorithm()) != nullptr);
 
     //   The name is not one of the six, so a caller comparing against them

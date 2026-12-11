@@ -24,25 +24,34 @@
 *                                                            revised: 2026.11.12
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  HELPERS
+    -------
+2.  UNIT TESTS
+    ----------
+*/
+
 #ifndef DJINTERP_TESTS_SORT_VIEW_TESTS_
 #define DJINTERP_TESTS_SORT_VIEW_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::is_same, std::is_same
+#include <vector>       // std::vector
 // djinterp
 //   core is ALWAYS first and unconditional - NS_* / D_* qualifiers and the
 // language gates are needed by both faces of this header.
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/sort/sort_view.hpp"
-#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"
+#include "../../../../../inc/djinterp/cpp/util/sort/sort_view.hpp"  // sorted_by
+#include "../../../../../inc/djinterp/cpp/functional/comparator.hpp"  // natural, reversed
 // djinterp [test]
-#include "sort_support.hpp"
+#include "./sort_support.hpp"  // ranges_equal
 #endif  // !DTEST_SPEC_MODE
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // spec, run_module
 #endif  // DTEST_SPEC_MODE
 
 NS_DJINTERP
@@ -60,9 +69,10 @@ namespace dt = ::djinterp::test;
 
 #ifndef DTEST_SPEC_MODE   // fixtures - normal mode only
 
-///////////////////////////////////////////////////////////////////////////////
-///                    I.   HELPERS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  HELPERS
+//==============================================================================
 
 // negate_int
 //   struct: a unary transform used to build an adapted view feeding a sort
@@ -122,7 +132,8 @@ struct is_negative
 // the only way a caller could produce one - by casting.  The terminals
 // forward it to the run-time dispatcher, whose switch has no default label.
 inline
-DSortAlgorithm unrecognised_view_algorithm()
+DSortAlgorithm
+unrecognised_view_algorithm()
 {
     return static_cast<DSortAlgorithm>(99);
 }
@@ -131,7 +142,8 @@ DSortAlgorithm unrecognised_view_algorithm()
 //   function: a small unordered int sequence with duplicates, the shared
 // input for the pipeline tests.
 inline
-std::vector<int> view_sample()
+std::vector<int>
+view_sample()
 {
     std::vector<int> data;
 
@@ -151,33 +163,55 @@ std::vector<int> view_sample()
 // expression.  A view refers to its source rather than owning it, so a
 // pipeline built over a temporary container would dangle.
 inline
-const std::vector<int>& view_sample_storage()
+const std::vector<int>&
+view_sample_storage()
 {
     static const std::vector<int> data = view_sample();
 
     return data;
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                    II.  UNIT TESTS                                      ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  UNIT TESTS
+//==============================================================================
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
 // terminals - internal::DSortDefaultTerminal / DSortWithTerminal
-bool tests_sort_view_default_terminal_applies();
-bool tests_sort_view_with_terminal_applies();
-bool tests_sort_view_terminal_algorithm_selection();
-bool tests_sort_view_terminal_empty_pipeline();
-bool tests_sort_view_terminal_is_recognised();
+bool
+tests_sort_view_default_terminal_applies();
+
+bool
+tests_sort_view_with_terminal_applies();
+
+bool
+tests_sort_view_terminal_algorithm_selection();
+
+bool
+tests_sort_view_terminal_empty_pipeline();
+
+bool
+tests_sort_view_terminal_is_recognised();
 
 // factories - sorted() / sorted_by()
-bool tests_sort_view_sorted_default_algorithm();
-bool tests_sort_view_sorted_explicit_algorithm();
-bool tests_sort_view_sorted_by_comparator();
-bool tests_sort_view_sorted_by_explicit_algorithm();
-bool tests_sort_view_pipe_from_container();
-bool tests_sort_view_pipe_from_adapted_view();
+bool
+tests_sort_view_sorted_default_algorithm();
+
+bool
+tests_sort_view_sorted_explicit_algorithm();
+
+bool
+tests_sort_view_sorted_by_comparator();
+
+bool
+tests_sort_view_sorted_by_explicit_algorithm();
+
+bool
+tests_sort_view_pipe_from_container();
+
+bool
+tests_sort_view_pipe_from_adapted_view();
 
 #ifdef DTEST_SPEC_MODE
 

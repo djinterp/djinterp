@@ -1,77 +1,105 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                      sort_dispatch.hpp
 *
-*   The algorithm-agnostic sort.  Includes every algorithm header and layers
-* one facility over them that lets a caller name the algorithm in either of
-* two interchangeable ways:
+* The algorithm-agnostic sort.
+*   Includes every algorithm header and layers one facility over them that lets
+* a caller name the algorithm in either of two interchangeable ways:
 *
 *     - at compile time, with a tag object, so the choice costs nothing:
 *           sort(DMergeSortTag(), v.begin(), v.end());
 *     - at run time, with a DSortAlgorithm value, through one switch:
 *           sort(DSortAlgorithm::merge, v.begin(), v.end());
 *
-* and to leave it out, which picks DDefaultSortTag (quicksort):
-*           sort(v.begin(), v.end());
+*   and to leave it out, which picks DDefaultSortTag (quicksort):
+*     sort(v.begin(), v.end());
 *
 *   Both axes reach the same per-algorithm entry points, a tag names its
 * run-time value as Tag::value, and algorithm_tag_t lifts a value back to its
-* tag, so a choice made at run time and one made at compile time stay in
-* step.  DSorter is the same facility as a callable object: DSorter<Tag> pins
-* the algorithm in the type, DSorter<> holds a DSortAlgorithm.
+* tag, so a choice made at run time and one made at compile time stay in step.
+* DSorter is the same facility as a callable object: DSorter<Tag> pins the
+* algorithm in the type, DSorter<> holds a DSortAlgorithm.
 *
-*   `sort` IS AN OBJECT, NOT A FUNCTION.  A free function template named sort
-* shares overload resolution with std::sort: an unqualified sort(first, last)
-* on standard iterators finds djinterp::sort by ordinary lookup and std::sort
-* by argument-dependent lookup, the two match equally well, and the call is
-* ambiguous in the caller's code.  Lookup that finds an object performs no
-* argument-dependent lookup at all, so djinterp::sort is a function object -
-* the remedy std::ranges::sort uses for the same collision - and the
-* algorithm goes in the first argument, as an execution policy does in
-* std::sort, rather than in a template argument an object cannot take.
+*   `sort` is an object, not a function. A free function template named sort
+* shares overload resolution with std::sort: an unqualified sort(first, last) on
+* standard iterators finds djinterp::sort by ordinary lookup and std::sort by
+* argument-dependent lookup, the two match equally well, and the call is
+* ambiguous in the caller's code. Lookup that finds an object performs no
+* argument-dependent lookup at all, so djinterp::sort is a function object - the
+* remedy std::ranges::sort uses for the same collision - and the algorithm goes
+* in the first argument, as an execution policy does in std::sort, rather than
+* in a template argument an object cannot take.
 *
 *   Every comparator parameter accepts any std::sort-convention binary
 * predicate, which every model of is_comparator is, so the whole comparator
-* algebra of functional/comparator.hpp drops in unchanged.  The facility is a
+* algebra of functional/comparator.hpp drops in unchanged. The facility is a
 * C++11 surface; before C++11 this header still includes the six algorithm
 * headers, whose three-argument and _ordered entry points are C++98.
+*
+* HOW TO USE
+* ----------
+*   Call sort with the algorithm left out, named by a tag, or named by a
+* DSortAlgorithm value, as the description shows; or keep a DSorter:
+*
+*     DSorter<DHeapSortTag> by_heap;
+*     DSorter<>             chosen(DSortAlgorithm::merge);
+*
+*     by_heap(v.begin(), v.end());
+*     chosen(v.begin(), v.end(), std::greater<int>());
+*
+*   properties_of and name_of report an algorithm's properties and name at run
+* time; sort_algorithm_traits and algorithm_tag_t map between tags and values.
+*
+* OPTIONS
+* -------
+*   The algorithm: a tag at compile time, or a DSortAlgorithm value at run time
+* (DSorter<> and sort's value forms). The comparator and the sort_order, at each
+* call.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_SORT_QUICK_INSERTION_THRESHOLD (cfg_sort.h) reaches the quicksort tag,
+* the default.
 *
 *
 * path:      /inc/djinterp/cpp/util/sort/sort_dispatch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.22
-*                                                            revised: 2026.11.12
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  SELECTOR                  DSortAlgorithm
-2.  ALGORITHM TAGS            DSortTagBase, D*SortTag, DDynamicAlgorithm,
-                              DDefaultSortTag, is_sort_tag
-3.  TRAIT BRIDGE              sort_algorithm_traits, algorithm_tag_t,
-                              sort_traits, properties_of, name_of
-4.  RUN-TIME DISPATCH         internal::visit_sort_algorithm,
-                              internal::dispatch_runtime
-5.  SORTER                    DSorter<Tag>, DSorter<DDynamicAlgorithm>
-6.  ENTRY POINT               sort
+1.  SELECTOR
+    --------
+2.  ALGORITHM TAGS
+    --------------
+3.  TRAIT BRIDGE
+    ------------
+4.  RUN-TIME DISPATCH
+    -----------------
+5.  SORTER
+    ------
+6.  ENTRY POINT
+    -----------
 */
 
 #ifndef DJINTERP_UTIL_SORT_DISPATCH_HPP
 #define DJINTERP_UTIL_SORT_DISPATCH_HPP 1
 
 // std
-#include <functional>                // std::less
-#include <iterator>                  // std::iterator_traits
+#include <functional>  // std::less
+#include <iterator>    // std::iterator_traits
 // djinterp
-#include "../../djinterp.hpp"     // framework root
-#include "./sort_common.hpp"         // sort_order,
-                                     // internal::DOrderComparator
-#include "./bubble_sort.hpp"         // bubble_sort, bubble_sort_traits
-#include "./selection_sort.hpp"      // selection_sort, *_traits
-#include "./insertion_sort.hpp"      // insertion_sort, *_traits
-#include "./merge_sort.hpp"          // merge_sort, merge_sort_traits
-#include "./quick_sort.hpp"          // quick_sort, quick_sort_traits
-#include "./heap_sort.hpp"           // heap_sort, heap_sort_traits
+#include "../../djinterp.hpp"    // framework root
+#include "./sort_common.hpp"     // sort_order,
+                                 // internal::DOrderComparator
+#include "./bubble_sort.hpp"     // bubble_sort, bubble_sort_traits
+#include "./selection_sort.hpp"  // selection_sort, *_traits
+#include "./insertion_sort.hpp"  // insertion_sort, *_traits
+#include "./merge_sort.hpp"      // merge_sort, merge_sort_traits
+#include "./quick_sort.hpp"      // quick_sort, quick_sort_traits
+#include "./heap_sort.hpp"       // heap_sort, heap_sort_traits
 
 
 //   the facility is C++11; the includes above are not, and before C++11 they
@@ -79,7 +107,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <type_traits>               // std::is_base_of, std::enable_if
+#include <type_traits>  // std::is_base_of, std::enable_if
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -92,7 +120,7 @@ NS_DJINTERP
 
 // DSortAlgorithm
 //   enum: names each algorithm of the subsystem at run time.  Every
-// enumerator has a tag (section II), and sort_algorithm_traits (section III)
+// enumerator has a tag (section 2), and sort_algorithm_traits (section 3)
 // maps one to the other.  The values are pinned: they are what a stored or
 // transmitted choice holds.
 enum class DSortAlgorithm : re_std::uint8_t
@@ -133,11 +161,26 @@ struct DSortTagBase
     {                                                                         \
         static constexpr DSortAlgorithm value = DSortAlgorithm::ENUMERATOR;   \
                                                                               \
+        /**                                                                   \
+         * @brief Gives the algorithm's name, for messages.                   \
+         *                                                                    \
+         * @return its entry point's name, such as "quick_sort".              \
+         */                                                                   \
         static const char* name()                                             \
         {                                                                     \
             return #ENTRY;                                                    \
         }                                                                     \
                                                                               \
+        /**                                                                   \
+         * @brief Sorts a range with the algorithm, through its entry point,  \
+         *        called qualified.                                           \
+         *                                                                    \
+         * @tparam    RandomIterator  a random-access iterator.               \
+         * @tparam    Comparator      a strict weak order on the elements.    \
+         * @param[in] _first          the range's first element.              \
+         * @param[in] _last           one past the range's last element.      \
+         * @param[in] _comparator     the comparison.                         \
+         */                                                                   \
         template<typename RandomIterator,                                     \
                  typename Comparator>                                         \
         static void apply(                                                    \
@@ -156,19 +199,36 @@ struct DSortTagBase
 
 // DBubbleSortTag .. DHeapSortTag
 //   struct: the compile-time selectors, one per algorithm.
-D_INTERNAL_SORT_TAG(DBubbleSortTag,    bubble_sort,    bubble);
-D_INTERNAL_SORT_TAG(DSelectionSortTag, selection_sort, selection);
-D_INTERNAL_SORT_TAG(DInsertionSortTag, insertion_sort, insertion);
-D_INTERNAL_SORT_TAG(DMergeSortTag,     merge_sort,     merge);
-D_INTERNAL_SORT_TAG(DQuickSortTag,     quick_sort,     quick);
-D_INTERNAL_SORT_TAG(DHeapSortTag,      heap_sort,      heap);
+D_INTERNAL_SORT_TAG(DBubbleSortTag,
+                    bubble_sort,
+                    bubble);
+
+D_INTERNAL_SORT_TAG(DSelectionSortTag,
+                    selection_sort,
+                    selection);
+
+D_INTERNAL_SORT_TAG(DInsertionSortTag,
+                    insertion_sort,
+                    insertion);
+
+D_INTERNAL_SORT_TAG(DMergeSortTag,
+                    merge_sort,
+                    merge);
+
+D_INTERNAL_SORT_TAG(DQuickSortTag,
+                    quick_sort,
+                    quick);
+
+D_INTERNAL_SORT_TAG(DHeapSortTag,
+                    heap_sort,
+                    heap);
 
 #undef D_INTERNAL_SORT_TAG
 
 // DDynamicAlgorithm
 //   struct: the sentinel that selects run-time dispatch.  It is not a sort
 // tag and has no apply(); DSorter<DDynamicAlgorithm> holds a DSortAlgorithm
-// and resolves it through the switch of section IV.
+// and resolves it through the switch of section 4.
 struct DDynamicAlgorithm
 {
 };
@@ -264,16 +324,24 @@ struct sort_traits
 
 NS_INTERNAL
 
-    // visit_sort_algorithm
-    //   function: the one switch from a DSortAlgorithm value to its tag.
-    // Calls _visitor.visit<Tag>() for the tag _algorithm names and returns
-    // true, or returns false for a value that names no algorithm.
-    //
-    //   properties_of, name_of and dispatch_runtime all resolve through it,
-    // so the run-time surface cannot disagree with itself, and a new
-    // algorithm is one case here rather than one in each of three switches.
+    /**
+     * @brief Resolves a run-time algorithm to its tag: the one switch from a
+     *        DSortAlgorithm to a tag, calling `_visitor`.visit<Tag>().
+     *
+     * @note properties_of, name_of and dispatch_runtime all resolve through it,
+     *       so the run-time surface cannot disagree with itself, and a new
+     *       algorithm is one case here rather than one in each of three
+     *       switches.
+     *
+     * @tparam        Visitor     a type with a member template visit<Tag>().
+     * @param[in]     _algorithm  the algorithm.
+     * @param[in,out] _visitor    the visitor.
+     * @return true if `_algorithm` names an algorithm; false, calling nothing,
+     *         otherwise.
+     */
     template<typename Visitor>
-    bool visit_sort_algorithm(
+    bool
+    visit_sort_algorithm(
         DSortAlgorithm _algorithm,
         Visitor&       _visitor
     )
@@ -319,12 +387,25 @@ NS_INTERNAL
     class DSortTraitsVisitor
     {
     public:
-        explicit DSortTraitsVisitor(
+        /**
+         * @brief Constructs a visitor that copies a tag's properties into
+         *        traits.
+         *
+         * @param[out] _traits  where the properties go; must outlive the
+         *                      visitor.
+         */
+        explicit
+        DSortTraitsVisitor(
             sort_traits& _traits
         )
             : m_traits(_traits)
         {}
 
+        /**
+         * @brief Copies a tag's properties into the traits.
+         *
+         * @tparam SortTag  the tag.
+         */
         template<typename SortTag>
         void visit()
         {
@@ -344,10 +425,19 @@ NS_INTERNAL
     class DSortNameVisitor
     {
     public:
+        /**
+         * @brief Constructs a visitor whose name is "unknown" until it visits a
+         *        tag.
+         */
         DSortNameVisitor()
             : m_name("unknown")
         {}
 
+        /**
+         * @brief Reads a tag's name.
+         *
+         * @tparam SortTag  the tag.
+         */
         template<typename SortTag>
         void visit()
         {
@@ -356,6 +446,11 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Gives the name read.
+         *
+         * @return the tag's name, or "unknown" if no tag was visited.
+         */
         const char* name() const
         {
             return m_name;
@@ -372,6 +467,15 @@ NS_INTERNAL
     class DSortApplyVisitor
     {
     public:
+        /**
+         * @brief Constructs a visitor that sorts one range with whichever tag
+         *        it visits.
+         *
+         * @param[in]     _first       the range's first element.
+         * @param[in]     _last        one past its last.
+         * @param[in,out] _comparator  the comparison, a strict weak order; must
+         *                             outlive the visitor.
+         */
         DSortApplyVisitor(
             RandomIterator _first,
             RandomIterator _last,
@@ -382,6 +486,11 @@ NS_INTERNAL
               m_comparator(_comparator)
         {}
 
+        /**
+         * @brief Sorts the range with a tag's algorithm.
+         *
+         * @tparam SortTag  the tag.
+         */
         template<typename SortTag>
         void visit()
         {
@@ -398,14 +507,24 @@ NS_INTERNAL
         Comparator&    m_comparator;
     };
 
-    // dispatch_runtime
-    //   function: sorts [_first, _last) under _comparator with the algorithm
-    // _algorithm names.  A value that names no algorithm leaves the range as
-    // it is.  DSorter<DDynamicAlgorithm> and the run-time forms of sort both
-    // resolve through this, so the two cannot differ.
+    /**
+     * @brief Sorts a range with the algorithm a run-time value names; a value
+     *        that names none leaves the range as it is.
+     *
+     * @note DSorter<DDynamicAlgorithm> and the run-time forms of sort both
+     *       resolve through this, so the two cannot differ.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _algorithm      the algorithm.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     * @param[in] _comparator     the comparison.
+     */
     template<typename RandomIterator,
              typename Comparator>
-    void dispatch_runtime(
+    void
+    dispatch_runtime(
         DSortAlgorithm _algorithm,
         RandomIterator _first,
         RandomIterator _last,
@@ -424,11 +543,16 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// properties_of
-//   function: the properties of the algorithm a run-time value names, as the
-// tag publishes them; all false for a value that names no algorithm.
+/**
+ * @brief Gives the properties of the algorithm a run-time value names, as its
+ *        tag publishes them.
+ *
+ * @param[in] _algorithm  the algorithm.
+ * @return the properties; all false for a value that names no algorithm.
+ */
 inline
-sort_traits properties_of(
+sort_traits
+properties_of(
     DSortAlgorithm _algorithm
 )
 {
@@ -446,11 +570,16 @@ sort_traits properties_of(
     return result;
 }
 
-// name_of
-//   function: the name of the algorithm a run-time value names - the name of
-// its entry point, e.g. "merge_sort" - or "unknown".
+/**
+ * @brief Gives the name of the algorithm a run-time value names: its entry
+ *        point's, such as "merge_sort".
+ *
+ * @param[in] _algorithm  the algorithm.
+ * @return the name, or "unknown".
+ */
 inline
-const char* name_of(
+const char*
+name_of(
     DSortAlgorithm _algorithm
 )
 {
@@ -489,15 +618,26 @@ public:
     static constexpr bool           is_in_place = Algorithm::is_in_place;
     static constexpr bool           is_adaptive = Algorithm::is_adaptive;
 
-    // name
-    //   function: the fixed algorithm's name.
-    static const char* name()
+    /**
+     * @brief Gives the fixed algorithm's name.
+     *
+     * @return its entry point's name, such as "quick_sort".
+     */
+    static
+    const char* name()
     {
         return Algorithm::name();
     }
 
-    // operator()(first, last, comp)
-    //   function: sorts [_first, _last) under _comparator.
+    /**
+     * @brief Sorts a range under a comparison, with the fixed algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     * @param[in] _comparator     the comparison.
+     */
     template<typename RandomIterator,
              typename Comparator>
     void operator()(
@@ -513,8 +653,14 @@ public:
         return;
     }
 
-    // operator()(first, last)
-    //   function: sorts [_first, _last) ascending, under std::less.
+    /**
+     * @brief Sorts a range ascending, under std::less, with the fixed
+     *        algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     */
     template<typename RandomIterator>
     void operator()(
         RandomIterator _first,
@@ -531,9 +677,17 @@ public:
         return;
     }
 
-    // operator()(first, last, comp, order)
-    //   function: sorts [_first, _last) under _comparator, in the direction
-    // _order asks for.
+    /**
+     * @brief Sorts a range under a comparison, in the direction asked, with the
+     *        fixed algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     * @param[in] _comparator     the comparison.
+     * @param[in] _order          ascending or descending.
+     */
     template<typename RandomIterator,
              typename Comparator>
     void operator()(
@@ -543,7 +697,8 @@ public:
         sort_order::value _order
     ) const
     {
-        internal::DOrderComparator<Comparator> wrapped(_comparator, _order);
+        internal::DOrderComparator<Comparator> wrapped(_comparator,
+                                                       _order);
 
         Algorithm::apply(_first,
                          _last,
@@ -580,29 +735,40 @@ template<>
 class DSorter<DDynamicAlgorithm>
 {
 public:
-    // DSorter
-    //   constructor: selects DDefaultSortTag's algorithm.
+    /**
+     * @brief Constructs a sorter with the default algorithm, DDefaultSortTag's.
+     */
     DSorter()
         : m_algorithm(DDefaultSortTag::value)
     {}
 
-    // DSorter
-    //   constructor: selects _algorithm.
-    explicit DSorter(
+    /**
+     * @brief Constructs a sorter with an algorithm.
+     *
+     * @param[in] _algorithm  the algorithm.
+     */
+    explicit
+    DSorter(
         DSortAlgorithm _algorithm
     )
         : m_algorithm(_algorithm)
     {}
 
-    // algorithm
-    //   function: the selected algorithm.
+    /**
+     * @brief Gives the algorithm chosen.
+     *
+     * @return the algorithm.
+     */
     DSortAlgorithm algorithm() const
     {
         return m_algorithm;
     }
 
-    // set_algorithm
-    //   function: selects _algorithm for the calls that follow.
+    /**
+     * @brief Chooses the algorithm for the calls that follow.
+     *
+     * @param[in] _algorithm  the algorithm.
+     */
     void set_algorithm(
         DSortAlgorithm _algorithm
     )
@@ -612,32 +778,56 @@ public:
         return;
     }
 
-    // is_stable, is_in_place, is_adaptive
-    //   function: the selected algorithm's properties.
+    /**
+     * @brief Tells whether the chosen algorithm is stable.
+     *
+     * @return true if it is.
+     */
     bool is_stable() const
     {
         return properties_of(m_algorithm).is_stable;
     }
 
+    /**
+     * @brief Tells whether the chosen algorithm sorts in place.
+     *
+     * @return true if it does.
+     */
     bool is_in_place() const
     {
         return properties_of(m_algorithm).is_in_place;
     }
 
+    /**
+     * @brief Tells whether the chosen algorithm is adaptive: faster on input
+     *        already near order.
+     *
+     * @return true if it is.
+     */
     bool is_adaptive() const
     {
         return properties_of(m_algorithm).is_adaptive;
     }
 
-    // name
-    //   function: the selected algorithm's name.
+    /**
+     * @brief Gives the chosen algorithm's name.
+     *
+     * @return its entry point's name, or "unknown".
+     */
     const char* name() const
     {
         return name_of(m_algorithm);
     }
 
-    // operator()(first, last, comp)
-    //   function: sorts [_first, _last) under _comparator.
+    /**
+     * @brief Sorts a range under a comparison, with the chosen algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     * @param[in] _comparator     the comparison.
+     */
     template<typename RandomIterator,
              typename Comparator>
     void operator()(
@@ -654,8 +844,14 @@ public:
         return;
     }
 
-    // operator()(first, last)
-    //   function: sorts [_first, _last) ascending, under std::less.
+    /**
+     * @brief Sorts a range ascending, under std::less, with the chosen
+     *        algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     */
     template<typename RandomIterator>
     void operator()(
         RandomIterator _first,
@@ -673,9 +869,17 @@ public:
         return;
     }
 
-    // operator()(first, last, comp, order)
-    //   function: sorts [_first, _last) under _comparator, in the direction
-    // _order asks for.
+    /**
+     * @brief Sorts a range under a comparison, in the direction asked, with the
+     *        chosen algorithm.
+     *
+     * @tparam    RandomIterator  a random-access iterator.
+     * @tparam    Comparator      a strict weak order on the elements.
+     * @param[in] _first          the range's first element.
+     * @param[in] _last           one past its last.
+     * @param[in] _comparator     the comparison.
+     * @param[in] _order          ascending or descending.
+     */
     template<typename RandomIterator,
              typename Comparator>
     void operator()(
@@ -685,7 +889,8 @@ public:
         sort_order::value _order
     ) const
     {
-        internal::DOrderComparator<Comparator> wrapped(_comparator, _order);
+        internal::DOrderComparator<Comparator> wrapped(_comparator,
+                                                       _order);
 
         internal::dispatch_runtime(m_algorithm,
                                    _first,
@@ -716,6 +921,15 @@ NS_INTERNAL
     {
     public:
         // the default algorithm
+
+        /**
+         * @brief Sorts a range ascending, under std::less, with the default
+         *        algorithm.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         */
         template<typename RandomIterator>
         void operator()(
             RandomIterator _first,
@@ -728,6 +942,15 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, with the default algorithm.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         */
         template<typename RandomIterator,
                  typename Comparator>
         void operator()(
@@ -743,6 +966,17 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, in the direction asked, with
+         *        the default algorithm.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         * @param[in] _order          ascending or descending.
+         */
         template<typename RandomIterator,
                  typename Comparator>
         void operator()(
@@ -761,10 +995,20 @@ NS_INTERNAL
         }
 
         // a tag: the algorithm fixed at compile time
+
+        /**
+         * @brief Sorts a range ascending, under std::less, with the algorithm a
+         *        tag names, fixed at compile time.
+         *
+         * @tparam    SortTag         the tag; the overload takes only sort
+         *                            tags.
+         * @tparam    RandomIterator  a random-access iterator.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         */
         template<typename SortTag,
                  typename RandomIterator>
-        typename std::enable_if<is_sort_tag<SortTag>::value>::type
-        operator()(
+        typename std::enable_if<is_sort_tag<SortTag>::value>::type operator()(
             SortTag,
             RandomIterator _first,
             RandomIterator _last
@@ -776,11 +1020,21 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, with the algorithm a tag
+         *        names.
+         *
+         * @tparam    SortTag         the tag.
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         */
         template<typename SortTag,
                  typename RandomIterator,
                  typename Comparator>
-        typename std::enable_if<is_sort_tag<SortTag>::value>::type
-        operator()(
+        typename std::enable_if<is_sort_tag<SortTag>::value>::type operator()(
             SortTag,
             RandomIterator _first,
             RandomIterator _last,
@@ -794,11 +1048,22 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, in the direction asked, with
+         *        the algorithm a tag names.
+         *
+         * @tparam    SortTag         the tag.
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         * @param[in] _order          ascending or descending.
+         */
         template<typename SortTag,
                  typename RandomIterator,
                  typename Comparator>
-        typename std::enable_if<is_sort_tag<SortTag>::value>::type
-        operator()(
+        typename std::enable_if<is_sort_tag<SortTag>::value>::type operator()(
             SortTag,
             RandomIterator    _first,
             RandomIterator    _last,
@@ -815,6 +1080,17 @@ NS_INTERNAL
         }
 
         // a DSortAlgorithm: the algorithm chosen at run time
+
+        /**
+         * @brief Sorts a range ascending, under std::less, with an algorithm
+         *        chosen at run time.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @param[in] _algorithm      the algorithm; one that names none leaves
+         *                            the range as it is.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         */
         template<typename RandomIterator>
         void operator()(
             DSortAlgorithm _algorithm,
@@ -830,6 +1106,17 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, with an algorithm chosen at
+         *        run time.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _algorithm      the algorithm.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         */
         template<typename RandomIterator,
                  typename Comparator>
         void operator()(
@@ -848,6 +1135,18 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Sorts a range under a comparison, in the direction asked, with
+         *        an algorithm chosen at run time.
+         *
+         * @tparam    RandomIterator  a random-access iterator.
+         * @tparam    Comparator      a strict weak order on the elements.
+         * @param[in] _algorithm      the algorithm.
+         * @param[in] _first          the range's first element.
+         * @param[in] _last           one past its last.
+         * @param[in] _comparator     the comparison.
+         * @param[in] _order          ascending or descending.
+         */
         template<typename RandomIterator,
                  typename Comparator>
         void operator()(

@@ -7,16 +7,21 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <algorithm>   // std::stable_sort, std::iter_swap
+#include <cstddef>     // std::size_t, std::ptrdiff_t
+#include <functional>  // std::less
+#include <vector>      // std::vector
 // djinterp
 // djinterp [test]
-#include "heap_sort_tests.hpp"
-
+#include "./heap_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_heap_sort_apply_degenerate_ranges
-bool tests_heap_sort_apply_degenerate_ranges()
+bool
+tests_heap_sort_apply_degenerate_ranges()
 {
     verdict          result;
     std::vector<int> empty;
@@ -29,11 +34,13 @@ bool tests_heap_sort_apply_degenerate_ranges()
     // other algorithms: phase 1 starts at heap_parent(size - 1), so an empty
     // range would compute the parent of index -1 and sift from a negative
     // root.
-    heap_apply_ints(empty.begin(), empty.end());
+    heap_apply_ints(empty.begin(),
+                    empty.end());
     result.check(empty.empty());
 
     single.push_back(42);
-    heap_apply_ints(single.begin(), single.end());
+    heap_apply_ints(single.begin(),
+                    single.end());
     result.check(single.size() == 1);
     result.check(single[0] == 42);
 
@@ -41,35 +48,43 @@ bool tests_heap_sort_apply_degenerate_ranges()
     // so phase 1 sifts the root once and phase 2 makes a single extraction.
     ordered_pair.push_back(1);
     ordered_pair.push_back(2);
-    heap_apply_ints(ordered_pair.begin(), ordered_pair.end());
+    heap_apply_ints(ordered_pair.begin(),
+                    ordered_pair.end());
     result.check(ordered_pair[0] == 1);
     result.check(ordered_pair[1] == 2);
 
     reversed_pair.push_back(2);
     reversed_pair.push_back(1);
-    heap_apply_ints(reversed_pair.begin(), reversed_pair.end());
+    heap_apply_ints(reversed_pair.begin(),
+                    reversed_pair.end());
     result.check(reversed_pair[0] == 1);
     result.check(reversed_pair[1] == 2);
 
     populated = shape_descending(8);
-    heap_apply_ints(populated.begin(), populated.begin());
-    result.check(ranges_equal(populated, shape_descending(8)));
+    heap_apply_ints(populated.begin(),
+                    populated.begin());
+    result.check(ranges_equal(populated,
+                              shape_descending(8)));
 
     return result.ok();
 }
 
 // tests_heap_sort_apply_ordering_battery
-bool tests_heap_sort_apply_ordering_battery()
+bool
+tests_heap_sort_apply_ordering_battery()
 {
     verdict result;
 
-    verify_battery_reference(&heap_apply_ints, std::less<int>(), result);
+    verify_battery_reference(&heap_apply_ints,
+                             std::less<int>(),
+                             result);
 
     return result.ok();
 }
 
 // tests_heap_sort_apply_heap_invariant
-bool tests_heap_sort_apply_heap_invariant()
+bool
+tests_heap_sort_apply_heap_invariant()
 {
     verdict          result;
     std::vector<int> data;
@@ -98,7 +113,8 @@ bool tests_heap_sort_apply_heap_invariant()
              shape_index < battery_shape_count;
              ++shape_index)
         {
-            data     = make_shape(shape_index, length);
+            data     = make_shape(shape_index,
+                                  length);
             expected = data;
             size     = static_cast<std::ptrdiff_t>(length);
 
@@ -111,7 +127,9 @@ bool tests_heap_sort_apply_heap_invariant()
 
             for (;;)
             {
-                heap_sift_ints(data.begin(), size, i);
+                heap_sift_ints(data.begin(),
+                               size,
+                               i);
 
                 if (i == 0)
                 {
@@ -133,8 +151,11 @@ bool tests_heap_sort_apply_heap_invariant()
 
             while (i > 0)
             {
-                std::iter_swap(data.begin(), data.begin() + i);
-                heap_sift_ints(data.begin(), i, 0);
+                std::iter_swap(data.begin(),
+                               data.begin() + i);
+                heap_sift_ints(data.begin(),
+                               i,
+                               0);
 
                 //   the invariant survives every extraction: the shrunken
                 // prefix is still a heap, and the suffix is already the tail
