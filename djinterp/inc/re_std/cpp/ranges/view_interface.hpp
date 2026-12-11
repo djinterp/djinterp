@@ -54,7 +54,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./view_base.hpp"  // view_base
+#include "../utility/declval.hpp"  // declval
+#include "./view_base.hpp"         // view_base
 
 
 namespace re_std
@@ -138,40 +139,46 @@ public:
     //   function: end() - begin(). Available when the iterator type
     // is sized_sentinel_for the sentinel (i.e. supports the
     // arithmetic). Instantiation is lazy.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     size()
-        -> decltype(derived().end() - derived().begin())
+        -> decltype(re_std::declval<Self&>().end() -
+                    re_std::declval<Self&>().begin())
     {
         return (derived().end() - derived().begin());
     }
 
     // size (const)
     //   function: const overload.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
     auto
     size() const
-        -> decltype(derived().end() - derived().begin())
+        -> decltype(re_std::declval<Self const&>().end() -
+                    re_std::declval<Self const&>().begin())
     {
         return (derived().end() - derived().begin());
     }
 
     // front
     //   function: *begin(). Precondition: !empty().
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     front()
-        -> decltype(*derived().begin())
+        -> decltype(*re_std::declval<Self&>().begin())
     {
         return *(derived().begin());
     }
 
     // front (const)
     //   function: const overload.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
     auto
     front() const
-        -> decltype(*derived().begin())
+        -> decltype(*re_std::declval<Self const&>().begin())
     {
         return *(derived().begin());
     }
@@ -180,10 +187,11 @@ public:
     //   function: *(end() - 1). Requires the iterator type to be
     // bidirectional and end() to be reachable / decrementable from.
     // Precondition: !empty().
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     back()
-        -> decltype(*(--derived().end()))
+        -> decltype(*(--re_std::declval<Self&>().end()))
     {
         auto it = derived().end();
         --it;
@@ -192,10 +200,11 @@ public:
 
     // back (const)
     //   function: const overload.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     back() const
-        -> decltype(*(--derived().end()))
+        -> decltype(*(--re_std::declval<Self const&>().end()))
     {
         auto it = derived().end();
         --it;
@@ -207,22 +216,24 @@ public:
     // the derived range. Index is templated to allow either signed
     // or unsigned indexing (matching the C++20 size_t / ptrdiff_t
     // tolerance of subscript).
-    template<typename Index>
+    template<typename Index,
+             typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     operator[](Index _n)
-        -> decltype(derived().begin()[_n])
+        -> decltype(re_std::declval<Self&>().begin()[_n])
     {
         return derived().begin()[_n];
     }
 
     // operator[] (const)
     //   function: const overload.
-    template<typename Index>
+    template<typename Index,
+             typename Self = Derived>
     RE_STD_CONSTEXPR
     auto
     operator[](Index _n) const
-        -> decltype(derived().begin()[_n])
+        -> decltype(re_std::declval<Self const&>().begin()[_n])
     {
         return derived().begin()[_n];
     }
@@ -240,10 +251,11 @@ public:
     // intentionally NOT used because that traps on proxy iterators.
     // Derived views with a meaningful .data() are expected to
     // shadow this member directly.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
     auto
     data()
-        -> decltype(&(*derived().begin()))
+        -> decltype(&(*re_std::declval<Self&>().begin()))
     {
         return (derived().begin() == derived().end())
             ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
@@ -252,10 +264,11 @@ public:
 
     // data (const)
     //   function: const overload.
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
     auto
     data() const
-        -> decltype(&(*derived().begin()))
+        -> decltype(&(*re_std::declval<Self const&>().begin()))
     {
         return (derived().begin() == derived().end())
             ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
