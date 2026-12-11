@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/prism.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PRISM_HPP
@@ -506,37 +506,37 @@ struct profunctor_traits<parse::prism<Carrier, Element>, void>
         Post                                  _post
     ) -> parse::prism< typename std::decay<decltype( _post(std::declval<Carrier>()))>::type, Element>
     {
-        using d_type =
+        using post_type =
             typename std::decay<decltype(
                 _post(std::declval<Carrier>()))>::type;
         using state_type   = parse::parse_state<Element>;
         using surface_type = std::basic_string<Element>;
-        using parser_type  = parse::parser<d_type, Element>;
+        using parser_type  = parse::parser<post_type, Element>;
         using compose_fn   =
-            std::function<surface_type(const d_type&)>;
+            std::function<surface_type(const post_type&)>;
 
         parser_type lifted_parse(
             [_p, _post](state_type& _state)
-                -> parse::parse_result<d_type>
+                -> parse::parse_result<post_type>
             {
                 parse::parse_result<Carrier> r = _p.parse(_state);
 
                 if (!r.ok())
                 {
-                    return parse::parse_result<d_type>(r.error());
+                    return parse::parse_result<post_type>(r.error());
                 }
 
-                return parse::parse_result<d_type>(
+                return parse::parse_result<post_type>(
                     _post(r.value()));
             });
 
         compose_fn lifted_compose =
-            [_p, _pre](const d_type& _d) -> surface_type
+            [_p, _pre](const post_type& _d) -> surface_type
             {
                 return _p.compose(_pre(_d));
             };
 
-        return parse::prism<d_type, Element>(
+        return parse::prism<post_type, Element>(
             static_cast<parser_type&&>(lifted_parse),
             static_cast<compose_fn&&>(lifted_compose));
     }

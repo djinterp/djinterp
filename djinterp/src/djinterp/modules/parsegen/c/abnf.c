@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -1693,13 +1693,13 @@ d_parsegen_abnf_internal_setup(
 
 #endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
 
-// d_parsegen_abnf_internal_core_rules
+// dj_parsegen_abnf_internal_core_rules
 //   constant: RFC 5234's core rules (Appendix B), as ABNF read over bytes.
 static const struct
 {
     const char* name;
     const char* body;
-} d_parsegen_abnf_internal_core_rules[] =
+} dj_parsegen_abnf_internal_core_rules[] =
 {
     { "alpha",  "%x41-5A / %x61-7A"                                  },
     { "bit",    "\"0\" / \"1\""                                      },
@@ -1732,13 +1732,13 @@ d_parsegen_abnf_internal_core(
 )
 {
     const uint32_t count =
-        (uint32_t)(sizeof(d_parsegen_abnf_internal_core_rules) /
-                   sizeof(d_parsegen_abnf_internal_core_rules[0]));
+        (uint32_t)(sizeof(dj_parsegen_abnf_internal_core_rules) /
+                   sizeof(dj_parsegen_abnf_internal_core_rules[0]));
     uint32_t       index = 0u;
 
     // the core rule of the name, if there is one
     while ( (index < count)                                              &&
-            (strcmp(d_parsegen_abnf_internal_core_rules[index].name,
+            (strcmp(dj_parsegen_abnf_internal_core_rules[index].name,
                     _name) != 0)                                         )
     {
         index++;
@@ -1754,7 +1754,7 @@ d_parsegen_abnf_internal_core(
     struct dj_parsegen_internal_abnf abnf    = {0};
     struct dj_parsegen_abnf_options  options = {0};
     const char* const                body    =
-        d_parsegen_abnf_internal_core_rules[index].body;
+        dj_parsegen_abnf_internal_core_rules[index].body;
     const uint32_t                   source  = _grammar->source;
     int32_t                          node    = D_PARSEGEN_NO_NODE;
     int                              result  = -1;

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parse/c/lang/c/lex_c.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // corresponding header
 // std
@@ -33,7 +33,7 @@
 
 // 1.1    Keywords
 //------------------------------------------------------------------------------
-static const struct dj_lex_keyword d_internal_c_keywords[] =
+static const struct dj_lex_keyword dj_internal_c_keywords[] =
 {
 // D_TOKEN_KEYWORD
 //   macro: each row of token_shared.def as a row of this table.
@@ -51,7 +51,7 @@ static const struct dj_lex_keyword d_internal_c_keywords[] =
 
 // 1.2    Operators
 //------------------------------------------------------------------------------
-static const struct dj_lex_operator d_internal_c_operators[] =
+static const struct dj_lex_operator dj_internal_c_operators[] =
 {
 // D_TOKEN_PUNCT
 //   macro: each row of token_shared.def as a row of this table.
@@ -78,7 +78,7 @@ static const struct dj_lex_operator d_internal_c_operators[] =
 // `u8` appears twice on purpose: it prefixes a string from C11 and a
 // character only from C23, and the lookup takes the later row at or below the
 // level, so the character role is added without the string role being lost.
-static const struct dj_lex_prefix d_internal_c_prefixes[] =
+static const struct dj_lex_prefix dj_internal_c_prefixes[] =
 {
     { "",   D_LEX_C89, D_LEX_ROW_CHARACTER | D_LEX_ROW_STRING },
     { "L",  D_LEX_C89, D_LEX_ROW_CHARACTER | D_LEX_ROW_STRING },
@@ -98,15 +98,15 @@ static const struct dj_lex_prefix d_internal_c_prefixes[] =
 
 // D_INTERNAL_C_COUNTS
 //   macro: the tables every C descriptor shares, each with its count.
-#define D_INTERNAL_C_COUNTS                                            \
-    d_internal_c_keywords,                                             \
-    sizeof(d_internal_c_keywords) / sizeof(d_internal_c_keywords[0]),  \
-    d_internal_c_operators,                                            \
-    sizeof(d_internal_c_operators) / sizeof(d_internal_c_operators[0]),\
-    d_internal_c_prefixes,                                             \
-    sizeof(d_internal_c_prefixes) / sizeof(d_internal_c_prefixes[0])
+#define D_INTERNAL_C_COUNTS                                               \
+    dj_internal_c_keywords,                                               \
+    sizeof(dj_internal_c_keywords) / sizeof(dj_internal_c_keywords[0]),   \
+    dj_internal_c_operators,                                              \
+    sizeof(dj_internal_c_operators) / sizeof(dj_internal_c_operators[0]), \
+    dj_internal_c_prefixes,                                               \
+    sizeof(dj_internal_c_prefixes) / sizeof(dj_internal_c_prefixes[0])
 
-static const struct dj_lex_dialect d_internal_c89 =
+static const struct dj_lex_dialect dj_internal_c89 =
 {
     "c", "c89", D_LEX_C89,
     D_LEX_FEATURE_TRIGRAPH | D_LEX_FEATURE_HEADER_NAME,
@@ -117,7 +117,7 @@ static const struct dj_lex_dialect d_internal_c89 =
 // C99 added universal character names and, with them, the Annex D table of
 // characters a name may hold.  A UTF-8 spelling of such a character is the
 // same character, which is how both major compilers read it.
-static const struct dj_lex_dialect d_internal_c99 =
+static const struct dj_lex_dialect dj_internal_c99 =
 {
     "c", "c99", D_LEX_C99,
     D_LEX_FEATURE_TRIGRAPH        | D_LEX_FEATURE_DIGRAPH       |
@@ -128,7 +128,7 @@ static const struct dj_lex_dialect d_internal_c99 =
     D_INTERNAL_C_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_c11 =
+static const struct dj_lex_dialect dj_internal_c11 =
 {
     "c", "c11", D_LEX_C11,
     D_LEX_FEATURE_TRIGRAPH        | D_LEX_FEATURE_DIGRAPH       |
@@ -139,7 +139,7 @@ static const struct dj_lex_dialect d_internal_c11 =
     D_INTERNAL_C_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_c17 =
+static const struct dj_lex_dialect dj_internal_c17 =
 {
     "c", "c17", D_LEX_C17,
     D_LEX_FEATURE_TRIGRAPH        | D_LEX_FEATURE_DIGRAPH       |
@@ -153,7 +153,7 @@ static const struct dj_lex_dialect d_internal_c17 =
 // C23 is the only level whose mask is not a superset of the one before it:
 // trigraphs were removed, not added to.  It also replaced the Annex D tables
 // with UAX #31 and its NFC requirement.
-static const struct dj_lex_dialect d_internal_c23 =
+static const struct dj_lex_dialect dj_internal_c23 =
 {
     "c", "c23", D_LEX_C23,
     D_LEX_FEATURE_DIGRAPH         | D_LEX_FEATURE_LINE_COMMENT    |
@@ -192,11 +192,11 @@ d_lex_c_dialect(
     // each standard's dialect; any later level reads as C23's
     switch (_level)
     {
-        case D_LEX_C89: return &d_internal_c89;
-        case D_LEX_C99: return &d_internal_c99;
-        case D_LEX_C11: return &d_internal_c11;
-        case D_LEX_C17: return &d_internal_c17;
-        default:        return &d_internal_c23;
+        case D_LEX_C89: return &dj_internal_c89;
+        case D_LEX_C99: return &dj_internal_c99;
+        case D_LEX_C11: return &dj_internal_c11;
+        case D_LEX_C17: return &dj_internal_c17;
+        default:        return &dj_internal_c23;
     }
 }
 

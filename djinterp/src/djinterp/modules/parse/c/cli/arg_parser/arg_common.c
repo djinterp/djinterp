@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_common.h"  // corresponding header
 // std
@@ -160,11 +160,11 @@ D_STATIC_ASSERT( (sizeof(STATUS_MESSAGES) /
                  (size_t)D_ARG_STATUS_COUNT,
                  "every dj_arg_status needs a default message" );
 
-// d_arg_internal_empty
+// dj_arg_internal_empty
 //   variable: what an empty buffer's `data` points at, so that `data` is a
 // NUL-terminated string even before anything is stored. Never written: a
 // buffer with no capacity of its own allocates before its first write.
-static char d_arg_internal_empty[1] = { '\0' };
+static char dj_arg_internal_empty[1] = { '\0' };
 
 // D_INTERNAL_ARG_BUFFER_MINIMUM
 //   constant: the least capacity a buffer grows to, so that short messages
@@ -206,7 +206,7 @@ d_arg_internal_status_index(
  *
  * Grows a buffer's storage to hold `_needed` bytes, doubling so that a run of
  * appends costs amortized constant time. A buffer whose `data` is not its own
- * - d_arg_internal_empty, or NULL in a zeroed buffer - has capacity 0 and so
+ * - dj_arg_internal_empty, or NULL in a zeroed buffer - has capacity 0 and so
  * allocates afresh; `realloc(NULL, ...)` covers both.
  */
 D_STATIC
@@ -440,7 +440,7 @@ d_arg_status_exit_code(
 
 /*
 d_arg_buffer_init
-  Points `data` at d_arg_internal_empty rather than NULL, so the buffer reads
+  Points `data` at dj_arg_internal_empty rather than NULL, so the buffer reads
 as an empty string before anything is stored.
 */
 void
@@ -454,7 +454,7 @@ d_arg_buffer_init(
         return;
     }
 
-    _buffer->data     = d_arg_internal_empty;
+    _buffer->data     = dj_arg_internal_empty;
     _buffer->length   = 0u;
     _buffer->capacity = 0u;
     _buffer->failed   = 0;
@@ -726,7 +726,7 @@ d_arg_buffer_printf(
 
 /*
 d_arg_buffer_detach
-  Hands over the storage only when the buffer owns some; d_arg_internal_empty
+  Hands over the storage only when the buffer owns some; dj_arg_internal_empty
 is never handed out, since the caller would free it.
 */
 char*
@@ -752,7 +752,7 @@ d_arg_buffer_detach(
 
 /*
 d_arg_buffer_text
-  A view of the content, d_arg_internal_empty included; a NULL or zeroed
+  A view of the content, dj_arg_internal_empty included; a NULL or zeroed
 buffer views the empty string.
 */
 struct dj_pack_text
@@ -764,7 +764,7 @@ d_arg_buffer_text(
     if ( (_buffer == NULL) ||
          (_buffer->data == NULL) )
     {
-        return d_arg_internal_span(d_arg_internal_empty,
+        return d_arg_internal_span(dj_arg_internal_empty,
                                    0u);
     }
 

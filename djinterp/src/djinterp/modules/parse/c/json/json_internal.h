@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_JSON_INTERNAL_H
@@ -21,14 +21,14 @@
 
 D_EXTERN_C_BEGIN
 
-// d_internal_json_state
+// dj_internal_json_state
 //   enum: what may come next, as a reader's `state` holds it. TOP: the text's
 // value; AFTER_TOP: only space, then the end; OBJECT_FIRST: a name or `}`;
 // OBJECT_NAME: a name, after a comma; OBJECT_COLON: `:`; OBJECT_VALUE: a
 // member's value; OBJECT_NEXT: `,` or `}`; ARRAY_FIRST: a value or `]`;
 // ARRAY_VALUE: a value, after a comma; ARRAY_NEXT: `,` or `]`; DONE: the
 // end was given; FAILED: an error was.
-enum d_internal_json_state
+enum dj_internal_json_state
 {
     D_INTERNAL_JSON_TOP          = 0,
     D_INTERNAL_JSON_AFTER_TOP    = 1,
@@ -44,21 +44,21 @@ enum d_internal_json_state
     D_INTERNAL_JSON_FAILED       = 11
 };
 
-// d_internal_json_mark
+// dj_internal_json_mark
 //   struct: a position, where a span will begin.
-struct d_internal_json_mark
+struct dj_internal_json_mark
 {
     uint32_t offset;
     uint32_t line;
     uint32_t column;
 };
 
-// d_internal_json_number_scan
+// dj_internal_json_number_scan
 //   struct: what d_internal_json_scan_number found: a number's `length` and
 // flags where it keeps the grammar; where it breaks it, a `reason`, the
 // offset `stop` of the byte that breaks it, and `at_end` where that is the
 // text's end.
-struct d_internal_json_number_scan
+struct dj_internal_json_number_scan
 {
     uint32_t    length;
     uint32_t    stop;
@@ -123,14 +123,14 @@ d_internal_json_hex4(
  *
  * @param[in]  _text  the text.
  * @param[in]  _size  its length in bytes.
- * @param[out] _out   receives what was found, as d_internal_json_number_scan
+ * @param[out] _out   receives what was found, as dj_internal_json_number_scan
  *                    describes.
  */
 void
 d_internal_json_scan_number(
-    const char*                         _text,
-    uint32_t                            _size,
-    struct d_internal_json_number_scan* _out
+    const char*                          _text,
+    uint32_t                             _size,
+    struct dj_internal_json_number_scan* _out
 );
 
 /**

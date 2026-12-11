@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_literal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // corresponding header
 // std
@@ -99,9 +99,9 @@ struct dj_internal_float_suffix
 };
 
 // 1.1.6
-// d_internal_float_suffixes
+// dj_internal_float_suffixes
 //   constant: every standard floating suffix in either language.
-static const struct dj_internal_float_suffix d_internal_float_suffixes[] =
+static const struct dj_internal_float_suffix dj_internal_float_suffixes[] =
 {
     { "f",     0u,   D_LEX_SUFFIX_FLOAT,
       0u,                            3u },
@@ -563,14 +563,14 @@ d_internal_floating_suffix(
                                       "c") == 0) ? 1u
                                                                       : 2u;
 
-    const size_t rows = sizeof(d_internal_float_suffixes) /
-                        sizeof(d_internal_float_suffixes[0]);
+    const size_t rows = sizeof(dj_internal_float_suffixes) /
+                        sizeof(dj_internal_float_suffixes[0]);
 
     // each floating suffix the table lists
     for (size_t row = 0u; row < rows; ++row)
     {
         const struct dj_internal_float_suffix* const entry =
-            &d_internal_float_suffixes[row];
+            &dj_internal_float_suffixes[row];
 
         const size_t width = strlen(entry->text);
         const bool   upper = ( (_suffix[0] >= 'A') &&

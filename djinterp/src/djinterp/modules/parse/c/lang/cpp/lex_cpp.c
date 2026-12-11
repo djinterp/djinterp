@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/lang/cpp/lex_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // corresponding header
 // std
@@ -34,7 +34,7 @@
 // alternative tokens, whose kinds are punctuators.  A row whose C++ column is
 // zero is emitted and never matched, which is how a spelling C has and C++
 // does not costs a row rather than a second list.
-static const struct dj_lex_keyword d_internal_cpp_keywords[] =
+static const struct dj_lex_keyword dj_internal_cpp_keywords[] =
 {
 // D_TOKEN_KEYWORD
 //   macro: each row of token_shared.def as a row of this table.
@@ -65,7 +65,7 @@ static const struct dj_lex_keyword d_internal_cpp_keywords[] =
 
 // 1.2    Operators
 //------------------------------------------------------------------------------
-static const struct dj_lex_operator d_internal_cpp_operators[] =
+static const struct dj_lex_operator dj_internal_cpp_operators[] =
 {
 // D_TOKEN_PUNCT
 //   macro: each row of token_shared.def as a row of this table.
@@ -96,7 +96,7 @@ static const struct dj_lex_operator d_internal_cpp_operators[] =
 // only from C++17, and the lookup takes the later row at or below the level.
 // The `R` forms carry D_LEX_ROW_RAW, which is what sends the scanner down the
 // one branch in the engine that a table cannot describe.
-static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
+static const struct dj_lex_prefix dj_internal_cpp_prefixes[] =
 {
     { "",    D_LEX_CPP98, D_LEX_ROW_CHARACTER | D_LEX_ROW_STRING },
     { "L",   D_LEX_CPP98, D_LEX_ROW_CHARACTER | D_LEX_ROW_STRING },
@@ -118,13 +118,13 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
 
 // D_INTERNAL_CPP_COUNTS
 //   macro: the tables every C++ descriptor shares, each with its count.
-#define D_INTERNAL_CPP_COUNTS                                              \
-    d_internal_cpp_keywords,                                               \
-    sizeof(d_internal_cpp_keywords) / sizeof(d_internal_cpp_keywords[0]),  \
-    d_internal_cpp_operators,                                              \
-    sizeof(d_internal_cpp_operators) / sizeof(d_internal_cpp_operators[0]),\
-    d_internal_cpp_prefixes,                                               \
-    sizeof(d_internal_cpp_prefixes) / sizeof(d_internal_cpp_prefixes[0])
+#define D_INTERNAL_CPP_COUNTS                                                 \
+    dj_internal_cpp_keywords,                                                 \
+    sizeof(dj_internal_cpp_keywords) / sizeof(dj_internal_cpp_keywords[0]),   \
+    dj_internal_cpp_operators,                                                \
+    sizeof(dj_internal_cpp_operators) / sizeof(dj_internal_cpp_operators[0]), \
+    dj_internal_cpp_prefixes,                                                 \
+    sizeof(dj_internal_cpp_prefixes) / sizeof(dj_internal_cpp_prefixes[0])
 
 // C++98 already had universal character names.  Every C++ level reads names
 // by UAX #31, NFC included: P1949 was adopted for C++23 as a defect report
@@ -171,7 +171,7 @@ static const struct dj_lex_prefix d_internal_cpp_prefixes[] =
      D_LEX_FEATURE_DELIMITED_ESCAPE | D_LEX_FEATURE_NAMED_ESCAPE   | \
      D_LEX_FEATURE_SIZE_SUFFIX      | D_LEX_FEATURE_EXTENDED_FLOAT)
 
-static const struct dj_lex_dialect d_internal_cpp98 =
+static const struct dj_lex_dialect dj_internal_cpp98 =
 {
     "c++", "c++98", D_LEX_CPP98,
     D_INTERNAL_CPP98_FEATURES,
@@ -179,7 +179,7 @@ static const struct dj_lex_dialect d_internal_cpp98 =
     D_INTERNAL_CPP_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_cpp11 =
+static const struct dj_lex_dialect dj_internal_cpp11 =
 {
     "c++", "c++11", D_LEX_CPP11,
     D_INTERNAL_CPP11_FEATURES,
@@ -187,7 +187,7 @@ static const struct dj_lex_dialect d_internal_cpp11 =
     D_INTERNAL_CPP_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_cpp14 =
+static const struct dj_lex_dialect dj_internal_cpp14 =
 {
     "c++", "c++14", D_LEX_CPP14,
     D_INTERNAL_CPP14_FEATURES,
@@ -195,7 +195,7 @@ static const struct dj_lex_dialect d_internal_cpp14 =
     D_INTERNAL_CPP_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_cpp17 =
+static const struct dj_lex_dialect dj_internal_cpp17 =
 {
     "c++", "c++17", D_LEX_CPP17,
     D_INTERNAL_CPP17_FEATURES,
@@ -203,7 +203,7 @@ static const struct dj_lex_dialect d_internal_cpp17 =
     D_INTERNAL_CPP_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_cpp20 =
+static const struct dj_lex_dialect dj_internal_cpp20 =
 {
     "c++", "c++20", D_LEX_CPP20,
     D_INTERNAL_CPP17_FEATURES,
@@ -211,7 +211,7 @@ static const struct dj_lex_dialect d_internal_cpp20 =
     D_INTERNAL_CPP_COUNTS
 };
 
-static const struct dj_lex_dialect d_internal_cpp23 =
+static const struct dj_lex_dialect dj_internal_cpp23 =
 {
     "c++", "c++23", D_LEX_CPP23,
     D_INTERNAL_CPP23_FEATURES,
@@ -241,12 +241,12 @@ d_lex_cpp_dialect(
     // each standard's dialect; any later level reads as C++23's
     switch (_level)
     {
-        case D_LEX_CPP98: return &d_internal_cpp98;
-        case D_LEX_CPP11: return &d_internal_cpp11;
-        case D_LEX_CPP14: return &d_internal_cpp14;
-        case D_LEX_CPP17: return &d_internal_cpp17;
-        case D_LEX_CPP20: return &d_internal_cpp20;
-        default:          return &d_internal_cpp23;
+        case D_LEX_CPP98: return &dj_internal_cpp98;
+        case D_LEX_CPP11: return &dj_internal_cpp11;
+        case D_LEX_CPP14: return &dj_internal_cpp14;
+        case D_LEX_CPP17: return &dj_internal_cpp17;
+        case D_LEX_CPP20: return &dj_internal_cpp20;
+        default:          return &dj_internal_cpp23;
     }
 }
 

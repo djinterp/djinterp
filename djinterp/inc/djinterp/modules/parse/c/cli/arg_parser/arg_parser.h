@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -745,14 +745,14 @@ d_arg_parser_parse_or_exit(
                     argv)                                                      \
     do                                                                         \
     {                                                                          \
-        int d_internal_arg_exit_code = 0;                                      \
+        int dj_internal_arg_exit_code = 0;                                     \
                                                                                \
         if (d_arg_parser_parse_or_exit((parser),                               \
                                        (argc),                                 \
                                        (argv),                                 \
-                                       &d_internal_arg_exit_code))             \
+                                       &dj_internal_arg_exit_code))            \
         {                                                                      \
-            return d_internal_arg_exit_code;                                   \
+            return dj_internal_arg_exit_code;                                  \
         }                                                                      \
     } while (0)
 

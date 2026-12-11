@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_check.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -841,9 +841,9 @@ d_parsegen_abnf_internal_frontend_read(
              (read != 0) ) ? -1 : 0;
 }
 
-// d_parsegen_abnf_ops
+// dj_parsegen_abnf_ops
 //   constant: the ABNF frontend's operations table.
-const struct dj_parsegen_frontend_ops d_parsegen_abnf_ops =
+const struct dj_parsegen_frontend_ops dj_parsegen_abnf_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_frontend_ops),
     d_parsegen_abnf_internal_frontend_read
@@ -873,7 +873,7 @@ d_parsegen_abnf_stage(void)
                      D_PARSEGEN_CHARACTER_CLASS  |
                      D_PARSEGEN_CASE_INSENSITIVE |
                      D_PARSEGEN_UNICODE;
-    stage.table    = &d_parsegen_abnf_ops;
+    stage.table    = &dj_parsegen_abnf_ops;
     stage.ctx      = NULL;
 
     return stage;

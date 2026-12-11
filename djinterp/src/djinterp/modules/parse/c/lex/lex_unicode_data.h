@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode_data.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_LEX_LEX_UNICODE_DATA_H
@@ -54,9 +54,9 @@ struct dj_lex_unicode_pair
 //   constant: the UCD release the tables were built from.
 #define D_INTERNAL_UNICODE_VERSION "18.0.0"
 
-// d_internal_xid_start
+// dj_internal_xid_start
 //   constant: UAX #31 XID_Start; 702 ranges.
-static const struct dj_lex_unicode_range d_internal_xid_start[] =
+static const struct dj_lex_unicode_range dj_internal_xid_start[] =
 {
     {0x00041,0x0005A}, {0x00061,0x0007A}, {0x000AA,0x000AA}, {0x000B5,0x000B5},
     {0x000BA,0x000BA}, {0x000C0,0x000D6}, {0x000D8,0x000F6}, {0x000F8,0x002C1},
@@ -236,9 +236,9 @@ static const struct dj_lex_unicode_range d_internal_xid_start[] =
     {0x31350,0x33479}, {0x3D000,0x3FC3F},
 };
 
-// d_internal_xid_continue
+// dj_internal_xid_continue
 //   constant: UAX #31 XID_Continue, a superset of XID_Start; 821 ranges.
-static const struct dj_lex_unicode_range d_internal_xid_continue[] =
+static const struct dj_lex_unicode_range dj_internal_xid_continue[] =
 {
     {0x00030,0x00039}, {0x00041,0x0005A}, {0x0005F,0x0005F}, {0x00061,0x0007A},
     {0x000AA,0x000AA}, {0x000B5,0x000B5}, {0x000B7,0x000B7}, {0x000BA,0x000BA},
@@ -448,9 +448,9 @@ static const struct dj_lex_unicode_range d_internal_xid_continue[] =
     {0xE0100,0xE01EF},
 };
 
-// d_internal_nfc_no
+// dj_internal_nfc_no
 //   constant: NFC_QC=No: never appears in NFC text; 73 ranges.
-static const struct dj_lex_unicode_range d_internal_nfc_no[] =
+static const struct dj_lex_unicode_range dj_internal_nfc_no[] =
 {
     {0x00340,0x00341}, {0x00343,0x00344}, {0x00374,0x00374}, {0x0037E,0x0037E},
     {0x00387,0x00387}, {0x00958,0x0095F}, {0x009DC,0x009DD}, {0x009DF,0x009DF},
@@ -473,9 +473,9 @@ static const struct dj_lex_unicode_range d_internal_nfc_no[] =
     {0x2F800,0x2FA1D},
 };
 
-// d_internal_nfc_maybe
+// dj_internal_nfc_maybe
 //   constant: NFC_QC=Maybe: may compose with what precedes it; 49 ranges.
-static const struct dj_lex_unicode_range d_internal_nfc_maybe[] =
+static const struct dj_lex_unicode_range dj_internal_nfc_maybe[] =
 {
     {0x00300,0x00304}, {0x00306,0x0030C}, {0x0030F,0x0030F}, {0x00311,0x00311},
     {0x00313,0x00314}, {0x0031B,0x0031B}, {0x00323,0x00328}, {0x0032D,0x0032E},
@@ -492,9 +492,9 @@ static const struct dj_lex_unicode_range d_internal_nfc_maybe[] =
     {0x16D67,0x16D68},
 };
 
-// d_internal_c99_start
+// dj_internal_c99_start
 //   constant: C99 Annex D, allowed anywhere in an identifier; 234 ranges.
-static const struct dj_lex_unicode_range d_internal_c99_start[] =
+static const struct dj_lex_unicode_range dj_internal_c99_start[] =
 {
     {0x000AA,0x000AA}, {0x000B5,0x000B5}, {0x000B7,0x000B7}, {0x000BA,0x000BA},
     {0x000C0,0x000D6}, {0x000D8,0x000F6}, {0x000F8,0x001F5}, {0x001FA,0x00217},
@@ -557,9 +557,9 @@ static const struct dj_lex_unicode_range d_internal_c99_start[] =
     {0x04E00,0x09FA5}, {0x0AC00,0x0D7A3},
 };
 
-// d_internal_c99_digit
+// dj_internal_c99_digit
 //   constant: C99 Annex D digits, allowed but not initially; 14 ranges.
-static const struct dj_lex_unicode_range d_internal_c99_digit[] =
+static const struct dj_lex_unicode_range dj_internal_c99_digit[] =
 {
     {0x00660,0x00669}, {0x006F0,0x006F9}, {0x00966,0x0096F}, {0x009E6,0x009EF},
     {0x00A66,0x00A6F}, {0x00AE6,0x00AEF}, {0x00B66,0x00B6F}, {0x00BE7,0x00BEF},
@@ -567,9 +567,9 @@ static const struct dj_lex_unicode_range d_internal_c99_digit[] =
     {0x00ED0,0x00ED9}, {0x00F20,0x00F33},
 };
 
-// d_internal_c11_start
+// dj_internal_c11_start
 //   constant: C11 D.1 less D.2, allowed anywhere in an identifier; 46 ranges.
-static const struct dj_lex_unicode_range d_internal_c11_start[] =
+static const struct dj_lex_unicode_range dj_internal_c11_start[] =
 {
     {0x000A8,0x000A8}, {0x000AA,0x000AA}, {0x000AD,0x000AD}, {0x000AF,0x000AF},
     {0x000B2,0x000B5}, {0x000B7,0x000BA}, {0x000BC,0x000BE}, {0x000C0,0x000D6},
@@ -585,16 +585,16 @@ static const struct dj_lex_unicode_range d_internal_c11_start[] =
     {0xD0000,0xDFFFD}, {0xE0000,0xEFFFD},
 };
 
-// d_internal_c11_nostart
+// dj_internal_c11_nostart
 //   constant: C11 D.2, allowed but not initially; 4 ranges.
-static const struct dj_lex_unicode_range d_internal_c11_nostart[] =
+static const struct dj_lex_unicode_range dj_internal_c11_nostart[] =
 {
     {0x00300,0x0036F}, {0x01DC0,0x01DFF}, {0x020D0,0x020FF}, {0x0FE20,0x0FE2F},
 };
 
-// d_internal_ccc
+// dj_internal_ccc
 //   constant: non-zero canonical combining classes; 422 ranges.
-static const struct dj_lex_unicode_class d_internal_ccc[] =
+static const struct dj_lex_unicode_class dj_internal_ccc[] =
 {
     {0x00300,0x00314,230},
     {0x00315,0x00315,232},
@@ -1020,9 +1020,9 @@ static const struct dj_lex_unicode_class d_internal_ccc[] =
     {0x1E94A,0x1E94A,  7},
 };
 
-// d_internal_decomposition
+// dj_internal_decomposition
 //   constant: canonical decompositions, one level, by code point; 2081 rows.
-static const struct dj_lex_unicode_pair d_internal_decomposition[] =
+static const struct dj_lex_unicode_pair dj_internal_decomposition[] =
 {
     {0x000C0,0x00041,0x00300},
     {0x000C1,0x00041,0x00301},
@@ -3107,11 +3107,11 @@ static const struct dj_lex_unicode_pair d_internal_decomposition[] =
     {0x2FA1D,0x2A600,0x00000},
 };
 
-// d_internal_composition
+// dj_internal_composition
 //   constant: primary composites, keyed by the pair's first code point then
 // its second; `key` holds the first, `first` the second, `second` the
 // composite; 961 rows.
-static const struct dj_lex_unicode_pair d_internal_composition[] =
+static const struct dj_lex_unicode_pair dj_internal_composition[] =
 {
     {0x0003C,0x00338,0x0226E},
     {0x0003D,0x00338,0x02260},

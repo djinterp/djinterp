@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json_value.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
@@ -178,12 +178,12 @@ d_internal_json_put_utf8(
 //   constant: the exponent past which any integer is too large or no integer.
 #define D_INTERNAL_JSON_EXPONENT_CEILING  1.0e15
 
-// d_internal_json_digits_of
+// dj_internal_json_digits_of
 //   struct: a number's significant digits, as positions in its text, and the
 // power of ten they are scaled by. The counts are a text's, below 2^32, and
 // the scale a sum of them and an exponent below 10^15, so a double holds
 // each exactly.
-struct d_internal_json_digits_of
+struct dj_internal_json_digits_of
 {
     uint32_t first;     // the first nonzero digit's offset, or the size
     uint32_t count;     // significant digits, the point not counted
@@ -240,9 +240,9 @@ d_internal_json_read_exponent(
  */
 static void
 d_internal_json_significant(
-    const char*                       _text,
-    uint32_t                          _size,
-    struct d_internal_json_digits_of* _out
+    const char*                        _text,
+    uint32_t                           _size,
+    struct dj_internal_json_digits_of* _out
 )
 {
     uint32_t fraction    = 0u;  // digits after the point
@@ -369,7 +369,7 @@ d_parse_json_integer(
         return (int)D_PARSE_JSON_INTEGER_MALFORMED;
     }
 
-    struct d_internal_json_number_scan scan = {0};
+    struct dj_internal_json_number_scan scan = {0};
 
     d_internal_json_scan_number(_text,
                                 _size,
@@ -382,7 +382,7 @@ d_parse_json_integer(
         return (int)D_PARSE_JSON_INTEGER_MALFORMED;
     }
 
-    struct d_internal_json_digits_of digits = {0};
+    struct dj_internal_json_digits_of digits = {0};
 
     d_internal_json_significant(_text,
                                 _size,

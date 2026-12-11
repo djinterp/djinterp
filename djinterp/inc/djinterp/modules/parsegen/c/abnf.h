@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/abnf.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -495,7 +495,7 @@ d_parsegen_abnf_conflicts(
 
 // 3.4    The frontend, as a stage
 //------------------------------------------------------------------------------
-extern const struct dj_parsegen_frontend_ops d_parsegen_abnf_ops;
+extern const struct dj_parsegen_frontend_ops dj_parsegen_abnf_ops;
 
 /**
  * @brief The ABNF frontend as a registrable stage: it provides unordered

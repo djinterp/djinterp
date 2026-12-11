@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lower.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -289,10 +289,10 @@ d_parsegen_bnf_render(
 
 // 2.4    The pass, as a stage
 //------------------------------------------------------------------------------
-// d_parsegen_lower_ops
+// dj_parsegen_lower_ops
 //   constant: the pass's operations table; its context is a
 // dj_parsegen_lower_options, or NULL for the defaults.
-extern const struct dj_parsegen_pass_ops d_parsegen_lower_ops;
+extern const struct dj_parsegen_pass_ops dj_parsegen_lower_ops;
 
 /**
  * @brief The lowering pass as a registrable stage.

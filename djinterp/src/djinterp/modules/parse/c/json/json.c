@@ -29,7 +29,7 @@
 * path:      /src/djinterp/modules/parse/c/json/json.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/json/json.h"  // corresponding header
 // std
@@ -285,9 +285,9 @@ d_internal_json_report(
  */
 static struct dj_parse_span
 d_internal_json_span(
-    const struct dj_parse_json_reader* _reader,
-    const struct d_internal_json_mark* _from,
-    uint32_t                           _length
+    const struct dj_parse_json_reader*  _reader,
+    const struct dj_internal_json_mark* _from,
+    uint32_t                            _length
 )
 {
     return d_parse_span_located(_reader->source->id,
@@ -354,12 +354,12 @@ d_internal_json_fail(
  * @param[in] _reader  the reader.
  * @return its offset, line and column.
  */
-static struct d_internal_json_mark
+static struct dj_internal_json_mark
 d_internal_json_mark_at(
     const struct dj_parse_json_reader* _reader
 )
 {
-    struct d_internal_json_mark mark = {0};
+    struct dj_internal_json_mark mark = {0};
 
     mark.offset = _reader->offset;
     mark.line   = _reader->line;
@@ -538,11 +538,11 @@ d_internal_json_unexpected(
     const char*                  _why
 )
 {
-    const struct d_internal_json_mark at = d_internal_json_mark_at(_reader);
-    struct dj_parse_diag_fact         facts[3] = {0};
-    char                              found[16] = {0};
-    uint32_t                          code_point = 0u;
-    const unsigned char               c = d_internal_json_byte(_reader,
+    const struct dj_internal_json_mark at = d_internal_json_mark_at(_reader);
+    struct dj_parse_diag_fact          facts[3] = {0};
+    char                               found[16] = {0};
+    uint32_t                           code_point = 0u;
+    const unsigned char                c = d_internal_json_byte(_reader,
                                                                0u);
 
     const uint32_t length =
@@ -642,10 +642,10 @@ d_internal_json_unexpected(
  */
 static int
 d_internal_json_truncated(
-    struct dj_parse_json_reader*       _reader,
-    struct dj_parse_json_event*        _event,
-    const struct d_internal_json_mark* _from,
-    const char*                        _inside
+    struct dj_parse_json_reader*        _reader,
+    struct dj_parse_json_event*         _event,
+    const struct dj_internal_json_mark* _from,
+    const char*                         _inside
 )
 {
     const struct dj_parse_diag_fact fact =
@@ -835,13 +835,14 @@ d_internal_json_word(
     struct dj_parse_json_event*  _event
 )
 {
-    const struct d_internal_json_mark at     = d_internal_json_mark_at(_reader);
-    const char* const                 text   =
+    const struct dj_internal_json_mark at     =
+        d_internal_json_mark_at(_reader);
+    const char* const                  text   =
         _reader->source->text + _reader->offset;
-    const uint32_t                    length =
+    const uint32_t                     length =
         d_internal_json_scan_word(text,
                                   d_internal_json_left(_reader));
-    int                               kind   = (int)D_PARSE_JSON_EVENT_NONE;
+    int                                kind   = (int)D_PARSE_JSON_EVENT_NONE;
 
     // one of JSON's three words, or a word it does not have
     if ( (length == 4u) &&
@@ -945,9 +946,9 @@ offset it breaks at; `at_end` says the break is the text's end.
 */
 void
 d_internal_json_scan_number(
-    const char*                         _text,
-    uint32_t                            _size,
-    struct d_internal_json_number_scan* _out
+    const char*                          _text,
+    uint32_t                             _size,
+    struct dj_internal_json_number_scan* _out
 )
 {
     uint32_t n = 0u;
@@ -1065,10 +1066,10 @@ d_internal_json_number(
     struct dj_parse_json_event*  _event
 )
 {
-    const struct d_internal_json_mark  at = d_internal_json_mark_at(_reader);
-    const char* const                  text =
+    const struct dj_internal_json_mark  at = d_internal_json_mark_at(_reader);
+    const char* const                   text =
         _reader->source->text + _reader->offset;
-    struct d_internal_json_number_scan scan = {0};
+    struct dj_internal_json_number_scan scan = {0};
 
     d_internal_json_scan_number(text,
                                 d_internal_json_left(_reader),
@@ -1268,11 +1269,11 @@ d_internal_json_surrogate(
  */
 static int
 d_internal_json_bad_escape(
-    struct dj_parse_json_reader*       _reader,
-    struct dj_parse_json_event*        _event,
-    const struct d_internal_json_mark* _at,
-    const char*                        _text,
-    uint32_t                           _left
+    struct dj_parse_json_reader*        _reader,
+    struct dj_parse_json_event*         _event,
+    const struct dj_internal_json_mark* _at,
+    const char*                         _text,
+    uint32_t                            _left
 )
 {
     uint32_t       code_point = 0u;
@@ -1283,7 +1284,7 @@ d_internal_json_bad_escape(
     // the byte after the backslash is no character of UTF-8
     if (length == 0u)
     {
-        struct d_internal_json_mark next = *_at;
+        struct dj_internal_json_mark next = *_at;
 
         next.offset += 1u;
         next.column += 1u;
@@ -1328,11 +1329,11 @@ d_internal_json_bad_escape(
  */
 static int
 d_internal_json_bad_hex(
-    struct dj_parse_json_reader*       _reader,
-    struct dj_parse_json_event*        _event,
-    const struct d_internal_json_mark* _at,
-    const char*                        _text,
-    uint32_t                           _left
+    struct dj_parse_json_reader*        _reader,
+    struct dj_parse_json_event*         _event,
+    const struct dj_internal_json_mark* _at,
+    const char*                         _text,
+    uint32_t                            _left
 )
 {
     uint32_t shown = 2u;
@@ -1382,17 +1383,17 @@ d_internal_json_bad_hex(
  */
 static int
 d_internal_json_escape(
-    struct dj_parse_json_reader*       _reader,
-    struct dj_parse_json_event*        _event,
-    const struct d_internal_json_mark* _string,
-    uint32_t*                          _size,
-    uint8_t*                           _flags
+    struct dj_parse_json_reader*        _reader,
+    struct dj_parse_json_event*         _event,
+    const struct dj_internal_json_mark* _string,
+    uint32_t*                           _size,
+    uint8_t*                            _flags
 )
 {
-    const struct d_internal_json_mark at   = d_internal_json_mark_at(_reader);
-    const char* const                 text =
+    const struct dj_internal_json_mark at   = d_internal_json_mark_at(_reader);
+    const char* const                  text =
         _reader->source->text + _reader->offset;
-    const uint32_t                    left = d_internal_json_left(_reader);
+    const uint32_t                     left = d_internal_json_left(_reader);
 
     // a backslash at the end of the text
     if (left < 2u)
@@ -1532,8 +1533,8 @@ d_internal_json_control(
     unsigned char                _c
 )
 {
-    const struct d_internal_json_mark at = d_internal_json_mark_at(_reader);
-    char                              code[8] = {0};
+    const struct dj_internal_json_mark at = d_internal_json_mark_at(_reader);
+    char                               code[8] = {0};
 
     (void)d_internal_json_hex4((uint32_t)_c,
                                code);
@@ -1565,11 +1566,11 @@ d_internal_json_control(
  */
 static int
 d_internal_json_string_body(
-    struct dj_parse_json_reader*       _reader,
-    struct dj_parse_json_event*        _event,
-    const struct d_internal_json_mark* _string,
-    uint32_t*                          _size,
-    uint8_t*                           _flags
+    struct dj_parse_json_reader*        _reader,
+    struct dj_parse_json_event*         _event,
+    const struct dj_internal_json_mark* _string,
+    uint32_t*                           _size,
+    uint8_t*                            _flags
 )
 {
     // read the string's characters until its closing quote
@@ -1634,7 +1635,7 @@ d_internal_json_string_body(
             // bytes that are not UTF-8
             if (n == 0u)
             {
-                const struct d_internal_json_mark at =
+                const struct dj_internal_json_mark at =
                     d_internal_json_mark_at(_reader);
 
                 // a sequence the text's end cuts short is a truncation
@@ -1683,9 +1684,9 @@ d_internal_json_string(
     int                          _kind
 )
 {
-    const struct d_internal_json_mark at    = d_internal_json_mark_at(_reader);
-    uint32_t                          size  = 0u;
-    uint8_t                           flags = 0u;
+    const struct dj_internal_json_mark at    = d_internal_json_mark_at(_reader);
+    uint32_t                           size  = 0u;
+    uint8_t                            flags = 0u;
 
     d_internal_json_advance(_reader,
                             1u);
@@ -1798,8 +1799,8 @@ d_internal_json_open(
     bool                         _object
 )
 {
-    const struct d_internal_json_mark at    = d_internal_json_mark_at(_reader);
-    const uint32_t                    level = _reader->depth;
+    const struct dj_internal_json_mark at    = d_internal_json_mark_at(_reader);
+    const uint32_t                     level = _reader->depth;
 
     // a container past the depth limit is refused
     if (level >= _reader->depth_max)
@@ -1862,7 +1863,7 @@ d_internal_json_close(
     struct dj_parse_json_event*  _event
 )
 {
-    const struct d_internal_json_mark at = d_internal_json_mark_at(_reader);
+    const struct dj_internal_json_mark at = d_internal_json_mark_at(_reader);
     const bool object = d_internal_json_in_object(_reader);
 
     d_internal_json_advance(_reader,
@@ -1936,8 +1937,9 @@ d_internal_json_value(
     }
     else if (c == '+')
     {
-        const struct d_internal_json_mark at = d_internal_json_mark_at(_reader);
-        const struct dj_parse_diag_fact   fact =
+        const struct dj_internal_json_mark at   =
+            d_internal_json_mark_at(_reader);
+        const struct dj_parse_diag_fact    fact =
             d_parse_diag_fact_text("reason",
                                    "may not begin with '+'",
                                    22u);
@@ -1988,7 +1990,7 @@ d_internal_json_at_end(
     struct dj_parse_json_event*  _event
 )
 {
-    const struct d_internal_json_mark at = d_internal_json_mark_at(_reader);
+    const struct dj_internal_json_mark at = d_internal_json_mark_at(_reader);
 
     // the text ends after its value: the reader is done
     if (_reader->state == (uint8_t)D_INTERNAL_JSON_AFTER_TOP)
@@ -2102,9 +2104,9 @@ d_internal_json_step(
 
         default:
         {
-            const struct d_internal_json_mark at =
+            const struct dj_internal_json_mark at =
                 d_internal_json_mark_at(_reader);
-            const struct dj_parse_diag_fact   fact =
+            const struct dj_parse_diag_fact    fact =
                 d_parse_diag_fact_text("found",
                                        "more text",
                                        9u);

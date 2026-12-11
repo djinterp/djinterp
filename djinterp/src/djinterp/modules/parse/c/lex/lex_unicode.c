@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_unicode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"  // corresponding header
 // std
@@ -135,16 +135,16 @@ d_lex_unicode_is_id_start(
     switch (_set)
     {
         case D_LEX_IDSET_C99:
-            return d_internal_in_table(d_internal_c99_start,
-                                       D_INTERNAL_COUNT(d_internal_c99_start),
+            return d_internal_in_table(dj_internal_c99_start,
+                                       D_INTERNAL_COUNT(dj_internal_c99_start),
                                        _code_point);
         case D_LEX_IDSET_C11:
-            return d_internal_in_table(d_internal_c11_start,
-                                       D_INTERNAL_COUNT(d_internal_c11_start),
+            return d_internal_in_table(dj_internal_c11_start,
+                                       D_INTERNAL_COUNT(dj_internal_c11_start),
                                        _code_point);
         case D_LEX_IDSET_XID:
-            return d_internal_in_table(d_internal_xid_start,
-                                       D_INTERNAL_COUNT(d_internal_xid_start),
+            return d_internal_in_table(dj_internal_xid_start,
+                                       D_INTERNAL_COUNT(dj_internal_xid_start),
                                        _code_point);
         default:
             return false;
@@ -175,20 +175,20 @@ d_lex_unicode_is_id_continue(
             return ( (d_lex_unicode_is_id_start(_set,
                                                 _code_point)) ||
                      (d_internal_in_table(
-                          d_internal_c99_digit,
-                          D_INTERNAL_COUNT(d_internal_c99_digit),
+                          dj_internal_c99_digit,
+                          D_INTERNAL_COUNT(dj_internal_c99_digit),
                           _code_point)) );
         case D_LEX_IDSET_C11:
             return ( (d_lex_unicode_is_id_start(_set,
                                                 _code_point)) ||
                      (d_internal_in_table(
-                          d_internal_c11_nostart,
-                          D_INTERNAL_COUNT(d_internal_c11_nostart),
+                          dj_internal_c11_nostart,
+                          D_INTERNAL_COUNT(dj_internal_c11_nostart),
                           _code_point)) );
         case D_LEX_IDSET_XID:
             return d_internal_in_table(
-                       d_internal_xid_continue,
-                       D_INTERNAL_COUNT(d_internal_xid_continue),
+                       dj_internal_xid_continue,
+                       D_INTERNAL_COUNT(dj_internal_xid_continue),
                        _code_point);
         default:
             return false;
@@ -207,16 +207,16 @@ d_lex_unicode_nfc_check(
 )
 {
     // a code point NFC never holds
-    if (d_internal_in_table(d_internal_nfc_no,
-                            D_INTERNAL_COUNT(d_internal_nfc_no),
+    if (d_internal_in_table(dj_internal_nfc_no,
+                            D_INTERNAL_COUNT(dj_internal_nfc_no),
                             _code_point))
     {
         return D_LEX_NFC_NO;
     }
 
     // one NFC may hold, depending on its neighbours
-    if (d_internal_in_table(d_internal_nfc_maybe,
-                            D_INTERNAL_COUNT(d_internal_nfc_maybe),
+    if (d_internal_in_table(dj_internal_nfc_maybe,
+                            D_INTERNAL_COUNT(dj_internal_nfc_maybe),
                             _code_point))
     {
         return D_LEX_NFC_MAYBE;
@@ -273,7 +273,7 @@ d_internal_class_of(
 )
 {
     size_t low  = 0u;
-    size_t high = D_INTERNAL_COUNT(d_internal_ccc);
+    size_t high = D_INTERNAL_COUNT(dj_internal_ccc);
 
     // a binary search of the combining classes
     while (low < high)
@@ -281,7 +281,7 @@ d_internal_class_of(
         const size_t middle = low + ((high - low) / 2u);
 
         // the range is above: search the upper half
-        if (d_internal_ccc[middle].last < _code)
+        if (dj_internal_ccc[middle].last < _code)
         {
             low = middle + 1u;
         }
@@ -291,9 +291,9 @@ d_internal_class_of(
         }
     }
 
-    return ( (low < D_INTERNAL_COUNT(d_internal_ccc)) &&
-             (d_internal_ccc[low].first <= _code) )
-           ? d_internal_ccc[low].value
+    return ( (low < D_INTERNAL_COUNT(dj_internal_ccc)) &&
+             (dj_internal_ccc[low].first <= _code) )
+           ? dj_internal_ccc[low].value
            : 0u;
 }
 
@@ -390,8 +390,8 @@ d_internal_decompose(
     }
 
     const struct dj_lex_unicode_pair* const row =
-        d_internal_find_pair(d_internal_decomposition,
-                             D_INTERNAL_COUNT(d_internal_decomposition),
+        d_internal_find_pair(dj_internal_decomposition,
+                             D_INTERNAL_COUNT(dj_internal_decomposition),
                              _code,
                              0u,
                              false);
@@ -455,8 +455,8 @@ d_internal_compose(
     }
 
     const struct dj_lex_unicode_pair* const row =
-        d_internal_find_pair(d_internal_composition,
-                             D_INTERNAL_COUNT(d_internal_composition),
+        d_internal_find_pair(dj_internal_composition,
+                             D_INTERNAL_COUNT(dj_internal_composition),
                              _first,
                              _second,
                              true);

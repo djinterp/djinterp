@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_token.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_token.h"  // corresponding header
 // std
@@ -50,7 +50,7 @@ struct dj_internal_row
 
 // 1.2    The three ranges
 //------------------------------------------------------------------------------
-static const struct dj_internal_row d_internal_shared[] =
+static const struct dj_internal_row dj_internal_shared[] =
 {
 // D_TOKEN_CLASS, D_TOKEN_PUNCT and D_TOKEN_KEYWORD
 //   macro: each row of token_shared.def as a row of this table.
@@ -66,7 +66,7 @@ static const struct dj_internal_row d_internal_shared[] =
 #undef D_TOKEN_KEYWORD
 };
 
-static const struct dj_internal_row d_internal_c_only[] =
+static const struct dj_internal_row dj_internal_c_only[] =
 {
 // D_TOKEN_CLASS, D_TOKEN_PUNCT and D_TOKEN_KEYWORD
 //   macro: each row of token_c.def as a row of this table.
@@ -82,7 +82,7 @@ static const struct dj_internal_row d_internal_c_only[] =
 #undef D_TOKEN_KEYWORD
 };
 
-static const struct dj_internal_row d_internal_cpp_only[] =
+static const struct dj_internal_row dj_internal_cpp_only[] =
 {
 // D_TOKEN_CLASS, D_TOKEN_PUNCT and D_TOKEN_KEYWORD
 //   macro: each row of token_cpp.def as a row of this table.
@@ -123,32 +123,32 @@ d_internal_row_for(
     int _kind
 )
 {
-    const size_t shared_count = sizeof(d_internal_shared) /
-                                sizeof(d_internal_shared[0]);
-    const size_t c_count      = sizeof(d_internal_c_only) /
-                                sizeof(d_internal_c_only[0]);
-    const size_t cpp_count    = sizeof(d_internal_cpp_only) /
-                                sizeof(d_internal_cpp_only[0]);
+    const size_t shared_count = sizeof(dj_internal_shared) /
+                                sizeof(dj_internal_shared[0]);
+    const size_t c_count      = sizeof(dj_internal_c_only) /
+                                sizeof(dj_internal_c_only[0]);
+    const size_t cpp_count    = sizeof(dj_internal_cpp_only) /
+                                sizeof(dj_internal_cpp_only[0]);
 
     // the shared range begins at zero
     if ( (_kind >= 0) &&
          ((size_t)_kind < shared_count) )
     {
-        return &d_internal_shared[_kind];
+        return &dj_internal_shared[_kind];
     }
 
     // the C range
     if ( (_kind >= D_TOKEN_C_FIRST) &&
          ((size_t)(_kind - D_TOKEN_C_FIRST) < c_count) )
     {
-        return &d_internal_c_only[_kind - D_TOKEN_C_FIRST];
+        return &dj_internal_c_only[_kind - D_TOKEN_C_FIRST];
     }
 
     // the C++ range
     if ( (_kind >= D_TOKEN_CPP_FIRST) &&
          ((size_t)(_kind - D_TOKEN_CPP_FIRST) < cpp_count) )
     {
-        return &d_internal_cpp_only[_kind - D_TOKEN_CPP_FIRST];
+        return &dj_internal_cpp_only[_kind - D_TOKEN_CPP_FIRST];
     }
 
     return NULL;

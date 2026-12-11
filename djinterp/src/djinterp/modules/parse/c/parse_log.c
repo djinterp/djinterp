@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -179,18 +179,18 @@ d_parse_log_detach(
 
 // 2.2    The hook
 //------------------------------------------------------------------------------
-// d_internal_parse_log_keys
+// dj_internal_parse_log_keys
 //   constant: the keys of a diagnostic's notes' levels, in order, one for
 // each note an event can carry.
-static const char* const d_internal_parse_log_keys[] =
+static const char* const dj_internal_parse_log_keys[] =
 {
     "0", "1", "2", "3", "4", "5", "6", "7"
 };
 
-D_STATIC_ASSERT( ( sizeof(d_internal_parse_log_keys) /
-                   sizeof(d_internal_parse_log_keys[0]) ) >=
+D_STATIC_ASSERT( ( sizeof(dj_internal_parse_log_keys) /
+                   sizeof(dj_internal_parse_log_keys[0]) ) >=
                  D_PARSE_DIAG_NOTES_MAX,
-                 "d_internal_parse_log_keys needs a key for each note an "
+                 "dj_internal_parse_log_keys needs a key for each note an "
                  "event can carry (D_PARSE_DIAG_NOTES_MAX)" );
 
 /**
@@ -473,7 +473,7 @@ d_parse_log_event(
              ++i)
         {
             d_internal_parse_log_note(sink,
-                                      d_internal_parse_log_keys[i],
+                                      dj_internal_parse_log_keys[i],
                                       &_event->notes[i],
                                       room,
                                       &used);

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lower.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lower.h"  // corresponding header
 // std
@@ -2355,9 +2355,9 @@ d_parsegen_lower_internal_apply(
                             _diag);
 }
 
-// d_parsegen_lower_ops
+// dj_parsegen_lower_ops
 //   constant: the lowering pass's operations table.
-const struct dj_parsegen_pass_ops d_parsegen_lower_ops =
+const struct dj_parsegen_pass_ops dj_parsegen_lower_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_pass_ops),
     d_parsegen_lower_internal_apply
@@ -2386,7 +2386,7 @@ d_parsegen_lower_stage(void)
     stage.rejects  = D_PARSEGEN_ORDERED_CHOICE      |
                      D_PARSEGEN_SYNTACTIC_PREDICATE |
                      D_PARSEGEN_HOST_ACTION;
-    stage.table    = &d_parsegen_lower_ops;
+    stage.table    = &dj_parsegen_lower_ops;
     stage.ctx      = NULL;
 
     return stage;

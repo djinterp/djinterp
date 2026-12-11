@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/parse/c/settings.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/settings.h"  // corresponding header
 
@@ -119,9 +119,9 @@ struct dj_internal_parse_djin
     struct dj_option_env_cache            cache[D_PARSE_SETTINGS];
 };
 
-// d_internal_parse_djin
+// dj_internal_parse_djin
 //   variable: the djin `parse`.
-static struct dj_internal_parse_djin d_internal_parse_djin;
+static struct dj_internal_parse_djin dj_internal_parse_djin;
 
 /**
  * @brief The first row's id, found by name: a frame's ids change with its
@@ -135,7 +135,7 @@ static uint32_t
 d_internal_parse_base(void)
 {
     const struct dj_option_result r =
-        d_option_env_find(&d_internal_parse_djin.frame,
+        d_option_env_find(&dj_internal_parse_djin.frame,
                           SCHEMA[0].name,
                           strlen(SCHEMA[0].name));
 
@@ -152,7 +152,7 @@ d_internal_parse_base(void)
 static struct dj_option_result
 d_internal_parse_make(void)
 {
-    struct dj_internal_parse_djin* const d = &d_internal_parse_djin;
+    struct dj_internal_parse_djin* const d = &dj_internal_parse_djin;
 
     // made once
     if (d->made)
@@ -194,7 +194,7 @@ d_internal_parse_read(
     struct dj_parse_expr_settings* _settings
 )
 {
-    struct dj_internal_parse_djin* const d    = &d_internal_parse_djin;
+    struct dj_internal_parse_djin* const d    = &dj_internal_parse_djin;
     const uint32_t                       base = d->base;
 
     // not registered: the reader leaves the knobs' values
@@ -253,7 +253,7 @@ d_internal_parse_read_diag(
     struct dj_parse_diag_settings* _settings
 )
 {
-    struct dj_internal_parse_djin* const d    = &d_internal_parse_djin;
+    struct dj_internal_parse_djin* const d    = &dj_internal_parse_djin;
     const uint32_t                       base = d->base;
 
     // not registered: the reader leaves the knobs' values
@@ -286,7 +286,7 @@ d_parse_register(
     struct dj_option_env_registry* _registry
 )
 {
-    struct dj_internal_parse_djin* const d        = &d_internal_parse_djin;
+    struct dj_internal_parse_djin* const d        = &dj_internal_parse_djin;
     struct dj_option_env_registry* const registry =
         (_registry) ? _registry : d_option_env_registry();
     struct dj_option_result              r        = d_internal_parse_make();
@@ -322,7 +322,7 @@ d_parse_unregister
 struct dj_option_result
 d_parse_unregister(void)
 {
-    struct dj_internal_parse_djin* const d = &d_internal_parse_djin;
+    struct dj_internal_parse_djin* const d = &dj_internal_parse_djin;
 
     // nothing registered to take off
     if (!d->registry)
@@ -352,7 +352,7 @@ d_parse_djin(void)
 {
     (void)d_internal_parse_make();
 
-    return &d_internal_parse_djin.frame;
+    return &dj_internal_parse_djin.frame;
 }
 
 /*
@@ -369,12 +369,12 @@ d_parse_setting_id(
     // a setting out of range, or the djin not registered
     if ( (_setting < 0)                      ||
          (_setting >= (int)D_PARSE_SETTINGS) ||
-         (d_internal_parse_djin.base == D_OPTION_ENV_NONE) )
+         (dj_internal_parse_djin.base == D_OPTION_ENV_NONE) )
     {
         return D_OPTION_ENV_NONE;
     }
 
-    return d_internal_parse_djin.base + (uint32_t)_setting;
+    return dj_internal_parse_djin.base + (uint32_t)_setting;
 }
 
 #endif  // D_INTERNAL_PARSE_SETTINGS

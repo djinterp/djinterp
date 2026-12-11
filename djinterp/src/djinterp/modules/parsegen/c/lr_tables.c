@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -2075,9 +2075,9 @@ d_parsegen_lr_internal_plan(
     return result;
 }
 
-// d_parsegen_lr_ops
+// dj_parsegen_lr_ops
 //   constant: the LR family's operations table.
-const struct dj_parsegen_family_ops d_parsegen_lr_ops =
+const struct dj_parsegen_family_ops dj_parsegen_lr_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_family_ops),
     d_parsegen_lr_internal_plan
@@ -2108,7 +2108,7 @@ d_parsegen_lr_stage(void)
     stage.rejects  = D_PARSEGEN_ORDERED_CHOICE      |
                      D_PARSEGEN_SYNTACTIC_PREDICATE |
                      D_PARSEGEN_HOST_ACTION;
-    stage.table    = &d_parsegen_lr_ops;
+    stage.table    = &dj_parsegen_lr_ops;
     stage.ctx      = NULL;
 
     return stage;
