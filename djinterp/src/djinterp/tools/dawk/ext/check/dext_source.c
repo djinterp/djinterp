@@ -21,9 +21,9 @@
 #include <stdlib.h>   // realloc, free
 #include <string.h>   // memcpy, memcmp, memset, strrchr, strcmp
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"     // dj_source
-#include "../../../../../../inc/djinterp/tools/dawk/dss.h"                 // D_DSS_NO_INDEX
-#include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"    // d_ext_c_build
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
+#include "../../../../../../inc/djinterp/tools/dawk/dss.h"  // D_DSS_NO_INDEX
+#include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_c.h"  // d_ext_c_build
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // d_ext_cpp_build
 
 
@@ -36,12 +36,14 @@
  *         be read; an empty file is a one-byte buffer of length zero.
  */
 static
-char* d_internal_read(
+char*
+d_internal_read(
     const char* _path,
     size_t*     _out_length
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     // unreadable: no text
     if (!handle)
@@ -49,15 +51,18 @@ char* d_internal_read(
         return NULL;
     }
 
-    char*  text     = malloc(1u);
-    size_t length   = 0u;
-    size_t capacity = 1u;
-    char   chunk[8192];
-    size_t got      = 0u;
+    char*  text        = malloc(1u);
+    size_t length      = 0u;
+    size_t capacity    = 1u;
+    char   chunk[8192] = {0};
+    size_t got         = 0u;
 
     // read to the end, doubling as needed
-    while ( text &&
-            ((got = fread(chunk, 1u, sizeof(chunk), handle)) > 0u) )
+    while ( (text)                       &&
+            ((got = fread(chunk,
+                          1u,
+                          sizeof(chunk),
+                          handle)) > 0u) )
     {
         if ((length + got) > capacity)
         {
@@ -68,7 +73,8 @@ char* d_internal_read(
                 grown *= 2u;
             }
 
-            char* const moved = realloc(text, grown);
+            char* const moved = realloc(text,
+                                        grown);
 
             // check if memory allocation was successful
             if (!moved)
@@ -82,7 +88,9 @@ char* d_internal_read(
             capacity = grown;
         }
 
-        memcpy(text + length, chunk, got);
+        memcpy(text + length,
+               chunk,
+               got);
         length += got;
     }
 
@@ -97,7 +105,8 @@ d_ext_source_generated
   A plain scan of the first 4 KiB: the marker sits in a generator's banner,
 so a file that carries it anywhere later is not one the generator wrote.
 */
-bool d_ext_source_generated(
+bool
+d_ext_source_generated(
     const char* _text,
     size_t      _length
 )
@@ -108,7 +117,9 @@ bool d_ext_source_generated(
 
     for (size_t at = 0u; (at + width) <= window; ++at)
     {
-        if (memcmp(_text + at, marker, width) == 0)
+        if (memcmp(_text + at,
+                   marker,
+                   width) == 0)
         {
             return true;
         }
@@ -121,11 +132,13 @@ bool d_ext_source_generated(
 d_ext_source_accepts
   C++ by its own list, C by `.c` and `.h`; anything else is not source.
 */
-bool d_ext_source_accepts(
+bool
+d_ext_source_accepts(
     const char* _path
 )
 {
-    const char* const dot = _path ? strrchr(_path, '.') : NULL;
+    const char* const dot = _path ? strrchr(_path,
+                                            '.') : NULL;
 
     // parameter validation first
     if (!dot)
@@ -133,9 +146,11 @@ bool d_ext_source_accepts(
         return false;
     }
 
-    return ( d_ext_cpp_accepts(_path)   ||
-             (strcmp(dot, ".c") == 0)   ||
-             (strcmp(dot, ".h") == 0) );
+    return ( (d_ext_cpp_accepts(_path)) ||
+             (strcmp(dot,
+                     ".c") == 0)        ||
+             (strcmp(dot,
+                     ".h") == 0) );
 }
 
 /*
@@ -143,18 +158,21 @@ d_ext_source_build
   The file node is marked before anything is read, so a sheet can key on the
 language even for a file that turns out to be generated or unreadable.
 */
-uint32_t d_ext_source_build(
+uint32_t
+d_ext_source_build(
     struct dj_node_tree*        _tree,
     uint32_t                    _file,
     const char*                 _path,
     struct dj_token_node_stats* _out_stats
 )
 {
-    struct dj_token_node_stats scratch;
-    struct dj_token_node_stats* const stats = _out_stats ? _out_stats
-                                                        : &scratch;
+    struct dj_token_node_stats        scratch = {0};
+    struct dj_token_node_stats* const stats   = _out_stats ? _out_stats
+                                                          : &scratch;
 
-    memset(stats, 0, sizeof(*stats));
+    memset(stats,
+           0,
+           sizeof(*stats));
 
     // parameter validation first
     if ( (!_tree)                        ||
@@ -176,15 +194,16 @@ uint32_t d_ext_source_build(
                                          &length);
 
     // unreadable, or generated: the file node alone
-    if ( (!text) ||
-         d_ext_source_generated(text, length) )
+    if ( (!text)                          ||
+         (d_ext_source_generated(text,
+                                 length)) )
     {
         free(text);
 
         return D_DSS_NO_INDEX;
     }
 
-    struct dj_source source;
+    struct dj_source source = {0};
 
     d_source_init(&source,
                   text,
@@ -193,9 +212,17 @@ uint32_t d_ext_source_build(
     (void)d_source_skip_bom(&source);
 
     const struct dj_token_node_input input = { &source, NULL };
-    const uint32_t                  root  = cpp
-        ? d_ext_cpp_build(_tree, _file, 0u, &input, stats)
-        : d_ext_c_build(_tree, _file, 0u, &input, stats);
+    const uint32_t                   root  = cpp
+        ? d_ext_cpp_build(_tree,
+                          _file,
+                          0u,
+                          &input,
+                          stats)
+        : d_ext_c_build(_tree,
+                        _file,
+                        0u,
+                        &input,
+                        stats);
 
     free(text);
 

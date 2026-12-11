@@ -72,14 +72,15 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The token kinds, one token, and the scanner that produces them.
+// the token kinds, one token, and the scanner that produces them.
 
 // 1.1    Token kinds
 //------------------------------------------------------------------------------
@@ -170,11 +171,11 @@ enum dj_awk_token_kind
 struct dj_awk_token
 {
     enum dj_awk_token_kind kind;
-    const char*           text;
-    size_t                length;
-    double                number;
-    size_t                line;
-    size_t                column;
+    const char*            text;
+    size_t                 length;
+    double                 number;
+    size_t                 line;
+    size_t                 column;
 };
 
 // 1.2.2
@@ -204,24 +205,31 @@ enum dj_awk_lex_error
 
 // 2.1    Scanning
 //------------------------------------------------------------------------------
-struct dj_awk_lexer* d_awk_lexer_new(
+struct dj_awk_lexer*
+d_awk_lexer_new(
     const char* _source,
     size_t      _length,
     const char* _origin
 );
-void d_awk_lexer_free(
+
+void
+d_awk_lexer_free(
     struct dj_awk_lexer* _lexer
 );
-bool d_awk_lexer_next(
+
+bool
+d_awk_lexer_next(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 );
 
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
-const char* d_awk_lexer_error(
+const char*
+d_awk_lexer_error(
     const struct dj_awk_lexer* _lexer
 );
+
 /**
  * @brief What stopped the scan, and whether the text ran out first.
  *
@@ -237,17 +245,24 @@ const char* d_awk_lexer_error(
  * @return what stopped the scan; D_AWK_LEX_OK when no diagnostic was
  *         recorded, the end of the text included.
  */
-enum dj_awk_lex_error d_awk_lexer_fault(
+enum dj_awk_lex_error
+d_awk_lexer_fault(
     const struct dj_awk_lexer* _lexer,
     bool*                      _out_incomplete
 );
-size_t d_awk_lexer_line(
+
+size_t
+d_awk_lexer_line(
     const struct dj_awk_lexer* _lexer
 );
-size_t d_awk_lexer_column(
+
+size_t
+d_awk_lexer_column(
     const struct dj_awk_lexer* _lexer
 );
-const char* d_awk_token_name(
+
+const char*
+d_awk_token_name(
     enum dj_awk_token_kind _kind
 );
 
@@ -266,7 +281,8 @@ const char* d_awk_token_name(
  *                      `_length` bytes, since decoding never lengthens.
  * @return the number of bytes written to `_out`.
  */
-size_t d_awk_unescape(
+size_t
+d_awk_unescape(
     const char* _text,
     size_t      _length,
     char*       _out
@@ -274,6 +290,6 @@ size_t d_awk_unescape(
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DLEX_H

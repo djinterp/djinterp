@@ -92,8 +92,9 @@ TABLE OF CONTENTS
 #include "./dlex.h"    // dj_awk_token_kind
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
@@ -226,80 +227,113 @@ struct dj_awk_explanation;
  * @return the explanation - of a program dawk cannot read too, with its
  *         error - or NULL only when memory runs out.
  */
-struct dj_awk_explanation* d_awk_explain(
+struct dj_awk_explanation*
+d_awk_explain(
     const char* _source,
     size_t      _length,
     const char* _origin
 );
-void d_awk_explain_free(
+
+void
+d_awk_explain_free(
     struct dj_awk_explanation* _explanation
 );
 
 // 2.2    The program as a whole
 //------------------------------------------------------------------------------
-// Whether dawk could read it, and where and why not; the error as dawk gives
+// whether dawk could read it, and where and why not; the error as dawk gives
 // it, and said plainly for someone who does not write programs.
-bool d_awk_explain_ok(
+bool
+d_awk_explain_ok(
     const struct dj_awk_explanation* _explanation
 );
-const char* d_awk_explain_error(
+
+const char*
+d_awk_explain_error(
     const struct dj_awk_explanation* _explanation
 );
-const char* d_awk_explain_error_plain(
+
+const char*
+d_awk_explain_error_plain(
     const struct dj_awk_explanation* _explanation
 );
-size_t d_awk_explain_error_line(
+
+size_t
+d_awk_explain_error_line(
     const struct dj_awk_explanation* _explanation
 );
-size_t d_awk_explain_error_column(
+
+size_t
+d_awk_explain_error_column(
     const struct dj_awk_explanation* _explanation
 );
-// The extensions the program calls functions of, each -x a run needs
+
+// the extensions the program calls functions of, each -x a run needs
 // ("story", "git", ...), in the order first called; and remarks about the
 // whole program - that it runs commands, that it never reads its input.
-size_t d_awk_explain_need_count(
+size_t
+d_awk_explain_need_count(
     const struct dj_awk_explanation* _explanation
 );
-const char* d_awk_explain_need(
+
+const char*
+d_awk_explain_need(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 );
-size_t d_awk_explain_note_count(
+
+size_t
+d_awk_explain_note_count(
     const struct dj_awk_explanation* _explanation
 );
-const char* d_awk_explain_note(
+
+const char*
+d_awk_explain_note(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 );
-// Whether a run reads its input: false for a program of BEGIN rules alone,
+
+// whether a run reads its input: false for a program of BEGIN rules alone,
 // which runs without any.
-bool d_awk_explain_reads_input(
+bool
+d_awk_explain_reads_input(
     const struct dj_awk_explanation* _explanation
 );
 
 // 2.3    Tokens and items
 //------------------------------------------------------------------------------
-size_t d_awk_explain_token_count(
+size_t
+d_awk_explain_token_count(
     const struct dj_awk_explanation* _explanation
 );
-const struct dj_awk_explained_token* d_awk_explain_token(
+
+const struct dj_awk_explained_token*
+d_awk_explain_token(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 );
+
 // the token whose bytes hold `_offset`, or D_AWK_EXPLAIN_NONE between tokens
-size_t d_awk_explain_token_at(
+size_t
+d_awk_explain_token_at(
     const struct dj_awk_explanation* _explanation,
     size_t                           _offset
 );
-size_t d_awk_explain_item_count(
+
+size_t
+d_awk_explain_item_count(
     const struct dj_awk_explanation* _explanation
 );
-const struct dj_awk_explained_item* d_awk_explain_item(
+
+const struct dj_awk_explained_item*
+d_awk_explain_item(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 );
+
 // the innermost item whose bytes hold `_offset`, or D_AWK_EXPLAIN_NONE
-size_t d_awk_explain_item_at(
+size_t
+d_awk_explain_item_at(
     const struct dj_awk_explanation* _explanation,
     size_t                           _offset
 );
@@ -315,10 +349,12 @@ size_t d_awk_explain_item_at(
  * @post   The caller frees the text with `free`.
  * @return the text, terminated, or NULL when memory runs out.
  */
-char* d_awk_explain_json(
+char*
+d_awk_explain_json(
     const struct dj_awk_explanation* _explanation,
     size_t*                          _out_length
 );
+
 /**
  * @brief The storyboard in words: each panel's title in the order the
  *        panels run, and its beats, numbered and nested, beneath it.
@@ -328,27 +364,33 @@ char* d_awk_explain_json(
  * @post   The caller frees the text with `free`.
  * @return the text, terminated, or NULL when memory runs out.
  */
-char* d_awk_explain_text(
+char*
+d_awk_explain_text(
     const struct dj_awk_explanation* _explanation,
     size_t*                          _out_length
 );
 
 // 2.5    Names
 //------------------------------------------------------------------------------
-// The stable names JSON gives levels, stages and roles: "group", "before",
+// the stable names JSON gives levels, stages and roles: "group", "before",
 // "special-variable", ...
-const char* d_awk_explain_level_name(
+const char*
+d_awk_explain_level_name(
     enum dj_awk_explain_level _level
 );
-const char* d_awk_explain_stage_name(
+
+const char*
+d_awk_explain_stage_name(
     enum dj_awk_explain_stage _stage
 );
-const char* d_awk_role_name(
+
+const char*
+d_awk_role_name(
     enum dj_awk_role _role
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DEXPLAIN_H

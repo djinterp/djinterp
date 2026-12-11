@@ -76,14 +76,20 @@ struct dj_dss_sheet
     struct dj_text_intern*    symbols;  // borrowed; NULL until bound
 };
 
-// D_INTERNAL_COMPOUND_MAX, D_INTERNAL_STEP_MAX, D_INTERNAL_LIST_MAX
-//   constant: how many simples a compound, steps a selector and selectors a
-// list may hold.  A compound's simples, a selector's steps and a list's
-// selectors are each gathered here before being stored, because a pseudo-
-// class argument parsed in the middle of one stores records of its own, and
-// each run must stay contiguous in its table.
+// D_INTERNAL_COMPOUND_MAX
+//   constant: how many simples a compound may hold.  A compound's simples, a
+// selector's steps and a list's selectors are each gathered in a buffer of
+// their own before being stored, because a pseudo-class argument parsed in
+// the middle of one stores records of its own, and each run must stay
+// contiguous in its table.
 #define D_INTERNAL_COMPOUND_MAX 32
+// D_INTERNAL_STEP_MAX
+//   constant: how many steps a selector may hold, gathered as a compound's
+// simples are.
 #define D_INTERNAL_STEP_MAX     64
+// D_INTERNAL_LIST_MAX
+//   constant: how many selectors a list may hold, gathered as a compound's
+// simples are.
 #define D_INTERNAL_LIST_MAX     32
 
 /*
@@ -92,7 +98,8 @@ d_internal_vector_push
 index of the record, or D_DSS_NO_INDEX when the growth failed.
 */
 static
-uint32_t d_internal_vector_push(
+uint32_t
+d_internal_vector_push(
     struct dj_internal_vector* _vector,
     const void*                _record
 )
@@ -133,7 +140,8 @@ d_internal_hash
 identifiers, so a stronger hash would buy nothing measurable.
 */
 static
-uint32_t d_internal_hash(
+uint32_t
+d_internal_hash(
     const char* _text,
     size_t      _length
 )
@@ -155,12 +163,14 @@ d_internal_intern_text
 terminator, so the result is usable as a C string.
 */
 static
-const char* d_internal_intern_text(
+const char*
+d_internal_intern_text(
     const struct dj_internal_intern* _table,
     uint32_t                         _id
 )
 {
-    if ((!_table->offsets) || (_id >= _table->count))
+    if ( (!_table->offsets)     ||
+         (_id >= _table->count) )
     {
         return "";
     }
@@ -173,7 +183,8 @@ d_internal_intern_grow
   Rebuilds the bucket array at twice its size and refiles every identifier.
 */
 static
-bool d_internal_intern_grow(
+bool
+d_internal_intern_grow(
     struct dj_internal_intern* _table
 )
 {
@@ -200,8 +211,9 @@ bool d_internal_intern_grow(
 
     for (uint32_t id = 0; id < (uint32_t)_table->count; ++id)
     {
-        const char* const text   = _table->text + _table->offsets[id];
-        size_t            slot   = d_internal_hash(text, strlen(text))
+        const char* const text = _table->text + _table->offsets[id];
+        size_t            slot = d_internal_hash(text,
+                                                 strlen(text))
                                  & _table->bucket_mask;
 
         while (_table->buckets[slot] != D_DSS_NO_INDEX)
@@ -222,14 +234,16 @@ Equal text always yields the same identifier, which is what lets the matcher
 compare names as integers.
 */
 static
-uint32_t d_internal_intern_add(
+uint32_t
+d_internal_intern_add(
     struct dj_internal_intern* _table,
     const char*                _text,
     size_t                     _length
 )
 {
     // the first insertion sizes the table
-    if ((_table->bucket_mask == 0) && (!d_internal_intern_grow(_table)))
+    if ( (_table->bucket_mask == 0)        &&
+         (!d_internal_intern_grow(_table)) )
     {
         return D_DSS_NO_INDEX;
     }
@@ -243,7 +257,8 @@ uint32_t d_internal_intern_add(
         }
     }
 
-    size_t slot = d_internal_hash(_text, _length) & _table->bucket_mask;
+    size_t slot = d_internal_hash(_text,
+                                  _length) & _table->bucket_mask;
 
     while (_table->buckets[slot] != D_DSS_NO_INDEX)
     {
@@ -251,7 +266,9 @@ uint32_t d_internal_intern_add(
         const char* const found = _table->text + _table->offsets[id];
 
         if ( (strlen(found) == _length) &&
-             (memcmp(found, _text, _length) == 0) )
+             (memcmp(found,
+                     _text,
+                     _length) == 0) )
         {
             return id;
         }
@@ -269,7 +286,8 @@ uint32_t d_internal_intern_add(
             grown *= 2u;
         }
 
-        char* const text = realloc(_table->text, grown);
+        char* const text = realloc(_table->text,
+                                   grown);
 
         if (!text)
         {
@@ -301,7 +319,9 @@ uint32_t d_internal_intern_add(
 
     _table->offsets[id] = (uint32_t)_table->text_used;
 
-    memcpy(_table->text + _table->text_used, _text, _length);
+    memcpy(_table->text + _table->text_used,
+           _text,
+           _length);
 
     _table->text[_table->text_used + _length] = '\0';
     _table->text_used                        += _length + 1u;
@@ -329,8 +349,8 @@ struct dj_internal_parser
     uint32_t             line;
     uint32_t             line_start;
 
-    struct dj_dss_sheet*  sheet;
-    struct dj_dss_error*  error;
+    struct dj_dss_sheet* sheet;
+    struct dj_dss_error* error;
     bool                 failed;
     uint8_t              dialect;  // dj_dss_dialect
 };
@@ -342,7 +362,8 @@ that the report names the place the parse actually went wrong rather than the
 place it finally gave up.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_internal_parser* _parser,
     const char*                _message
 )
@@ -370,12 +391,15 @@ subsystem such as /3d from being spelled as a type selector, and it is
 enforced here rather than discovered later.
 */
 static
-bool d_internal_is_name_start(
+bool
+d_internal_is_name_start(
     char _c
 )
 {
-    return ( ((_c >= 'A') && (_c <= 'Z')) ||
-             ((_c >= 'a') && (_c <= 'z')) ||
+    return ( ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
              (_c == '_') );
 }
 
@@ -383,11 +407,14 @@ bool d_internal_is_name_start(
 d_internal_is_name_char
 */
 static
-bool d_internal_is_name_char(
+bool
+d_internal_is_name_char(
     char _c
 )
 {
-    return (d_internal_is_name_start(_c) || ((_c >= '0') && (_c <= '9')));
+    return ( (d_internal_is_name_start(_c)) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) );
 }
 
 /*
@@ -396,7 +423,8 @@ d_internal_skip
 declaration can name its own line in a report.
 */
 static
-void d_internal_skip(
+void
+d_internal_skip(
     struct dj_internal_parser* _parser
 )
 {
@@ -404,7 +432,9 @@ void d_internal_skip(
     {
         const char c = _parser->text[_parser->at];
 
-        if ((c == ' ') || (c == '\t') || (c == '\r'))
+        if ( (c == ' ')  ||
+             (c == '\t') ||
+             (c == '\r') )
         {
             ++_parser->at;
         }
@@ -414,7 +444,8 @@ void d_internal_skip(
             ++_parser->line;
             _parser->line_start = (uint32_t)_parser->at;
         }
-        else if ( (c == '#') && (_parser->dialect == D_DSS_DIALECT_DSS) )
+        else if ( (c == '#')                              &&
+                  (_parser->dialect == D_DSS_DIALECT_DSS) )
         {
             while ( (_parser->at < _parser->length) &&
                     (_parser->text[_parser->at] != '\n') )
@@ -461,7 +492,8 @@ d_internal_peek
   The character at the cursor, or NUL at the end of input.
 */
 static
-char d_internal_peek(
+char
+d_internal_peek(
     const struct dj_internal_parser* _parser
 )
 {
@@ -478,7 +510,8 @@ d_internal_eat
   Consumes a literal when it is present and reports whether it was.
 */
 static
-bool d_internal_eat(
+bool
+d_internal_eat(
     struct dj_internal_parser* _parser,
     const char*                _literal
 )
@@ -490,7 +523,9 @@ bool d_internal_eat(
         return false;
     }
 
-    if (memcmp(_parser->text + _parser->at, _literal, length) != 0)
+    if (memcmp(_parser->text + _parser->at,
+               _literal,
+               length) != 0)
     {
         return false;
     }
@@ -507,7 +542,8 @@ hyphens permitted only when a name character follows.  Returns the interned
 identifier, or D_DSS_NO_INDEX when no name is present.
 */
 static
-uint32_t d_internal_name(
+uint32_t
+d_internal_name(
     struct dj_internal_parser* _parser
 )
 {
@@ -551,7 +587,8 @@ d_internal_string
 the escaped character, which is what the grammar's `Escape <- "\\" .` means.
 */
 static
-uint32_t d_internal_string(
+uint32_t
+d_internal_string(
     struct dj_internal_parser* _parser
 )
 {
@@ -602,12 +639,15 @@ uint32_t d_internal_string(
         {
             const size_t grown = (capacity == 0) ? 32u : (capacity * 2u);
 
-            char* const data = realloc(body, grown);
+            char* const data = realloc(body,
+                                       grown);
 
             if (!data)
             {
                 free(body);
-                (void)d_internal_fail(_parser, "out of memory in string");
+                (void)d_internal_fail(_parser,
+                                      "out of memory in string");
+
                 return D_DSS_NO_INDEX;
             }
 
@@ -622,7 +662,8 @@ uint32_t d_internal_string(
 
     free(body);
 
-    (void)d_internal_fail(_parser, "unterminated string");
+    (void)d_internal_fail(_parser,
+                          "unterminated string");
 
     return D_DSS_NO_INDEX;
 }
@@ -633,7 +674,8 @@ uint32_t d_internal_string(
 //==============================================================================
 
 static
-bool d_internal_value_list(
+bool
+d_internal_value_list(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
@@ -645,7 +687,8 @@ d_internal_number
 rather than annotating, so [size>=4k] compares against 4096.
 */
 static
-bool d_internal_number(
+bool
+d_internal_number(
     struct dj_internal_parser* _parser,
     double*                    _out_number
 )
@@ -653,7 +696,8 @@ bool d_internal_number(
     const char* const start = _parser->text + _parser->at;
     char*             end   = NULL;
 
-    const double parsed = strtod(start, &end);
+    const double parsed = strtod(start,
+                                 &end);
 
     // nothing numeric at the cursor
     if (end == start)
@@ -700,7 +744,8 @@ d_internal_attribute
 `>=` is never read as `>` followed by a value beginning with `=`.
 */
 static
-bool d_internal_attribute(
+bool
+d_internal_attribute(
     struct dj_internal_parser* _parser,
     struct dj_dss_simple*      _out_simple
 )
@@ -711,7 +756,8 @@ bool d_internal_attribute(
 
     if (name == D_DSS_NO_INDEX)
     {
-        return d_internal_fail(_parser, "attribute name expected");
+        return d_internal_fail(_parser,
+                               "attribute name expected");
     }
 
     _out_simple->kind  = D_DSS_SIMPLE_ATTRIBUTE;
@@ -721,7 +767,8 @@ bool d_internal_attribute(
 
     d_internal_skip(_parser);
 
-    if (d_internal_eat(_parser, "]"))
+    if (d_internal_eat(_parser,
+                       "]"))
     {
         return true;
     }
@@ -753,14 +800,17 @@ bool d_internal_attribute(
          which < (sizeof(operators) / sizeof(operators[0]));
          ++which)
     {
-        if (d_internal_eat(_parser, operators[which].spelling))
+        if (d_internal_eat(_parser,
+                           operators[which].spelling))
         {
             // ==, !=, <, <=, > and >= are DSS's; CSS has none of them
             const bool css_has = ( (which < 5u) ||
-                                   (strcmp(operators[which].spelling, "=")
+                                   (strcmp(operators[which].spelling,
+                                           "=")
                                     == 0) );
 
-            if ( (_parser->dialect == D_DSS_DIALECT_CSS) && (!css_has) )
+            if ( (_parser->dialect == D_DSS_DIALECT_CSS) &&
+                 (!css_has) )
             {
                 return d_internal_fail(_parser,
                                        "attribute operator is not CSS");
@@ -774,7 +824,8 @@ bool d_internal_attribute(
 
     if (!matched)
     {
-        return d_internal_fail(_parser, "attribute operator expected");
+        return d_internal_fail(_parser,
+                               "attribute operator expected");
     }
 
     d_internal_skip(_parser);
@@ -790,11 +841,16 @@ bool d_internal_attribute(
             return false;
         }
     }
-    else if (((lead >= '0') && (lead <= '9')) || (lead == '-') || (lead == '+'))
+    else if ( ( (lead >= '0') &&
+                (lead <= '9') ) ||
+              (lead == '-')     ||
+              (lead == '+') )
     {
-        if (!d_internal_number(_parser, &_out_simple->number))
+        if (!d_internal_number(_parser,
+                               &_out_simple->number))
         {
-            return d_internal_fail(_parser, "attribute number expected");
+            return d_internal_fail(_parser,
+                                   "attribute number expected");
         }
 
         _out_simple->numeric = true;
@@ -805,15 +861,18 @@ bool d_internal_attribute(
 
         if (_out_simple->value == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "attribute value expected");
+            return d_internal_fail(_parser,
+                                   "attribute value expected");
         }
     }
 
     d_internal_skip(_parser);
 
-    if (!d_internal_eat(_parser, "]"))
+    if (!d_internal_eat(_parser,
+                        "]"))
     {
-        return d_internal_fail(_parser, "']' expected");
+        return d_internal_fail(_parser,
+                               "']' expected");
     }
 
     return true;
@@ -826,24 +885,27 @@ dropped: it is advice, and running out of memory for it must not fail the
 sheet.
 */
 static
-void d_internal_warn(
+void
+d_internal_warn(
     struct dj_internal_parser* _parser,
     const char*                _message
 )
 {
-    struct dj_dss_warning warning;
+    struct dj_dss_warning warning = {0};
 
     warning.line    = _parser->line;
     warning.column  = (uint32_t)(_parser->at - _parser->line_start) + 1u;
     warning.message = _message;
 
-    (void)d_internal_vector_push(&_parser->sheet->warnings, &warning);
+    (void)d_internal_vector_push(&_parser->sheet->warnings,
+                                 &warning);
 
     return;
 }
 
 static
-bool d_internal_selector_list(
+bool
+d_internal_selector_list(
     struct dj_internal_parser* _parser,
     bool                       _relative,
     uint32_t*                  _out_first,
@@ -857,7 +919,8 @@ either part optional and spaces around the sign, as Selectors Level 4 writes
 it.  `n` alone is 1n+0.
 */
 static
-bool d_internal_nth(
+bool
+d_internal_nth(
     struct dj_internal_parser* _parser,
     int32_t*                   _out_a,
     int32_t*                   _out_b
@@ -868,7 +931,8 @@ bool d_internal_nth(
 
     d_internal_skip(_parser);
 
-    if (d_internal_eat(_parser, "odd"))
+    if (d_internal_eat(_parser,
+                       "odd"))
     {
         *_out_a = 2;
         *_out_b = 1;
@@ -876,7 +940,8 @@ bool d_internal_nth(
         return true;
     }
 
-    if (d_internal_eat(_parser, "even"))
+    if (d_internal_eat(_parser,
+                       "even"))
     {
         *_out_a = 2;
         *_out_b = 0;
@@ -884,11 +949,11 @@ bool d_internal_nth(
         return true;
     }
 
-    const char* const text  = _parser->text;
-    long              sign  = 1;
-    bool              has_n = false;
+    const char* const text   = _parser->text;
+    long              sign   = 1;
+    bool              has_n  = false;
     bool              digits = false;
-    long              value = 0;
+    long              value  = 0;
 
     // the leading sign and number, which is A if an `n` follows, else B
     if ( (d_internal_peek(_parser) == '+') ||
@@ -922,7 +987,8 @@ bool d_internal_nth(
     }
     else
     {
-        return d_internal_fail(_parser, "An+B expected");
+        return d_internal_fail(_parser,
+                               "An+B expected");
     }
 
     // after An, an optional signed B
@@ -953,7 +1019,8 @@ bool d_internal_nth(
 
             if (!digits)
             {
-                return d_internal_fail(_parser, "B expected after the sign");
+                return d_internal_fail(_parser,
+                                       "B expected after the sign");
             }
 
             b = (op == '-') ? -value : value;
@@ -974,7 +1041,8 @@ list for :not and :is, a relative one for :has, An+B for :nth-child and
 the sheet's author can see it, rather than matching nothing later.
 */
 static
-bool d_internal_pseudo_arguments(
+bool
+d_internal_pseudo_arguments(
     struct dj_internal_parser* _parser,
     struct dj_dss_simple*      _simple
 )
@@ -985,17 +1053,23 @@ bool d_internal_pseudo_arguments(
 
     ++_parser->at;
 
-    if ( (strcmp(name, "not") == 0) ||
-         (strcmp(name, "is")  == 0) ||
-         (strcmp(name, "has") == 0) )
+    if ( (strcmp(name,
+                 "not") == 0) ||
+         (strcmp(name,
+                 "is")  == 0) ||
+         (strcmp(name,
+                 "has") == 0) )
     {
         good = d_internal_selector_list(_parser,
-                                        (strcmp(name, "has") == 0),
+                                        (strcmp(name,
+                                                "has") == 0),
                                         &_simple->first_argument,
                                         &_simple->argument_count);
     }
-    else if ( (strcmp(name, "nth-child")      == 0) ||
-              (strcmp(name, "nth-last-child") == 0) )
+    else if ( (strcmp(name,
+                      "nth-child")      == 0) ||
+              (strcmp(name,
+                      "nth-last-child") == 0) )
     {
         good = d_internal_nth(_parser,
                               &_simple->nth_a,
@@ -1003,7 +1077,8 @@ bool d_internal_pseudo_arguments(
     }
     else
     {
-        return d_internal_fail(_parser, "this pseudo-class takes no argument");
+        return d_internal_fail(_parser,
+                               "this pseudo-class takes no argument");
     }
 
     if (!good)
@@ -1013,9 +1088,11 @@ bool d_internal_pseudo_arguments(
 
     d_internal_skip(_parser);
 
-    if (!d_internal_eat(_parser, ")"))
+    if (!d_internal_eat(_parser,
+                        ")"))
     {
-        return d_internal_fail(_parser, "`)` expected");
+        return d_internal_fail(_parser,
+                               "`)` expected");
     }
 
     return true;
@@ -1030,20 +1107,23 @@ the end, because a pseudo-class argument stores simples of its own and a
 compound's must be one contiguous run.
 */
 static
-bool d_internal_compound(
+bool
+d_internal_compound(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_compound
 )
 {
-    struct dj_dss_simple   gathered[D_INTERNAL_COMPOUND_MAX];
-    struct dj_dss_compound compound;
-    uint32_t              count = 0;
+    struct dj_dss_simple   gathered[D_INTERNAL_COMPOUND_MAX] = {0};
+    struct dj_dss_compound compound                          = {0};
+    uint32_t               count                             = 0;
 
     while (!_parser->failed)
     {
-        struct dj_dss_simple simple;
+        struct dj_dss_simple simple = {0};
 
-        memset(&simple, 0, sizeof(simple));
+        memset(&simple,
+               0,
+               sizeof(simple));
 
         simple.value          = D_DSS_NO_INDEX;
         simple.name           = D_DSS_NO_INDEX;
@@ -1064,14 +1144,16 @@ bool d_internal_compound(
 
             if (simple.name == D_DSS_NO_INDEX)
             {
-                return d_internal_fail(_parser, "class name expected");
+                return d_internal_fail(_parser,
+                                       "class name expected");
             }
         }
         else if (lead == '[')
         {
             ++_parser->at;
 
-            if (!d_internal_attribute(_parser, &simple))
+            if (!d_internal_attribute(_parser,
+                                      &simple))
             {
                 return false;
             }
@@ -1092,13 +1174,15 @@ bool d_internal_compound(
 
             if (simple.name == D_DSS_NO_INDEX)
             {
-                return d_internal_fail(_parser, "pseudo name expected");
+                return d_internal_fail(_parser,
+                                       "pseudo name expected");
             }
 
             // a functional pseudo-class: its argument follows at once
             if ( (_parser->at < _parser->length) &&
                  (_parser->text[_parser->at] == '(') &&
-                 (!d_internal_pseudo_arguments(_parser, &simple)) )
+                 (!d_internal_pseudo_arguments(_parser,
+                                               &simple)) )
             {
                 return false;
             }
@@ -1115,7 +1199,8 @@ bool d_internal_compound(
 
         if (count == (uint32_t)D_INTERNAL_COMPOUND_MAX)
         {
-            return d_internal_fail(_parser, "compound too long");
+            return d_internal_fail(_parser,
+                                   "compound too long");
         }
 
         gathered[count] = simple;
@@ -1124,7 +1209,8 @@ bool d_internal_compound(
 
     if (count == 0)
     {
-        return d_internal_fail(_parser, "selector expected");
+        return d_internal_fail(_parser,
+                               "selector expected");
     }
 
     compound.first_simple = (uint32_t)_parser->sheet->simples.count;
@@ -1132,10 +1218,12 @@ bool d_internal_compound(
 
     for (uint32_t at = 0; at < count; ++at)
     {
-        if (d_internal_vector_push(&_parser->sheet->simples, &gathered[at])
+        if (d_internal_vector_push(&_parser->sheet->simples,
+                                   &gathered[at])
             == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "out of memory");
+            return d_internal_fail(_parser,
+                                   "out of memory");
         }
     }
 
@@ -1157,18 +1245,20 @@ never meant: a compound was broken across a line.  The parser warns; writing
 `*[y]` says the descendant is intended and silences it.
 */
 static
-bool d_internal_selector(
+bool
+d_internal_selector(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_selector
 )
 {
-    struct dj_dss_step     gathered[D_INTERNAL_STEP_MAX];
-    struct dj_dss_selector selector;
-    uint32_t              count = 0;
+    struct dj_dss_step     gathered[D_INTERNAL_STEP_MAX] = {0};
+    struct dj_dss_selector selector                      = {0};
+    uint32_t               count                         = 0;
 
     d_internal_skip(_parser);
 
-    if (!d_internal_compound(_parser, &selector.head))
+    if (!d_internal_compound(_parser,
+                             &selector.head))
     {
         return false;
     }
@@ -1180,11 +1270,12 @@ bool d_internal_selector(
 
         d_internal_skip(_parser);
 
-        struct dj_dss_step step;
+        struct dj_dss_step step = {0};
 
         step.combinator = D_DSS_COMBINATOR_DESCENDANT;
 
-        if (d_internal_eat(_parser, ">"))
+        if (d_internal_eat(_parser,
+                           ">"))
         {
             step.combinator = D_DSS_COMBINATOR_CHILD;
         }
@@ -1194,7 +1285,8 @@ bool d_internal_selector(
         {
             step.combinator = D_DSS_COMBINATOR_SIBLING;
         }
-        else if (d_internal_eat(_parser, "+"))
+        else if (d_internal_eat(_parser,
+                                "+"))
         {
             step.combinator = D_DSS_COMBINATOR_ADJACENT;
         }
@@ -1210,7 +1302,9 @@ bool d_internal_selector(
         // a brace, comma or closing parenthesis after whitespace ends the
         // selector, not a step
         if ( (step.combinator == D_DSS_COMBINATOR_DESCENDANT) &&
-             ( (lead == '{') || (lead == ',') || (lead == ')') ||
+             ( (lead == '{')  ||
+               (lead == ',')  ||
+               (lead == ')')  ||
                (lead == '\0') ) )
         {
             _parser->at   = mark;
@@ -1227,14 +1321,16 @@ bool d_internal_selector(
                             "combinator; write `*[` if that is meant");
         }
 
-        if (!d_internal_compound(_parser, &step.compound))
+        if (!d_internal_compound(_parser,
+                                 &step.compound))
         {
             return false;
         }
 
         if (count == (uint32_t)D_INTERNAL_STEP_MAX)
         {
-            return d_internal_fail(_parser, "selector too long");
+            return d_internal_fail(_parser,
+                                   "selector too long");
         }
 
         gathered[count] = step;
@@ -1247,10 +1343,12 @@ bool d_internal_selector(
 
     for (uint32_t at = 0; at < count; ++at)
     {
-        if (d_internal_vector_push(&_parser->sheet->steps, &gathered[at])
+        if (d_internal_vector_push(&_parser->sheet->steps,
+                                   &gathered[at])
             == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "out of memory");
+            return d_internal_fail(_parser,
+                                   "out of memory");
         }
     }
 
@@ -1268,16 +1366,17 @@ Each selector is stored as it is read, and nested lists store theirs in
 between, so the list's records are copied to the end once all are read.
 */
 static
-bool d_internal_selector_list(
+bool
+d_internal_selector_list(
     struct dj_internal_parser* _parser,
     bool                       _relative,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 )
 {
-    uint32_t read[D_INTERNAL_LIST_MAX];
-    uint8_t  leading[D_INTERNAL_LIST_MAX];
-    uint32_t count = 0;
+    uint32_t read[D_INTERNAL_LIST_MAX]    = {0};
+    uint8_t  leading[D_INTERNAL_LIST_MAX] = {0};
+    uint32_t count                        = 0;
 
     while (!_parser->failed)
     {
@@ -1288,20 +1387,25 @@ bool d_internal_selector_list(
         // a relative selector may open with its combinator
         if (_relative)
         {
-            combinator = d_internal_eat(_parser, ">")   ? D_DSS_COMBINATOR_CHILD
+            combinator = d_internal_eat(_parser,
+                                        ">")   ? D_DSS_COMBINATOR_CHILD
+                       : d_internal_eat(
+                           _parser,
+                           (_parser->dialect == D_DSS_DIALECT_CSS)
+                           ? "~" : "...")      ? D_DSS_COMBINATOR_SIBLING
                        : d_internal_eat(_parser,
-                             (_parser->dialect == D_DSS_DIALECT_CSS)
-                             ? "~" : "...")      ? D_DSS_COMBINATOR_SIBLING
-                       : d_internal_eat(_parser, "+")   ? D_DSS_COMBINATOR_ADJACENT
+                                        "+")   ? D_DSS_COMBINATOR_ADJACENT
                                                         : combinator;
         }
 
         if (count == (uint32_t)D_INTERNAL_LIST_MAX)
         {
-            return d_internal_fail(_parser, "selector list too long");
+            return d_internal_fail(_parser,
+                                   "selector list too long");
         }
 
-        if (!d_internal_selector(_parser, &read[count]))
+        if (!d_internal_selector(_parser,
+                                 &read[count]))
         {
             return false;
         }
@@ -1311,7 +1415,8 @@ bool d_internal_selector_list(
 
         d_internal_skip(_parser);
 
-        if (!d_internal_eat(_parser, ","))
+        if (!d_internal_eat(_parser,
+                            ","))
         {
             break;
         }
@@ -1329,10 +1434,12 @@ bool d_internal_selector_list(
 
         copy.leading = leading[at];
 
-        if (d_internal_vector_push(&_parser->sheet->selectors, &copy)
+        if (d_internal_vector_push(&_parser->sheet->selectors,
+                                   &copy)
             == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "out of memory");
+            return d_internal_fail(_parser,
+                                   "out of memory");
         }
     }
 
@@ -1346,7 +1453,8 @@ arguments are a further value list, which is the only recursion here and is
 bounded by the source's own nesting.
 */
 static
-bool d_internal_value(
+bool
+d_internal_value(
     struct dj_internal_parser* _parser,
     struct dj_dss_value*       _out_value,
     bool*                      _out_present
@@ -1354,9 +1462,11 @@ bool d_internal_value(
 {
     d_internal_skip(_parser);
 
-    struct dj_dss_value value;
+    struct dj_dss_value value = {0};
 
-    memset(&value, 0, sizeof(value));
+    memset(&value,
+           0,
+           sizeof(value));
 
     value.text      = D_DSS_NO_INDEX;
     value.first_arg = D_DSS_NO_INDEX;
@@ -1388,24 +1498,31 @@ bool d_internal_value(
 
         if (value.text == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "flag name expected");
+            return d_internal_fail(_parser,
+                                   "flag name expected");
         }
 
         // CSS knows one flag
         if ( (_parser->dialect == D_DSS_DIALECT_CSS) &&
-             (strcmp(d_dss_text(_parser->sheet, value.text), "important")
+             (strcmp(d_dss_text(_parser->sheet,
+                                value.text),
+                     "important")
               != 0) )
         {
-            return d_internal_fail(_parser, "only !important is CSS");
+            return d_internal_fail(_parser,
+                                   "only !important is CSS");
         }
     }
-    else if ((lead >= '0') && (lead <= '9'))
+    else if ( (lead >= '0') &&
+              (lead <= '9') )
     {
         value.kind = D_DSS_VALUE_NUMBER;
 
-        if (!d_internal_number(_parser, &value.number))
+        if (!d_internal_number(_parser,
+                               &value.number))
         {
-            return d_internal_fail(_parser, "number expected");
+            return d_internal_fail(_parser,
+                                   "number expected");
         }
     }
     else if (d_internal_is_name_start(lead))
@@ -1414,7 +1531,8 @@ bool d_internal_value(
 
         if (name == D_DSS_NO_INDEX)
         {
-            return d_internal_fail(_parser, "value expected");
+            return d_internal_fail(_parser,
+                                   "value expected");
         }
 
         value.kind = D_DSS_VALUE_IDENT;
@@ -1446,9 +1564,11 @@ bool d_internal_value(
 
                 d_internal_skip(_parser);
 
-                if (!d_internal_eat(_parser, ")"))
+                if (!d_internal_eat(_parser,
+                                    ")"))
                 {
-                    return d_internal_fail(_parser, "')' expected");
+                    return d_internal_fail(_parser,
+                                           "')' expected");
                 }
             }
         }
@@ -1456,6 +1576,7 @@ bool d_internal_value(
     else
     {
         *_out_present = false;
+
         return true;
     }
 
@@ -1474,15 +1595,16 @@ first index and a count; a nested call therefore has to complete before the
 caller records its own range, which the recursion already guarantees.
 */
 static
-bool d_internal_value_list(
+bool
+d_internal_value_list(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 )
 {
     struct dj_dss_value* terms    = NULL;
-    uint32_t            count    = 0;
-    uint32_t            capacity = 0;
+    uint32_t             count    = 0;
+    uint32_t             capacity = 0;
 
     while (!_parser->failed)
     {
@@ -1490,17 +1612,23 @@ bool d_internal_value_list(
 
         const char lead = d_internal_peek(_parser);
 
-        if ((lead == ';') || (lead == '}') || (lead == ')') || (lead == '\0'))
+        if ( (lead == ';')  ||
+             (lead == '}')  ||
+             (lead == ')')  ||
+             (lead == '\0') )
         {
             break;
         }
 
-        bool               present = false;
-        struct dj_dss_value term;
+        bool                present = false;
+        struct dj_dss_value term    = {0};
 
-        if (!d_internal_value(_parser, &term, &present))
+        if (!d_internal_value(_parser,
+                              &term,
+                              &present))
         {
             free(terms);
+
             return false;
         }
 
@@ -1514,12 +1642,15 @@ bool d_internal_value_list(
             const uint32_t grown = (capacity == 0) ? 8u : (capacity * 2u);
 
             struct dj_dss_value* const data =
-                realloc(terms, grown * sizeof(struct dj_dss_value));
+                realloc(terms,
+                        grown * sizeof(struct dj_dss_value));
 
             if (!data)
             {
                 free(terms);
-                return d_internal_fail(_parser, "out of memory");
+
+                return d_internal_fail(_parser,
+                                       "out of memory");
             }
 
             terms    = data;
@@ -1533,10 +1664,12 @@ bool d_internal_value_list(
     if (count == 0)
     {
         free(terms);
-        return d_internal_fail(_parser, "declaration value expected");
+
+        return d_internal_fail(_parser,
+                               "declaration value expected");
     }
 
-    // Every nested argument is already in the array, so the terms appended
+    // every nested argument is already in the array, so the terms appended
     // now form one contiguous run.  A declaration's range therefore covers
     // exactly its own top-level terms, and a function's range exactly its
     // own arguments, however deeply they nest.
@@ -1544,11 +1677,14 @@ bool d_internal_value_list(
 
     for (uint32_t at = 0; at < count; ++at)
     {
-        if (d_internal_vector_push(&_parser->sheet->values, &terms[at])
+        if (d_internal_vector_push(&_parser->sheet->values,
+                                   &terms[at])
             == D_DSS_NO_INDEX)
         {
             free(terms);
-            return d_internal_fail(_parser, "out of memory");
+
+            return d_internal_fail(_parser,
+                                   "out of memory");
         }
     }
 
@@ -1567,7 +1703,8 @@ optional blanks, a colon that is not a second colon.  Anything else is left
 for the caller to try as a rule.
 */
 static
-bool d_internal_declaration(
+bool
+d_internal_declaration(
     struct dj_internal_parser* _parser,
     bool*                      _out_present
 )
@@ -1585,6 +1722,7 @@ bool d_internal_declaration(
     {
         _parser->at   = mark;
         _parser->line = mark_line;
+
         return true;
     }
 
@@ -1602,12 +1740,13 @@ bool d_internal_declaration(
     {
         _parser->at   = mark;
         _parser->line = mark_line;
+
         return true;
     }
 
     ++_parser->at;
 
-    struct dj_dss_declaration declaration;
+    struct dj_dss_declaration declaration = {0};
 
     declaration.property = property;
     declaration.line     = mark_line;
@@ -1622,15 +1761,20 @@ bool d_internal_declaration(
     d_internal_skip(_parser);
 
     // the terminator may be omitted before a closing brace
-    if ((!d_internal_eat(_parser, ";")) && (d_internal_peek(_parser) != '}'))
+    if ( (!d_internal_eat(_parser,
+                          ";"))            &&
+         (d_internal_peek(_parser) != '}') )
     {
-        return d_internal_fail(_parser, "';' expected after declaration");
+        return d_internal_fail(_parser,
+                               "';' expected after declaration");
     }
 
-    if (d_internal_vector_push(&_parser->sheet->declarations, &declaration)
+    if (d_internal_vector_push(&_parser->sheet->declarations,
+                               &declaration)
         == D_DSS_NO_INDEX)
     {
-        return d_internal_fail(_parser, "out of memory");
+        return d_internal_fail(_parser,
+                               "out of memory");
     }
 
     *_out_present = true;
@@ -1645,15 +1789,18 @@ this subset, so a block that holds one is rejected with its own message
 rather than a generic parse failure.
 */
 static
-bool d_internal_block(
+bool
+d_internal_block(
     struct dj_internal_parser* _parser,
     uint32_t*                  _out_first,
     uint32_t*                  _out_count
 )
 {
-    if (!d_internal_eat(_parser, "{"))
+    if (!d_internal_eat(_parser,
+                        "{"))
     {
-        return d_internal_fail(_parser, "'{' expected");
+        return d_internal_fail(_parser,
+                               "'{' expected");
     }
 
     *_out_first = (uint32_t)_parser->sheet->declarations.count;
@@ -1663,7 +1810,8 @@ bool d_internal_block(
     {
         d_internal_skip(_parser);
 
-        if (d_internal_eat(_parser, ";"))
+        if (d_internal_eat(_parser,
+                           ";"))
         {
             continue;
         }
@@ -1671,17 +1819,20 @@ bool d_internal_block(
         if (d_internal_peek(_parser) == '}')
         {
             ++_parser->at;
+
             return true;
         }
 
         if (_parser->at >= _parser->length)
         {
-            return d_internal_fail(_parser, "'}' expected");
+            return d_internal_fail(_parser,
+                                   "'}' expected");
         }
 
         bool present = false;
 
-        if (!d_internal_declaration(_parser, &present))
+        if (!d_internal_declaration(_parser,
+                                    &present))
         {
             return false;
         }
@@ -1706,11 +1857,12 @@ interned text because its meaning belongs to whoever registered the at-rule,
 not to the parser.
 */
 static
-bool d_internal_at_rule(
+bool
+d_internal_at_rule(
     struct dj_internal_parser* _parser
 )
 {
-    struct dj_dss_at_rule at_rule;
+    struct dj_dss_at_rule at_rule = {0};
 
     at_rule.line      = _parser->line;
     at_rule.prelude   = D_DSS_NO_INDEX;
@@ -1723,7 +1875,8 @@ bool d_internal_at_rule(
 
     if (at_rule.name == D_DSS_NO_INDEX)
     {
-        return d_internal_fail(_parser, "at-rule name expected");
+        return d_internal_fail(_parser,
+                               "at-rule name expected");
     }
 
     while ( (_parser->at < _parser->length) &&
@@ -1774,10 +1927,12 @@ bool d_internal_at_rule(
     }
     else
     {
-        (void)d_internal_eat(_parser, ";");
+        (void)d_internal_eat(_parser,
+                             ";");
     }
 
-    return (d_internal_vector_push(&_parser->sheet->at_rules, &at_rule)
+    return (d_internal_vector_push(&_parser->sheet->at_rules,
+                                   &at_rule)
             != D_DSS_NO_INDEX);
 }
 
@@ -1786,11 +1941,12 @@ d_internal_style_rule
   Reads a comma-separated selector list followed by a declaration block.
 */
 static
-bool d_internal_style_rule(
+bool
+d_internal_style_rule(
     struct dj_internal_parser* _parser
 )
 {
-    struct dj_dss_rule rule;
+    struct dj_dss_rule rule = {0};
 
     rule.line           = _parser->line;
     rule.layer          = 0;
@@ -1813,7 +1969,8 @@ bool d_internal_style_rule(
         return false;
     }
 
-    return (d_internal_vector_push(&_parser->sheet->rules, &rule)
+    return (d_internal_vector_push(&_parser->sheet->rules,
+                                   &rule)
             != D_DSS_NO_INDEX);
 }
 
@@ -1828,7 +1985,8 @@ d_internal_pseudo_kind
 integer instead of comparing text for every node.
 */
 static
-uint8_t d_internal_pseudo_kind(
+uint8_t
+d_internal_pseudo_kind(
     const char* _name
 )
 {
@@ -1853,7 +2011,8 @@ uint8_t d_internal_pseudo_kind(
 
     for (size_t at = 0u; at < (sizeof(known) / sizeof(known[0])); ++at)
     {
-        if (strcmp(_name, known[at].name) == 0)
+        if (strcmp(_name,
+                   known[at].name) == 0)
         {
             return known[at].kind;
         }
@@ -1870,16 +2029,19 @@ and :has count as their most specific argument (Selectors 4).  DSS has no id
 selector, so the first place is always zero.  Each place saturates at 1023.
 */
 static
-uint32_t d_internal_specificity(
+uint32_t
+d_internal_specificity(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _selector,
     uint32_t                   _depth
 )
 {
     const struct dj_dss_selector* const selector =
-        d_dss_selector_at(_sheet, _selector);
+        d_dss_selector_at(_sheet,
+                          _selector);
 
-    if ( (!selector) || (_depth > 64u) )
+    if ( (!selector)    ||
+         (_depth > 64u) )
     {
         return 0u;
     }
@@ -1891,15 +2053,19 @@ uint32_t d_internal_specificity(
     {
         const uint32_t compound_index = (part == 0u)
             ? selector->head
-            : d_dss_step_at(_sheet, selector->first_step + part - 1u)
+            : d_dss_step_at(_sheet,
+                            selector->first_step + part - 1u)
                   ->compound;
         const struct dj_dss_compound* const compound =
-            d_dss_compound_at(_sheet, compound_index);
+            d_dss_compound_at(_sheet,
+                              compound_index);
 
-        for (uint32_t k = 0u; (compound) && (k < compound->simple_count); ++k)
+        for (uint32_t k = 0u; ( (compound)                   &&
+                                (k < compound->simple_count) ); ++k)
         {
             const struct dj_dss_simple* const simple =
-                d_dss_simple_at(_sheet, compound->first_simple + k);
+                d_dss_simple_at(_sheet,
+                                compound->first_simple + k);
 
             if ( (simple->kind == D_DSS_SIMPLE_TYPE) ||
                  (simple->kind == D_DSS_SIMPLE_PSEUDO_ELEMENT) )
@@ -1943,7 +2109,8 @@ d_internal_finish
 pseudo-class's kind and each selector's specificity.  Symbols start unbound.
 */
 static
-void d_internal_finish(
+void
+d_internal_finish(
     struct dj_dss_sheet* _sheet
 )
 {
@@ -1970,7 +2137,9 @@ void d_internal_finish(
     {
         ((struct dj_dss_selector*)
             (_sheet->selectors.data + (at * _sheet->selectors.stride)))
-            ->specificity = d_internal_specificity(_sheet, (uint32_t)at, 0u);
+            ->specificity = d_internal_specificity(_sheet,
+                                                   (uint32_t)at,
+                                                   0u);
     }
 
     return;
@@ -1982,12 +2151,14 @@ d_dss_bind
 pseudo-class names, properties - gets its symbol in the shared table.  A
 sheet binds once; binding again to another table rebinds it.
 */
-bool d_dss_bind(
-    struct dj_dss_sheet*    _sheet,
+bool
+d_dss_bind(
+    struct dj_dss_sheet*   _sheet,
     struct dj_text_intern* _symbols
 )
 {
-    if ( (!_sheet) || (!_symbols) )
+    if ( (!_sheet)   ||
+         (!_symbols) )
     {
         return false;
     }
@@ -2000,9 +2171,12 @@ bool d_dss_bind(
         if ( (simple->kind != D_DSS_SIMPLE_UNIVERSAL) &&
              (simple->name != D_DSS_NO_INDEX) )
         {
-            const char* const name = d_dss_text(_sheet, simple->name);
+            const char* const name = d_dss_text(_sheet,
+                                                simple->name);
 
-            simple->symbol = d_text_intern_add(_symbols, name, strlen(name));
+            simple->symbol = d_text_intern_add(_symbols,
+                                               name,
+                                               strlen(name));
 
             if (simple->symbol == D_TEXT_INTERN_NONE)
             {
@@ -2016,10 +2190,12 @@ bool d_dss_bind(
         struct dj_dss_declaration* const declaration =
             (struct dj_dss_declaration*)
             (_sheet->declarations.data + (at * _sheet->declarations.stride));
-        const char* const property = d_dss_text(_sheet, declaration->property);
+        const char* const property = d_dss_text(_sheet,
+                                                declaration->property);
 
-        declaration->symbol = d_text_intern_add(_symbols, property,
-                                              strlen(property));
+        declaration->symbol = d_text_intern_add(_symbols,
+                                                property,
+                                                strlen(property));
 
         if (declaration->symbol == D_TEXT_INTERN_NONE)
         {
@@ -2032,7 +2208,8 @@ bool d_dss_bind(
     return true;
 }
 
-struct dj_text_intern* d_dss_symbols(
+struct dj_text_intern*
+d_dss_symbols(
     const struct dj_dss_sheet* _sheet
 )
 {
@@ -2043,13 +2220,17 @@ struct dj_text_intern* d_dss_symbols(
 d_dss_parse
   The DSS dialect; see d_dss_parse_ex.
 */
-struct dj_dss_sheet* d_dss_parse(
+struct dj_dss_sheet*
+d_dss_parse(
     const char*          _text,
     size_t               _length,
     struct dj_dss_error* _out_error
 )
 {
-    return d_dss_parse_ex(_text, _length, NULL, _out_error);
+    return d_dss_parse_ex(_text,
+                          _length,
+                          NULL,
+                          _out_error);
 }
 
 /*
@@ -2057,7 +2238,8 @@ d_dss_parse
   Parses a sheet.  Returns NULL on failure with `_out_error` filled; the
 partially built sheet is released, so a caller never sees half a parse.
 */
-struct dj_dss_sheet* d_dss_parse_ex(
+struct dj_dss_sheet*
+d_dss_parse_ex(
     const char*                  _text,
     size_t                       _length,
     const struct dj_dss_options* _options,
@@ -2077,7 +2259,8 @@ struct dj_dss_sheet* d_dss_parse_ex(
         _out_error->message = NULL;
     }
 
-    struct dj_dss_sheet* const sheet = calloc(1u, sizeof(*sheet));
+    struct dj_dss_sheet* const sheet = calloc(1u,
+                                              sizeof(*sheet));
 
     if (!sheet)
     {
@@ -2094,7 +2277,7 @@ struct dj_dss_sheet* d_dss_parse_ex(
     sheet->at_rules.stride     = sizeof(struct dj_dss_at_rule);
     sheet->warnings.stride     = sizeof(struct dj_dss_warning);
 
-    struct dj_internal_parser parser;
+    struct dj_internal_parser parser = {0};
 
     parser.text       = _text;
     parser.length     = _length;
@@ -2118,7 +2301,8 @@ struct dj_dss_sheet* d_dss_parse_ex(
             return sheet;
         }
 
-        if (d_internal_eat(&parser, "@"))
+        if (d_internal_eat(&parser,
+                           "@"))
         {
             (void)d_internal_at_rule(&parser);
         }
@@ -2137,7 +2321,8 @@ struct dj_dss_sheet* d_dss_parse_ex(
 d_dss_warning_count
   Reports how many warnings the parse recorded.
 */
-size_t d_dss_warning_count(
+size_t
+d_dss_warning_count(
     const struct dj_dss_sheet* _sheet
 )
 {
@@ -2148,7 +2333,8 @@ size_t d_dss_warning_count(
 d_dss_warning_at
   Reports one recorded warning, or NULL past the end.
 */
-const struct dj_dss_warning* d_dss_warning_at(
+const struct dj_dss_warning*
+d_dss_warning_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 )
@@ -2167,7 +2353,8 @@ const struct dj_dss_warning* d_dss_warning_at(
 d_dss_free
   Releases the sheet and everything it owns.
 */
-void d_dss_free(
+void
+d_dss_free(
     struct dj_dss_sheet* _sheet
 )
 {
@@ -2198,7 +2385,8 @@ d_internal_at
   Returns the record at an index, or NULL when the index is out of range.
 */
 static
-const void* d_internal_at(
+const void*
+d_internal_at(
     const struct dj_internal_vector* _vector,
     uint32_t                         _at
 )
@@ -2211,95 +2399,115 @@ const void* d_internal_at(
     return _vector->data + ((size_t)_at * _vector->stride);
 }
 
-size_t d_dss_rule_count(
+size_t
+d_dss_rule_count(
     const struct dj_dss_sheet* _sheet
 )
 {
     return _sheet ? _sheet->rules.count : 0u;
 }
 
-const struct dj_dss_rule* d_dss_rule_at(
+const struct dj_dss_rule*
+d_dss_rule_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->rules, (uint32_t)_at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->rules,
+                                  (uint32_t)_at) : NULL;
 }
 
-size_t d_dss_at_rule_count(
+size_t
+d_dss_at_rule_count(
     const struct dj_dss_sheet* _sheet
 )
 {
     return _sheet ? _sheet->at_rules.count : 0u;
 }
 
-const struct dj_dss_at_rule* d_dss_at_rule_at(
+const struct dj_dss_at_rule*
+d_dss_at_rule_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->at_rules, (uint32_t)_at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->at_rules,
+                                  (uint32_t)_at) : NULL;
 }
 
-const struct dj_dss_selector* d_dss_selector_at(
+const struct dj_dss_selector*
+d_dss_selector_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->selectors, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->selectors,
+                                  _at) : NULL;
 }
 
-const struct dj_dss_compound* d_dss_compound_at(
+const struct dj_dss_compound*
+d_dss_compound_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->compounds, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->compounds,
+                                  _at) : NULL;
 }
 
-const struct dj_dss_step* d_dss_step_at(
+const struct dj_dss_step*
+d_dss_step_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->steps, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->steps,
+                                  _at) : NULL;
 }
 
-const struct dj_dss_simple* d_dss_simple_at(
+const struct dj_dss_simple*
+d_dss_simple_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->simples, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->simples,
+                                  _at) : NULL;
 }
 
-const struct dj_dss_declaration* d_dss_declaration_at(
+const struct dj_dss_declaration*
+d_dss_declaration_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->declarations, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->declarations,
+                                  _at) : NULL;
 }
 
-const struct dj_dss_value* d_dss_value_at(
+const struct dj_dss_value*
+d_dss_value_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 )
 {
-    return _sheet ? d_internal_at(&_sheet->values, _at) : NULL;
+    return _sheet ? d_internal_at(&_sheet->values,
+                                  _at) : NULL;
 }
 
 /*
 d_dss_set_rule_layer
   Sets a rule's cascade layer rank.  Higher ranks win.
 */
-bool d_dss_set_rule_layer(
+bool
+d_dss_set_rule_layer(
     struct dj_dss_sheet* _sheet,
     size_t               _at,
     uint32_t             _layer
 )
 {
-    if ((!_sheet) || (_at >= _sheet->rules.count))
+    if ( (!_sheet)                    ||
+         (_at >= _sheet->rules.count) )
     {
         return false;
     }
@@ -2317,16 +2525,20 @@ layer at zero - which is what the driver leaves them as unless layers are in
 force - this is exactly first match wins.  Every lookup that picks one
 declaration goes through here, so there is one definition of "wins".
 */
-bool d_dss_outranks(
+bool
+d_dss_outranks(
     const struct dj_dss_sheet* _sheet,
     size_t                     _a,
     size_t                     _b
 )
 {
-    const struct dj_dss_rule* const a = d_dss_rule_at(_sheet, _a);
-    const struct dj_dss_rule* const b = d_dss_rule_at(_sheet, _b);
+    const struct dj_dss_rule* const a = d_dss_rule_at(_sheet,
+                                                      _a);
+    const struct dj_dss_rule* const b = d_dss_rule_at(_sheet,
+                                                      _b);
 
-    if ((!a) || (!b))
+    if ( (!a) ||
+         (!b) )
     {
         return (a != NULL);
     }
@@ -2339,10 +2551,12 @@ bool d_dss_outranks(
     return (_a < _b);
 }
 
-const char* d_dss_text(
+const char*
+d_dss_text(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _id
 )
 {
-    return _sheet ? d_internal_intern_text(&_sheet->intern, _id) : "";
+    return _sheet ? d_internal_intern_text(&_sheet->intern,
+                                           _id) : "";
 }

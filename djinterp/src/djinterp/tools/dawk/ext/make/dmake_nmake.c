@@ -48,12 +48,12 @@
 struct dj_internal_nmake
 {
     struct dj_make_reader* reader;
-    const char*           text;
-    bool                  in_rule;
-    size_t                commands;
-    size_t*               opens;
-    size_t                open_count;
-    size_t                open_capacity;
+    const char*            text;
+    bool                   in_rule;
+    size_t                 commands;
+    size_t*                opens;
+    size_t                 open_count;
+    size_t                 open_capacity;
 };
 
 
@@ -68,7 +68,8 @@ struct dj_internal_nmake
  * @return `true` for A to Z and a to z.
  */
 static
-bool d_internal_is_alpha(
+bool
+d_internal_is_alpha(
     char _byte
 )
 {
@@ -88,7 +89,8 @@ bool d_internal_is_alpha(
  * @return `true` if the bytes are the word's.
  */
 static
-bool d_internal_is_keyword(
+bool
+d_internal_is_keyword(
     const char* _text,
     size_t      _start,
     size_t      _end,
@@ -134,7 +136,8 @@ bool d_internal_is_keyword(
  * `c:\src`, and is passed over.
  */
 static
-size_t d_internal_separator(
+size_t
+d_internal_separator(
     const char* _text,
     size_t      _start,
     size_t      _end
@@ -143,7 +146,11 @@ size_t d_internal_separator(
     size_t at = _start;
 
     // each `=` or `:`, until one is a separator
-    while ( (at = d_make_find_with(_text, at, _end, "=:", '^')) < _end)
+    while ( (at = d_make_find_with(_text,
+                                   at,
+                                   _end,
+                                   "=:",
+                                   '^')) < _end)
     {
         const bool drive = ( (_text[at] == ':') &&
                              (at > _start) &&
@@ -183,13 +190,14 @@ size_t d_internal_separator(
  * @param[in]     _comment  where the line's comment starts, or its end.
  * @return the statement's index, or D_MAKE_NONE when memory runs out.
  */
-static size_t
+static
+size_t
 d_internal_record(
     struct dj_internal_nmake*  _nmake,
     const struct dj_make_line* _line,
     enum dj_make_kind          _kind,
     struct dj_make_span        _word,
-    size_t                    _comment
+    size_t                     _comment
 )
 {
     const size_t index = d_make_reader_statement(_nmake->reader,
@@ -204,14 +212,16 @@ d_internal_record(
 
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
-    const size_t                   start     = d_make_skip_blanks(
-                                                   _nmake->text,
-                                                   _word.end,
-                                                   _comment);
+    const size_t                    start     = d_make_skip_blanks(
+                                                    _nmake->text,
+                                                    _word.end,
+                                                    _comment);
 
     statement->word       = _word;
     statement->text.start = start;
-    statement->text.end   = d_make_trim_end(_nmake->text, start, _comment);
+    statement->text.end   = d_make_trim_end(_nmake->text,
+                                            start,
+                                            _comment);
 
     // the line's comment
     if ( (_comment < _line->end) &&
@@ -239,27 +249,32 @@ d_internal_record(
  * together as the preprocessor keeps them.
  */
 static
-bool d_internal_conditional(
+bool
+d_internal_conditional(
     struct dj_internal_nmake*  _nmake,
     const struct dj_make_line* _line,
     struct dj_make_span        _word,
     size_t                     _comment
 )
 {
-    const char* const text    = _nmake->text;
-    const bool        opens   = ( (d_internal_is_keyword(text, _word.start,
-                                                         _word.end, "IF")) ||
-                                  (d_internal_is_keyword(text, _word.start,
-                                                         _word.end,
-                                                         "IFDEF")) ||
-                                  (d_internal_is_keyword(text, _word.start,
-                                                         _word.end,
-                                                         "IFNDEF")) );
-    const bool        closes  = d_internal_is_keyword(text,
-                                                      _word.start,
-                                                      _word.end,
-                                                      "ENDIF");
-    char              message[96];
+    const char* const text        = _nmake->text;
+    const bool        opens       = ( (d_internal_is_keyword(text,
+                                                             _word.start,
+                                                             _word.end,
+                                                             "IF"))     ||
+                                      (d_internal_is_keyword(text,
+                                                             _word.start,
+                                                             _word.end,
+                                                             "IFDEF"))  ||
+                                      (d_internal_is_keyword(text,
+                                                             _word.start,
+                                                             _word.end,
+                                                             "IFNDEF")) );
+    const bool        closes      = d_internal_is_keyword(text,
+                                                          _word.start,
+                                                          _word.end,
+                                                          "ENDIF");
+    char              message[96] = {0};
 
     // an else or an endif with no if open
     if ( (!opens) &&
@@ -270,7 +285,9 @@ bool d_internal_conditional(
                        "fatal error U1021: syntax error : !%s unexpected",
                        closes ? "ENDIF" : "ELSE");
 
-        return d_make_reader_fail(_nmake->reader, _line->line, message);
+        return d_make_reader_fail(_nmake->reader,
+                                  _line->line,
+                                  message);
     }
 
     const size_t index = d_internal_record(_nmake,
@@ -342,7 +359,8 @@ bool d_internal_conditional(
  * others - each a short loop.
  */
 static
-bool d_internal_directive(
+bool
+d_internal_directive(
     struct dj_internal_nmake*  _nmake,
     const struct dj_make_line* _line,
     size_t                     _comment
@@ -358,10 +376,10 @@ bool d_internal_directive(
         "MESSAGE", "ERROR", "UNDEF", "CMDSWITCHES"
     };
 
-    const char* const  text = _nmake->text;
-    const size_t       at   = d_make_skip_blanks(text,
-                                                 _line->start + 1u,
-                                                 _comment);
+    const char* const   text = _nmake->text;
+    const size_t        at   = d_make_skip_blanks(text,
+                                                  _line->start + 1u,
+                                                  _comment);
     struct dj_make_span word = { at, at };
 
     // the keyword's letters
@@ -377,17 +395,25 @@ bool d_internal_directive(
          index++)
     {
         // this one
-        if (d_internal_is_keyword(text, word.start, word.end,
+        if (d_internal_is_keyword(text,
+                                  word.start,
+                                  word.end,
                                   conditionals[index]))
         {
-            return d_internal_conditional(_nmake, _line, word, _comment);
+            return d_internal_conditional(_nmake,
+                                          _line,
+                                          word,
+                                          _comment);
         }
     }
 
     enum dj_make_kind kind = D_MAKE_EXPANSION;
 
     // a table of the others: INCLUDE, then the rest
-    if (d_internal_is_keyword(text, word.start, word.end, "INCLUDE"))
+    if (d_internal_is_keyword(text,
+                              word.start,
+                              word.end,
+                              "INCLUDE"))
     {
         kind = D_MAKE_INCLUDE;
     }
@@ -399,7 +425,9 @@ bool d_internal_directive(
              index++)
         {
             // this one
-            if (d_internal_is_keyword(text, word.start, word.end,
+            if (d_internal_is_keyword(text,
+                                      word.start,
+                                      word.end,
                                       others[index]))
             {
                 kind = D_MAKE_DIRECTIVE;
@@ -436,7 +464,8 @@ bool d_internal_directive(
  * @return how many.
  */
 static
-size_t d_internal_inline_files(
+size_t
+d_internal_inline_files(
     const char* _text,
     size_t      _start,
     size_t      _end
@@ -446,7 +475,11 @@ size_t d_internal_inline_files(
     size_t at    = _start;
 
     // each `<` that another follows
-    while ( (at = d_make_find_with(_text, at, _end, "<", '^')) + 1u < _end)
+    while ( (at = d_make_find_with(_text,
+                                   at,
+                                   _end,
+                                   "<",
+                                   '^')) + 1u < _end)
     {
         // a pair
         if (_text[at + 1u] == '<')
@@ -479,20 +512,21 @@ size_t d_internal_inline_files(
  * short loop.
  */
 static
-bool d_internal_command(
+bool
+d_internal_command(
     struct dj_internal_nmake* _nmake,
     size_t*                   _index
 )
 {
     const struct dj_make_lines* const lines   = &_nmake->reader->make->lines;
     const struct dj_make_line* const  line    = &lines->lines[*_index];
-    const char* const                text    = _nmake->text;
-    const size_t                     comment = d_make_find_with(text,
-                                                                line->start,
-                                                                line->end,
-                                                                "#",
-                                                                '^');
-    size_t                           flags   = line->start;
+    const char* const                 text    = _nmake->text;
+    const size_t                      comment = d_make_find_with(text,
+                                                                 line->start,
+                                                                 line->end,
+                                                                 "#",
+                                                                 '^');
+    size_t                            flags   = line->start;
 
     // the blanks and the modifiers
     while ( (flags < comment) &&
@@ -520,11 +554,11 @@ bool d_internal_command(
     }
 
     const struct dj_make_span word  = { line->start, flags };
-    const size_t             index = d_internal_record(_nmake,
-                                                       line,
-                                                       D_MAKE_RECIPE,
-                                                       word,
-                                                       comment);
+    const size_t              index = d_internal_record(_nmake,
+                                                        line,
+                                                        D_MAKE_RECIPE,
+                                                        word,
+                                                        comment);
 
     // memory that ran out
     if (index == D_MAKE_NONE)
@@ -534,10 +568,10 @@ bool d_internal_command(
 
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
-    size_t                         files     = d_internal_inline_files(text,
-                                                                       flags,
-                                                                       comment);
-    size_t                         last      = *_index;
+    size_t                          files     = d_internal_inline_files(text,
+                                                                        flags,
+                                                                        comment);
+    size_t                          last      = *_index;
 
     statement->text.start = flags;
     statement->orphan     = !_nmake->in_rule;
@@ -590,41 +624,42 @@ bool d_internal_command(
  * comment, and its command.
  */
 static
-bool d_internal_definition(
+bool
+d_internal_definition(
     struct dj_internal_nmake*  _nmake,
     const struct dj_make_line* _line
 )
 {
-    const char* const        text      = _nmake->text;
-    const size_t             comment   = d_make_find_with(text,
-                                                          _line->start,
-                                                          _line->end,
-                                                          "#",
-                                                          '^');
-    const size_t             separator = d_internal_separator(text,
-                                                              _line->start,
-                                                              comment);
-    const bool               rule      = ( (separator < comment) &&
-                                           (text[separator] == ':') );
-    const size_t             stop      = rule ? d_make_find_with(text,
-                                                                 separator,
-                                                                 _line->end,
-                                                                 ";#",
-                                                                 '^')
-                                              : comment;
-    const size_t             end       = ( (stop < _line->end) &&
-                                           (text[stop] == ';') ) ? _line->end
-                                                                 : stop;
+    const char* const         text      = _nmake->text;
+    const size_t              comment   = d_make_find_with(text,
+                                                           _line->start,
+                                                           _line->end,
+                                                           "#",
+                                                           '^');
+    const size_t              separator = d_internal_separator(text,
+                                                               _line->start,
+                                                               comment);
+    const bool                rule      = ( (separator < comment) &&
+                                            (text[separator] == ':') );
+    const size_t              stop      = rule ? d_make_find_with(text,
+                                                                  separator,
+                                                                  _line->end,
+                                                                  ";#",
+                                                                  '^')
+                                               : comment;
+    const size_t              end       = ( (stop < _line->end) &&
+                                            (text[stop] == ';') ) ? _line->end
+                                                                  : stop;
     const struct dj_make_span empty     = { _line->start, _line->start };
-    const size_t             index     = d_internal_record(
-                                             _nmake,
-                                             _line,
-                                             (separator == comment)
-                                                 ? D_MAKE_EXPANSION
-                                                 : ( rule ? D_MAKE_RULE
-                                                          : D_MAKE_ASSIGNMENT ),
-                                             empty,
-                                             end);
+    const size_t              index     = d_internal_record(
+                                              _nmake,
+                                              _line,
+                                              (separator == comment)
+                                                  ? D_MAKE_EXPANSION
+                                                  : ( rule ? D_MAKE_RULE
+                                                           : D_MAKE_ASSIGNMENT ),
+                                              empty,
+                                              end);
 
     _nmake->in_rule  = rule;
     _nmake->commands = 0;
@@ -638,17 +673,19 @@ bool d_internal_definition(
 
     struct dj_make_statement* const statement =
         &_nmake->reader->make->statements[index];
-    const size_t                   after     =
+    const size_t                    after     =
         ( (rule) &&
           (separator + 1u < stop) &&
           (text[separator + 1u] == ':') ) ? (separator + 2u)
                                           : (separator + 1u);
-    const size_t                   from      = d_make_skip_blanks(text,
-                                                                  after,
-                                                                  stop);
+    const size_t                    from      = d_make_skip_blanks(text,
+                                                                   after,
+                                                                   stop);
 
     statement->text.start = from;
-    statement->text.end   = d_make_trim_end(text, from, stop);
+    statement->text.end   = d_make_trim_end(text,
+                                            from,
+                                            stop);
 
     // a table of the two: a rule's parts, or a macro's
     if (rule)
@@ -685,18 +722,19 @@ bool d_internal_definition(
  * @return `true`; `false` when NMake refuses it or memory runs out.
  */
 static
-bool d_internal_line(
+bool
+d_internal_line(
     struct dj_internal_nmake* _nmake,
     size_t*                   _index
 )
 {
     const struct dj_make_line* const line =
         &_nmake->reader->make->lines.lines[*_index];
-    const char* const               text = _nmake->text;
-    const bool                      led  = ( (line->start < line->end) &&
-                                             ( (text[line->start] == ' ') ||
-                                               (text[line->start] ==
-                                                '\t') ) );
+    const char* const                text = _nmake->text;
+    const bool                       led  = ( (line->start < line->end) &&
+                                              ( (text[line->start] == ' ') ||
+                                                (text[line->start] ==
+                                                 '\t') ) );
 
     // a table of the lines: a directive, a comment, an empty line, a
     // command, the rest
@@ -728,7 +766,9 @@ bool d_internal_line(
     }
     else if (led)
     {
-        const size_t first = d_make_skip_blanks(text, line->start, line->end);
+        const size_t first = d_make_skip_blanks(text,
+                                                line->start,
+                                                line->end);
 
         // blanks alone outside a rule are nothing
         if ( (first == line->end) &&
@@ -737,10 +777,12 @@ bool d_internal_line(
             return true;
         }
 
-        return d_internal_command(_nmake, _index);
+        return d_internal_command(_nmake,
+                                  _index);
     }
 
-    return d_internal_definition(_nmake, line);
+    return d_internal_definition(_nmake,
+                                 line);
 }
 
 /*
@@ -749,23 +791,28 @@ d_make_read_nmake
 with it; at the end, a conditional still open is refused, at the line past
 the last, as U1020 says it.
 */
-bool d_make_read_nmake(
+bool
+d_make_read_nmake(
     struct dj_make_reader* _reader
 )
 {
-    struct dj_internal_nmake nmake;
+    struct dj_internal_nmake nmake = {0};
 
-    memset(&nmake, 0, sizeof(nmake));
+    memset(&nmake,
+           0,
+           sizeof(nmake));
     nmake.reader = _reader;
     nmake.text   = _reader->make->text;
 
     const struct dj_make_lines* const lines = &_reader->make->lines;
-    bool                             read  = true;
+    bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; (read) && (index < lines->count); index++)
+    for (size_t index = 0; ( (read)                 &&
+                             (index < lines->count) ); index++)
     {
-        read = d_internal_line(&nmake, &index);
+        read = d_internal_line(&nmake,
+                               &index);
     }
 
     // a conditional still open at the end

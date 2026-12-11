@@ -50,9 +50,11 @@ TABLE OF CONTENTS
 // d_ext_c_build lexes a source as C at `_level` - zero for the newest -
 // and builds its tree beneath `_parent`, or beneath a new `file` node when
 // `_parent` is D_DSS_NO_INDEX.  The source is borrowed for the call only.
-bool d_ext_c_accepts(
+bool
+d_ext_c_accepts(
     const char* _path
 );
+
 /**
  * @brief Builds the DSS node tree for C source.
  *
@@ -66,7 +68,8 @@ bool d_ext_c_accepts(
  * @param[out]    _out_stats  receives what was built; may be `NULL`.
  * @return the node the tree hangs from, or `D_DSS_NO_INDEX` on failure.
  */
-uint32_t d_ext_c_build(
+uint32_t
+d_ext_c_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     unsigned                          _level,

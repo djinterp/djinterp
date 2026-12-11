@@ -21,14 +21,18 @@
 d_tests_dawk_input_add
   Adds a NUL-terminated text, named, to a run.
 */
-static bool
+static
+bool
 d_tests_dawk_input_add(
     struct d_tests_dawk_run* _run,
     const char*              _name,
     const char*              _text
 )
 {
-    return d_awk_interp_add_text(_run->interp, _name, _text, strlen(_text));
+    return d_awk_interp_add_text(_run->interp,
+                                 _name,
+                                 _text,
+                                 strlen(_text));
 }
 
 /*
@@ -42,13 +46,17 @@ d_tests_dawk_input_texts
 bool
 d_tests_dawk_input_texts(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ print FILENAME, FNR, NR, $0 } "
                                      "END { print FILENAME }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "one", "a\nb\n"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "two", "c\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "one",
+                                          "a\nb\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "two",
+                                          "c\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
     D_TEST_EXPECT(d_tests_dawk_wrote(&run,
                                      "one 1 1 a\none 2 2 b\ntwo 1 3 c\ntwo\n"));
@@ -70,28 +78,51 @@ d_tests_dawk_input_rs
 bool
 d_tests_dawk_input_rs(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
-    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", ";", 1u));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "a;b;;c"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp,
+                                             "RS",
+                                             ";",
+                                             1u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "a;b;;c"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[a][b][][c]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[a][b][][c]"));
     d_tests_dawk_close(&run);
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
-    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "", 0u));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "\n\na\nb\n\n\nc\nd\n"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp,
+                                             "RS",
+                                             "",
+                                             0u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "\n\na\nb\n\n\nc\nd\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[a\nb][c\nd]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[a\nb][c\nd]"));
     d_tests_dawk_close(&run);
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "x"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "empty", ""));
-    D_TEST_REQUIRE(d_awk_interp_add_text(run.interp, "none", NULL, 0u));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "x"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "empty",
+                                          ""));
+    D_TEST_REQUIRE(d_awk_interp_add_text(run.interp,
+                                         "none",
+                                         NULL,
+                                         0u));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[x]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[x]"));
     d_tests_dawk_close(&run);
 
     return true;
@@ -109,30 +140,54 @@ d_tests_dawk_input_rs_regex
 bool
 d_tests_dawk_input_rs_regex(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
-    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "ab", 2u));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "xabyabz"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "u", "wab"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp,
+                                             "RS",
+                                             "ab",
+                                             2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "xabyabz"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "u",
+                                          "wab"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[x][y][z][w]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[x][y][z][w]"));
     d_tests_dawk_close(&run);
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ printf \"[%s]\", $0 }"));
-    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "^x", 2u));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "xaxb"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "u", "xcxd"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ printf \"[%s]\", $0 }"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp,
+                                             "RS",
+                                             "^x",
+                                             2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "xaxb"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "u",
+                                          "xcxd"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[][axb][][cxd]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[][axb][][cxd]"));
     d_tests_dawk_close(&run);
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ printf \"[%s:%d]\", $0, FNR }"));
-    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp, "RS", "\n+", 2u));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "a\n\n\nb\nc\n\n"));
+    D_TEST_REQUIRE(d_awk_interp_set_variable(run.interp,
+                                             "RS",
+                                             "\n+",
+                                             2u));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "a\n\n\nb\nc\n\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "[a:1][b:2][c:3]"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "[a:1][b:2][c:3]"));
     d_tests_dawk_close(&run);
 
     return true;
@@ -149,24 +204,32 @@ d_tests_dawk_input_argv
 bool
 d_tests_dawk_input_argv(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { print ARGV[1], ARGV[2], ARGC; "
                                      "delete ARGV[1] } "
                                      "{ print FILENAME \":\" $0 }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "one", "a\n"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "two", "b\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "one",
+                                          "a\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "two",
+                                          "b\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "one two 3\ntwo:b\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "one two 3\ntwo:b\n"));
     d_tests_dawk_close(&run);
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "{ print FILENAME, x \"-\" $0 } "
                                      "END { print length(x) }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "x=1", "z\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "x=1",
+                                          "z\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "x=1 -z\n0\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "x=1 -z\n0\n"));
     d_tests_dawk_close(&run);
 
     return true;
@@ -183,8 +246,8 @@ d_tests_dawk_input_operands
 bool
 d_tests_dawk_input_operands(void)
 {
-    static const char path[] = D_TEST_OUTPUT_DIR "/dawk_host_operand.txt";
-    struct d_tests_dawk_run run;
+    static const char       path[] = D_TEST_OUTPUT_DIR "/dawk_host_operand.txt";
+    struct d_tests_dawk_run run    = {0};
 
     // the file, written by a run of its own
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -197,13 +260,21 @@ d_tests_dawk_input_operands(void)
     D_TEST_REQUIRE(d_awk_interp_run(run.interp) == 0);
     d_tests_dawk_close(&run);
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "{ print v, $0 }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "t", "z\n"));
-    D_TEST_REQUIRE(d_awk_interp_add_input(run.interp, "v=5"));
-    D_TEST_REQUIRE(d_awk_interp_add_input(run.interp, path));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "u", "y\n"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "{ print v, $0 }"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "t",
+                                          "z\n"));
+    D_TEST_REQUIRE(d_awk_interp_add_input(run.interp,
+                                          "v=5"));
+    D_TEST_REQUIRE(d_awk_interp_add_input(run.interp,
+                                          path));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "u",
+                                          "y\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, " z\n5 f\n5 y\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     " z\n5 f\n5 y\n"));
     d_tests_dawk_close(&run);
     (void)remove(path);
 
@@ -221,22 +292,33 @@ d_tests_dawk_input_getline
 bool
 d_tests_dawk_input_getline(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { while ((getline line) > 0) "
                                      "n++; print n, line, NR }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "one", "a\nb\n"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "two", "c\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "one",
+                                          "a\nb\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "two",
+                                          "c\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "3 c 3\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "3 c 3\n"));
     d_tests_dawk_close(&run);
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "FNR == 1 { print; nextfile }"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "one", "a\nb\n"));
-    D_TEST_REQUIRE(d_tests_dawk_input_add(&run, "two", "c\nd\n"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "FNR == 1 { print; nextfile }"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "one",
+                                          "a\nb\n"));
+    D_TEST_REQUIRE(d_tests_dawk_input_add(&run,
+                                          "two",
+                                          "c\nd\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "a\nc\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "a\nc\n"));
     d_tests_dawk_close(&run);
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -246,7 +328,8 @@ d_tests_dawk_input_getline(void)
                                           "dawk_host_no_such_text",
                                           "a\n"));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "-1\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "-1\n"));
     d_tests_dawk_close(&run);
 
     return true;
@@ -262,15 +345,29 @@ d_tests_dawk_input_refused
 bool
 d_tests_dawk_input_refused(void)
 {
-    struct d_tests_dawk_run run;
+    struct d_tests_dawk_run run = {0};
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "BEGIN { print ARGC }"));
-    D_TEST_EXPECT(!d_awk_interp_add_text(NULL, "n", "x", 1u));
-    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp, NULL, "x", 1u));
-    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp, "", "x", 1u));
-    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp, "n", NULL, 1u));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "BEGIN { print ARGC }"));
+    D_TEST_EXPECT(!d_awk_interp_add_text(NULL,
+                                         "n",
+                                         "x",
+                                         1u));
+    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp,
+                                         NULL,
+                                         "x",
+                                         1u));
+    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp,
+                                         "",
+                                         "x",
+                                         1u));
+    D_TEST_EXPECT(!d_awk_interp_add_text(run.interp,
+                                         "n",
+                                         NULL,
+                                         1u));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "1\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "1\n"));
     d_tests_dawk_close(&run);
 
     return true;

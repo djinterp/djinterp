@@ -68,7 +68,8 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  dj_tokens_file
+    1.  The file
+         1.  dj_tokens_file
 2.  OPERATIONS
     ----------
     1.  Reading
@@ -84,7 +85,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 #include <stdio.h>    // FILE
 // djinterp
-#include "../../modules/parse/c/lex/lex_token.h"          // dj_token
+#include "../../modules/parse/c/lex/lex_token.h"         // dj_token
 #include "../../modules/parse/c/source/source_reader.h"  // dj_source
 
 
@@ -92,7 +93,9 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-// 1.1
+// 1.1    The file
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_tokens_file
 //   struct: a file read whole, and every token the fixer's lexer finds in it,
 // comments included and the end left out. `text` is the file's bytes and
@@ -125,12 +128,15 @@ struct dj_tokens_file
  * @return `true` if read and lexed; `false`, with `_file` empty, when it
  *         can't be read or memory runs out.
  */
-bool d_tokens_read(
+bool
+d_tokens_read(
     struct dj_tokens_file* _file,
     const char*            _path,
     FILE*                  _report
 );
-void d_tokens_free(
+
+void
+d_tokens_free(
     struct dj_tokens_file* _file
 );
 
@@ -146,31 +152,39 @@ void d_tokens_free(
  * @param[in] _token  one of its tokens.
  * @return the name; `unknown` for ill-formed text and stray characters.
  */
-const char* d_tokens_clang_name(
+const char*
+d_tokens_clang_name(
     const struct dj_tokens_file* _file,
     const struct dj_token*       _token
 );
 
 // 2.3    The checks
 //------------------------------------------------------------------------------
-// Each returns 0 when what it checks holds, 1 when it doesn't, having said why
+// each returns 0 when what it checks holds, 1 when it doesn't, having said why
 // on `_report`, and 2 when a file can't be read.
-int d_tokens_dump(
+int
+d_tokens_dump(
     const char* _path,
     FILE*       _out,
     FILE*       _report
 );
-int d_tokens_agree(
+
+int
+d_tokens_agree(
     const char* _path,
     const char* _clang_dump,
     FILE*       _report
 );
-int d_tokens_same(
+
+int
+d_tokens_same(
     const char* _before,
     const char* _after,
     FILE*       _report
 );
-int d_tokens_moved(
+
+int
+d_tokens_moved(
     const char* _before,
     const char* _after,
     FILE*       _report

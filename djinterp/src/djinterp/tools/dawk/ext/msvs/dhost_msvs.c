@@ -76,7 +76,8 @@ d_internal_match
 set or range, `[!...]` its complement, anything else itself.
 */
 static
-bool d_internal_match(
+bool
+d_internal_match(
     const char* _pattern,
     const char* _name
 )
@@ -93,7 +94,8 @@ bool d_internal_match(
         // any run, the shortest first
         for (const char* at = _name; ; ++at)
         {
-            if (d_internal_match(_pattern + 1, at))
+            if (d_internal_match(_pattern + 1,
+                                 at))
             {
                 return true;
             }
@@ -115,7 +117,8 @@ bool d_internal_match(
     if (*_pattern == '[')
     {
         const char* at      = _pattern + 1;
-        const bool  negated = (*at == '!') || (*at == '^');
+        const bool  negated = ( (*at == '!') ||
+                                (*at == '^') );
         bool        matched = false;
 
         at += (negated) ? 1 : 0;
@@ -128,13 +131,15 @@ bool d_internal_match(
                  (at[2] != ']') &&
                  (at[2] != '\0') )
             {
-                matched = matched || ( (*_name >= at[0]) &&
-                                       (*_name <= at[2]) );
+                matched = ( (matched)             ||
+                            ( (*_name >= at[0]) &&
+                              (*_name <= at[2]) ) );
                 at     += 3;
             }
             else
             {
-                matched = matched || (*_name == *at);
+                matched = ( (matched)       ||
+                            (*_name == *at) );
                 at++;
             }
         }
@@ -145,15 +150,19 @@ bool d_internal_match(
         if (*at == '\0')
         {
             return ( (*_name == '[') &&
-                     (d_internal_match(_pattern + 1, _name + 1)) );
+                     (d_internal_match(_pattern + 1,
+                                       _name + 1)) );
         }
 
         return ( (matched != negated) &&
-                 (d_internal_match(at + 1, _name + 1)) );
+                 (d_internal_match(at + 1,
+                                   _name + 1)) );
     }
 
-    return ( ( (*_pattern == '?') || (*_pattern == *_name) ) &&
-             (d_internal_match(_pattern + 1, _name + 1)) );
+    return ( ( (*_pattern == '?')    ||
+               (*_pattern == *_name) )     &&
+             (d_internal_match(_pattern + 1,
+                               _name + 1)) );
 }
 
 /*
@@ -161,7 +170,8 @@ d_internal_keep
   Adds a path found.
 */
 static
-void d_internal_keep(
+void
+d_internal_keep(
     struct dj_internal_found* _found,
     const char*               _path
 )
@@ -177,7 +187,8 @@ void d_internal_keep(
     {
         const size_t wanted = (_found->capacity == 0u)
                             ? 64u : (_found->capacity * 2u);
-        char** const grown  = realloc(_found->paths, wanted * sizeof(char*));
+        char** const grown  = realloc(_found->paths,
+                                      wanted * sizeof(char*));
 
         if (!grown)
         {
@@ -200,7 +211,9 @@ void d_internal_keep(
         return;
     }
 
-    memcpy(copy, _path, length + 1u);
+    memcpy(copy,
+           _path,
+           length + 1u);
     _found->paths[_found->count++] = copy;
 
     return;
@@ -212,22 +225,27 @@ d_internal_join
 in one.
 */
 static
-char* d_internal_join(
+char*
+d_internal_join(
     const char* _directory,
     const char* _name,
     size_t      _name_length
 )
 {
     const size_t directory = strlen(_directory);
-    const bool   between   = (directory > 0u) &&
-                             (_directory[directory - 1u] != '/');
+    const bool   between   = ( (directory > 0u)                    &&
+                               (_directory[directory - 1u] != '/') );
     char* const  path      = malloc(directory + _name_length + 2u);
 
     // the path needs room of its own
     if (path)
     {
-        (void)snprintf(path, directory + _name_length + 2u, "%s%s%.*s",
-                       _directory, (between) ? "/" : "", (int)_name_length,
+        (void)snprintf(path,
+                       directory + _name_length + 2u,
+                       "%s%s%.*s",
+                       _directory,
+                       (between) ? "/" : "",
+                       (int)_name_length,
                        _name);
     }
 
@@ -239,15 +257,17 @@ d_internal_glob
   Walks the parts of a pattern from `_rest`, under `_directory`, keeping the
 paths of the kind asked for that the whole pattern names.
 */
-static void
+static
+void
 d_internal_glob(
-    const char*              _directory,
-    const char*              _rest,
+    const char*               _directory,
+    const char*               _rest,
     enum dj_internal_which    _which,
     struct dj_internal_found* _found
 )
 {
-    const char* const slash  = strchr(_rest, '/');
+    const char* const slash  = strchr(_rest,
+                                      '/');
     const size_t      length = (slash) ? (size_t)(slash - _rest)
                                        : strlen(_rest);
     const char* const next   = (slash) ? (slash + 1) : NULL;
@@ -261,13 +281,16 @@ d_internal_glob(
         return;
     }
 
-    memcpy(part, _rest, length);
+    memcpy(part,
+           _rest,
+           length);
     part[length] = '\0';
 
     // a part with no wildcard is a name looked for; another, matched
-    char** names = NULL;
-    size_t count = 0;
-    bool   wild  = (strpbrk(part, "*?[") != NULL);
+    char**     names = NULL;
+    size_t     count = 0;
+    const bool wild  = (strpbrk(part,
+                                "*?[") != NULL);
 
     // a name looked for is the one name; a pattern is matched against all
     if (!wild)
@@ -280,7 +303,8 @@ d_internal_glob(
             names[0] = part;
         }
     }
-    else if (!d_fs_names((_directory[0] != '\0') ? _directory : ".", &names,
+    else if (!d_fs_names((_directory[0] != '\0') ? _directory : ".",
+                         &names,
                          &count))
     {
         names = NULL;
@@ -291,14 +315,17 @@ d_internal_glob(
     for (size_t at = 0; at < count; ++at)
     {
         // a hidden name is matched only by a part that begins with `.`
-        if ( (wild) &&
-             ( (!d_internal_match(part, names[at])) ||
-               ( (names[at][0] == '.') && (part[0] != '.') ) ) )
+        if ( (wild)                   &&
+             ( (!d_internal_match(part,
+                                  names[at])) ||
+               ( (names[at][0] == '.') &&
+                 (part[0] != '.') ) ) )
         {
             continue;
         }
 
-        char* const path = d_internal_join(_directory, names[at],
+        char* const path = d_internal_join(_directory,
+                                           names[at],
                                            strlen(names[at]));
 
         if (!path)
@@ -313,7 +340,10 @@ d_internal_glob(
         if ( (next) &&
              (kind == D_FS_KIND_DIRECTORY) )
         {
-            d_internal_glob(path, next, _which, _found);
+            d_internal_glob(path,
+                            next,
+                            _which,
+                            _found);
         }
         else if ( (!next) &&
                   ( ( (kind == D_FS_KIND_FILE) &&
@@ -321,7 +351,8 @@ d_internal_glob(
                     ( (kind == D_FS_KIND_DIRECTORY) &&
                       (_which != D_INTERNAL_FILES) ) ) )
         {
-            d_internal_keep(_found, path);
+            d_internal_keep(_found,
+                            path);
         }
 
         free(path);
@@ -330,7 +361,8 @@ d_internal_glob(
     // the names a directory gave are its own to free
     if (wild)
     {
-        d_fs_names_free(names, count);
+        d_fs_names_free(names,
+                        count);
     }
     else
     {
@@ -347,12 +379,14 @@ d_internal_compare_paths
   Byte order, for qsort over an array of paths.
 */
 static
-int d_internal_compare_paths(
+int
+d_internal_compare_paths(
     const void* _left,
     const void* _right
 )
 {
-    return strcmp(*(char* const*)_left, *(char* const*)_right);
+    return strcmp(*(char* const*)_left,
+                  *(char* const*)_right);
 }
 
 
@@ -365,7 +399,8 @@ msvs_guid(name)
   A version 5 GUID of the name.
 */
 static
-bool d_internal_msvs_guid(
+bool
+d_internal_msvs_guid(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -374,18 +409,24 @@ bool d_internal_msvs_guid(
     size_t                _capacity
 )
 {
-    size_t            length = 0;
-    const char* const name   = d_awk_value_text(_args[0], NULL, &length);
-    char              guid[37];
+    size_t            length   = 0;
+    const char* const name     = d_awk_value_text(_args[0],
+                                                  NULL,
+                                                  &length);
+    char              guid[37] = {0};
 
     (void)_user;
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    d_msvs_guid(name, length, guid);
+    d_msvs_guid(name,
+                length,
+                guid);
 
-    return d_awk_value_set_string(_out, guid, strlen(guid));
+    return d_awk_value_set_string(_out,
+                                  guid,
+                                  strlen(guid));
 }
 
 /*
@@ -393,7 +434,8 @@ msvs_relative(directory, path[, separator])
   The path from the directory.
 */
 static
-bool d_internal_msvs_relative(
+bool
+d_internal_msvs_relative(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -402,7 +444,9 @@ bool d_internal_msvs_relative(
     size_t                _capacity
 )
 {
-    const size_t length    = strlen(d_awk_value_text(_args[0], NULL, NULL));
+    const size_t length    = strlen(d_awk_value_text(_args[0],
+                                                     NULL,
+                                                     NULL));
     char* const  directory = malloc(length + 1u);
     char         separator = '\\';
 
@@ -411,23 +455,32 @@ bool d_internal_msvs_relative(
     // the directory is copied, as the next argument's text is read
     if (!directory)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
-    memcpy(directory, d_awk_value_text(_args[0], NULL, NULL), length + 1u);
+    memcpy(directory,
+           d_awk_value_text(_args[0],
+                            NULL,
+                            NULL),
+           length + 1u);
 
     // a separator given, or `\`
     if (_count > 2u)
     {
-        const char* const given = d_awk_value_text(_args[2], NULL, NULL);
+        const char* const given = d_awk_value_text(_args[2],
+                                                   NULL,
+                                                   NULL);
 
         separator = (given[0] != '\0') ? given[0] : '\\';
     }
 
     char* const relative = d_msvs_relative(directory,
-                                           d_awk_value_text(_args[1], NULL,
+                                           d_awk_value_text(_args[1],
+                                                            NULL,
                                                             NULL),
                                            separator);
 
@@ -436,10 +489,14 @@ bool d_internal_msvs_relative(
     // a path above where the two begin has no relative spelling
     if (!relative)
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
-    const bool ok = d_awk_value_set_string(_out, relative, strlen(relative));
+    const bool ok = d_awk_value_set_string(_out,
+                                           relative,
+                                           strlen(relative));
 
     free(relative);
 
@@ -451,7 +508,8 @@ msvs_glob(pattern[, which])
   The paths, sorted, one to a line.
 */
 static
-bool d_internal_msvs_glob(
+bool
+d_internal_msvs_glob(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -461,35 +519,47 @@ bool d_internal_msvs_glob(
 )
 {
     struct dj_internal_found found   = { NULL, 0u, 0u, false };
-    const char* const       pattern = d_awk_value_text(_args[0], NULL, NULL);
+    const char* const        pattern = d_awk_value_text(_args[0],
+                                                        NULL,
+                                                        NULL);
     enum dj_internal_which   which   = D_INTERNAL_FILES;
-    char*                   copy    = malloc(strlen(pattern) + 1u);
+    char*                    copy    = malloc(strlen(pattern) + 1u);
 
     (void)_user;
 
     // the pattern is copied, as the next argument's text is read
     if (!copy)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
-    memcpy(copy, pattern, strlen(pattern) + 1u);
+    memcpy(copy,
+           pattern,
+           strlen(pattern) + 1u);
 
     // files, directories, or both
     if (_count > 1u)
     {
-        const char* const given = d_awk_value_text(_args[1], NULL, NULL);
+        const char* const given = d_awk_value_text(_args[1],
+                                                   NULL,
+                                                   NULL);
 
-        which = (strcmp(given, "dirs") == 0) ? D_INTERNAL_DIRECTORIES
-              : (strcmp(given, "all") == 0)  ? D_INTERNAL_ALL
+        which = (strcmp(given,
+                        "dirs") == 0) ? D_INTERNAL_DIRECTORIES
+              : (strcmp(given,
+                        "all") == 0)  ? D_INTERNAL_ALL
               :                                D_INTERNAL_FILES;
     }
 
     // a pattern from the root begins its walk there
     d_internal_glob((copy[0] == '/') ? "/" : "",
-                    (copy[0] == '/') ? (copy + 1) : copy, which, &found);
+                    (copy[0] == '/') ? (copy + 1) : copy,
+                    which,
+                    &found);
     free(copy);
 
     size_t length = 1u;
@@ -506,7 +576,9 @@ bool d_internal_msvs_glob(
     // sorted as CMake sorts a glob
     if (found.count > 0u)
     {
-        qsort(found.paths, found.count, sizeof(char*),
+        qsort(found.paths,
+              found.count,
+              sizeof(char*),
               d_internal_compare_paths);
     }
 
@@ -518,7 +590,9 @@ bool d_internal_msvs_glob(
         // one to a line, with no line ending after the last
         if (joined)
         {
-            memcpy(&joined[used], found.paths[at], span);
+            memcpy(&joined[used],
+                   found.paths[at],
+                   span);
             used += span;
 
             if ((at + 1u) < found.count)
@@ -534,12 +608,16 @@ bool d_internal_msvs_glob(
 
     if (!joined)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
-    const bool ok = d_awk_value_set_string(_out, joined, used);
+    const bool ok = d_awk_value_set_string(_out,
+                                           joined,
+                                           used);
 
     free(joined);
 
@@ -551,7 +629,8 @@ msvs_exists(path), msvs_kind(path)
   What a path names, and what its name says.
 */
 static
-bool d_internal_msvs_exists(
+bool
+d_internal_msvs_exists(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -560,23 +639,26 @@ bool d_internal_msvs_exists(
     size_t                _capacity
 )
 {
-    const enum dj_fs_kind kind = d_fs_kind_of(d_awk_value_text(_args[0], NULL,
-                                                              NULL));
+    const enum dj_fs_kind kind = d_fs_kind_of(d_awk_value_text(_args[0],
+                                                               NULL,
+                                                               NULL));
 
     (void)_user;
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    d_awk_value_set_number(_out, (kind == D_FS_KIND_FILE)      ? 1.0
-                               : (kind == D_FS_KIND_DIRECTORY) ? 2.0
-                               :                                 0.0);
+    d_awk_value_set_number(_out,
+                           (kind == D_FS_KIND_FILE)      ? 1.0
+                         : (kind == D_FS_KIND_DIRECTORY) ? 2.0
+                         :                                 0.0);
 
     return true;
 }
 
 static
-bool d_internal_msvs_kind(
+bool
+d_internal_msvs_kind(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -598,7 +680,9 @@ bool d_internal_msvs_kind(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, kind, strlen(kind));
+    return d_awk_value_set_string(_out,
+                                  kind,
+                                  strlen(kind));
 }
 
 
@@ -615,7 +699,8 @@ d_internal_functions
   The umbrella's own host functions, as a program calls them.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(void)
+const struct dj_awk_host_function*
+d_internal_functions(void)
 {
     static const struct dj_awk_host_function functions[
         D_INTERNAL_MSVS_FUNCTIONS] =
@@ -634,7 +719,8 @@ const struct dj_awk_host_function* d_internal_functions(void)
 d_host_msvs_new
   Both parts, or nothing.
 */
-struct dj_host_msvs* d_host_msvs_new(void)
+struct dj_host_msvs*
+d_host_msvs_new(void)
 {
     struct dj_host_msvs* const host = malloc(sizeof(*host));
 
@@ -663,7 +749,8 @@ struct dj_host_msvs* d_host_msvs_new(void)
 d_host_msvs_free
   Both parts, and the umbrella.
 */
-void d_host_msvs_free(
+void
+d_host_msvs_free(
     struct dj_host_msvs* _host
 )
 {
@@ -684,7 +771,8 @@ void d_host_msvs_free(
 d_host_msvs_install
   Both parts' functions, then the umbrella's own.
 */
-bool d_host_msvs_install(
+bool
+d_host_msvs_install(
     struct dj_host_msvs*  _host,
     struct dj_awk_interp* _interp
 )
@@ -696,9 +784,12 @@ bool d_host_msvs_install(
         return false;
     }
 
-    return ( (d_host_sln_install(_host->sln, _interp)) &&
-             (d_host_vcxproj_install(_host->vcxproj, _interp)) &&
-             (d_awk_interp_add_functions(_interp, d_internal_functions(),
+    return ( (d_host_sln_install(_host->sln,
+                                 _interp)) &&
+             (d_host_vcxproj_install(_host->vcxproj,
+                                     _interp)) &&
+             (d_awk_interp_add_functions(_interp,
+                                         d_internal_functions(),
                                          D_INTERNAL_MSVS_FUNCTIONS,
                                          _host)) );
 }

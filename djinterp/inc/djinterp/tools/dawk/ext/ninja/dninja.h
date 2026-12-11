@@ -120,7 +120,7 @@ enum dj_ninja_piece_kind
 
 // 1.3    Records
 //------------------------------------------------------------------------------
-// Every record is a place in the buffer: `start` is its first byte and `end`
+// every record is a place in the buffer: `start` is its first byte and `end`
 // one past its last; `line` is the line it starts on, from 1.
 
 // 1.3.1
@@ -130,10 +130,10 @@ enum dj_ninja_piece_kind
 struct dj_ninja_piece
 {
     enum dj_ninja_piece_kind kind;
-    size_t                  start;
-    size_t                  end;
-    size_t                  name_start;
-    size_t                  name_end;
+    size_t                   start;
+    size_t                   end;
+    size_t                   name_start;
+    size_t                   name_end;
 };
 
 // 1.3.2
@@ -155,7 +155,7 @@ struct dj_ninja_value
 //   stands.
 struct dj_ninja_path
 {
-    size_t               value;
+    size_t                value;
     enum dj_ninja_section section;
 };
 
@@ -190,19 +190,19 @@ struct dj_ninja_binding
 struct dj_ninja_statement
 {
     enum dj_ninja_kind kind;
-    size_t            start;
-    size_t            end;
-    size_t            header_end;
-    size_t            line;
-    size_t            end_line;
-    size_t            next_line;
-    size_t            name_start;
-    size_t            name_end;
-    size_t            value;
-    size_t            first_path;
-    size_t            path_count;
-    size_t            first_binding;
-    size_t            binding_count;
+    size_t             start;
+    size_t             end;
+    size_t             header_end;
+    size_t             line;
+    size_t             end_line;
+    size_t             next_line;
+    size_t             name_start;
+    size_t             name_end;
+    size_t             value;
+    size_t             first_path;
+    size_t             path_count;
+    size_t             first_binding;
+    size_t             binding_count;
 };
 
 // 1.3.6
@@ -233,28 +233,28 @@ struct dj_ninja_comment
 //   failed.
 struct dj_ninja
 {
-    const char*               text;
-    size_t                    length;
+    const char*                text;
+    size_t                     length;
     struct dj_ninja_statement* statements;
-    size_t                    statement_count;
+    size_t                     statement_count;
     struct dj_ninja_path*      paths;
-    size_t                    path_count;
+    size_t                     path_count;
     struct dj_ninja_binding*   bindings;
-    size_t                    binding_count;
+    size_t                     binding_count;
     struct dj_ninja_value*     values;
-    size_t                    value_count;
+    size_t                     value_count;
     struct dj_ninja_piece*     pieces;
-    size_t                    piece_count;
+    size_t                     piece_count;
     struct dj_ninja_comment*   comments;
-    size_t                    comment_count;
-    size_t*                   line_starts;
-    size_t                    line_count;
-    bool                      crlf;
-    int                       major;
-    int                       minor;
-    bool                      partial;
-    size_t                    error_line;
-    char                      error[192];
+    size_t                     comment_count;
+    size_t*                    line_starts;
+    size_t                     line_count;
+    bool                       crlf;
+    int                        major;
+    int                        minor;
+    bool                       partial;
+    size_t                     error_line;
+    char                       error[192];
 };
 
 
@@ -279,18 +279,23 @@ struct dj_ninja
  * @param[in]  _capacity  the size of `_problem`.
  * @return `true` if the whole text was read; `false` otherwise.
  */
-bool d_ninja_read(
+bool
+d_ninja_read(
     struct dj_ninja* _out,
     const char*      _text,
     size_t           _length,
     char*            _problem,
     size_t           _capacity
 );
-void d_ninja_release(
+
+void
+d_ninja_release(
     struct dj_ninja* _ninja
 );
+
 // d_ninja_line_of gives the line, from 1, that holds a place in the text.
-size_t d_ninja_line_of(
+size_t
+d_ninja_line_of(
     const struct dj_ninja* _ninja,
     size_t                 _at
 );
@@ -301,20 +306,27 @@ size_t d_ninja_line_of(
 // variable; d_ninja_section_name names a section: output, implicit_output,
 // input, implicit, order_only, validation, target, file; d_ninja_is_name
 // reports whether a text is a name ninja reads, `[A-Za-z0-9_.-]+`.
-const char* d_ninja_kind_name(
+const char*
+d_ninja_kind_name(
     enum dj_ninja_kind _kind
 );
-const char* d_ninja_section_name(
+
+const char*
+d_ninja_section_name(
     enum dj_ninja_section _section
 );
-bool d_ninja_is_name(
+
+bool
+d_ninja_is_name(
     const char* _text,
     size_t      _length
 );
+
 // d_ninja_is_reserved reports whether a binding's name is one a rule may
 // have: command, depfile, dyndep, description, deps, generator, pool,
 // restat, rspfile, rspfile_content, msvc_deps_prefix.
-bool d_ninja_is_reserved(
+bool
+d_ninja_is_reserved(
     const char* _name,
     size_t      _length
 );
@@ -331,15 +343,18 @@ bool d_ninja_is_reserved(
  *                     piece's length in bytes and one more.
  * @return the text's length.
  */
-size_t d_ninja_text_of(
+size_t
+d_ninja_text_of(
     const struct dj_ninja*       _ninja,
     const struct dj_ninja_piece* _piece,
     char*                        _out
 );
+
 // d_ninja_unparse writes a value as ninja's Unparse does: its text decoded
 // and each reference as `${name}`; `_out` holds the value's length in
 // bytes, twice, and one more; the length written is returned.
-size_t d_ninja_unparse(
+size_t
+d_ninja_unparse(
     const struct dj_ninja*       _ninja,
     const struct dj_ninja_value* _value,
     char*                        _out
@@ -365,7 +380,8 @@ size_t d_ninja_unparse(
  * @return the text, terminated, or `NULL` when it cannot be written so or
  *         memory runs out.
  */
-char* d_ninja_escape(
+char*
+d_ninja_escape(
     const char* _text,
     size_t      _length,
     bool        _path,
@@ -384,13 +400,16 @@ char* d_ninja_escape(
 // command: as it stands when every byte is one a shell takes as itself,
 // and quoted otherwise - in `'`, each `'` written `'\''`, or, `_win32`,
 // in `"` with backslashes before a quote doubled; the caller frees it.
-size_t d_ninja_canonical(
+size_t
+d_ninja_canonical(
     const char* _path,
     size_t      _length,
     bool        _win32,
     char*       _out
 );
-char* d_ninja_shell_escape(
+
+char*
+d_ninja_shell_escape(
     const char* _path,
     size_t      _length,
     bool        _win32,

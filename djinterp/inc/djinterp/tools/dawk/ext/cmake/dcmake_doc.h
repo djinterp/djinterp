@@ -100,48 +100,65 @@ enum dj_cmake_saved
  * @return the document, or `NULL` when the file cannot be read, does not
  *         read as CMake, or memory runs out.
  */
-struct dj_cmake_doc* d_cmake_doc_read(
+struct dj_cmake_doc*
+d_cmake_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
+
 // d_cmake_doc_make makes a document of a text, to be saved to `_path`; the
 // caller frees it with d_cmake_doc_free, and it is `NULL` when the text does
 // not read as CMake, `_problem` saying why.
-struct dj_cmake_doc* d_cmake_doc_make(
+struct dj_cmake_doc*
+d_cmake_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
     char*       _problem,
     size_t      _capacity
 );
-void d_cmake_doc_free(
+
+void
+d_cmake_doc_free(
     struct dj_cmake_doc* _doc
 );
-// What a document holds: its records, as of its last change; its path, how
+
+// what a document holds: its records, as of its last change; its path, how
 // many changes it has taken, why the last change failed, and its text.
 // d_cmake_doc_changed says where the last change kept was: the text before
 // it from `start` to `old_end` is the text now from `start` to `new_end`,
 // and all else is as it was; false before any change.
-const struct dj_cmake* d_cmake_doc_records(
+const struct dj_cmake*
+d_cmake_doc_records(
     const struct dj_cmake_doc* _doc
 );
-const char* d_cmake_doc_path(
+
+const char*
+d_cmake_doc_path(
     const struct dj_cmake_doc* _doc
 );
-size_t d_cmake_doc_changes(
+
+size_t
+d_cmake_doc_changes(
     const struct dj_cmake_doc* _doc
 );
-bool d_cmake_doc_changed(
+
+bool
+d_cmake_doc_changed(
     const struct dj_cmake_doc* _doc,
     size_t*                    _out_start,
     size_t*                    _out_old_end,
     size_t*                    _out_new_end
 );
-const char* d_cmake_doc_problem(
+
+const char*
+d_cmake_doc_problem(
     const struct dj_cmake_doc* _doc
 );
-const char* d_cmake_doc_text(
+
+const char*
+d_cmake_doc_text(
     const struct dj_cmake_doc* _doc,
     size_t*                    _out_length
 );
@@ -161,7 +178,8 @@ const char* d_cmake_doc_text(
  * @return `true` if the change was kept; `false` otherwise, with
  *         d_cmake_doc_problem saying why, and the file as it was.
  */
-bool d_cmake_doc_splice(
+bool
+d_cmake_doc_splice(
     struct dj_cmake_doc* _doc,
     size_t               _start,
     size_t               _end,
@@ -171,7 +189,7 @@ bool d_cmake_doc_splice(
 
 // 2.3    Arguments
 //------------------------------------------------------------------------------
-// An argument's text is as it is written in the file - quotes, brackets
+// an argument's text is as it is written in the file - quotes, brackets
 // and escapes and all - and must read as one argument and nothing else.
 //   d_cmake_doc_set_argument     replaces argument `_argument` of a command
 //   d_cmake_doc_insert_argument  adds one beside argument `_argument`:
@@ -184,20 +202,25 @@ bool d_cmake_doc_splice(
 // Each is refused for a nested parenthesis, and wherever two arguments would
 // run together; each gives `true` if the change was kept, and `false`
 // otherwise, d_cmake_doc_problem saying why.
-bool d_cmake_doc_set_argument(
+bool
+d_cmake_doc_set_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument,
     const char*          _text
 );
-bool d_cmake_doc_insert_argument(
+
+bool
+d_cmake_doc_insert_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument,
     const char*          _text,
     bool                 _after
 );
-bool d_cmake_doc_remove_argument(
+
+bool
+d_cmake_doc_remove_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument
@@ -221,30 +244,39 @@ bool d_cmake_doc_remove_argument(
 //                                and the comments among them
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_cmake_doc_problem saying why.
-bool d_cmake_doc_set_name(
+bool
+d_cmake_doc_set_name(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     const char*          _name
 );
-bool d_cmake_doc_set_command(
+
+bool
+d_cmake_doc_set_command(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     const char*          _text
 );
-bool d_cmake_doc_insert_commands(
+
+bool
+d_cmake_doc_insert_commands(
     struct dj_cmake_doc* _doc,
     size_t               _before,
     const char*          _text
 );
-bool d_cmake_doc_remove_commands(
+
+bool
+d_cmake_doc_remove_commands(
     struct dj_cmake_doc* _doc,
     size_t               _first,
     size_t               _last
 );
+
 // d_cmake_doc_indent writes the indentation a command inserted before
 // command `_before` takes - as d_cmake_doc_insert_commands takes it - into
 // `_out`, which holds `_capacity` bytes, and gives its length.
-size_t d_cmake_doc_indent(
+size_t
+d_cmake_doc_indent(
     const struct dj_cmake_doc* _doc,
     size_t                     _before,
     char*                      _out,
@@ -262,7 +294,8 @@ size_t d_cmake_doc_indent(
  * @param[in]     _capacity  the size of `_problem`.
  * @return what saving did.
  */
-enum dj_cmake_saved d_cmake_doc_save(
+enum dj_cmake_saved
+d_cmake_doc_save(
     struct dj_cmake_doc* _doc,
     const char*          _path,
     char*                _problem,

@@ -139,11 +139,16 @@ struct dj_host_vcxproj;
 // Files are compared by name as MSBuild compares them: in any case, with
 // `/` and `\` alike.  A handle that names nothing reads as "" or 0, and
 // changes nothing, giving -1.
-struct dj_host_vcxproj* d_host_vcxproj_new(void);
-void d_host_vcxproj_free(
+struct dj_host_vcxproj*
+d_host_vcxproj_new(void);
+
+void
+d_host_vcxproj_free(
     struct dj_host_vcxproj* _host
 );
-bool d_host_vcxproj_install(
+
+bool
+d_host_vcxproj_install(
     struct dj_host_vcxproj* _host,
     struct dj_awk_interp*   _interp
 );

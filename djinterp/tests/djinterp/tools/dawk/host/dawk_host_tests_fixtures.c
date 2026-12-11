@@ -47,7 +47,9 @@ d_tests_dawk_sink_write(
         return false;
     }
 
-    memcpy(&sink->bytes[sink->length], _text, _length);
+    memcpy(&sink->bytes[sink->length],
+           _text,
+           _length);
     sink->length              += _length;
     sink->bytes[sink->length]  = '\0';
 
@@ -76,11 +78,15 @@ d_tests_dawk_open(
     const char*              _source
 )
 {
-    struct dj_awk_sink sink;
+    struct dj_awk_sink sink = {0};
 
-    memset(_run, 0, sizeof(*_run));
+    memset(_run,
+           0,
+           sizeof(*_run));
 
-    _run->program = d_awk_parse(_source, strlen(_source), "test");
+    _run->program = d_awk_parse(_source,
+                                strlen(_source),
+                                "test");
 
     if (_run->program == NULL)
     {
@@ -100,7 +106,8 @@ d_tests_dawk_open(
     sink.write = d_tests_dawk_sink_write;
     sink.flush = d_tests_dawk_sink_flush;
 
-    if (!d_awk_interp_set_output(_run->interp, &sink))
+    if (!d_awk_interp_set_output(_run->interp,
+                                 &sink))
     {
         d_tests_dawk_close(_run);
 
@@ -137,7 +144,9 @@ d_tests_dawk_wrote(
 
     return ( (!_run->out.overflowed)                           &&
              (_run->out.length == length)                      &&
-             (memcmp(_run->out.bytes, _expected, length) == 0) );
+             (memcmp(_run->out.bytes,
+                     _expected,
+                     length) == 0) );
 }
 
 bool
@@ -149,5 +158,6 @@ d_tests_dawk_error_has(
     const char* const error = d_awk_interp_error(_run->interp);
 
     return ( (error != NULL) &&
-             (strstr(error, _part) != NULL) );
+             (strstr(error,
+                     _part) != NULL) );
 }

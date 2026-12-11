@@ -46,9 +46,9 @@ TABLE OF CONTENTS
 #include <stdint.h>  // uint32_t
 
 // djinterp
-#include "../../dnode.h"                             // dj_node_tree
+#include "../../dnode.h"                                       // dj_node_tree
 #include "../../../../modules/parse/c/lex/lex_dialect.h"       // dj_lex_dialect
-#include "../../../../modules/parse/c/diagnostic.h"          // dj_parse_diag_sink
+#include "../../../../modules/parse/c/diagnostic.h"  // dj_parse_diag_sink
 #include "../../../../modules/parse/c/lex/lex_scan.h"          // dj_lexer
 #include "../../../../modules/parse/c/source/source_reader.h"  // dj_source
 
@@ -72,6 +72,7 @@ struct dj_token_node_input
     struct dj_parse_diag_sink*  sink;
 };
 
+// 1.1.2
 // dj_token_node_stats
 //   struct: what a build produced and what it found wrong.  `lex_errors`
 //   counts the error diagnostics the scanner emitted during this build, into
@@ -115,7 +116,8 @@ struct dj_token_node_stats
  * @param[out]    _out_stats  receives what was built; may be `NULL`.
  * @return the node the tree hangs from, or `D_DSS_NO_INDEX` on failure.
  */
-uint32_t d_token_node_build(
+uint32_t
+d_token_node_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     const struct dj_lex_dialect*      _dialect,

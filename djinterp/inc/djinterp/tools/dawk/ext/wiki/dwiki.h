@@ -64,7 +64,7 @@ TABLE OF CONTENTS
          7.  dj_wiki_argument
          8.  dj_wiki_region
          9.  dj_wiki_problem
-        10.  dj_wiki
+         10. dj_wiki
     4.  Text
          1.  dj_wiki_buffer
 2.  OPERATIONS
@@ -162,7 +162,7 @@ enum dj_wiki_target
     D_WIKI_TO_FILE,       // a file the wiki holds
     D_WIKI_TO_IMAGE,      // an image, shown in place when embedded
     D_WIKI_TO_CATEGORY,   // MediaWiki: the page is put in a category
-    D_WIKI_TO_TAG         // Gollum: [[_TOC_]], [[include:Page]]
+    D_WIKI_TO_TAG         // gollum: [[_TOC_]], [[include:Page]]
 };
 
 // 1.2.5
@@ -206,18 +206,18 @@ struct dj_wiki_segment
 struct dj_wiki_block
 {
     enum dj_wiki_block_kind kind;
-    size_t                 start;
-    size_t                 end;
-    size_t                 line;
-    size_t                 end_line;
-    size_t                 depth;
-    size_t                 parent;
-    size_t                 first_segment;
-    size_t                 segment_count;
-    size_t                 info_start;
-    size_t                 info_end;
-    size_t                 level;
-    char                   marker;
+    size_t                  start;
+    size_t                  end;
+    size_t                  line;
+    size_t                  end_line;
+    size_t                  depth;
+    size_t                  parent;
+    size_t                  first_segment;
+    size_t                  segment_count;
+    size_t                  info_start;
+    size_t                  info_end;
+    size_t                  level;
+    char                    marker;
 };
 
 // 1.3.3
@@ -288,25 +288,25 @@ struct dj_wiki_link
 {
     enum dj_wiki_form   form;
     enum dj_wiki_target to;
-    bool               embedded;
-    size_t             start;
-    size_t             end;
-    size_t             close;
-    size_t             target_start;
-    size_t             target_end;
-    size_t             label_start;
-    size_t             label_end;
-    size_t             title_start;
-    size_t             title_end;
-    size_t             definition;
-    size_t             block;
-    size_t             parent;
-    size_t             line;
-    size_t             column;
-    char*              target;
-    char*              page;
-    char*              anchor;
-    char*              label;
+    bool                embedded;
+    size_t              start;
+    size_t              end;
+    size_t              close;
+    size_t              target_start;
+    size_t              target_end;
+    size_t              label_start;
+    size_t              label_end;
+    size_t              title_start;
+    size_t              title_end;
+    size_t              definition;
+    size_t              block;
+    size_t              parent;
+    size_t              line;
+    size_t              column;
+    char*               target;
+    char*               page;
+    char*               anchor;
+    char*               label;
 };
 
 // 1.3.6
@@ -322,16 +322,16 @@ struct dj_wiki_link
 struct dj_wiki_template
 {
     enum dj_wiki_template_kind kind;
-    size_t                    start;
-    size_t                    end;
-    size_t                    name_start;
-    size_t                    name_end;
-    size_t                    first_argument;
-    size_t                    argument_count;
-    size_t                    parent;
-    size_t                    line;
-    size_t                    column;
-    char*                     name;
+    size_t                     start;
+    size_t                     end;
+    size_t                     name_start;
+    size_t                     name_end;
+    size_t                     first_argument;
+    size_t                     argument_count;
+    size_t                     parent;
+    size_t                     line;
+    size_t                     column;
+    char*                      name;
 };
 
 // 1.3.7
@@ -385,40 +385,40 @@ struct dj_wiki_problem
 //   The capacities and the starts of lines are the reader's.
 struct dj_wiki
 {
-    const char*             text;
-    size_t                  length;
+    const char*              text;
+    size_t                   length;
     enum dj_wiki_dialect     dialect;
-    bool                    bom;
-    bool                    crlf;
+    bool                     bom;
+    bool                     crlf;
     struct dj_wiki_block*    blocks;
-    size_t                  block_count;
-    size_t                  block_capacity;
+    size_t                   block_count;
+    size_t                   block_capacity;
     struct dj_wiki_segment*  segments;
-    size_t                  segment_count;
-    size_t                  segment_capacity;
+    size_t                   segment_count;
+    size_t                   segment_capacity;
     struct dj_wiki_heading*  headings;
-    size_t                  heading_count;
-    size_t                  heading_capacity;
+    size_t                   heading_count;
+    size_t                   heading_capacity;
     struct dj_wiki_section*  sections;
-    size_t                  section_count;
+    size_t                   section_count;
     struct dj_wiki_link*     links;
-    size_t                  link_count;
-    size_t                  link_capacity;
+    size_t                   link_count;
+    size_t                   link_capacity;
     struct dj_wiki_template* templates;
-    size_t                  template_count;
-    size_t                  template_capacity;
+    size_t                   template_count;
+    size_t                   template_capacity;
     struct dj_wiki_argument* arguments;
-    size_t                  argument_count;
-    size_t                  argument_capacity;
+    size_t                   argument_count;
+    size_t                   argument_capacity;
     struct dj_wiki_region*   regions;
-    size_t                  region_count;
-    size_t                  region_capacity;
+    size_t                   region_count;
+    size_t                   region_capacity;
     struct dj_wiki_problem*  problems;
-    size_t                  problem_count;
-    size_t                  problem_capacity;
-    size_t                  redirect;
-    size_t*                 line_starts;
-    size_t                  line_count;
+    size_t                   problem_count;
+    size_t                   problem_capacity;
+    size_t                   redirect;
+    size_t*                  line_starts;
+    size_t                   line_count;
 };
 
 // 1.4    Text
@@ -446,13 +446,18 @@ struct dj_wiki_buffer
 // d_wiki_dialect_named by a name a program gives - "markdown", "md",
 // "github", "gfm", "mediawiki", "wiki", "wikitext"; and d_wiki_dialect_name
 // gives the dialect's own name, "markdown" or "mediawiki", or "other".
-enum dj_wiki_dialect d_wiki_dialect_of(
+enum dj_wiki_dialect
+d_wiki_dialect_of(
     const char* _path
 );
-enum dj_wiki_dialect d_wiki_dialect_named(
+
+enum dj_wiki_dialect
+d_wiki_dialect_named(
     const char* _name
 );
-const char* d_wiki_dialect_name(
+
+const char*
+d_wiki_dialect_name(
     enum dj_wiki_dialect _dialect
 );
 
@@ -475,7 +480,8 @@ const char* d_wiki_dialect_name(
  * @return `true` if the text was read; `false` when the dialect is not one
  *         a driver reads, or memory ran out.
  */
-bool d_wiki_read(
+bool
+d_wiki_read(
     struct dj_wiki*      _out,
     const char*          _text,
     size_t               _length,
@@ -483,7 +489,9 @@ bool d_wiki_read(
     char*                _problem,
     size_t               _capacity
 );
-void d_wiki_release(
+
+void
+d_wiki_release(
     struct dj_wiki* _wiki
 );
 
@@ -491,26 +499,33 @@ void d_wiki_release(
 //------------------------------------------------------------------------------
 // d_wiki_line_of gives the line, from 1, of an offset into the text, and
 // its column, from 1, in bytes; `_out_column` may be NULL.
-size_t d_wiki_line_of(
+size_t
+d_wiki_line_of(
     const struct dj_wiki* _wiki,
     size_t                _offset,
     size_t*               _out_column
 );
+
 // d_wiki_content writes a block's content as its reader takes it: each of
 // its segments, padded, a line feed after each but the last.
-bool d_wiki_content(
+bool
+d_wiki_content(
     const struct dj_wiki*  _wiki,
     size_t                 _block,
     struct dj_wiki_buffer* _out
 );
+
 // d_wiki_find_region is the region of a name, d_wiki_find_definition the
 // definition a label names, compared as Markdown compares labels; each
 // D_WIKI_NONE when there is none.
-size_t d_wiki_find_region(
+size_t
+d_wiki_find_region(
     const struct dj_wiki* _wiki,
     const char*           _name
 );
-size_t d_wiki_find_definition(
+
+size_t
+d_wiki_find_definition(
     const struct dj_wiki* _wiki,
     const char*           _label,
     size_t                _length
@@ -530,10 +545,12 @@ size_t d_wiki_find_definition(
  * @post   The caller frees the name.
  * @return the name, allocated; `NULL` when memory runs out.
  */
-char* d_wiki_page_name(
+char*
+d_wiki_page_name(
     const char*          _path,
     enum dj_wiki_dialect _dialect
 );
+
 /**
  * @brief Gives the name of the file that holds a page, in a GitHub wiki:
  *        "Page Name" in Page-Name.md, or Page-Name.mediawiki.
@@ -546,41 +563,50 @@ char* d_wiki_page_name(
  * @post   The caller frees the name.
  * @return the file's name, allocated; `NULL` when memory runs out.
  */
-char* d_wiki_page_file(
+char*
+d_wiki_page_file(
     const char*          _name,
     enum dj_wiki_dialect _dialect
 );
+
 // d_wiki_same_page is whether two names name one page: a GitHub wiki's
 // compare in any case, with spaces and dashes alike; MediaWiki's with
 // spaces, underscores and dashes alike - a page kept in a file is named
 // with dashes - and the first letter in any case.
 // d_wiki_page_key writes a name as names compare, so two that name one
 // page are written alike.
-bool d_wiki_same_page(
+bool
+d_wiki_same_page(
     const char*          _left,
     const char*          _right,
     enum dj_wiki_dialect _dialect
 );
-bool d_wiki_page_key(
+
+bool
+d_wiki_page_key(
     struct dj_wiki_buffer* _out,
     const char*            _name,
     enum dj_wiki_dialect   _dialect
 );
+
 // d_wiki_anchor writes the anchor a title is linked by, before it is made
 // unique on its page: GitHub's lower case, its punctuation dropped and its
 // spaces dashes; MediaWiki's as its finalizeHeadings makes it, each run of
 // white space - Unicode's among it - an underscore but for one at its
 // end, and the marks that set a direction gone.
-bool d_wiki_anchor(
+bool
+d_wiki_anchor(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _title
 );
+
 // d_wiki_anchors writes the anchors headings of titles, one to a line, are
 // given on a page that has them in that order: each made unique among
 // those before it, as the dialect makes them - what a table of contents
 // written before its page links to.
-bool d_wiki_anchors(
+bool
+d_wiki_anchors(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _titles
@@ -591,35 +617,46 @@ bool d_wiki_anchors(
 // d_wiki_buffer_add and its kin write to a buffer, and say whether it holds
 // all that has been written; d_wiki_buffer_take gives its text, which the
 // caller frees, leaving it empty; d_wiki_buffer_free frees it.
-bool d_wiki_buffer_add(
+bool
+d_wiki_buffer_add(
     struct dj_wiki_buffer* _buffer,
     const char*            _text,
     size_t                 _length
 );
-bool d_wiki_buffer_add_text(
+
+bool
+d_wiki_buffer_add_text(
     struct dj_wiki_buffer* _buffer,
     const char*            _text
 );
-bool d_wiki_buffer_add_char(
+
+bool
+d_wiki_buffer_add_char(
     struct dj_wiki_buffer* _buffer,
     char                   _byte
 );
-char* d_wiki_buffer_take(
+
+char*
+d_wiki_buffer_take(
     struct dj_wiki_buffer* _buffer
 );
-void d_wiki_buffer_free(
+
+void
+d_wiki_buffer_free(
     struct dj_wiki_buffer* _buffer
 );
+
 // d_wiki_copy copies text of a length, terminated, for the caller to free;
 // NULL when memory runs out.
-char* d_wiki_copy(
+char*
+d_wiki_copy(
     const char* _text,
     size_t      _length
 );
 
 // 2.6    Writing
 //------------------------------------------------------------------------------
-// Each writes, in a dialect, what a page holds, as that dialect's reader
+// each writes, in a dialect, what a page holds, as that dialect's reader
 // reads it back:
 //   d_wiki_write_heading     a heading's line, at a level from 1
 //   d_wiki_write_page_link   a link to a page, perhaps at an anchor, perhaps
@@ -642,70 +679,92 @@ char* d_wiki_copy(
 // markup, written as it is but for what would break what holds it: a
 // label's unbalanced brackets, a line ending within a line. Text that must
 // read as itself is escaped first, by d_wiki_write_escape.
-bool d_wiki_write_heading(
+bool
+d_wiki_write_heading(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     size_t                 _level,
     const char*            _title
 );
-bool d_wiki_write_page_link(
+
+bool
+d_wiki_write_page_link(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _page,
     const char*            _anchor,
     const char*            _label
 );
-bool d_wiki_write_url_link(
+
+bool
+d_wiki_write_url_link(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _url,
     const char*            _label
 );
-bool d_wiki_write_image(
+
+bool
+d_wiki_write_image(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _source,
     const char*            _text
 );
-bool d_wiki_write_code(
+
+bool
+d_wiki_write_code(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _code,
     const char*            _language
 );
-bool d_wiki_write_inline_code(
+
+bool
+d_wiki_write_inline_code(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _code
 );
-bool d_wiki_write_item(
+
+bool
+d_wiki_write_item(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _text,
     size_t                 _depth,
     bool                   _ordered
 );
-bool d_wiki_write_table(
+
+bool
+d_wiki_write_table(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _rows
 );
-bool d_wiki_write_escape(
+
+bool
+d_wiki_write_escape(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _text
 );
-bool d_wiki_write_comment(
+
+bool
+d_wiki_write_comment(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _text
 );
-bool d_wiki_write_region(
+
+bool
+d_wiki_write_region(
     struct dj_wiki_buffer* _out,
     enum dj_wiki_dialect   _dialect,
     const char*            _name,
     const char*            _text
 );
+
 /**
  * @brief Writes a page's table of contents: a list of links to its
  *        headings' anchors, each at a depth its level gives.
@@ -716,7 +775,8 @@ bool d_wiki_write_region(
  * @param[in]  _most   the deepest level listed.
  * @return `true` if the buffer holds all of it.
  */
-bool d_wiki_write_toc(
+bool
+d_wiki_write_toc(
     struct dj_wiki_buffer* _out,
     const struct dj_wiki*  _wiki,
     size_t                 _least,

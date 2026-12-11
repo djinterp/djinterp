@@ -46,8 +46,8 @@
 struct dj_internal_posix
 {
     struct dj_make_reader* reader;
-    const char*           text;
-    bool                  in_rule;
+    const char*            text;
+    bool                   in_rule;
 };
 
 
@@ -68,7 +68,8 @@ struct dj_internal_posix
  * its first `)`.
  */
 static
-size_t d_internal_skip(
+size_t
+d_internal_skip(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -96,7 +97,9 @@ size_t d_internal_skip(
     while ( (at < _end) &&
             (_text[at] != close) )
     {
-        at = (_text[at] == '$') ? d_internal_skip(_text, at, _end)
+        at = (_text[at] == '$') ? d_internal_skip(_text,
+                                                  at,
+                                                  _end)
                                 : (at + 1u);
     }
 
@@ -113,7 +116,8 @@ size_t d_internal_skip(
  * @return its place, or `_end`.
  */
 static
-size_t d_internal_find(
+size_t
+d_internal_find(
     const char* _text,
     size_t      _at,
     size_t      _end,
@@ -128,7 +132,9 @@ size_t d_internal_find(
         // a table of the three: a reference, the byte, another
         if (_text[at] == '$')
         {
-            at = d_internal_skip(_text, at, _end);
+            at = d_internal_skip(_text,
+                                 at,
+                                 _end);
         }
         else if (_text[at] == _byte)
         {
@@ -152,14 +158,17 @@ size_t d_internal_find(
  * @return `true` if a `$` is in it.
  */
 static
-bool d_internal_refers(
+bool
+d_internal_refers(
     const char* _text,
     size_t      _start,
     size_t      _end
 )
 {
     return ( (_end > _start) &&
-             (memchr(_text + _start, '$', _end - _start) != NULL) );
+             (memchr(_text + _start,
+                     '$',
+                     _end - _start) != NULL) );
 }
 
 /**
@@ -172,7 +181,8 @@ bool d_internal_refers(
  * @return its place, or `_end`.
  */
 static
-size_t d_internal_first(
+size_t
+d_internal_first(
     const char* _text,
     size_t      _start,
     size_t      _end,
@@ -206,7 +216,8 @@ size_t d_internal_first(
  * last physical line, and a last line no line feed ends by the line before.
  */
 static
-bool d_internal_refuse(
+bool
+d_internal_refuse(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     const char*                _message
@@ -230,7 +241,8 @@ bool d_internal_refuse(
  * @return `true`; `false` when memory runs out.
  */
 static
-bool d_internal_comment(
+bool
+d_internal_comment(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     size_t                     _comment,
@@ -258,7 +270,8 @@ bool d_internal_comment(
  * @return `true`; `false` when memory runs out.
  */
 static
-bool d_internal_command(
+bool
+d_internal_command(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     size_t                     _comment
@@ -296,7 +309,10 @@ bool d_internal_command(
     statement->text.start = flags;
     statement->text.end   = _comment;
 
-    return d_internal_comment(_posix, _line, _comment, index);
+    return d_internal_comment(_posix,
+                              _line,
+                              _comment,
+                              index);
 }
 
 /**
@@ -309,7 +325,8 @@ bool d_internal_command(
  * @return `true`; `false` when pdpmake refuses it or memory runs out.
  */
 static
-bool d_internal_include(
+bool
+d_internal_include(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     size_t                     _word,
@@ -317,13 +334,19 @@ bool d_internal_include(
 )
 {
     const char* const text  = _posix->text;
-    const size_t      start = d_make_skip_blanks(text, _word, _comment);
-    const size_t      end   = d_make_trim_end(text, start, _comment);
+    const size_t      start = d_make_skip_blanks(text,
+                                                 _word,
+                                                 _comment);
+    const size_t      end   = d_make_trim_end(text,
+                                              start,
+                                              _comment);
 
     // nothing named, and no reference that could name it
     if (start == end)
     {
-        return d_internal_refuse(_posix, _line, "no include file");
+        return d_internal_refuse(_posix,
+                                 _line,
+                                 "no include file");
     }
 
     const size_t index = d_make_reader_statement(_posix->reader,
@@ -344,7 +367,10 @@ bool d_internal_include(
     statement->text.start = start;
     statement->text.end   = end;
 
-    return d_internal_comment(_posix, _line, _comment, index);
+    return d_internal_comment(_posix,
+                              _line,
+                              _comment,
+                              index);
 }
 
 /**
@@ -361,7 +387,8 @@ bool d_internal_include(
  * its colon is the name's.
  */
 static
-void d_internal_operator(
+void
+d_internal_operator(
     const char*          _text,
     size_t               _start,
     size_t               _equal,
@@ -413,7 +440,8 @@ void d_internal_operator(
  * @return `true`; `false` when pdpmake refuses it or memory runs out.
  */
 static
-bool d_internal_macro(
+bool
+d_internal_macro(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     size_t                     _equal,
@@ -421,21 +449,36 @@ bool d_internal_macro(
     bool*                      _rule
 )
 {
-    const char* const  text = _posix->text;
-    struct dj_make_span op;
+    const char* const   text = _posix->text;
+    struct dj_make_span op   = {0};
 
-    d_internal_operator(text, _line->start, _equal, &op);
+    d_internal_operator(text,
+                        _line->start,
+                        _equal,
+                        &op);
 
-    const size_t name  = d_make_skip_blanks(text, _line->start, op.start);
-    const size_t end   = d_make_trim_end(text, name, op.start);
-    const size_t first = d_make_word_end(text, name, end);
-    const size_t colon = d_internal_first(text, name, first, ':');
+    const size_t name  = d_make_skip_blanks(text,
+                                            _line->start,
+                                            op.start);
+    const size_t end   = d_make_trim_end(text,
+                                         name,
+                                         op.start);
+    const size_t first = d_make_word_end(text,
+                                         name,
+                                         end);
+    const size_t colon = d_internal_first(text,
+                                          name,
+                                          first,
+                                          ':');
 
     *_rule = false;
 
     // a first word that holds `:` and then `;` is a rule's
     if ( (colon < first) &&
-         (d_internal_first(text, colon, first, ';') < first) )
+         (d_internal_first(text,
+                           colon,
+                           first,
+                           ';') < first) )
     {
         *_rule = true;
 
@@ -445,9 +488,13 @@ bool d_internal_macro(
     // a left side that is not one word, and no reference that could make it
     if ( ( (name == end) ||
            (first < end) ) &&
-         (!d_internal_refers(text, name, end)) )
+         (!d_internal_refers(text,
+                             name,
+                             end)) )
     {
-        return d_internal_refuse(_posix, _line, "invalid macro assignment");
+        return d_internal_refuse(_posix,
+                                 _line,
+                                 "invalid macro assignment");
     }
 
     const size_t index = d_make_reader_statement(_posix->reader,
@@ -466,11 +513,17 @@ bool d_internal_macro(
     statement->name.start = name;
     statement->name.end   = end;
     statement->separator  = op;
-    statement->text.start = d_make_skip_blanks(text, _equal + 1u, _comment);
-    statement->text.end   = d_make_trim_end(text, statement->text.start,
+    statement->text.start = d_make_skip_blanks(text,
+                                               _equal + 1u,
+                                               _comment);
+    statement->text.end   = d_make_trim_end(text,
+                                            statement->text.start,
                                             _comment);
 
-    return d_internal_comment(_posix, _line, _comment, index);
+    return d_internal_comment(_posix,
+                              _line,
+                              _comment,
+                              index);
 }
 
 /**
@@ -486,28 +539,40 @@ bool d_internal_macro(
  * `;`, the prerequisites between.
  */
 static
-bool d_internal_rule(
+bool
+d_internal_rule(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line,
     size_t                     _comment
 )
 {
     const char* const text  = _posix->text;
-    const size_t      at    = d_make_skip_blanks(text, _line->start, _comment);
-    const size_t      colon = d_internal_find(text, at, _comment, ':');
-    const bool        refer = d_internal_refers(text, at, _comment);
+    const size_t      at    = d_make_skip_blanks(text,
+                                                 _line->start,
+                                                 _comment);
+    const size_t      colon = d_internal_find(text,
+                                              at,
+                                              _comment,
+                                              ':');
+    const bool        refer = d_internal_refers(text,
+                                                at,
+                                                _comment);
 
     // a tab-led line with no rule above
     if (text[_line->start] == '\t')
     {
-        return d_internal_refuse(_posix, _line, "command not allowed here");
+        return d_internal_refuse(_posix,
+                                 _line,
+                                 "command not allowed here");
     }
 
     // no separator, and no reference that could make one
     if ( (colon == _comment) &&
          (!refer) )
     {
-        return d_internal_refuse(_posix, _line, "expected separator");
+        return d_internal_refuse(_posix,
+                                 _line,
+                                 "expected separator");
     }
 
     const size_t index = d_make_reader_statement(
@@ -529,7 +594,9 @@ bool d_internal_rule(
     if (colon == _comment)
     {
         statement->text.start = at;
-        statement->text.end   = d_make_trim_end(text, at, _comment);
+        statement->text.end   = d_make_trim_end(text,
+                                                at,
+                                                _comment);
     }
     else
     {
@@ -542,11 +609,15 @@ bool d_internal_rule(
                                                     semicolon);
 
         statement->targets.start    = at;
-        statement->targets.end      = d_make_trim_end(text, at, colon);
+        statement->targets.end      = d_make_trim_end(text,
+                                                      at,
+                                                      colon);
         statement->colon.start      = colon;
         statement->colon.end        = colon + 1u;
         statement->text.start       = from;
-        statement->text.end         = d_make_trim_end(text, from, semicolon);
+        statement->text.end         = d_make_trim_end(text,
+                                                      from,
+                                                      semicolon);
         statement->order_only.start = statement->text.end;
         statement->order_only.end   = statement->text.end;
         statement->recipe.start     = (semicolon < _comment)
@@ -556,7 +627,10 @@ bool d_internal_rule(
         _posix->in_rule             = true;
     }
 
-    return d_internal_comment(_posix, _line, _comment, index);
+    return d_internal_comment(_posix,
+                              _line,
+                              _comment,
+                              index);
 }
 
 /**
@@ -570,7 +644,8 @@ bool d_internal_rule(
  * passed over, a command, an include, a macro, a rule.
  */
 static
-bool d_internal_line(
+bool
+d_internal_line(
     struct dj_internal_posix*  _posix,
     const struct dj_make_line* _line
 )
@@ -596,12 +671,17 @@ bool d_internal_line(
     else if ( (text[_line->start] == '#') &&
               (!unended) )
     {
-        return d_internal_comment(_posix, _line, comment, D_MAKE_NONE);
+        return d_internal_comment(_posix,
+                                  _line,
+                                  comment,
+                                  D_MAKE_NONE);
     }
     else if ( (_posix->in_rule) &&
               (text[_line->start] == '\t') )
     {
-        return d_internal_command(_posix, _line, comment);
+        return d_internal_command(_posix,
+                                  _line,
+                                  comment);
     }
 
     _posix->in_rule = false;
@@ -612,19 +692,33 @@ bool d_internal_line(
 
     // an include: its word, then a blank
     if ( (word < comment) &&
-         (memcmp(text + _line->start + minus, "include", 7u) == 0) &&
-         (d_make_skip_blanks(text, word, comment) > word) )
+         (memcmp(text + _line->start + minus,
+                 "include",
+                 7u) == 0) &&
+         (d_make_skip_blanks(text,
+                             word,
+                             comment) > word) )
     {
-        return d_internal_include(_posix, _line, word, comment);
+        return d_internal_include(_posix,
+                                  _line,
+                                  word,
+                                  comment);
     }
 
-    const size_t equal = d_internal_find(text, _line->start, comment, '=');
+    const size_t equal = d_internal_find(text,
+                                         _line->start,
+                                         comment,
+                                         '=');
 
     // a macro, unless its left side makes it a rule's
     if (equal < comment)
     {
         // refused, or memory that ran out
-        if (!d_internal_macro(_posix, _line, equal, comment, &rule))
+        if (!d_internal_macro(_posix,
+                              _line,
+                              equal,
+                              comment,
+                              &rule))
         {
             return false;
         }
@@ -636,7 +730,9 @@ bool d_internal_line(
         }
     }
 
-    return d_internal_rule(_posix, _line, comment);
+    return d_internal_rule(_posix,
+                           _line,
+                           comment);
 }
 
 /*
@@ -644,13 +740,16 @@ d_make_read_posix
   Each line is taken as pdpmake's input loop takes it; nothing is left open
 at the end, as POSIX mode reads no conditional.
 */
-bool d_make_read_posix(
+bool
+d_make_read_posix(
     struct dj_make_reader* _reader
 )
 {
-    struct dj_internal_posix posix;
+    struct dj_internal_posix posix = {0};
 
-    memset(&posix, 0, sizeof(posix));
+    memset(&posix,
+           0,
+           sizeof(posix));
     posix.reader = _reader;
     posix.text   = _reader->make->text;
 
@@ -660,7 +759,8 @@ bool d_make_read_posix(
     for (size_t index = 0; index < lines->count; index++)
     {
         // a line refused, or memory that ran out
-        if (!d_internal_line(&posix, &lines->lines[index]))
+        if (!d_internal_line(&posix,
+                             &lines->lines[index]))
         {
             return false;
         }

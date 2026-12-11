@@ -29,10 +29,12 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dss.h"       // d_dss_parse
 // the one directory call the test needs, which ISO C does not have
 #if defined(_WIN32)
+// windows
     #include <direct.h>    // _mkdir
     #define D_TESTS_MKDIR(_path) _mkdir(_path)
 #else
     #include <sys/stat.h>  // mkdir
+
     #define D_TESTS_MKDIR(_path) mkdir((_path), 0755)
 #endif
 
@@ -44,7 +46,8 @@ d_tests_check
   Counts one check, and names it when it fails.
 */
 static
-void d_tests_check(
+void
+d_tests_check(
     bool        _condition,
     const char* _what
 )
@@ -55,7 +58,8 @@ void d_tests_check(
     if (!_condition)
     {
         g_failed++;
-        printf("  FAIL  %s\n", _what);
+        printf("  FAIL  %s\n",
+               _what);
     }
 
     return;
@@ -67,13 +71,15 @@ d_tests_attribute
 for one it does not have.
 */
 static
-const char* d_tests_attribute(
+const char*
+d_tests_attribute(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name
 )
 {
-    const struct dj_node* const node = d_node_at(_tree, _node);
+    const struct dj_node* const node = d_node_at(_tree,
+                                                 _node);
 
     // a node that is not there has nothing
     if (!node)
@@ -84,14 +90,18 @@ const char* d_tests_attribute(
     for (uint32_t at = 0; at < node->attribute_count; ++at)
     {
         const struct dj_node_attribute* const attribute =
-            d_node_attribute_at(_tree, node->first_attribute + at);
+            d_node_attribute_at(_tree,
+                                node->first_attribute + at);
 
         if ( (attribute) &&
-             (strcmp(d_node_name(_tree, attribute->name), _name) == 0) )
+             (strcmp(d_node_name(_tree,
+                                 attribute->name),
+                     _name) == 0) )
         {
             return (attribute->value == D_DSS_NO_INDEX)
                  ? ""
-                 : d_node_text(_tree, attribute->value);
+                 : d_node_text(_tree,
+                               attribute->value);
         }
     }
 
@@ -103,17 +113,21 @@ d_tests_is
   Whether a node's attribute holds a text.
 */
 static
-bool d_tests_is(
+bool
+d_tests_is(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     const char*          _value
 )
 {
-    const char* const value = d_tests_attribute(_tree, _node, _name);
+    const char* const value = d_tests_attribute(_tree,
+                                                _node,
+                                                _name);
 
     return ( (value) &&
-             (strcmp(value, _value) == 0) );
+             (strcmp(value,
+                     _value) == 0) );
 }
 
 /*
@@ -121,7 +135,8 @@ d_tests_find
   The `_nth` node, from 0, of a type.
 */
 static
-uint32_t d_tests_find(
+uint32_t
+d_tests_find(
     struct dj_node_tree* _tree,
     const char*          _type,
     size_t               _nth
@@ -131,7 +146,9 @@ uint32_t d_tests_find(
 
     for (uint32_t at = 0; at < (uint32_t)d_node_count(_tree); ++at)
     {
-        if ( (strcmp(d_node_name(_tree, d_node_at(_tree, at)->type),
+        if ( (strcmp(d_node_name(_tree,
+                                 d_node_at(_tree,
+                                           at)->type),
                      _type) == 0) &&
              (seen++ == _nth) )
         {
@@ -147,37 +164,47 @@ d_tests_matches
   How many nodes of a CMake text's tree a one-rule sheet matches.
 */
 static
-size_t d_tests_matches(
+size_t
+d_tests_matches(
     const char* _rule,
     const char* _text
 )
 {
-    struct dj_dss_error        error;
-    struct dj_dss_sheet* const sheet = d_dss_parse(_rule, strlen(_rule),
-                                                  &error);
+    struct dj_dss_error        error = {0};
+    struct dj_dss_sheet* const sheet = d_dss_parse(_rule,
+                                                   strlen(_rule),
+                                                   &error);
     struct dj_node_tree* const tree  = d_node_tree_new();
-    size_t                    hits  = 0;
+    size_t                     hits  = 0;
 
     // a sheet that does not parse matches nothing, and says so
     if ( (!sheet) ||
          (!tree) )
     {
-        printf("  sheet did not parse: %s\n", _rule);
+        printf("  sheet did not parse: %s\n",
+               _rule);
         d_dss_free(sheet);
         d_node_tree_free(tree);
 
         return (size_t)-1;
     }
 
-    (void)d_ext_cmake_build(tree, D_DSS_NO_INDEX, _text, strlen(_text),
-                            "CMakeLists.txt", NULL);
+    (void)d_ext_cmake_build(tree,
+                            D_DSS_NO_INDEX,
+                            _text,
+                            strlen(_text),
+                            "CMakeLists.txt",
+                            NULL);
 
     for (uint32_t node = 0; node < (uint32_t)d_node_count(tree); ++node)
     {
         for (size_t rule = 0; rule < d_dss_rule_count(sheet); ++rule)
         {
-            if (d_match_rule(sheet, tree, node,
-                             d_dss_rule_at(sheet, (uint32_t)rule)))
+            if (d_match_rule(sheet,
+                             tree,
+                             node,
+                             d_dss_rule_at(sheet,
+                                           (uint32_t)rule)))
             {
                 hits++;
             }
@@ -196,7 +223,8 @@ d_tests_claims
   - CMake's file names are claimed, and nothing else
 */
 static
-void d_tests_claims(void)
+void
+d_tests_claims(void)
 {
     printf("claims\n");
 
@@ -243,15 +271,19 @@ d_tests_selectors
   - comments stand beneath what holds them
 */
 static
-void d_tests_selectors(void)
+void
+d_tests_selectors(void)
 {
     printf("selectors\n");
 
-    d_tests_check(d_tests_matches("file[lang=cmake] { a: b; }", LEAF) == 1u,
+    d_tests_check(d_tests_matches("file[lang=cmake] { a: b; }",
+                                  LEAF) == 1u,
                   "the file is CMake");
-    d_tests_check(d_tests_matches("command { a: b; }", LEAF) == 10u,
+    d_tests_check(d_tests_matches("command { a: b; }",
+                                  LEAF) == 10u,
                   "ten commands");
-    d_tests_check(d_tests_matches("command[name=set] { a: b; }", LEAF) == 2u,
+    d_tests_check(d_tests_matches("command[name=set] { a: b; }",
+                                  LEAF) == 2u,
                   "a name is compared in lower case");
     d_tests_check( (d_tests_matches("command[case=upper] { a: b; }",
                                     LEAF) == 1u) &&
@@ -259,29 +291,36 @@ void d_tests_selectors(void)
                                     LEAF) == 1u),
                    "...and its case is a fact of its own");
     d_tests_check(d_tests_matches("block[kind=function][name=add_leaf] "
-                                  "> block[kind=if] { a: b; }", LEAF) == 1u,
+                                  "> block[kind=if] { a: b; }",
+                                  LEAF) == 1u,
                   "a block within a block, a function named");
     d_tests_check( (d_tests_matches("block[kind=if] > command:first-child"
-                                    "[role=open] { a: b; }", LEAF) == 1u) &&
+                                    "[role=open] { a: b; }",
+                                    LEAF) == 1u) &&
                    (d_tests_matches("block[kind=if] > command:last-child"
-                                    "[name=endif] { a: b; }", LEAF) == 1u) &&
+                                    "[name=endif] { a: b; }",
+                                    LEAF) == 1u) &&
                    (d_tests_matches("block[kind=if] > command[role=branch] "
-                                    "{ a: b; }", LEAF) == 2u),
+                                    "{ a: b; }",
+                                    LEAF) == 2u),
                    "a block's opener, closer and branches");
     d_tests_check(d_tests_matches("block[kind=if] > command[name=set] "
-                                  "{ a: b; }", LEAF) == 2u,
+                                  "{ a: b; }",
+                                  LEAF) == 2u,
                   "a body stands beside its branches");
     d_tests_check( (d_tests_matches("command[depth=\"2\"] { a: b; }",
                                     LEAF) == 2u) &&
                    (d_tests_matches("command[name=add_executable]"
                                     "[depth=\"1\"][arguments=\"3\"]"
-                                    "[lines=\"3\"] { a: b; }", LEAF) == 1u),
+                                    "[lines=\"3\"] { a: b; }",
+                                    LEAF) == 1u),
                    "depth, argument count and line span");
     d_tests_check( (d_tests_matches("argument[kind=quoted]"
                                     "[value=\"/W4 /utf-8\"] { a: b; }",
                                     LEAF) == 1u) &&
                    (d_tests_matches("argument[kind=bracket][value=\"-Wextra\"] "
-                                    "{ a: b; }", LEAF) == 1u) &&
+                                    "{ a: b; }",
+                                    LEAF) == 1u) &&
                    (d_tests_matches("argument[legacy] { a: b; }",
                                     LEAF) == 1u) &&
                    (d_tests_matches("argument[paren] { a: b; }",
@@ -290,14 +329,17 @@ void d_tests_selectors(void)
     d_tests_check( (d_tests_matches("file > comment { a: b; }",
                                     LEAF) == 1u) &&
                    (d_tests_matches("block > comment:not([trailing]) "
-                                    "{ a: b; }", LEAF) == 1u) &&
+                                    "{ a: b; }",
+                                    LEAF) == 1u) &&
                    (d_tests_matches("block > comment[trailing] { a: b; }",
                                     LEAF) == 1u) &&
                    (d_tests_matches("command > comment[trailing] "
-                                    "{ a: b; }", LEAF) == 1u),
+                                    "{ a: b; }",
+                                    LEAF) == 1u),
                    "comments beneath the file, a block, and a command");
     d_tests_check(d_tests_matches("command[unpaired], block[unclosed], "
-                                  "refusal { a: b; }", LEAF) == 0u,
+                                  "refusal { a: b; }",
+                                  LEAF) == 0u,
                   "a sound file has nothing unpaired, unclosed or refused");
 
     return;
@@ -311,7 +353,8 @@ d_tests_broken
   - a generated file is marked, and given no tree
 */
 static
-void d_tests_broken(void)
+void
+d_tests_broken(void)
 {
     printf("broken\n");
 
@@ -329,46 +372,71 @@ void d_tests_broken(void)
                     == 1u),
                    "a closer passing over a block closes its own");
 
-    struct dj_node_tree* const tree = d_node_tree_new();
-    struct dj_ext_cmake_stats  stats;
-    static const char         text[] = "set(a)\nset(b \"c\n";
+    struct dj_node_tree* const tree   = d_node_tree_new();
+    struct dj_ext_cmake_stats  stats  = {0};
+    static const char          text[] = "set(a)\nset(b \"c\n";
 
-    (void)d_ext_cmake_build(tree, D_DSS_NO_INDEX, text, sizeof(text) - 1u,
-                            NULL, &stats);
+    (void)d_ext_cmake_build(tree,
+                            D_DSS_NO_INDEX,
+                            text,
+                            sizeof(text) - 1u,
+                            NULL,
+                            &stats);
 
-    const uint32_t refusal = d_tests_find(tree, "refusal", 0u);
+    const uint32_t refusal = d_tests_find(tree,
+                                          "refusal",
+                                          0u);
 
-    d_tests_check( (stats.refused) && (stats.commands == 1u) &&
-                   (refusal != D_DSS_NO_INDEX) &&
-                   (d_node_at(tree, refusal)->line == 2u) &&
-                   (d_node_at(tree, refusal)->start_column == 7u) &&
-                   (strstr(d_node_text(tree, d_node_at(tree, refusal)->text),
-                           "never closed") != NULL),
+    d_tests_check( ( (stats.refused)                          &&
+                     (stats.commands == 1u)                   &&
+                     (refusal != D_DSS_NO_INDEX)              &&
+                     (d_node_at(tree,
+                                refusal)->line == 2u)         &&
+                     (d_node_at(tree,
+                                refusal)->start_column == 7u) &&
+                     (strstr(d_node_text(tree,
+                                         d_node_at(tree,
+                                                   refusal)->text),
+                             "never closed") != NULL) ),
                    "a refusal says where and why, after what came before");
     d_node_tree_free(tree);
 
     struct dj_node_tree* const generated = d_node_tree_new();
-    static const char         install[] =
+    static const char          install[] =
         "# Install script for directory: D:/x\nset(a)\n";
 
-    const uint32_t file = d_ext_cmake_build(generated, D_DSS_NO_INDEX,
-                                            install, sizeof(install) - 1u,
-                                            NULL, &stats);
+    const uint32_t file = d_ext_cmake_build(generated,
+                                            D_DSS_NO_INDEX,
+                                            install,
+                                            sizeof(install) - 1u,
+                                            NULL,
+                                            &stats);
 
     d_tests_check( (stats.generated) &&
-                   (d_tests_attribute(generated, file, "generated")) &&
-                   (d_tests_is(generated, file, "lang", "cmake")) &&
-                   (d_tests_find(generated, "command", 0u)
+                   (d_tests_attribute(generated,
+                                      file,
+                                      "generated")) &&
+                   (d_tests_is(generated,
+                               file,
+                               "lang",
+                               "cmake")) &&
+                   (d_tests_find(generated,
+                                 "command",
+                                 0u)
                     == D_DSS_NO_INDEX),
                    "a generated file is marked, and given no tree");
     d_node_tree_free(generated);
 
     struct dj_node_tree* const listed = d_node_tree_new();
 
-    (void)d_ext_cmake_build(listed, D_DSS_NO_INDEX, "set(a)\n", 7u,
+    (void)d_ext_cmake_build(listed,
+                            D_DSS_NO_INDEX,
+                            "set(a)\n",
+                            7u,
                             "out/CMakeFiles/3.28/CMakeCCompiler.cmake",
                             &stats);
-    d_tests_check(stats.generated, "...as is any file under CMakeFiles");
+    d_tests_check(stats.generated,
+                  "...as is any file under CMakeFiles");
     d_node_tree_free(listed);
 
     return;
@@ -380,33 +448,51 @@ d_tests_geometry
   - a node's line, columns and width are its first line's
 */
 static
-void d_tests_geometry(void)
+void
+d_tests_geometry(void)
 {
     struct dj_node_tree* const tree = d_node_tree_new();
 
     printf("geometry\n");
 
-    (void)d_ext_cmake_build(tree, D_DSS_NO_INDEX, LEAF, sizeof(LEAF) - 1u,
-                            NULL, NULL);
+    (void)d_ext_cmake_build(tree,
+                            D_DSS_NO_INDEX,
+                            LEAF,
+                            sizeof(LEAF) - 1u,
+                            NULL,
+                            NULL);
 
     const struct dj_node* const command =
-        d_node_at(tree, d_tests_find(tree, "command", 3u));
+        d_node_at(tree,
+                  d_tests_find(tree,
+                               "command",
+                               3u));
     const struct dj_node* const quoted =
-        d_node_at(tree, d_tests_find(tree, "argument", 11u));
+        d_node_at(tree,
+                  d_tests_find(tree,
+                               "argument",
+                               11u));
     const struct dj_node* const spanning =
-        d_node_at(tree, d_tests_find(tree, "command", 8u));
+        d_node_at(tree,
+                  d_tests_find(tree,
+                               "command",
+                               8u));
 
-    d_tests_check( (command) && (command->line == 7u) &&
-                   (command->start_column == 9u) &&
-                   (command->width == 24u) && (command->end_column == 32u),
+    d_tests_check( ( (command)                     &&
+                     (command->line == 7u)         &&
+                     (command->start_column == 9u) &&
+                     (command->width == 24u)       &&
+                     (command->end_column == 32u) ),
                    "a one-line command's place and width");
-    d_tests_check( (quoted) && (quoted->line == 7u) &&
-                   (quoted->start_column == 20u) &&
-                   (quoted->width == 12u),
+    d_tests_check( ( (quoted)                      &&
+                     (quoted->line == 7u)          &&
+                     (quoted->start_column == 20u) &&
+                     (quoted->width == 12u) ),
                    "an argument's place and width, quotes and all");
-    d_tests_check( (spanning) && (spanning->line == 12u) &&
-                   (spanning->start_column == 5u) &&
-                   (spanning->width == 23u),
+    d_tests_check( ( (spanning)                     &&
+                     (spanning->line == 12u)        &&
+                     (spanning->start_column == 5u) &&
+                     (spanning->width == 23u) ),
                    "a command spanning lines is measured on its first");
     d_node_tree_free(tree);
 
@@ -420,31 +506,74 @@ d_tests_relocation
     own, the new one last
 */
 static
-void d_tests_relocation(void)
+void
+d_tests_relocation(void)
 {
     struct dj_node_tree* const tree = d_node_tree_new();
 
     printf("relocation\n");
 
-    const uint32_t first  = d_node_add(tree, D_DSS_NO_INDEX, "file");
-    const uint32_t second = d_node_add(tree, first, "command");
+    const uint32_t first  = d_node_add(tree,
+                                       D_DSS_NO_INDEX,
+                                       "file");
+    const uint32_t second = d_node_add(tree,
+                                       first,
+                                       "command");
 
-    (void)d_node_set_attribute(tree, first, "path", "a/b.cmake");
-    (void)d_node_set_attribute(tree, first, "top", "tools");
-    (void)d_node_set_attribute(tree, second, "name", "set");
-    (void)d_node_set_attribute(tree, first, "lang", "cmake");
-    (void)d_node_set_attribute(tree, second, "depth", "0");
-    (void)d_node_set_attribute(tree, first, "generated", NULL);
+    (void)d_node_set_attribute(tree,
+                               first,
+                               "path",
+                               "a/b.cmake");
+    (void)d_node_set_attribute(tree,
+                               first,
+                               "top",
+                               "tools");
+    (void)d_node_set_attribute(tree,
+                               second,
+                               "name",
+                               "set");
+    (void)d_node_set_attribute(tree,
+                               first,
+                               "lang",
+                               "cmake");
+    (void)d_node_set_attribute(tree,
+                               second,
+                               "depth",
+                               "0");
+    (void)d_node_set_attribute(tree,
+                               first,
+                               "generated",
+                               NULL);
 
-    d_tests_check( (d_node_at(tree, first)->attribute_count == 4u) &&
-                   d_tests_is(tree, first, "path", "a/b.cmake") &&
-                   d_tests_is(tree, first, "top", "tools") &&
-                   d_tests_is(tree, first, "lang", "cmake") &&
-                   d_tests_is(tree, first, "generated", ""),
+    d_tests_check( (d_node_at(tree,
+                              first)->attribute_count == 4u) &&
+                   d_tests_is(tree,
+                              first,
+                              "path",
+                              "a/b.cmake") &&
+                   d_tests_is(tree,
+                              first,
+                              "top",
+                              "tools") &&
+                   d_tests_is(tree,
+                              first,
+                              "lang",
+                              "cmake") &&
+                   d_tests_is(tree,
+                              first,
+                              "generated",
+                              ""),
                    "every attribute of a relocated run is kept");
-    d_tests_check( (d_node_at(tree, second)->attribute_count == 2u) &&
-                   d_tests_is(tree, second, "name", "set") &&
-                   d_tests_is(tree, second, "depth", "0"),
+    d_tests_check( (d_node_at(tree,
+                              second)->attribute_count == 2u) &&
+                   d_tests_is(tree,
+                              second,
+                              "name",
+                              "set") &&
+                   d_tests_is(tree,
+                              second,
+                              "depth",
+                              "0"),
                    "...and the other node's are untouched");
     d_node_tree_free(tree);
 
@@ -456,15 +585,19 @@ d_tests_write
   Writes a text to a file, making the directories on its way.
 */
 static
-bool d_tests_write(
+bool
+d_tests_write(
     const char* _path,
     const char* _text
 )
 {
-    FILE* const out = fopen(_path, "wb");
+    FILE* const out = fopen(_path,
+                            "wb");
     bool        ok  = (out != NULL);
 
-    ok = ok && (fputs(_text, out) >= 0);
+    ok = ( (ok)              &&
+           (fputs(_text,
+                  out) >= 0) );
 
     // a stream that fails to close has not written what it held
     if ( (out) &&
@@ -484,7 +617,8 @@ d_tests_banner
   - delimiters in `#` comments
 */
 static
-void d_tests_banner(
+void
+d_tests_banner(
     const char* _work
 )
 {
@@ -505,9 +639,9 @@ void d_tests_banner(
 "# helpers\n"
 "# ============================================================================\n";
 
-    char root[512];
-    char path[640];
-    bool made = true;
+    char root[512] = {0};
+    char path[640] = {0};
+    bool made      = true;
 
     printf("banner\n");
 
@@ -522,45 +656,79 @@ void d_tests_banner(
 
     for (size_t at = 0; at < (sizeof(steps) / sizeof(steps[0])); ++at)
     {
-        (void)snprintf(path, sizeof(path), "%s/%s", _work, steps[at]);
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/%s",
+                       _work,
+                       steps[at]);
 
         // a directory that is there already is made
         if (d_fs_kind_of(path) != D_FS_KIND_DIRECTORY)
         {
-            made = made && (D_TESTS_MKDIR(path) == 0);
+            made = ( (made)                     &&
+                     (D_TESTS_MKDIR(path) == 0) );
         }
     }
 
-    (void)snprintf(root, sizeof(root), "%s/build/cmake", _work);
-    (void)snprintf(path, sizeof(path),
+    (void)snprintf(root,
+                   sizeof(root),
+                   "%s/build/cmake",
+                   _work);
+    (void)snprintf(path,
+                   sizeof(path),
                    "%s/config/testing/djinterp/tools/dawk/CMakeLists.txt",
                    root);
-    d_tests_check(made && d_tests_write(path, text), "the file is written");
+    d_tests_check(( (made)                &&
+                    (d_tests_write(path,
+                                   text)) ),
+                  "the file is written");
 
     struct dj_node_tree* const tree   = d_node_tree_new();
-    const uint32_t            banner = d_banner_build(tree, path, root);
-    const uint32_t            file   = (banner != D_DSS_NO_INDEX)
-                                     ? d_node_at(tree, banner)->parent
-                                     : D_DSS_NO_INDEX;
+    const uint32_t             banner = d_banner_build(tree,
+                                                       path,
+                                                       root);
+    const uint32_t             file   = (banner != D_DSS_NO_INDEX)
+                                      ? d_node_at(tree,
+                                                  banner)->parent
+                                      : D_DSS_NO_INDEX;
 
-    d_tests_check(banner != D_DSS_NO_INDEX, "a `#` banner is a banner");
-    d_tests_check( d_tests_is(tree, file, "top", "tools") &&
-                   d_tests_is(tree, file, "root", "build/cmake") &&
-                   d_tests_is(tree, file, "path",
-                              "config/testing/djinterp/tools/dawk/"
-                              "CMakeLists.txt") &&
-                   d_tests_is(tree, file, "name", "CMakeLists.txt"),
-                   "the file's root, path, name and subsystem");
+    d_tests_check(banner != D_DSS_NO_INDEX,
+                  "a `#` banner is a banner");
+    d_tests_check(d_tests_is(tree,
+                             file,
+                             "top",
+                             "tools") &&
+                  d_tests_is(tree,
+                             file,
+                             "root",
+                             "build/cmake") &&
+                  d_tests_is(tree,
+                             file,
+                             "path",
+                             "config/testing/djinterp/tools/dawk/"
+                             "CMakeLists.txt") &&
+                  d_tests_is(tree,
+                             file,
+                             "name",
+                             "CMakeLists.txt"),
+                  "the file's root, path, name and subsystem");
 
-    const uint32_t tag   = d_tests_find(tree, "tag", 0u);
-    const uint32_t close = d_tests_find(tree, "rule", 1u);
+    const uint32_t tag    = d_tests_find(tree,
+                                         "tag",
+                                         0u);
+    const uint32_t close  = d_tests_find(tree,
+                                         "rule",
+                                         1u);
     size_t         fields = 0;
 
     for (uint32_t at = 0; at < (uint32_t)d_node_count(tree); ++at)
     {
-        const struct dj_node* const node = d_node_at(tree, at);
+        const struct dj_node* const node = d_node_at(tree,
+                                                     at);
 
-        if ( (strcmp(d_node_name(tree, node->type), "field") == 0) &&
+        if ( (strcmp(d_node_name(tree,
+                                 node->type),
+                     "field") == 0) &&
              (node->present) )
         {
             fields++;
@@ -568,18 +736,31 @@ void d_tests_banner(
     }
 
     d_tests_check( (tag != D_DSS_NO_INDEX) &&
-                   (strcmp(d_node_text(tree, d_node_at(tree, tag)->text),
+                   (strcmp(d_node_text(tree,
+                                       d_node_at(tree,
+                                                 tag)->text),
                            "tools") == 0) &&
-                   (d_node_at(tree, tag)->start_column == 13u),
+                   (d_node_at(tree,
+                              tag)->start_column == 13u),
                    "the title's tag, where C's would be");
     d_tests_check( (fields == 5u) &&
                    (close != D_DSS_NO_INDEX) &&
-                   (d_node_at(tree, close)->line == 10u) &&
-                   d_tests_is(tree, close, "position", "close"),
+                   (d_node_at(tree,
+                              close)->line == 10u) &&
+                   d_tests_is(tree,
+                              close,
+                              "position",
+                              "close"),
                    "every field read, and the closing rule");
-    d_tests_check(d_section_build_marked(tree, file, path, "#") == 2u,
+    d_tests_check(d_section_build_marked(tree,
+                                         file,
+                                         path,
+                                         "#") == 2u,
                   "`#` delimiters, of both forms");
-    d_tests_check(d_section_build_marked(tree, file, path, "//") == 0u,
+    d_tests_check(d_section_build_marked(tree,
+                                         file,
+                                         path,
+                                         "//") == 0u,
                   "...which are not C's");
     d_node_tree_free(tree);
 
@@ -590,12 +771,13 @@ void d_tests_banner(
 main
   Runs the checks, writing into the directory given or the current one.
 */
-int main(
-    int    argc,
-    char** argv
+int
+main(
+    int    _argc,
+    char** _argv
 )
 {
-    const char* const work = (argc > 1) ? argv[1] : ".";
+    const char* const work = (_argc > 1) ? _argv[1] : ".";
 
     d_tests_claims();
     d_tests_selectors();
@@ -604,7 +786,9 @@ int main(
     d_tests_relocation();
     d_tests_banner(work);
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

@@ -4,7 +4,8 @@
 #include <stddef.h>  // NULL
 
 
-struct dj_git_history* d_git_read(
+struct dj_git_history*
+d_git_read(
     const char* _root
 )
 {
@@ -13,7 +14,8 @@ struct dj_git_history* d_git_read(
     return NULL;
 }
 
-bool d_git_build(
+bool
+d_git_build(
     const struct dj_git_history* _history,
     struct dj_node_tree*         _tree,
     uint32_t                     _file,
@@ -28,7 +30,8 @@ bool d_git_build(
     return false;
 }
 
-void d_git_free(
+void
+d_git_free(
     struct dj_git_history* _history
 )
 {

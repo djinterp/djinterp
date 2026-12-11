@@ -43,7 +43,7 @@ TABLE OF CONTENTS
 #include <stdint.h>   // uint32_t
 
 // djinterp
-#include "./dss.h"      // D_DSS_NO_INDEX
+#include "./dss.h"                     // D_DSS_NO_INDEX
 #include "../../c/text/text_intern.h"  // dj_text_intern
 
 
@@ -104,38 +104,52 @@ struct dj_node_tree;
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
-struct dj_node_tree* d_node_tree_new(void);
+struct dj_node_tree*
+d_node_tree_new(void);
+
 // a tree naming its types and attributes in a table it does not own, so
 // a sheet bound to the same table compares names as integers
-struct dj_node_tree* d_node_tree_new_shared(
+struct dj_node_tree*
+d_node_tree_new_shared(
     struct dj_text_intern* _symbols
 );
-void d_node_tree_free(
+
+void
+d_node_tree_free(
     struct dj_node_tree* _tree
 );
-void d_node_tree_clear(
+
+void
+d_node_tree_clear(
     struct dj_node_tree* _tree
 );
 
 // 2.2    Construction
 //------------------------------------------------------------------------------
-uint32_t d_node_intern(
+uint32_t
+d_node_intern(
     struct dj_node_tree* _tree,
     const char*          _text,
     size_t               _length
 );
-uint32_t d_node_add(
+
+uint32_t
+d_node_add(
     struct dj_node_tree* _tree,
     uint32_t             _parent,
     const char*          _type
 );
-bool d_node_set_attribute(
+
+bool
+d_node_set_attribute(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     const char*          _value
 );
-bool d_node_set_text(
+
+bool
+d_node_set_text(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _text,
@@ -144,37 +158,52 @@ bool d_node_set_text(
 
 // 2.3    Inspection
 //------------------------------------------------------------------------------
-size_t d_node_count(
+size_t
+d_node_count(
     const struct dj_node_tree* _tree
 );
-struct dj_node* d_node_at(
+
+struct dj_node*
+d_node_at(
     struct dj_node_tree* _tree,
     uint32_t             _at
 );
-const struct dj_node_attribute* d_node_attribute_at(
+
+const struct dj_node_attribute*
+d_node_attribute_at(
     const struct dj_node_tree* _tree,
     uint32_t                   _at
 );
-const char* d_node_text(
+
+const char*
+d_node_text(
     const struct dj_node_tree* _tree,
     uint32_t                   _id
 );
+
 // a type's or attribute name's symbol; D_DSS_NO_INDEX when never seen
-uint32_t d_node_find_id(
+uint32_t
+d_node_find_id(
     const struct dj_node_tree* _tree,
     const char*                _text
 );
+
 // a text's or attribute value's id, as node->text and attribute->value hold
-uint32_t d_node_find_text(
+uint32_t
+d_node_find_text(
     const struct dj_node_tree* _tree,
     const char*                _text
 );
+
 // a type's or attribute name's text: node->type, attribute->name
-const char* d_node_name(
+const char*
+d_node_name(
     const struct dj_node_tree* _tree,
     uint32_t                   _symbol
 );
-struct dj_text_intern* d_node_tree_symbols(
+
+struct dj_text_intern*
+d_node_tree_symbols(
     const struct dj_node_tree* _tree
 );
 

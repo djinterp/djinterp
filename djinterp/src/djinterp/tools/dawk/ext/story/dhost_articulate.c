@@ -44,9 +44,11 @@
 // 1.  INTERNAL TYPES
 //==============================================================================
 
-// D_INTERNAL_STORY_PART, D_INTERNAL_STORY_RELS
-//   constant: where the story part and its relationships are taken to be.
+// D_INTERNAL_STORY_PART
+//   constant: where the story part is taken to be.
 #define D_INTERNAL_STORY_PART "story/story.xml"
+// D_INTERNAL_STORY_RELS
+//   constant: where the story part's relationships are taken to be.
 #define D_INTERNAL_STORY_RELS "story/_rels/story.xml.rels"
 
 // 1.1    State
@@ -167,21 +169,21 @@ struct dj_internal_articulate
     struct dj_zip*               zip;
     struct dj_story*             story;
     struct dj_internal_use*      uses;
-    size_t                      use_count;
+    size_t                       use_count;
     struct dj_internal_change*   changes;
-    size_t                      change_count;
+    size_t                       change_count;
     char**                       slide_parts;
-    size_t                      slide_part_count;
+    size_t                       slide_part_count;
     struct dj_internal_asset*    assets;
-    size_t                      asset_count;
+    size_t                       asset_count;
     struct dj_internal_caption*  captions;
-    size_t                      caption_count;
+    size_t                       caption_count;
     struct dj_internal_digest*   digests;
-    size_t                      digest_count;
+    size_t                       digest_count;
     struct dj_internal_placed*   placed;
-    size_t                      placed_count;
+    size_t                       placed_count;
     struct dj_internal_addition* additions;
-    size_t                      addition_count;
+    size_t                       addition_count;
     unsigned long long           seed;
 };
 
@@ -205,7 +207,8 @@ d_internal_problem
   Writes a reason into a caller's buffer, which may be NULL; always false.
 */
 static
-bool d_internal_problem(
+bool
+d_internal_problem(
     char*       _problem,
     size_t      _capacity,
     const char* _message,
@@ -231,7 +234,8 @@ d_internal_ends_with
   Whether a string ends with another, ignoring ASCII case.
 */
 static
-bool d_internal_ends_with(
+bool
+d_internal_ends_with(
     const char* _text,
     const char* _end
 )
@@ -249,7 +253,8 @@ bool d_internal_ends_with(
     {
         const char left  = _text[length - span + at];
         const char right = _end[at];
-        const char lower = ((left >= 'A') && (left <= 'Z'))
+        const char lower = ( (left >= 'A') &&
+                             (left <= 'Z') )
                          ? (char)(left - 'A' + 'a') : left;
 
         if (lower != right)
@@ -267,7 +272,8 @@ d_internal_attribute
 has no such attribute or memory ran out.
 */
 static
-char* d_internal_attribute(
+char*
+d_internal_attribute(
     const struct dj_xml_token* _token,
     const char*                _name
 )
@@ -276,7 +282,10 @@ char* d_internal_attribute(
     size_t      length = 0;
 
     // a tag without the attribute gives nothing
-    if (!d_xml_attribute(_token, _name, &raw, &length))
+    if (!d_xml_attribute(_token,
+                         _name,
+                         &raw,
+                         &length))
     {
         return NULL;
     }
@@ -286,7 +295,9 @@ char* d_internal_attribute(
     // a value that cannot be held is reported by its absence
     if (value)
     {
-        value[d_xml_decode(raw, length, value)] = '\0';
+        value[d_xml_decode(raw,
+                           length,
+                           value)] = '\0';
     }
 
     return value;
@@ -297,7 +308,8 @@ d_internal_read_part
   Reads a part as text; NULL when the package does not hold it.
 */
 static
-char* d_internal_read_part(
+char*
+d_internal_read_part(
     struct dj_zip* _zip,
     const char*    _part,
     size_t*        _out_length,
@@ -305,7 +317,8 @@ char* d_internal_read_part(
     size_t         _capacity
 )
 {
-    const size_t   index  = d_zip_find(_zip, _part);
+    const size_t   index  = d_zip_find(_zip,
+                                       _part);
     unsigned char* bytes  = NULL;
     size_t         length = 0;
 
@@ -316,7 +329,12 @@ char* d_internal_read_part(
     }
 
     // a part that cannot be read reads as nothing, saying why
-    if (!d_zip_read(_zip, index, &bytes, &length, _problem, _capacity))
+    if (!d_zip_read(_zip,
+                    index,
+                    &bytes,
+                    &length,
+                    _problem,
+                    _capacity))
     {
         return NULL;
     }
@@ -338,7 +356,8 @@ directory of the part the relationship belongs to, with `..` and `.` taken
 out.
 */
 static
-char* d_internal_resolve(
+char*
+d_internal_resolve(
     const char* _base_directory,
     const char* _target
 )
@@ -359,15 +378,20 @@ char* d_internal_resolve(
         return NULL;
     }
 
-    (void)snprintf(joined, length, "%s%s", base, absolute ? &_target[1]
-                                                          : _target);
+    (void)snprintf(joined,
+                   length,
+                   "%s%s",
+                   base,
+                   absolute ? &_target[1]
+                            : _target);
 
     size_t used = 0;
 
     // each segment is copied, `.` dropped and `..` taking back the last
     for (const char* at = joined; *at != '\0';)
     {
-        const char*  slash = strchr(at, '/');
+        const char*  slash = strchr(at,
+                                    '/');
         const size_t span  = (slash) ? (size_t)(slash - at) : strlen(at);
 
         if ( (span == 2u) &&
@@ -383,8 +407,9 @@ char* d_internal_resolve(
 
             used = (used > 0) ? (used - 1u) : 0u;
         }
-        else if ( (span > 0) &&
-                  !( (span == 1u) && (at[0] == '.') ) )
+        else if ( (span > 0)                            &&
+                  (!( (span == 1u)   &&
+                      (at[0] == '.') )) )
         {
             // a segment is joined to what is there with a `/`
             if (used > 0)
@@ -392,7 +417,9 @@ char* d_internal_resolve(
                 out[used++] = '/';
             }
 
-            memcpy(&out[used], at, span);
+            memcpy(&out[used],
+                   at,
+                   span);
             used += span;
         }
 
@@ -412,12 +439,14 @@ receives the part's directory, with its `/`, which its relative targets are
 read against.
 */
 static
-char* d_internal_rels_of(
+char*
+d_internal_rels_of(
     const char* _part,
     char**      _out_directory
 )
 {
-    const char* const slash     = strrchr(_part, '/');
+    const char* const slash     = strrchr(_part,
+                                          '/');
     const size_t      directory = (slash) ? (size_t)(slash - _part) + 1u : 0u;
     const size_t      length    = strlen(_part) + sizeof("_rels/.rels");
     char* const       rels      = malloc(length);
@@ -433,9 +462,15 @@ char* d_internal_rels_of(
         return NULL;
     }
 
-    memcpy(dir, _part, directory);
+    memcpy(dir,
+           _part,
+           directory);
     dir[directory] = '\0';
-    (void)snprintf(rels, length, "%s_rels/%s.rels", dir, &_part[directory]);
+    (void)snprintf(rels,
+                   length,
+                   "%s_rels/%s.rels",
+                   dir,
+                   &_part[directory]);
     *_out_directory = dir;
 
     return rels;
@@ -452,7 +487,8 @@ d_internal_md5
 safeguard here, only a value to keep in step.
 */
 static
-void d_internal_md5(
+void
+d_internal_md5(
     const unsigned char* _bytes,
     size_t               _length,
     unsigned char*       _out
@@ -492,8 +528,8 @@ void d_internal_md5(
 
     for (size_t block = 0; block < blocks; ++block)
     {
-        unsigned char chunk[64];
-        unsigned long words[16];
+        unsigned char chunk[64] = {0};
+        unsigned long words[16] = {0};
 
         // each byte of the block is the message's, the pad's or the length's
         for (size_t at = 0; at < 64u; ++at)
@@ -590,7 +626,8 @@ upper-case hex, and base64 without its padding, which a padded value still
 begins with.
 */
 static
-void d_internal_spell(
+void
+d_internal_spell(
     const unsigned char* _digest,
     char                 _lower[33],
     char                 _upper[33],
@@ -622,7 +659,7 @@ void d_internal_spell(
              ((unsigned long)_digest[at] << 16)                         |
             (((at + 1u) < 16u) ? ((unsigned long)_digest[at + 1u] << 8) : 0ul) |
             (((at + 2u) < 16u) ? (unsigned long)_digest[at + 2u] : 0ul);
-        const size_t  count = ((at + 3u) <= 16u) ? 4u : 2u;
+        const size_t        count = ((at + 3u) <= 16u) ? 4u : 2u;
 
         for (size_t digit = 0; digit < count; ++digit)
         {
@@ -647,7 +684,8 @@ part, with the part it targets.  A type is "media" itself or a URI ending in
 "/media"; an external target is not a part of the package and is skipped.
 */
 static
-bool d_internal_each_media(
+bool
+d_internal_each_media(
     struct dj_zip* _zip,
     const char*    _rels,
     const char*    _directory,
@@ -656,7 +694,11 @@ bool d_internal_each_media(
 )
 {
     size_t      length = 0;
-    char* const text   = d_internal_read_part(_zip, _rels, &length, NULL, 0);
+    char* const text   = d_internal_read_part(_zip,
+                                              _rels,
+                                              &length,
+                                              NULL,
+                                              0);
     bool        ok     = true;
 
     // a part with no relationship part uses nothing
@@ -665,36 +707,50 @@ bool d_internal_each_media(
         return true;
     }
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
+    struct dj_xml       xml   = {0};
+    struct dj_xml_token token = {0};
 
-    d_xml_begin(&xml, text, length);
+    d_xml_begin(&xml,
+                text,
+                length);
 
     while ( (ok) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // only a Relationship element says anything
         if ( ( (token.kind != D_XML_START) &&
                (token.kind != D_XML_EMPTY) ) ||
-             (!d_xml_is(&token, "Relationship")) )
+             (!d_xml_is(&token,
+                        "Relationship")) )
         {
             continue;
         }
 
-        char* const type   = d_internal_attribute(&token, "Type");
-        char* const target = d_internal_attribute(&token, "Target");
-        char* const mode   = d_internal_attribute(&token, "TargetMode");
+        char* const type   = d_internal_attribute(&token,
+                                                  "Type");
+        char* const target = d_internal_attribute(&token,
+                                                  "Target");
+        char* const mode   = d_internal_attribute(&token,
+                                                  "TargetMode");
 
         // a media relationship to a part of the package is visited
-        if ( (type)                                              &&
-             (target)                                            &&
-             ( (strcmp(type, "media") == 0) ||
-               (d_internal_ends_with(type, "/media")) )          &&
-             ( (!mode) || (strcmp(mode, "External") != 0) ) )
+        if ( (type)                               &&
+             (target)                             &&
+             ( (strcmp(type,
+                       "media") == 0)           ||
+               (d_internal_ends_with(type,
+                                     "/media")) ) &&
+             ( (!mode)                   ||
+               (strcmp(mode,
+                       "External") != 0) ) )
         {
-            char* const part = d_internal_resolve(_directory, target);
+            char* const part = d_internal_resolve(_directory,
+                                                  target);
 
-            ok = (part) && _visit(_user, part);
+            ok = ( (part)         &&
+                   (_visit(_user,
+                           part)) );
             free(part);
         }
 
@@ -713,7 +769,8 @@ d_internal_count_use
   Counts one use of a media part, as d_internal_each_media visits it.
 */
 static
-bool d_internal_count_use(
+bool
+d_internal_count_use(
     void*       _user,
     const char* _part
 )
@@ -723,7 +780,8 @@ bool d_internal_count_use(
     for (size_t at = 0; at < state->use_count; ++at)
     {
         // a part counted before is counted again
-        if (strcmp(state->uses[at].part, _part) == 0)
+        if (strcmp(state->uses[at].part,
+                   _part) == 0)
         {
             state->uses[at].count++;
 
@@ -732,7 +790,8 @@ bool d_internal_count_use(
     }
 
     struct dj_internal_use* const grown =
-        realloc(state->uses, (state->use_count + 1u) * sizeof(*grown));
+        realloc(state->uses,
+                (state->use_count + 1u) * sizeof(*grown));
     char* const part = malloc(strlen(_part) + 1u);
 
     // report the failure rather than miscounting
@@ -745,7 +804,9 @@ bool d_internal_count_use(
         return false;
     }
 
-    memcpy(part, _part, strlen(_part) + 1u);
+    memcpy(part,
+           _part,
+           strlen(_part) + 1u);
     grown[state->use_count].part  = part;
     grown[state->use_count].count = 1u;
     state->uses                   = grown;
@@ -761,18 +822,22 @@ layout's, a master's, the story's own.  What the count is for is refusing to
 replace a part through one slide that something else also shows.
 */
 static
-bool d_internal_count_uses(
+bool
+d_internal_count_uses(
     struct dj_internal_articulate* _state
 )
 {
     for (size_t at = 0; at < d_zip_count(_state->zip); ++at)
     {
-        const char* const name = d_zip_name(_state->zip, at);
-        const char* const rels = strstr(name, "_rels/");
+        const char* const name = d_zip_name(_state->zip,
+                                            at);
+        const char* const rels = strstr(name,
+                                        "_rels/");
 
         // only a relationship part relates anything
         if ( (!rels) ||
-             (!d_internal_ends_with(name, ".rels")) )
+             (!d_internal_ends_with(name,
+                                    ".rels")) )
         {
             continue;
         }
@@ -786,11 +851,16 @@ bool d_internal_count_uses(
             return false;
         }
 
-        memcpy(base, name, directory);
+        memcpy(base,
+               name,
+               directory);
         base[directory] = '\0';
 
-        const bool ok = d_internal_each_media(_state->zip, name, base,
-                                              d_internal_count_use, _state);
+        const bool ok = d_internal_each_media(_state->zip,
+                                              name,
+                                              base,
+                                              d_internal_count_use,
+                                              _state);
 
         free(base);
 
@@ -809,7 +879,8 @@ d_internal_add_part
   Appends a slide part to the list being built.
 */
 static
-bool d_internal_add_part(
+bool
+d_internal_add_part(
     struct dj_internal_slide_part** _parts,
     size_t*                         _count,
     char*                           _part,
@@ -818,7 +889,8 @@ bool d_internal_add_part(
 )
 {
     struct dj_internal_slide_part* const grown =
-        realloc(*_parts, (*_count + 1u) * sizeof(*grown));
+        realloc(*_parts,
+                (*_count + 1u) * sizeof(*grown));
 
     // report the failure rather than losing a slide
     if (!grown)
@@ -843,38 +915,50 @@ d_internal_relationship_target
 does not have.
 */
 static
-char* d_internal_relationship_target(
+char*
+d_internal_relationship_target(
     struct dj_zip* _zip,
     const char*    _id
 )
 {
     size_t      length = 0;
-    char* const text   = d_internal_read_part(_zip, D_INTERNAL_STORY_RELS,
-                                              &length, NULL, 0);
+    char* const text   = d_internal_read_part(_zip,
+                                              D_INTERNAL_STORY_RELS,
+                                              &length,
+                                              NULL,
+                                              0);
     char*       found  = NULL;
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
+    struct dj_xml       xml   = {0};
+    struct dj_xml_token token = {0};
 
-    d_xml_begin(&xml, text, (text) ? length : 0u);
+    d_xml_begin(&xml,
+                text,
+                (text) ? length : 0u);
 
     while ( (!found) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // only a Relationship element with this id is the answer
         if ( ( (token.kind == D_XML_START) ||
                (token.kind == D_XML_EMPTY) ) &&
-             (d_xml_is(&token, "Relationship")) )
+             (d_xml_is(&token,
+                       "Relationship")) )
         {
-            char* const id = d_internal_attribute(&token, "Id");
+            char* const id = d_internal_attribute(&token,
+                                                  "Id");
 
             // the target is taken when the id is the one asked for
             if ( (id) &&
-                 (strcmp(id, _id) == 0) )
+                 (strcmp(id,
+                         _id) == 0) )
             {
-                char* const target = d_internal_attribute(&token, "Target");
+                char* const target = d_internal_attribute(&token,
+                                                          "Target");
 
-                found = (target) ? d_internal_resolve("story/", target)
+                found = (target) ? d_internal_resolve("story/",
+                                                      target)
                                  : NULL;
                 free(target);
             }
@@ -894,34 +978,40 @@ d_internal_slide_id
 text.
 */
 static
-char* d_internal_slide_id(
+char*
+d_internal_slide_id(
     struct dj_xml*             _xml,
     const struct dj_xml_token* _token
 )
 {
-    char* id = d_internal_attribute(_token, "r:id");
+    char* id = d_internal_attribute(_token,
+                                    "r:id");
 
     // the unprefixed attribute, then the text, are tried in turn
     if (!id)
     {
-        id = d_internal_attribute(_token, "id");
+        id = d_internal_attribute(_token,
+                                  "id");
     }
 
     if ( (!id) &&
          (_token->kind == D_XML_START) )
     {
-        struct dj_xml_token text;
+        struct dj_xml_token text = {0};
         struct dj_xml       peek = *_xml;
 
         // text directly inside the element is the id
-        if ( (d_xml_next(&peek, &text)) &&
+        if ( (d_xml_next(&peek,
+                         &text)) &&
              (text.kind == D_XML_TEXT) )
         {
             id = malloc(text.text_length + 1u);
 
             if (id)
             {
-                id[d_xml_decode(text.text, text.text_length, id)] = '\0';
+                id[d_xml_decode(text.text,
+                                text.text_length,
+                                id)] = '\0';
             }
         }
     }
@@ -937,7 +1027,8 @@ checking against a real .story.  Scenes are the <scene> elements inside
 of the story.
 */
 static
-bool d_internal_scene_slides(
+bool
+d_internal_scene_slides(
     struct dj_zip*                  _zip,
     struct dj_internal_slide_part** _parts,
     size_t*                         _count,
@@ -946,28 +1037,35 @@ bool d_internal_scene_slides(
 )
 {
     size_t      length = 0;
-    char* const text   = d_internal_read_part(_zip, D_INTERNAL_STORY_PART,
-                                              &length, _problem, _capacity);
+    char* const text   = d_internal_read_part(_zip,
+                                              D_INTERNAL_STORY_PART,
+                                              &length,
+                                              _problem,
+                                              _capacity);
 
     // a package without the story part is no Storyline story
     if (!text)
     {
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "not a Storyline package: no part",
                                   D_INTERNAL_STORY_PART);
     }
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
-    size_t             depth      = 0;
-    size_t             list_depth = 0;
-    size_t             scene      = 0;
-    bool               ok         = true;
+    struct dj_xml       xml        = {0};
+    struct dj_xml_token token      = {0};
+    size_t              depth      = 0;
+    size_t              list_depth = 0;
+    size_t              scene      = 0;
+    bool                ok         = true;
 
-    d_xml_begin(&xml, text, length);
+    d_xml_begin(&xml,
+                text,
+                length);
 
     while ( (ok) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // an end tag closes the scene list when it closes its element
         if (token.kind == D_XML_CLOSE)
@@ -990,20 +1088,24 @@ bool d_internal_scene_slides(
         // scene list holds nothing, and opens nothing
         if ( (list_depth == 0) &&
              (opens) &&
-             (d_xml_is(&token, "sceneLst")) )
+             (d_xml_is(&token,
+                       "sceneLst")) )
         {
             list_depth = depth + 1u;
         }
         else if ( (list_depth > 0) &&
-                  (d_xml_is(&token, "scene")) )
+                  (d_xml_is(&token,
+                            "scene")) )
         {
             scene++;
         }
         else if ( (list_depth > 0) &&
                   (scene > 0) &&
-                  (d_xml_is(&token, "sldId")) )
+                  (d_xml_is(&token,
+                            "sldId")) )
         {
-            char* const id     = d_internal_slide_id(&xml, &token);
+            char* const id     = d_internal_slide_id(&xml,
+                                                     &token);
             char* const target = (id) ? d_internal_relationship_target(_zip,
                                                                        id)
                                       : NULL;
@@ -1014,7 +1116,10 @@ bool d_internal_scene_slides(
             // skipped, since it names no part this driver can read
             if (target)
             {
-                ok = d_internal_add_part(_parts, _count, target, scene,
+                ok = d_internal_add_part(_parts,
+                                         _count,
+                                         target,
+                                         scene,
                                          *_count);
             }
         }
@@ -1025,7 +1130,9 @@ bool d_internal_scene_slides(
     free(text);
 
     return ok ? true
-              : d_internal_problem(_problem, _capacity, "out of memory",
+              : d_internal_problem(_problem,
+                                   _capacity,
+                                   "out of memory",
                                    NULL);
 }
 
@@ -1034,7 +1141,8 @@ d_internal_compare_parts
   Orders slide parts by the number in their names, slide2 before slide10.
 */
 static
-int d_internal_compare_parts(
+int
+d_internal_compare_parts(
     const void* _left,
     const void* _right
 )
@@ -1052,7 +1160,8 @@ d_internal_named_slides
   The fallback order: every story/slides/slideN.xml, by N.
 */
 static
-bool d_internal_named_slides(
+bool
+d_internal_named_slides(
     struct dj_zip*                  _zip,
     struct dj_internal_slide_part** _parts,
     size_t*                         _count
@@ -1062,11 +1171,14 @@ bool d_internal_named_slides(
 
     for (size_t at = 0; at < d_zip_count(_zip); ++at)
     {
-        const char* const name = d_zip_name(_zip, at);
+        const char* const name = d_zip_name(_zip,
+                                            at);
         char*             end  = NULL;
 
         // only a slide part, named by its number, is a slide
-        if ( (strncmp(name, prefix, sizeof(prefix) - 1u) != 0)   ||
+        if ( (strncmp(name,
+                      prefix,
+                      sizeof(prefix) - 1u) != 0)   ||
              (name[sizeof(prefix) - 1u] < '0')                    ||
              (name[sizeof(prefix) - 1u] > '9') )
         {
@@ -1074,11 +1186,13 @@ bool d_internal_named_slides(
         }
 
         const unsigned long number = strtoul(&name[sizeof(prefix) - 1u],
-                                             &end, 10);
+                                             &end,
+                                             10);
 
         // the number must be all that stands before .xml
         if ( (!end) ||
-             (strcmp(end, ".xml") != 0) )
+             (strcmp(end,
+                     ".xml") != 0) )
         {
             continue;
         }
@@ -1087,15 +1201,22 @@ bool d_internal_named_slides(
 
         // a name that cannot be held stops the list
         if ( (!part) ||
-             (!d_internal_add_part(_parts, _count,
-                                   memcpy(part, name, strlen(name) + 1u),
-                                   1u, (size_t)number)) )
+             (!d_internal_add_part(_parts,
+                                   _count,
+                                   memcpy(part,
+                                          name,
+                                          strlen(name) + 1u),
+                                   1u,
+                                   (size_t)number)) )
         {
             return false;
         }
     }
 
-    qsort(*_parts, *_count, sizeof(**_parts), d_internal_compare_parts);
+    qsort(*_parts,
+          *_count,
+          sizeof(**_parts),
+          d_internal_compare_parts);
 
     return true;
 }
@@ -1105,28 +1226,38 @@ d_internal_slide_name
   The name the root <sld> of a slide part gives it; "" when it gives none.
 */
 static
-char* d_internal_slide_name(
+char*
+d_internal_slide_name(
     struct dj_zip* _zip,
     const char*    _part
 )
 {
     size_t      length = 0;
-    char* const text   = d_internal_read_part(_zip, _part, &length, NULL, 0);
+    char* const text   = d_internal_read_part(_zip,
+                                              _part,
+                                              &length,
+                                              NULL,
+                                              0);
     char*       name   = NULL;
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
+    struct dj_xml       xml   = {0};
+    struct dj_xml_token token = {0};
 
-    d_xml_begin(&xml, text, (text) ? length : 0u);
+    d_xml_begin(&xml,
+                text,
+                (text) ? length : 0u);
 
     // the first element is the root, and only an <sld> root is read
-    while (d_xml_next(&xml, &token))
+    while (d_xml_next(&xml,
+                      &token))
     {
         if ( (token.kind == D_XML_START) ||
              (token.kind == D_XML_EMPTY) )
         {
-            name = (d_xml_is(&token, "sld"))
-                 ? d_internal_attribute(&token, "name")
+            name = (d_xml_is(&token,
+                             "sld"))
+                 ? d_internal_attribute(&token,
+                                        "name")
                  : NULL;
             break;
         }
@@ -1143,7 +1274,7 @@ char* d_internal_slide_name(
 struct dj_internal_slide_media
 {
     struct dj_story* story;
-    size_t          slide;
+    size_t           slide;
 };
 
 /*
@@ -1152,14 +1283,17 @@ d_internal_add_slide_media
 visits it.
 */
 static
-bool d_internal_add_slide_media(
+bool
+d_internal_add_slide_media(
     void*       _user,
     const char* _part
 )
 {
     struct dj_internal_slide_media* const target = _user;
 
-    return (d_story_add_media(target->story, target->slide, _part) !=
+    return (d_story_add_media(target->story,
+                              target->slide,
+                              _part) !=
             D_STORY_NONE);
 }
 
@@ -1168,7 +1302,8 @@ d_internal_build
   Adds every slide, with its name and its media, to the story.
 */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_internal_articulate*       _state,
     const struct dj_internal_slide_part* _parts,
     size_t                               _count
@@ -1198,11 +1333,13 @@ bool d_internal_build(
 
         struct dj_internal_slide_media target = { _state->story, slide };
 
-        const bool ok = (slide != D_STORY_NONE) &&
-                        (rels) &&
-                        d_internal_each_media(_state->zip, rels, directory,
-                                              d_internal_add_slide_media,
-                                              &target);
+        const bool ok = ( (slide != D_STORY_NONE)          &&
+                          (rels)                           &&
+                          (d_internal_each_media(_state->zip,
+                                                 rels,
+                                                 directory,
+                                                 d_internal_add_slide_media,
+                                                 &target)) );
 
         free(rels);
         free(directory);
@@ -1221,7 +1358,7 @@ bool d_internal_build(
 //==============================================================================
 // 5.  LAYERS, SOUNDS AND ASSETS
 //==============================================================================
-//   Read with the slides, and written by a save before the checksums are:
+//   read with the slides, and written by a save before the checksums are:
 // each layer of a slide, its timeline's length and its sounds; each audio
 // asset of the story part, its name, its captions and its checksum, which
 // is what ties a sound's asset to the media part it plays. A save finds
@@ -1246,7 +1383,8 @@ d_internal_copy_text
   A copy of a string; NULL when memory ran out.
 */
 static
-char* d_internal_copy_text(
+char*
+d_internal_copy_text(
     const char* _text
 )
 {
@@ -1256,7 +1394,9 @@ char* d_internal_copy_text(
     // a copy that cannot be held is reported by its absence
     if (copy)
     {
-        memcpy(copy, (_text) ? _text : "", length + 1u);
+        memcpy(copy,
+               (_text) ? _text : "",
+               length + 1u);
     }
 
     return copy;
@@ -1267,7 +1407,8 @@ d_internal_grid
   A length rounded up to the timeline's step.
 */
 static
-long d_internal_grid(
+long
+d_internal_grid(
     long _milliseconds
 )
 {
@@ -1282,7 +1423,8 @@ splitmix64 over a seed taken from the clock, the state's address and a
 count, so two runs a second apart do not repeat each other.
 */
 static
-unsigned long long d_internal_random(
+unsigned long long
+d_internal_random(
     struct dj_internal_articulate* _state
 )
 {
@@ -1308,13 +1450,14 @@ d_internal_new_guid
   A random GUID, as Storyline writes them: lower-case, version 4.
 */
 static
-void d_internal_new_guid(
+void
+d_internal_new_guid(
     struct dj_internal_articulate* _state,
     char                           _out[D_INTERNAL_GUID]
 )
 {
-    static const char digits[] = "0123456789abcdef";
-    unsigned char     bytes[16];
+    static const char digits[]  = "0123456789abcdef";
+    unsigned char     bytes[16] = {0};
 
     for (size_t at = 0; at < 16u; at += 8u)
     {
@@ -1334,7 +1477,10 @@ void d_internal_new_guid(
     for (size_t at = 0; at < 16u; ++at)
     {
         // the dashes of 8-4-4-4-12
-        if ( (at == 4u) || (at == 6u) || (at == 8u) || (at == 10u) )
+        if ( (at == 4u)  ||
+             (at == 6u)  ||
+             (at == 8u)  ||
+             (at == 10u) )
         {
             _out[used++] = '-';
         }
@@ -1354,7 +1500,8 @@ d_internal_new_word
 keys are.
 */
 static
-void d_internal_new_word(
+void
+d_internal_new_word(
     struct dj_internal_articulate* _state,
     char*                          _out,
     size_t                         _count
@@ -1383,29 +1530,40 @@ NOTE:
   A time either cannot break down is the epoch's, at no offset.
 */
 static
-void d_internal_now(
-    char   _out[40]
+void
+d_internal_now(
+    char _out[40]
 )
 {
     const time_t now   = time(NULL);
-    struct tm    local;
-    struct tm    utc;
+    struct tm    local = {0};
+    struct tm    utc   = {0};
 
-    memset(&local, 0, sizeof(local));
-    memset(&utc, 0, sizeof(utc));
+    memset(&local,
+           0,
+           sizeof(local));
+    memset(&utc,
+           0,
+           sizeof(utc));
 
 #if defined(_WIN32)
-    const bool broken = ( (localtime_s(&local, &now) == 0) &&
-                          (gmtime_s(&utc, &now) == 0) );
+    const bool broken = ( (localtime_s(&local,
+                                       &now) == 0) &&
+                          (gmtime_s(&utc,
+                                    &now) == 0) );
 #else
-    const bool broken = ( (localtime_r(&now, &local) != NULL) &&
-                          (gmtime_r(&now, &utc) != NULL) );
+    const bool broken = ( (localtime_r(&now,
+                                       &local) != NULL) &&
+                          (gmtime_r(&now,
+                                    &utc) != NULL) );
 #endif
 
     // a time that will not break down is the epoch, in UTC
     if (!broken)
     {
-        memset(&local, 0, sizeof(local));
+        memset(&local,
+               0,
+               sizeof(local));
         local.tm_year = 70;
         local.tm_mday = 1;
         utc           = local;
@@ -1413,15 +1571,24 @@ void d_internal_now(
 
     utc.tm_isdst = local.tm_isdst;
 
-    const long offset  = (long)difftime(mktime(&local), mktime(&utc));
-    const long minutes = ((offset < 0) ? -offset : offset) / 60L;
-    const int  hours   = (int)((minutes / 60L) % 24L);
-    const int  rest    = (int)(minutes % 60L);
-    char       stamp[24];
+    const long offset    = (long)difftime(mktime(&local),
+                                          mktime(&utc));
+    const long minutes   = ((offset < 0) ? -offset : offset) / 60L;
+    const int  hours     = (int)((minutes / 60L) % 24L);
+    const int  rest      = (int)(minutes % 60L);
+    char       stamp[24] = {0};
 
-    (void)strftime(stamp, sizeof(stamp), "%Y-%m-%dT%H:%M:%S", &local);
-    (void)snprintf(_out, 40u, "%.23s.0000000%c%02d:%02d", stamp,
-                   (offset < 0) ? '-' : '+', hours, rest);
+    (void)strftime(stamp,
+                   sizeof(stamp),
+                   "%Y-%m-%dT%H:%M:%S",
+                   &local);
+    (void)snprintf(_out,
+                   40u,
+                   "%.23s.0000000%c%02d:%02d",
+                   stamp,
+                   (offset < 0) ? '-' : '+',
+                   hours,
+                   rest);
 
     return;
 }
@@ -1432,7 +1599,8 @@ d_internal_hex_digest
 else.
 */
 static
-bool d_internal_hex_digest(
+bool
+d_internal_hex_digest(
     const char*    _text,
     size_t         _length,
     unsigned char* _out
@@ -1447,9 +1615,12 @@ bool d_internal_hex_digest(
     for (size_t at = 0; at < 32u; ++at)
     {
         const char    c     = _text[at];
-        const int     digit = ( (c >= '0') && (c <= '9') ) ? (c - '0')
-                            : ( (c >= 'a') && (c <= 'f') ) ? (c - 'a' + 10)
-                            : ( (c >= 'A') && (c <= 'F') ) ? (c - 'A' + 10)
+        const int     digit = ( (c >= '0') &&
+                                (c <= '9') ) ? (c - '0')
+                            : ( (c >= 'a') &&
+                                (c <= 'f') ) ? (c - 'a' + 10)
+                            : ( (c >= 'A') &&
+                                (c <= 'F') ) ? (c - 'A' + 10)
                                                            : -1;
 
         if (digit < 0)
@@ -1470,7 +1641,8 @@ d_internal_base_name
   A path's last part, after any `/` or `\`.
 */
 static
-const char* d_internal_base_name(
+const char*
+d_internal_base_name(
     const char* _path
 )
 {
@@ -1516,7 +1688,8 @@ d_internal_edit
   Records an edit; a failure to is remembered, and fails the save.
 */
 static
-void d_internal_edit(
+void
+d_internal_edit(
     struct dj_internal_edits* _edits,
     size_t                    _at,
     size_t                    _length,
@@ -1529,7 +1702,8 @@ void d_internal_edit(
         const size_t capacity = (_edits->capacity == 0) ? 16u
                                                         : (_edits->capacity * 2u);
         struct dj_internal_edit* const grown =
-            realloc(_edits->list, capacity * sizeof(*grown));
+            realloc(_edits->list,
+                    capacity * sizeof(*grown));
 
         if (!grown)
         {
@@ -1564,17 +1738,24 @@ d_internal_edit_number
   An edit putting a number in place of an attribute's value.
 */
 static
-void d_internal_edit_number(
+void
+d_internal_edit_number(
     struct dj_internal_edits* _edits,
     size_t                    _at,
     size_t                    _length,
     unsigned long long        _number
 )
 {
-    char text[32];
+    char text[32] = {0};
 
-    (void)snprintf(text, sizeof(text), "%llu", _number);
-    d_internal_edit(_edits, _at, _length, text);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%llu",
+                   _number);
+    d_internal_edit(_edits,
+                    _at,
+                    _length,
+                    text);
 
     return;
 }
@@ -1584,7 +1765,8 @@ d_internal_release_edits
   Frees the edits' texts and list.
 */
 static
-void d_internal_release_edits(
+void
+d_internal_release_edits(
     struct dj_internal_edits* _edits
 )
 {
@@ -1594,7 +1776,9 @@ void d_internal_release_edits(
     }
 
     free(_edits->list);
-    memset(_edits, 0, sizeof(*_edits));
+    memset(_edits,
+           0,
+           sizeof(*_edits));
 
     return;
 }
@@ -1604,7 +1788,8 @@ d_internal_compare_edits
   By place; an insertion before a replacement at the same place.
 */
 static
-int d_internal_compare_edits(
+int
+d_internal_compare_edits(
     const void* _a,
     const void* _b
 )
@@ -1626,7 +1811,8 @@ d_internal_apply_edits
 bytes; true when there was nothing to do.
 */
 static
-bool d_internal_apply_edits(
+bool
+d_internal_apply_edits(
     struct dj_zip*            _zip,
     size_t                    _index,
     const char*               _text,
@@ -1640,7 +1826,9 @@ bool d_internal_apply_edits(
         return !_edits->failed;
     }
 
-    qsort(_edits->list, _edits->count, sizeof(*_edits->list),
+    qsort(_edits->list,
+          _edits->count,
+          sizeof(*_edits->list),
           d_internal_compare_edits);
 
     size_t size = _length;
@@ -1673,17 +1861,25 @@ bool d_internal_apply_edits(
             return false;
         }
 
-        memcpy(&out[used], &_text[from], edit->at - from);
+        memcpy(&out[used],
+               &_text[from],
+               edit->at - from);
         used += edit->at - from;
-        memcpy(&out[used], edit->text, strlen(edit->text));
+        memcpy(&out[used],
+               edit->text,
+               strlen(edit->text));
         used += strlen(edit->text);
         from  = edit->at + edit->length;
     }
 
-    memcpy(&out[used], &_text[from], _length - from);
+    memcpy(&out[used],
+           &_text[from],
+           _length - from);
     used += _length - from;
 
-    const bool ok = d_zip_replace(_zip, _index, (const unsigned char*)out,
+    const bool ok = d_zip_replace(_zip,
+                                  _index,
+                                  (const unsigned char*)out,
                                   used);
 
     free(out);
@@ -1697,7 +1893,8 @@ d_internal_escaped
 or confuse it, as entities.  Allocated; NULL when memory ran out.
 */
 static
-char* d_internal_escaped(
+char*
+d_internal_escaped(
     const char* _value
 )
 {
@@ -1706,8 +1903,10 @@ char* d_internal_escaped(
     for (const char* at = _value; *at != '\0'; ++at)
     {
         size += (*at == '&') ? 5u
-              : (*at == '<') || (*at == '>') ? 4u
-              : (*at == '"') || (*at == '\'') ? 6u
+              : ( (*at == '<') ||
+                  (*at == '>') ) ? 4u
+              : ( (*at == '"')  ||
+                  (*at == '\'') ) ? 6u
               : 1u;
     }
 
@@ -1731,7 +1930,9 @@ char* d_internal_escaped(
 
         if (entity)
         {
-            memcpy(&out[used], entity, strlen(entity));
+            memcpy(&out[used],
+                   entity,
+                   strlen(entity));
             used += strlen(entity);
         }
         else
@@ -1751,7 +1952,8 @@ d_internal_value_at
 false when the tag has no such attribute.
 */
 static
-bool d_internal_value_at(
+bool
+d_internal_value_at(
     const struct dj_xml_token* _token,
     const char*                _text,
     const char*                _name,
@@ -1761,7 +1963,10 @@ bool d_internal_value_at(
 {
     const char* raw = NULL;
 
-    if (!d_xml_attribute(_token, _name, &raw, _length))
+    if (!d_xml_attribute(_token,
+                         _name,
+                         &raw,
+                         _length))
     {
         return false;
     }
@@ -1777,7 +1982,8 @@ d_internal_set_attribute
 tag has it.
 */
 static
-void d_internal_set_attribute(
+void
+d_internal_set_attribute(
     struct dj_internal_edits*  _edits,
     const struct dj_xml_token* _token,
     const char*                _text,
@@ -1789,7 +1995,11 @@ void d_internal_set_attribute(
     size_t length = 0;
 
     // a tag without the attribute is left without it
-    if (!d_internal_value_at(_token, _text, _name, &at, &length))
+    if (!d_internal_value_at(_token,
+                             _text,
+                             _name,
+                             &at,
+                             &length))
     {
         return;
     }
@@ -1803,7 +2013,10 @@ void d_internal_set_attribute(
         return;
     }
 
-    d_internal_edit(_edits, at, length, escaped);
+    d_internal_edit(_edits,
+                    at,
+                    length,
+                    escaped);
     free(escaped);
 
     return;
@@ -1815,7 +2028,8 @@ d_internal_set_number
 has it.
 */
 static
-void d_internal_set_number(
+void
+d_internal_set_number(
     struct dj_internal_edits*  _edits,
     const struct dj_xml_token* _token,
     const char*                _text,
@@ -1826,9 +2040,16 @@ void d_internal_set_number(
     size_t at     = 0;
     size_t length = 0;
 
-    if (d_internal_value_at(_token, _text, _name, &at, &length))
+    if (d_internal_value_at(_token,
+                            _text,
+                            _name,
+                            &at,
+                            &length))
     {
-        d_internal_edit_number(_edits, at, length, _number);
+        d_internal_edit_number(_edits,
+                               at,
+                               length,
+                               _number);
     }
 
     return;
@@ -1839,7 +2060,8 @@ d_internal_has_attribute
   Whether a tag has an attribute.
 */
 static
-bool d_internal_has_attribute(
+bool
+d_internal_has_attribute(
     const struct dj_xml_token* _token,
     const char*                _name
 )
@@ -1847,7 +2069,10 @@ bool d_internal_has_attribute(
     const char* raw    = NULL;
     size_t      length = 0;
 
-    return d_xml_attribute(_token, _name, &raw, &length);
+    return d_xml_attribute(_token,
+                           _name,
+                           &raw,
+                           &length);
 }
 
 /*
@@ -1855,7 +2080,8 @@ d_internal_long_attribute
   An attribute's value as a whole number; _fallback when it has none.
 */
 static
-long d_internal_long_attribute(
+long
+d_internal_long_attribute(
     const struct dj_xml_token* _token,
     const char*                _name,
     long                       _fallback
@@ -1864,19 +2090,26 @@ long d_internal_long_attribute(
     const char* raw    = NULL;
     size_t      length = 0;
 
-    if ( (!d_xml_attribute(_token, _name, &raw, &length)) ||
+    if ( (!d_xml_attribute(_token,
+                           _name,
+                           &raw,
+                           &length)) ||
          (length == 0)                                    ||
          (length > 20u) )
     {
         return _fallback;
     }
 
-    char digits[24];
+    char digits[24] = {0};
 
-    memcpy(digits, raw, length);
+    memcpy(digits,
+           raw,
+           length);
     digits[length] = '\0';
 
-    return strtol(digits, NULL, 10);
+    return strtol(digits,
+                  NULL,
+                  10);
 }
 
 /*
@@ -1884,7 +2117,8 @@ d_internal_guid_attribute
   An attribute's value as a GUID, lower-cased; "" when it has none.
 */
 static
-void d_internal_guid_attribute(
+void
+d_internal_guid_attribute(
     const struct dj_xml_token* _token,
     const char*                _name,
     char                       _out[D_INTERNAL_GUID]
@@ -1895,7 +2129,10 @@ void d_internal_guid_attribute(
 
     _out[0] = '\0';
 
-    if ( (!d_xml_attribute(_token, _name, &raw, &length)) ||
+    if ( (!d_xml_attribute(_token,
+                           _name,
+                           &raw,
+                           &length)) ||
          (length >= D_INTERNAL_GUID) )
     {
         return;
@@ -1905,7 +2142,8 @@ void d_internal_guid_attribute(
     {
         const char c = raw[at];
 
-        _out[at] = ( (c >= 'A') && (c <= 'Z') ) ? (char)(c - 'A' + 'a') : c;
+        _out[at] = ( (c >= 'A') &&
+                     (c <= 'Z') ) ? (char)(c - 'A' + 'a') : c;
     }
 
     _out[length] = '\0';
@@ -1973,7 +2211,8 @@ d_internal_release_map
   Frees a slide map.
 */
 static
-void d_internal_release_map(
+void
+d_internal_release_map(
     struct dj_internal_slide_map* _map
 )
 {
@@ -1991,7 +2230,9 @@ void d_internal_release_map(
     }
 
     free(_map->layers);
-    memset(_map, 0, sizeof(*_map));
+    memset(_map,
+           0,
+           sizeof(*_map));
 
     return;
 }
@@ -2001,13 +2242,15 @@ d_internal_map_layer
   A new layer at the end of the map; NULL when memory ran out.
 */
 static
-struct dj_internal_layer_map* d_internal_map_layer(
+struct dj_internal_layer_map*
+d_internal_map_layer(
     struct dj_internal_slide_map* _map,
     char*                         _name
 )
 {
     struct dj_internal_layer_map* const grown =
-        realloc(_map->layers, (_map->layer_count + 1u) * sizeof(*grown));
+        realloc(_map->layers,
+                (_map->layer_count + 1u) * sizeof(*grown));
 
     if ( (!grown) ||
          (!_name) )
@@ -2020,7 +2263,9 @@ struct dj_internal_layer_map* d_internal_map_layer(
 
     struct dj_internal_layer_map* const layer = &grown[_map->layer_count];
 
-    memset(layer, 0, sizeof(*layer));
+    memset(layer,
+           0,
+           sizeof(*layer));
     layer->name   = _name;
     layer->length = -1L;
     layer->top_z  = -1L;
@@ -2035,7 +2280,8 @@ d_internal_map_timed
   A new object at the end of a layer; NULL when memory ran out.
 */
 static
-struct dj_internal_timed* d_internal_map_timed(
+struct dj_internal_timed*
+d_internal_map_timed(
     struct dj_internal_layer_map* _layer
 )
 {
@@ -2046,7 +2292,8 @@ struct dj_internal_timed* d_internal_map_timed(
                               ? 16u
                               : (_layer->timed_capacity * 2u);
         struct dj_internal_timed* const grown =
-            realloc(_layer->timed, capacity * sizeof(*grown));
+            realloc(_layer->timed,
+                    capacity * sizeof(*grown));
 
         if (!grown)
         {
@@ -2059,7 +2306,9 @@ struct dj_internal_timed* d_internal_map_timed(
 
     struct dj_internal_timed* const timed = &_layer->timed[_layer->timed_count];
 
-    memset(timed, 0, sizeof(*timed));
+    memset(timed,
+           0,
+           sizeof(*timed));
     timed->start = -1L;
     _layer->timed_count++;
 
@@ -2071,18 +2320,23 @@ d_internal_named
   Whether an element's local name, held by start and length, is _name.
 */
 static
-bool d_internal_named(
+bool
+d_internal_named(
     const char* _start,
     size_t      _length,
     const char* _name
 )
 {
-    const char* const colon = memchr(_start, ':', _length);
+    const char* const colon = memchr(_start,
+                                     ':',
+                                     _length);
     const char* const local = (colon) ? (colon + 1) : _start;
     const size_t      size  = _length - (size_t)(local - _start);
 
-    return (strlen(_name) == size) &&
-           (memcmp(local, _name, size) == 0);
+    return ( (strlen(_name) == size) &&
+             (memcmp(local,
+                     _name,
+                     size) == 0) );
 }
 
 /*
@@ -2093,14 +2347,15 @@ each layer's; an element directly in a layer's shape list is an object on
 it, and the first timeline context in its <tmCtxLst> its timeline.
 */
 static
-bool d_internal_map_slide(
+bool
+d_internal_map_slide(
     const char*                   _text,
     size_t                        _length,
     struct dj_internal_slide_map* _out
 )
 {
-    struct dj_xml       xml;
-    struct dj_xml_token token;
+    struct dj_xml       xml      = {0};
+    struct dj_xml_token token    = {0};
     const char**        names    = NULL;
     size_t*             sizes    = NULL;
     size_t              depth    = 0;
@@ -2113,11 +2368,16 @@ bool d_internal_map_slide(
     struct dj_internal_layer_map* layer = NULL;
     struct dj_internal_timed*     timed = NULL;
 
-    memset(_out, 0, sizeof(*_out));
-    d_xml_begin(&xml, _text, _length);
+    memset(_out,
+           0,
+           sizeof(*_out));
+    d_xml_begin(&xml,
+                _text,
+                _length);
 
     while ( (ok) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // an end tag: the element it closes, and what closing it ends
         if (token.kind == D_XML_CLOSE)
@@ -2155,39 +2415,52 @@ bool d_internal_map_slide(
 
         // the base layer: the slide itself
         if ( (here == 0L) &&
-             (d_xml_is(&token, "sld")) )
+             (d_xml_is(&token,
+                       "sld")) )
         {
-            layer = d_internal_map_layer(_out, d_internal_copy_text(""));
+            layer = d_internal_map_layer(_out,
+                                         d_internal_copy_text(""));
             owner = 0L;
             ok    = (layer != NULL);
         }
         // a layer over it
         else if ( (here == 2L) &&
-                  (d_xml_is(&token, "sldLayer")) &&
-                  (d_internal_named(names[1], sizes[1], "sldLayerLst")) )
+                  (d_xml_is(&token,
+                            "sldLayer")) &&
+                  (d_internal_named(names[1],
+                                    sizes[1],
+                                    "sldLayerLst")) )
         {
-            char* const name = d_internal_attribute(&token, "name");
+            char* const name = d_internal_attribute(&token,
+                                                    "name");
 
-            layer = d_internal_map_layer(_out, (name) ? name
-                                                      : d_internal_copy_text(""));
+            layer = d_internal_map_layer(_out,
+                                         (name) ? name
+                                                : d_internal_copy_text(""));
             owner = 2L;
             ok    = (layer != NULL);
         }
         // a layer's timeline: its length
         else if ( (owner >= 0L) &&
                   (here == owner + 1L) &&
-                  (d_xml_is(&token, "tmProps")) &&
+                  (d_xml_is(&token,
+                            "tmProps")) &&
                   (!layer->has_length) )
         {
-            layer->has_length = d_internal_value_at(&token, _text, "min",
+            layer->has_length = d_internal_value_at(&token,
+                                                    _text,
+                                                    "min",
                                                     &layer->length_at,
                                                     &layer->length_length);
-            layer->length     = d_internal_long_attribute(&token, "min", -1L);
+            layer->length     = d_internal_long_attribute(&token,
+                                                          "min",
+                                                          -1L);
         }
         // a layer's shape list
         else if ( (owner >= 0L) &&
                   (here == owner + 1L) &&
-                  (d_xml_is(&token, "shapeLst")) &&
+                  (d_xml_is(&token,
+                            "shapeLst")) &&
                   (!layer->has_list) )
         {
             layer->has_list = true;
@@ -2212,15 +2485,21 @@ bool d_internal_map_slide(
 
             if (ok)
             {
-                timed->sound = d_xml_is(&token, "sound");
-                timed->z     = d_internal_long_attribute(&token, "zOrder", -1L);
+                timed->sound = d_xml_is(&token,
+                                        "sound");
+                timed->z     = d_internal_long_attribute(&token,
+                                                         "zOrder",
+                                                         -1L);
                 layer->top_z = (timed->z > layer->top_z) ? timed->z
                                                          : layer->top_z;
 
                 if (timed->sound)
                 {
-                    d_internal_guid_attribute(&token, "assetG", timed->asset);
-                    timed->name = d_internal_attribute(&token, "name");
+                    d_internal_guid_attribute(&token,
+                                              "assetG",
+                                              timed->asset);
+                    timed->name = d_internal_attribute(&token,
+                                                       "name");
                 }
 
                 object = (token.kind == D_XML_START) ? here : -1L;
@@ -2231,32 +2510,51 @@ bool d_internal_map_slide(
                   (timed) &&
                   (!timed->timed) &&
                   (here == object + 2L) &&
-                  (d_internal_named(names[object + 1L], sizes[object + 1L],
+                  (d_internal_named(names[object + 1L],
+                                    sizes[object + 1L],
                                     "tmCtxLst")) &&
-                  ( (d_xml_is(&token, "tmCtx")) ||
-                    (d_xml_is(&token, "txtTmCtx")) ||
-                    (d_xml_is(&token, "sndTmCtx")) ) )
+                  ( (d_xml_is(&token,
+                              "tmCtx")) ||
+                    (d_xml_is(&token,
+                              "txtTmCtx")) ||
+                    (d_xml_is(&token,
+                              "sndTmCtx")) ) )
         {
             const char* until  = NULL;
             size_t      length = 0;
 
-            timed->timed     = d_internal_value_at(&token, _text, "dur",
+            timed->timed     = d_internal_value_at(&token,
+                                                   _text,
+                                                   "dur",
                                                    &timed->duration_at,
                                                    &timed->duration_length);
-            timed->start     = d_internal_long_attribute(&token, "start", 0L);
-            timed->duration  = d_internal_long_attribute(&token, "dur", 0L);
-            timed->until_end = (d_xml_attribute(&token, "untilEnd", &until,
-                                                &length)) &&
-                               (length == 4u) &&
-                               (memcmp(until, "true", 4u) == 0);
+            timed->start     = d_internal_long_attribute(&token,
+                                                         "start",
+                                                         0L);
+            timed->duration  = d_internal_long_attribute(&token,
+                                                         "dur",
+                                                         0L);
+            timed->until_end = ( (d_xml_attribute(&token,
+                                                  "untilEnd",
+                                                  &until,
+                                                  &length)) &&
+                                 (length == 4u)             &&
+                                 (memcmp(until,
+                                         "true",
+                                         4u) == 0) );
         }
 
         // the slide's size, from the first object that records it
         if ( (_out->width == 0L) &&
-             (d_xml_is(&token, "sldSz")) )
+             (d_xml_is(&token,
+                       "sldSz")) )
         {
-            _out->width  = d_internal_long_attribute(&token, "w", 0L);
-            _out->height = d_internal_long_attribute(&token, "h", 0L);
+            _out->width  = d_internal_long_attribute(&token,
+                                                     "w",
+                                                     0L);
+            _out->height = d_internal_long_attribute(&token,
+                                                     "h",
+                                                     0L);
         }
 
         // a start tag is open until its end tag
@@ -2267,7 +2565,8 @@ bool d_internal_map_slide(
             {
                 const size_t grown_to = (capacity == 0) ? 64u : (capacity * 2u);
                 const char** const grown_names =
-                    realloc(names, grown_to * sizeof(*names));
+                    realloc(names,
+                            grown_to * sizeof(*names));
 
                 if (grown_names)
                 {
@@ -2275,14 +2574,16 @@ bool d_internal_map_slide(
                 }
 
                 size_t* const grown_sizes =
-                    realloc(sizes, grown_to * sizeof(*sizes));
+                    realloc(sizes,
+                            grown_to * sizeof(*sizes));
 
                 if (grown_sizes)
                 {
                     sizes = grown_sizes;
                 }
 
-                ok       = (grown_names) && (grown_sizes);
+                ok       = ( (grown_names) &&
+                             (grown_sizes) );
                 capacity = (ok) ? grown_to : capacity;
             }
 
@@ -2321,14 +2622,17 @@ GUID, its display name, its captions' GUID and its stream checksum; each
 <media> of type Vtt, its GUID and display name.
 */
 static
-bool d_internal_read_assets(
+bool
+d_internal_read_assets(
     struct dj_internal_articulate* _state
 )
 {
     size_t      length = 0;
     char* const text   = d_internal_read_part(_state->zip,
                                               D_INTERNAL_STORY_PART,
-                                              &length, NULL, 0);
+                                              &length,
+                                              NULL,
+                                              0);
 
     // a story part that cannot be read has no assets to tie sounds to
     if (!text)
@@ -2336,21 +2640,26 @@ bool d_internal_read_assets(
         return true;
     }
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
-    bool                ok      = true;
-    bool                inside  = false;
-    bool                stream  = false;
+    struct dj_xml       xml    = {0};
+    struct dj_xml_token token  = {0};
+    bool                ok     = true;
+    bool                inside = false;
+    bool                stream = false;
 
-    d_xml_begin(&xml, text, length);
+    d_xml_begin(&xml,
+                text,
+                length);
 
     while ( (ok) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // an audio asset begins
         if ( (token.kind == D_XML_START) &&
-             (d_xml_is(&token, "audio")) &&
-             (d_internal_has_attribute(&token, "g")) )
+             (d_xml_is(&token,
+                       "audio")) &&
+             (d_internal_has_attribute(&token,
+                                       "g")) )
         {
             struct dj_internal_asset* const grown =
                 realloc(_state->assets,
@@ -2363,11 +2672,17 @@ bool d_internal_read_assets(
                 struct dj_internal_asset* const asset =
                     &grown[_state->asset_count];
 
-                memset(asset, 0, sizeof(*asset));
-                d_internal_guid_attribute(&token, "g", asset->guid);
-                d_internal_guid_attribute(&token, "ClosedCaptionsAssetGuid",
+                memset(asset,
+                       0,
+                       sizeof(*asset));
+                d_internal_guid_attribute(&token,
+                                          "g",
+                                          asset->guid);
+                d_internal_guid_attribute(&token,
+                                          "ClosedCaptionsAssetGuid",
                                           asset->captions);
-                asset->display  = d_internal_attribute(&token, "displayName");
+                asset->display  = d_internal_attribute(&token,
+                                                       "displayName");
                 _state->assets  = grown;
                 _state->asset_count++;
                 inside          = true;
@@ -2376,7 +2691,8 @@ bool d_internal_read_assets(
         // its checksum
         else if ( (inside) &&
                   (token.kind == D_XML_START) &&
-                  (d_xml_is(&token, "stream")) )
+                  (d_xml_is(&token,
+                            "stream")) )
         {
             stream = true;
         }
@@ -2393,19 +2709,26 @@ bool d_internal_read_assets(
         }
         else if (token.kind == D_XML_CLOSE)
         {
-            stream = (stream) && (!d_xml_is(&token, "stream"));
-            inside = (inside) && (!d_xml_is(&token, "audio"));
+            stream = ( (stream)              &&
+                       (!d_xml_is(&token,
+                                  "stream")) );
+            inside = ( (inside)             &&
+                       (!d_xml_is(&token,
+                                  "audio")) );
         }
 
         // a captions asset
         if ( ( (token.kind == D_XML_START) ||
                (token.kind == D_XML_EMPTY) ) &&
-             (d_xml_is(&token, "media")) )
+             (d_xml_is(&token,
+                       "media")) )
         {
-            char* const type = d_internal_attribute(&token, "type");
+            char* const type = d_internal_attribute(&token,
+                                                    "type");
 
             if ( (type) &&
-                 (strcmp(type, "Vtt") == 0) )
+                 (strcmp(type,
+                         "Vtt") == 0) )
             {
                 struct dj_internal_caption* const grown =
                     realloc(_state->captions,
@@ -2418,8 +2741,12 @@ bool d_internal_read_assets(
                     struct dj_internal_caption* const caption =
                         &grown[_state->caption_count];
 
-                    memset(caption, 0, sizeof(*caption));
-                    d_internal_guid_attribute(&token, "g", caption->guid);
+                    memset(caption,
+                           0,
+                           sizeof(*caption));
+                    d_internal_guid_attribute(&token,
+                                              "g",
+                                              caption->guid);
                     caption->display  = d_internal_attribute(&token,
                                                              "displayName");
                     _state->captions  = grown;
@@ -2441,14 +2768,16 @@ d_internal_asset_of
   The asset a GUID names, or NULL.
 */
 static
-const struct dj_internal_asset* d_internal_asset_of(
+const struct dj_internal_asset*
+d_internal_asset_of(
     const struct dj_internal_articulate* _state,
     const char*                          _guid
 )
 {
     for (size_t at = 0; at < _state->asset_count; ++at)
     {
-        if (strcmp(_state->assets[at].guid, _guid) == 0)
+        if (strcmp(_state->assets[at].guid,
+                   _guid) == 0)
         {
             return &_state->assets[at];
         }
@@ -2462,15 +2791,18 @@ d_internal_caption_of
   The name of the captions a GUID names, or "".
 */
 static
-const char* d_internal_caption_of(
+const char*
+d_internal_caption_of(
     const struct dj_internal_articulate* _state,
     const char*                          _guid
 )
 {
-    for (size_t at = 0; (_guid[0] != '\0') && (at < _state->caption_count);
+    for (size_t at = 0; ( (_guid[0] != '\0')           &&
+                          (at < _state->caption_count) );
          ++at)
     {
-        if (strcmp(_state->captions[at].guid, _guid) == 0)
+        if (strcmp(_state->captions[at].guid,
+                   _guid) == 0)
         {
             return (_state->captions[at].display) ? _state->captions[at].display
                                                   : "";
@@ -2486,14 +2818,17 @@ d_internal_part_of_digest
 ties an asset to the part it is.
 */
 static
-const char* d_internal_part_of_digest(
+const char*
+d_internal_part_of_digest(
     const struct dj_internal_articulate* _state,
     const unsigned char*                 _md5
 )
 {
     for (size_t at = 0; at < _state->digest_count; ++at)
     {
-        if (memcmp(_state->digests[at].md5, _md5, 16u) == 0)
+        if (memcmp(_state->digests[at].md5,
+                   _md5,
+                   16u) == 0)
         {
             return _state->digests[at].part;
         }
@@ -2509,7 +2844,8 @@ none.  Two parts with one checksum are two assets the XML cannot tell apart,
 since a checksum is all that ties an asset to its part.
 */
 static
-const char* d_internal_same_audio(
+const char*
+d_internal_same_audio(
     const struct dj_internal_articulate* _state,
     const unsigned char*                 _md5,
     const char*                          _except
@@ -2517,9 +2853,12 @@ const char* d_internal_same_audio(
 {
     for (size_t at = 0; at < _state->digest_count; ++at)
     {
-        if ( (memcmp(_state->digests[at].md5, _md5, 16u) == 0) &&
+        if ( (memcmp(_state->digests[at].md5,
+                     _md5,
+                     16u) == 0) &&
              ( (!_except) ||
-               (strcmp(_state->digests[at].part, _except) != 0) ) )
+               (strcmp(_state->digests[at].part,
+                       _except) != 0) ) )
         {
             return _state->digests[at].part;
         }
@@ -2533,7 +2872,8 @@ d_internal_set_digest
   An audio part's checksum, as its bytes now are.
 */
 static
-bool d_internal_set_digest(
+bool
+d_internal_set_digest(
     struct dj_internal_articulate* _state,
     const char*                    _part,
     const unsigned char*           _md5
@@ -2541,16 +2881,20 @@ bool d_internal_set_digest(
 {
     for (size_t at = 0; at < _state->digest_count; ++at)
     {
-        if (strcmp(_state->digests[at].part, _part) == 0)
+        if (strcmp(_state->digests[at].part,
+                   _part) == 0)
         {
-            memcpy(_state->digests[at].md5, _md5, 16u);
+            memcpy(_state->digests[at].md5,
+                   _md5,
+                   16u);
 
             return true;
         }
     }
 
     struct dj_internal_digest* const grown =
-        realloc(_state->digests, (_state->digest_count + 1u) * sizeof(*grown));
+        realloc(_state->digests,
+                (_state->digest_count + 1u) * sizeof(*grown));
     char* const copy = d_internal_copy_text(_part);
 
     if ( (!grown) ||
@@ -2562,7 +2906,9 @@ bool d_internal_set_digest(
         return false;
     }
 
-    memcpy(grown[_state->digest_count].md5, _md5, 16u);
+    memcpy(grown[_state->digest_count].md5,
+           _md5,
+           16u);
     grown[_state->digest_count].part = copy;
     _state->digests = grown;
     _state->digest_count++;
@@ -2576,7 +2922,8 @@ d_internal_digest_media
 hold the same audio are noted.
 */
 static
-bool d_internal_digest_media(
+bool
+d_internal_digest_media(
     struct dj_internal_articulate* _state
 )
 {
@@ -2585,20 +2932,24 @@ bool d_internal_digest_media(
          ++slide)
     {
         for (size_t audio = 1u;
-             audio <= d_story_audio_count(_state->story, slide);
+             audio <= d_story_audio_count(_state->story,
+                                          slide);
              ++audio)
         {
-            const char* const part = d_story_audio_name(_state->story, slide,
-                                                        audio);
+            const char* const part  = d_story_audio_name(_state->story,
+                                                         slide,
+                                                         audio);
             bool              known = false;
 
             for (size_t at = 0; at < _state->digest_count; ++at)
             {
-                known = (known) ||
-                        (strcmp(_state->digests[at].part, part) == 0);
+                known = ( (known)             ||
+                          (strcmp(_state->digests[at].part,
+                                  part) == 0) );
             }
 
-            const size_t index = d_zip_find(_state->zip, part);
+            const size_t index = d_zip_find(_state->zip,
+                                            part);
 
             // a part already summed, or not held, is not summed again
             if ( (known) ||
@@ -2610,7 +2961,12 @@ bool d_internal_digest_media(
             unsigned char* bytes  = NULL;
             size_t         length = 0;
 
-            if (!d_zip_read(_state->zip, index, &bytes, &length, NULL, 0))
+            if (!d_zip_read(_state->zip,
+                            index,
+                            &bytes,
+                            &length,
+                            NULL,
+                            0))
             {
                 continue;
             }
@@ -2630,7 +2986,9 @@ bool d_internal_digest_media(
                 return false;
             }
 
-            d_internal_md5(bytes, length, grown[_state->digest_count].md5);
+            d_internal_md5(bytes,
+                           length,
+                           grown[_state->digest_count].md5);
             grown[_state->digest_count].part = copy;
             _state->digests = grown;
             _state->digest_count++;
@@ -2644,13 +3002,17 @@ bool d_internal_digest_media(
             // the same audio twice: its sounds cannot be told apart
             if (twin)
             {
-                char note[512];
+                char note[512] = {0};
 
-                (void)snprintf(note, sizeof(note),
+                (void)snprintf(note,
+                               sizeof(note),
                                "%s and %s hold the same audio, so a sound "
                                "playing either is listed with the first, and "
-                               "neither can be replaced here", twin, copy);
-                (void)d_story_note(_state->story, note);
+                               "neither can be replaced here",
+                               twin,
+                               copy);
+                (void)d_story_note(_state->story,
+                                   note);
             }
         }
     }
@@ -2663,7 +3025,8 @@ d_internal_place
   Records a sound read from a slide, where the model has it.
 */
 static
-bool d_internal_place(
+bool
+d_internal_place(
     struct dj_internal_articulate* _state,
     size_t                         _slide,
     size_t                         _layer,
@@ -2675,7 +3038,8 @@ bool d_internal_place(
 )
 {
     struct dj_internal_placed* const grown =
-        realloc(_state->placed, (_state->placed_count + 1u) * sizeof(*grown));
+        realloc(_state->placed,
+                (_state->placed_count + 1u) * sizeof(*grown));
     char* const media = d_internal_copy_text(_media);
 
     if ( (!grown) ||
@@ -2689,14 +3053,19 @@ bool d_internal_place(
 
     struct dj_internal_placed* const placed = &grown[_state->placed_count];
 
-    memset(placed, 0, sizeof(*placed));
+    memset(placed,
+           0,
+           sizeof(*placed));
     placed->slide  = _slide;
     placed->layer  = _layer;
     placed->sound  = _sound;
     placed->media  = media;
     placed->start  = _start;
     placed->length = _length;
-    (void)snprintf(placed->asset, sizeof(placed->asset), "%s", _asset);
+    (void)snprintf(placed->asset,
+                   sizeof(placed->asset),
+                   "%s",
+                   _asset);
     _state->placed = grown;
     _state->placed_count++;
 
@@ -2709,40 +3078,50 @@ d_internal_build_layers
 asset names no media part the slides use is left out, and noted.
 */
 static
-bool d_internal_build_layers(
+bool
+d_internal_build_layers(
     struct dj_internal_articulate* _state
 )
 {
-    bool ok = (d_internal_read_assets(_state)) &&
-              (d_internal_digest_media(_state));
+    bool ok = ( (d_internal_read_assets(_state))  &&
+                (d_internal_digest_media(_state)) );
 
-    for (size_t slide = 0; (ok) && (slide < _state->slide_part_count); ++slide)
+    for (size_t slide = 0; ( (ok)                               &&
+                             (slide < _state->slide_part_count) ); ++slide)
     {
         size_t      length = 0;
         char* const text   = d_internal_read_part(_state->zip,
                                                   _state->slide_parts[slide],
-                                                  &length, NULL, 0);
+                                                  &length,
+                                                  NULL,
+                                                  0);
 
-        struct dj_internal_slide_map map;
+        struct dj_internal_slide_map map = {0};
 
         // a slide part that cannot be mapped has no layers to show
         if ( (!text) ||
-             (!d_internal_map_slide(text, length, &map)) )
+             (!d_internal_map_slide(text,
+                                    length,
+                                    &map)) )
         {
             free(text);
 
             continue;
         }
 
-        for (size_t layer = 0; (ok) && (layer < map.layer_count); ++layer)
+        for (size_t layer = 0; ( (ok)                      &&
+                                 (layer < map.layer_count) ); ++layer)
         {
             const struct dj_internal_layer_map* const each =
                 &map.layers[layer];
 
-            ok = (d_story_add_layer(_state->story, slide, each->name,
+            ok = (d_story_add_layer(_state->story,
+                                    slide,
+                                    each->name,
                                     each->length) != D_STORY_NONE);
 
-            for (size_t k = 0; (ok) && (k < each->timed_count); ++k)
+            for (size_t k = 0; ( (ok)                    &&
+                                 (k < each->timed_count) ); ++k)
             {
                 const struct dj_internal_timed* const timed = &each->timed[k];
 
@@ -2753,44 +3132,60 @@ bool d_internal_build_layers(
                 }
 
                 const struct dj_internal_asset* const asset =
-                    d_internal_asset_of(_state, timed->asset);
+                    d_internal_asset_of(_state,
+                                        timed->asset);
                 const char* const media =
-                    ( (asset) && (asset->has_md5) )
-                        ? d_internal_part_of_digest(_state, asset->md5)
+                    ( (asset)          &&
+                      (asset->has_md5) )
+                        ? d_internal_part_of_digest(_state,
+                                                    asset->md5)
                         : NULL;
 
                 // a sound whose media cannot be found is told, not shown
                 if (!media)
                 {
-                    char note[256];
+                    char note[256] = {0};
 
-                    (void)snprintf(note, sizeof(note),
+                    (void)snprintf(note,
+                                   sizeof(note),
                                    "a sound on slide %zu plays an asset (%s) "
                                    "whose media part was not found; it is "
-                                   "not listed", slide + 1u, timed->asset);
-                    (void)d_story_note(_state->story, note);
+                                   "not listed",
+                                   slide + 1u,
+                                   timed->asset);
+                    (void)d_story_note(_state->story,
+                                       note);
 
                     continue;
                 }
 
                 const char* const label =
-                    ( (asset->display) && (asset->display[0] != '\0') )
+                    ( (asset->display)            &&
+                      (asset->display[0] != '\0') )
                         ? asset->display
                         : (timed->name) ? timed->name : "";
                 const size_t sound =
-                    d_story_add_sound(_state->story, slide, layer, media, label,
+                    d_story_add_sound(_state->story,
+                                      slide,
+                                      layer,
+                                      media,
+                                      label,
                                       d_internal_caption_of(_state,
                                                             asset->captions),
                                       (timed->start >= 0L) ? timed->start : 0L,
                                       (timed->timed) ? timed->duration : -1L);
 
-                ok = (sound != D_STORY_NONE) &&
-                     (d_internal_place(_state, slide, layer, sound,
-                                       timed->asset, media,
-                                       (timed->start >= 0L) ? timed->start
-                                                            : 0L,
-                                       (timed->timed) ? timed->duration
-                                                      : -1L));
+                ok = ( (sound != D_STORY_NONE)                  &&
+                       (d_internal_place(_state,
+                                         slide,
+                                         layer,
+                                         sound,
+                                         timed->asset,
+                                         media,
+                                         (timed->start >= 0L) ? timed->start
+                                                              : 0L,
+                                         (timed->timed) ? timed->duration
+                                                        : -1L)) );
             }
         }
 
@@ -2810,14 +3205,16 @@ d_internal_lengthen
 model: never shorter, and to the timeline's step.
 */
 static
-void d_internal_lengthen(
+void
+d_internal_lengthen(
     struct dj_internal_articulate* _state,
     size_t                         _slide,
     size_t                         _layer,
     long                           _end
 )
 {
-    const long now  = d_story_layer_length(_state->story, _slide + 1u,
+    const long now  = d_story_layer_length(_state->story,
+                                           _slide + 1u,
                                            _layer);
     const long need = d_internal_grid(_end);
 
@@ -2825,7 +3222,10 @@ void d_internal_lengthen(
     if ( (now >= 0L) &&
          (need > now) )
     {
-        (void)d_story_set_layer_length(_state->story, _slide, _layer, need);
+        (void)d_story_set_layer_length(_state->story,
+                                       _slide,
+                                       _layer,
+                                       need);
     }
 
     return;
@@ -2838,7 +3238,8 @@ the audio, and its layer long enough; its captions, if it has any, noted
 as following the old audio still.
 */
 static
-void d_internal_measured(
+void
+d_internal_measured(
     struct dj_internal_articulate* _state,
     const char*                    _media,
     const struct dj_audio_facts*   _facts,
@@ -2851,37 +3252,51 @@ void d_internal_measured(
         struct dj_internal_placed* const placed = &_state->placed[at];
 
         // only the sounds that play the part
-        if (strcmp(placed->media, _media) != 0)
+        if (strcmp(placed->media,
+                   _media) != 0)
         {
             continue;
         }
 
-        const char* const captions =
-            d_story_sound_captions(_state->story, placed->slide + 1u,
-                                   placed->layer, placed->sound + 1u);
-        char              was[160];
-        char              note[512];
+        const char* const captions  =
+            d_story_sound_captions(_state->story,
+                                   placed->slide + 1u,
+                                   placed->layer,
+                                   placed->sound + 1u);
+        char              was[160]  = {0};
+        char              note[512] = {0};
 
         // the name a reader knew it by, for the note; now the new file's
-        (void)snprintf(was, sizeof(was), "%s",
-                       d_story_sound_label(_state->story, placed->slide + 1u,
-                                           placed->layer, placed->sound + 1u));
-        (void)d_story_set_sound_label(_state->story, placed->slide,
-                                      placed->layer, placed->sound,
+        (void)snprintf(was,
+                       sizeof(was),
+                       "%s",
+                       d_story_sound_label(_state->story,
+                                           placed->slide + 1u,
+                                           placed->layer,
+                                           placed->sound + 1u));
+        (void)d_story_set_sound_label(_state->story,
+                                      placed->slide,
+                                      placed->layer,
+                                      placed->sound,
                                       d_internal_base_name(_source));
 
         if (_measured)
         {
             placed->length = (long)_facts->milliseconds;
-            (void)d_story_set_sound_length(_state->story, placed->slide,
-                                           placed->layer, placed->sound,
+            (void)d_story_set_sound_length(_state->story,
+                                           placed->slide,
+                                           placed->layer,
+                                           placed->sound,
                                            placed->length);
-            d_internal_lengthen(_state, placed->slide, placed->layer,
+            d_internal_lengthen(_state,
+                                placed->slide,
+                                placed->layer,
                                 placed->start + placed->length);
         }
         else
         {
-            (void)snprintf(note, sizeof(note),
+            (void)snprintf(note,
+                           sizeof(note),
                            "the length of %s could not be read, so the "
                            "timeline of slide %zu.%zu is as it was",
                            _source,
@@ -2889,21 +3304,26 @@ void d_internal_measured(
                                                placed->slide + 1u),
                            d_story_slide_number(_state->story,
                                                 placed->slide + 1u));
-            (void)d_story_note(_state->story, note);
+            (void)d_story_note(_state->story,
+                               note);
         }
 
         // captions that described the old audio
         if (captions[0] != '\0')
         {
-            (void)snprintf(note, sizeof(note),
+            (void)snprintf(note,
+                           sizeof(note),
                            "slide %zu.%zu: the captions %s were written for "
                            "%s, which %s replaced; check them in Storyline",
                            d_story_slide_scene(_state->story,
                                                placed->slide + 1u),
                            d_story_slide_number(_state->story,
                                                 placed->slide + 1u),
-                           captions, was, d_internal_base_name(_source));
-            (void)d_story_note(_state->story, note);
+                           captions,
+                           was,
+                           d_internal_base_name(_source));
+            (void)d_story_note(_state->story,
+                               note);
         }
     }
 
@@ -2918,7 +3338,8 @@ d_internal_addition_of
   The addition, not yet saved, that made a media part; NULL for none.
 */
 static
-struct dj_internal_addition* d_internal_addition_of(
+struct dj_internal_addition*
+d_internal_addition_of(
     struct dj_internal_articulate* _state,
     const char*                    _part
 )
@@ -2926,7 +3347,8 @@ struct dj_internal_addition* d_internal_addition_of(
     for (size_t at = 0; at < _state->addition_count; ++at)
     {
         if ( (!_state->additions[at].applied) &&
-             (strcmp(_state->additions[at].part, _part) == 0) )
+             (strcmp(_state->additions[at].part,
+                     _part) == 0) )
         {
             return &_state->additions[at];
         }
@@ -2943,7 +3365,8 @@ made long enough.  Only MP3 is added: it is what a .story keeps its audio
 as, and the only format its assets are known to describe.
 */
 static
-bool d_internal_add_audio(
+bool
+d_internal_add_audio(
     void*                _state,
     size_t               _slide,
     size_t               _layer,
@@ -2956,52 +3379,73 @@ bool d_internal_add_audio(
 )
 {
     struct dj_internal_articulate* const state = _state;
-    struct dj_audio_facts                facts;
+    struct dj_audio_facts                facts = {0};
 
     // a slide the driver did not read cannot be given audio
     if (_slide >= state->slide_part_count)
     {
-        return d_internal_problem(_problem, _capacity, "no such slide part",
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "no such slide part",
                                   NULL);
     }
 
     // only MP3 audio that can be measured
-    if ( (!d_audio_facts(_bytes, _length, &facts)) ||
+    if ( (!d_audio_facts(_bytes,
+                         _length,
+                         &facts)) ||
          (facts.format != D_AUDIO_MP3) )
     {
-        return d_internal_problem(_problem, _capacity, _source,
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  _source,
                                   "not MP3 audio whose length can be read; "
                                   "only MP3 is added");
     }
 
-    unsigned char     md5[16];
-    const char*       twin = NULL;
+    unsigned char     md5[16] = {0};
+    const char*       twin    = NULL;
 
-    d_internal_md5(_bytes, _length, md5);
-    twin = d_internal_same_audio(state, md5, NULL);
+    d_internal_md5(_bytes,
+                   _length,
+                   md5);
+    twin = d_internal_same_audio(state,
+                                 md5,
+                                 NULL);
 
     // audio the story holds already would be an asset it cannot tell apart
     if (twin)
     {
-        char message[320];
+        char message[320] = {0};
 
-        (void)snprintf(message, sizeof(message),
-                       "the story holds this audio already, as %s", twin);
+        (void)snprintf(message,
+                       sizeof(message),
+                       "the story holds this audio already, as %s",
+                       twin);
 
-        return d_internal_problem(_problem, _capacity, _source, message);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  _source,
+                                  message);
     }
 
-    char name[64];
+    char name[64] = {0};
 
     // a media part name the package does not hold yet
     do
     {
-        char word[16];
+        char word[16] = {0};
 
-        d_internal_new_word(state, word, 11u);
-        (void)snprintf(name, sizeof(name), "story/media/R%s.mp3", word);
+        d_internal_new_word(state,
+                            word,
+                            11u);
+        (void)snprintf(name,
+                       sizeof(name),
+                       "story/media/R%s.mp3",
+                       word);
     }
-    while (d_zip_find(state->zip, name) != D_ZIP_NONE);
+    while (d_zip_find(state->zip,
+                      name) != D_ZIP_NONE);
 
     struct dj_internal_addition* const grown =
         realloc(state->additions,
@@ -3009,7 +3453,10 @@ bool d_internal_add_audio(
 
     if (!grown)
     {
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
     state->additions = grown;
@@ -3018,7 +3465,9 @@ bool d_internal_add_audio(
         &grown[state->addition_count];
     char* const full = d_fs_full_path(_source);
 
-    memset(addition, 0, sizeof(*addition));
+    memset(addition,
+           0,
+           sizeof(*addition));
     addition->slide   = _slide;
     addition->layer   = _layer;
     addition->part    = d_internal_copy_text(name);
@@ -3028,16 +3477,24 @@ bool d_internal_add_audio(
     addition->facts   = facts;
     addition->length  = _length;
     free(full);
-    d_internal_md5(_bytes, _length, addition->md5);
-    d_internal_new_guid(state, addition->asset);
-    d_internal_new_guid(state, addition->version);
-    d_internal_new_guid(state, addition->cache);
-    d_internal_new_guid(state, addition->sound);
+    d_internal_md5(_bytes,
+                   _length,
+                   addition->md5);
+    d_internal_new_guid(state,
+                        addition->asset);
+    d_internal_new_guid(state,
+                        addition->version);
+    d_internal_new_guid(state,
+                        addition->cache);
+    d_internal_new_guid(state,
+                        addition->sound);
     d_internal_now(addition->added);
 
-    char rel[20];
+    char rel[20] = {0};
 
-    d_internal_new_word(state, rel, 16u);
+    d_internal_new_word(state,
+                        rel,
+                        16u);
 
     // the id as Storyline writes them: R and sixteen hex digits
     for (size_t at = 0; at < 16u; ++at)
@@ -3045,40 +3502,70 @@ bool d_internal_add_audio(
         rel[at] = "0123456789abcdef"[(unsigned char)rel[at] % 16u];
     }
 
-    (void)snprintf(addition->rel, sizeof(addition->rel), "R%s", rel);
+    (void)snprintf(addition->rel,
+                   sizeof(addition->rel),
+                   "R%s",
+                   rel);
 
     // the part, then the model's sound
     if ( (!addition->part) ||
          (!addition->display) ||
          (!addition->source) ||
-         (!d_zip_add(state->zip, name, _bytes, _length)) )
+         (!d_zip_add(state->zip,
+                     name,
+                     _bytes,
+                     _length)) )
     {
         free(addition->part);
         free(addition->display);
         free(addition->source);
 
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
     state->addition_count++;
 
-    if (!d_internal_set_digest(state, name, md5))
+    if (!d_internal_set_digest(state,
+                               name,
+                               md5))
     {
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
-    const size_t sound = d_story_add_sound(state->story, _slide, _layer, name,
-                                           addition->display, "", _start,
+    const size_t sound = d_story_add_sound(state->story,
+                                           _slide,
+                                           _layer,
+                                           name,
+                                           addition->display,
+                                           "",
+                                           _start,
                                            (long)facts.milliseconds);
 
     if ( (sound == D_STORY_NONE) ||
-         (!d_internal_place(state, _slide, _layer, sound, addition->asset,
-                            name, _start, (long)facts.milliseconds)) )
+         (!d_internal_place(state,
+                            _slide,
+                            _layer,
+                            sound,
+                            addition->asset,
+                            name,
+                            _start,
+                            (long)facts.milliseconds)) )
     {
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
-    d_internal_lengthen(state, _slide, _layer,
+    d_internal_lengthen(state,
+                        _slide,
+                        _layer,
                         _start + (long)facts.milliseconds);
 
     return true;
@@ -3095,16 +3582,20 @@ props name a file no machine holds yet, beside the copies the course
 already names where it names one.
 */
 static
-char* d_internal_asset_text(
+char*
+d_internal_asset_text(
     const struct dj_internal_addition* _addition,
     const char*                        _cache
 )
 {
-    char lower[33];
-    char upper[33];
-    char base64[23];
+    char lower[33]  = {0};
+    char upper[33]  = {0};
+    char base64[23] = {0};
 
-    d_internal_spell(_addition->md5, lower, upper, base64);
+    d_internal_spell(_addition->md5,
+                     lower,
+                     upper,
+                     base64);
 
     char* const display = d_internal_escaped(_addition->display);
     char* const source  = d_internal_escaped(_addition->source);
@@ -3122,7 +3613,8 @@ char* d_internal_asset_text(
          (folder) &&
          (out) )
     {
-        (void)snprintf(out, size,
+        (void)snprintf(out,
+                       size,
                        "<audio g=\"%s\" verG=\"%s\" type=\"Mp3\" "
                        "displayName=\"%s\" origFile=\"%s\" source=\"%s\" "
                        "useCnt=\"0\" bytes=\"%zu\" modDT=\"%s\" addDT=\"%s\" "
@@ -3133,13 +3625,26 @@ char* d_internal_asset_text(
                        "channels=\"1\" samples=\"%lu\" bits=\"%llu\" "
                        "sampleCnt=\"%llu\" startPt=\"%lu\" mp3=\"false\" "
                        "origFile=\"%s\" /></audio>",
-                       _addition->asset, _addition->version, display, source,
-                       source, _addition->length, _addition->added,
-                       _addition->added, _addition->length, _addition->added,
-                       lower, lower, folder, _addition->cache,
+                       _addition->asset,
+                       _addition->version,
+                       display,
+                       source,
+                       source,
+                       _addition->length,
+                       _addition->added,
+                       _addition->added,
+                       _addition->length,
+                       _addition->added,
+                       lower,
+                       lower,
+                       folder,
+                       _addition->cache,
                        (samples * 2ull) + D_INTERNAL_START_POINT,
-                       _addition->facts.rate, samples * 2ull, samples,
-                       D_INTERNAL_START_POINT, source);
+                       _addition->facts.rate,
+                       samples * 2ull,
+                       samples,
+                       D_INTERNAL_START_POINT,
+                       source);
     }
 
     free(display);
@@ -3165,7 +3670,8 @@ NULL when memory ran out.  It is placed as Storyline places audio, left of
 the slide, and plays once, at the volume a new sound has, with no captions.
 */
 static
-char* d_internal_sound_text(
+char*
+d_internal_sound_text(
     struct dj_internal_articulate*     _state,
     const struct dj_internal_addition* _addition,
     long                               _z,
@@ -3173,15 +3679,18 @@ char* d_internal_sound_text(
     long                               _height
 )
 {
-    char guids[11][D_INTERNAL_GUID];
-    char morph[16];
+    char guids[11][D_INTERNAL_GUID] = {0};
+    char morph[16] = {0};
 
     for (size_t at = 0; at < 11u; ++at)
     {
-        d_internal_new_guid(_state, guids[at]);
+        d_internal_new_guid(_state,
+                            guids[at]);
     }
 
-    d_internal_new_word(_state, morph, 11u);
+    d_internal_new_word(_state,
+                        morph,
+                        11u);
 
     char* const  name = d_internal_escaped(_addition->display);
     const size_t size = 4096u + strlen((name) ? name : "");
@@ -3190,7 +3699,9 @@ char* d_internal_sound_text(
     if ( (name) &&
          (out) )
     {
-        (void)snprintf(out, size,
+        (void)snprintf(
+            out,
+            size,
             "<sound g=\"%s\" verG=\"%s\" timeManagerVisibilityLocked=\"false\" "
             "typeName=\"\" id=\"-1\" name=\"%s\" state=\"106503\" "
             "zOrder=\"%ld\" editCtx=\"Normal\" initState=\"\" handCur=\"true\" "
@@ -3233,11 +3744,25 @@ char* d_internal_sound_text(
             "<langText /><langAltText /><sndProps volume=\"50\" "
             "mute=\"false\" loop=\"false\" playAll=\"false\" "
             "advMode=\"auto\" /></sound>",
-            _addition->sound, guids[0], name, _z, _addition->asset,
-            guids[1], guids[2], guids[3], guids[4],
-            _addition->start, _addition->facts.milliseconds,
-            guids[5], guids[6], guids[7], guids[8], guids[9], guids[10],
-            _width, _height,
+            _addition->sound,
+            guids[0],
+            name,
+            _z,
+            _addition->asset,
+            guids[1],
+            guids[2],
+            guids[3],
+            guids[4],
+            _addition->start,
+            _addition->facts.milliseconds,
+            guids[5],
+            guids[6],
+            guids[7],
+            guids[8],
+            guids[9],
+            guids[10],
+            _width,
+            _height,
             (_height > 58L) ? (_height - 58L) : 0L,
             (_height > 29L) ? (_height - 29L) : 29L,
             morph);
@@ -3261,7 +3786,8 @@ d_internal_pending
 or an addition.
 */
 static
-bool d_internal_pending(
+bool
+d_internal_pending(
     const struct dj_internal_articulate* _state
 )
 {
@@ -3293,7 +3819,8 @@ its media list.  The GUIDs of the replaced parts' assets are gathered for
 the slides.
 */
 static
-bool d_internal_write_assets(
+bool
+d_internal_write_assets(
     struct dj_internal_articulate* _state,
     char                           (**_guids)[D_INTERNAL_GUID],
     size_t**                       _changes,
@@ -3302,10 +3829,13 @@ bool d_internal_write_assets(
 {
     bool ok = true;
 
-    for (size_t index = 0; (ok) && (index < d_zip_count(_state->zip)); ++index)
+    for (size_t index = 0; ( (ok)                               &&
+                             (index < d_zip_count(_state->zip)) ); ++index)
     {
         // only XML parts list assets
-        if (!d_internal_ends_with(d_zip_name(_state->zip, index), ".xml"))
+        if (!d_internal_ends_with(d_zip_name(_state->zip,
+                                             index),
+                                  ".xml"))
         {
             continue;
         }
@@ -3313,38 +3843,52 @@ bool d_internal_write_assets(
         unsigned char* bytes  = NULL;
         size_t         length = 0;
 
-        if (!d_zip_read(_state->zip, index, &bytes, &length, NULL, 0))
+        if (!d_zip_read(_state->zip,
+                        index,
+                        &bytes,
+                        &length,
+                        NULL,
+                        0))
         {
             continue;
         }
 
         const char* const        text  = (const char*)bytes;
         struct dj_internal_edits edits = { NULL, 0, 0, false };
-        struct dj_xml            xml;
-        struct dj_xml_token      token;
-        struct dj_xml_token      head;
-        struct dj_xml_token      props;
+        struct dj_xml            xml   = {0};
+        struct dj_xml_token      token = {0};
+        struct dj_xml_token      head  = {0};
+        struct dj_xml_token      props = {0};
 
-        memset(&head, 0, sizeof(head));
-        memset(&props, 0, sizeof(props));
-        bool                     inside    = false;
-        bool                     in_stream = false;
-        bool                     has_props = false;
-        bool                     has_list  = false;
-        unsigned char            md5[16];
-        bool                     has_md5   = false;
-        size_t                   last      = 0;
-        size_t                   first     = 0;
-        char                     cache[512];
+        memset(&head,
+               0,
+               sizeof(head));
+        memset(&props,
+               0,
+               sizeof(props));
+        bool                     inside     = false;
+        bool                     in_stream  = false;
+        bool                     has_props  = false;
+        bool                     has_list   = false;
+        unsigned char            md5[16]    = {0};
+        bool                     has_md5    = false;
+        size_t                   last       = 0;
+        size_t                   first      = 0;
+        char                     cache[512] = {0};
 
         cache[0] = '\0';
-        d_xml_begin(&xml, text, length);
+        d_xml_begin(&xml,
+                    text,
+                    length);
 
-        while (d_xml_next(&xml, &token))
+        while (d_xml_next(&xml,
+                          &token))
         {
             if ( (token.kind == D_XML_START) &&
-                 (d_xml_is(&token, "audio")) &&
-                 (d_internal_has_attribute(&token, "g")) )
+                 (d_xml_is(&token,
+                           "audio")) &&
+                 (d_internal_has_attribute(&token,
+                                           "g")) )
             {
                 head      = token;
                 inside    = true;
@@ -3353,7 +3897,8 @@ bool d_internal_write_assets(
             }
             else if ( (inside) &&
                       (token.kind == D_XML_START) &&
-                      (d_xml_is(&token, "stream")) )
+                      (d_xml_is(&token,
+                                "stream")) )
             {
                 in_stream = true;
             }
@@ -3361,18 +3906,21 @@ bool d_internal_write_assets(
                       (in_stream) &&
                       (token.kind == D_XML_TEXT) )
             {
-                has_md5 = d_internal_hex_digest(token.text, token.text_length,
+                has_md5 = d_internal_hex_digest(token.text,
+                                                token.text_length,
                                                 md5);
             }
             else if ( (inside) &&
                       ( (token.kind == D_XML_EMPTY) ||
                         (token.kind == D_XML_START) ) &&
-                      (d_xml_is(&token, "props")) )
+                      (d_xml_is(&token,
+                                "props")) )
             {
                 props     = token;
                 has_props = true;
 
-                char* const file = d_internal_attribute(&token, "file");
+                char* const file = d_internal_attribute(&token,
+                                                        "file");
 
                 // the folder Storyline keeps decoded copies in
                 if ( (file) &&
@@ -3384,7 +3932,9 @@ bool d_internal_write_assets(
 
                     if (span < sizeof(cache))
                     {
-                        memcpy(cache, file, span);
+                        memcpy(cache,
+                               file,
+                               span);
                         cache[span] = '\0';
                     }
                 }
@@ -3393,50 +3943,61 @@ bool d_internal_write_assets(
             }
             else if (token.kind == D_XML_CLOSE)
             {
-                in_stream = (in_stream) && (!d_xml_is(&token, "stream"));
+                in_stream = ( (in_stream)           &&
+                              (!d_xml_is(&token,
+                                         "stream")) );
 
                 // an asset ends: is it one replaced?
                 if ( (inside) &&
-                     (d_xml_is(&token, "audio")) )
+                     (d_xml_is(&token,
+                               "audio")) )
                 {
                     inside = false;
                     last   = token.end;
 
                     for (size_t which = 0;
-                         (has_md5) && (which < _state->change_count);
+                         ( (has_md5)                      &&
+                           (which < _state->change_count) );
                          ++which)
                     {
                         const struct dj_internal_change* const change =
                             &_state->changes[which];
 
                         if ( (change->applied) ||
-                             (memcmp(change->before, md5, 16u) != 0) )
+                             (memcmp(change->before,
+                                     md5,
+                                     16u) != 0) )
                         {
                             continue;
                         }
 
-                        char guid[D_INTERNAL_GUID];
+                        char guid[D_INTERNAL_GUID] = {0};
 
-                        d_internal_guid_attribute(&head, "g", guid);
+                        d_internal_guid_attribute(&head,
+                                                  "g",
+                                                  guid);
 
                         bool known = false;
 
                         for (size_t at = 0; at < *_count; ++at)
                         {
-                            known = (known) ||
-                                    ( (strcmp((*_guids)[at], guid) == 0) &&
-                                      ((*_changes)[at] == which) );
+                            known = ( (known)                        ||
+                                      ( (strcmp((*_guids)[at],
+                                                guid) == 0)        &&
+                                        ((*_changes)[at] == which) ) );
                         }
 
                         // the asset's GUID, once, for the slides
                         if (!known)
                         {
                             char (*const grown)[D_INTERNAL_GUID] =
-                                realloc(*_guids, (*_count + 1u) *
-                                                 sizeof(**_guids));
+                                realloc(*_guids,
+                                        (*_count + 1u) *
+                                        sizeof(**_guids));
                             size_t* const grown_changes =
-                                realloc(*_changes, (*_count + 1u) *
-                                                   sizeof(**_changes));
+                                realloc(*_changes,
+                                        (*_count + 1u) *
+                                        sizeof(**_changes));
 
                             if (grown)
                             {
@@ -3456,27 +4017,41 @@ bool d_internal_write_assets(
                                 break;
                             }
 
-                            memcpy((*_guids)[*_count], guid, D_INTERNAL_GUID);
+                            memcpy((*_guids)[*_count],
+                                   guid,
+                                   D_INTERNAL_GUID);
                             (*_changes)[*_count] = which;
                             (*_count)++;
                         }
 
                         // the file's size, name and place
-                        d_internal_set_number(&edits, &head, text, "bytes",
+                        d_internal_set_number(&edits,
+                                              &head,
+                                              text,
+                                              "bytes",
                                               change->length);
-                        d_internal_set_number(&edits, &head, text, "origBytes",
+                        d_internal_set_number(&edits,
+                                              &head,
+                                              text,
+                                              "origBytes",
                                               change->length);
 
                         if (change->source)
                         {
-                            d_internal_set_attribute(&edits, &head, text,
+                            d_internal_set_attribute(&edits,
+                                                     &head,
+                                                     text,
                                                      "displayName",
                                                      d_internal_base_name(
                                                          change->source));
-                            d_internal_set_attribute(&edits, &head, text,
+                            d_internal_set_attribute(&edits,
+                                                     &head,
+                                                     text,
                                                      "origFile",
                                                      change->source);
-                            d_internal_set_attribute(&edits, &head, text,
+                            d_internal_set_attribute(&edits,
+                                                     &head,
+                                                     text,
                                                      "source",
                                                      change->source);
                         }
@@ -3485,39 +4060,63 @@ bool d_internal_write_assets(
                         if ( (has_props) &&
                              (change->measured) )
                         {
-                            char  file[600];
-                            char* old = d_internal_attribute(&props, "file");
-                            const unsigned long long samples =
+                            char                     file[600]   = {0};
+                            char*                    old         = d_internal_attribute(&props,
+                                                                                        "file");
+                            const unsigned long long samples     =
                                 change->facts.samples;
-                            const long start_point = d_internal_long_attribute(
-                                &props, "startPt",
-                                (long)D_INTERNAL_START_POINT);
+                            const long               start_point = d_internal_long_attribute(
+                                              &props,
+                                              "startPt",
+                                              (long)D_INTERNAL_START_POINT);
 
-                            (void)snprintf(file, sizeof(file), "%.*s%s.wav",
+                            (void)snprintf(file,
+                                           sizeof(file),
+                                           "%.*s%s.wav",
                                            (old) ? (int)(d_internal_base_name(
                                                              old) - old)
                                                  : 0,
-                                           (old) ? old : "", change->cache);
+                                           (old) ? old : "",
+                                           change->cache);
                             free(old);
-                            d_internal_set_attribute(&edits, &props, text,
-                                                     "file", file);
-                            d_internal_set_number(&edits, &props, text,
+                            d_internal_set_attribute(&edits,
+                                                     &props,
+                                                     text,
+                                                     "file",
+                                                     file);
+                            d_internal_set_number(&edits,
+                                                  &props,
+                                                  text,
                                                   "samples",
                                                   change->facts.rate);
-                            d_internal_set_number(&edits, &props, text,
-                                                  "sampleCnt", samples);
-                            d_internal_set_number(&edits, &props, text, "bits",
+                            d_internal_set_number(&edits,
+                                                  &props,
+                                                  text,
+                                                  "sampleCnt",
+                                                  samples);
+                            d_internal_set_number(&edits,
+                                                  &props,
+                                                  text,
+                                                  "bits",
                                                   samples * 2ull);
-                            d_internal_set_number(&edits, &props, text, "bytes",
+                            d_internal_set_number(&edits,
+                                                  &props,
+                                                  text,
+                                                  "bytes",
                                                   (samples * 2ull) +
                                                   (unsigned long long)
                                                       start_point);
-                            d_internal_set_number(&edits, &props, text,
-                                                  "channels", 1u);
+                            d_internal_set_number(&edits,
+                                                  &props,
+                                                  text,
+                                                  "channels",
+                                                  1u);
 
                             if (change->source)
                             {
-                                d_internal_set_attribute(&edits, &props, text,
+                                d_internal_set_attribute(&edits,
+                                                         &props,
+                                                         text,
                                                          "origFile",
                                                          change->source);
                             }
@@ -3529,7 +4128,8 @@ bool d_internal_write_assets(
 
                 // the first media list's end: where an asset goes in a
                 // part that has no audio asset yet
-                if ( (d_xml_is(&token, "mediaLst")) &&
+                if ( (d_xml_is(&token,
+                               "mediaLst")) &&
                      (first == 0) )
                 {
                     first = token.start;
@@ -3537,14 +4137,16 @@ bool d_internal_write_assets(
             }
 
             if ( (token.kind == D_XML_START) &&
-                 (d_xml_is(&token, "mediaLst")) )
+                 (d_xml_is(&token,
+                           "mediaLst")) )
             {
                 has_list = true;
             }
         }
 
         // the added clips' assets, in a part that lists media
-        for (size_t at = 0; (has_list) && (at < _state->addition_count); ++at)
+        for (size_t at = 0; ( (has_list)                    &&
+                              (at < _state->addition_count) ); ++at)
         {
             if (_state->additions[at].applied)
             {
@@ -3564,13 +4166,19 @@ bool d_internal_write_assets(
                 break;
             }
 
-            d_internal_edit(&edits, (last > 0) ? last : first, 0u, asset);
+            d_internal_edit(&edits,
+                            (last > 0) ? last : first,
+                            0u,
+                            asset);
             free(asset);
         }
 
-        ok = (!edits.failed) &&
-             (d_internal_apply_edits(_state->zip, index, text, length,
-                                     &edits));
+        ok = ( (!edits.failed)                  &&
+               (d_internal_apply_edits(_state->zip,
+                                       index,
+                                       text,
+                                       length,
+                                       &edits)) );
         d_internal_release_edits(&edits);
         free(bytes);
     }
@@ -3586,7 +4194,8 @@ sounds now run past its end is made long enough, to the timeline's step,
 and an object it shows to the end is shown to the new end.
 */
 static
-bool d_internal_write_slide(
+bool
+d_internal_write_slide(
     struct dj_internal_articulate* _state,
     size_t                         _slide,
     char                           (*_guids)[D_INTERNAL_GUID],
@@ -3594,22 +4203,30 @@ bool d_internal_write_slide(
     size_t                         _count
 )
 {
-    const size_t index = d_zip_find(_state->zip, _state->slide_parts[_slide]);
+    const size_t   index  = d_zip_find(_state->zip,
+                                       _state->slide_parts[_slide]);
     unsigned char* bytes  = NULL;
     size_t         length = 0;
 
     // a slide part the package does not hold has nothing to write
     if ( (index == D_ZIP_NONE) ||
-         (!d_zip_read(_state->zip, index, &bytes, &length, NULL, 0)) )
+         (!d_zip_read(_state->zip,
+                      index,
+                      &bytes,
+                      &length,
+                      NULL,
+                      0)) )
     {
         return true;
     }
 
-    const char* const            text = (const char*)bytes;
-    struct dj_internal_slide_map map;
+    const char* const            text  = (const char*)bytes;
+    struct dj_internal_slide_map map   = {0};
     struct dj_internal_edits     edits = { NULL, 0, 0, false };
 
-    if (!d_internal_map_slide(text, length, &map))
+    if (!d_internal_map_slide(text,
+                              length,
+                              &map))
     {
         free(bytes);
 
@@ -3628,19 +4245,22 @@ bool d_internal_write_slide(
         {
             const struct dj_internal_timed* const timed = &each->timed[k];
 
-            for (size_t at = 0; (timed->sound) && (at < _count); ++at)
+            for (size_t at = 0; ( (timed->sound) &&
+                                  (at < _count) ); ++at)
             {
                 const struct dj_internal_change* const change =
                     &_state->changes[_changes[at]];
 
-                if ( (strcmp(_guids[at], timed->asset) != 0) ||
+                if ( (strcmp(_guids[at],
+                             timed->asset) != 0) ||
                      (!change->measured) ||
                      (!timed->timed) )
                 {
                     continue;
                 }
 
-                d_internal_edit_number(&edits, timed->duration_at,
+                d_internal_edit_number(&edits,
+                                       timed->duration_at,
                                        timed->duration_length,
                                        change->facts.milliseconds);
 
@@ -3671,11 +4291,14 @@ bool d_internal_write_slide(
             }
 
             char* const sound = d_internal_sound_text(
-                                    _state, addition, ++z,
-                                    (map.width > 0L) ? map.width : 1280L,
-                                    (map.height > 0L) ? map.height : 720L);
-            char* const grown = (sound) ? realloc(added, size + strlen(sound) +
-                                                         1u)
+                _state,
+                addition,
+                ++z,
+                (map.width > 0L) ? map.width : 1280L,
+                (map.height > 0L) ? map.height : 720L);
+            char* const grown = (sound) ? realloc(added,
+                                                  size + strlen(sound) +
+                                                  1u)
                                         : NULL;
 
             if (!grown)
@@ -3686,7 +4309,9 @@ bool d_internal_write_slide(
                 break;
             }
 
-            memcpy(&grown[size], sound, strlen(sound) + 1u);
+            memcpy(&grown[size],
+                   sound,
+                   strlen(sound) + 1u);
             size += strlen(sound);
             added = grown;
             free(sound);
@@ -3711,10 +4336,14 @@ bool d_internal_write_slide(
 
                 if (list)
                 {
-                    (void)snprintf(list, whole, "<shapeLst>%s</shapeLst>",
+                    (void)snprintf(list,
+                                   whole,
+                                   "<shapeLst>%s</shapeLst>",
                                    added);
-                    d_internal_edit(&edits, each->list_at,
-                                    each->list_end - each->list_at, list);
+                    d_internal_edit(&edits,
+                                    each->list_at,
+                                    each->list_end - each->list_at,
+                                    list);
                     free(list);
                 }
                 else
@@ -3724,7 +4353,10 @@ bool d_internal_write_slide(
             }
             else if (each->has_list)
             {
-                d_internal_edit(&edits, each->list_at, 0u, added);
+                d_internal_edit(&edits,
+                                each->list_at,
+                                0u,
+                                added);
             }
             else
             {
@@ -3740,7 +4372,8 @@ bool d_internal_write_slide(
              (each->length >= 0L) &&
              (end > each->length) )
         {
-            d_internal_edit_number(&edits, each->length_at,
+            d_internal_edit_number(&edits,
+                                   each->length_at,
                                    each->length_length,
                                    (unsigned long long)end);
 
@@ -3753,7 +4386,8 @@ bool d_internal_write_slide(
                      (timed->start >= 0L) &&
                      ( (timed->start + timed->duration) == each->length ) )
                 {
-                    d_internal_edit_number(&edits, timed->duration_at,
+                    d_internal_edit_number(&edits,
+                                           timed->duration_at,
                                            timed->duration_length,
                                            (unsigned long long)(end -
                                                                 timed->start));
@@ -3762,9 +4396,12 @@ bool d_internal_write_slide(
         }
     }
 
-    const bool ok = (!edits.failed) &&
-                    (d_internal_apply_edits(_state->zip, index, text, length,
-                                            &edits));
+    const bool ok = ( (!edits.failed)                  &&
+                      (d_internal_apply_edits(_state->zip,
+                                              index,
+                                              text,
+                                              length,
+                                              &edits)) );
 
     d_internal_release_edits(&edits);
     d_internal_release_map(&map);
@@ -3779,13 +4416,15 @@ d_internal_write_relationships
 slide's relationship part, made where there is none.
 */
 static
-bool d_internal_write_relationships(
+bool
+d_internal_write_relationships(
     struct dj_internal_articulate* _state
 )
 {
     bool ok = true;
 
-    for (size_t at = 0; (ok) && (at < _state->addition_count); ++at)
+    for (size_t at = 0; ( (ok)                          &&
+                          (at < _state->addition_count) ); ++at)
     {
         const struct dj_internal_addition* const addition =
             &_state->additions[at];
@@ -3807,26 +4446,33 @@ bool d_internal_write_relationships(
             return false;
         }
 
-        char relationship[256];
+        char relationship[256] = {0};
 
-        (void)snprintf(relationship, sizeof(relationship),
+        (void)snprintf(relationship,
+                       sizeof(relationship),
                        "<Relationship Type=\"media\" Target=\"/%s\" "
-                       "Id=\"%s\" />", addition->part, addition->rel);
+                       "Id=\"%s\" />",
+                       addition->part,
+                       addition->rel);
 
-        const size_t index = d_zip_find(_state->zip, rels);
+        const size_t index = d_zip_find(_state->zip,
+                                        rels);
 
         // a slide with no relationships yet is given its part
         if (index == D_ZIP_NONE)
         {
-            char part[512];
+            char part[512] = {0};
 
-            (void)snprintf(part, sizeof(part),
+            (void)snprintf(part,
+                           sizeof(part),
                            "\xEF\xBB\xBF<?xml version=\"1.0\" "
                            "encoding=\"utf-8\"?><Relationships "
                            "xmlns=\"http://schemas.openxmlformats.org/package/"
                            "2006/relationships\">%s</Relationships>",
                            relationship);
-            ok = d_zip_add(_state->zip, rels, (const unsigned char*)part,
+            ok = d_zip_add(_state->zip,
+                           rels,
+                           (const unsigned char*)part,
                            strlen(part));
             free(rels);
 
@@ -3836,30 +4482,45 @@ bool d_internal_write_relationships(
         unsigned char* bytes  = NULL;
         size_t         length = 0;
 
-        ok = d_zip_read(_state->zip, index, &bytes, &length, NULL, 0);
+        ok = d_zip_read(_state->zip,
+                        index,
+                        &bytes,
+                        &length,
+                        NULL,
+                        0);
 
         if (ok)
         {
             const char* const        text  = (const char*)bytes;
             struct dj_internal_edits edits = { NULL, 0, 0, false };
-            struct dj_xml            xml;
-            struct dj_xml_token      token;
+            struct dj_xml            xml   = {0};
+            struct dj_xml_token      token = {0};
 
-            d_xml_begin(&xml, text, length);
+            d_xml_begin(&xml,
+                        text,
+                        length);
 
-            while (d_xml_next(&xml, &token))
+            while (d_xml_next(&xml,
+                              &token))
             {
                 // before the list's end
                 if ( (token.kind == D_XML_CLOSE) &&
-                     (d_xml_is(&token, "Relationships")) )
+                     (d_xml_is(&token,
+                               "Relationships")) )
                 {
-                    d_internal_edit(&edits, token.start, 0u, relationship);
+                    d_internal_edit(&edits,
+                                    token.start,
+                                    0u,
+                                    relationship);
                 }
             }
 
-            ok = (edits.count == 1u) &&
-                 (d_internal_apply_edits(_state->zip, index, text, length,
-                                         &edits));
+            ok = ( (edits.count == 1u)              &&
+                   (d_internal_apply_edits(_state->zip,
+                                           index,
+                                           text,
+                                           length,
+                                           &edits)) );
             d_internal_release_edits(&edits);
         }
 
@@ -3876,7 +4537,8 @@ d_internal_write_content_types
 the package has none.
 */
 static
-bool d_internal_write_content_types(
+bool
+d_internal_write_content_types(
     struct dj_internal_articulate* _state
 )
 {
@@ -3884,10 +4546,12 @@ bool d_internal_write_content_types(
 
     for (size_t at = 0; at < _state->addition_count; ++at)
     {
-        needed = (needed) || (!_state->additions[at].applied);
+        needed = ( (needed)                         ||
+                   (!_state->additions[at].applied) );
     }
 
-    const size_t index = d_zip_find(_state->zip, "[Content_Types].xml");
+    const size_t index = d_zip_find(_state->zip,
+                                    "[Content_Types].xml");
 
     // nothing added, or no content types to give it
     if ( (!needed) ||
@@ -3899,38 +4563,50 @@ bool d_internal_write_content_types(
     unsigned char* bytes  = NULL;
     size_t         length = 0;
 
-    if (!d_zip_read(_state->zip, index, &bytes, &length, NULL, 0))
+    if (!d_zip_read(_state->zip,
+                    index,
+                    &bytes,
+                    &length,
+                    NULL,
+                    0))
     {
         return false;
     }
 
     const char* const        text  = (const char*)bytes;
     struct dj_internal_edits edits = { NULL, 0, 0, false };
-    struct dj_xml            xml;
-    struct dj_xml_token      token;
+    struct dj_xml            xml   = {0};
+    struct dj_xml_token      token = {0};
     bool                     known = false;
     size_t                   after = 0;
 
-    d_xml_begin(&xml, text, length);
+    d_xml_begin(&xml,
+                text,
+                length);
 
-    while (d_xml_next(&xml, &token))
+    while (d_xml_next(&xml,
+                      &token))
     {
         if ( (token.kind == D_XML_START) &&
-             (d_xml_is(&token, "Types")) )
+             (d_xml_is(&token,
+                       "Types")) )
         {
             after = token.end;
         }
 
         if ( ( (token.kind == D_XML_EMPTY) ||
                (token.kind == D_XML_START) ) &&
-             (d_xml_is(&token, "Default")) )
+             (d_xml_is(&token,
+                       "Default")) )
         {
-            char* const extension = d_internal_attribute(&token, "Extension");
+            char* const extension = d_internal_attribute(&token,
+                                                         "Extension");
 
-            known = (known) ||
-                    ( (extension) &&
-                      (d_internal_ends_with(extension, "mp3")) &&
-                      (strlen(extension) == 3u) );
+            known = ( (known)                       ||
+                      ( (extension)                   &&
+                        (d_internal_ends_with(extension,
+                                              "mp3")) &&
+                        (strlen(extension) == 3u) ) );
             free(extension);
         }
     }
@@ -3938,14 +4614,19 @@ bool d_internal_write_content_types(
     if ( (!known) &&
          (after > 0) )
     {
-        d_internal_edit(&edits, after, 0u,
+        d_internal_edit(&edits,
+                        after,
+                        0u,
                         "<Default Extension=\"mp3\" ContentType=\"audio/mp3\" "
                         "/>");
     }
 
-    const bool ok = (!edits.failed) &&
-                    (d_internal_apply_edits(_state->zip, index, text, length,
-                                            &edits));
+    const bool ok = ( (!edits.failed)                  &&
+                      (d_internal_apply_edits(_state->zip,
+                                              index,
+                                              text,
+                                              length,
+                                              &edits)) );
 
     d_internal_release_edits(&edits);
     free(bytes);
@@ -3960,7 +4641,8 @@ the assets, which name the GUIDs the slides' sounds use; each slide; the
 added clips' relationships and content type.  The additions are then saved.
 */
 static
-bool d_internal_write_sounds(
+bool
+d_internal_write_sounds(
     struct dj_internal_articulate* _state,
     char*                          _problem,
     size_t                         _capacity
@@ -3976,31 +4658,42 @@ bool d_internal_write_sounds(
     size_t* changes                  = NULL;
     size_t  count                    = 0;
 
-    bool ok = d_internal_write_assets(_state, &guids, &changes, &count);
+    bool ok = d_internal_write_assets(_state,
+                                      &guids,
+                                      &changes,
+                                      &count);
 
-    for (size_t slide = 0; (ok) && (slide < _state->slide_part_count);
+    for (size_t slide = 0; ( (ok)                               &&
+                             (slide < _state->slide_part_count) );
          ++slide)
     {
-        ok = d_internal_write_slide(_state, slide, guids, changes, count);
+        ok = d_internal_write_slide(_state,
+                                    slide,
+                                    guids,
+                                    changes,
+                                    count);
     }
 
-    ok = (ok) &&
-         (d_internal_write_relationships(_state)) &&
-         (d_internal_write_content_types(_state));
+    ok = ( (ok)                                     &&
+           (d_internal_write_relationships(_state)) &&
+           (d_internal_write_content_types(_state)) );
 
     free(guids);
     free(changes);
 
     // what was written is not written again
-    for (size_t at = 0; (ok) && (at < _state->addition_count); ++at)
+    for (size_t at = 0; ( (ok)                          &&
+                          (at < _state->addition_count) ); ++at)
     {
         _state->additions[at].applied = true;
     }
 
     return (ok) ? true
-                : d_internal_problem(_problem, _capacity,
+                : d_internal_problem(_problem,
+                                     _capacity,
                                      "the story's XML could not be changed "
-                                     "as the sounds need", NULL);
+                                     "as the sounds need",
+                                     NULL);
 }
 
 
@@ -4013,11 +4706,13 @@ d_internal_claims
   A .story file, in any case.
 */
 static
-bool d_internal_claims(
+bool
+d_internal_claims(
     const char* _path
 )
 {
-    return d_internal_ends_with(_path, ".story");
+    return d_internal_ends_with(_path,
+                                ".story");
 }
 
 /*
@@ -4025,7 +4720,8 @@ d_internal_close
   Releases the package and the bookkeeping.
 */
 static
-void d_internal_close(
+void
+d_internal_close(
     void* _state
 )
 {
@@ -4097,7 +4793,8 @@ d_internal_open
 list, or else by name, saying so - and builds the story from them.
 */
 static
-bool d_internal_open(
+bool
+d_internal_open(
     struct dj_story* _story,
     const char*      _path,
     void**           _out_state,
@@ -4105,42 +4802,58 @@ bool d_internal_open(
     size_t           _capacity
 )
 {
-    struct dj_internal_articulate* const state = calloc(1u, sizeof(*state));
+    struct dj_internal_articulate* const state = calloc(1u,
+                                                        sizeof(*state));
 
     // report the failure rather than opening half a package
     if (!state)
     {
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
     state->story = _story;
-    state->zip   = d_zip_open(_path, _problem, _capacity);
+    state->zip   = d_zip_open(_path,
+                              _problem,
+                              _capacity);
 
     struct dj_internal_slide_part* parts = NULL;
-    size_t                        count = 0;
+    size_t                         count = 0;
 
-    bool ok = (state->zip)                                         &&
-              (d_internal_scene_slides(state->zip, &parts, &count,
-                                       _problem, _capacity))       &&
-              (d_internal_count_uses(state));
+    bool ok = ( (state->zip)                         &&
+                (d_internal_scene_slides(state->zip,
+                                         &parts,
+                                         &count,
+                                         _problem,
+                                         _capacity)) &&
+                (d_internal_count_uses(state)) );
 
     // a scene list that names no slide leaves the slides' names to order them
     if ( (ok) &&
          (count == 0) )
     {
-        ok = d_internal_named_slides(state->zip, &parts, &count);
+        ok = d_internal_named_slides(state->zip,
+                                     &parts,
+                                     &count);
 
-        (void)d_story_note(_story, "the scene list named no slides, so the "
-                                   "slides are in the order of their part "
-                                   "names (slide1, slide2, ...); check the "
-                                   "order before saving");
+        (void)d_story_note(_story,
+                           "the scene list named no slides, so the "
+                           "slides are in the order of their part "
+                           "names (slide1, slide2, ...); check the "
+                           "order before saving");
     }
 
-    ok = (ok) && d_internal_build(state, parts, count);
+    ok = ( (ok)                      &&
+           (d_internal_build(state,
+                             parts,
+                             count)) );
 
     // the slide parts are kept, in story order, for the layers and a save
     state->slide_parts = (ok) ? malloc((count + 1u) * sizeof(char*)) : NULL;
-    ok                 = (ok) && (state->slide_parts != NULL);
+    ok                 = ( (ok)                         &&
+                           (state->slide_parts != NULL) );
 
     for (size_t at = 0; at < count; ++at)
     {
@@ -4156,7 +4869,8 @@ bool d_internal_open(
 
     free(parts);
 
-    ok = (ok) && d_internal_build_layers(state);
+    ok = ( (ok)                             &&
+           (d_internal_build_layers(state)) );
 
     // a package that could not be read leaves no state
     if (!ok)
@@ -4166,8 +4880,10 @@ bool d_internal_open(
              (_capacity > 0) &&
              (_problem[0] == '\0') )
         {
-            (void)d_internal_problem(_problem, _capacity,
-                                     "cannot read the story", _path);
+            (void)d_internal_problem(_problem,
+                                     _capacity,
+                                     "cannot read the story",
+                                     _path);
         }
 
         d_internal_close(state);
@@ -4185,7 +4901,8 @@ d_internal_change_of
   The record of a part's replacement, made when the part is first replaced.
 */
 static
-struct dj_internal_change* d_internal_change_of(
+struct dj_internal_change*
+d_internal_change_of(
     struct dj_internal_articulate* _state,
     const char*                    _part,
     size_t                         _index,
@@ -4196,14 +4913,17 @@ struct dj_internal_change* d_internal_change_of(
     for (size_t at = 0; at < _state->change_count; ++at)
     {
         // a part replaced before keeps the checksum the XML still holds
-        if (strcmp(_state->changes[at].part, _part) == 0)
+        if (strcmp(_state->changes[at].part,
+                   _part) == 0)
         {
             struct dj_internal_change* const change = &_state->changes[at];
 
             // after a save the XML holds the last new checksum instead
             if (change->applied)
             {
-                memcpy(change->before, change->after, 16u);
+                memcpy(change->before,
+                       change->after,
+                       16u);
                 change->applied = false;
             }
 
@@ -4215,7 +4935,11 @@ struct dj_internal_change* d_internal_change_of(
     size_t         length = 0;
 
     // the bytes being replaced give the checksum the XML holds for them
-    if (!d_zip_read(_state->zip, _index, &bytes, &length, _problem,
+    if (!d_zip_read(_state->zip,
+                    _index,
+                    &bytes,
+                    &length,
+                    _problem,
                     _capacity))
     {
         return NULL;
@@ -4233,21 +4957,32 @@ struct dj_internal_change* d_internal_change_of(
         _state->changes = (grown) ? grown : _state->changes;
         free(part);
         free(bytes);
-        (void)d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "out of memory",
+                                 NULL);
 
         return NULL;
     }
 
     struct dj_internal_change* const change = &grown[_state->change_count];
 
-    memset(change, 0, sizeof(*change));
-    memcpy(part, _part, strlen(_part) + 1u);
+    memset(change,
+           0,
+           sizeof(*change));
+    memcpy(part,
+           _part,
+           strlen(_part) + 1u);
     change->part = part;
-    d_internal_md5(bytes, length, change->before);
+    d_internal_md5(bytes,
+                   length,
+                   change->before);
     free(bytes);
 
     // until a replacement succeeds the change rewrites a checksum to itself
-    memcpy(change->after, change->before, 16u);
+    memcpy(change->after,
+           change->before,
+           16u);
 
     _state->changes = grown;
     _state->change_count++;
@@ -4260,7 +4995,8 @@ d_internal_replace
   Refuses a part another part also uses, then overwrites the part's bytes.
 */
 static
-bool d_internal_replace(
+bool
+d_internal_replace(
     void*                _state,
     const char*          _media,
     const unsigned char* _bytes,
@@ -4270,31 +5006,41 @@ bool d_internal_replace(
     size_t               _capacity
 )
 {
-    struct dj_internal_articulate* const state = _state;
-    const size_t index = d_zip_find(state->zip, _media);
-    struct dj_audio_facts                facts;
-    const bool measured = d_audio_facts(_bytes, _length, &facts);
-    char* const full    = (_source) ? d_fs_full_path(_source) : NULL;
-    const char* const named = (full) ? full : (_source) ? _source : "";
-    struct dj_internal_addition* const added = d_internal_addition_of(state,
-                                                                      _media);
-    unsigned char                      md5[16];
+    struct dj_internal_articulate* const state    = _state;
+    const size_t                         index    = d_zip_find(state->zip,
+                                                               _media);
+    struct dj_audio_facts                facts    = {0};
+    const bool                           measured = d_audio_facts(_bytes,
+                                                                  _length,
+                                                                  &facts);
+    char* const                          full     = (_source) ? d_fs_full_path(_source) : NULL;
+    const char* const                    named    = (full) ? full : (_source) ? _source : "";
+    struct dj_internal_addition* const   added    = d_internal_addition_of(state,
+                                                                           _media);
+    unsigned char                        md5[16]  = {0};
 
-    d_internal_md5(_bytes, _length, md5);
+    d_internal_md5(_bytes,
+                   _length,
+                   md5);
 
     // a part holding audio another holds too: their assets are one to the XML
     for (size_t at = 0; at < state->digest_count; ++at)
     {
         const char* const twin =
-            (strcmp(state->digests[at].part, _media) == 0)
-                ? d_internal_same_audio(state, state->digests[at].md5, _media)
+            (strcmp(state->digests[at].part,
+                    _media) == 0)
+                ? d_internal_same_audio(state,
+                                        state->digests[at].md5,
+                                        _media)
                 : NULL;
 
         if (twin)
         {
             free(full);
 
-            return d_internal_problem(_problem, _capacity, _media,
+            return d_internal_problem(_problem,
+                                      _capacity,
+                                      _media,
                                       "holds the same audio as another part, "
                                       "so their sounds cannot be told apart; "
                                       "replace it in Storyline");
@@ -4302,14 +5048,22 @@ bool d_internal_replace(
     }
 
     // new audio the story holds already elsewhere: the same, the other way
-    if (d_internal_same_audio(state, md5, _media))
+    if (d_internal_same_audio(state,
+                              md5,
+                              _media))
     {
-        char message[320];
+        char message[320] = {0};
 
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "the story holds this audio already, as %s",
-                       d_internal_same_audio(state, md5, _media));
-        (void)d_internal_problem(_problem, _capacity, named, message);
+                       d_internal_same_audio(state,
+                                             md5,
+                                             _media));
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 named,
+                                 message);
         free(full);
 
         return false;
@@ -4319,9 +5073,12 @@ bool d_internal_replace(
     if ( (added) &&
          (index != D_ZIP_NONE) )
     {
-        const bool kept = (measured) &&
-                          (facts.format == D_AUDIO_MP3) &&
-                          (d_zip_replace(state->zip, index, _bytes, _length));
+        const bool  kept    = ( (measured)                    &&
+                                (facts.format == D_AUDIO_MP3) &&
+                                (d_zip_replace(state->zip,
+                                               index,
+                                               _bytes,
+                                               _length)) );
         char* const display = d_internal_copy_text(d_internal_base_name(
                                                        named));
         char* const source  = d_internal_copy_text(named);
@@ -4335,7 +5092,9 @@ bool d_internal_replace(
             free(display);
             free(source);
 
-            return d_internal_problem(_problem, _capacity, _media,
+            return d_internal_problem(_problem,
+                                      _capacity,
+                                      _media,
                                       "an added clip is replaced only by MP3 "
                                       "audio whose length can be read");
         }
@@ -4346,9 +5105,17 @@ bool d_internal_replace(
         added->source  = source;
         added->facts   = facts;
         added->length  = _length;
-        memcpy(added->md5, md5, 16u);
-        (void)d_internal_set_digest(state, _media, md5);
-        d_internal_measured(state, _media, &facts, true, named);
+        memcpy(added->md5,
+               md5,
+               16u);
+        (void)d_internal_set_digest(state,
+                                    _media,
+                                    md5);
+        d_internal_measured(state,
+                            _media,
+                            &facts,
+                            true,
+                            named);
 
         return true;
     }
@@ -4358,53 +5125,79 @@ bool d_internal_replace(
     {
         free(full);
 
-        return d_internal_problem(_problem, _capacity, _media,
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  _media,
                                   "the package holds no such part");
     }
 
     for (size_t at = 0; at < state->use_count; ++at)
     {
         // a part something else also uses would change there too
-        if ( (strcmp(state->uses[at].part, _media) == 0) &&
+        if ( (strcmp(state->uses[at].part,
+                     _media) == 0) &&
              (state->uses[at].count > 1u) )
         {
-            char message[96];
+            char message[96] = {0};
 
-            (void)snprintf(message, sizeof(message),
+            (void)snprintf(message,
+                           sizeof(message),
                            "used %zu times in the package, so replacing it "
-                           "would change them all", state->uses[at].count);
+                           "would change them all",
+                           state->uses[at].count);
             free(full);
 
-            return d_internal_problem(_problem, _capacity, _media, message);
+            return d_internal_problem(_problem,
+                                      _capacity,
+                                      _media,
+                                      message);
         }
     }
 
     struct dj_internal_change* const change =
-        d_internal_change_of(state, _media, index, _problem, _capacity);
+        d_internal_change_of(state,
+                             _media,
+                             index,
+                             _problem,
+                             _capacity);
 
     // a replacement whose checksum cannot be tracked is not made
     if ( (!change) ||
-         (!d_zip_replace(state->zip, index, _bytes, _length)) )
+         (!d_zip_replace(state->zip,
+                         index,
+                         _bytes,
+                         _length)) )
     {
         free(full);
 
-        return (change) ? d_internal_problem(_problem, _capacity,
-                                             "out of memory", NULL)
+        return (change) ? d_internal_problem(_problem,
+                                             _capacity,
+                                             "out of memory",
+                                             NULL)
                         : false;
     }
 
-    d_internal_md5(_bytes, _length, change->after);
+    d_internal_md5(_bytes,
+                   _length,
+                   change->after);
 
     // the new audio, measured, and the file it came from, for the save;
     // the name of its decoded copy, made once for every part that lists it
     free(change->source);
     change->source   = d_internal_copy_text(named);
-    d_internal_new_guid(state, change->cache);
+    d_internal_new_guid(state,
+                        change->cache);
     change->measured = measured;
     change->facts    = facts;
     change->length   = _length;
-    (void)d_internal_set_digest(state, _media, md5);
-    d_internal_measured(state, _media, &facts, measured, named);
+    (void)d_internal_set_digest(state,
+                                _media,
+                                md5);
+    d_internal_measured(state,
+                        _media,
+                        &facts,
+                        measured,
+                        named);
     free(full);
 
     return true;
@@ -4417,21 +5210,32 @@ spelling of the new checksum is as long as the old one's.  Returns how many
 were rewritten.
 */
 static
-size_t d_internal_rewrite(
+size_t
+d_internal_rewrite(
     char*                            _text,
     size_t                           _length,
     const struct dj_internal_change* _change
 )
 {
-    char before[3][33];
-    char after[3][33];
-    char base64_before[23];
-    char base64_after[23];
+    char before[3][33]     = {0};
+    char after[3][33]      = {0};
+    char base64_before[23] = {0};
+    char base64_after[23]  = {0};
 
-    d_internal_spell(_change->before, before[0], before[1], base64_before);
-    d_internal_spell(_change->after, after[0], after[1], base64_after);
-    memcpy(before[2], base64_before, sizeof(base64_before));
-    memcpy(after[2], base64_after, sizeof(base64_after));
+    d_internal_spell(_change->before,
+                     before[0],
+                     before[1],
+                     base64_before);
+    d_internal_spell(_change->after,
+                     after[0],
+                     after[1],
+                     base64_after);
+    memcpy(before[2],
+           base64_before,
+           sizeof(base64_before));
+    memcpy(after[2],
+           base64_after,
+           sizeof(base64_after));
 
     size_t rewritten = 0;
 
@@ -4442,9 +5246,13 @@ size_t d_internal_rewrite(
         for (size_t at = 0; (at + span) <= _length; ++at)
         {
             // each copy of the old spelling becomes the new one
-            if (memcmp(&_text[at], before[form], span) == 0)
+            if (memcmp(&_text[at],
+                       before[form],
+                       span) == 0)
             {
-                memcpy(&_text[at], after[form], span);
+                memcpy(&_text[at],
+                       after[form],
+                       span);
                 rewritten++;
                 at += span - 1u;
             }
@@ -4460,26 +5268,34 @@ d_internal_apply_checksums
 and notes a change whose checksum no part holds.
 */
 static
-bool d_internal_apply_checksums(
+bool
+d_internal_apply_checksums(
     struct dj_internal_articulate* _state,
     char*                          _problem,
     size_t                         _capacity
 )
 {
-    size_t* const found = calloc(_state->change_count + 1u, sizeof(*found));
+    size_t* const found = calloc(_state->change_count + 1u,
+                                 sizeof(*found));
 
     // report the failure rather than saving stale checksums
     if (!found)
     {
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
     bool ok = true;
 
-    for (size_t at = 0; (ok) && (at < d_zip_count(_state->zip)); ++at)
+    for (size_t at = 0; ( (ok)                            &&
+                          (at < d_zip_count(_state->zip)) ); ++at)
     {
         // only XML parts record checksums
-        if (!d_internal_ends_with(d_zip_name(_state->zip, at), ".xml"))
+        if (!d_internal_ends_with(d_zip_name(_state->zip,
+                                             at),
+                                  ".xml"))
         {
             continue;
         }
@@ -4488,10 +5304,15 @@ bool d_internal_apply_checksums(
         size_t         length  = 0;
         size_t         changed = 0;
 
-        ok = d_zip_read(_state->zip, at, &bytes, &length, _problem,
+        ok = d_zip_read(_state->zip,
+                        at,
+                        &bytes,
+                        &length,
+                        _problem,
                         _capacity);
 
-        for (size_t which = 0; (ok) && (which < _state->change_count);
+        for (size_t which = 0; ( (ok)                           &&
+                                 (which < _state->change_count) );
              ++which)
         {
             // a change applied by an earlier save is not applied again
@@ -4511,13 +5332,17 @@ bool d_internal_apply_checksums(
         if ( (ok) &&
              (changed > 0) )
         {
-            ok = d_zip_replace(_state->zip, at, bytes, length);
+            ok = d_zip_replace(_state->zip,
+                               at,
+                               bytes,
+                               length);
         }
 
         free(bytes);
     }
 
-    for (size_t which = 0; (ok) && (which < _state->change_count); ++which)
+    for (size_t which = 0; ( (ok)                           &&
+                             (which < _state->change_count) ); ++which)
     {
         struct dj_internal_change* const change = &_state->changes[which];
 
@@ -4525,13 +5350,15 @@ bool d_internal_apply_checksums(
         if ( (!change->applied) &&
              (found[which] == 0) )
         {
-            char note[512];
+            char note[512] = {0};
 
-            (void)snprintf(note, sizeof(note),
+            (void)snprintf(note,
+                           sizeof(note),
                            "no checksum of %s was found in the story's XML; "
                            "Storyline may notice that it changed",
                            change->part);
-            (void)d_story_note(_state->story, note);
+            (void)d_story_note(_state->story,
+                               note);
         }
 
         change->applied = true;
@@ -4547,7 +5374,8 @@ d_internal_save
   The sounds, then the checksums, then the package.
 */
 static
-bool d_internal_save(
+bool
+d_internal_save(
     void*       _state,
     const char* _path,
     char*       _problem,
@@ -4556,16 +5384,24 @@ bool d_internal_save(
 {
     struct dj_internal_articulate* const state = _state;
 
-    return (d_internal_write_sounds(state, _problem, _capacity)) &&
-           (d_internal_apply_checksums(state, _problem, _capacity)) &&
-           (d_zip_save(state->zip, _path, _problem, _capacity));
+    return ( (d_internal_write_sounds(state,
+                                      _problem,
+                                      _capacity))    &&
+             (d_internal_apply_checksums(state,
+                                         _problem,
+                                         _capacity)) &&
+             (d_zip_save(state->zip,
+                         _path,
+                         _problem,
+                         _capacity)) );
 }
 
 /*
 d_articulate_driver
   The descriptor, built once.
 */
-const struct dj_story_driver* d_articulate_driver(void)
+const struct dj_story_driver*
+d_articulate_driver(void)
 {
     static const struct dj_story_driver driver =
     {

@@ -33,7 +33,8 @@ d_tests_check
   Counts one check, and names it when it fails.
 */
 static
-void d_tests_check(
+void
+d_tests_check(
     bool        _condition,
     const char* _what,
     const char* _ends
@@ -59,7 +60,8 @@ d_tests_spell
 spelled as `_eol`.
 */
 static
-void d_tests_spell(
+void
+d_tests_spell(
     const char* _text,
     const char* _eol,
     char*       _out,
@@ -68,7 +70,8 @@ void d_tests_spell(
 {
     size_t used = 0u;
 
-    for (size_t at = 0u; (_text[at] != '\0') && (used + 3u < _out_size); ++at)
+    for (size_t at = 0u; ( (_text[at] != '\0')     &&
+                           (used + 3u < _out_size) ); ++at)
     {
         if (_text[at] == '\n')
         {
@@ -93,25 +96,34 @@ d_tests_write
   Writes the test file, its line ends spelled as `_eol`.
 */
 static
-bool d_tests_write(
+bool
+d_tests_write(
     const char* _text,
     const char* _eol
 )
 {
     char        spelt[4096] = "";
-    FILE* const out         = fopen(g_path, "wb");
+    FILE* const out         = fopen(g_path,
+                                    "wb");
 
     if (!out)
     {
         return false;
     }
 
-    d_tests_spell(_text, _eol, spelt, sizeof(spelt));
+    d_tests_spell(_text,
+                  _eol,
+                  spelt,
+                  sizeof(spelt));
 
     const size_t length = strlen(spelt);
-    const bool   ok     = (fwrite(spelt, 1u, length, out) == length);
+    const bool   ok     = (fwrite(spelt,
+                                  1u,
+                                  length,
+                                  out) == length);
 
-    return (fclose(out) == 0) && ok;
+    return ( (fclose(out) == 0) &&
+             (ok) );
 }
 
 /*
@@ -120,27 +132,37 @@ d_tests_holds
 `_eol`.
 */
 static
-bool d_tests_holds(
+bool
+d_tests_holds(
     const char* _text,
     const char* _eol
 )
 {
     char        spelt[4096] = "";
     char        read[4096]  = "";
-    FILE* const in          = fopen(g_path, "rb");
+    FILE* const in          = fopen(g_path,
+                                    "rb");
 
     if (!in)
     {
         return false;
     }
 
-    const size_t got = fread(read, 1u, sizeof(read), in);
+    const size_t got = fread(read,
+                             1u,
+                             sizeof(read),
+                             in);
 
     (void)fclose(in);
-    d_tests_spell(_text, _eol, spelt, sizeof(spelt));
+    d_tests_spell(_text,
+                  _eol,
+                  spelt,
+                  sizeof(spelt));
 
     return ( (got == strlen(spelt)) &&
-             (memcmp(read, spelt, got) == 0) );
+             (memcmp(read,
+                     spelt,
+                     got) == 0) );
 }
 
 /*
@@ -152,7 +174,8 @@ d_tests_replace
   - a run past the file's end, or backwards, refused, the file unchanged
 */
 static
-void d_tests_replace(
+void
+d_tests_replace(
     const char* _eol,
     const char* _name
 )
@@ -160,33 +183,62 @@ void d_tests_replace(
     const char* const start = "one\ntwo\nthree\nfour\n";
 
     // one line becomes two
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (d_edit_replace_lines(g_path, 2u, 2u, "2a\n2b")) &&
-                   (d_tests_holds("one\n2a\n2b\nthree\nfour\n", _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (d_edit_replace_lines(g_path,
+                                         2u,
+                                         2u,
+                                         "2a\n2b")) &&
+                   (d_tests_holds("one\n2a\n2b\nthree\nfour\n",
+                                  _eol)),
                    "replace: one line by two",
                    _name);
 
     // three lines become one
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (d_edit_replace_lines(g_path, 1u, 3u, "123")) &&
-                   (d_tests_holds("123\nfour\n", _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (d_edit_replace_lines(g_path,
+                                         1u,
+                                         3u,
+                                         "123")) &&
+                   (d_tests_holds("123\nfour\n",
+                                  _eol)),
                    "replace: three lines by one",
                    _name);
 
     // the last line has no terminator, and gains none
-    (void)d_tests_write("one\ntwo", _eol);
-    d_tests_check( (d_edit_replace_lines(g_path, 2u, 2u, "2")) &&
-                   (d_tests_holds("one\n2", _eol)),
+    (void)d_tests_write("one\ntwo",
+                        _eol);
+    d_tests_check( (d_edit_replace_lines(g_path,
+                                         2u,
+                                         2u,
+                                         "2")) &&
+                   (d_tests_holds("one\n2",
+                                  _eol)),
                    "replace: a last line without a terminator",
                    _name);
 
     // runs that do not lie within the file
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (!d_edit_replace_lines(g_path, 4u, 5u, "x"))     &&
-                   (!d_edit_replace_lines(g_path, 5u, 5u, "x"))     &&
-                   (!d_edit_replace_lines(g_path, 3u, 2u, "x"))     &&
-                   (!d_edit_replace_lines(g_path, 0u, 1u, "x"))     &&
-                   (d_tests_holds(start, _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (!d_edit_replace_lines(g_path,
+                                          4u,
+                                          5u,
+                                          "x"))     &&
+                   (!d_edit_replace_lines(g_path,
+                                          5u,
+                                          5u,
+                                          "x"))     &&
+                   (!d_edit_replace_lines(g_path,
+                                          3u,
+                                          2u,
+                                          "x"))     &&
+                   (!d_edit_replace_lines(g_path,
+                                          0u,
+                                          1u,
+                                          "x"))     &&
+                   (d_tests_holds(start,
+                                  _eol)),
                    "replace: a run outside the file is refused",
                    _name);
 
@@ -204,7 +256,8 @@ d_tests_shift
   - a run past the file's end: refused
 */
 static
-void d_tests_shift(
+void
+d_tests_shift(
     const char* _eol,
     const char* _name
 )
@@ -223,21 +276,40 @@ void d_tests_shift(
         "d\n";
 
     // right, and back
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (d_edit_may_shift_lines(g_path, 2u, 4u, 4))  &&
-                   (d_edit_shift_lines(g_path, 2u, 4u, 4))      &&
-                   (d_tests_holds(moved, _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (d_edit_may_shift_lines(g_path,
+                                           2u,
+                                           4u,
+                                           4))  &&
+                   (d_edit_shift_lines(g_path,
+                                       2u,
+                                       4u,
+                                       4))      &&
+                   (d_tests_holds(moved,
+                                  _eol)),
                    "shift: right by four, the empty line kept empty",
                    _name);
-    d_tests_check( (d_edit_shift_lines(g_path, 2u, 4u, -4)) &&
-                   (d_tests_holds(start, _eol)),
+    d_tests_check( (d_edit_shift_lines(g_path,
+                                       2u,
+                                       4u,
+                                       -4)) &&
+                   (d_tests_holds(start,
+                                  _eol)),
                    "shift: left by four, back to the start",
                    _name);
 
     // further left than a line's spaces go
-    d_tests_check( (!d_edit_may_shift_lines(g_path, 2u, 4u, -8)) &&
-                   (!d_edit_shift_lines(g_path, 2u, 4u, -8))     &&
-                   (d_tests_holds(start, _eol)),
+    d_tests_check( (!d_edit_may_shift_lines(g_path,
+                                            2u,
+                                            4u,
+                                            -8)) &&
+                   (!d_edit_shift_lines(g_path,
+                                        2u,
+                                        4u,
+                                        -8))     &&
+                   (d_tests_holds(start,
+                                  _eol)),
                    "shift: left past the spaces is refused",
                    _name);
 
@@ -245,23 +317,44 @@ void d_tests_shift(
     char line[128] = "";
     char text[256] = "";
 
-    memset(line, 'x', 76u);
+    memset(line,
+           'x',
+           76u);
     line[76] = '\0';
-    (void)snprintf(text, sizeof(text), "%s\nend\n", line);
-    (void)d_tests_write(text, _eol);
-    d_tests_check( (!d_edit_shift_lines(g_path, 1u, 1u, 8)) &&
-                   (d_tests_holds(text, _eol)),
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%s\nend\n",
+                   line);
+    (void)d_tests_write(text,
+                        _eol);
+    d_tests_check( (!d_edit_shift_lines(g_path,
+                                        1u,
+                                        1u,
+                                        8)) &&
+                   (d_tests_holds(text,
+                                  _eol)),
                    "shift: past the eightieth character is refused",
                    _name);
-    d_tests_check( d_edit_shift_lines(g_path, 1u, 1u, 4),
-                   "shift: to the eightieth character exactly",
-                   _name);
+    d_tests_check(d_edit_shift_lines(g_path,
+                                     1u,
+                                     1u,
+                                     4),
+                  "shift: to the eightieth character exactly",
+                  _name);
 
     // a run that runs past the last line
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (!d_edit_may_shift_lines(g_path, 4u, 9u, 4)) &&
-                   (!d_edit_may_shift_lines(g_path, 0u, 1u, 4)) &&
-                   (d_tests_holds(start, _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (!d_edit_may_shift_lines(g_path,
+                                            4u,
+                                            9u,
+                                            4)) &&
+                   (!d_edit_may_shift_lines(g_path,
+                                            0u,
+                                            1u,
+                                            4)) &&
+                   (d_tests_holds(start,
+                                  _eol)),
                    "shift: a run past the file is refused",
                    _name);
 
@@ -275,7 +368,8 @@ middle, a line at the top and one past the last line each take the file's
 own terminator; a line past that is refused, and the file left unchanged.
 */
 static
-void d_tests_insert(
+void
+d_tests_insert(
     const char* _eol,
     const char* _name
 )
@@ -283,18 +377,30 @@ void d_tests_insert(
     const char* const start = "one\ntwo\n";
 
     // between two lines, above the first, and past the last
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (d_edit_insert_line(g_path, 2u, ""))  &&
-                   (d_edit_insert_line(g_path, 1u, "0")) &&
-                   (d_edit_insert_line(g_path, 5u, "3")) &&
-                   (d_tests_holds("0\none\n\ntwo\n3\n", _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (d_edit_insert_line(g_path,
+                                       2u,
+                                       ""))  &&
+                   (d_edit_insert_line(g_path,
+                                       1u,
+                                       "0")) &&
+                   (d_edit_insert_line(g_path,
+                                       5u,
+                                       "3")) &&
+                   (d_tests_holds("0\none\n\ntwo\n3\n",
+                                  _eol)),
                    "insert: each line ends as the file's do",
                    _name);
 
     // two past the last line
-    (void)d_tests_write(start, _eol);
-    d_tests_check( (!d_edit_insert_line(g_path, 4u, "x")) &&
-                   (d_tests_holds(start, _eol)),
+    (void)d_tests_write(start,
+                        _eol);
+    d_tests_check( (!d_edit_insert_line(g_path,
+                                        4u,
+                                        "x")) &&
+                   (d_tests_holds(start,
+                                  _eol)),
                    "insert: past the end is refused",
                    _name);
 
@@ -306,21 +412,31 @@ main
   Runs each group with LF and with CRLF, reports the tally, and exits
 non-zero on any failure.
 */
-int main(
+int
+main(
     int    _argc,
     char** _argv
 )
 {
     const char* const work = (_argc > 1) ? _argv[1] : ".";
 
-    (void)snprintf(g_path, sizeof(g_path), "%s/test_dedit.txt", work);
+    (void)snprintf(g_path,
+                   sizeof(g_path),
+                   "%s/test_dedit.txt",
+                   work);
 
-    d_tests_replace("\n", "LF");
-    d_tests_replace("\r\n", "CRLF");
-    d_tests_shift("\n", "LF");
-    d_tests_shift("\r\n", "CRLF");
-    d_tests_insert("\n", "LF");
-    d_tests_insert("\r\n", "CRLF");
+    d_tests_replace("\n",
+                    "LF");
+    d_tests_replace("\r\n",
+                    "CRLF");
+    d_tests_shift("\n",
+                  "LF");
+    d_tests_shift("\r\n",
+                  "CRLF");
+    d_tests_insert("\n",
+                   "LF");
+    d_tests_insert("\r\n",
+                   "CRLF");
 
     (void)remove(g_path);
     printf("%d checks, %d failed\n",

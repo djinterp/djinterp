@@ -108,11 +108,13 @@ enum dj_msvs_saved
  * @post   The caller frees the document with d_msvs_doc_free.
  * @return the document, or `NULL`.
  */
-struct dj_msvs_doc* d_msvs_doc_read(
+struct dj_msvs_doc*
+d_msvs_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
+
 /**
  * @brief Makes a document from a text, as if read from a path it is not yet
  *        saved to.
@@ -125,14 +127,17 @@ struct dj_msvs_doc* d_msvs_doc_read(
  * @post   The caller frees the document with d_msvs_doc_free.
  * @return the document, or `NULL`.
  */
-struct dj_msvs_doc* d_msvs_doc_make(
+struct dj_msvs_doc*
+d_msvs_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
     char*       _problem,
     size_t      _capacity
 );
-void d_msvs_doc_free(
+
+void
+d_msvs_doc_free(
     struct dj_msvs_doc* _doc
 );
 
@@ -140,19 +145,28 @@ void d_msvs_doc_free(
 // path it saves to; its kind; how many changes it has taken since it was
 // read, made or saved; and why its last change or save failed, "" when
 // none has
-const struct dj_msvs* d_msvs_doc_records(
+const struct dj_msvs*
+d_msvs_doc_records(
     const struct dj_msvs_doc* _doc
 );
-const char* d_msvs_doc_path(
+
+const char*
+d_msvs_doc_path(
     const struct dj_msvs_doc* _doc
 );
-enum dj_msvs_kind d_msvs_doc_kind(
+
+enum dj_msvs_kind
+d_msvs_doc_kind(
     const struct dj_msvs_doc* _doc
 );
-size_t d_msvs_doc_changes(
+
+size_t
+d_msvs_doc_changes(
     const struct dj_msvs_doc* _doc
 );
-const char* d_msvs_doc_problem(
+
+const char*
+d_msvs_doc_problem(
     const struct dj_msvs_doc* _doc
 );
 
@@ -161,18 +175,21 @@ const char* d_msvs_doc_problem(
 // d_msvs_doc_handle is the handle of the element at an index, and 0 for an
 // index past the last; d_msvs_doc_element is the index of the element a
 // handle names now, and D_MSVS_NONE for a handle no element has.
-size_t d_msvs_doc_handle(
+size_t
+d_msvs_doc_handle(
     const struct dj_msvs_doc* _doc,
     size_t                    _element
 );
-size_t d_msvs_doc_element(
+
+size_t
+d_msvs_doc_element(
     const struct dj_msvs_doc* _doc,
     size_t                    _handle
 );
 
 // 2.3    Changes
 //------------------------------------------------------------------------------
-// Each change is made whole or not at all; one that fails leaves the
+// each change is made whole or not at all; one that fails leaves the
 // document as it was, and says why in d_msvs_doc_problem.  Elements are
 // named by their index, as it is when the change is asked for.
 /**
@@ -188,34 +205,42 @@ size_t d_msvs_doc_element(
  * @param[in]     _length  how many.
  * @return `true` if the change was kept.
  */
-bool d_msvs_doc_splice(
+bool
+d_msvs_doc_splice(
     struct dj_msvs_doc* _doc,
     size_t              _start,
     size_t              _end,
     const char*         _text,
     size_t              _length
 );
+
 // d_msvs_doc_set_attribute gives an element's attribute a value, decoded,
 // adding the attribute after the last when it has none of that name;
 // d_msvs_doc_remove_attribute removes one, and is true when it was there.
-bool d_msvs_doc_set_attribute(
+bool
+d_msvs_doc_set_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name,
     const char*         _value
 );
-bool d_msvs_doc_remove_attribute(
+
+bool
+d_msvs_doc_remove_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name
 );
+
 // d_msvs_doc_set_text gives an element that holds no element a text,
 // decoded, in place of its content.
-bool d_msvs_doc_set_text(
+bool
+d_msvs_doc_set_text(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _text
 );
+
 /**
  * @brief Adds an element beneath another.
  *
@@ -226,16 +251,19 @@ bool d_msvs_doc_set_text(
  * @param[in]     _element  the element.
  * @return the new element's index, or D_MSVS_NONE when it was not added.
  */
-size_t d_msvs_doc_insert(
+size_t
+d_msvs_doc_insert(
     struct dj_msvs_doc*               _doc,
     size_t                            _parent,
     size_t                            _before,
     const struct dj_msvs_new_element* _element
 );
+
 // d_msvs_doc_remove removes an element and everything in it, with the line
 // it stood on when it stood alone there; a parent left holding nothing is
 // closed up, <ItemGroup />.  The root cannot be removed.
-bool d_msvs_doc_remove(
+bool
+d_msvs_doc_remove(
     struct dj_msvs_doc* _doc,
     size_t              _element
 );
@@ -254,7 +282,8 @@ bool d_msvs_doc_remove(
  *                       for its own.
  * @return what was done.
  */
-enum dj_msvs_saved d_msvs_doc_save(
+enum dj_msvs_saved
+d_msvs_doc_save(
     struct dj_msvs_doc* _doc,
     const char*         _path
 );

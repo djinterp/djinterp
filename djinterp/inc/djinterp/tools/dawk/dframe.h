@@ -62,9 +62,10 @@ TABLE OF CONTENTS
 =================
 1.  THE FRAME
     ---------
-    1.  dj_awk_frame_row
-    2.  d_awk_frame
-    3.  d_awk_frame_apply
+    1.  Rows and access
+         1.  dj_awk_frame_row
+         2.  d_awk_frame
+         3.  d_awk_frame_apply
 */
 
 #ifndef DJINTERP_TOOLS_DAWK_DFRAME_H
@@ -78,8 +79,9 @@ TABLE OF CONTENTS
 #if RE_STD_HAS_INT64
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 struct dj_awk_interp;
 
@@ -88,7 +90,9 @@ struct dj_awk_interp;
 // 1.  THE FRAME
 //==============================================================================
 
-// 1.1
+// 1.1    Rows and access
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_awk_frame_row
 //   enum: the frame's rows, in order: a row's index, so that its id is
 // D_OPTION_ENV_ID(d_awk_frame()->depth, row).
@@ -101,13 +105,14 @@ enum dj_awk_frame_row
     D_AWK_FRAME_ROWS
 };
 
-// 1.2
+// 1.1.2
 // d_awk_frame
 //   function: the awk frame, named awk: static, ready before the program
 // runs, and never null.
-struct dj_option_env* d_awk_frame(void);
+struct dj_option_env*
+d_awk_frame(void);
 
-// 1.3
+// 1.1.3
 // d_awk_frame_apply
 //   function: gives a run the frame's values.
 /**
@@ -131,13 +136,16 @@ struct dj_option_env* d_awk_frame(void);
  *         that does not see the awk frame's rows, or when memory ran out,
  *         and then the run may hold some of them: free it.
  */
-bool d_awk_frame_apply(const struct dj_option_env* _env,
-                       uint32_t                    _scope,
-                       struct dj_awk_interp*       _interp);
+bool
+d_awk_frame_apply(
+    const struct dj_option_env* _env,
+    uint32_t                    _scope,
+    struct dj_awk_interp*       _interp
+);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // RE_STD_HAS_INT64
 

@@ -112,15 +112,18 @@ struct dj_ninja_graph;
  * @return the build, or `NULL` when ninja would not load it, or memory ran
  *         out.
  */
-struct dj_ninja_graph* d_ninja_load(
+struct dj_ninja_graph*
+d_ninja_load(
     const char*                    _path,
     const struct dj_ninja_options* _options,
     char*                          _problem,
     size_t                         _capacity
 );
+
 // d_ninja_load_text loads a build from a manifest's text, named `_path`;
 // what it includes is read from disk.
-struct dj_ninja_graph* d_ninja_load_text(
+struct dj_ninja_graph*
+d_ninja_load_text(
     const char*                    _path,
     const char*                    _text,
     size_t                         _length,
@@ -128,46 +131,62 @@ struct dj_ninja_graph* d_ninja_load_text(
     char*                          _problem,
     size_t                         _capacity
 );
-void d_ninja_graph_free(
+
+void
+d_ninja_graph_free(
     struct dj_ninja_graph* _graph
 );
 
 // 2.2    Edges
 //------------------------------------------------------------------------------
-// The edges in the order the manifest gives them, from 0.  A section's nodes
+// the edges in the order the manifest gives them, from 0.  A section's nodes
 // are given for D_NINJA_OUTPUT, D_NINJA_IMPLICIT_OUTPUT, D_NINJA_INPUT,
 // D_NINJA_IMPLICIT, D_NINJA_ORDER_ONLY and D_NINJA_VALIDATION, each an array
 // the build owns; an edge's pool is "" for the default.  Its file and line
 // are the build statement's.
-size_t d_ninja_edge_count(
+size_t
+d_ninja_edge_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_edge_rule(
+
+const char*
+d_ninja_edge_rule(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
-bool d_ninja_edge_phony(
+
+bool
+d_ninja_edge_phony(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
-size_t d_ninja_edge_nodes(
+
+size_t
+d_ninja_edge_nodes(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge,
     enum dj_ninja_section        _section,
     const size_t**               _out_nodes
 );
-const char* d_ninja_edge_pool(
+
+const char*
+d_ninja_edge_pool(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
-const char* d_ninja_edge_file(
+
+const char*
+d_ninja_edge_file(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
-size_t d_ninja_edge_line(
+
+size_t
+d_ninja_edge_line(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 );
+
 /**
  * @brief Evaluates a binding of an edge as ninja's EdgeEnv does.
  *
@@ -184,7 +203,8 @@ size_t d_ninja_edge_line(
  * @return the value, "" for a binding the edge has nowhere, or `NULL` for
  *         a cycle or memory that ran out.
  */
-char* d_ninja_edge_binding(
+char*
+d_ninja_edge_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge,
     const char*                  _name,
@@ -195,33 +215,44 @@ char* d_ninja_edge_binding(
 
 // 2.3    Nodes
 //------------------------------------------------------------------------------
-// The nodes in the order the manifest first names them, from 0, each a
+// the nodes in the order the manifest first names them, from 0, each a
 // canonical path.  A node's in-edge is D_NINJA_NONE for a source; its
 // out-edges are the edges it is an input of, and its validation edges
 // those it validates; each array is the node's.  d_ninja_node_find finds
 // a node by a path, made canonical first; D_NINJA_NONE for none.
-size_t d_ninja_node_count(
+size_t
+d_ninja_node_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_node_path(
+
+const char*
+d_ninja_node_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 );
-size_t d_ninja_node_in_edge(
+
+size_t
+d_ninja_node_in_edge(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 );
-size_t d_ninja_node_out_edges(
+
+size_t
+d_ninja_node_out_edges(
     const struct dj_ninja_graph* _graph,
     size_t                       _node,
     const size_t**               _out_edges
 );
-size_t d_ninja_node_validation_edges(
+
+size_t
+d_ninja_node_validation_edges(
     const struct dj_ninja_graph* _graph,
     size_t                       _node,
     const size_t**               _out_edges
 );
-size_t d_ninja_node_find(
+
+size_t
+d_ninja_node_find(
     const struct dj_ninja_graph* _graph,
     const char*                  _path,
     size_t                       _length
@@ -229,70 +260,93 @@ size_t d_ninja_node_find(
 
 // 2.4    Targets
 //------------------------------------------------------------------------------
-// The defaults the manifest names, in its order; the roots, every output
+// the defaults the manifest names, in its order; the roots, every output
 // no edge takes as an input, in edge order, as ninja's RootNodes finds
 // them.  Each array is the build's.
-size_t d_ninja_defaults(
+size_t
+d_ninja_defaults(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
 );
-size_t d_ninja_roots(
+
+size_t
+d_ninja_roots(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
 );
 
 // 2.5    Rules, pools and variables
 //------------------------------------------------------------------------------
-// The rules of the top scope, phony among them, sorted by name, as ninja's
+// the rules of the top scope, phony among them, sorted by name, as ninja's
 // rules tool lists them; d_ninja_rule_binding writes one of a rule's
 // bindings as ninja's Unparse does, `NULL` for one it does not have, for
 // the caller to free.  The pools, the two ninja defines first - "" and
 // console - then the manifest's.  d_ninja_variable gives a variable of
 // the top scope, "" for none, for the caller to free.
-size_t d_ninja_rule_count(
+size_t
+d_ninja_rule_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_rule_name(
+
+const char*
+d_ninja_rule_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule
 );
-char* d_ninja_rule_binding(
+
+char*
+d_ninja_rule_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule,
     const char*                  _name
 );
-size_t d_ninja_pool_count(
+
+size_t
+d_ninja_pool_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_pool_name(
+
+const char*
+d_ninja_pool_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 );
-int d_ninja_pool_depth(
+
+int
+d_ninja_pool_depth(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 );
-char* d_ninja_variable(
+
+char*
+d_ninja_variable(
     const struct dj_ninja_graph* _graph,
     const char*                  _name
 );
 
 // 2.6    Files and warnings
 //------------------------------------------------------------------------------
-// The files read, the manifest first, then each include and subninja in
+// the files read, the manifest first, then each include and subninja in
 // the order read; the warnings ninja would print as it loaded, in its
 // words.
-size_t d_ninja_file_count(
+size_t
+d_ninja_file_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_file_path(
+
+const char*
+d_ninja_file_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _file
 );
-size_t d_ninja_warning_count(
+
+size_t
+d_ninja_warning_count(
     const struct dj_ninja_graph* _graph
 );
-const char* d_ninja_warning(
+
+const char*
+d_ninja_warning(
     const struct dj_ninja_graph* _graph,
     size_t                       _warning
 );

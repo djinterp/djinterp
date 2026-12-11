@@ -190,11 +190,16 @@ struct dj_host_git;
 //   git_status(r[, options])       as git status --porcelain --no-renames,
 //                                  "XY path" a line; options -uno, -uall,
 //                                  --ignored
-struct dj_host_git* d_host_git_new(void);
-void d_host_git_free(
+struct dj_host_git*
+d_host_git_new(void);
+
+void
+d_host_git_free(
     struct dj_host_git* _host
 );
-bool d_host_git_install(
+
+bool
+d_host_git_install(
     struct dj_host_git*   _host,
     struct dj_awk_interp* _interp
 );

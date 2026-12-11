@@ -43,7 +43,8 @@ d_tests_check
   Counts one check, and names it when it fails.
 */
 static
-void d_tests_check(
+void
+d_tests_check(
     bool        _condition,
     const char* _what
 )
@@ -54,7 +55,8 @@ void d_tests_check(
     if (!_condition)
     {
         g_failed++;
-        printf("  FAIL  %s\n", _what);
+        printf("  FAIL  %s\n",
+               _what);
     }
 
     return;
@@ -65,20 +67,25 @@ d_tests_text_is
   Whether a document's text is a text, showing it when it is not.
 */
 static
-bool d_tests_text_is(
+bool
+d_tests_text_is(
     const struct dj_msvs_doc* _doc,
     const char*               _expected
 )
 {
     const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    const bool                 same    =
-        (records->length == strlen(_expected)) &&
-        (memcmp(records->text, _expected, records->length) == 0);
+    const bool                  same    =
+        ( (records->length == strlen(_expected)) &&
+          (memcmp(records->text,
+                  _expected,
+                  records->length) == 0) );
 
     // what came instead is shown, for a reader of the failure
     if (!same)
     {
-        printf("        got [%.*s]\n", (int)records->length, records->text);
+        printf("        got [%.*s]\n",
+               (int)records->length,
+               records->text);
     }
 
     return same;
@@ -89,22 +96,27 @@ d_tests_make
   A document that must be made.
 */
 static
-struct dj_msvs_doc* d_tests_make(
+struct dj_msvs_doc*
+d_tests_make(
     const char* _path,
     const char* _text
 )
 {
-    char                     why[256];
-    struct dj_msvs_doc* const doc = d_msvs_doc_make(_path, _text,
-                                                   strlen(_text), why,
-                                                   sizeof(why));
+    char                      why[256] = {0};
+    struct dj_msvs_doc* const doc      = d_msvs_doc_make(_path,
+                                                         _text,
+                                                         strlen(_text),
+                                                         why,
+                                                         sizeof(why));
 
-    d_tests_check(doc != NULL, "the document is made");
+    d_tests_check(doc != NULL,
+                  "the document is made");
 
     // the reason is what a reader of the failure needs
     if (!doc)
     {
-        printf("        %s\n", why);
+        printf("        %s\n",
+               why);
     }
 
     return doc;
@@ -115,7 +127,8 @@ d_tests_value
   An element's attribute, decoded, into a buffer; "" when absent.
 */
 static
-const char* d_tests_value(
+const char*
+d_tests_value(
     const struct dj_msvs_doc* _doc,
     size_t                    _element,
     const char*               _name,
@@ -123,16 +136,22 @@ const char* d_tests_value(
 )
 {
     const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    size_t                     start   = 0;
-    size_t                     length  = 0;
+    size_t                      start   = 0;
+    size_t                      length  = 0;
 
     _out[0] = '\0';
 
     // the value decoded, when the attribute is there
-    if (d_msvs_attribute(records, &records->elements[_element], _name,
-                         &start, &length))
+    if (d_msvs_attribute(records,
+                         &records->elements[_element],
+                         _name,
+                         &start,
+                         &length))
     {
-        (void)d_msvs_value(records, start, length, _out);
+        (void)d_msvs_value(records,
+                           start,
+                           length,
+                           _out);
     }
 
     return _out;
@@ -147,13 +166,14 @@ d_tests_building
   - a byte-order mark and CRLF kept, and the file's step of indenting used
 */
 static
-void d_tests_building(void)
+void
+d_tests_building(void)
 {
     static const char skeleton[] =
         "\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n"
         "<Project xmlns=\"x\">\r\n"
         "</Project>";
-    static const char built[] =
+    static const char built[]    =
         "\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n"
         "<Project xmlns=\"x\">\r\n"
         "  <ItemGroup Label=\"A &amp; B\">\r\n"
@@ -164,14 +184,15 @@ void d_tests_building(void)
         "  </ItemGroup>\r\n"
         "  <Text>1 &lt; 2 &amp;&amp; 3 &gt; 2</Text>\r\n"
         "</Project>";
-    const char* const label[]   = { "Label", "A & B" };
-    const char* const include[] = { "Include", "m<n\"'.c" };
-    const char* const header[]  = { "Include", "a.h" };
-    char              value[64];
+    const char* const label[]    = { "Label", "A & B" };
+    const char* const include[]  = { "Include", "m<n\"'.c" };
+    const char* const header[]   = { "Include", "a.h" };
+    char              value[64]  = {0};
 
     printf("building\n");
 
-    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj", skeleton);
+    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj",
+                                                 skeleton);
 
     // the checks below need the document made
     if (!doc)
@@ -190,42 +211,70 @@ void d_tests_building(void)
     const struct dj_msvs_new_element text    = { "Text", "1 < 2 && 3 > 2",
                                                 NULL, 0u };
 
-    const size_t items = d_msvs_doc_insert(doc, 0u, D_MSVS_NONE, &group);
-    const size_t item  = d_msvs_doc_insert(doc, items, D_MSVS_NONE, &compile);
+    const size_t items = d_msvs_doc_insert(doc,
+                                           0u,
+                                           D_MSVS_NONE,
+                                           &group);
+    const size_t item  = d_msvs_doc_insert(doc,
+                                           items,
+                                           D_MSVS_NONE,
+                                           &compile);
 
-    d_tests_check( (items == 1u) && (item == 2u),
+    d_tests_check( ( (items == 1u) &&
+                     (item == 2u) ),
                    "an element's index is where it was written");
-    d_tests_check(d_msvs_doc_insert(doc, item, D_MSVS_NONE, &filter) == 3u,
+    d_tests_check(d_msvs_doc_insert(doc,
+                                    item,
+                                    D_MSVS_NONE,
+                                    &filter) == 3u,
                   "a child of an empty element opens it");
-    d_tests_check(d_msvs_doc_insert(doc, items, item, &first) == 2u,
+    d_tests_check(d_msvs_doc_insert(doc,
+                                    items,
+                                    item,
+                                    &first) == 2u,
                   "an element before a sibling");
-    d_tests_check(d_msvs_doc_insert(doc, 0u, D_MSVS_NONE, &text) == 5u,
+    d_tests_check(d_msvs_doc_insert(doc,
+                                    0u,
+                                    D_MSVS_NONE,
+                                    &text) == 5u,
                   "an element after the last child");
-    d_tests_check(d_tests_text_is(doc, built), "the text built, to the byte");
-    d_tests_check( (strcmp(d_tests_value(doc, 3u, "Include", value),
+    d_tests_check(d_tests_text_is(doc,
+                                  built),
+                  "the text built, to the byte");
+    d_tests_check( (strcmp(d_tests_value(doc,
+                                         3u,
+                                         "Include",
+                                         value),
                            "m<n\"'.c") == 0) &&
-                   (strcmp(d_tests_value(doc, 1u, "Label", value),
+                   (strcmp(d_tests_value(doc,
+                                         1u,
+                                         "Label",
+                                         value),
                            "A & B") == 0),
                    "the values read back as given");
 
-    const struct dj_msvs* const records = d_msvs_doc_records(doc);
-    char                       content[64];
+    const struct dj_msvs* const records     = d_msvs_doc_records(doc);
+    char                        content[64] = {0};
 
-    (void)d_msvs_text(records, &records->elements[5], content);
-    d_tests_check( (strcmp(content, "1 < 2 && 3 > 2") == 0) &&
-                   (records->bom) && (records->crlf) &&
-                   (d_msvs_doc_changes(doc) == 5u),
+    (void)d_msvs_text(records,
+                      &records->elements[5],
+                      content);
+    d_tests_check( ( (strcmp(content,
+                             "1 < 2 && 3 > 2") == 0) &&
+                     (records->bom)                  &&
+                     (records->crlf)                 &&
+                     (d_msvs_doc_changes(doc) == 5u) ),
                    "the text read back, the mark and the line endings kept");
 
     d_msvs_doc_free(doc);
 
-    static const char tabbed[] =
+    static const char                tabbed[]       =
         "<Solution>\n"
         "\t<Configurations>\n"
         "\t\t<Platform Name=\"x64\"/>\n"
         "\t</Configurations>\n"
         "</Solution>\n";
-    static const char tabbed_built[] =
+    static const char                tabbed_built[] =
         "<Solution>\n"
         "\t<Configurations>\n"
         "\t\t<Platform Name=\"x64\"/>\n"
@@ -234,27 +283,33 @@ void d_tests_building(void)
         "\t\t<BuildDependency Project=\"b.vcxproj\" />\n"
         "\t</Project>\n"
         "</Solution>\n";
-    const char* const path[]    = { "Path", "a.vcxproj" };
-    const char* const depends[] = { "Project", "b.vcxproj" };
-    const struct dj_msvs_new_element project    = { "Project", NULL, path,
-                                                   1u };
-    const struct dj_msvs_new_element dependency = { "BuildDependency", NULL,
-                                                   depends, 1u };
+    const char* const                path[]         = { "Path", "a.vcxproj" };
+    const char* const                depends[]      = { "Project", "b.vcxproj" };
+    const struct dj_msvs_new_element project        = { "Project", NULL, path,
+                                                       1u };
+    const struct dj_msvs_new_element dependency     = { "BuildDependency", NULL,
+                                                       depends, 1u };
 
-    struct dj_msvs_doc* const solution = d_tests_make("x.slnx", tabbed);
+    struct dj_msvs_doc* const solution = d_tests_make("x.slnx",
+                                                      tabbed);
 
     if (!solution)
     {
         return;
     }
 
-    const size_t added = d_msvs_doc_insert(solution, 0u, D_MSVS_NONE,
+    const size_t added = d_msvs_doc_insert(solution,
+                                           0u,
+                                           D_MSVS_NONE,
                                            &project);
 
     d_tests_check( (added == 3u) &&
-                   (d_msvs_doc_insert(solution, added, D_MSVS_NONE,
+                   (d_msvs_doc_insert(solution,
+                                      added,
+                                      D_MSVS_NONE,
                                       &dependency) == 4u) &&
-                   (d_tests_text_is(solution, tabbed_built)),
+                   (d_tests_text_is(solution,
+                                    tabbed_built)),
                    "the file's own step: a tab");
 
     d_msvs_doc_free(solution);
@@ -270,7 +325,8 @@ d_tests_changing
   - an element removed with its line, and one sharing its line without it
 */
 static
-void d_tests_changing(void)
+void
+d_tests_changing(void)
 {
     static const char before[] =
         "<Project>\n"
@@ -292,26 +348,46 @@ void d_tests_changing(void)
 
     printf("changing\n");
 
-    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj", before);
+    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj",
+                                                 before);
 
     if (!doc)
     {
         return;
     }
 
-    d_tests_check( (d_msvs_doc_set_attribute(doc, 1u, "Label", "It's")) &&
-                   (d_msvs_doc_set_attribute(doc, 1u, "Id", "7")) &&
-                   (d_msvs_doc_remove_attribute(doc, 1u, "Condition")),
+    d_tests_check( (d_msvs_doc_set_attribute(doc,
+                                             1u,
+                                             "Label",
+                                             "It's")) &&
+                   (d_msvs_doc_set_attribute(doc,
+                                             1u,
+                                             "Id",
+                                             "7")) &&
+                   (d_msvs_doc_remove_attribute(doc,
+                                                1u,
+                                                "Condition")),
                    "attributes replaced, added and removed");
-    d_tests_check( (d_msvs_doc_set_text(doc, 2u, "new & better")) &&
-                   (d_msvs_doc_set_text(doc, 3u, "Win32Proj")),
+    d_tests_check( (d_msvs_doc_set_text(doc,
+                                        2u,
+                                        "new & better")) &&
+                   (d_msvs_doc_set_text(doc,
+                                        3u,
+                                        "Win32Proj")),
                    "texts replaced and given");
-    d_tests_check( (d_msvs_doc_remove(doc, 4u)) &&
-                   (d_msvs_doc_remove(doc, 4u)),
+    d_tests_check( (d_msvs_doc_remove(doc,
+                                      4u)) &&
+                   (d_msvs_doc_remove(doc,
+                                      4u)),
                    "elements removed");
-    d_tests_check(d_tests_text_is(doc, after), "the text changed, to the byte");
-    d_tests_check( (!d_msvs_doc_remove_attribute(doc, 1u, "Nothing")) &&
-                   (strstr(d_msvs_doc_problem(doc), "no such") != NULL),
+    d_tests_check(d_tests_text_is(doc,
+                                  after),
+                  "the text changed, to the byte");
+    d_tests_check( (!d_msvs_doc_remove_attribute(doc,
+                                                 1u,
+                                                 "Nothing")) &&
+                   (strstr(d_msvs_doc_problem(doc),
+                           "no such") != NULL),
                    "an attribute not there is not removed");
 
     d_msvs_doc_free(doc);
@@ -326,7 +402,8 @@ d_tests_handles
   - the handle of an element removed names nothing, and is not given again
 */
 static
-void d_tests_handles(void)
+void
+d_tests_handles(void)
 {
     static const char text[] =
         "<Project>\n"
@@ -340,46 +417,74 @@ void d_tests_handles(void)
 
     printf("handles\n");
 
-    struct dj_msvs_doc* const doc = d_tests_make("x.props", text);
+    struct dj_msvs_doc* const doc = d_tests_make("x.props",
+                                                 text);
 
     if (!doc)
     {
         return;
     }
 
-    const size_t a = d_msvs_doc_handle(doc, 1u);
-    const size_t b = d_msvs_doc_handle(doc, 2u);
-    const size_t c = d_msvs_doc_handle(doc, 3u);
-    const size_t d = d_msvs_doc_handle(doc, 4u);
+    const size_t a = d_msvs_doc_handle(doc,
+                                       1u);
+    const size_t b = d_msvs_doc_handle(doc,
+                                       2u);
+    const size_t c = d_msvs_doc_handle(doc,
+                                       3u);
+    const size_t d = d_msvs_doc_handle(doc,
+                                       4u);
 
-    d_tests_check( (a != 0u) && (b != a) && (c != b) && (d != c) &&
-                   (d_msvs_doc_handle(doc, 5u) == 0u),
+    d_tests_check( ( (a != 0u)                     &&
+                     (b != a)                      &&
+                     (c != b)                      &&
+                     (d != c)                      &&
+                     (d_msvs_doc_handle(doc,
+                                        5u) == 0u) ),
                    "each element its own handle, and none past the last");
 
-    const size_t added = d_msvs_doc_insert(doc, 0u,
-                                           d_msvs_doc_element(doc, a), &e);
-    const size_t made  = d_msvs_doc_handle(doc, added);
+    const size_t added = d_msvs_doc_insert(doc,
+                                           0u,
+                                           d_msvs_doc_element(doc,
+                                                              a),
+                                           &e);
+    const size_t made  = d_msvs_doc_handle(doc,
+                                           added);
 
     d_tests_check( (added == 1u) &&
-                   (d_msvs_doc_element(doc, a) == 2u) &&
-                   (d_msvs_doc_element(doc, b) == 3u) &&
-                   (d_msvs_doc_element(doc, c) == 4u) &&
-                   (d_msvs_doc_element(doc, d) == 5u) &&
+                   (d_msvs_doc_element(doc,
+                                       a) == 2u) &&
+                   (d_msvs_doc_element(doc,
+                                       b) == 3u) &&
+                   (d_msvs_doc_element(doc,
+                                       c) == 4u) &&
+                   (d_msvs_doc_element(doc,
+                                       d) == 5u) &&
                    (made > d),
                    "every handle after an insertion follows its element");
 
-    d_tests_check( (d_msvs_doc_remove(doc, d_msvs_doc_element(doc, b))) &&
-                   (d_msvs_doc_element(doc, b) == D_MSVS_NONE) &&
-                   (d_msvs_doc_element(doc, c) == D_MSVS_NONE) &&
-                   (d_msvs_doc_element(doc, d) == 3u) &&
-                   (d_msvs_doc_element(doc, made) == 1u),
+    d_tests_check( (d_msvs_doc_remove(doc,
+                                      d_msvs_doc_element(doc,
+                                                         b))) &&
+                   (d_msvs_doc_element(doc,
+                                       b) == D_MSVS_NONE) &&
+                   (d_msvs_doc_element(doc,
+                                       c) == D_MSVS_NONE) &&
+                   (d_msvs_doc_element(doc,
+                                       d) == 3u) &&
+                   (d_msvs_doc_element(doc,
+                                       made) == 1u),
                    "the handles of what was removed name nothing");
 
-    d_tests_check( (d_msvs_doc_set_text(doc, d_msvs_doc_element(doc, a),
+    d_tests_check( (d_msvs_doc_set_text(doc,
+                                        d_msvs_doc_element(doc,
+                                                           a),
                                         "x")) &&
-                   (d_msvs_doc_element(doc, a) == 2u) &&
-                   (d_msvs_doc_element(doc, d) == 3u) &&
-                   (d_msvs_doc_handle(doc, 3u) == d),
+                   (d_msvs_doc_element(doc,
+                                       a) == 2u) &&
+                   (d_msvs_doc_element(doc,
+                                       d) == 3u) &&
+                   (d_msvs_doc_handle(doc,
+                                      3u) == d),
                    "an empty element opened keeps its handle");
 
     d_msvs_doc_free(doc);
@@ -395,50 +500,84 @@ d_tests_refusals
   - names that are not XML's, text where an element is to go, the root
 */
 static
-void d_tests_refusals(void)
+void
+d_tests_refusals(void)
 {
-    static const char text[] =
+    static const char                text[] =
         "<Project>\n"
         "  <A>text</A>\n"
         "  <B><C/></B>\n"
         "</Project>\n";
-    const struct dj_msvs_new_element bad   = { "1x", NULL, NULL, 0u };
-    const char* const               odd[] = { "a b", "v" };
-    const struct dj_msvs_new_element worse = { "X", NULL, odd, 1u };
-    const struct dj_msvs_new_element fine  = { "X", NULL, NULL, 0u };
+    const struct dj_msvs_new_element bad    = { "1x", NULL, NULL, 0u };
+    const char* const                odd[]  = { "a b", "v" };
+    const struct dj_msvs_new_element worse  = { "X", NULL, odd, 1u };
+    const struct dj_msvs_new_element fine   = { "X", NULL, NULL, 0u };
 
     printf("refusals\n");
 
-    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj", text);
+    struct dj_msvs_doc* const doc = d_tests_make("x.vcxproj",
+                                                 text);
 
     if (!doc)
     {
         return;
     }
 
-    d_tests_check( (!d_msvs_doc_splice(doc, 10u, 10u, "<", 1u)) &&
-                   (strstr(d_msvs_doc_problem(doc), "unreadable") != NULL) &&
-                   (d_tests_text_is(doc, text)) &&
+    d_tests_check( (!d_msvs_doc_splice(doc,
+                                       10u,
+                                       10u,
+                                       "<",
+                                       1u)) &&
+                   (strstr(d_msvs_doc_problem(doc),
+                           "unreadable") != NULL) &&
+                   (d_tests_text_is(doc,
+                                    text)) &&
                    (d_msvs_doc_changes(doc) == 0u),
                    "a change leaving the file unreadable is not kept");
-    d_tests_check( (!d_msvs_doc_splice(doc, 0u, 9u, "<Solution>", 10u)) &&
-                   (d_tests_text_is(doc, text)),
+    d_tests_check( (!d_msvs_doc_splice(doc,
+                                       0u,
+                                       9u,
+                                       "<Solution>",
+                                       10u)) &&
+                   (d_tests_text_is(doc,
+                                    text)),
                    "nor one making the file another kind");
-    d_tests_check( (d_msvs_doc_insert(doc, 0u, D_MSVS_NONE, &bad)
+    d_tests_check( (d_msvs_doc_insert(doc,
+                                      0u,
+                                      D_MSVS_NONE,
+                                      &bad)
                     == D_MSVS_NONE) &&
-                   (d_msvs_doc_insert(doc, 0u, D_MSVS_NONE, &worse)
+                   (d_msvs_doc_insert(doc,
+                                      0u,
+                                      D_MSVS_NONE,
+                                      &worse)
                     == D_MSVS_NONE) &&
-                   (!d_msvs_doc_set_attribute(doc, 1u, "=", "v")),
+                   (!d_msvs_doc_set_attribute(doc,
+                                              1u,
+                                              "=",
+                                              "v")),
                    "names that are not XML names");
-    d_tests_check( (d_msvs_doc_insert(doc, 1u, D_MSVS_NONE, &fine)
+    d_tests_check( (d_msvs_doc_insert(doc,
+                                      1u,
+                                      D_MSVS_NONE,
+                                      &fine)
                     == D_MSVS_NONE) &&
-                   (strstr(d_msvs_doc_problem(doc), "holds text") != NULL),
+                   (strstr(d_msvs_doc_problem(doc),
+                           "holds text") != NULL),
                    "no element where text is");
-    d_tests_check( (d_msvs_doc_insert(doc, 0u, 3u, &fine) == D_MSVS_NONE) &&
-                   (!d_msvs_doc_set_text(doc, 2u, "t")) &&
-                   (!d_msvs_doc_remove(doc, 0u)) &&
-                   (!d_msvs_doc_remove(doc, 99u)) &&
-                   (d_tests_text_is(doc, text)),
+    d_tests_check( (d_msvs_doc_insert(doc,
+                                      0u,
+                                      3u,
+                                      &fine) == D_MSVS_NONE) &&
+                   (!d_msvs_doc_set_text(doc,
+                                         2u,
+                                         "t")) &&
+                   (!d_msvs_doc_remove(doc,
+                                       0u)) &&
+                   (!d_msvs_doc_remove(doc,
+                                       99u)) &&
+                   (d_tests_text_is(doc,
+                                    text)),
                    "a grandchild is no sibling; text is not set over elements; "
                    "the root stays");
 
@@ -456,52 +595,68 @@ d_tests_saving
   - a .sln, which is text, spliced and saved
 */
 static
-void d_tests_saving(
+void
+d_tests_saving(
     const char* _directory
 )
 {
-    static const char text[] = "<Project>\n</Project>\n";
-    static const char sln[]  =
+    static const char text[]     = "<Project>\n</Project>\n";
+    static const char sln[]      =
         "Microsoft Visual Studio Solution File, Format Version 12.00\n"
         "Global\n"
         "EndGlobal\n";
-    char              path[512];
-    char              other[512];
+    char              path[512]  = {0};
+    char              other[512] = {0};
 
-    (void)snprintf(path, sizeof(path), "%s/test_dmsvs_doc.out/a/b/x.vcxproj",
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/test_dmsvs_doc.out/a/b/x.vcxproj",
                    _directory);
-    (void)snprintf(other, sizeof(other), "%s/test_dmsvs_doc.out/x.sln",
+    (void)snprintf(other,
+                   sizeof(other),
+                   "%s/test_dmsvs_doc.out/x.sln",
                    _directory);
     printf("saving\n");
 
     (void)remove(path);
 
-    struct dj_msvs_doc* const doc = d_tests_make(path, text);
+    struct dj_msvs_doc* const doc = d_tests_make(path,
+                                                 text);
 
     if (!doc)
     {
         return;
     }
 
-    d_tests_check(d_msvs_doc_save(doc, NULL) == D_MSVS_SAVE_WRITTEN,
+    d_tests_check(d_msvs_doc_save(doc,
+                                  NULL) == D_MSVS_SAVE_WRITTEN,
                   "a new file written where its directories were made");
-    d_tests_check(d_msvs_doc_save(doc, NULL) == D_MSVS_SAVE_UNCHANGED,
+    d_tests_check(d_msvs_doc_save(doc,
+                                  NULL) == D_MSVS_SAVE_UNCHANGED,
                   "a file holding the text already left alone");
-    d_tests_check( (d_msvs_doc_save(doc, other) == D_MSVS_SAVE_FAILED) &&
-                   (strstr(d_msvs_doc_problem(doc), "kind") != NULL) &&
-                   (strcmp(d_msvs_doc_path(doc), path) == 0),
+    d_tests_check( (d_msvs_doc_save(doc,
+                                    other) == D_MSVS_SAVE_FAILED) &&
+                   (strstr(d_msvs_doc_problem(doc),
+                           "kind") != NULL) &&
+                   (strcmp(d_msvs_doc_path(doc),
+                           path) == 0),
                    "a project is not saved as a solution");
 
     size_t      length = 0;
-    char* const read   = d_text_read(path, &length);
+    char* const read   = d_text_read(path,
+                                     &length);
 
-    d_tests_check( (read) && (length == strlen(text)) &&
-                   (memcmp(read, text, length) == 0),
+    d_tests_check( ( (read)                   &&
+                     (length == strlen(text)) &&
+                     (memcmp(read,
+                             text,
+                             length) == 0) ),
                    "the file holds the text");
     free(read);
     d_msvs_doc_free(doc);
 
-    struct dj_msvs_doc* const solution = d_tests_make("s.sln", sln);
+    struct dj_msvs_doc* const solution = d_tests_make("s.sln",
+                                                      sln);
 
     if (!solution)
     {
@@ -512,11 +667,18 @@ void d_tests_saving(
                                   "\tEndGlobalSection\n";
     const size_t      at        = d_msvs_doc_records(solution)->global_close;
 
-    d_tests_check( (d_msvs_doc_splice(solution, at, at, section,
+    d_tests_check( (d_msvs_doc_splice(solution,
+                                      at,
+                                      at,
+                                      section,
                                       sizeof(section) - 1u)) &&
                    (d_msvs_doc_records(solution)->section_count == 1u),
                    "a .sln spliced");
-    d_tests_check( (!d_msvs_doc_splice(solution, 0u, 9u, "", 0u)) &&
+    d_tests_check( (!d_msvs_doc_splice(solution,
+                                       0u,
+                                       9u,
+                                       "",
+                                       0u)) &&
                    (d_msvs_doc_records(solution)->section_count == 1u),
                    "and refused when it would not read");
 
@@ -544,7 +706,8 @@ d_tests_shape_of
   An element's name, its attributes raw, and its text decoded, as strings.
 */
 static
-void d_tests_shape_of(
+void
+d_tests_shape_of(
     const struct dj_msvs_doc* _doc,
     size_t                    _element,
     struct dj_tests_shape*    _out
@@ -555,19 +718,25 @@ void d_tests_shape_of(
         &records->elements[_element];
     const size_t content = element->content_end - element->content_start;
 
-    _out->handle     = d_msvs_doc_handle(_doc, _element);
+    _out->handle     = d_msvs_doc_handle(_doc,
+                                         _element);
     _out->start      = element->start;
     _out->end        = element->end;
     _out->name       = malloc(element->name_length + 1u);
     _out->attributes = malloc(element->attributes_length + 1u);
     _out->text       = malloc(content + 1u);
 
-    memcpy(_out->name, &records->text[element->name], element->name_length);
+    memcpy(_out->name,
+           &records->text[element->name],
+           element->name_length);
     _out->name[element->name_length] = '\0';
-    memcpy(_out->attributes, &records->text[element->attributes],
+    memcpy(_out->attributes,
+           &records->text[element->attributes],
            element->attributes_length);
     _out->attributes[element->attributes_length] = '\0';
-    (void)d_msvs_text(records, element, _out->text);
+    (void)d_msvs_text(records,
+                      element,
+                      _out->text);
 
     return;
 }
@@ -577,7 +746,8 @@ d_tests_shapes_free
   Frees the shapes of a reading.
 */
 static
-void d_tests_shapes_free(
+void
+d_tests_shapes_free(
     struct dj_tests_shape* _shapes,
     size_t                 _count
 )
@@ -601,7 +771,8 @@ d_tests_random
 the same every run for a seed.
 */
 static
-size_t d_tests_random(
+size_t
+d_tests_random(
     unsigned long long* _state,
     size_t              _below
 )
@@ -630,23 +801,28 @@ to `_touched`, and the element it adds a child to, to `_parent`, each
 D_MSVS_NONE when there is none.  Returns whether the change was kept.
 */
 static
-bool d_tests_fuzz_change(
+bool
+d_tests_fuzz_change(
     struct dj_msvs_doc* _doc,
     unsigned long long* _state,
     size_t*             _touched,
     size_t*             _parent
 )
 {
-    static const char* const names[]  = { "ClCompile", "Filter", "X", "a:b" };
-    static const char* const values[] = { "", "a&b", "<x>", "q\"'t", "\t\n",
-                                          "$(Dir)\\a.c", "\xC3\xA9" };
-    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    const size_t               element =
-        d_tests_random(_state, records->element_count);
-    const size_t               which   = d_tests_random(_state, 6u);
-    const char* const          name    = names[d_tests_random(_state, 4u)];
-    const char* const          value   = values[d_tests_random(_state, 7u)];
-    const char* const          pair[]  = { "Include", value };
+    static const char* const    names[]  = { "ClCompile", "Filter", "X", "a:b" };
+    static const char* const    values[] = { "", "a&b", "<x>", "q\"'t", "\t\n",
+                                             "$(Dir)\\a.c", "\xC3\xA9" };
+    const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
+    const size_t                element  =
+        d_tests_random(_state,
+                       records->element_count);
+    const size_t                which    = d_tests_random(_state,
+                                                          6u);
+    const char* const           name     = names[d_tests_random(_state,
+                                                                4u)];
+    const char* const           value    = values[d_tests_random(_state,
+                                                                 7u)];
+    const char* const           pair[]   = { "Include", value };
 
     *_touched = element;
     *_parent  = D_MSVS_NONE;
@@ -654,25 +830,33 @@ bool d_tests_fuzz_change(
     // set an attribute, remove one, set a text, add, add before, remove
     if (which == 0u)
     {
-        return d_msvs_doc_set_attribute(_doc, element,
-                                        (d_tests_random(_state, 2u) == 0u)
-                                        ? "Include" : "Condition", value);
+        return d_msvs_doc_set_attribute(_doc,
+                                        element,
+                                        (d_tests_random(_state,
+                                                        2u) == 0u)
+                                        ? "Include" : "Condition",
+                                        value);
     }
 
     // remove an attribute
     if (which == 1u)
     {
-        return d_msvs_doc_remove_attribute(_doc, element, "Include");
+        return d_msvs_doc_remove_attribute(_doc,
+                                           element,
+                                           "Include");
     }
 
     // set a text
     if (which == 2u)
     {
-        return d_msvs_doc_set_text(_doc, element, value);
+        return d_msvs_doc_set_text(_doc,
+                                   element,
+                                   value);
     }
 
     const struct dj_msvs_new_element added = { name,
-                                              (d_tests_random(_state, 2u)
+                                              (d_tests_random(_state,
+                                                              2u)
                                                == 0u) ? NULL : value,
                                               pair, 1u };
 
@@ -682,7 +866,10 @@ bool d_tests_fuzz_change(
         *_parent  = element;
         *_touched = D_MSVS_NONE;
 
-        return (d_msvs_doc_insert(_doc, element, D_MSVS_NONE, &added)
+        return (d_msvs_doc_insert(_doc,
+                                  element,
+                                  D_MSVS_NONE,
+                                  &added)
                 != D_MSVS_NONE);
     }
 
@@ -695,13 +882,17 @@ bool d_tests_fuzz_change(
         *_touched = D_MSVS_NONE;
 
         return ( (parent != D_MSVS_NONE) &&
-                 (d_msvs_doc_insert(_doc, parent, element, &added)
+                 (d_msvs_doc_insert(_doc,
+                                    parent,
+                                    element,
+                                    &added)
                   != D_MSVS_NONE) );
     }
 
     *_parent = records->elements[element].parent;
 
-    return d_msvs_doc_remove(_doc, element);
+    return d_msvs_doc_remove(_doc,
+                             element);
 }
 
 /*
@@ -710,14 +901,17 @@ d_tests_fuzz_file
 said.
 */
 static
-void d_tests_fuzz_file(
+void
+d_tests_fuzz_file(
     const char*             _path,
     unsigned long long*     _state,
     struct dj_tests_fuzzed* _counts
 )
 {
-    char                     why[256];
-    struct dj_msvs_doc* const doc = d_msvs_doc_read(_path, why, sizeof(why));
+    char                      why[256] = {0};
+    struct dj_msvs_doc* const doc      = d_msvs_doc_read(_path,
+                                                         why,
+                                                         sizeof(why));
 
     // only XML files have elements to change
     if ( (!doc) ||
@@ -733,19 +927,23 @@ void d_tests_fuzz_file(
     // two hundred changes to the file
     for (size_t round = 0; round < 200u; ++round)
     {
-        const struct dj_msvs* records = d_msvs_doc_records(doc);
-        const size_t         count   = records->element_count;
-        struct dj_tests_shape* const shapes = malloc(count * sizeof(*shapes));
+        const struct dj_msvs*        records = d_msvs_doc_records(doc);
+        const size_t                 count   = records->element_count;
+        struct dj_tests_shape* const shapes  = malloc(count * sizeof(*shapes));
 
         // every element's shape, before the change
         for (size_t at = 0; at < count; ++at)
         {
-            d_tests_shape_of(doc, at, &shapes[at]);
+            d_tests_shape_of(doc,
+                             at,
+                             &shapes[at]);
         }
 
         size_t     touched = D_MSVS_NONE;
         size_t     parent  = D_MSVS_NONE;
-        const bool kept    = d_tests_fuzz_change(doc, _state, &touched,
+        const bool kept    = d_tests_fuzz_change(doc,
+                                                 _state,
+                                                 &touched,
                                                  &parent);
 
         _counts->changes++;
@@ -755,19 +953,21 @@ void d_tests_fuzz_file(
         // every element not touched is where its handle says, as it was
         for (size_t at = 0; at < count; ++at)
         {
-            const size_t now   = d_msvs_doc_element(doc, shapes[at].handle);
-            const bool   below = (touched != D_MSVS_NONE) &&
-                                 (shapes[at].start >= shapes[touched].start) &&
-                                 (shapes[at].end <= shapes[touched].end);
+            const size_t now   = d_msvs_doc_element(doc,
+                                                    shapes[at].handle);
+            const bool   below = ( (touched != D_MSVS_NONE) &&
+                                   (shapes[at].start >= shapes[touched].start) &&
+                                   (shapes[at].end <= shapes[touched].end) );
 
             // the touched element, and a parent given a child, may differ
-            if ( (kept) &&
-                 ( (at == touched) || (at == parent) ) )
+            if ( (kept)             &&
+                 ( (at == touched) ||
+                   (at == parent) ) )
             {
                 continue;
             }
 
-            struct dj_tests_shape shape;
+            struct dj_tests_shape shape = {0};
 
             if (now == D_MSVS_NONE)
             {
@@ -776,22 +976,30 @@ void d_tests_fuzz_file(
                      (!below) )
                 {
                     printf("  FAIL  %s: an element untouched lost its "
-                           "handle\n", _path);
+                           "handle\n",
+                           _path);
                     _counts->failed++;
                 }
 
                 continue;
             }
 
-            d_tests_shape_of(doc, now, &shape);
+            d_tests_shape_of(doc,
+                             now,
+                             &shape);
 
             // its name, its attributes and its text as they were
-            if ( (strcmp(shape.name, shapes[at].name) != 0) ||
-                 (strcmp(shape.attributes, shapes[at].attributes) != 0) ||
-                 (strcmp(shape.text, shapes[at].text) != 0) )
+            if ( (strcmp(shape.name,
+                         shapes[at].name) != 0) ||
+                 (strcmp(shape.attributes,
+                         shapes[at].attributes) != 0) ||
+                 (strcmp(shape.text,
+                         shapes[at].text) != 0) )
             {
                 printf("  FAIL  %s: <%s> changed though untouched, after "
-                       "change %lu\n", _path, shapes[at].name,
+                       "change %lu\n",
+                       _path,
+                       shapes[at].name,
                        (unsigned long)round);
                 _counts->failed++;
             }
@@ -801,23 +1009,31 @@ void d_tests_fuzz_file(
             free(shape.text);
         }
 
-        d_tests_shapes_free(shapes, count);
+        d_tests_shapes_free(shapes,
+                            count);
     }
 
     // the file as changed, for another reader to read
     if (_counts->into)
     {
-        const char* const name = strrchr(_path, '/');
-        char              path[600];
+        const char* const name      = strrchr(_path,
+                                              '/');
+        char              path[600] = {0};
 
-        (void)snprintf(path, sizeof(path), "%s/%lu.%s", _counts->into,
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/%lu.%s",
+                       _counts->into,
                        (unsigned long)_counts->files,
                        (name) ? (name + 1) : _path);
 
         // the file as changed, for another reader to read
-        if (d_msvs_doc_save(doc, path) == D_MSVS_SAVE_FAILED)
+        if (d_msvs_doc_save(doc,
+                            path) == D_MSVS_SAVE_FAILED)
         {
-            printf("  FAIL  %s: %s\n", path, d_msvs_doc_problem(doc));
+            printf("  FAIL  %s: %s\n",
+                   path,
+                   d_msvs_doc_problem(doc));
             _counts->failed++;
         }
     }
@@ -832,7 +1048,8 @@ d_tests_fuzz_walk
   Every Visual Studio file under a directory, in the order it is read.
 */
 static
-void d_tests_fuzz_walk(
+void
+d_tests_fuzz_walk(
     const char*             _path,
     unsigned long long*     _state,
     struct dj_tests_fuzzed* _counts
@@ -847,13 +1064,17 @@ void d_tests_fuzz_walk(
         // a Visual Studio file is changed
         if (d_msvs_kind_of(_path) != D_MSVS_OTHER)
         {
-            d_tests_fuzz_file(_path, _state, _counts);
+            d_tests_fuzz_file(_path,
+                              _state,
+                              _counts);
         }
 
         return;
     }
 
-    if (!d_fs_names(_path, &names, &count))
+    if (!d_fs_names(_path,
+                    &names,
+                    &count))
     {
         return;
     }
@@ -864,52 +1085,72 @@ void d_tests_fuzz_walk(
         const size_t length = strlen(_path) + strlen(names[at]) + 2u;
         char* const  child  = malloc(length);
 
-        (void)snprintf(child, length, "%s/%s", _path, names[at]);
-        d_tests_fuzz_walk(child, _state, _counts);
+        (void)snprintf(child,
+                       length,
+                       "%s/%s",
+                       _path,
+                       names[at]);
+        d_tests_fuzz_walk(child,
+                          _state,
+                          _counts);
         free(child);
     }
 
-    d_fs_names_free(names, count);
+    d_fs_names_free(names,
+                    count);
 
     return;
 }
 
-int main(
-    int    argc,
-    char** argv
+int
+main(
+    int    _argc,
+    char** _argv
 )
 {
     // random changes to real files, when asked for, kept when asked to be
-    if ( (argc >= 4) &&
-         ( (strcmp(argv[1], "--fuzz") == 0) ||
-           ( (argc >= 5) && (strcmp(argv[1], "--fuzz-into") == 0) ) ) )
+    if ( (_argc >= 4)                          &&
+         ( (strcmp(_argv[1],
+                   "--fuzz") == 0)          ||
+           ( (_argc >= 5)                  &&
+             (strcmp(_argv[1],
+                     "--fuzz-into") == 0) ) ) )
     {
-        const bool            into   = (strcmp(argv[1], "--fuzz-into") == 0);
-        unsigned long long    state  = strtoul(argv[(into) ? 3 : 2], NULL,
-                                               10);
+        const bool             into   = (strcmp(_argv[1],
+                                                "--fuzz-into") == 0);
+        unsigned long long     state  = strtoul(_argv[(into) ? 3 : 2],
+                                                NULL,
+                                                10);
         struct dj_tests_fuzzed counts = { 0u, 0u, 0u, 0u,
-                                         (into) ? argv[2] : NULL };
+                                         (into) ? _argv[2] : NULL };
 
         // every file or directory named
-        for (int at = (into) ? 4 : 3; at < argc; ++at)
+        for (int at = (into) ? 4 : 3; at < _argc; ++at)
         {
-            d_tests_fuzz_walk(argv[at], &state, &counts);
+            d_tests_fuzz_walk(_argv[at],
+                              &state,
+                              &counts);
         }
 
         printf("%lu files, %lu changes, %lu kept: %lu failed\n",
-               (unsigned long)counts.files, (unsigned long)counts.changes,
-               (unsigned long)counts.kept, (unsigned long)counts.failed);
+               (unsigned long)counts.files,
+               (unsigned long)counts.changes,
+               (unsigned long)counts.kept,
+               (unsigned long)counts.failed);
 
-        return ( (counts.failed == 0u) && (counts.files > 0u) ) ? 0 : 1;
+        return ( (counts.failed == 0u) &&
+                 (counts.files > 0u) ) ? 0 : 1;
     }
 
     d_tests_building();
     d_tests_changing();
     d_tests_handles();
     d_tests_refusals();
-    d_tests_saving((argc > 1) ? argv[1] : ".");
+    d_tests_saving((_argc > 1) ? _argv[1] : ".");
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

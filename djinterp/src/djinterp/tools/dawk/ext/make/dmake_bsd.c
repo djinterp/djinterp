@@ -56,11 +56,11 @@
 struct dj_internal_bsd
 {
     struct dj_make_reader* reader;
-    const char*           text;
-    bool                  in_rule;
-    size_t*               opens;
-    size_t                open_count;
-    size_t                open_capacity;
+    const char*            text;
+    bool                   in_rule;
+    size_t*                opens;
+    size_t                 open_count;
+    size_t                 open_capacity;
 };
 
 
@@ -76,7 +76,8 @@ struct dj_internal_bsd
  * @return `true` for A to Z and a to z.
  */
 static
-bool d_internal_is_alpha(
+bool
+d_internal_is_alpha(
     char _byte
 )
 {
@@ -97,7 +98,8 @@ bool d_internal_is_alpha(
  * @return `true` if the word is there, and no letter follows it.
  */
 static
-bool d_internal_token(
+bool
+d_internal_token(
     const char* _text,
     size_t      _at,
     size_t      _end,
@@ -107,7 +109,9 @@ bool d_internal_token(
     const size_t length = strlen(_word);
 
     return ( (_at + length <= _end) &&
-             (memcmp(_text + _at, _word, length) == 0) &&
+             (memcmp(_text + _at,
+                     _word,
+                     length) == 0) &&
              ( (_at + length == _end) ||
                (!d_internal_is_alpha(_text[_at + length])) ) );
 }
@@ -122,7 +126,8 @@ bool d_internal_token(
  * @return `true` if it is there.
  */
 static
-bool d_internal_prefix(
+bool
+d_internal_prefix(
     const char* _text,
     size_t      _at,
     size_t      _end,
@@ -132,7 +137,9 @@ bool d_internal_prefix(
     const size_t length = strlen(_prefix);
 
     return ( (_at + length <= _end) &&
-             (memcmp(_text + _at, _prefix, length) == 0) );
+             (memcmp(_text + _at,
+                     _prefix,
+                     length) == 0) );
 }
 
 /**
@@ -145,14 +152,17 @@ bool d_internal_prefix(
  * @return `true` if a blank is there or the line ends there.
  */
 static
-bool d_internal_blank_or_end(
+bool
+d_internal_blank_or_end(
     const char* _text,
     size_t      _at,
     size_t      _end
 )
 {
     return ( (_at >= _end) ||
-             (d_make_skip_blanks(_text, _at, _end) > _at) );
+             (d_make_skip_blanks(_text,
+                                 _at,
+                                 _end) > _at) );
 }
 
 /**
@@ -167,7 +177,8 @@ bool d_internal_blank_or_end(
  * is; a `#` after `[` is the `:[#]` modifier's, and no comment.
  */
 static
-size_t d_internal_comment_at(
+size_t
+d_internal_comment_at(
     const char* _text,
     size_t      _start,
     size_t      _end
@@ -203,7 +214,8 @@ size_t d_internal_comment_at(
  * @return its place, or `_end`.
  */
 static
-size_t d_internal_raw_find(
+size_t
+d_internal_raw_find(
     const char* _text,
     size_t      _start,
     size_t      _end,
@@ -218,7 +230,9 @@ size_t d_internal_raw_find(
         {
             at++;
         }
-        else if (memchr(_stops, _text[at], strlen(_stops)))
+        else if (memchr(_stops,
+                        _text[at],
+                        strlen(_stops)))
         {
             return at;
         }
@@ -246,14 +260,17 @@ size_t d_internal_raw_find(
  * - stay together so the order of its tests is bmake's.
  */
 static
-bool d_internal_is_var(
+bool
+d_internal_is_var(
     const char*          _text,
     size_t               _start,
     size_t               _end,
     struct dj_make_span* _out
 )
 {
-    size_t at    = d_make_skip_blanks(_text, _start, _end);
+    size_t at    = d_make_skip_blanks(_text,
+                                      _start,
+                                      _end);
     long   level = 0;
     bool   space = false;
     bool   after = false;
@@ -261,12 +278,15 @@ bool d_internal_is_var(
     // each byte, while the line may yet be an assignment
     while (at < _end)
     {
-        const size_t blanks = d_make_skip_blanks(_text, at, _end);
+        const size_t blanks = d_make_skip_blanks(_text,
+                                                 at,
+                                                 _end);
 
         // a run of blanks: outside brackets, only an operator may follow
         if (blanks > at)
         {
-            space = (space) || (level == 0);
+            space = ( (space)      ||
+                      (level == 0) );
             after = (level == 0);
             at    = blanks;
 
@@ -348,16 +368,19 @@ bool d_internal_is_var(
  * The text is what follows the word, blanks skipped, to the comment, its
  * trailing blanks no part of it.
  */
-static size_t
+static
+size_t
 d_internal_record(
     struct dj_internal_bsd*    _bsd,
     const struct dj_make_line* _line,
     enum dj_make_kind          _kind,
     struct dj_make_span        _word,
-    size_t                    _comment
+    size_t                     _comment
 )
 {
-    const size_t index = d_make_reader_statement(_bsd->reader, _kind, _line);
+    const size_t index = d_make_reader_statement(_bsd->reader,
+                                                 _kind,
+                                                 _line);
 
     // memory that ran out
     if (index == D_MAKE_NONE)
@@ -367,13 +390,15 @@ d_internal_record(
 
     struct dj_make_statement* const statement =
         &_bsd->reader->make->statements[index];
-    const size_t                   start     = d_make_skip_blanks(_bsd->text,
-                                                                  _word.end,
-                                                                  _comment);
+    const size_t                    start     = d_make_skip_blanks(_bsd->text,
+                                                                   _word.end,
+                                                                   _comment);
 
     statement->word       = _word;
     statement->text.start = start;
-    statement->text.end   = d_make_trim_end(_bsd->text, start, _comment);
+    statement->text.end   = d_make_trim_end(_bsd->text,
+                                            start,
+                                            _comment);
 
     // the line's comment
     if ( (_comment < _line->end) &&
@@ -399,7 +424,8 @@ d_internal_record(
  * after them; the rest is the command, comments and all.
  */
 static
-bool d_internal_command(
+bool
+d_internal_command(
     struct dj_internal_bsd*    _bsd,
     const struct dj_make_line* _line
 )
@@ -419,11 +445,11 @@ bool d_internal_command(
     }
 
     const struct dj_make_span word  = { _line->start, flags };
-    const size_t             index = d_internal_record(_bsd,
-                                                       _line,
-                                                       D_MAKE_RECIPE,
-                                                       word,
-                                                       _line->end);
+    const size_t              index = d_internal_record(_bsd,
+                                                        _line,
+                                                        D_MAKE_RECIPE,
+                                                        word,
+                                                        _line->end);
 
     // memory that ran out
     if (index == D_MAKE_NONE)
@@ -455,7 +481,8 @@ bool d_internal_command(
  *         else; 4 for an endif.
  */
 static
-int d_internal_conditional_word(
+int
+d_internal_conditional_word(
     const char*          _text,
     size_t               _at,
     size_t               _end,
@@ -477,12 +504,21 @@ int d_internal_conditional_word(
     {
         _word->end = _at + 5u;
 
-        return d_internal_token(_text, at + 1u, _end, "ndif") ? 4 : 0;
+        return d_internal_token(_text,
+                                at + 1u,
+                                _end,
+                                "ndif") ? 4 : 0;
     }
-    else if (d_internal_prefix(_text, at, _end, "el"))
+    else if (d_internal_prefix(_text,
+                               at,
+                               _end,
+                               "el"))
     {
         // else
-        if (d_internal_token(_text, at + 2u, _end, "se"))
+        if (d_internal_token(_text,
+                             at + 2u,
+                             _end,
+                             "se"))
         {
             _word->end = _at + 4u;
 
@@ -494,7 +530,10 @@ int d_internal_conditional_word(
     }
 
     // an if, or an elif: `if`, then its form, each a prefix
-    if (!d_internal_prefix(_text, at, _end, "if"))
+    if (!d_internal_prefix(_text,
+                           at,
+                           _end,
+                           "if"))
     {
         return 0;
     }
@@ -505,7 +544,10 @@ int d_internal_conditional_word(
     for (size_t form = 0; form < sizeof(forms) / sizeof(forms[0]); form++)
     {
         // this form
-        if (d_internal_prefix(_text, at, _end, forms[form]))
+        if (d_internal_prefix(_text,
+                              at,
+                              _end,
+                              forms[form]))
         {
             at += strlen(forms[form]);
 
@@ -532,7 +574,8 @@ int d_internal_conditional_word(
  * together as Cond_EvalLine keeps them.
  */
 static
-bool d_internal_conditional(
+bool
+d_internal_conditional(
     struct dj_internal_bsd*    _bsd,
     const struct dj_make_line* _line,
     int                        _which,
@@ -549,7 +592,9 @@ bool d_internal_conditional(
     if ( (_which > 1) &&
          (_bsd->open_count == 0u) )
     {
-        return d_make_reader_fail(_bsd->reader, _line->line, lacking[_which]);
+        return d_make_reader_fail(_bsd->reader,
+                                  _line->line,
+                                  lacking[_which]);
     }
 
     const size_t index = d_internal_record(_bsd,
@@ -616,7 +661,8 @@ bool d_internal_conditional(
  * @return 1 for a `.for`, -1 for an `.endfor`, 0 for neither.
  */
 static
-int d_internal_loop_line(
+int
+d_internal_loop_line(
     const char*                _text,
     const struct dj_make_line* _line
 )
@@ -628,17 +674,29 @@ int d_internal_loop_line(
         return 0;
     }
 
-    const size_t at = d_make_skip_blanks(_text, _line->start + 1u, _line->end);
+    const size_t at = d_make_skip_blanks(_text,
+                                         _line->start + 1u,
+                                         _line->end);
 
     // a table of the two
-    if ( (d_internal_prefix(_text, at, _line->end, "endfor")) &&
-         (d_internal_blank_or_end(_text, at + 6u, _line->end)) )
+    if ( (d_internal_prefix(_text,
+                            at,
+                            _line->end,
+                            "endfor")) &&
+         (d_internal_blank_or_end(_text,
+                                  at + 6u,
+                                  _line->end)) )
     {
         return -1;
     }
-    else if ( (d_internal_prefix(_text, at, _line->end, "for")) &&
+    else if ( (d_internal_prefix(_text,
+                                 at,
+                                 _line->end,
+                                 "for")) &&
               (at + 3u < _line->end) &&
-              (d_internal_blank_or_end(_text, at + 3u, _line->end)) )
+              (d_internal_blank_or_end(_text,
+                                       at + 3u,
+                                       _line->end)) )
     {
         return 1;
     }
@@ -661,7 +719,8 @@ int d_internal_loop_line(
  * while their conditionals are counted.
  */
 static
-bool d_internal_loop_scope(
+bool
+d_internal_loop_scope(
     struct dj_internal_bsd* _bsd,
     size_t                  _first,
     size_t                  _close
@@ -673,19 +732,19 @@ bool d_internal_loop_scope(
     };
 
     const struct dj_make_line* const lines  = _bsd->reader->make->lines.lines;
-    const char* const               text   = _bsd->text;
-    size_t                          open   = 0;
-    size_t                          number = lines[_first].line;
+    const char* const                text   = _bsd->text;
+    size_t                           open   = 0;
+    size_t                           number = lines[_first].line;
 
     // each line of the body led by `.`
     for (size_t index = _first + 1u; index < _close; index++)
     {
         const struct dj_make_line* const line    = &lines[index];
-        struct dj_make_span              word;
-        const size_t                    comment = d_internal_comment_at(
-                                                      text,
-                                                      line->start,
-                                                      line->end);
+        struct dj_make_span              word    = {0};
+        const size_t                     comment = d_internal_comment_at(
+                                                       text,
+                                                       line->start,
+                                                       line->end);
 
         // an empty line, or one a comment begins, is not the body's
         if ( (line->start == line->end) ||
@@ -731,7 +790,7 @@ bool d_internal_loop_scope(
     // one left open, named at the loop's line
     if (open > 0u)
     {
-        char message[64];
+        char message[64] = {0};
 
         (void)snprintf(message,
                        sizeof(message),
@@ -762,7 +821,8 @@ bool d_internal_loop_scope(
  * `in`, the values after it, and the lines to the `.endfor`.
  */
 static
-bool d_internal_loop(
+bool
+d_internal_loop(
     struct dj_internal_bsd* _bsd,
     size_t*                 _index,
     struct dj_make_span     _word,
@@ -771,23 +831,24 @@ bool d_internal_loop(
 {
     const struct dj_make_lines* const lines = &_bsd->reader->make->lines;
     const struct dj_make_line* const  first = &lines->lines[*_index];
-    const char* const                text  = _bsd->text;
-    size_t                           depth = 1;
-    size_t                           close = *_index;
+    const char* const                 text  = _bsd->text;
+    size_t                            depth = 1;
+    size_t                            close = *_index;
 
     // each line after it, to the `.endfor` that closes it
     while ( (depth > 0u) &&
             (++close < lines->count) )
     {
-        depth = (size_t)((long)depth + d_internal_loop_line(text,
-                                                     &lines->lines[close]));
+        depth = (size_t)((long)depth + d_internal_loop_line(
+            text,
+            &lines->lines[close]));
     }
 
     const struct dj_make_line* const end     = &lines->lines[lines->count - 1u];
-    const bool                      counted = ( (end->next > end->end) ||
-                                                ( (end->start < end->end) &&
-                                                  (text[end->start] !=
-                                                   '#') ) );
+    const bool                       counted = ( (end->next > end->end) ||
+                                                 ( (end->start < end->end) &&
+                                                   (text[end->start] !=
+                                                    '#') ) );
 
     // the text's end before the `.endfor`, named one line past the last, as
     // bmake counts lines: a last line no line feed ends counts unless a
@@ -800,7 +861,9 @@ bool d_internal_loop(
     }
 
     // the body's conditionals, which must balance within it
-    if (!d_internal_loop_scope(_bsd, *_index, close))
+    if (!d_internal_loop_scope(_bsd,
+                               *_index,
+                               close))
     {
         return false;
     }
@@ -817,25 +880,34 @@ bool d_internal_loop(
         return false;
     }
 
-    struct dj_make_statement* const   statement =
+    struct dj_make_statement* const  statement =
         &_bsd->reader->make->statements[index];
-    const struct dj_make_line* const  last      = &lines->lines[close];
-    const struct dj_make_span         header    = statement->text;
+    const struct dj_make_line* const last      = &lines->lines[close];
+    const struct dj_make_span        header    = statement->text;
     size_t                           at        = header.start;
 
     // the variables, to the word `in`
     while ( (at < header.end) &&
-            (!( (d_internal_prefix(text, at, header.end, "in")) &&
+            (!( (d_internal_prefix(text,
+                                   at,
+                                   header.end,
+                                   "in")) &&
                 (at + 2u < header.end) &&
-                (d_internal_blank_or_end(text, at + 2u, header.end)) )) )
+                (d_internal_blank_or_end(text,
+                                         at + 2u,
+                                         header.end)) )) )
     {
         at = d_make_skip_blanks(text,
-                                d_make_word_end(text, at, header.end),
+                                d_make_word_end(text,
+                                                at,
+                                                header.end),
                                 header.end);
     }
 
     statement->name.start = header.start;
-    statement->name.end   = d_make_trim_end(text, header.start, at);
+    statement->name.end   = d_make_trim_end(text,
+                                            header.start,
+                                            at);
 
     // a table of the two: `in` and the values after it, or none
     if (at < header.end)
@@ -859,7 +931,9 @@ bool d_internal_loop(
     statement->end_line   = last->end_line;
     *_index               = close;
 
-    const size_t comment = d_internal_comment_at(text, last->start, last->end);
+    const size_t comment = d_internal_comment_at(text,
+                                                 last->start,
+                                                 last->end);
 
     // a comment after the `.endfor`
     if (comment < last->end)
@@ -893,11 +967,12 @@ bool d_internal_loop(
  * after it; a message's word is the run of letters, and a blank must
  * follow it, or ParseMessage leaves the line to be a dependency.
  */
-static bool
+static
+bool
 d_internal_directive_word(
-    const char*         _text,
-    size_t              _at,
-    size_t              _end,
+    const char*          _text,
+    size_t               _at,
+    size_t               _end,
     struct dj_make_span* _word,
     enum dj_make_kind*   _kind
 )
@@ -912,26 +987,47 @@ d_internal_directive_word(
     *_kind       = D_MAKE_DIRECTIVE;
 
     // a table of the directives, in Parse_File's order
-    if (d_internal_prefix(_text, _at + lead, _end, "include"))
+    if (d_internal_prefix(_text,
+                          _at + lead,
+                          _end,
+                          "include"))
     {
         end   = _at + lead + 7u;
         *_kind = D_MAKE_INCLUDE;
     }
-    else if (d_internal_prefix(_text, _at, _end, "undef"))
+    else if (d_internal_prefix(_text,
+                               _at,
+                               _end,
+                               "undef"))
     {
         end = _at + 5u;
     }
-    else if (d_internal_prefix(_text, _at, _end, "export"))
+    else if (d_internal_prefix(_text,
+                               _at,
+                               _end,
+                               "export"))
     {
         end = _at + 6u;
     }
-    else if (d_internal_prefix(_text, _at, _end, "unexport"))
+    else if (d_internal_prefix(_text,
+                               _at,
+                               _end,
+                               "unexport"))
     {
         end = _at + 8u;
     }
-    else if ( (d_internal_prefix(_text, _at, _end, "info")) ||
-              (d_internal_prefix(_text, _at, _end, "error")) ||
-              (d_internal_prefix(_text, _at, _end, "warning")) )
+    else if ( (d_internal_prefix(_text,
+                                 _at,
+                                 _end,
+                                 "info")) ||
+              (d_internal_prefix(_text,
+                                 _at,
+                                 _end,
+                                 "error")) ||
+              (d_internal_prefix(_text,
+                                 _at,
+                                 _end,
+                                 "warning")) )
     {
         end = _at;
 
@@ -943,7 +1039,9 @@ d_internal_directive_word(
         }
 
         // a blank must follow it
-        if (d_make_skip_blanks(_text, end, _end) == end)
+        if (d_make_skip_blanks(_text,
+                               end,
+                               _end) == end)
         {
             return false;
         }
@@ -969,27 +1067,29 @@ d_internal_directive_word(
  * @return `true`; `false` when bmake refuses it or memory runs out.
  */
 static
-bool d_internal_dot(
+bool
+d_internal_dot(
     struct dj_internal_bsd* _bsd,
     size_t*                 _index,
     size_t                  _comment,
     bool*                   _taken
 )
 {
-    const struct dj_make_line* const line =
+    const struct dj_make_line* const line  =
         &_bsd->reader->make->lines.lines[*_index];
-    const char* const               text = _bsd->text;
-    const size_t                    at   = d_make_skip_blanks(text,
-                                                              line->start + 1u,
-                                                              _comment);
-    struct dj_make_span              word;
+    const char* const                text  = _bsd->text;
+    const size_t                     at    = d_make_skip_blanks(text,
+                                                                line->start + 1u,
+                                                                _comment);
+    struct dj_make_span              word  = {0};
     enum dj_make_kind                kind  = D_MAKE_DIRECTIVE;
-    const int                       which = d_internal_conditional_word(
-                                                text,
-                                                at,
-                                                _comment,
-                                                &word);
-    const int                       loop  = d_internal_loop_line(text, line);
+    const int                        which = d_internal_conditional_word(
+                                                 text,
+                                                 at,
+                                                 _comment,
+                                                 &word);
+    const int                        loop  = d_internal_loop_line(text,
+                                                                  line);
 
     *_taken = true;
 
@@ -997,20 +1097,33 @@ bool d_internal_dot(
     // the others
     if (which > 0)
     {
-        return d_internal_conditional(_bsd, line, which, word, _comment);
+        return d_internal_conditional(_bsd,
+                                      line,
+                                      which,
+                                      word,
+                                      _comment);
     }
     else if (loop < 0)
     {
-        return d_make_reader_fail(_bsd->reader, line->line, "for-less endfor");
+        return d_make_reader_fail(_bsd->reader,
+                                  line->line,
+                                  "for-less endfor");
     }
     else if (loop > 0)
     {
         word.start = at;
         word.end   = at + 3u;
 
-        return d_internal_loop(_bsd, _index, word, _comment);
+        return d_internal_loop(_bsd,
+                               _index,
+                               word,
+                               _comment);
     }
-    else if (d_internal_directive_word(text, at, _comment, &word, &kind))
+    else if (d_internal_directive_word(text,
+                                       at,
+                                       _comment,
+                                       &word,
+                                       &kind))
     {
         return (d_internal_record(_bsd,
                                   line,
@@ -1037,23 +1150,24 @@ bool d_internal_dot(
  * first blank outside a bracket, or the operator, as Parse_DoVar has it.
  */
 static
-bool d_internal_assignment(
+bool
+d_internal_assignment(
     struct dj_internal_bsd*    _bsd,
     const struct dj_make_line* _line,
     struct dj_make_span        _op,
     size_t                     _comment
 )
 {
-    const char* const        text  = _bsd->text;
-    const size_t             name  = d_make_skip_blanks(text,
-                                                        _line->start,
-                                                        _op.start);
+    const char* const         text  = _bsd->text;
+    const size_t              name  = d_make_skip_blanks(text,
+                                                         _line->start,
+                                                         _op.start);
     const struct dj_make_span empty = { name, name };
-    const size_t             index = d_internal_record(_bsd,
-                                                       _line,
-                                                       D_MAKE_ASSIGNMENT,
-                                                       empty,
-                                                       _comment);
+    const size_t              index = d_internal_record(_bsd,
+                                                        _line,
+                                                        D_MAKE_ASSIGNMENT,
+                                                        empty,
+                                                        _comment);
 
     // memory that ran out
     if (index == D_MAKE_NONE)
@@ -1063,26 +1177,34 @@ bool d_internal_assignment(
 
     struct dj_make_statement* const statement =
         &_bsd->reader->make->statements[index];
-    size_t                         end       = name;
-    long                           depth     = 0;
+    size_t                          end       = name;
+    long                            depth     = 0;
 
     // the name, to a blank outside brackets or the operator
     while ( (end < _op.start) &&
             ( (depth != 0) ||
-              (d_make_skip_blanks(text, end, _op.start) == end) ) )
+              (d_make_skip_blanks(text,
+                                  end,
+                                  _op.start) == end) ) )
     {
-        depth += ( (text[end] == '(') || (text[end] == '{') ) ? 1 : 0;
-        depth -= ( (text[end] == ')') || (text[end] == '}') ) ? 1 : 0;
+        depth += ( (text[end] == '(') ||
+                   (text[end] == '{') ) ? 1 : 0;
+        depth -= ( (text[end] == ')') ||
+                   (text[end] == '}') ) ? 1 : 0;
         end++;
     }
 
-    const size_t value = d_make_skip_blanks(text, _op.end, _comment);
+    const size_t value = d_make_skip_blanks(text,
+                                            _op.end,
+                                            _comment);
 
     statement->name.start = name;
     statement->name.end   = end;
     statement->separator  = _op;
     statement->text.start = value;
-    statement->text.end   = d_make_trim_end(text, value, _comment);
+    statement->text.end   = d_make_trim_end(text,
+                                            value,
+                                            _comment);
     _bsd->in_rule         = false;
 
     return true;
@@ -1098,19 +1220,23 @@ bool d_internal_assignment(
  * @return `true`; `false` when memory runs out.
  */
 static
-bool d_internal_dependency(
+bool
+d_internal_dependency(
     struct dj_internal_bsd*    _bsd,
     const struct dj_make_line* _line,
     size_t                     _comment
 )
 {
-    const char* const        text  = _bsd->text;
-    const size_t             at    = d_make_skip_blanks(text,
-                                                        _line->start,
-                                                        _comment);
-    const size_t             op    = d_make_find(text, at, _comment, ":!");
+    const char* const         text  = _bsd->text;
+    const size_t              at    = d_make_skip_blanks(text,
+                                                         _line->start,
+                                                         _comment);
+    const size_t              op    = d_make_find(text,
+                                                  at,
+                                                  _comment,
+                                                  ":!");
     const struct dj_make_span empty = { at, at };
-    const size_t             index = d_internal_record(
+    const size_t              index = d_internal_record(
                                          _bsd,
                                          _line,
                                          (op < _comment) ? D_MAKE_RULE
@@ -1129,24 +1255,28 @@ bool d_internal_dependency(
 
     struct dj_make_statement* const statement =
         &_bsd->reader->make->statements[index];
-    const size_t                   after     =
+    const size_t                    after     =
         ( (text[op] == ':') &&
           (op + 1u < _comment) &&
           (text[op + 1u] == ':') ) ? (op + 2u) : (op + 1u);
-    const size_t                   semicolon = d_make_find(text,
-                                                           after,
-                                                           _comment,
-                                                           ";");
-    const size_t                   from      = d_make_skip_blanks(text,
-                                                                  after,
-                                                                  semicolon);
+    const size_t                    semicolon = d_make_find(text,
+                                                            after,
+                                                            _comment,
+                                                            ";");
+    const size_t                    from      = d_make_skip_blanks(text,
+                                                                   after,
+                                                                   semicolon);
 
     statement->targets.start    = at;
-    statement->targets.end      = d_make_trim_end(text, at, op);
+    statement->targets.end      = d_make_trim_end(text,
+                                                  at,
+                                                  op);
     statement->colon.start      = op;
     statement->colon.end        = after;
     statement->text.start       = from;
-    statement->text.end         = d_make_trim_end(text, from, semicolon);
+    statement->text.end         = d_make_trim_end(text,
+                                                  from,
+                                                  semicolon);
     statement->order_only.start = statement->text.end;
     statement->order_only.end   = statement->text.end;
     statement->recipe.start     = (semicolon < _comment) ? (semicolon + 1u)
@@ -1169,20 +1299,24 @@ bool d_internal_dependency(
  * and a dependency.
  */
 static
-bool d_internal_line(
+bool
+d_internal_line(
     struct dj_internal_bsd* _bsd,
     size_t*                 _index,
     size_t                  _comment
 )
 {
-    const struct dj_make_line* const line =
+    const struct dj_make_line* const line  =
         &_bsd->reader->make->lines.lines[*_index];
-    const char* const               text = _bsd->text;
-    bool                            taken = false;
+    const char* const                text  = _bsd->text;
+    bool                             taken = false;
 
     // a directive led by `.`
     if ( (text[line->start] == '.') &&
-         ( (!d_internal_dot(_bsd, _index, _comment, &taken)) ||
+         ( (!d_internal_dot(_bsd,
+                            _index,
+                            _comment,
+                            &taken)) ||
            (taken) ) )
     {
         return (_bsd->reader->make->error[0] == '\0');
@@ -1198,12 +1332,26 @@ bool d_internal_line(
     // a table of System V's include, its kin, and gmake's export: a word
     // and a blank, and no `:` on the line
     if ( (!colon) &&
-         ( (d_internal_prefix(text, start, _comment, "include")) ||
-           (d_internal_prefix(text, start, _comment, "-include")) ||
-           (d_internal_prefix(text, start, _comment, "sinclude")) ||
-           (d_internal_prefix(text, start, _comment, "export")) ) )
+         ( (d_internal_prefix(text,
+                              start,
+                              _comment,
+                              "include")) ||
+           (d_internal_prefix(text,
+                              start,
+                              _comment,
+                              "-include")) ||
+           (d_internal_prefix(text,
+                              start,
+                              _comment,
+                              "sinclude")) ||
+           (d_internal_prefix(text,
+                              start,
+                              _comment,
+                              "export")) ) )
     {
-        word = d_make_word_end(text, start, _comment);
+        word = d_make_word_end(text,
+                               start,
+                               _comment);
     }
 
     const struct dj_make_span words = { start, word };
@@ -1211,10 +1359,22 @@ bool d_internal_line(
     // an include or an export
     if ( (word > start) &&
          (word < _comment) &&
-         ( (d_make_is_word(text, start, word, "include")) ||
-           (d_make_is_word(text, start, word, "-include")) ||
-           (d_make_is_word(text, start, word, "sinclude")) ||
-           (d_make_is_word(text, start, word, "export")) ) )
+         ( (d_make_is_word(text,
+                           start,
+                           word,
+                           "include")) ||
+           (d_make_is_word(text,
+                           start,
+                           word,
+                           "-include")) ||
+           (d_make_is_word(text,
+                           start,
+                           word,
+                           "sinclude")) ||
+           (d_make_is_word(text,
+                           start,
+                           word,
+                           "export")) ) )
     {
         return (d_internal_record(_bsd,
                                   line,
@@ -1224,25 +1384,39 @@ bool d_internal_line(
                                   _comment) != D_MAKE_NONE);
     }
 
-    struct dj_make_span op;
+    struct dj_make_span op = {0};
 
     // an assignment
-    if (d_internal_is_var(text, start, _comment, &op))
+    if (d_internal_is_var(text,
+                          start,
+                          _comment,
+                          &op))
     {
-        return d_internal_assignment(_bsd, line, op, _comment);
+        return d_internal_assignment(_bsd,
+                                     line,
+                                     op,
+                                     _comment);
     }
 
-    const size_t first = d_make_skip_blanks(text, start, _comment);
+    const size_t first = d_make_skip_blanks(text,
+                                            start,
+                                            _comment);
 
     // in a rule, an indented line with no operator is a command
     if ( (_bsd->in_rule) &&
          (first > start) &&
-         (d_internal_raw_find(text, first, _comment, ":!") == _comment) )
+         (d_internal_raw_find(text,
+                              first,
+                              _comment,
+                              ":!") == _comment) )
     {
-        return d_internal_command(_bsd, line);
+        return d_internal_command(_bsd,
+                                  line);
     }
 
-    return d_internal_dependency(_bsd, line, _comment);
+    return d_internal_dependency(_bsd,
+                                 line,
+                                 _comment);
 }
 
 /*
@@ -1253,40 +1427,47 @@ line 0, as bmake names it.
   Long as the parse loop's three readings of a line and the check at the
 end, each a few lines.
 */
-bool d_make_read_bsd(
+bool
+d_make_read_bsd(
     struct dj_make_reader* _reader
 )
 {
-    struct dj_internal_bsd bsd;
+    struct dj_internal_bsd bsd = {0};
 
-    memset(&bsd, 0, sizeof(bsd));
+    memset(&bsd,
+           0,
+           sizeof(bsd));
     bsd.reader = _reader;
     bsd.text   = _reader->make->text;
 
     const struct dj_make_lines* const lines = &_reader->make->lines;
-    bool                             read  = true;
+    bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; (read) && (index < lines->count); index++)
+    for (size_t index = 0; ( (read)                 &&
+                             (index < lines->count) ); index++)
     {
         const struct dj_make_line* const line    = &lines->lines[index];
-        const size_t                    first   = d_make_skip_blanks(
-                                                      bsd.text,
-                                                      line->start,
-                                                      line->end);
-        const size_t                    comment = d_internal_comment_at(
-                                                      bsd.text,
-                                                      line->start,
-                                                      line->end);
+        const size_t                     first   = d_make_skip_blanks(
+                                                       bsd.text,
+                                                       line->start,
+                                                       line->end);
+        const size_t                     comment = d_internal_comment_at(
+                                                       bsd.text,
+                                                       line->start,
+                                                       line->end);
 
         // a table of the lines: a command, one bmake passes over, the rest
         if ( (line->start < line->end) &&
              (bsd.text[line->start] == '\t') )
         {
             read = ( (first == line->end) ||
-                     (d_internal_command(&bsd, line)) );
+                     (d_internal_command(&bsd,
+                                         line)) );
         }
-        else if (d_make_skip_blanks(bsd.text, line->start, comment) ==
+        else if (d_make_skip_blanks(bsd.text,
+                                    line->start,
+                                    comment) ==
                  comment)
         {
             read = ( (comment == line->end) ||
@@ -1297,7 +1478,9 @@ bool d_make_read_bsd(
         }
         else
         {
-            read = d_internal_line(&bsd, &index, comment);
+            read = d_internal_line(&bsd,
+                                   &index,
+                                   comment);
         }
     }
 
@@ -1305,14 +1488,16 @@ bool d_make_read_bsd(
     if ( (read) &&
          (bsd.open_count > 0u) )
     {
-        char message[64];
+        char message[64] = {0};
 
         (void)snprintf(message,
                        sizeof(message),
                        "%lu open conditional%s",
                        (unsigned long)bsd.open_count,
                        (bsd.open_count == 1u) ? "" : "s");
-        read = d_make_reader_fail(_reader, 0u, message);
+        read = d_make_reader_fail(_reader,
+                                  0u,
+                                  message);
     }
 
     free(bsd.opens);

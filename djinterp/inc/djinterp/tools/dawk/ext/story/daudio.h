@@ -58,13 +58,14 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_DAWK_EXT_STORY_DAUDIO_H 1
 
 // std
-#include <stdbool.h>  // bool
-#include <stddef.h>   // size_t
+#include <stdbool.h>                                  // bool
+#include <stddef.h>                                   // size_t
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint64_t
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
@@ -119,20 +120,23 @@ struct dj_audio_facts
  * @return `true` when the bytes are MP3 or WAV audio with at least one
  *         sample; `false` otherwise.
  */
-bool d_audio_facts(
+bool
+d_audio_facts(
     const unsigned char*   _bytes,
     size_t                 _length,
     struct dj_audio_facts* _out
 );
+
 /**
  * @brief Names a format, for a reader: "mp3", "wav", or "".
  */
-const char* d_audio_format_name(
+const char*
+d_audio_format_name(
     enum dj_audio_format _format
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_STORY_DAUDIO_H

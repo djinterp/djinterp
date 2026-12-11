@@ -102,7 +102,7 @@ d_make_dialect_of
 */
 bool
 d_make_dialect_of(
-    const char*          _name,
+    const char*           _name,
     enum dj_make_dialect* _out
 )
 {
@@ -148,7 +148,8 @@ d_make_dialect_of(
  *         line feed when LF alone does, or the text's length.
  */
 static
-size_t d_internal_physical_end(
+size_t
+d_internal_physical_end(
     const char* _text,
     size_t      _length,
     size_t      _at,
@@ -189,9 +190,9 @@ is a caret and a continuation.
 */
 bool
 d_make_continues(
-    const char*         _text,
-    size_t              _start,
-    size_t              _end,
+    const char*          _text,
+    size_t               _start,
+    size_t               _end,
     enum dj_make_dialect _dialect
 )
 {
@@ -248,7 +249,8 @@ d_make_continues(
  * backslash and a line feed that end the text end its last line.
  */
 static
-void d_internal_logical_line(
+void
+d_internal_logical_line(
     const struct dj_make_lines* _lines,
     size_t                      _at,
     size_t                      _number,
@@ -294,8 +296,8 @@ d_make_lines_read
 bool
 d_make_lines_read(
     struct dj_make_lines* _out,
-    const char*          _text,
-    size_t               _length,
+    const char*           _text,
+    size_t                _length,
     enum dj_make_dialect  _dialect
 )
 {
@@ -305,7 +307,9 @@ d_make_lines_read(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->text    = _text ? _text : "";
     _out->length  = _text ? _length : 0u;
     _out->dialect = _dialect;
@@ -346,7 +350,9 @@ d_make_lines_read(
     }
 
     const char* const feed = (_out->length > 0u)
-                                 ? memchr(_out->text, '\n', _out->length)
+                                 ? memchr(_out->text,
+                                          '\n',
+                                          _out->length)
                                  : NULL;
 
     _out->crlf = ( (feed) &&
@@ -360,7 +366,8 @@ d_make_lines_read(
 d_make_lines_release
   Leaves the record empty, so a second release does nothing.
 */
-void d_make_lines_release(
+void
+d_make_lines_release(
     struct dj_make_lines* _lines
 )
 {
@@ -371,7 +378,9 @@ void d_make_lines_release(
     }
 
     free(_lines->lines);
-    memset(_lines, 0, sizeof(*_lines));
+    memset(_lines,
+           0,
+           sizeof(*_lines));
 
     return;
 }
@@ -391,7 +400,8 @@ void d_make_lines_release(
  * @return `true` if the word is the table's.
  */
 static
-bool d_internal_word_in(
+bool
+d_internal_word_in(
     const char* const* _table,
     const char*        _word,
     size_t             _length,
@@ -441,7 +451,8 @@ bool d_internal_word_in(
  * @return the place past the name.
  */
 static
-size_t d_internal_name_end(
+size_t
+d_internal_name_end(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -473,7 +484,8 @@ size_t d_internal_name_end(
  * @return `true` if the name ends there.
  */
 static
-bool d_internal_name_ends(
+bool
+d_internal_name_ends(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -504,7 +516,8 @@ bool d_internal_name_ends(
  *         followed by a blank.
  */
 static
-bool d_internal_calls_gnu(
+bool
+d_internal_calls_gnu(
     const char* _text,
     size_t      _start,
     size_t      _end
@@ -519,7 +532,9 @@ bool d_internal_calls_gnu(
                (_text[at + 1u] == '{') ) )
         {
             const size_t name  = at + 2u;
-            const size_t after = d_internal_name_end(_text, name, _end);
+            const size_t after = d_internal_name_end(_text,
+                                                     name,
+                                                     _end);
 
             // a function's name, then a blank
             if ( (after < _end) &&
@@ -551,9 +566,10 @@ bool d_internal_calls_gnu(
  * Long as the three makes' leads, each a few lines: BSD's and NMake's
  * directives after their lead byte, GNU's words, and GNU's calls.
  */
-static bool
+static
+bool
 d_internal_line_dialect(
-    const char*               _text,
+    const char*                _text,
     const struct dj_make_line* _line,
     enum dj_make_dialect*      _out
 )
@@ -584,11 +600,15 @@ d_internal_line_dialect(
             at++;
         }
 
-        const size_t after = d_internal_name_end(_text, at, end);
+        const size_t after = d_internal_name_end(_text,
+                                                 at,
+                                                 end);
         const bool   bsd   = (lead == '.');
 
         // a directive of the make the lead is
-        if ( (d_internal_name_ends(_text, after, end)) &&
+        if ( (d_internal_name_ends(_text,
+                                   after,
+                                   end)) &&
              (d_internal_word_in(bsd ? g_bsd_directives : g_nmake_directives,
                                  _text + at,
                                  after - at,
@@ -608,7 +628,9 @@ d_internal_line_dialect(
             at++;
         }
 
-        const size_t after = d_internal_name_end(_text, at, end);
+        const size_t after = d_internal_name_end(_text,
+                                                 at,
+                                                 end);
 
         // one of GNU's directives, then a blank, a parenthesis or the end
         if ( (d_internal_word_in(g_gnu_directives,
@@ -627,7 +649,9 @@ d_internal_line_dialect(
     }
 
     // a call of one of GNU's functions
-    if (d_internal_calls_gnu(_text, _line->start, end))
+    if (d_internal_calls_gnu(_text,
+                             _line->start,
+                             end))
     {
         *_out = D_MAKE_GNU;
 
@@ -649,7 +673,8 @@ d_internal_line_dialect(
  * after it, so the suggestion stands only when no line decides.
  */
 static
-bool d_internal_suggests_gnu(
+bool
+d_internal_suggests_gnu(
     const char*                _text,
     const struct dj_make_line* _line
 )
@@ -661,9 +686,18 @@ bool d_internal_suggests_gnu(
         return false;
     }
 
-    const size_t end   = d_make_find(_text, _line->start, _line->end, "#");
-    const size_t equal = d_make_find(_text, _line->start, end, "=");
-    const size_t colon = d_make_find(_text, _line->start, end, ":");
+    const size_t end   = d_make_find(_text,
+                                     _line->start,
+                                     _line->end,
+                                     "#");
+    const size_t equal = d_make_find(_text,
+                                     _line->start,
+                                     end,
+                                     "=");
+    const size_t colon = d_make_find(_text,
+                                     _line->start,
+                                     end,
+                                     ":");
 
     // a table of the two: `:=` but not `::=`, and a `%` before a rule's
     // colon
@@ -677,7 +711,9 @@ bool d_internal_suggests_gnu(
     }
     else if ( (colon < end) &&
               (colon < equal) &&
-              (memchr(_text + _line->start, '%', colon - _line->start)) )
+              (memchr(_text + _line->start,
+                      '%',
+                      colon - _line->start)) )
     {
         return true;
     }
@@ -696,33 +732,41 @@ d_make_guess(
     size_t      _length
 )
 {
-    struct dj_make_lines lines;
+    struct dj_make_lines lines = {0};
 
-    memset(&lines, 0, sizeof(lines));
+    memset(&lines,
+           0,
+           sizeof(lines));
     lines.text    = _text ? _text : "";
     lines.length  = _text ? _length : 0u;
     lines.dialect = D_MAKE_GNU;
 
-    size_t              at       = 0;
-    size_t              number   = 1;
+    size_t               at       = 0;
+    size_t               number   = 1;
     enum dj_make_dialect fallback = D_MAKE_POSIX;
 
     // each logical line until one decides
     while (at < lines.length)
     {
-        struct dj_make_line  line;
+        struct dj_make_line  line  = {0};
         enum dj_make_dialect found = D_MAKE_POSIX;
 
-        d_internal_logical_line(&lines, at, number, &line);
+        d_internal_logical_line(&lines,
+                                at,
+                                number,
+                                &line);
 
         // the first line only one make reads decides
-        if (d_internal_line_dialect(lines.text, &line, &found))
+        if (d_internal_line_dialect(lines.text,
+                                    &line,
+                                    &found))
         {
             return found;
         }
 
         // a line that suggests GNU make, should none decide
-        if (d_internal_suggests_gnu(lines.text, &line))
+        if (d_internal_suggests_gnu(lines.text,
+                                    &line))
         {
             fallback = D_MAKE_GNU;
         }
@@ -750,7 +794,8 @@ d_make_guess(
  * @return `true` if there is room; `false` when memory runs out.
  */
 static
-bool d_internal_grow(
+bool
+d_internal_grow(
     void**  _array,
     size_t* _capacity,
     size_t  _count,
@@ -764,7 +809,8 @@ bool d_internal_grow(
     }
 
     const size_t wanted = (*_capacity > 0u) ? (*_capacity * 2u) : 32u;
-    void* const  grown  = realloc(*_array, wanted * _size);
+    void* const  grown  = realloc(*_array,
+                                  wanted * _size);
 
     // memory that ran out
     if (!grown)
@@ -783,7 +829,8 @@ d_make_reader_fail
   The message is kept bare in the records and given with its line to the
 caller, as d_make_read's contract says.
 */
-bool d_make_reader_fail(
+bool
+d_make_reader_fail(
     struct dj_make_reader* _reader,
     size_t                 _line,
     const char*            _message
@@ -792,7 +839,10 @@ bool d_make_reader_fail(
     struct dj_make* const make = _reader->make;
 
     make->error_line = _line;
-    (void)snprintf(make->error, sizeof(make->error), "%s", _message);
+    (void)snprintf(make->error,
+                   sizeof(make->error),
+                   "%s",
+                   _message);
 
     // the caller asked to be told why
     if (_reader->problem)
@@ -827,16 +877,20 @@ d_make_reader_statement(
                          make->statement_count,
                          sizeof(*make->statements)))
     {
-        (void)d_make_reader_fail(_reader, _line->line, "out of memory");
+        (void)d_make_reader_fail(_reader,
+                                 _line->line,
+                                 "out of memory");
 
         return D_MAKE_NONE;
     }
 
     struct dj_make_statement* const statement =
         &make->statements[make->statement_count];
-    const struct dj_make_span       empty = { _line->start, _line->start };
+    const struct dj_make_span       empty     = { _line->start, _line->start };
 
-    memset(statement, 0, sizeof(*statement));
+    memset(statement,
+           0,
+           sizeof(*statement));
     statement->kind        = _kind;
     statement->start       = _line->start;
     statement->end         = _line->next;
@@ -862,7 +916,8 @@ d_make_reader_statement(
 d_make_reader_comment
   A comment's line is found from its start, so a reader gives only places.
 */
-bool d_make_reader_comment(
+bool
+d_make_reader_comment(
     struct dj_make_reader* _reader,
     size_t                 _start,
     size_t                 _end,
@@ -878,7 +933,8 @@ bool d_make_reader_comment(
                          sizeof(*make->comments)))
     {
         return d_make_reader_fail(_reader,
-                                  d_make_line_of(make, _start),
+                                  d_make_line_of(make,
+                                                 _start),
                                   "out of memory");
     }
 
@@ -887,7 +943,8 @@ bool d_make_reader_comment(
 
     comment->start  = _start;
     comment->end    = _end;
-    comment->line   = d_make_line_of(make, _start);
+    comment->line   = d_make_line_of(make,
+                                     _start);
     comment->within = _within;
     make->comment_count++;
 
@@ -912,7 +969,8 @@ bool d_make_reader_comment(
  * just before one is the continuation's own.
  */
 static
-size_t d_internal_continuation(
+size_t
+d_internal_continuation(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -946,7 +1004,8 @@ size_t d_internal_continuation(
  *         line feed.
  */
 static
-bool d_internal_is_blank(
+bool
+d_internal_is_blank(
     char _byte
 )
 {
@@ -963,7 +1022,8 @@ d_make_skip_blanks
   A continuation is taken whole, so its backslash is never left as a byte of
 the word after it.
 */
-size_t d_make_skip_blanks(
+size_t
+d_make_skip_blanks(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -974,7 +1034,9 @@ size_t d_make_skip_blanks(
     // each blank, or continuation, in turn
     while (at < _end)
     {
-        const size_t continuation = d_internal_continuation(_text, at, _end);
+        const size_t continuation = d_internal_continuation(_text,
+                                                            at,
+                                                            _end);
 
         // a table of what stops the run, and what it skips
         if (continuation > 0u)
@@ -999,7 +1061,8 @@ d_make_trim_end
   A line feed met from behind is taken back with its CR and the backslash of
 its continuation.
 */
-size_t d_make_trim_end(
+size_t
+d_make_trim_end(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -1040,7 +1103,8 @@ d_make_word_end
   A word ends at a blank, as make's end_of_token finds it: a reference's
 brackets do not hold a word together.
 */
-size_t d_make_word_end(
+size_t
+d_make_word_end(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -1051,7 +1115,9 @@ size_t d_make_word_end(
     // the bytes of the word
     while ( (at < _end) &&
             (!d_internal_is_blank(_text[at])) &&
-            (d_internal_continuation(_text, at, _end) == 0u) )
+            (d_internal_continuation(_text,
+                                     at,
+                                     _end) == 0u) )
     {
         at++;
     }
@@ -1063,7 +1129,8 @@ size_t d_make_word_end(
 d_make_find
   Backslash is the escape, as GNU make's find_map_unquote has it.
 */
-size_t d_make_find(
+size_t
+d_make_find(
     const char* _text,
     size_t      _at,
     size_t      _end,
@@ -1082,7 +1149,8 @@ d_make_find_with
   As make's find_map_unquote looks: a reference is stepped over whole, and a
 stop counts only when the escapes before it are even in number.
 */
-size_t d_make_find_with(
+size_t
+d_make_find_with(
     const char* _text,
     size_t      _at,
     size_t      _end,
@@ -1100,14 +1168,17 @@ size_t d_make_find_with(
         // a reference is skipped whole
         if (byte == '$')
         {
-            at = d_make_reference_end(_text, at, _end);
+            at = d_make_reference_end(_text,
+                                      at,
+                                      _end);
 
             continue;
         }
 
         // a stop, unless an odd run of backslashes escapes it
         if ( (byte != '\0') &&
-             (strchr(_stops, byte)) )
+             (strchr(_stops,
+                     byte)) )
         {
             size_t escapes = 0;
 
@@ -1136,7 +1207,8 @@ d_make_is_word
   Compared by length first, so a word that only begins with another is not
 it.
 */
-bool d_make_is_word(
+bool
+d_make_is_word(
     const char* _text,
     size_t      _start,
     size_t      _end,
@@ -1146,7 +1218,9 @@ bool d_make_is_word(
     const size_t length = strlen(_word);
 
     return ( (_end - _start == length) &&
-             (memcmp(_text + _start, _word, length) == 0) );
+             (memcmp(_text + _start,
+                     _word,
+                     length) == 0) );
 }
 
 /*
@@ -1154,7 +1228,8 @@ d_make_reference_end
   Only brackets of the reference's own kind are counted, as make counts
 them, so `$(a{)` closes at its `)`.
 */
-size_t d_make_reference_end(
+size_t
+d_make_reference_end(
     const char* _text,
     size_t      _at,
     size_t      _end
@@ -1241,8 +1316,8 @@ then takes them into statements.
 bool
 d_make_read(
     struct dj_make*         _out,
-    const char*            _text,
-    size_t                 _length,
+    const char*             _text,
+    size_t                  _length,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 )
@@ -1253,14 +1328,18 @@ d_make_read(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->text    = _text ? _text : "";
     _out->length  = _text ? _length : 0u;
     _out->dialect = _dialect;
 
-    struct dj_make_reader reader;
+    struct dj_make_reader reader = {0};
 
-    memset(&reader, 0, sizeof(reader));
+    memset(&reader,
+           0,
+           sizeof(reader));
     reader.make    = _out;
     reader.problem = _problem;
 
@@ -1276,7 +1355,9 @@ d_make_read(
                            _out->length,
                            _dialect))
     {
-        return d_make_reader_fail(&reader, 1u, "out of memory");
+        return d_make_reader_fail(&reader,
+                                  1u,
+                                  "out of memory");
     }
 
     // a table of the makes
@@ -1300,7 +1381,8 @@ d_make_read(
 d_make_release
   Leaves the record empty, so a second release does nothing.
 */
-void d_make_release(
+void
+d_make_release(
     struct dj_make* _make
 )
 {
@@ -1313,7 +1395,9 @@ void d_make_release(
     d_make_lines_release(&_make->lines);
     free(_make->statements);
     free(_make->comments);
-    memset(_make, 0, sizeof(*_make));
+    memset(_make,
+           0,
+           sizeof(*_make));
 
     return;
 }
@@ -1325,7 +1409,8 @@ feeds before the place within it are counted.
   Long as two searches, each a short loop: the logical line by halving, then
 the line feeds within it.
 */
-size_t d_make_line_of(
+size_t
+d_make_line_of(
     const struct dj_make* _make,
     size_t                _at
 )
@@ -1338,8 +1423,8 @@ size_t d_make_line_of(
     }
 
     const struct dj_make_line* const lines = _make->lines.lines;
-    size_t                          low   = 0;
-    size_t                          high  = _make->lines.count;
+    size_t                           low   = 0;
+    size_t                           high  = _make->lines.count;
 
     // the last line that starts at or before the place
     while (high - low > 1u)
@@ -1361,7 +1446,8 @@ size_t d_make_line_of(
 
     // the line feeds between its start and the place
     for (size_t at = lines[low].start;
-         (at < _at) && (at < _make->length);
+         ( (at < _at)           &&
+           (at < _make->length) );
          at++)
     {
         // a line feed begins a line
@@ -1379,7 +1465,8 @@ d_make_words
   A word ends at a blank, a reference stepped over whole, so the blanks
 within `$(...)` do not split it.
 */
-size_t d_make_words(
+size_t
+d_make_words(
     const struct dj_make* _make,
     struct dj_make_span   _span,
     struct dj_make_span*  _out,
@@ -1388,7 +1475,9 @@ size_t d_make_words(
 {
     const char* const text  = _make->text;
     size_t            count = 0;
-    size_t            at    = d_make_skip_blanks(text, _span.start, _span.end);
+    size_t            at    = d_make_skip_blanks(text,
+                                                 _span.start,
+                                                 _span.end);
 
     // each word
     while (at < _span.end)
@@ -1397,7 +1486,9 @@ size_t d_make_words(
 
         // its bytes, references whole, to a blank
         while ( (end < _span.end) &&
-                (d_make_skip_blanks(text, end, _span.end) == end) )
+                (d_make_skip_blanks(text,
+                                    end,
+                                    _span.end) == end) )
         {
             end = (text[end] == '$') ? d_make_reference_end(text,
                                                             end,
@@ -1414,7 +1505,9 @@ size_t d_make_words(
         }
 
         count++;
-        at = d_make_skip_blanks(text, end, _span.end);
+        at = d_make_skip_blanks(text,
+                                end,
+                                _span.end);
     }
 
     return count;

@@ -102,48 +102,65 @@ enum dj_ninja_saved
  * @return the document, or `NULL` when the file cannot be read, does not
  *         read as Ninja, or memory runs out.
  */
-struct dj_ninja_doc* d_ninja_doc_read(
+struct dj_ninja_doc*
+d_ninja_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
+
 // d_ninja_doc_make makes a document of a text, to be saved to `_path`; the
 // caller frees it with d_ninja_doc_free, and it is `NULL` when the text does
 // not read as Ninja, `_problem` saying why.
-struct dj_ninja_doc* d_ninja_doc_make(
+struct dj_ninja_doc*
+d_ninja_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
     char*       _problem,
     size_t      _capacity
 );
-void d_ninja_doc_free(
+
+void
+d_ninja_doc_free(
     struct dj_ninja_doc* _doc
 );
-// What a document holds: its records, as of its last change; its path, how
+
+// what a document holds: its records, as of its last change; its path, how
 // many changes it has taken, why the last change failed, and its text.
 // d_ninja_doc_changed says where the last change kept was: the text before
 // it from `start` to `old_end` is the text now from `start` to `new_end`,
 // and all else is as it was; false before any change.
-const struct dj_ninja* d_ninja_doc_records(
+const struct dj_ninja*
+d_ninja_doc_records(
     const struct dj_ninja_doc* _doc
 );
-const char* d_ninja_doc_path(
+
+const char*
+d_ninja_doc_path(
     const struct dj_ninja_doc* _doc
 );
-size_t d_ninja_doc_changes(
+
+size_t
+d_ninja_doc_changes(
     const struct dj_ninja_doc* _doc
 );
-bool d_ninja_doc_changed(
+
+bool
+d_ninja_doc_changed(
     const struct dj_ninja_doc* _doc,
     size_t*                    _out_start,
     size_t*                    _out_old_end,
     size_t*                    _out_new_end
 );
-const char* d_ninja_doc_problem(
+
+const char*
+d_ninja_doc_problem(
     const struct dj_ninja_doc* _doc
 );
-const char* d_ninja_doc_text(
+
+const char*
+d_ninja_doc_text(
     const struct dj_ninja_doc* _doc,
     size_t*                    _out_length
 );
@@ -163,7 +180,8 @@ const char* d_ninja_doc_text(
  * @return `true` if the change was kept; `false` otherwise, with
  *         d_ninja_doc_problem saying why, and the file as it was.
  */
-bool d_ninja_doc_splice(
+bool
+d_ninja_doc_splice(
     struct dj_ninja_doc* _doc,
     size_t               _start,
     size_t               _end,
@@ -180,12 +198,15 @@ bool d_ninja_doc_splice(
 //                          rule a build uses
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_ninja_doc_problem saying why.
-bool d_ninja_doc_set_value(
+bool
+d_ninja_doc_set_value(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _text
 );
-bool d_ninja_doc_set_name(
+
+bool
+d_ninja_doc_set_name(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name
@@ -202,13 +223,16 @@ bool d_ninja_doc_set_name(
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_ninja_doc_problem saying why: a rule or a pool refuses a binding ninja
 // would refuse of it.
-bool d_ninja_doc_set_binding(
+bool
+d_ninja_doc_set_binding(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name,
     const char*          _text
 );
-bool d_ninja_doc_remove_binding(
+
+bool
+d_ninja_doc_remove_binding(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name
@@ -229,20 +253,25 @@ bool d_ninja_doc_remove_binding(
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_ninja_doc_problem saying why: a build left with no output, or a
 // default with no target, is refused, as ninja refuses one.
-bool d_ninja_doc_set_path(
+bool
+d_ninja_doc_set_path(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     size_t               _path,
     const char*          _text
 );
-bool d_ninja_doc_insert_path(
+
+bool
+d_ninja_doc_insert_path(
     struct dj_ninja_doc*  _doc,
     size_t                _statement,
     enum dj_ninja_section _section,
     size_t                _place,
     const char*           _text
 );
-bool d_ninja_doc_remove_path(
+
+bool
+d_ninja_doc_remove_path(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     size_t               _path
@@ -261,17 +290,22 @@ bool d_ninja_doc_remove_path(
 //                                  lines and the comments among them
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_ninja_doc_problem saying why.
-bool d_ninja_doc_insert_statements(
+bool
+d_ninja_doc_insert_statements(
     struct dj_ninja_doc* _doc,
     size_t               _before,
     const char*          _text
 );
-bool d_ninja_doc_set_statement(
+
+bool
+d_ninja_doc_set_statement(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _text
 );
-bool d_ninja_doc_remove_statements(
+
+bool
+d_ninja_doc_remove_statements(
     struct dj_ninja_doc* _doc,
     size_t               _first,
     size_t               _last
@@ -288,7 +322,8 @@ bool d_ninja_doc_remove_statements(
  * @param[in]     _capacity  the size of `_problem`.
  * @return what saving did.
  */
-enum dj_ninja_saved d_ninja_doc_save(
+enum dj_ninja_saved
+d_ninja_doc_save(
     struct dj_ninja_doc* _doc,
     const char*          _path,
     char*                _problem,

@@ -46,15 +46,15 @@
 //   where the last was, and why the last failed.
 struct dj_ninja_doc
 {
-    char*          path;
-    char*          text;
-    size_t         length;
+    char*           path;
+    char*           text;
+    size_t          length;
     struct dj_ninja records;
-    size_t         changes;
-    size_t         start;
-    size_t         old_end;
-    size_t         new_end;
-    char           problem[512];
+    size_t          changes;
+    size_t          start;
+    size_t          old_end;
+    size_t          new_end;
+    char            problem[512];
 };
 
 // 1.1.2
@@ -65,17 +65,17 @@ struct dj_ninja_doc
 //   `old_after` and the new's from `new_after` whole after it.
 struct dj_internal_candidate
 {
-    char*          text;
-    size_t         length;
+    char*           text;
+    size_t          length;
     struct dj_ninja records;
-    size_t         start;
-    size_t         old_end;
-    size_t         new_end;
-    size_t         before;
-    size_t         old_after;
-    size_t         new_after;
-    ptrdiff_t      shift;
-    ptrdiff_t      lines;
+    size_t          start;
+    size_t          old_end;
+    size_t          new_end;
+    size_t          before;
+    size_t          old_after;
+    size_t          new_after;
+    ptrdiff_t       shift;
+    ptrdiff_t       lines;
 };
 
 // 1.1.3
@@ -105,17 +105,17 @@ struct dj_internal_indices
 //   value or a name changed; D_NINJA_NONE for none of a kind.
 struct dj_internal_expect
 {
-    const char*               text;
-    size_t                    binding;
-    bool                      binding_added;
-    const char*               binding_name;
+    const char*                text;
+    size_t                     binding;
+    bool                       binding_added;
+    const char*                binding_name;
     struct dj_internal_indices removed_bindings;
-    size_t                    path;
-    bool                      path_added;
-    bool                      path_removed;
+    size_t                     path;
+    bool                       path_added;
+    bool                       path_removed;
     enum dj_ninja_section      section;
-    bool                      value;
-    const char*               name;
+    bool                       value;
+    const char*                name;
 };
 
 
@@ -128,7 +128,8 @@ d_internal_add, d_internal_add_char
   Appends to a buffer, which remembers a failure and takes nothing more.
 */
 static
-bool d_internal_add(
+bool
+d_internal_add(
     struct dj_internal_buffer* _buffer,
     const char*                _text,
     size_t                     _length
@@ -151,7 +152,8 @@ bool d_internal_add(
             wanted *= 2u;
         }
 
-        char* const grown = realloc(_buffer->text, wanted);
+        char* const grown = realloc(_buffer->text,
+                                    wanted);
 
         // memory that ran out fails the buffer
         if (!grown)
@@ -168,7 +170,9 @@ bool d_internal_add(
     // the text, when there is any
     if (_length > 0u)
     {
-        memcpy(&_buffer->text[_buffer->length], _text, _length);
+        memcpy(&_buffer->text[_buffer->length],
+               _text,
+               _length);
     }
 
     _buffer->length                += _length;
@@ -178,21 +182,27 @@ bool d_internal_add(
 }
 
 static
-bool d_internal_add_char(
+bool
+d_internal_add_char(
     struct dj_internal_buffer* _buffer,
     char                       _c
 )
 {
-    return d_internal_add(_buffer, &_c, 1u);
+    return d_internal_add(_buffer,
+                          &_c,
+                          1u);
 }
 
 static
-void d_internal_buffer_free(
+void
+d_internal_buffer_free(
     struct dj_internal_buffer* _buffer
 )
 {
     free(_buffer->text);
-    memset(_buffer, 0, sizeof(*_buffer));
+    memset(_buffer,
+           0,
+           sizeof(*_buffer));
 
     return;
 }
@@ -202,7 +212,8 @@ d_internal_copy
   A string of its own.
 */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -212,7 +223,9 @@ char* d_internal_copy(
     // a copy that cannot be made is NULL
     if (copy)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
         copy[_length] = '\0';
     }
 
@@ -224,7 +237,8 @@ d_internal_same_text
   Whether two spans hold the same bytes.
 */
 static
-bool d_internal_same_text(
+bool
+d_internal_same_text(
     const char* _left,
     size_t      _left_length,
     const char* _right,
@@ -233,7 +247,9 @@ bool d_internal_same_text(
 {
     return ( (_left_length == _right_length) &&
              ( (_left_length == 0u) ||
-               (memcmp(_left, _right, _left_length) == 0) ) );
+               (memcmp(_left,
+                       _right,
+                       _left_length) == 0) ) );
 }
 
 
@@ -247,7 +263,8 @@ d_internal_new
 not read as Ninja.
 */
 static
-struct dj_ninja_doc* d_internal_new(
+struct dj_ninja_doc*
+d_internal_new(
     const char* _path,
     char*       _text,
     size_t      _length,
@@ -255,9 +272,11 @@ struct dj_ninja_doc* d_internal_new(
     size_t      _capacity
 )
 {
-    struct dj_ninja_doc* const doc  = calloc(1u, sizeof(*doc));
-    char* const               path = d_internal_copy(_path, strlen(_path));
-    char                      why[256];
+    struct dj_ninja_doc* const doc      = calloc(1u,
+                                                 sizeof(*doc));
+    char* const                path     = d_internal_copy(_path,
+                                                          strlen(_path));
+    char                       why[256] = {0};
 
     // a document needs room of its own
     if ( (!doc) ||
@@ -266,7 +285,9 @@ struct dj_ninja_doc* d_internal_new(
         free(doc);
         free(path);
         free(_text);
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
@@ -276,10 +297,17 @@ struct dj_ninja_doc* d_internal_new(
     doc->length = _length;
 
     // a text ninja would refuse is no document
-    if (!d_ninja_read(&doc->records, doc->text, doc->length, why,
+    if (!d_ninja_read(&doc->records,
+                      doc->text,
+                      doc->length,
+                      why,
                       sizeof(why)))
     {
-        (void)snprintf(_problem, _capacity, "%s: %s", path, why);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s: %s",
+                       path,
+                       why);
         d_ninja_doc_free(doc);
 
         return NULL;
@@ -288,7 +316,8 @@ struct dj_ninja_doc* d_internal_new(
     return doc;
 }
 
-struct dj_ninja_doc* d_ninja_doc_read(
+struct dj_ninja_doc*
+d_ninja_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
@@ -299,25 +328,36 @@ struct dj_ninja_doc* d_ninja_doc_read(
     // parameter validation first
     if (!_path)
     {
-        (void)snprintf(_problem, _capacity, "no file is named");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no file is named");
 
         return NULL;
     }
 
-    char* const text = d_text_read(_path, &length);
+    char* const text = d_text_read(_path,
+                                   &length);
 
     // a file that cannot be read has no document
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "cannot read: %s", _path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot read: %s",
+                       _path);
 
         return NULL;
     }
 
-    return d_internal_new(_path, text, length, _problem, _capacity);
+    return d_internal_new(_path,
+                          text,
+                          length,
+                          _problem,
+                          _capacity);
 }
 
-struct dj_ninja_doc* d_ninja_doc_make(
+struct dj_ninja_doc*
+d_ninja_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
@@ -327,21 +367,28 @@ struct dj_ninja_doc* d_ninja_doc_make(
 {
     const char* const text = (_text) ? _text : "";
     const size_t      span = (_text) ? _length : 0u;
-    char* const       copy = d_internal_copy(text, span);
+    char* const       copy = d_internal_copy(text,
+                                             span);
 
     // a text needs room of its own
     if (!copy)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
 
-    return d_internal_new((_path) ? _path : "", copy, span, _problem,
+    return d_internal_new((_path) ? _path : "",
+                          copy,
+                          span,
+                          _problem,
                           _capacity);
 }
 
-void d_ninja_doc_free(
+void
+d_ninja_doc_free(
     struct dj_ninja_doc* _doc
 )
 {
@@ -359,28 +406,32 @@ void d_ninja_doc_free(
     return;
 }
 
-const struct dj_ninja* d_ninja_doc_records(
+const struct dj_ninja*
+d_ninja_doc_records(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? &_doc->records : NULL;
 }
 
-const char* d_ninja_doc_path(
+const char*
+d_ninja_doc_path(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? _doc->path : "";
 }
 
-size_t d_ninja_doc_changes(
+size_t
+d_ninja_doc_changes(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
 
-bool d_ninja_doc_changed(
+bool
+d_ninja_doc_changed(
     const struct dj_ninja_doc* _doc,
     size_t*                    _out_start,
     size_t*                    _out_old_end,
@@ -415,14 +466,16 @@ bool d_ninja_doc_changed(
     return true;
 }
 
-const char* d_ninja_doc_problem(
+const char*
+d_ninja_doc_problem(
     const struct dj_ninja_doc* _doc
 )
 {
     return (_doc) ? _doc->problem : "";
 }
 
-const char* d_ninja_doc_text(
+const char*
+d_ninja_doc_text(
     const struct dj_ninja_doc* _doc,
     size_t*                    _out_length
 )
@@ -441,12 +494,16 @@ d_internal_fail
   Says why a change failed, and gives false.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_ninja_doc* _doc,
     const char*          _why
 )
 {
-    (void)snprintf(_doc->problem, sizeof(_doc->problem), "%s", _why);
+    (void)snprintf(_doc->problem,
+                   sizeof(_doc->problem),
+                   "%s",
+                   _why);
 
     return false;
 }
@@ -462,7 +519,8 @@ d_internal_moved
 after the splice.
 */
 static
-size_t d_internal_moved(
+size_t
+d_internal_moved(
     size_t    _at,
     ptrdiff_t _shift
 )
@@ -475,7 +533,8 @@ d_internal_same_value
   Whether a value of the old records is one of the new, moved.
 */
 static
-bool d_internal_same_value(
+bool
+d_internal_same_value(
     const struct dj_ninja* _old,
     size_t                 _left,
     const struct dj_ninja* _new,
@@ -493,8 +552,10 @@ bool d_internal_same_value(
     const struct dj_ninja_value* const a = &_old->values[_left];
     const struct dj_ninja_value* const b = &_new->values[_right];
 
-    return ( (d_internal_moved(a->start, _shift) == b->start) &&
-             (d_internal_moved(a->end, _shift) == b->end) &&
+    return ( (d_internal_moved(a->start,
+                               _shift) == b->start) &&
+             (d_internal_moved(a->end,
+                               _shift) == b->end) &&
              (a->piece_count == b->piece_count) );
 }
 
@@ -505,7 +566,8 @@ is, its name, its paths in their sections, and its bindings.
   Long as each part of a statement is compared in turn.
 */
 static
-bool d_internal_same_statement(
+bool
+d_internal_same_statement(
     const struct dj_ninja_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _left,
@@ -517,21 +579,32 @@ bool d_internal_same_statement(
     const struct dj_ninja* const           fresh = &_candidate->records;
     const struct dj_ninja_statement* const a     = &old->statements[_left];
     const struct dj_ninja_statement* const b     = &fresh->statements[_right];
-    const ptrdiff_t                       shift = (_after) ? _candidate->shift
-                                                           : 0;
-    const ptrdiff_t                       lines = (_after) ? _candidate->lines
-                                                           : 0;
+    const ptrdiff_t                        shift = (_after) ? _candidate->shift
+                                                            : 0;
+    const ptrdiff_t                        lines = (_after) ? _candidate->lines
+                                                            : 0;
 
     // the statement itself
     if ( (a->kind != b->kind) ||
-         (d_internal_moved(a->start, shift) != b->start) ||
-         (d_internal_moved(a->end, shift) != b->end) ||
-         (d_internal_moved(a->header_end, shift) != b->header_end) ||
-         (d_internal_moved(a->line, lines) != b->line) ||
-         (d_internal_moved(a->end_line, lines) != b->end_line) ||
-         (d_internal_moved(a->name_start, shift) != b->name_start) ||
-         (d_internal_moved(a->name_end, shift) != b->name_end) ||
-         (!d_internal_same_value(old, a->value, fresh, b->value, shift)) ||
+         (d_internal_moved(a->start,
+                           shift) != b->start) ||
+         (d_internal_moved(a->end,
+                           shift) != b->end) ||
+         (d_internal_moved(a->header_end,
+                           shift) != b->header_end) ||
+         (d_internal_moved(a->line,
+                           lines) != b->line) ||
+         (d_internal_moved(a->end_line,
+                           lines) != b->end_line) ||
+         (d_internal_moved(a->name_start,
+                           shift) != b->name_start) ||
+         (d_internal_moved(a->name_end,
+                           shift) != b->name_end) ||
+         (!d_internal_same_value(old,
+                                 a->value,
+                                 fresh,
+                                 b->value,
+                                 shift)) ||
          (a->path_count != b->path_count) ||
          (a->binding_count != b->binding_count) )
     {
@@ -547,7 +620,11 @@ bool d_internal_same_statement(
 
         // the same section, the same value
         if ( (x->section != y->section) ||
-             (!d_internal_same_value(old, x->value, fresh, y->value, shift)) )
+             (!d_internal_same_value(old,
+                                     x->value,
+                                     fresh,
+                                     y->value,
+                                     shift)) )
         {
             return false;
         }
@@ -562,11 +639,19 @@ bool d_internal_same_statement(
             &fresh->bindings[b->first_binding + at];
 
         // the same line, name and value
-        if ( (d_internal_moved(x->start, shift) != y->start) ||
-             (d_internal_moved(x->end, shift) != y->end) ||
-             (d_internal_moved(x->name_start, shift) != y->name_start) ||
-             (d_internal_moved(x->name_end, shift) != y->name_end) ||
-             (!d_internal_same_value(old, x->value, fresh, y->value, shift)) )
+        if ( (d_internal_moved(x->start,
+                               shift) != y->start) ||
+             (d_internal_moved(x->end,
+                               shift) != y->end) ||
+             (d_internal_moved(x->name_start,
+                               shift) != y->name_start) ||
+             (d_internal_moved(x->name_end,
+                               shift) != y->name_end) ||
+             (!d_internal_same_value(old,
+                                     x->value,
+                                     fresh,
+                                     y->value,
+                                     shift)) )
         {
             return false;
         }
@@ -581,7 +666,8 @@ d_internal_mapped_within
 new: before the splice the same, after it moved, between it any between.
 */
 static
-bool d_internal_mapped_within(
+bool
+d_internal_mapped_within(
     const struct dj_internal_candidate* _candidate,
     size_t                              _old,
     size_t                              _new
@@ -616,14 +702,15 @@ those wholly after it in each; false when the new has too few, or as many
 do not lie after it in both.
 */
 static
-bool d_internal_place_statements(
+bool
+d_internal_place_statements(
     const struct dj_ninja_doc*    _doc,
     struct dj_internal_candidate* _candidate
 )
 {
     const struct dj_ninja* const old   = &_doc->records;
     const struct dj_ninja* const fresh = &_candidate->records;
-    size_t                      left  = 0;
+    size_t                       left  = 0;
 
     // those wholly before the splice, in the old
     while ( (left < old->statement_count) &&
@@ -665,7 +752,8 @@ d_internal_outside_statements
 line of the first that is not.
 */
 static
-bool d_internal_outside_statements(
+bool
+d_internal_outside_statements(
     const struct dj_ninja_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
@@ -678,7 +766,11 @@ bool d_internal_outside_statements(
     for (size_t at = 0; at < _candidate->before; ++at)
     {
         // the same, where it was
-        if (!d_internal_same_statement(_doc, _candidate, at, at, false))
+        if (!d_internal_same_statement(_doc,
+                                       _candidate,
+                                       at,
+                                       at,
+                                       false))
         {
             *_out_line = _doc->records.statements[at].line;
 
@@ -690,9 +782,11 @@ bool d_internal_outside_statements(
     for (size_t at = 0; at < after; ++at)
     {
         // the same, moved
-        if (!d_internal_same_statement(_doc, _candidate,
+        if (!d_internal_same_statement(_doc,
+                                       _candidate,
                                        _candidate->old_after + at,
-                                       _candidate->new_after + at, true))
+                                       _candidate->new_after + at,
+                                       true))
         {
             *_out_line =
                 _doc->records.statements[_candidate->old_after + at].line;
@@ -712,17 +806,18 @@ it the same, those after it moved, as many of each.
 each a loop.
 */
 static
-bool d_internal_outside_comments(
+bool
+d_internal_outside_comments(
     const struct dj_ninja_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
 )
 {
-    const struct dj_ninja* const old   = &_doc->records;
-    const struct dj_ninja* const fresh = &_candidate->records;
-    size_t                      left  = 0;
-    size_t                      old_after = 0;
-    size_t                      new_after = 0;
+    const struct dj_ninja* const old       = &_doc->records;
+    const struct dj_ninja* const fresh     = &_candidate->records;
+    size_t                       left      = 0;
+    size_t                       old_after = 0;
+    size_t                       new_after = 0;
 
     // those before, in the old, which the new must hold as they were
     while ( (left < old->comment_count) &&
@@ -762,16 +857,16 @@ bool d_internal_outside_comments(
     // each before, then each after, the same
     for (size_t at = 0; at < old->comment_count; ++at)
     {
-        const bool                          after = (at >= old_after);
-        const size_t                        other = (after)
-                                                        ? (at - old_after +
-                                                           new_after)
-                                                        : at;
+        const bool                           after = (at >= old_after);
+        const size_t                         other = (after)
+                                                         ? (at - old_after +
+                                                            new_after)
+                                                         : at;
         const struct dj_ninja_comment* const a     = &old->comments[at];
-        const ptrdiff_t                     shift = (after) ? _candidate->shift
-                                                            : 0;
-        const ptrdiff_t                     lines = (after) ? _candidate->lines
-                                                            : 0;
+        const ptrdiff_t                      shift = (after) ? _candidate->shift
+                                                             : 0;
+        const ptrdiff_t                      lines = (after) ? _candidate->lines
+                                                             : 0;
 
         // one the splice cut is the change's
         if ( (at >= left) &&
@@ -783,10 +878,15 @@ bool d_internal_outside_comments(
         const struct dj_ninja_comment* const b = &fresh->comments[other];
 
         // the same place and line, and its statement
-        if ( (d_internal_moved(a->start, shift) != b->start) ||
-             (d_internal_moved(a->end, shift) != b->end) ||
-             (d_internal_moved(a->line, lines) != b->line) ||
-             (!d_internal_mapped_within(_candidate, a->within, b->within)) )
+        if ( (d_internal_moved(a->start,
+                               shift) != b->start) ||
+             (d_internal_moved(a->end,
+                               shift) != b->end) ||
+             (d_internal_moved(a->line,
+                               lines) != b->line) ||
+             (!d_internal_mapped_within(_candidate,
+                                        a->within,
+                                        b->within)) )
         {
             *_out_line = a->line;
 
@@ -807,7 +907,8 @@ d_internal_with_endings
   Text with each lone line feed written as the file ends its lines.
 */
 static
-bool d_internal_with_endings(
+bool
+d_internal_with_endings(
     const struct dj_ninja_doc* _doc,
     const char*                _text,
     size_t                     _length,
@@ -818,17 +919,22 @@ bool d_internal_with_endings(
     for (size_t at = 0; at < _length; ++at)
     {
         // a lone line feed, in a CR LF file, gets its CR
-        if ( (_doc->records.crlf) &&
-             (_text[at] == '\n')  &&
-             ( (at == 0u) || (_text[at - 1u] != '\r') ) )
+        if ( (_doc->records.crlf)         &&
+             (_text[at] == '\n')          &&
+             ( (at == 0u)               ||
+               (_text[at - 1u] != '\r') ) )
         {
-            (void)d_internal_add_char(_out, '\r');
+            (void)d_internal_add_char(_out,
+                                      '\r');
         }
 
-        (void)d_internal_add_char(_out, _text[at]);
+        (void)d_internal_add_char(_out,
+                                  _text[at]);
     }
 
-    (void)d_internal_add(_out, "", 0u);
+    (void)d_internal_add(_out,
+                         "",
+                         0u);
 
     return !_out->failed;
 }
@@ -838,7 +944,8 @@ d_internal_count_lines
   How many line feeds a span holds.
 */
 static
-ptrdiff_t d_internal_count_lines(
+ptrdiff_t
+d_internal_count_lines(
     const char* _text,
     size_t      _length
 )
@@ -855,13 +962,16 @@ ptrdiff_t d_internal_count_lines(
 }
 
 static
-void d_internal_discard(
+void
+d_internal_discard(
     struct dj_internal_candidate* _candidate
 )
 {
     d_ninja_release(&_candidate->records);
     free(_candidate->text);
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return;
 }
@@ -872,7 +982,8 @@ d_internal_build
 the file's endings, and the file after.
 */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_ninja_doc*          _doc,
     size_t                        _start,
     size_t                        _end,
@@ -884,11 +995,15 @@ bool d_internal_build(
     struct dj_internal_buffer insert = { NULL, 0u, 0u, false };
 
     // the text, its line endings the file's
-    if (!d_internal_with_endings(_doc, _text, _length, &insert))
+    if (!d_internal_with_endings(_doc,
+                                 _text,
+                                 _length,
+                                 &insert))
     {
         d_internal_buffer_free(&insert);
 
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
     _out->length  = _start + insert.length + (_doc->length - _end);
@@ -897,7 +1012,8 @@ bool d_internal_build(
     _out->old_end = _end;
     _out->new_end = _start + insert.length;
     _out->shift   = (ptrdiff_t)_out->new_end - (ptrdiff_t)_end;
-    _out->lines   = d_internal_count_lines(insert.text, insert.length) -
+    _out->lines   = d_internal_count_lines(insert.text,
+                                           insert.length) -
                     d_internal_count_lines(&_doc->text[_start],
                                            _end - _start);
 
@@ -906,18 +1022,24 @@ bool d_internal_build(
     {
         d_internal_buffer_free(&insert);
 
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
-    memcpy(_out->text, _doc->text, _start);
+    memcpy(_out->text,
+           _doc->text,
+           _start);
 
     // the new text, when there is any
     if (insert.length > 0u)
     {
-        memcpy(&_out->text[_start], insert.text, insert.length);
+        memcpy(&_out->text[_start],
+               insert.text,
+               insert.length);
     }
 
-    memcpy(&_out->text[_out->new_end], &_doc->text[_end],
+    memcpy(&_out->text[_out->new_end],
+           &_doc->text[_end],
            _doc->length - _end);
     _out->text[_out->length] = '\0';
     d_internal_buffer_free(&insert);
@@ -931,7 +1053,8 @@ d_internal_try
 reads as it did.
 */
 static
-bool d_internal_try(
+bool
+d_internal_try(
     struct dj_ninja_doc*          _doc,
     size_t                        _start,
     size_t                        _end,
@@ -940,29 +1063,41 @@ bool d_internal_try(
     struct dj_internal_candidate* _out
 )
 {
-    char   why[256];
-    size_t line = 0;
+    char   why[256] = {0};
+    size_t line     = 0;
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // the splice within the text
     if ( (_start > _end) ||
          (_end > _doc->length) )
     {
-        return d_internal_fail(_doc, "the change is not within the file");
+        return d_internal_fail(_doc,
+                               "the change is not within the file");
     }
 
     // the new text
-    if (!d_internal_build(_doc, _start, _end, _text, _length, _out))
+    if (!d_internal_build(_doc,
+                          _start,
+                          _end,
+                          _text,
+                          _length,
+                          _out))
     {
         return false;
     }
 
     // the new text read, or the change refused
-    if (!d_ninja_read(&_out->records, _out->text, _out->length, why,
+    if (!d_ninja_read(&_out->records,
+                      _out->text,
+                      _out->length,
+                      why,
                       sizeof(why)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would leave the file unreadable: %s",
                        why);
         d_internal_discard(_out);
@@ -971,10 +1106,14 @@ bool d_internal_try(
     }
 
     // the statements outside the splice as they were
-    if ( (!d_internal_place_statements(_doc, _out)) ||
-         (!d_internal_outside_statements(_doc, _out, &line)) )
+    if ( (!d_internal_place_statements(_doc,
+                                       _out)) ||
+         (!d_internal_outside_statements(_doc,
+                                         _out,
+                                         &line)) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the statement at line %zu, "
                        "outside it",
                        (line > 0u) ? line : _doc->records.line_count);
@@ -984,11 +1123,15 @@ bool d_internal_try(
     }
 
     // and the comments
-    if (!d_internal_outside_comments(_doc, _out, &line))
+    if (!d_internal_outside_comments(_doc,
+                                     _out,
+                                     &line))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the comment at line %zu, "
-                       "outside it", line);
+                       "outside it",
+                       line);
         d_internal_discard(_out);
 
         return false;
@@ -1002,7 +1145,8 @@ d_internal_commit
   Keeps a candidate: the file is its text and records now.
 */
 static
-bool d_internal_commit(
+bool
+d_internal_commit(
     struct dj_ninja_doc*          _doc,
     struct dj_internal_candidate* _candidate
 )
@@ -1017,12 +1161,15 @@ bool d_internal_commit(
     _doc->new_end    = _candidate->new_end;
     _doc->changes   += 1u;
     _doc->problem[0] = '\0';
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return true;
 }
 
-bool d_ninja_doc_splice(
+bool
+d_ninja_doc_splice(
     struct dj_ninja_doc* _doc,
     size_t               _start,
     size_t               _end,
@@ -1030,23 +1177,29 @@ bool d_ninja_doc_splice(
     size_t               _length
 )
 {
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         ( (!_text) && (_length > 0u) ) )
+    if ( (!_doc)            ||
+         ( (!_text)       &&
+           (_length > 0u) ) )
     {
         return false;
     }
 
     // the splice tried, and refused if anything outside it changes
-    if (!d_internal_try(_doc, _start, _end, (_text) ? _text : "", _length,
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        (_text) ? _text : "",
+                        _length,
                         &candidate))
     {
         return false;
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 
@@ -1060,7 +1213,8 @@ d_internal_unparsed
 runs out.
 */
 static
-char* d_internal_unparsed(
+char*
+d_internal_unparsed(
     const struct dj_ninja* _ninja,
     size_t                 _value
 )
@@ -1068,7 +1222,8 @@ char* d_internal_unparsed(
     // no value is ""
     if (_value == D_NINJA_NONE)
     {
-        return d_internal_copy("", 0u);
+        return d_internal_copy("",
+                               0u);
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
@@ -1077,7 +1232,9 @@ char* d_internal_unparsed(
     // the value, unparsed
     if (out)
     {
-        (void)d_ninja_unparse(_ninja, value, out);
+        (void)d_ninja_unparse(_ninja,
+                              value,
+                              out);
     }
 
     return out;
@@ -1088,18 +1245,22 @@ d_internal_same_unparsed
   Whether two values, each of its own reading, unparse alike.
 */
 static
-bool d_internal_same_unparsed(
+bool
+d_internal_same_unparsed(
     const struct dj_ninja* _left,
     size_t                 _a,
     const struct dj_ninja* _right,
     size_t                 _b
 )
 {
-    char* const one   = d_internal_unparsed(_left, _a);
-    char* const other = d_internal_unparsed(_right, _b);
+    char* const one   = d_internal_unparsed(_left,
+                                            _a);
+    char* const other = d_internal_unparsed(_right,
+                                            _b);
     const bool  same  = ( (one) &&
                           (other) &&
-                          (strcmp(one, other) == 0) );
+                          (strcmp(one,
+                                  other) == 0) );
 
     free(one);
     free(other);
@@ -1113,7 +1274,8 @@ d_internal_raw_is
 endings aside.
 */
 static
-bool d_internal_raw_is(
+bool
+d_internal_raw_is(
     const struct dj_ninja_doc* _doc,
     const struct dj_ninja*     _ninja,
     size_t                     _value,
@@ -1123,7 +1285,10 @@ bool d_internal_raw_is(
     struct dj_internal_buffer text = { NULL, 0u, 0u, false };
 
     // the text as the file would hold it
-    if (!d_internal_with_endings(_doc, _text, strlen(_text), &text))
+    if (!d_internal_with_endings(_doc,
+                                 _text,
+                                 strlen(_text),
+                                 &text))
     {
         d_internal_buffer_free(&text);
 
@@ -1131,9 +1296,11 @@ bool d_internal_raw_is(
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
-    const bool same = d_internal_same_text(&_ninja->text[value->start],
-                                           value->end - value->start,
-                                           text.text, text.length);
+    const bool                         same  = d_internal_same_text(
+        &_ninja->text[value->start],
+        value->end - value->start,
+        text.text,
+        text.length);
 
     d_internal_buffer_free(&text);
 
@@ -1145,14 +1312,17 @@ d_internal_name_is
   Whether a span of a reading's text is a name.
 */
 static
-bool d_internal_name_is(
+bool
+d_internal_name_is(
     const struct dj_ninja* _ninja,
     size_t                 _start,
     size_t                 _end,
     const char*            _name
 )
 {
-    return d_internal_same_text(&_ninja->text[_start], _end - _start, _name,
+    return d_internal_same_text(&_ninja->text[_start],
+                                _end - _start,
+                                _name,
                                 strlen(_name));
 }
 
@@ -1163,7 +1333,8 @@ name, value, paths in their sections, and bindings, each value unparsed.
   Long as each part is compared in turn.
 */
 static
-bool d_internal_alike(
+bool
+d_internal_alike(
     const struct dj_ninja* _left,
     size_t                 _a,
     const struct dj_ninja* _right,
@@ -1179,7 +1350,10 @@ bool d_internal_alike(
                                 a->name_end - a->name_start,
                                 &_right->text[b->name_start],
                                 b->name_end - b->name_start)) ||
-         (!d_internal_same_unparsed(_left, a->value, _right, b->value)) ||
+         (!d_internal_same_unparsed(_left,
+                                    a->value,
+                                    _right,
+                                    b->value)) ||
          (a->path_count != b->path_count) ||
          (a->binding_count != b->binding_count) )
     {
@@ -1195,7 +1369,10 @@ bool d_internal_alike(
 
         // its section and its value
         if ( (x->section != y->section) ||
-             (!d_internal_same_unparsed(_left, x->value, _right, y->value)) )
+             (!d_internal_same_unparsed(_left,
+                                        x->value,
+                                        _right,
+                                        y->value)) )
         {
             return false;
         }
@@ -1214,7 +1391,10 @@ bool d_internal_alike(
                                     x->name_end - x->name_start,
                                     &_right->text[y->name_start],
                                     y->name_end - y->name_start)) ||
-             (!d_internal_same_unparsed(_left, x->value, _right, y->value)) )
+             (!d_internal_same_unparsed(_left,
+                                        x->value,
+                                        _right,
+                                        y->value)) )
         {
             return false;
         }
@@ -1229,7 +1409,8 @@ d_internal_paths_back
 change set, added or took away, which holds the text in its section.
 */
 static
-bool d_internal_paths_back(
+bool
+d_internal_paths_back(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja*           _fresh,
     const struct dj_ninja_statement* _a,
@@ -1238,11 +1419,11 @@ bool d_internal_paths_back(
 )
 {
     const struct dj_ninja* const old   = &_doc->records;
-    const size_t                count = (_expect->path_added)
-                                            ? (_a->path_count + 1u)
-                                      : (_expect->path_removed)
-                                            ? (_a->path_count - 1u)
-                                            : _a->path_count;
+    const size_t                 count = (_expect->path_added)
+                                             ? (_a->path_count + 1u)
+                                       : (_expect->path_removed)
+                                             ? (_a->path_count - 1u)
+                                             : _a->path_count;
 
     // as many as there are to be
     if (_b->path_count != count)
@@ -1262,7 +1443,9 @@ bool d_internal_paths_back(
         {
             // the text, and the section asked for
             if ( (y->section != _expect->section) ||
-                 (!d_internal_raw_is(_doc, _fresh, y->value,
+                 (!d_internal_raw_is(_doc,
+                                     _fresh,
+                                     y->value,
                                      _expect->text)) )
             {
                 return false;
@@ -1272,15 +1455,20 @@ bool d_internal_paths_back(
         }
 
         const size_t from =
-            ( (_expect->path_added) && (k > _expect->path) ) ? (k - 1u)
-          : ( (_expect->path_removed) && (k >= _expect->path) ) ? (k + 1u)
+            ( (_expect->path_added) &&
+              (k > _expect->path) ) ? (k - 1u)
+          : ( (_expect->path_removed) &&
+              (k >= _expect->path) ) ? (k + 1u)
           :                                                       k;
         const struct dj_ninja_path* const x = &old->paths[_a->first_path +
                                                          from];
 
         // the rest, as they were
         if ( (x->section != y->section) ||
-             (!d_internal_same_unparsed(old, x->value, _fresh, y->value)) )
+             (!d_internal_same_unparsed(old,
+                                        x->value,
+                                        _fresh,
+                                        y->value)) )
         {
             return false;
         }
@@ -1294,7 +1482,8 @@ d_internal_removed
   Whether an old binding is among those the change removes.
 */
 static
-bool d_internal_removed(
+bool
+d_internal_removed(
     const struct dj_internal_expect* _expect,
     size_t                           _binding
 )
@@ -1320,7 +1509,8 @@ text.
   Long as the old bindings are walked beside the new, past those removed.
 */
 static
-bool d_internal_bindings_back(
+bool
+d_internal_bindings_back(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja*           _fresh,
     const struct dj_ninja_statement* _a,
@@ -1329,8 +1519,8 @@ bool d_internal_bindings_back(
 )
 {
     const struct dj_ninja* const old  = &_doc->records;
-    const size_t                gone = _expect->removed_bindings.count;
-    size_t                      from = 0;
+    const size_t                 gone = _expect->removed_bindings.count;
+    size_t                       from = 0;
 
     // as many as there are to be
     if (_b->binding_count != (_a->binding_count - gone +
@@ -1346,24 +1536,30 @@ bool d_internal_bindings_back(
             &_fresh->bindings[_b->first_binding + k];
 
         // past those removed
-        while (d_internal_removed(_expect, from))
+        while (d_internal_removed(_expect,
+                                  from))
         {
             from++;
         }
 
-        const bool changed = (_expect->binding != D_NINJA_NONE) &&
-                             ( ( (_expect->binding_added) &&
-                                 (k == (_b->binding_count - 1u)) ) ||
-                               ( (!_expect->binding_added) &&
-                                 (from == _expect->binding) ) );
+        const bool changed = ( (_expect->binding != D_NINJA_NONE) &&
+                               ( ( (_expect->binding_added)        &&
+                                   (k == (_b->binding_count - 1u)) ) ||
+                                 ( (!_expect->binding_added)  &&
+                                   (from == _expect->binding) ) ) );
 
         // the one set holds its name and the text
         if (changed)
         {
             // its name and value
-            if ( (!d_internal_name_is(_fresh, y->name_start, y->name_end,
+            if ( (!d_internal_name_is(_fresh,
+                                      y->name_start,
+                                      y->name_end,
                                       _expect->binding_name)) ||
-                 (!d_internal_raw_is(_doc, _fresh, y->value, _expect->text)) )
+                 (!d_internal_raw_is(_doc,
+                                     _fresh,
+                                     y->value,
+                                     _expect->text)) )
             {
                 return false;
             }
@@ -1380,7 +1576,10 @@ bool d_internal_bindings_back(
                                     x->name_end - x->name_start,
                                     &_fresh->text[y->name_start],
                                     y->name_end - y->name_start)) ||
-             (!d_internal_same_unparsed(old, x->value, _fresh, y->value)) )
+             (!d_internal_same_unparsed(old,
+                                        x->value,
+                                        _fresh,
+                                        y->value)) )
         {
             return false;
         }
@@ -1399,7 +1598,8 @@ name, its value, its paths and its bindings each as expected.
   Long as each part of the expectation is checked in turn.
 */
 static
-bool d_internal_statement_change(
+bool
+d_internal_statement_change(
     struct dj_ninja_doc*             _doc,
     size_t                           _n,
     const struct dj_internal_expect* _expect,
@@ -1408,10 +1608,14 @@ bool d_internal_statement_change(
     const char*                      _splice
 )
 {
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // the splice
-    if (!d_internal_try(_doc, _start, _end, _splice, strlen(_splice),
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        _splice,
+                        strlen(_splice),
                         &candidate))
     {
         return false;
@@ -1425,46 +1629,62 @@ bool d_internal_statement_change(
           (candidate.old_after == (_n + 1u)) &&
           (candidate.new_after == (_n + 1u)) ) ? &fresh->statements[_n]
                                                : NULL;
-    const char* const                     name  =
+    const char* const                      name  =
         (_expect->name) ? _expect->name : NULL;
-    bool                                  kept  =
-        (b != NULL) && (a->kind == b->kind);
+    bool                                   kept  =
+        ( (b != NULL)          &&
+          (a->kind == b->kind) );
 
     // its name: the one given, or the one it had
-    kept = (kept) &&
-           ( (name) ? d_internal_name_is(fresh, b->name_start, b->name_end,
-                                         name)
-                    : d_internal_same_text(&_doc->records.text[a->name_start],
-                                           a->name_end - a->name_start,
-                                           &fresh->text[b->name_start],
-                                           b->name_end - b->name_start) );
+    kept = ( (kept)                                                         &&
+             ( (name) ? d_internal_name_is(fresh,
+                                           b->name_start,
+                                           b->name_end,
+                                           name)
+                      : d_internal_same_text(&_doc->records.text[a->name_start],
+                                             a->name_end - a->name_start,
+                                             &fresh->text[b->name_start],
+                                             b->name_end - b->name_start) ) );
 
     // its value: the text given, or the one it had; an include's is its
     // file, which its paths answer for
-    kept = (kept) &&
-           ( (_expect->value) ? d_internal_raw_is(_doc, fresh, b->value,
-                                                  _expect->text)
-           : ( (a->kind == D_NINJA_INCLUDE) ||
-               (a->kind == D_NINJA_SUBNINJA) ) ? true
-                              : d_internal_same_unparsed(&_doc->records,
-                                                         a->value, fresh,
-                                                         b->value) );
+    kept = ( (kept)                                                    &&
+             ( (_expect->value) ? d_internal_raw_is(_doc,
+                                                    fresh,
+                                                    b->value,
+                                                    _expect->text)
+             : ( (a->kind == D_NINJA_INCLUDE) ||
+                 (a->kind == D_NINJA_SUBNINJA) ) ? true
+                                : d_internal_same_unparsed(&_doc->records,
+                                                           a->value,
+                                                           fresh,
+                                                           b->value) ) );
 
     // its paths and bindings
-    kept = (kept) &&
-           (d_internal_paths_back(_doc, fresh, a, b, _expect)) &&
-           (d_internal_bindings_back(_doc, fresh, a, b, _expect));
+    kept = ( (kept)                              &&
+             (d_internal_paths_back(_doc,
+                                    fresh,
+                                    a,
+                                    b,
+                                    _expect))    &&
+             (d_internal_bindings_back(_doc,
+                                       fresh,
+                                       a,
+                                       b,
+                                       _expect)) );
 
     // a change that did not read back is not kept
     if (!kept)
     {
         d_internal_discard(&candidate);
 
-        return d_internal_fail(_doc, "the change does not read back as "
-                                     "given");
+        return d_internal_fail(_doc,
+                               "the change does not read back as "
+                               "given");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 /*
@@ -1472,12 +1692,15 @@ d_internal_expect_none
   An expectation that the statement is left as it was.
 */
 static
-void d_internal_expect_none(
+void
+d_internal_expect_none(
     struct dj_internal_expect* _expect,
     const char*                _text
 )
 {
-    memset(_expect, 0, sizeof(*_expect));
+    memset(_expect,
+           0,
+           sizeof(*_expect));
     _expect->text    = _text;
     _expect->binding = D_NINJA_NONE;
     _expect->path    = D_NINJA_NONE;
@@ -1490,7 +1713,8 @@ d_internal_statement_at
   Statement `_n`, or NULL, the document saying why.
 */
 static
-const struct dj_ninja_statement* d_internal_statement_at(
+const struct dj_ninja_statement*
+d_internal_statement_at(
     struct dj_ninja_doc* _doc,
     size_t               _n
 )
@@ -1498,8 +1722,10 @@ const struct dj_ninja_statement* d_internal_statement_at(
     // one the file has
     if (_n >= _doc->records.statement_count)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no statement %zu", _n + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no statement %zu",
+                       _n + 1u);
 
         return NULL;
     }
@@ -1518,7 +1744,8 @@ d_internal_after_equals
 stands against its `=`, so it does not run into it.
 */
 static
-bool d_internal_after_equals(
+bool
+d_internal_after_equals(
     const struct dj_ninja_doc* _doc,
     size_t                     _start,
     const char*                _text,
@@ -1530,22 +1757,26 @@ bool d_internal_after_equals(
          (_doc->text[_start - 1u] == '=') &&
          (_text[0] != '\0') )
     {
-        (void)d_internal_add_char(_out, ' ');
+        (void)d_internal_add_char(_out,
+                                  ' ');
     }
 
-    (void)d_internal_add(_out, _text, strlen(_text));
+    (void)d_internal_add(_out,
+                         _text,
+                         strlen(_text));
 
     return !_out->failed;
 }
 
-bool d_ninja_doc_set_value(
+bool
+d_ninja_doc_set_value(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _text
 )
 {
     struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
-    struct dj_internal_expect expect;
+    struct dj_internal_expect expect = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -1555,41 +1786,52 @@ bool d_ninja_doc_set_value(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a variable the file has
     if ( (!statement) ||
          (statement->kind != D_NINJA_VARIABLE) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement is no "
-                                                   "variable")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement is no "
+                                             "variable")
                            : false;
     }
 
     const struct dj_ninja_value* const value =
         &_doc->records.values[statement->value];
-    const size_t                      start = value->start;
-    const size_t                      end   = value->end;
+    const size_t                       start = value->start;
+    const size_t                       end   = value->end;
 
-    d_internal_expect_none(&expect, _text);
+    d_internal_expect_none(&expect,
+                           _text);
     expect.value = true;
 
-    const bool kept = (d_internal_after_equals(_doc, start, _text, &splice)) &&
-                      (d_internal_statement_change(_doc, _statement, &expect,
-                                                   start, end, splice.text));
+    const bool kept = ( (d_internal_after_equals(_doc,
+                                                 start,
+                                                 _text,
+                                                 &splice))         &&
+                        (d_internal_statement_change(_doc,
+                                                     _statement,
+                                                     &expect,
+                                                     start,
+                                                     end,
+                                                     splice.text)) );
 
     d_internal_buffer_free(&splice);
 
     return kept;
 }
 
-bool d_ninja_doc_set_name(
+bool
+d_ninja_doc_set_name(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name
 )
 {
-    struct dj_internal_expect expect;
+    struct dj_internal_expect expect = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -1599,32 +1841,41 @@ bool d_ninja_doc_set_name(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a statement with a name
     if ( (!statement) ||
          (statement->name_end == statement->name_start) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement has no "
-                                                   "name")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement has no "
+                                             "name")
                            : false;
     }
 
     // a name ninja reads
-    if (!d_ninja_is_name(_name, strlen(_name)))
+    if (!d_ninja_is_name(_name,
+                         strlen(_name)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not a name: %s", _name);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not a name: %s",
+                       _name);
 
         return false;
     }
 
-    d_internal_expect_none(&expect, "");
+    d_internal_expect_none(&expect,
+                           "");
     expect.name = _name;
 
-    return d_internal_statement_change(_doc, _statement, &expect,
+    return d_internal_statement_change(_doc,
+                                       _statement,
+                                       &expect,
                                        statement->name_start,
-                                       statement->name_end, _name);
+                                       statement->name_end,
+                                       _name);
 }
 
 /*
@@ -1633,7 +1884,8 @@ d_internal_last_binding
 D_NINJA_NONE.
 */
 static
-size_t d_internal_last_binding(
+size_t
+d_internal_last_binding(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     const char*                      _name
@@ -1648,8 +1900,10 @@ size_t d_internal_last_binding(
             &_doc->records.bindings[_statement->first_binding + at];
 
         // the name's
-        if (d_internal_name_is(&_doc->records, binding->name_start,
-                               binding->name_end, _name))
+        if (d_internal_name_is(&_doc->records,
+                               binding->name_start,
+                               binding->name_end,
+                               _name))
         {
             found = at;
         }
@@ -1664,7 +1918,8 @@ d_internal_line_ending
 or the LF; the statement's end for a last line the file does not end.
 */
 static
-size_t d_internal_line_ending(
+size_t
+d_internal_line_ending(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement
 )
@@ -1689,7 +1944,8 @@ line ending, the indentation of its first binding or two spaces, the name,
 ` = ` and the text.
 */
 static
-bool d_internal_new_binding(
+bool
+d_internal_new_binding(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     const char*                      _name,
@@ -1697,7 +1953,8 @@ bool d_internal_new_binding(
     struct dj_internal_buffer*       _out
 )
 {
-    (void)d_internal_add_char(_out, '\n');
+    (void)d_internal_add_char(_out,
+                              '\n');
 
     // the indentation of its bindings, or two spaces
     if (_statement->binding_count > 0u)
@@ -1705,17 +1962,26 @@ bool d_internal_new_binding(
         const struct dj_ninja_binding* const first =
             &_doc->records.bindings[_statement->first_binding];
 
-        (void)d_internal_add(_out, &_doc->text[first->start],
+        (void)d_internal_add(_out,
+                             &_doc->text[first->start],
                              first->name_start - first->start);
     }
     else
     {
-        (void)d_internal_add(_out, "  ", 2u);
+        (void)d_internal_add(_out,
+                             "  ",
+                             2u);
     }
 
-    (void)d_internal_add(_out, _name, strlen(_name));
-    (void)d_internal_add(_out, " = ", (_text[0] != '\0') ? 3u : 2u);
-    (void)d_internal_add(_out, _text, strlen(_text));
+    (void)d_internal_add(_out,
+                         _name,
+                         strlen(_name));
+    (void)d_internal_add(_out,
+                         " = ",
+                         (_text[0] != '\0') ? 3u : 2u);
+    (void)d_internal_add(_out,
+                         _text,
+                         strlen(_text));
 
     return !_out->failed;
 }
@@ -1725,7 +1991,8 @@ d_ninja_doc_set_binding
   Long as it is a table of the two changes, a binding set or one added,
 each laid out before the change is tried.
 */
-bool d_ninja_doc_set_binding(
+bool
+d_ninja_doc_set_binding(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name,
@@ -1733,7 +2000,7 @@ bool d_ninja_doc_set_binding(
 )
 {
     struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
-    struct dj_internal_expect expect;
+    struct dj_internal_expect expect = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -1744,27 +2011,35 @@ bool d_ninja_doc_set_binding(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a statement that takes bindings, and a name
     if ( (!statement) ||
          ( (statement->kind != D_NINJA_RULE) &&
            (statement->kind != D_NINJA_BUILD) &&
            (statement->kind != D_NINJA_POOL) ) ||
-         (!d_ninja_is_name(_name, strlen(_name))) )
+         (!d_ninja_is_name(_name,
+                           strlen(_name))) )
     {
         return (!statement) ? false
-             : d_internal_fail(_doc, (d_ninja_is_name(_name, strlen(_name)))
-                                         ? "the statement takes no bindings"
-                                         : "not a binding's name");
+             : d_internal_fail(_doc,
+                               (d_ninja_is_name(_name,
+                                                strlen(_name)))
+                                   ? "the statement takes no bindings"
+                                   : "not a binding's name");
     }
 
-    const size_t last  = d_internal_last_binding(_doc, statement, _name);
-    size_t       start = d_internal_line_ending(_doc, statement);
+    const size_t last  = d_internal_last_binding(_doc,
+                                                 statement,
+                                                 _name);
+    size_t       start = d_internal_line_ending(_doc,
+                                                statement);
     size_t       end   = start;
     bool         made  = false;
 
-    d_internal_expect_none(&expect, _text);
+    d_internal_expect_none(&expect,
+                           _text);
     expect.binding       = (last == D_NINJA_NONE) ? 0u : last;
     expect.binding_added = (last == D_NINJA_NONE);
     expect.binding_name  = _name;
@@ -1779,16 +2054,27 @@ bool d_ninja_doc_set_binding(
 
         start = value->start;
         end   = value->end;
-        made  = d_internal_after_equals(_doc, start, _text, &splice);
+        made  = d_internal_after_equals(_doc,
+                                        start,
+                                        _text,
+                                        &splice);
     }
     else
     {
-        made = d_internal_new_binding(_doc, statement, _name, _text, &splice);
+        made = d_internal_new_binding(_doc,
+                                      statement,
+                                      _name,
+                                      _text,
+                                      &splice);
     }
 
-    const bool kept = (made) &&
-                      (d_internal_statement_change(_doc, _statement, &expect,
-                                                   start, end, splice.text));
+    const bool kept = ( (made)                                     &&
+                        (d_internal_statement_change(_doc,
+                                                     _statement,
+                                                     &expect,
+                                                     start,
+                                                     end,
+                                                     splice.text)) );
 
     d_internal_buffer_free(&splice);
 
@@ -1800,16 +2086,17 @@ d_ninja_doc_remove_binding
   Long as each binding of the name is found, and the text between them
 kept, in one splice.
 */
-bool d_ninja_doc_remove_binding(
+bool
+d_ninja_doc_remove_binding(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _name
 )
 {
-    struct dj_internal_buffer splice  = { NULL, 0u, 0u, false };
-    struct dj_internal_expect expect;
-    size_t                   gone[64];
-    size_t                   count   = 0;
+    struct dj_internal_buffer splice   = { NULL, 0u, 0u, false };
+    struct dj_internal_expect expect   = {0};
+    size_t                    gone[64] = {0};
+    size_t                    count    = 0;
 
     // parameter validation first
     if ( (!_doc) ||
@@ -1819,7 +2106,8 @@ bool d_ninja_doc_remove_binding(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a statement the file has
     if (!statement)
@@ -1838,8 +2126,10 @@ bool d_ninja_doc_remove_binding(
             &_doc->records.bindings[statement->first_binding + at];
 
         // one of another name, or one past what can be counted
-        if ( (!d_internal_name_is(&_doc->records, binding->name_start,
-                                  binding->name_end, _name)) ||
+        if ( (!d_internal_name_is(&_doc->records,
+                                  binding->name_start,
+                                  binding->name_end,
+                                  _name)) ||
              (count >= (sizeof(gone) / sizeof(gone[0]))) )
         {
             continue;
@@ -1848,7 +2138,8 @@ bool d_ninja_doc_remove_binding(
         // the text between the last removed and this one stays
         if (count > 0u)
         {
-            (void)d_internal_add(&splice, &_doc->text[from],
+            (void)d_internal_add(&splice,
+                                 &_doc->text[from],
                                  binding->start - from);
         }
 
@@ -1862,21 +2153,27 @@ bool d_ninja_doc_remove_binding(
     if (count == 0u)
     {
         d_internal_buffer_free(&splice);
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the statement has no binding %s", _name);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the statement has no binding %s",
+                       _name);
 
         return false;
     }
 
-    d_internal_expect_none(&expect, "");
+    d_internal_expect_none(&expect,
+                           "");
     expect.removed_bindings.items = gone;
     expect.removed_bindings.count = count;
 
-    const bool kept = (!splice.failed) &&
-                      (d_internal_statement_change(_doc, _statement, &expect,
-                                                   start, end,
-                                                   (splice.text) ? splice.text
-                                                                 : ""));
+    const bool kept = ( (!splice.failed)                                  &&
+                        (d_internal_statement_change(_doc,
+                                                     _statement,
+                                                     &expect,
+                                                     start,
+                                                     end,
+                                                     (splice.text) ? splice.text
+                                                                   : "")) );
 
     d_internal_buffer_free(&splice);
 
@@ -1893,7 +2190,8 @@ d_internal_path_value
   The value of a statement's path `_k`.
 */
 static
-const struct dj_ninja_value* d_internal_path_value(
+const struct dj_ninja_value*
+d_internal_path_value(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     size_t                           _k
@@ -1904,14 +2202,15 @@ const struct dj_ninja_value* d_internal_path_value(
     return &_doc->records.values[value];
 }
 
-bool d_ninja_doc_set_path(
+bool
+d_ninja_doc_set_path(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     size_t               _path,
     const char*          _text
 )
 {
-    struct dj_internal_expect expect;
+    struct dj_internal_expect expect = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -1921,27 +2220,36 @@ bool d_ninja_doc_set_path(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a path the statement has
     if ( (!statement) ||
          (_path >= statement->path_count) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement has no "
-                                                   "such path")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement has no "
+                                             "such path")
                            : false;
     }
 
     const struct dj_ninja_value* const value =
-        d_internal_path_value(_doc, statement, _path);
+        d_internal_path_value(_doc,
+                              statement,
+                              _path);
 
-    d_internal_expect_none(&expect, _text);
+    d_internal_expect_none(&expect,
+                           _text);
     expect.path    = _path;
     expect.section =
         _doc->records.paths[statement->first_path + _path].section;
 
-    return d_internal_statement_change(_doc, _statement, &expect,
-                                       value->start, value->end, _text);
+    return d_internal_statement_change(_doc,
+                                       _statement,
+                                       &expect,
+                                       value->start,
+                                       value->end,
+                                       _text);
 }
 
 /*
@@ -1952,24 +2260,25 @@ section with none, after what ninja reads before it, with its pipe.  The
 index the path takes among the statement's is given.
   Long as it is a table of the sections and what each follows.
 */
-static bool
+static
+bool
 d_internal_section_place(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     enum dj_ninja_section            _section,
-    size_t                          _place,
-    size_t*                         _out_at,
-    const char**                    _out_lead,
-    size_t*                         _out_index
+    size_t                           _place,
+    size_t*                          _out_at,
+    const char**                     _out_lead,
+    size_t*                          _out_index
 )
 {
     static const char* const pipes[] =
     {
         " ", " | ", " ", " | ", " || ", " |@ ", " ", " "
     };
-    size_t count = 0;
-    size_t last  = D_NINJA_NONE;
-    size_t prior = D_NINJA_NONE;
+    size_t                   count   = 0;
+    size_t                   last    = D_NINJA_NONE;
+    size_t                   prior   = D_NINJA_NONE;
 
     // the section's paths, and the last path of a section before it
     for (size_t k = 0; k < _statement->path_count; ++k)
@@ -1982,7 +2291,9 @@ d_internal_section_place(
         if ( (section == _section) &&
              (count == _place) )
         {
-            *_out_at    = d_internal_path_value(_doc, _statement, k)->start;
+            *_out_at    = d_internal_path_value(_doc,
+                                                _statement,
+                                                k)->start;
             *_out_lead  = NULL;
             *_out_index = k;
 
@@ -2006,8 +2317,8 @@ d_internal_section_place(
     }
 
     const size_t follow = (last != D_NINJA_NONE) ? last : prior;
-    const bool   inputs = (_section >= D_NINJA_INPUT) &&
-                          (_section <= D_NINJA_VALIDATION);
+    const bool   inputs = ( (_section >= D_NINJA_INPUT)      &&
+                            (_section <= D_NINJA_VALIDATION) );
 
     *_out_lead  = (last != D_NINJA_NONE) ? " " : pipes[_section];
     *_out_index = (follow == D_NINJA_NONE) ? 0u : (follow + 1u);
@@ -2019,7 +2330,9 @@ d_internal_section_place(
            (_doc->records.paths[_statement->first_path + follow].section >=
             D_NINJA_INPUT) ) )
     {
-        *_out_at = d_internal_path_value(_doc, _statement, follow)->end;
+        *_out_at = d_internal_path_value(_doc,
+                                         _statement,
+                                         follow)->end;
     }
     else if (inputs)
     {
@@ -2037,17 +2350,17 @@ d_internal_section_place(
 bool
 d_ninja_doc_insert_path(
     struct dj_ninja_doc*  _doc,
-    size_t               _statement,
+    size_t                _statement,
     enum dj_ninja_section _section,
-    size_t               _place,
-    const char*          _text
+    size_t                _place,
+    const char*           _text
 )
 {
     struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
-    struct dj_internal_expect expect;
-    size_t                   at     = 0;
-    const char*              lead   = NULL;
-    size_t                   index  = 0;
+    struct dj_internal_expect expect = {0};
+    size_t                    at     = 0;
+    const char*               lead   = NULL;
+    size_t                    index  = 0;
 
     // parameter validation first
     if ( (!_doc) ||
@@ -2057,44 +2370,63 @@ d_ninja_doc_insert_path(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
-    const bool                            fits      =
-        (statement) &&
-        ( ( (statement->kind == D_NINJA_BUILD) &&
-            (_section <= D_NINJA_VALIDATION) ) ||
-          ( (statement->kind == D_NINJA_DEFAULT) &&
-            (_section == D_NINJA_TARGET) ) );
+        d_internal_statement_at(_doc,
+                                _statement);
+    const bool                             fits      =
+        ( (statement)                          &&
+          ( ( (statement->kind == D_NINJA_BUILD) &&
+              (_section <= D_NINJA_VALIDATION) ) ||
+            ( (statement->kind == D_NINJA_DEFAULT) &&
+              (_section == D_NINJA_TARGET) ) ) );
 
     // a section the statement may have, and a place in it
     if ( (!fits) ||
-         (!d_internal_section_place(_doc, statement, _section, _place, &at,
-                                    &lead, &index)) )
+         (!d_internal_section_place(_doc,
+                                    statement,
+                                    _section,
+                                    _place,
+                                    &at,
+                                    &lead,
+                                    &index)) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement has no "
-                                                   "such place for a path")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement has no "
+                                             "such place for a path")
                            : false;
     }
 
     // after what it follows, set apart; or before a path, a space after
     if (lead)
     {
-        (void)d_internal_add(&splice, lead, strlen(lead));
-        (void)d_internal_add(&splice, _text, strlen(_text));
+        (void)d_internal_add(&splice,
+                             lead,
+                             strlen(lead));
+        (void)d_internal_add(&splice,
+                             _text,
+                             strlen(_text));
     }
     else
     {
-        (void)d_internal_add(&splice, _text, strlen(_text));
-        (void)d_internal_add_char(&splice, ' ');
+        (void)d_internal_add(&splice,
+                             _text,
+                             strlen(_text));
+        (void)d_internal_add_char(&splice,
+                                  ' ');
     }
 
-    d_internal_expect_none(&expect, _text);
+    d_internal_expect_none(&expect,
+                           _text);
     expect.path       = index;
     expect.path_added = true;
     expect.section    = _section;
 
-    const bool kept = (!splice.failed) &&
-                      (d_internal_statement_change(_doc, _statement, &expect,
-                                                   at, at, splice.text));
+    const bool kept = ( (!splice.failed)                           &&
+                        (d_internal_statement_change(_doc,
+                                                     _statement,
+                                                     &expect,
+                                                     at,
+                                                     at,
+                                                     splice.text)) );
 
     d_internal_buffer_free(&splice);
 
@@ -2108,7 +2440,8 @@ continued with `$` that the blanks stand on, and the blanks before that;
 never before the statement's first byte.
 */
 static
-size_t d_internal_back_over_blanks(
+size_t
+d_internal_back_over_blanks(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     size_t                           _at
@@ -2161,7 +2494,8 @@ d_internal_path_span
 pipe and the blanks before that when it was the section's only path.
 */
 static
-void d_internal_path_span(
+void
+d_internal_path_span(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement,
     size_t                           _k,
@@ -2169,13 +2503,17 @@ void d_internal_path_span(
     size_t*                          _out_end
 )
 {
-    const enum dj_ninja_section section =
+    const enum dj_ninja_section        section =
         _doc->records.paths[_statement->first_path + _k].section;
-    const struct dj_ninja_value* const value =
-        d_internal_path_value(_doc, _statement, _k);
-    size_t                            alone = 0;
-    size_t                            start =
-        d_internal_back_over_blanks(_doc, _statement, value->start);
+    const struct dj_ninja_value* const value   =
+        d_internal_path_value(_doc,
+                              _statement,
+                              _k);
+    size_t                             alone   = 0;
+    size_t                             start   =
+        d_internal_back_over_blanks(_doc,
+                                    _statement,
+                                    value->start);
 
     // how many paths its section has
     for (size_t k = 0; k < _statement->path_count; ++k)
@@ -2199,7 +2537,9 @@ void d_internal_path_span(
             start--;
         }
 
-        start = d_internal_back_over_blanks(_doc, _statement, start);
+        start = d_internal_back_over_blanks(_doc,
+                                            _statement,
+                                            start);
     }
 
     *_out_start = start;
@@ -2208,15 +2548,16 @@ void d_internal_path_span(
     return;
 }
 
-bool d_ninja_doc_remove_path(
+bool
+d_ninja_doc_remove_path(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     size_t               _path
 )
 {
-    struct dj_internal_expect expect;
-    size_t                   start = 0;
-    size_t                   end   = 0;
+    struct dj_internal_expect expect = {0};
+    size_t                    start  = 0;
+    size_t                    end    = 0;
 
     // parameter validation first
     if (!_doc)
@@ -2225,7 +2566,8 @@ bool d_ninja_doc_remove_path(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a path the statement has, and not an include's file
     if ( (!statement) ||
@@ -2233,17 +2575,27 @@ bool d_ninja_doc_remove_path(
          (statement->kind == D_NINJA_INCLUDE) ||
          (statement->kind == D_NINJA_SUBNINJA) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement has no "
-                                                   "such path to remove")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement has no "
+                                             "such path to remove")
                            : false;
     }
 
-    d_internal_path_span(_doc, statement, _path, &start, &end);
-    d_internal_expect_none(&expect, "");
+    d_internal_path_span(_doc,
+                         statement,
+                         _path,
+                         &start,
+                         &end);
+    d_internal_expect_none(&expect,
+                           "");
     expect.path         = _path;
     expect.path_removed = true;
 
-    return d_internal_statement_change(_doc, _statement, &expect, start, end,
+    return d_internal_statement_change(_doc,
+                                       _statement,
+                                       &expect,
+                                       start,
+                                       end,
                                        "");
 }
 
@@ -2258,19 +2610,26 @@ d_internal_read_alone
 does not read, or holds none.
 */
 static
-bool d_internal_read_alone(
+bool
+d_internal_read_alone(
     struct dj_ninja_doc* _doc,
     const char*          _text,
     struct dj_ninja*     _out
 )
 {
-    char why[256];
+    char why[256] = {0};
 
     // the text read as a file of its own
-    if (!d_ninja_read(_out, _text, strlen(_text), why, sizeof(why)))
+    if (!d_ninja_read(_out,
+                      _text,
+                      strlen(_text),
+                      why,
+                      sizeof(why)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not statements: %s", why);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not statements: %s",
+                       why);
         d_ninja_release(_out);
 
         return false;
@@ -2281,7 +2640,8 @@ bool d_internal_read_alone(
     {
         d_ninja_release(_out);
 
-        return d_internal_fail(_doc, "not statements: the text has none");
+        return d_internal_fail(_doc,
+                               "not statements: the text has none");
     }
 
     return true;
@@ -2292,7 +2652,8 @@ d_internal_with_ending
   A text, a line ending added when its last line has none.
 */
 static
-bool d_internal_with_ending(
+bool
+d_internal_with_ending(
     const char*                _text,
     bool                       _first,
     struct dj_internal_buffer* _out
@@ -2303,16 +2664,20 @@ bool d_internal_with_ending(
     // a line ending for a file whose last line has none
     if (_first)
     {
-        (void)d_internal_add_char(_out, '\n');
+        (void)d_internal_add_char(_out,
+                                  '\n');
     }
 
-    (void)d_internal_add(_out, _text, length);
+    (void)d_internal_add(_out,
+                         _text,
+                         length);
 
     // the text's own last line ended
     if ( (length > 0u) &&
          (_text[length - 1u] != '\n') )
     {
-        (void)d_internal_add_char(_out, '\n');
+        (void)d_internal_add_char(_out,
+                                  '\n');
     }
 
     return !_out->failed;
@@ -2324,7 +2689,8 @@ d_internal_statements_change
 keeps it if the statements there read as `_written`'s do.
 */
 static
-bool d_internal_statements_change(
+bool
+d_internal_statements_change(
     struct dj_ninja_doc*   _doc,
     size_t                 _first,
     size_t                 _cut,
@@ -2335,12 +2701,17 @@ bool d_internal_statements_change(
     size_t                 _length
 )
 {
-    struct dj_internal_candidate candidate;
-    const size_t                made = (_written) ? _written->statement_count
+    struct dj_internal_candidate candidate = {0};
+    const size_t                 made      = (_written) ? _written->statement_count
                                                   : 0u;
 
     // the splice
-    if (!d_internal_try(_doc, _start, _end, _splice, _length, &candidate))
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        _splice,
+                        _length,
+                        &candidate))
     {
         return false;
     }
@@ -2351,9 +2722,12 @@ bool d_internal_statements_change(
                   (candidate.new_after == (_first + made)) );
 
     // each made reads as written
-    for (size_t at = 0; (kept) && (at < made); ++at)
+    for (size_t at = 0; ( (kept)      &&
+                          (at < made) ); ++at)
     {
-        kept = d_internal_alike(&candidate.records, _first + at, _written,
+        kept = d_internal_alike(&candidate.records,
+                                _first + at,
+                                _written,
                                 at);
     }
 
@@ -2362,11 +2736,13 @@ bool d_internal_statements_change(
     {
         d_internal_discard(&candidate);
 
-        return d_internal_fail(_doc, "the change does not read back as "
-                                     "given");
+        return d_internal_fail(_doc,
+                               "the change does not read back as "
+                               "given");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 /*
@@ -2376,14 +2752,15 @@ line directly above it, and above that, that no statement holds; the
 statement's own line when there is none.
 */
 static
-size_t d_internal_lead(
+size_t
+d_internal_lead(
     const struct dj_ninja_doc*       _doc,
     const struct dj_ninja_statement* _statement
 )
 {
     const struct dj_ninja* const ninja = &_doc->records;
-    size_t                      top   = _statement->line;
-    size_t                      start = _statement->start;
+    size_t                       top   = _statement->line;
+    size_t                       start = _statement->start;
 
     // the comments before the statement, from the nearest up
     for (size_t at = ninja->comment_count; at > 0u; --at)
@@ -2410,14 +2787,15 @@ size_t d_internal_lead(
     return start;
 }
 
-bool d_ninja_doc_insert_statements(
+bool
+d_ninja_doc_insert_statements(
     struct dj_ninja_doc* _doc,
     size_t               _before,
     const char*          _text
 )
 {
-    struct dj_ninja           written;
-    struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
+    struct dj_ninja           written = {0};
+    struct dj_internal_buffer splice  = { NULL, 0u, 0u, false };
 
     // parameter validation first
     if ( (!_doc) ||
@@ -2431,8 +2809,10 @@ bool d_ninja_doc_insert_statements(
     // a place the file has: before a statement, or after the last
     if (_before > count)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no statement %zu", _before + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no statement %zu",
+                       _before + 1u);
 
         return false;
     }
@@ -2446,8 +2826,11 @@ bool d_ninja_doc_insert_statements(
                             (_doc->text[at - 1u] != '\n') );
 
     // the text, its line ended, read alone
-    if ( (!d_internal_with_ending(_text, ending, &splice)) ||
-         (!d_internal_read_alone(_doc, &splice.text[(ending) ? 1u : 0u],
+    if ( (!d_internal_with_ending(_text,
+                                  ending,
+                                  &splice)) ||
+         (!d_internal_read_alone(_doc,
+                                 &splice.text[(ending) ? 1u : 0u],
                                  &written)) )
     {
         d_internal_buffer_free(&splice);
@@ -2455,8 +2838,12 @@ bool d_ninja_doc_insert_statements(
         return false;
     }
 
-    const bool kept = d_internal_statements_change(_doc, _before, 0u,
-                                                   &written, at, at,
+    const bool kept = d_internal_statements_change(_doc,
+                                                   _before,
+                                                   0u,
+                                                   &written,
+                                                   at,
+                                                   at,
                                                    splice.text,
                                                    splice.length);
 
@@ -2466,14 +2853,15 @@ bool d_ninja_doc_insert_statements(
     return kept;
 }
 
-bool d_ninja_doc_set_statement(
+bool
+d_ninja_doc_set_statement(
     struct dj_ninja_doc* _doc,
     size_t               _statement,
     const char*          _text
 )
 {
-    struct dj_ninja           written;
-    struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
+    struct dj_ninja           written = {0};
+    struct dj_internal_buffer splice  = { NULL, 0u, 0u, false };
 
     // parameter validation first
     if ( (!_doc) ||
@@ -2483,12 +2871,17 @@ bool d_ninja_doc_set_statement(
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(_doc, _statement);
+        d_internal_statement_at(_doc,
+                                _statement);
 
     // a statement the file has, and the text, its line ended, read alone
     if ( (!statement) ||
-         (!d_internal_with_ending(_text, false, &splice)) ||
-         (!d_internal_read_alone(_doc, splice.text, &written)) )
+         (!d_internal_with_ending(_text,
+                                  false,
+                                  &splice)) ||
+         (!d_internal_read_alone(_doc,
+                                 splice.text,
+                                 &written)) )
     {
         d_internal_buffer_free(&splice);
 
@@ -2501,14 +2894,18 @@ bool d_ninja_doc_set_statement(
     {
         d_ninja_release(&written);
         d_internal_buffer_free(&splice);
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not one %s: %s", d_ninja_kind_name(statement->kind),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not one %s: %s",
+                       d_ninja_kind_name(statement->kind),
                        _text);
 
         return false;
     }
 
-    const bool kept = d_internal_statements_change(_doc, _statement, 1u,
+    const bool kept = d_internal_statements_change(_doc,
+                                                   _statement,
+                                                   1u,
                                                    &written,
                                                    statement->start,
                                                    statement->end,
@@ -2521,7 +2918,8 @@ bool d_ninja_doc_set_statement(
     return kept;
 }
 
-bool d_ninja_doc_remove_statements(
+bool
+d_ninja_doc_remove_statements(
     struct dj_ninja_doc* _doc,
     size_t               _first,
     size_t               _last
@@ -2537,17 +2935,24 @@ bool d_ninja_doc_remove_statements(
     if ( (_first > _last) ||
          (_last >= _doc->records.statement_count) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no statements %zu to %zu", _first + 1u,
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no statements %zu to %zu",
+                       _first + 1u,
                        _last + 1u);
 
         return false;
     }
 
     return d_internal_statements_change(
-               _doc, _first, (_last - _first) + 1u, NULL,
-               _doc->records.statements[_first].start,
-               _doc->records.statements[_last].end, "", 0u);
+        _doc,
+        _first,
+        (_last - _first) + 1u,
+        NULL,
+        _doc->records.statements[_first].start,
+        _doc->records.statements[_last].end,
+        "",
+        0u);
 }
 
 
@@ -2558,9 +2963,9 @@ bool d_ninja_doc_remove_statements(
 enum dj_ninja_saved
 d_ninja_doc_save(
     struct dj_ninja_doc* _doc,
-    const char*         _path,
-    char*               _problem,
-    size_t              _capacity
+    const char*          _path,
+    char*                _problem,
+    size_t               _capacity
 )
 {
     size_t length = 0;
@@ -2568,27 +2973,35 @@ d_ninja_doc_save(
     // parameter validation first
     if (!_doc)
     {
-        (void)snprintf(_problem, _capacity, "no file to save");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no file to save");
 
         return D_NINJA_SAVE_FAILED;
     }
 
-    const char* const path = ( (_path) && (_path[0] != '\0') ) ? _path
+    const char* const path = ( (_path)            &&
+                               (_path[0] != '\0') ) ? _path
                                                                : _doc->path;
 
     // somewhere to write it
     if (path[0] == '\0')
     {
-        (void)snprintf(_problem, _capacity, "the file has no path to save "
-                                            "to");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "the file has no path to save "
+                       "to");
 
         return D_NINJA_SAVE_FAILED;
     }
 
-    char* const there = d_text_read(path, &length);
-    const bool  same  = (there) &&
-                        (d_internal_same_text(there, length, _doc->text,
-                                              _doc->length));
+    char* const there = d_text_read(path,
+                                    &length);
+    const bool  same  = ( (there)                              &&
+                          (d_internal_same_text(there,
+                                                length,
+                                                _doc->text,
+                                                _doc->length)) );
 
     free(there);
 
@@ -2601,12 +3014,18 @@ d_ninja_doc_save(
     // the directories it goes in
     if (!d_fs_make_parent(path))
     {
-        (void)snprintf(_problem, _capacity,
-                       "cannot make the directories of %s", path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot make the directories of %s",
+                       path);
 
         return D_NINJA_SAVE_FAILED;
     }
 
-    return (d_text_write(path, _doc->text, _doc->length, _problem, _capacity))
+    return (d_text_write(path,
+                         _doc->text,
+                         _doc->length,
+                         _problem,
+                         _capacity))
                ? D_NINJA_SAVE_WRITTEN : D_NINJA_SAVE_FAILED;
 }

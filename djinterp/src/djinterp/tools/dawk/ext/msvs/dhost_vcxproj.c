@@ -25,8 +25,8 @@
 #include <stdlib.h>  // malloc, realloc, free
 #include <string.h>  // memcpy, memset, strcmp, strlen
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"               // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"      // d_msvs_compare_paths
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // d_msvs_compare_paths
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // dj_msvs_doc
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
@@ -55,8 +55,8 @@
 struct dj_internal_file
 {
     struct dj_msvs_doc* doc;
-    size_t*            globals;
-    size_t             global_capacity;
+    size_t*             globals;
+    size_t              global_capacity;
 };
 
 // 1.1.2
@@ -75,14 +75,14 @@ struct dj_internal_handle
 struct dj_host_vcxproj
 {
     struct dj_internal_file*   files;
-    size_t                    file_count;
-    size_t                    file_capacity;
+    size_t                     file_count;
+    size_t                     file_capacity;
     struct dj_internal_handle* handles;
-    size_t                    handle_count;
-    size_t                    handle_capacity;
-    char*                     scratch;
-    size_t                    scratch_capacity;
-    char                      error[512];
+    size_t                     handle_count;
+    size_t                     handle_capacity;
+    char*                      scratch;
+    size_t                     scratch_capacity;
+    char                       error[512];
 };
 
 // 1.1.4
@@ -91,10 +91,10 @@ struct dj_host_vcxproj
 //   its index there.
 struct dj_internal_at
 {
-    size_t                  file;
-    struct dj_msvs_doc*      doc;
-    const struct dj_msvs*    records;
-    size_t                  element;
+    size_t                file;
+    struct dj_msvs_doc*   doc;
+    const struct dj_msvs* records;
+    size_t                element;
 };
 
 
@@ -108,15 +108,19 @@ d_internal_text, d_internal_number
 which names nothing.
 */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
 static
-size_t d_internal_number(
+size_t
+d_internal_number(
     struct dj_awk_value* _value
 )
 {
@@ -137,15 +141,20 @@ d_internal_fail
 saying why.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value*    _out,
     const char*             _why
 )
 {
-    (void)snprintf(_host->error, sizeof(_host->error), "%s",
-                   ( (_why) && (_why[0] != '\0') ) ? _why : "failed");
-    d_awk_value_set_number(_out, -1.0);
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "%s",
+                   ( (_why)            &&
+                     (_why[0] != '\0') ) ? _why : "failed");
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
@@ -155,7 +164,8 @@ d_internal_scratch
   Room for a decoded text of up to `_length` bytes.
 */
 static
-char* d_internal_scratch(
+char*
+d_internal_scratch(
     struct dj_host_vcxproj* _host,
     size_t                  _length
 )
@@ -164,7 +174,8 @@ char* d_internal_scratch(
     if ((_length + 1u) > _host->scratch_capacity)
     {
         const size_t wanted = (_length + 1u) * 2u;
-        char* const  grown  = realloc(_host->scratch, wanted);
+        char* const  grown  = realloc(_host->scratch,
+                                      wanted);
 
         if (!grown)
         {
@@ -183,7 +194,8 @@ d_internal_attribute
   An attribute's value, decoded into the scratch room; NULL when absent.
 */
 static
-const char* d_internal_attribute(
+const char*
+d_internal_attribute(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
     size_t                  _element,
@@ -194,17 +206,24 @@ const char* d_internal_attribute(
     size_t length = 0;
 
     // an attribute not there has no value
-    if (!d_msvs_attribute(_records, &_records->elements[_element], _name,
-                          &start, &length))
+    if (!d_msvs_attribute(_records,
+                          &_records->elements[_element],
+                          _name,
+                          &start,
+                          &length))
     {
         return NULL;
     }
 
-    char* const out = d_internal_scratch(_host, length);
+    char* const out = d_internal_scratch(_host,
+                                         length);
 
     if (out)
     {
-        (void)d_msvs_value(_records, start, length, out);
+        (void)d_msvs_value(_records,
+                           start,
+                           length,
+                           out);
     }
 
     return out;
@@ -215,7 +234,8 @@ d_internal_element_text
   An element's text, decoded into the scratch room.
 */
 static
-const char* d_internal_element_text(
+const char*
+d_internal_element_text(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
     size_t                  _element
@@ -223,12 +243,15 @@ const char* d_internal_element_text(
 {
     const struct dj_msvs_element* const element =
         &_records->elements[_element];
-    char* const out = d_internal_scratch(_host, element->content_end -
-                                                element->content_start);
+    char* const out = d_internal_scratch(_host,
+                                         element->content_end -
+                                         element->content_start);
 
     if (out)
     {
-        (void)d_msvs_text(_records, element, out);
+        (void)d_msvs_text(_records,
+                          element,
+                          out);
     }
 
     return out;
@@ -245,15 +268,16 @@ d_internal_give
 is asked for; 0 when memory runs out.
 */
 static
-size_t d_internal_give(
+size_t
+d_internal_give(
     struct dj_host_vcxproj* _host,
     size_t                  _file,
     size_t                  _element
 )
 {
     struct dj_internal_file* const file  = &_host->files[_file];
-    const size_t                  local = d_msvs_doc_handle(file->doc,
-                                                            _element);
+    const size_t                   local = d_msvs_doc_handle(file->doc,
+                                                             _element);
 
     // an element not there has no handle
     if (local == 0u)
@@ -273,7 +297,8 @@ size_t d_internal_give(
             return 0u;
         }
 
-        memset(&grown[file->global_capacity], 0,
+        memset(&grown[file->global_capacity],
+               0,
                (wanted - file->global_capacity) * sizeof(size_t));
         file->globals         = grown;
         file->global_capacity = wanted;
@@ -291,7 +316,8 @@ size_t d_internal_give(
         const size_t wanted = (_host->handle_capacity == 0u)
                             ? 256u : (_host->handle_capacity * 2u);
         struct dj_internal_handle* const grown =
-            realloc(_host->handles, wanted * sizeof(*grown));
+            realloc(_host->handles,
+                    wanted * sizeof(*grown));
 
         if (!grown)
         {
@@ -324,7 +350,8 @@ d_internal_give_out
   Gives the program an element's handle, 0 for none.
 */
 static
-bool d_internal_give_out(
+bool
+d_internal_give_out(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value*    _out,
     size_t                  _file,
@@ -332,9 +359,12 @@ bool d_internal_give_out(
 )
 {
     const size_t handle = (_element == D_MSVS_NONE)
-                        ? 0u : d_internal_give(_host, _file, _element);
+                        ? 0u : d_internal_give(_host,
+                                               _file,
+                                               _element);
 
-    d_awk_value_set_number(_out, (double)handle);
+    d_awk_value_set_number(_out,
+                           (double)handle);
 
     return true;
 }
@@ -344,7 +374,8 @@ d_internal_find
   The element a program's handle names, in a file open; false for none.
 */
 static
-bool d_internal_find(
+bool
+d_internal_find(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value*    _value,
     struct dj_internal_at*  _out
@@ -365,7 +396,8 @@ bool d_internal_find(
     _out->file    = handle->file;
     _out->doc     = _host->files[handle->file].doc;
     _out->records = d_msvs_doc_records(_out->doc);
-    _out->element = d_msvs_doc_element(_out->doc, handle->local);
+    _out->element = d_msvs_doc_element(_out->doc,
+                                       handle->local);
 
     return (_out->element != D_MSVS_NONE);
 }
@@ -376,7 +408,8 @@ d_internal_take
 runs out.
 */
 static
-bool d_internal_take(
+bool
+d_internal_take(
     struct dj_host_vcxproj* _host,
     struct dj_msvs_doc*     _doc,
     struct dj_awk_value*    _out
@@ -387,8 +420,10 @@ bool d_internal_take(
     {
         d_msvs_doc_free(_doc);
 
-        return d_internal_fail(_host, _out, "not an MSBuild file: a .sln "
-                                            "is the sln extension's");
+        return d_internal_fail(_host,
+                               _out,
+                               "not an MSBuild file: a .sln "
+                               "is the sln extension's");
     }
 
     // the list of files grows to hold one more
@@ -397,13 +432,16 @@ bool d_internal_take(
         const size_t wanted = (_host->file_capacity == 0u)
                             ? 8u : (_host->file_capacity * 2u);
         struct dj_internal_file* const grown =
-            realloc(_host->files, wanted * sizeof(*grown));
+            realloc(_host->files,
+                    wanted * sizeof(*grown));
 
         if (!grown)
         {
             d_msvs_doc_free(_doc);
 
-            return d_internal_fail(_host, _out, "out of memory");
+            return d_internal_fail(_host,
+                                   _out,
+                                   "out of memory");
         }
 
         _host->files         = grown;
@@ -416,14 +454,19 @@ bool d_internal_take(
     file->globals         = NULL;
     file->global_capacity = 0;
 
-    const size_t root = d_internal_give(_host, _host->file_count - 1u, 0u);
+    const size_t root = d_internal_give(_host,
+                                        _host->file_count - 1u,
+                                        0u);
 
     if (root == 0u)
     {
-        return d_internal_fail(_host, _out, "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               "out of memory");
     }
 
-    d_awk_value_set_number(_out, (double)root);
+    d_awk_value_set_number(_out,
+                           (double)root);
 
     return true;
 }
@@ -433,7 +476,8 @@ d_internal_skeleton
   The text of a new file of a kind: a declaration, and a root as Visual
 Studio writes it for that kind, with nothing in it.
 */
-static const char*
+static
+const char*
 d_internal_skeleton(
     enum dj_msvs_kind _kind
 )
@@ -470,7 +514,8 @@ vcxproj_open(path)
   The root's handle, or -1.
 */
 static
-bool d_internal_vcxproj_open(
+bool
+d_internal_vcxproj_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -479,23 +524,28 @@ bool d_internal_vcxproj_open(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    char                         why[384];
+    struct dj_host_vcxproj* const host     = _user;
+    char                          why[384] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     struct dj_msvs_doc* const doc = d_msvs_doc_read(d_internal_text(_args[0]),
-                                                   why, sizeof(why));
+                                                    why,
+                                                    sizeof(why));
 
     // a file that cannot be read, or does not read whole, is not opened
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_take(host, doc, _out);
+    return d_internal_take(host,
+                           doc,
+                           _out);
 }
 
 /*
@@ -503,7 +553,8 @@ vcxproj_new(path[, template])
   The root's handle of a file not yet saved, or -1.
 */
 static
-bool d_internal_vcxproj_new(
+bool
+d_internal_vcxproj_new(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -512,10 +563,10 @@ bool d_internal_vcxproj_new(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    char                         why[384];
-    char* const                  path = malloc(strlen(d_internal_text(
-                                                   _args[0])) + 1u);
+    struct dj_host_vcxproj* const host     = _user;
+    char                          why[384] = {0};
+    char* const                   path     = malloc(strlen(d_internal_text(
+                                                    _args[0])) + 1u);
 
     (void)_problem;
     (void)_capacity;
@@ -523,10 +574,13 @@ bool d_internal_vcxproj_new(
     // the path is copied, as the template's text is read past it
     if (!path)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    memcpy(path, d_internal_text(_args[0]),
+    memcpy(path,
+           d_internal_text(_args[0]),
            strlen(d_internal_text(_args[0])) + 1u);
 
     const enum dj_msvs_kind kind = d_msvs_kind_of(path);
@@ -536,38 +590,53 @@ bool d_internal_vcxproj_new(
     {
         free(path);
 
-        return d_internal_fail(host, _out, "a solution is made with "
-                                           "sln_new");
+        return d_internal_fail(host,
+                               _out,
+                               "a solution is made with "
+                               "sln_new");
     }
 
     size_t      length = 0;
     const char* model  = (_count > 1u) ? d_internal_text(_args[1]) : NULL;
-    char* const text   = (model) ? d_text_read(model, &length) : NULL;
+    char* const text   = (model) ? d_text_read(model,
+                                               &length) : NULL;
 
     // a template that cannot be read makes nothing
     if ( (model) &&
          (!text) )
     {
-        (void)snprintf(why, sizeof(why), "cannot read: %s", model);
+        (void)snprintf(why,
+                       sizeof(why),
+                       "cannot read: %s",
+                       model);
         free(path);
 
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    const char* const        skeleton = d_internal_skeleton(kind);
+    const char* const         skeleton = d_internal_skeleton(kind);
     struct dj_msvs_doc* const doc      =
-        d_msvs_doc_make(path, (text) ? text : skeleton,
-                        (text) ? length : strlen(skeleton), why, sizeof(why));
+        d_msvs_doc_make(path,
+                        (text) ? text : skeleton,
+                        (text) ? length : strlen(skeleton),
+                        why,
+                        sizeof(why));
 
     free(text);
     free(path);
 
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_take(host, doc, _out);
+    return d_internal_take(host,
+                           doc,
+                           _out);
 }
 
 /*
@@ -575,7 +644,8 @@ vcxproj_save(e[, path])
   1 written, 2 the file held it already, or -1.
 */
 static
-bool d_internal_vcxproj_save(
+bool
+d_internal_vcxproj_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -585,28 +655,36 @@ bool d_internal_vcxproj_save(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_problem;
     (void)_capacity;
 
     // a handle into no file saves nothing
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
     const enum dj_msvs_saved saved =
-        d_msvs_doc_save(at.doc, (_count > 1u) ? d_internal_text(_args[1])
-                                              : NULL);
+        d_msvs_doc_save(at.doc,
+                        (_count > 1u) ? d_internal_text(_args[1])
+                                      : NULL);
 
     // a save that fails says why
     if (saved == D_MSVS_SAVE_FAILED)
     {
-        return d_internal_fail(host, _out, d_msvs_doc_problem(at.doc));
+        return d_internal_fail(host,
+                               _out,
+                               d_msvs_doc_problem(at.doc));
     }
 
-    d_awk_value_set_number(_out, (saved == D_MSVS_SAVE_WRITTEN) ? 1.0 : 2.0);
+    d_awk_value_set_number(_out,
+                           (saved == D_MSVS_SAVE_WRITTEN) ? 1.0 : 2.0);
 
     return true;
 }
@@ -616,7 +694,8 @@ vcxproj_close(e)
   1, or 0 when `e` names nothing; the file's place is kept, empty.
 */
 static
-bool d_internal_vcxproj_close(
+bool
+d_internal_vcxproj_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -626,16 +705,19 @@ bool d_internal_vcxproj_close(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // closing nothing is not a mistake
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
@@ -647,7 +729,8 @@ bool d_internal_vcxproj_close(
     file->doc             = NULL;
     file->globals         = NULL;
     file->global_capacity = 0;
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -657,7 +740,8 @@ vcxproj_error()
   Why the last -1 was given.
 */
 static
-bool d_internal_vcxproj_error(
+bool
+d_internal_vcxproj_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -673,7 +757,9 @@ bool d_internal_vcxproj_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, host->error, strlen(host->error));
+    return d_awk_value_set_string(_out,
+                                  host->error,
+                                  strlen(host->error));
 }
 
 /*
@@ -681,7 +767,8 @@ vcxproj_path(e), vcxproj_kind(e), vcxproj_changes(e)
   The file's path, its kind, and the changes it has had.
 */
 static
-bool d_internal_vcxproj_path(
+bool
+d_internal_vcxproj_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -690,24 +777,29 @@ bool d_internal_vcxproj_path(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
-    const char*          path = "";
+    struct dj_internal_at at   = {0};
+    const char*           path = "";
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // a handle into no file has no path
-    if (d_internal_find(_user, _args[0], &at))
+    if (d_internal_find(_user,
+                        _args[0],
+                        &at))
     {
         path = d_msvs_doc_path(at.doc);
     }
 
-    return d_awk_value_set_string(_out, path, strlen(path));
+    return d_awk_value_set_string(_out,
+                                  path,
+                                  strlen(path));
 }
 
 static
-bool d_internal_vcxproj_kind(
+bool
+d_internal_vcxproj_kind(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -720,24 +812,29 @@ bool d_internal_vcxproj_kind(
     {
         "other", "solution", "project", "filters", "user", "props"
     };
-    struct dj_internal_at at;
-    const char*          kind = "";
+    struct dj_internal_at    at      = {0};
+    const char*              kind    = "";
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // a handle into no file has no kind
-    if (d_internal_find(_user, _args[0], &at))
+    if (d_internal_find(_user,
+                        _args[0],
+                        &at))
     {
         kind = names[d_msvs_doc_kind(at.doc)];
     }
 
-    return d_awk_value_set_string(_out, kind, strlen(kind));
+    return d_awk_value_set_string(_out,
+                                  kind,
+                                  strlen(kind));
 }
 
 static
-bool d_internal_vcxproj_changes(
+bool
+d_internal_vcxproj_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -746,14 +843,16 @@ bool d_internal_vcxproj_changes(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
+    struct dj_internal_at at = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     d_awk_value_set_number(_out,
-                           (d_internal_find(_user, _args[0], &at))
+                           (d_internal_find(_user,
+                                            _args[0],
+                                            &at))
                            ? (double)d_msvs_doc_changes(at.doc) : 0.0);
 
     return true;
@@ -769,19 +868,23 @@ vcxproj_root(e), vcxproj_parent(e), vcxproj_first(e), vcxproj_next(e)
   An element's relations, each 0 for none.
 */
 static
-bool d_internal_relation(
+bool
+d_internal_relation(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value*    _value,
     struct dj_awk_value*    _out,
     int                     _which
 )
 {
-    struct dj_internal_at at;
+    struct dj_internal_at at = {0};
 
     // a handle naming nothing is related to nothing
-    if (!d_internal_find(_host, _value, &at))
+    if (!d_internal_find(_host,
+                         _value,
+                         &at))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
@@ -793,11 +896,15 @@ bool d_internal_relation(
                          : (_which == 2) ? element->first_child
                          :                 element->next_sibling;
 
-    return d_internal_give_out(_host, _out, at.file, related);
+    return d_internal_give_out(_host,
+                               _out,
+                               at.file,
+                               related);
 }
 
 static
-bool d_internal_vcxproj_root(
+bool
+d_internal_vcxproj_root(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -810,11 +917,15 @@ bool d_internal_vcxproj_root(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_relation(_user, _args[0], _out, 0);
+    return d_internal_relation(_user,
+                               _args[0],
+                               _out,
+                               0);
 }
 
 static
-bool d_internal_vcxproj_parent(
+bool
+d_internal_vcxproj_parent(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -827,11 +938,15 @@ bool d_internal_vcxproj_parent(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_relation(_user, _args[0], _out, 1);
+    return d_internal_relation(_user,
+                               _args[0],
+                               _out,
+                               1);
 }
 
 static
-bool d_internal_vcxproj_first(
+bool
+d_internal_vcxproj_first(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -844,11 +959,15 @@ bool d_internal_vcxproj_first(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_relation(_user, _args[0], _out, 2);
+    return d_internal_relation(_user,
+                               _args[0],
+                               _out,
+                               2);
 }
 
 static
-bool d_internal_vcxproj_next(
+bool
+d_internal_vcxproj_next(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -861,7 +980,10 @@ bool d_internal_vcxproj_next(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_relation(_user, _args[0], _out, 3);
+    return d_internal_relation(_user,
+                               _args[0],
+                               _out,
+                               3);
 }
 
 /*
@@ -869,18 +991,21 @@ vcxproj_children(e), vcxproj_line(e), vcxproj_depth(e)
   Counts and places, each 0 for an element not there.
 */
 static
-bool d_internal_measure(
+bool
+d_internal_measure(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value*    _value,
     struct dj_awk_value*    _out,
     int                     _which
 )
 {
-    struct dj_internal_at at;
-    double               measure = 0.0;
+    struct dj_internal_at at      = {0};
+    double                measure = 0.0;
 
     // a handle naming nothing measures nothing
-    if (d_internal_find(_host, _value, &at))
+    if (d_internal_find(_host,
+                        _value,
+                        &at))
     {
         const struct dj_msvs_element* const element =
             &at.records->elements[at.element];
@@ -890,13 +1015,15 @@ bool d_internal_measure(
                 :                 (double)element->depth;
     }
 
-    d_awk_value_set_number(_out, measure);
+    d_awk_value_set_number(_out,
+                           measure);
 
     return true;
 }
 
 static
-bool d_internal_vcxproj_children(
+bool
+d_internal_vcxproj_children(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -909,11 +1036,15 @@ bool d_internal_vcxproj_children(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_measure(_user, _args[0], _out, 0);
+    return d_internal_measure(_user,
+                              _args[0],
+                              _out,
+                              0);
 }
 
 static
-bool d_internal_vcxproj_line(
+bool
+d_internal_vcxproj_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -926,11 +1057,15 @@ bool d_internal_vcxproj_line(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_measure(_user, _args[0], _out, 1);
+    return d_internal_measure(_user,
+                              _args[0],
+                              _out,
+                              1);
 }
 
 static
-bool d_internal_vcxproj_depth(
+bool
+d_internal_vcxproj_depth(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -943,7 +1078,10 @@ bool d_internal_vcxproj_depth(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_measure(_user, _args[0], _out, 2);
+    return d_internal_measure(_user,
+                              _args[0],
+                              _out,
+                              2);
 }
 
 /*
@@ -952,7 +1090,8 @@ vcxproj_find(e, name[, after])
 element that starts past its end.
 */
 static
-bool d_internal_vcxproj_find(
+bool
+d_internal_vcxproj_find(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -961,29 +1100,34 @@ bool d_internal_vcxproj_find(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         within;
-    struct dj_internal_at         after;
-    const char* const            name = d_internal_text(_args[1]);
+    struct dj_host_vcxproj* const host   = _user;
+    struct dj_internal_at         within = {0};
+    struct dj_internal_at         after  = {0};
+    const char* const             name   = d_internal_text(_args[1]);
 
     (void)_problem;
     (void)_capacity;
 
     // a search within nothing finds nothing
-    if (!d_internal_find(host, _args[0], &within))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &within))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
     const struct dj_msvs* const records = within.records;
-    const size_t               end     = records->elements[within.element].end;
-    size_t                     from    = within.element + 1u;
+    const size_t                end     = records->elements[within.element].end;
+    size_t                      from    = within.element + 1u;
 
     // a search after an element of the same file goes on from it
     if ( (_count > 2u) &&
-         (d_internal_find(host, _args[2], &after)) &&
+         (d_internal_find(host,
+                          _args[2],
+                          &after)) &&
          (after.file == within.file) &&
          (after.element > within.element) )
     {
@@ -991,18 +1135,24 @@ bool d_internal_vcxproj_find(
     }
 
     // each element within it, in order, from where the search goes on
-    for (size_t at = from; (at < records->element_count) &&
-                           (records->elements[at].start < end); ++at)
+    for (size_t at = from; ( (at < records->element_count)       &&
+                             (records->elements[at].start < end) ); ++at)
     {
         // any element, for no name, or the one so named
         if ( (name[0] == '\0') ||
-             (d_msvs_is(records, &records->elements[at], name)) )
+             (d_msvs_is(records,
+                        &records->elements[at],
+                        name)) )
         {
-            return d_internal_give_out(host, _out, within.file, at);
+            return d_internal_give_out(host,
+                                       _out,
+                                       within.file,
+                                       at);
         }
     }
 
-    d_awk_value_set_number(_out, 0.0);
+    d_awk_value_set_number(_out,
+                           0.0);
 
     return true;
 }
@@ -1012,7 +1162,8 @@ vcxproj_name(e), vcxproj_text(e)
   An element's name, as written, and its text, decoded.
 */
 static
-bool d_internal_vcxproj_name(
+bool
+d_internal_vcxproj_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1021,27 +1172,33 @@ bool d_internal_vcxproj_name(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
+    struct dj_internal_at at = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // a handle naming nothing has no name
-    if (!d_internal_find(_user, _args[0], &at))
+    if (!d_internal_find(_user,
+                         _args[0],
+                         &at))
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const struct dj_msvs_element* const element =
         &at.records->elements[at.element];
 
-    return d_awk_value_set_string(_out, &at.records->text[element->name],
+    return d_awk_value_set_string(_out,
+                                  &at.records->text[element->name],
                                   element->name_length);
 }
 
 static
-bool d_internal_vcxproj_text(
+bool
+d_internal_vcxproj_text(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1051,28 +1208,37 @@ bool d_internal_vcxproj_text(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_count;
     (void)_capacity;
 
     // a handle naming nothing has no text
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
-    const char* const text = d_internal_element_text(host, at.records,
+    const char* const text = d_internal_element_text(host,
+                                                     at.records,
                                                      at.element);
 
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
-    return d_awk_value_set_input(_out, text, strlen(text));
+    return d_awk_value_set_input(_out,
+                                 text,
+                                 strlen(text));
 }
 
 /*
@@ -1080,7 +1246,8 @@ vcxproj_attr(e, name), vcxproj_has(e, name)
   An attribute's value, decoded, and whether it is there.
 */
 static
-bool d_internal_vcxproj_attr(
+bool
+d_internal_vcxproj_attr(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1090,28 +1257,38 @@ bool d_internal_vcxproj_attr(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // a handle naming nothing has no attributes
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
-    const char* const value = d_internal_attribute(host, at.records,
+    const char* const value = d_internal_attribute(host,
+                                                   at.records,
                                                    at.element,
                                                    d_internal_text(_args[1]));
 
-    return (value) ? d_awk_value_set_input(_out, value, strlen(value))
-                   : d_awk_value_set_string(_out, "", 0u);
+    return (value) ? d_awk_value_set_input(_out,
+                                           value,
+                                           strlen(value))
+                   : d_awk_value_set_string(_out,
+                                            "",
+                                            0u);
 }
 
 static
-bool d_internal_vcxproj_has(
+bool
+d_internal_vcxproj_has(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1120,21 +1297,24 @@ bool d_internal_vcxproj_has(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
-    size_t               start  = 0;
-    size_t               length = 0;
+    struct dj_internal_at at     = {0};
+    size_t                start  = 0;
+    size_t                length = 0;
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     d_awk_value_set_number(_out,
-                           ( (d_internal_find(_user, _args[0], &at)) &&
+                           ( (d_internal_find(_user,
+                                              _args[0],
+                                              &at)) &&
                              (d_msvs_attribute(at.records,
                                                &at.records->elements[
                                                    at.element],
                                                d_internal_text(_args[1]),
-                                               &start, &length)) )
+                                               &start,
+                                               &length)) )
                            ? 1.0 : 0.0);
 
     return true;
@@ -1150,20 +1330,24 @@ d_internal_condition
   What an element's own Condition tests, with the configuration it tests in
 `_tested`.
 */
-static enum dj_msvs_condition
+static
+enum dj_msvs_condition
 d_internal_condition(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
-    size_t                 _element,
-    char*                  _tested,
-    size_t                 _capacity
+    size_t                  _element,
+    char*                   _tested,
+    size_t                  _capacity
 )
 {
-    const char* const condition = d_internal_attribute(_host, _records,
+    const char* const condition = d_internal_attribute(_host,
+                                                       _records,
                                                        _element,
                                                        "Condition");
 
-    return d_msvs_condition_of(condition, _tested, _capacity);
+    return d_msvs_condition_of(condition,
+                               _tested,
+                               _capacity);
 }
 
 /*
@@ -1174,7 +1358,8 @@ and 0 when something says so.  With no configuration, only an element no
 Condition on configurations holds applies.
 */
 static
-int d_internal_applies(
+int
+d_internal_applies(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
     size_t                  _element,
@@ -1187,14 +1372,19 @@ int d_internal_applies(
     for (size_t at = _element; at != D_MSVS_NONE;
          at = _records->elements[at].parent)
     {
-        char                        tested[256];
-        const enum dj_msvs_condition condition =
-            d_internal_condition(_host, _records, at, tested,
+        char                         tested[256] = {0};
+        const enum dj_msvs_condition condition   =
+            d_internal_condition(_host,
+                                 _records,
+                                 at,
+                                 tested,
                                  sizeof(tested));
 
         // a condition on the configuration decides; any other is unknown
-        if ( (condition == D_MSVS_CONFIGURATION) &&
-             ( (!_config) || (!d_msvs_config_matches(tested, _config)) ) )
+        if ( (condition == D_MSVS_CONFIGURATION)   &&
+             ( (!_config)                        ||
+               (!d_msvs_config_matches(tested,
+                                       _config)) ) )
         {
             return 0;
         }
@@ -1214,7 +1404,8 @@ vcxproj_condition(e)
   "", the configuration tested, or "?".
 */
 static
-bool d_internal_vcxproj_condition(
+bool
+d_internal_vcxproj_condition(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1223,27 +1414,36 @@ bool d_internal_vcxproj_condition(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
-    char                 tested[256] = "";
+    struct dj_internal_at at          = {0};
+    char                  tested[256] = "";
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // a handle naming nothing is held to nothing
-    if (!d_internal_find(_user, _args[0], &at))
+    if (!d_internal_find(_user,
+                         _args[0],
+                         &at))
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const enum dj_msvs_condition condition =
-        d_internal_condition(_user, at.records, at.element, tested,
+        d_internal_condition(_user,
+                             at.records,
+                             at.element,
+                             tested,
                              sizeof(tested));
     const char* const said = (condition == D_MSVS_ALWAYS)        ? ""
                            : (condition == D_MSVS_CONFIGURATION) ? tested
                            :                                       "?";
 
-    return d_awk_value_set_string(_out, said, strlen(said));
+    return d_awk_value_set_string(_out,
+                                  said,
+                                  strlen(said));
 }
 
 /*
@@ -1251,7 +1451,8 @@ vcxproj_applies(e, config)
   1, 0 or 2.
 */
 static
-bool d_internal_vcxproj_applies(
+bool
+d_internal_vcxproj_applies(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1260,27 +1461,34 @@ bool d_internal_vcxproj_applies(
     size_t                _capacity
 )
 {
-    struct dj_internal_at at;
-    char                 config[256];
+    struct dj_internal_at at          = {0};
+    char                  config[256] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(config, sizeof(config), "%s", d_internal_text(_args[1]));
+    (void)snprintf(config,
+                   sizeof(config),
+                   "%s",
+                   d_internal_text(_args[1]));
 
     // a handle naming nothing applies to nothing
-    if (!d_internal_find(_user, _args[0], &at))
+    if (!d_internal_find(_user,
+                         _args[0],
+                         &at))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
-    d_awk_value_set_number(_out, (double)d_internal_applies(_user,
-                                                            at.records,
-                                                            at.element,
-                                                            config));
+    d_awk_value_set_number(_out,
+                           (double)d_internal_applies(_user,
+                                                      at.records,
+                                                      at.element,
+                                                      config));
 
     return true;
 }
@@ -1291,7 +1499,8 @@ vcxproj_property(e, name[, config])
 winning, as MSBuild's evaluation would leave it if nothing were expanded.
 */
 static
-bool d_internal_vcxproj_property(
+bool
+d_internal_vcxproj_property(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1300,23 +1509,32 @@ bool d_internal_vcxproj_property(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    char                         name[256];
-    char                         config[256];
-    size_t                       found = D_MSVS_NONE;
+    struct dj_host_vcxproj* const host        = _user;
+    struct dj_internal_at         at          = {0};
+    char                          name[256]   = {0};
+    char                          config[256] = {0};
+    size_t                        found       = D_MSVS_NONE;
 
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(name, sizeof(name), "%s", d_internal_text(_args[1]));
-    (void)snprintf(config, sizeof(config), "%s",
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%s",
+                   d_internal_text(_args[1]));
+    (void)snprintf(config,
+                   sizeof(config),
+                   "%s",
                    (_count > 2u) ? d_internal_text(_args[2]) : "");
 
     // a handle naming nothing holds no properties
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const struct dj_msvs* const records = at.records;
@@ -1326,7 +1544,9 @@ bool d_internal_vcxproj_property(
          group != D_MSVS_NONE; group = records->elements[group].next_sibling)
     {
         // only a property group sets properties
-        if (!d_msvs_is(records, &records->elements[group], "PropertyGroup"))
+        if (!d_msvs_is(records,
+                       &records->elements[group],
+                       "PropertyGroup"))
         {
             continue;
         }
@@ -1337,8 +1557,12 @@ bool d_internal_vcxproj_property(
              property = records->elements[property].next_sibling)
         {
             // the property, where it applies
-            if ( (d_msvs_is(records, &records->elements[property], name)) &&
-                 (d_internal_applies(host, records, property,
+            if ( (d_msvs_is(records,
+                            &records->elements[property],
+                            name)) &&
+                 (d_internal_applies(host,
+                                     records,
+                                     property,
                                      (config[0] != '\0') ? config : NULL)
                   != 0) )
             {
@@ -1350,13 +1574,21 @@ bool d_internal_vcxproj_property(
     // a property no group sets has no value
     if (found == D_MSVS_NONE)
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
-    const char* const text = d_internal_element_text(host, records, found);
+    const char* const text = d_internal_element_text(host,
+                                                     records,
+                                                     found);
 
-    return (text) ? d_awk_value_set_input(_out, text, strlen(text))
-                  : d_awk_value_set_string(_out, "", 0u);
+    return (text) ? d_awk_value_set_input(_out,
+                                          text,
+                                          strlen(text))
+                  : d_awk_value_set_string(_out,
+                                           "",
+                                           0u);
 }
 
 /*
@@ -1365,7 +1597,8 @@ d_internal_item
 for none.
 */
 static
-size_t d_internal_item(
+size_t
+d_internal_item(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
     const char*             _type,
@@ -1379,19 +1612,25 @@ size_t d_internal_item(
 
         // an item of the type, in an item group
         if ( (element->parent == D_MSVS_NONE) ||
-             (!d_msvs_is(_records, element, _type)) ||
-             (!d_msvs_is(_records, &_records->elements[element->parent],
+             (!d_msvs_is(_records,
+                         element,
+                         _type)) ||
+             (!d_msvs_is(_records,
+                         &_records->elements[element->parent],
                          "ItemGroup")) )
         {
             continue;
         }
 
-        const char* const include = d_internal_attribute(_host, _records, at,
+        const char* const include = d_internal_attribute(_host,
+                                                         _records,
+                                                         at,
                                                          "Include");
 
         // the one naming the file
         if ( (include) &&
-             (d_msvs_compare_paths(include, _include) == 0) )
+             (d_msvs_compare_paths(include,
+                                   _include) == 0) )
         {
             return at;
         }
@@ -1405,7 +1644,8 @@ vcxproj_item(e, type, include)
   The item's handle, or 0.
 */
 static
-bool d_internal_vcxproj_item(
+bool
+d_internal_vcxproj_item(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1414,26 +1654,36 @@ bool d_internal_vcxproj_item(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    char                         type[256];
+    struct dj_host_vcxproj* const host      = _user;
+    struct dj_internal_at         at        = {0};
+    char                          type[256] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(type, sizeof(type), "%s", d_internal_text(_args[1]));
+    (void)snprintf(type,
+                   sizeof(type),
+                   "%s",
+                   d_internal_text(_args[1]));
 
     // a handle naming nothing holds no items
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
-    return d_internal_give_out(host, _out, at.file,
-                               d_internal_item(host, at.records, type,
+    return d_internal_give_out(host,
+                               _out,
+                               at.file,
+                               d_internal_item(host,
+                                               at.records,
+                                               type,
                                                d_internal_text(_args[2])));
 }
 
@@ -1445,15 +1695,16 @@ where Visual Studio keeps its items; elsewhere, after the last child.
 D_MSVS_NONE when one cannot be made.
 */
 static
-size_t d_internal_group_for(
+size_t
+d_internal_group_for(
     struct dj_host_vcxproj* _host,
     struct dj_msvs_doc*     _doc,
     const char*             _type
 )
 {
     const struct dj_msvs* records = d_msvs_doc_records(_doc);
-    size_t               group   = D_MSVS_NONE;
-    size_t               before  = D_MSVS_NONE;
+    size_t                group   = D_MSVS_NONE;
+    size_t                before  = D_MSVS_NONE;
 
     // the root's children: its imports and its item groups
     for (size_t at = records->elements[0].first_child; at != D_MSVS_NONE;
@@ -1464,10 +1715,14 @@ size_t d_internal_group_for(
         // the import an item group goes before, in a project
         if ( (before == D_MSVS_NONE) &&
              (d_msvs_doc_kind(_doc) == D_MSVS_PROJECT) &&
-             (d_msvs_is(records, element, "Import")) )
+             (d_msvs_is(records,
+                        element,
+                        "Import")) )
         {
-            const char* const project = d_internal_attribute(_host, records,
-                                                             at, "Project");
+            const char* const project = d_internal_attribute(_host,
+                                                             records,
+                                                             at,
+                                                             "Project");
             const size_t      length  = (project) ? strlen(project) : 0u;
 
             if ( (length >= 21u) &&
@@ -1479,8 +1734,12 @@ size_t d_internal_group_for(
         }
 
         // a group holding the type
-        if ( (d_msvs_is(records, element, "ItemGroup")) &&
-             (d_msvs_child(records, at, _type) != D_MSVS_NONE) )
+        if ( (d_msvs_is(records,
+                        element,
+                        "ItemGroup")) &&
+             (d_msvs_child(records,
+                           at,
+                           _type) != D_MSVS_NONE) )
         {
             group = at;
         }
@@ -1492,7 +1751,10 @@ size_t d_internal_group_for(
         const struct dj_msvs_new_element made = { "ItemGroup", NULL, NULL,
                                                  0u };
 
-        group = d_msvs_doc_insert(_doc, 0u, before, &made);
+        group = d_msvs_doc_insert(_doc,
+                                  0u,
+                                  before,
+                                  &made);
     }
 
     return group;
@@ -1505,7 +1767,8 @@ order of their files: the first of its type naming a file after it, or
 the sibling after the last of its type; D_MSVS_NONE to go last.
 */
 static
-size_t d_internal_place_in(
+size_t
+d_internal_place_in(
     struct dj_host_vcxproj* _host,
     const struct dj_msvs*   _records,
     size_t                  _group,
@@ -1520,17 +1783,22 @@ size_t d_internal_place_in(
          at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
     {
         // only items of the type are in the order
-        if (!d_msvs_is(_records, &_records->elements[at], _type))
+        if (!d_msvs_is(_records,
+                       &_records->elements[at],
+                       _type))
         {
             continue;
         }
 
-        const char* const include = d_internal_attribute(_host, _records, at,
+        const char* const include = d_internal_attribute(_host,
+                                                         _records,
+                                                         at,
                                                          "Include");
 
         // the first naming a file that sorts after this one
         if ( (include) &&
-             (d_msvs_compare_paths(include, _include) > 0) )
+             (d_msvs_compare_paths(include,
+                                   _include) > 0) )
         {
             return at;
         }
@@ -1549,7 +1817,8 @@ with a UniqueIdentifier made from its name.  The filters' group is the one
 holding filters, or a new one first in the file.
 */
 static
-bool d_internal_add_filter(
+bool
+d_internal_add_filter(
     struct dj_host_vcxproj* _host,
     struct dj_msvs_doc*     _doc,
     const char*             _filter
@@ -1566,7 +1835,8 @@ bool d_internal_add_filter(
 
     bool ok = true;
 
-    for (size_t end = 1u; (ok) && (end <= length); ++end)
+    for (size_t end = 1u; ( (ok)            &&
+                            (end <= length) ); ++end)
     {
         // a whole name, or the name of a filter holding it
         if ( (end < length) &&
@@ -1575,13 +1845,18 @@ bool d_internal_add_filter(
             continue;
         }
 
-        memcpy(name, _filter, end);
+        memcpy(name,
+               _filter,
+               end);
         name[end] = '\0';
 
         const struct dj_msvs* records = d_msvs_doc_records(_doc);
 
         // a filter there already is left as it is
-        if (d_internal_item(_host, records, "Filter", name) != D_MSVS_NONE)
+        if (d_internal_item(_host,
+                            records,
+                            "Filter",
+                            name) != D_MSVS_NONE)
         {
             continue;
         }
@@ -1590,11 +1865,16 @@ bool d_internal_add_filter(
 
         // the item group that holds filters
         for (size_t at = records->elements[0].first_child;
-             (group == D_MSVS_NONE) && (at != D_MSVS_NONE);
+             ( (group == D_MSVS_NONE) &&
+               (at != D_MSVS_NONE) );
              at = records->elements[at].next_sibling)
         {
-            if ( (d_msvs_is(records, &records->elements[at], "ItemGroup")) &&
-                 (d_msvs_child(records, at, "Filter") != D_MSVS_NONE) )
+            if ( (d_msvs_is(records,
+                            &records->elements[at],
+                            "ItemGroup")) &&
+                 (d_msvs_child(records,
+                               at,
+                               "Filter") != D_MSVS_NONE) )
             {
                 group = at;
             }
@@ -1606,36 +1886,53 @@ bool d_internal_add_filter(
             const struct dj_msvs_new_element made = { "ItemGroup", NULL, NULL,
                                                      0u };
 
-            group = d_msvs_doc_insert(_doc, 0u, records->elements[0]
-                                                    .first_child, &made);
+            group = d_msvs_doc_insert(_doc,
+                                      0u,
+                                      records->elements[0]
+                                          .first_child,
+                                      &made);
         }
 
-        char              seed[600];
-        char              guid[37];
-        char              braced[40];
-        const char* const include[] = { "Include", name };
-        const struct dj_msvs_new_element filter = { "Filter", NULL, include,
-                                                   1u };
+        char                             seed[600]  = {0};
+        char                             guid[37]   = {0};
+        char                             braced[40] = {0};
+        const char* const                include[]  = { "Include", name };
+        const struct dj_msvs_new_element filter     = { "Filter", NULL, include,
+                                                       1u };
 
-        (void)snprintf(seed, sizeof(seed), "filter:%s", name);
-        d_msvs_guid(seed, strlen(seed), guid);
-        (void)snprintf(braced, sizeof(braced), "{%s}", guid);
+        (void)snprintf(seed,
+                       sizeof(seed),
+                       "filter:%s",
+                       name);
+        d_msvs_guid(seed,
+                    strlen(seed),
+                    guid);
+        (void)snprintf(braced,
+                       sizeof(braced),
+                       "{%s}",
+                       guid);
 
         const struct dj_msvs_new_element unique = { "UniqueIdentifier",
                                                    braced, NULL, 0u };
         const size_t made =
             (group == D_MSVS_NONE) ? D_MSVS_NONE
                                    : d_msvs_doc_insert(
-                                         _doc, group,
-                                         d_internal_place_in(
-                                             _host,
-                                             d_msvs_doc_records(_doc),
-                                             group, "Filter", name),
-                                         &filter);
+                                       _doc,
+                                       group,
+                                       d_internal_place_in(
+                                           _host,
+                                           d_msvs_doc_records(_doc),
+                                           group,
+                                           "Filter",
+                                           name),
+                                       &filter);
 
-        ok = (made != D_MSVS_NONE) &&
-             (d_msvs_doc_insert(_doc, made, D_MSVS_NONE, &unique)
-              != D_MSVS_NONE);
+        ok = ( (made != D_MSVS_NONE) &&
+               (d_msvs_doc_insert(_doc,
+                                  made,
+                                  D_MSVS_NONE,
+                                  &unique)
+                != D_MSVS_NONE) );
     }
 
     free(name);
@@ -1648,25 +1945,32 @@ d_internal_set_filter
   Gives an item of a filters file its <Filter>, in place of the one it has.
 */
 static
-bool d_internal_set_filter(
+bool
+d_internal_set_filter(
     struct dj_msvs_doc* _doc,
     size_t              _item,
     const char*         _filter
 )
 {
     const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    const size_t               held    = d_msvs_child(records, _item,
-                                                      "Filter");
+    const size_t                held    = d_msvs_child(records,
+                                                       _item,
+                                                       "Filter");
 
     // a <Filter> there takes the name; else one is added
     if (held != D_MSVS_NONE)
     {
-        return d_msvs_doc_set_text(_doc, held, _filter);
+        return d_msvs_doc_set_text(_doc,
+                                   held,
+                                   _filter);
     }
 
     const struct dj_msvs_new_element filter = { "Filter", _filter, NULL, 0u };
 
-    return (d_msvs_doc_insert(_doc, _item, D_MSVS_NONE, &filter)
+    return (d_msvs_doc_insert(_doc,
+                              _item,
+                              D_MSVS_NONE,
+                              &filter)
             != D_MSVS_NONE);
 }
 
@@ -1676,7 +1980,8 @@ vcxproj_add_item(e, type, include[, filter])
 given the filter when one is named.
 */
 static
-bool d_internal_vcxproj_add_item(
+bool
+d_internal_vcxproj_add_item(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1685,16 +1990,21 @@ bool d_internal_vcxproj_add_item(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    char                         type[256];
-    char                         filter[512];
+    struct dj_host_vcxproj* const host        = _user;
+    struct dj_internal_at         at          = {0};
+    char                          type[256]   = {0};
+    char                          filter[512] = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(type, sizeof(type), "%s", d_internal_text(_args[1]));
-    (void)snprintf(filter, sizeof(filter), "%s",
+    (void)snprintf(type,
+                   sizeof(type),
+                   "%s",
+                   d_internal_text(_args[1]));
+    (void)snprintf(filter,
+                   sizeof(filter),
+                   "%s",
                    (_count > 3u) ? d_internal_text(_args[3]) : "");
 
     const size_t length  = strlen(d_internal_text(_args[2]));
@@ -1703,38 +2013,57 @@ bool d_internal_vcxproj_add_item(
     // the include is copied, as the arguments' texts are borrowed
     if (!include)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    memcpy(include, d_internal_text(_args[2]), length + 1u);
+    memcpy(include,
+           d_internal_text(_args[2]),
+           length + 1u);
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
         free(include);
 
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
-    const bool filters = (filter[0] != '\0') &&
-                         (d_msvs_doc_kind(at.doc) == D_MSVS_FILTERS);
-    bool       ok      = (!filters) ||
-                         (d_internal_add_filter(host, at.doc, filter));
-    size_t     item    = d_internal_item(host, at.records, type, include);
+    const bool filters = ( (filter[0] != '\0')                         &&
+                           (d_msvs_doc_kind(at.doc) == D_MSVS_FILTERS) );
+    bool       ok      = ( (!filters)                      ||
+                           (d_internal_add_filter(host,
+                                                  at.doc,
+                                                  filter)) );
+    size_t     item    = d_internal_item(host,
+                                         at.records,
+                                         type,
+                                         include);
 
     // an item not there is added beside its kind
     if ( (ok) &&
          (item == D_MSVS_NONE) )
     {
-        const char* const               pair[] = { "Include", include };
+        const char* const                pair[] = { "Include", include };
         const struct dj_msvs_new_element made   = { type, NULL, pair, 1u };
-        const size_t group = d_internal_group_for(host, at.doc, type);
+        const size_t                     group  = d_internal_group_for(host,
+                                                                       at.doc,
+                                                                       type);
 
         item = (group == D_MSVS_NONE)
              ? D_MSVS_NONE
-             : d_msvs_doc_insert(at.doc, group,
+             : d_msvs_doc_insert(at.doc,
+                                 group,
                                  d_internal_place_in(
-                                     host, d_msvs_doc_records(at.doc), group,
-                                     type, include),
+                                     host,
+                                     d_msvs_doc_records(at.doc),
+                                     group,
+                                     type,
+                                     include),
                                  &made);
         ok   = (item != D_MSVS_NONE);
     }
@@ -1743,20 +2072,29 @@ bool d_internal_vcxproj_add_item(
     if ( (ok) &&
          (filters) )
     {
-        const size_t handle = d_msvs_doc_handle(at.doc, item);
+        const size_t handle = d_msvs_doc_handle(at.doc,
+                                                item);
 
-        ok   = d_internal_set_filter(at.doc, item, filter);
-        item = d_msvs_doc_element(at.doc, handle);
+        ok   = d_internal_set_filter(at.doc,
+                                     item,
+                                     filter);
+        item = d_msvs_doc_element(at.doc,
+                                  handle);
     }
 
     free(include);
 
     if (!ok)
     {
-        return d_internal_fail(host, _out, d_msvs_doc_problem(at.doc));
+        return d_internal_fail(host,
+                               _out,
+                               d_msvs_doc_problem(at.doc));
     }
 
-    return d_internal_give_out(host, _out, at.file, item);
+    return d_internal_give_out(host,
+                               _out,
+                               at.file,
+                               item);
 }
 
 /*
@@ -1764,7 +2102,8 @@ vcxproj_remove_item(e, type, include)
   1, 0 for none, or -1.
 */
 static
-bool d_internal_vcxproj_remove_item(
+bool
+d_internal_vcxproj_remove_item(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1773,38 +2112,52 @@ bool d_internal_vcxproj_remove_item(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    char                         type[256];
+    struct dj_host_vcxproj* const host      = _user;
+    struct dj_internal_at         at        = {0};
+    char                          type[256] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(type, sizeof(type), "%s", d_internal_text(_args[1]));
+    (void)snprintf(type,
+                   sizeof(type),
+                   "%s",
+                   d_internal_text(_args[1]));
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
-    const size_t item = d_internal_item(host, at.records, type,
+    const size_t item = d_internal_item(host,
+                                        at.records,
+                                        type,
                                         d_internal_text(_args[2]));
 
     // an item not there is not removed, and that is no failure
     if (item == D_MSVS_NONE)
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
-    if (!d_msvs_doc_remove(at.doc, item))
+    if (!d_msvs_doc_remove(at.doc,
+                           item))
     {
-        return d_internal_fail(host, _out, d_msvs_doc_problem(at.doc));
+        return d_internal_fail(host,
+                               _out,
+                               d_msvs_doc_problem(at.doc));
     }
 
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -1821,7 +2174,8 @@ the handle - its name, its text, and attributes in pairs - beneath a
 parent, before a sibling or last.
 */
 static
-bool d_internal_add_element(
+bool
+d_internal_add_element(
     struct dj_host_vcxproj* _host,
     struct dj_awk_value**   _args,
     size_t                  _count,
@@ -1829,28 +2183,36 @@ bool d_internal_add_element(
     bool                    _before
 )
 {
-    struct dj_internal_at at;
-    char*                texts[3u + (2u * D_INTERNAL_MOST_ATTRIBUTES)];
-    bool                 ok = true;
+    struct dj_internal_at at                                            = {0};
+    char*                 texts[3u + (2u * D_INTERNAL_MOST_ATTRIBUTES)] = {0};
+    bool                  ok                                            = true;
 
     // the handle must name an element, and the attributes come in pairs
-    if (!d_internal_find(_host, _args[0], &at))
+    if (!d_internal_find(_host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(_host, _out, "no such element");
+        return d_internal_fail(_host,
+                               _out,
+                               "no such element");
     }
 
     // attributes come as names and values in pairs
     if ( (_count > 3u) &&
          ( ((_count - 3u) % 2u) != 0u ) )
     {
-        return d_internal_fail(_host, _out, "an attribute with no value");
+        return d_internal_fail(_host,
+                               _out,
+                               "an attribute with no value");
     }
 
     // the root has no parent to hold a sibling
     if ( (_before) &&
          (at.records->elements[at.element].parent == D_MSVS_NONE) )
     {
-        return d_internal_fail(_host, _out, "the root has no siblings");
+        return d_internal_fail(_host,
+                               _out,
+                               "the root has no siblings");
     }
 
     // each argument's text is copied, as each is borrowed only until the next
@@ -1860,30 +2222,36 @@ bool d_internal_add_element(
         const size_t      length = strlen(text);
 
         texts[at_arg] = malloc(length + 1u);
-        ok            = ok && (texts[at_arg] != NULL);
+        ok            = ( (ok)                    &&
+                          (texts[at_arg] != NULL) );
 
         if (texts[at_arg])
         {
-            memcpy(texts[at_arg], text, length + 1u);
+            memcpy(texts[at_arg],
+                   text,
+                   length + 1u);
         }
     }
 
     const struct dj_msvs_new_element element =
     {
         (_count > 1u) ? texts[1] : "",
-        ( (_count > 2u) && (texts[2]) && (texts[2][0] != '\0') ) ? texts[2]
+        ( (_count > 2u)         &&
+          (texts[2])            &&
+          (texts[2][0] != '\0') ) ? texts[2]
                                                                  : NULL,
         (const char* const*)&texts[3],
         (_count > 3u) ? ((_count - 3u) / 2u) : 0u
     };
-    const size_t parent = (_before) ? at.records->elements[at.element].parent
-                                    : at.element;
-    const size_t made   = (ok)
-                        ? d_msvs_doc_insert(at.doc, parent,
-                                            (_before) ? at.element
-                                                      : D_MSVS_NONE,
-                                            &element)
-                        : D_MSVS_NONE;
+    const size_t                     parent  = (_before) ? at.records->elements[at.element].parent
+                                                         : at.element;
+    const size_t                     made    = (ok)
+                                             ? d_msvs_doc_insert(at.doc,
+                                                                 parent,
+                                                                 (_before) ? at.element
+                                                                           : D_MSVS_NONE,
+                                                                 &element)
+                                             : D_MSVS_NONE;
 
     // the copies are freed, whether or not the element was added
     for (size_t at_arg = 1u; at_arg < _count; ++at_arg)
@@ -1894,11 +2262,16 @@ bool d_internal_add_element(
     // an element not added says why
     if (made == D_MSVS_NONE)
     {
-        return d_internal_fail(_host, _out, (ok) ? d_msvs_doc_problem(at.doc)
-                                                 : "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               (ok) ? d_msvs_doc_problem(at.doc)
+                                    : "out of memory");
     }
 
-    return d_internal_give_out(_host, _out, at.file, made);
+    return d_internal_give_out(_host,
+                               _out,
+                               at.file,
+                               made);
 }
 
 /*
@@ -1907,7 +2280,8 @@ vcxproj_insert(e, name[, text[, attr, value]...])
   A last child, and a sibling before.
 */
 static
-bool d_internal_vcxproj_add(
+bool
+d_internal_vcxproj_add(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1919,11 +2293,16 @@ bool d_internal_vcxproj_add(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_add_element(_user, _args, _count, _out, false);
+    return d_internal_add_element(_user,
+                                  _args,
+                                  _count,
+                                  _out,
+                                  false);
 }
 
 static
-bool d_internal_vcxproj_insert(
+bool
+d_internal_vcxproj_insert(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1935,7 +2314,11 @@ bool d_internal_vcxproj_insert(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_add_element(_user, _args, _count, _out, true);
+    return d_internal_add_element(_user,
+                                  _args,
+                                  _count,
+                                  _out,
+                                  true);
 }
 
 /*
@@ -1943,7 +2326,8 @@ d_internal_changed
   1 for a change kept, or -1 with the document's reason.
 */
 static
-bool d_internal_changed(
+bool
+d_internal_changed(
     struct dj_host_vcxproj*   _host,
     struct dj_awk_value*      _out,
     const struct dj_msvs_doc* _doc,
@@ -1953,10 +2337,13 @@ bool d_internal_changed(
     // a change refused says why
     if (!_kept)
     {
-        return d_internal_fail(_host, _out, d_msvs_doc_problem(_doc));
+        return d_internal_fail(_host,
+                               _out,
+                               d_msvs_doc_problem(_doc));
     }
 
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -1967,7 +2354,8 @@ vcxproj_set_text(e, text), vcxproj_remove(e)
   The document's own changes.
 */
 static
-bool d_internal_vcxproj_set_attr(
+bool
+d_internal_vcxproj_set_attr(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1976,29 +2364,41 @@ bool d_internal_vcxproj_set_attr(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    char                         name[256];
+    struct dj_host_vcxproj* const host      = _user;
+    struct dj_internal_at         at        = {0};
+    char                          name[256] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    (void)snprintf(name, sizeof(name), "%s", d_internal_text(_args[1]));
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%s",
+                   d_internal_text(_args[1]));
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
-    return d_internal_changed(host, _out, at.doc,
+    return d_internal_changed(host,
+                              _out,
+                              at.doc,
                               d_msvs_doc_set_attribute(
-                                  at.doc, at.element, name,
+                                  at.doc,
+                                  at.element,
+                                  name,
                                   d_internal_text(_args[2])));
 }
 
 static
-bool d_internal_vcxproj_remove_attr(
+bool
+d_internal_vcxproj_remove_attr(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2007,37 +2407,49 @@ bool d_internal_vcxproj_remove_attr(
     size_t                _capacity
 )
 {
-    struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
-    size_t                       start  = 0;
-    size_t                       length = 0;
+    struct dj_host_vcxproj* const host   = _user;
+    struct dj_internal_at         at     = {0};
+    size_t                        start  = 0;
+    size_t                        length = 0;
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
     // an attribute not there is not removed, and that is no failure
-    if (!d_msvs_attribute(at.records, &at.records->elements[at.element],
-                          d_internal_text(_args[1]), &start, &length))
+    if (!d_msvs_attribute(at.records,
+                          &at.records->elements[at.element],
+                          d_internal_text(_args[1]),
+                          &start,
+                          &length))
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
-    return d_internal_changed(host, _out, at.doc,
+    return d_internal_changed(host,
+                              _out,
+                              at.doc,
                               d_msvs_doc_remove_attribute(
-                                  at.doc, at.element,
+                                  at.doc,
+                                  at.element,
                                   d_internal_text(_args[1])));
 }
 
 static
-bool d_internal_vcxproj_set_text(
+bool
+d_internal_vcxproj_set_text(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2047,24 +2459,32 @@ bool d_internal_vcxproj_set_text(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
-    return d_internal_changed(host, _out, at.doc,
-                              d_msvs_doc_set_text(at.doc, at.element,
+    return d_internal_changed(host,
+                              _out,
+                              at.doc,
+                              d_msvs_doc_set_text(at.doc,
+                                                  at.element,
                                                   d_internal_text(_args[1])));
 }
 
 static
-bool d_internal_vcxproj_remove(
+bool
+d_internal_vcxproj_remove(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2074,19 +2494,26 @@ bool d_internal_vcxproj_remove(
 )
 {
     struct dj_host_vcxproj* const host = _user;
-    struct dj_internal_at         at;
+    struct dj_internal_at         at   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    if (!d_internal_find(host, _args[0], &at))
+    if (!d_internal_find(host,
+                         _args[0],
+                         &at))
     {
-        return d_internal_fail(host, _out, "no such element");
+        return d_internal_fail(host,
+                               _out,
+                               "no such element");
     }
 
-    return d_internal_changed(host, _out, at.doc,
-                              d_msvs_doc_remove(at.doc, at.element));
+    return d_internal_changed(host,
+                              _out,
+                              at.doc,
+                              d_msvs_doc_remove(at.doc,
+                                                at.element));
 }
 
 
@@ -2103,7 +2530,8 @@ d_internal_functions
   The extension's host functions, as a program calls them.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(void)
+const struct dj_awk_host_function*
+d_internal_functions(void)
 {
     static const struct dj_awk_host_function functions[
         D_INTERNAL_VCXPROJ_FUNCTIONS] =
@@ -2151,14 +2579,17 @@ const struct dj_awk_host_function* d_internal_functions(void)
 d_host_vcxproj_new
   An extension with no file open.
 */
-struct dj_host_vcxproj* d_host_vcxproj_new(void)
+struct dj_host_vcxproj*
+d_host_vcxproj_new(void)
 {
     struct dj_host_vcxproj* const host = malloc(sizeof(*host));
 
     // an extension that cannot be made is NULL
     if (host)
     {
-        memset(host, 0, sizeof(*host));
+        memset(host,
+               0,
+               sizeof(*host));
     }
 
     return host;
@@ -2168,7 +2599,8 @@ struct dj_host_vcxproj* d_host_vcxproj_new(void)
 d_host_vcxproj_free
   Closes every file open, dropping unsaved changes.
 */
-void d_host_vcxproj_free(
+void
+d_host_vcxproj_free(
     struct dj_host_vcxproj* _host
 )
 {
@@ -2196,7 +2628,8 @@ void d_host_vcxproj_free(
 d_host_vcxproj_install
   The functions are added with the extension as their user pointer.
 */
-bool d_host_vcxproj_install(
+bool
+d_host_vcxproj_install(
     struct dj_host_vcxproj* _host,
     struct dj_awk_interp*   _interp
 )
@@ -2208,6 +2641,8 @@ bool d_host_vcxproj_install(
         return false;
     }
 
-    return d_awk_interp_add_functions(_interp, d_internal_functions(),
-                                      D_INTERNAL_VCXPROJ_FUNCTIONS, _host);
+    return d_awk_interp_add_functions(_interp,
+                                      d_internal_functions(),
+                                      D_INTERNAL_VCXPROJ_FUNCTIONS,
+                                      _host);
 }

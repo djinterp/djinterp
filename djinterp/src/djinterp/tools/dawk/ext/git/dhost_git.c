@@ -54,9 +54,9 @@ struct dj_internal_slot
 struct dj_host_git
 {
     struct dj_internal_slot* slots;
-    size_t                  slot_count;
-    size_t                  slot_capacity;
-    char                    error[512];
+    size_t                   slot_count;
+    size_t                   slot_capacity;
+    char                     error[512];
 };
 
 // 1.1.3
@@ -87,15 +87,19 @@ d_internal_text, d_internal_index
 or not a number, is 0.
 */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
 static
-size_t d_internal_index(
+size_t
+d_internal_index(
     struct dj_awk_value* _value
 )
 {
@@ -116,19 +120,24 @@ d_internal_copy
 be converted over it; its length, when asked.
 */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     struct dj_awk_value* _value,
     size_t*              _out_length
 )
 {
     size_t            length = 0u;
-    const char* const text   = d_awk_value_text(_value, NULL, &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                NULL,
+                                                &length);
     char* const       copy   = malloc(length + 1u);
 
     // room for it
     if (copy)
     {
-        memcpy(copy, (text) ? text : "", length);
+        memcpy(copy,
+               (text) ? text : "",
+               length);
         copy[length] = '\0';
     }
 
@@ -147,7 +156,8 @@ d_internal_fail
 why.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_host_git*  _host,
     struct dj_awk_value* _out,
     const char*          _why
@@ -156,15 +166,21 @@ bool d_internal_fail(
     // a reason already given stays; another is copied
     if (_why != _host->error)
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "%s",
-                       ( (_why) && (_why[0] != '\0') ) ? _why : "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s",
+                       ( (_why)            &&
+                         (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "failed");
     }
 
-    d_awk_value_set_number(_out, -1.0);
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
@@ -176,55 +192,65 @@ d_internal_set_flag, d_internal_set_index
 one from 1 - 0 for none.
 */
 static
-bool d_internal_set_text(
+bool
+d_internal_set_text(
     struct dj_awk_value* _out,
     const char*          _text
 )
 {
-    return d_awk_value_set_string(_out, (_text) ? _text : "",
+    return d_awk_value_set_string(_out,
+                                  (_text) ? _text : "",
                                   (_text) ? strlen(_text) : 0u);
 }
 
 static
-bool d_internal_set_bytes(
+bool
+d_internal_set_bytes(
     struct dj_awk_value* _out,
     const void*          _bytes,
     size_t               _length
 )
 {
-    return d_awk_value_set_string(_out, (_bytes) ? _bytes : "",
+    return d_awk_value_set_string(_out,
+                                  (_bytes) ? _bytes : "",
                                   (_bytes) ? _length : 0u);
 }
 
 static
-bool d_internal_set_number(
+bool
+d_internal_set_number(
     struct dj_awk_value* _out,
     double               _number
 )
 {
-    d_awk_value_set_number(_out, _number);
+    d_awk_value_set_number(_out,
+                           _number);
 
     return true;
 }
 
 static
-bool d_internal_set_flag(
+bool
+d_internal_set_flag(
     struct dj_awk_value* _out,
     bool                 _flag
 )
 {
-    return d_internal_set_number(_out, (_flag) ? 1.0 : 0.0);
+    return d_internal_set_number(_out,
+                                 (_flag) ? 1.0 : 0.0);
 }
 
 static
-bool d_internal_set_index(
+bool
+d_internal_set_index(
     struct dj_awk_value* _out,
     size_t               _index
 )
 {
-    return d_internal_set_number(_out, (_index == D_GIT_TEXT_NONE)
-                                       ? 0.0
-                                       : (double)(_index + 1u));
+    return d_internal_set_number(_out,
+                                 (_index == D_GIT_TEXT_NONE)
+                                 ? 0.0
+                                 : (double)(_index + 1u));
 }
 
 /*
@@ -232,7 +258,8 @@ d_internal_set_span
   Gives a span of a file's text, "" for one not there.
 */
 static
-bool d_internal_set_span(
+bool
+d_internal_set_span(
     struct dj_awk_value*     _out,
     const struct dj_git_doc* _doc,
     size_t                   _start,
@@ -240,17 +267,22 @@ bool d_internal_set_span(
 )
 {
     size_t            length = 0u;
-    const char* const text   = d_git_doc_text(_doc, &length);
+    const char* const text   = d_git_doc_text(_doc,
+                                              &length);
 
     // a span not there is nothing
     if ( (_start == D_GIT_TEXT_NONE) ||
          (_end < _start) ||
          (_end > length) )
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
-    return d_awk_value_set_string(_out, &text[_start], _end - _start);
+    return d_awk_value_set_string(_out,
+                                  &text[_start],
+                                  _end - _start);
 }
 
 /*
@@ -258,7 +290,8 @@ d_internal_set_buffer
   Gives a buffer's text, which is freed; -1 for one memory ran out of.
 */
 static
-bool d_internal_set_buffer(
+bool
+d_internal_set_buffer(
     struct dj_host_git*   _host,
     struct dj_awk_value*  _out,
     struct dj_git_buffer* _buffer
@@ -269,7 +302,9 @@ bool d_internal_set_buffer(
     {
         d_git_buffer_free(_buffer);
 
-        return d_internal_fail(_host, _out, "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               "out of memory");
     }
 
     const bool set = d_awk_value_set_string(_out,
@@ -287,17 +322,21 @@ d_internal_set_hex
   Gives an object's name in hex.
 */
 static
-bool d_internal_set_hex(
+bool
+d_internal_set_hex(
     struct dj_awk_value*      _out,
     const struct dj_git_repo* _repo,
     const struct dj_git_oid*  _oid
 )
 {
-    char hex[(2u * D_GIT_OID_MOST) + 1u];
+    char hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
-    d_git_repo_hex(_repo, _oid, hex);
+    d_git_repo_hex(_repo,
+                   _oid,
+                   hex);
 
-    return d_internal_set_text(_out, hex);
+    return d_internal_set_text(_out,
+                               hex);
 }
 
 /*
@@ -305,7 +344,8 @@ d_internal_field
   A field's place among a table of names; `_count` for none.
 */
 static
-size_t d_internal_field(
+size_t
+d_internal_field(
     const char*        _field,
     const char* const* _names,
     size_t             _count
@@ -315,7 +355,8 @@ size_t d_internal_field(
     for (size_t at = 0u; at < _count; ++at)
     {
         // the field's
-        if (strcmp(_field, _names[at]) == 0)
+        if (strcmp(_field,
+                   _names[at]) == 0)
         {
             return at;
         }
@@ -329,16 +370,21 @@ d_internal_unknown_field
   Gives "" for a field not known, git_error() saying so.
 */
 static
-bool d_internal_unknown_field(
+bool
+d_internal_unknown_field(
     struct dj_host_git*  _host,
     struct dj_awk_value* _out,
     const char*          _field
 )
 {
-    (void)snprintf(_host->error, sizeof(_host->error), "no field %s",
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "no field %s",
                    _field);
 
-    return d_awk_value_set_string(_out, "", 0u);
+    return d_awk_value_set_string(_out,
+                                  "",
+                                  0u);
 }
 
 /*
@@ -347,7 +393,8 @@ d_internal_add_path
 control byte, a quote or a backslash.
 */
 static
-void d_internal_add_path(
+void
+d_internal_add_path(
     struct dj_git_buffer* _list,
     const char*           _path,
     size_t                _length
@@ -356,7 +403,8 @@ void d_internal_add_path(
     bool plain = true;
 
     // each byte, for one that needs quotes
-    for (size_t at = 0u; ( (plain) && (at < _length) ); ++at)
+    for (size_t at = 0u; ( (plain)        &&
+                           (at < _length) ); ++at)
     {
         const unsigned char byte = (unsigned char)_path[at];
 
@@ -369,11 +417,15 @@ void d_internal_add_path(
     // as it is, or quoted
     if (plain)
     {
-        (void)d_git_buffer_add(_list, _path, _length);
+        (void)d_git_buffer_add(_list,
+                               _path,
+                               _length);
     }
     else
     {
-        (void)d_git_text_quote_path(_list, _path, _length);
+        (void)d_git_text_quote_path(_list,
+                                    _path,
+                                    _length);
     }
 
     return;
@@ -384,7 +436,8 @@ d_internal_dup
   A string, allocated.
 */
 static
-char* d_internal_dup(
+char*
+d_internal_dup(
     const char* _text
 )
 {
@@ -394,7 +447,9 @@ char* d_internal_dup(
     // room for it
     if (copy)
     {
-        memcpy(copy, _text, length + 1u);
+        memcpy(copy,
+               _text,
+               length + 1u);
     }
 
     return copy;
@@ -405,17 +460,23 @@ d_internal_join
   Two paths with a `/` between, allocated.
 */
 static
-char* d_internal_join(
+char*
+d_internal_join(
     const char* _left,
     const char* _right
 )
 {
-    struct dj_git_buffer joined;
+    struct dj_git_buffer joined = {0};
 
-    memset(&joined, 0, sizeof(joined));
-    (void)d_git_buffer_add_text(&joined, _left);
-    (void)d_git_buffer_add_char(&joined, '/');
-    (void)d_git_buffer_add_text(&joined, _right);
+    memset(&joined,
+           0,
+           sizeof(joined));
+    (void)d_git_buffer_add_text(&joined,
+                                _left);
+    (void)d_git_buffer_add_char(&joined,
+                                '/');
+    (void)d_git_buffer_add_text(&joined,
+                                _right);
 
     return d_git_buffer_take(&joined);
 }
@@ -430,7 +491,8 @@ d_internal_slot_of
   What a handle names, or NULL, git_error() saying why.
 */
 static
-struct dj_internal_slot* d_internal_slot_of(
+struct dj_internal_slot*
+d_internal_slot_of(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle
 )
@@ -443,8 +505,10 @@ struct dj_internal_slot* d_internal_slot_of(
          ( (!_host->slots[handle - 1u].doc) &&
            (!_host->slots[handle - 1u].repo) ) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "nothing has the handle %s", d_internal_text(_handle));
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "nothing has the handle %s",
+                       d_internal_text(_handle));
 
         return NULL;
     }
@@ -458,19 +522,21 @@ d_internal_doc, d_internal_repo
 why.
 */
 static
-struct dj_git_doc* d_internal_doc(
+struct dj_git_doc*
+d_internal_doc(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle
 )
 {
     const struct dj_internal_slot* const slot = d_internal_slot_of(_host,
-                                                                  _handle);
+                                                                   _handle);
 
     // a repository's handle
     if ( (slot) &&
          (!slot->doc) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
                        "the handle %s is a repository's, not a file's",
                        d_internal_text(_handle));
     }
@@ -479,19 +545,21 @@ struct dj_git_doc* d_internal_doc(
 }
 
 static
-struct dj_git_repo* d_internal_repo(
+struct dj_git_repo*
+d_internal_repo(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle
 )
 {
     const struct dj_internal_slot* const slot = d_internal_slot_of(_host,
-                                                                  _handle);
+                                                                   _handle);
 
     // a file's handle
     if ( (slot) &&
          (!slot->repo) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
                        "the handle %s is a file's, not a repository's",
                        d_internal_text(_handle));
     }
@@ -504,7 +572,8 @@ d_internal_add_slot
   Keeps a file or a repository, and gives its handle.
 */
 static
-bool d_internal_add_slot(
+bool
+d_internal_add_slot(
     struct dj_host_git*  _host,
     struct dj_awk_value* _out,
     struct dj_git_doc*   _doc,
@@ -514,11 +583,12 @@ bool d_internal_add_slot(
     // room for one more
     if (_host->slot_count >= _host->slot_capacity)
     {
-        const size_t                  wanted = (_host->slot_capacity > 0u)
-                                               ? (_host->slot_capacity * 2u)
-                                               : 8u;
+        const size_t                   wanted = (_host->slot_capacity > 0u)
+                                                ? (_host->slot_capacity * 2u)
+                                                : 8u;
         struct dj_internal_slot* const grown  =
-            realloc(_host->slots, wanted * sizeof(*grown));
+            realloc(_host->slots,
+                    wanted * sizeof(*grown));
 
         // what cannot be kept is freed, and no handle given
         if (!grown)
@@ -526,7 +596,9 @@ bool d_internal_add_slot(
             d_git_doc_free(_doc);
             d_git_repo_free(_repo);
 
-            return d_internal_fail(_host, _out, "out of memory");
+            return d_internal_fail(_host,
+                                   _out,
+                                   "out of memory");
         }
 
         _host->slots         = grown;
@@ -537,7 +609,8 @@ bool d_internal_add_slot(
     _host->slots[_host->slot_count].repo = _repo;
     ++_host->slot_count;
 
-    return d_internal_set_number(_out, (double)_host->slot_count);
+    return d_internal_set_number(_out,
+                                 (double)_host->slot_count);
 }
 
 /*
@@ -545,7 +618,8 @@ d_internal_changed
   Gives 1 for a change kept, or -1 for one refused, the file saying why.
 */
 static
-bool d_internal_changed(
+bool
+d_internal_changed(
     struct dj_host_git*      _host,
     struct dj_awk_value*     _out,
     const struct dj_git_doc* _doc,
@@ -555,10 +629,13 @@ bool d_internal_changed(
     // refused: the file says why
     if (!_ok)
     {
-        return d_internal_fail(_host, _out, d_git_doc_problem(_doc));
+        return d_internal_fail(_host,
+                               _out,
+                               d_git_doc_problem(_doc));
     }
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
 /*
@@ -568,7 +645,8 @@ d_internal_record
 why, for no file or no such record.
 */
 static
-struct dj_git_doc* d_internal_record(
+struct dj_git_doc*
+d_internal_record(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _index,
@@ -576,8 +654,9 @@ struct dj_git_doc* d_internal_record(
     size_t*              _out_index
 )
 {
-    struct dj_git_doc* const doc   = d_internal_doc(_host, _handle);
-    const size_t            index = d_internal_index(_index);
+    struct dj_git_doc* const doc   = d_internal_doc(_host,
+                                                    _handle);
+    const size_t             index = d_internal_index(_index);
 
     // a file, and a record of it
     if ( (!doc) ||
@@ -587,8 +666,10 @@ struct dj_git_doc* d_internal_record(
         // a file there, and no such record
         if (doc)
         {
-            (void)snprintf(_host->error, sizeof(_host->error),
-                           "no record %s", d_internal_text(_index));
+            (void)snprintf(_host->error,
+                           sizeof(_host->error),
+                           "no record %s",
+                           d_internal_text(_index));
         }
 
         return NULL;
@@ -605,7 +686,8 @@ d_internal_entries_of, d_internal_problems_of
   How many records of a kind a file has.
 */
 static
-size_t d_internal_lines_of(
+size_t
+d_internal_lines_of(
     const struct dj_git_text* _text
 )
 {
@@ -613,7 +695,8 @@ size_t d_internal_lines_of(
 }
 
 static
-size_t d_internal_patterns_of(
+size_t
+d_internal_patterns_of(
     const struct dj_git_text* _text
 )
 {
@@ -621,7 +704,8 @@ size_t d_internal_patterns_of(
 }
 
 static
-size_t d_internal_sections_of(
+size_t
+d_internal_sections_of(
     const struct dj_git_text* _text
 )
 {
@@ -629,7 +713,8 @@ size_t d_internal_sections_of(
 }
 
 static
-size_t d_internal_entries_of(
+size_t
+d_internal_entries_of(
     const struct dj_git_text* _text
 )
 {
@@ -637,7 +722,8 @@ size_t d_internal_entries_of(
 }
 
 static
-size_t d_internal_problems_of(
+size_t
+d_internal_problems_of(
     const struct dj_git_text* _text
 )
 {
@@ -649,19 +735,23 @@ d_internal_count
   Gives how many records of a kind a file has.
 */
 static
-bool d_internal_count(
+bool
+d_internal_count(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _out,
     dj_internal_fn_count _count
 )
 {
-    const struct dj_git_doc* const doc = d_internal_doc(_host, _handle);
+    const struct dj_git_doc* const doc = d_internal_doc(_host,
+                                                        _handle);
 
     // a file open
     if (!doc)
     {
-        return d_internal_fail(_host, _out, _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               _host->error);
     }
 
     return d_internal_set_number(_out,
@@ -673,13 +763,16 @@ d_internal_repo_fail
   Gives -1, git_error() saying why the repository refused.
 */
 static
-bool d_internal_repo_fail(
+bool
+d_internal_repo_fail(
     struct dj_host_git*       _host,
     struct dj_awk_value*      _out,
     const struct dj_git_repo* _repo
 )
 {
-    return d_internal_fail(_host, _out, d_git_repo_problem(_repo));
+    return d_internal_fail(_host,
+                           _out,
+                           d_git_repo_problem(_repo));
 }
 
 
@@ -691,7 +784,8 @@ bool d_internal_repo_fail(
 d_internal_kind_arg
   The kind an argument names, or D_GIT_TEXT_OTHER, git_error() saying so.
 */
-static enum dj_git_text_kind
+static
+enum dj_git_text_kind
 d_internal_kind_arg(
     struct dj_host_git*  _host,
     struct dj_awk_value* _value
@@ -703,8 +797,10 @@ d_internal_kind_arg(
     // a name none is
     if (kind == D_GIT_TEXT_OTHER)
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "%s is not a kind of file git reads", name);
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s is not a kind of file git reads",
+                       name);
     }
 
     return kind;
@@ -715,7 +811,8 @@ git_open(path[, kind]), git_new(path[, kind[, text]])
   A file from disk, or of a text.
 */
 static
-bool d_internal_git_open(
+bool
+d_internal_git_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -724,11 +821,12 @@ bool d_internal_git_open(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const   host = _user;
-    const enum dj_git_text_kind kind = (_count > 1u)
-                                      ? d_internal_kind_arg(host, _args[1])
-                                      : D_GIT_TEXT_OTHER;
-    char                       why[512];
+    struct dj_host_git* const   host     = _user;
+    const enum dj_git_text_kind kind     = (_count > 1u)
+                                       ? d_internal_kind_arg(host,
+                                                             _args[1])
+                                       : D_GIT_TEXT_OTHER;
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -737,28 +835,41 @@ bool d_internal_git_open(
     if ( (_count > 1u) &&
          (kind == D_GIT_TEXT_OTHER) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    char* const path = d_internal_copy(_args[0], NULL);
+    char* const path = d_internal_copy(_args[0],
+                                       NULL);
 
     // a path that could not be copied
     if (!path)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    struct dj_git_doc* const doc = d_git_doc_read(path, kind, why,
-                                                 sizeof(why));
+    struct dj_git_doc* const doc = d_git_doc_read(path,
+                                                  kind,
+                                                  why,
+                                                  sizeof(why));
 
     free(path);
 
-    return (doc) ? d_internal_add_slot(host, _out, doc, NULL)
-                 : d_internal_fail(host, _out, why);
+    return (doc) ? d_internal_add_slot(host,
+                                       _out,
+                                       doc,
+                                       NULL)
+                 : d_internal_fail(host,
+                                   _out,
+                                   why);
 }
 
 static
-bool d_internal_git_new(
+bool
+d_internal_git_new(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -767,15 +878,16 @@ bool d_internal_git_new(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const   host   = _user;
-    const bool                 named  = ( (_count > 1u) &&
-                                          (d_internal_text(_args[1])[0]
-                                               != '\0') );
-    const enum dj_git_text_kind kind   = (named)
-                                        ? d_internal_kind_arg(host, _args[1])
-                                        : D_GIT_TEXT_OTHER;
-    size_t                     length = 0u;
-    char                       why[512];
+    struct dj_host_git* const   host     = _user;
+    const bool                  named    = ( (_count > 1u) &&
+                                             (d_internal_text(_args[1])[0]
+                                                  != '\0') );
+    const enum dj_git_text_kind kind     = (named)
+                                         ? d_internal_kind_arg(host,
+                                                               _args[1])
+                                         : D_GIT_TEXT_OTHER;
+    size_t                      length   = 0u;
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -784,31 +896,47 @@ bool d_internal_git_new(
     if ( (named) &&
          (kind == D_GIT_TEXT_OTHER) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    char* const path = d_internal_copy(_args[0], NULL);
-    char* const text = (_count > 2u) ? d_internal_copy(_args[2], &length)
+    char* const path = d_internal_copy(_args[0],
+                                       NULL);
+    char* const text = (_count > 2u) ? d_internal_copy(_args[2],
+                                                       &length)
                                      : NULL;
 
     // the arguments copied
-    if ( (!path) ||
-         ( (_count > 2u) && (!text) ) )
+    if ( (!path)     ||
+         ( (_count > 2u) &&
+           (!text) ) )
     {
         free(path);
         free(text);
 
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    struct dj_git_doc* const doc = d_git_doc_make(path, kind, text, length,
-                                                 why, sizeof(why));
+    struct dj_git_doc* const doc = d_git_doc_make(path,
+                                                  kind,
+                                                  text,
+                                                  length,
+                                                  why,
+                                                  sizeof(why));
 
     free(path);
     free(text);
 
-    return (doc) ? d_internal_add_slot(host, _out, doc, NULL)
-                 : d_internal_fail(host, _out, why);
+    return (doc) ? d_internal_add_slot(host,
+                                       _out,
+                                       doc,
+                                       NULL)
+                 : d_internal_fail(host,
+                                   _out,
+                                   why);
 }
 
 /*
@@ -817,7 +945,8 @@ git_save(f[, path])
 -1.
 */
 static
-bool d_internal_git_save(
+bool
+d_internal_git_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -826,9 +955,10 @@ bool d_internal_git_save(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const      host = _user;
-    const struct dj_git_doc* const doc  = d_internal_doc(host, _args[0]);
-    char                          why[512];
+    struct dj_host_git* const      host     = _user;
+    const struct dj_git_doc* const doc      = d_internal_doc(host,
+                                                             _args[0]);
+    char                           why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -836,31 +966,41 @@ bool d_internal_git_save(
     // a file open
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    char* const path = (_count > 1u) ? d_internal_copy(_args[1], NULL)
+    char* const path = (_count > 1u) ? d_internal_copy(_args[1],
+                                                       NULL)
                                      : NULL;
 
     // a path named, copied
     if ( (_count > 1u) &&
          (!path) )
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    const enum dj_git_saved saved = d_git_doc_save(doc, path, why,
-                                                  sizeof(why));
+    const enum dj_git_saved saved = d_git_doc_save(doc,
+                                                   path,
+                                                   why,
+                                                   sizeof(why));
 
     free(path);
 
     // why it was not saved
     if (saved == D_GIT_SAVE_FAILED)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_set_flag(_out, (saved == D_GIT_SAVE_WRITTEN));
+    return d_internal_set_flag(_out,
+                               (saved == D_GIT_SAVE_WRITTEN));
 }
 
 /*
@@ -868,7 +1008,8 @@ git_close(h)
   1, the file or repository let go of; 0 for nothing open.
 */
 static
-bool d_internal_git_close(
+bool
+d_internal_git_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -878,7 +1019,8 @@ bool d_internal_git_close(
 )
 {
     struct dj_host_git* const      host = _user;
-    struct dj_internal_slot* const slot = d_internal_slot_of(host, _args[0]);
+    struct dj_internal_slot* const slot = d_internal_slot_of(host,
+                                                             _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -893,7 +1035,8 @@ bool d_internal_git_close(
         slot->repo = NULL;
     }
 
-    return d_internal_set_flag(_out, (slot != NULL));
+    return d_internal_set_flag(_out,
+                               (slot != NULL));
 }
 
 /*
@@ -901,7 +1044,8 @@ git_error()
   Why the last failure failed.
 */
 static
-bool d_internal_git_error(
+bool
+d_internal_git_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -917,7 +1061,8 @@ bool d_internal_git_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_set_text(_out, host->error);
+    return d_internal_set_text(_out,
+                               host->error);
 }
 
 // dj_internal_about
@@ -934,7 +1079,8 @@ enum dj_internal_about
 d_internal_about_doc
   Gives a file's path, kind, text, or how many changes it has kept.
 */
-static bool
+static
+bool
 d_internal_about_doc(
     struct dj_host_git*    _host,
     struct dj_awk_value*   _handle,
@@ -942,28 +1088,36 @@ d_internal_about_doc(
     enum dj_internal_about _about
 )
 {
-    const struct dj_git_doc* const doc    = d_internal_doc(_host, _handle);
-    size_t                        length = 0u;
+    const struct dj_git_doc* const doc    = d_internal_doc(_host,
+                                                           _handle);
+    size_t                         length = 0u;
 
     // a file open
     if (!doc)
     {
-        return d_internal_fail(_host, _out, _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               _host->error);
     }
 
     // a table of what is asked
     switch (_about)
     {
         case D_INTERNAL_ABOUT_PATH:
-            return d_internal_set_text(_out, d_git_doc_path(doc));
+            return d_internal_set_text(_out,
+                                       d_git_doc_path(doc));
         case D_INTERNAL_ABOUT_KIND:
-            return d_internal_set_text(_out, d_git_text_kind_name(
-                                                 d_git_doc_kind(doc)));
+            return d_internal_set_text(_out,
+                                       d_git_text_kind_name(
+                                           d_git_doc_kind(doc)));
         case D_INTERNAL_ABOUT_TEXT:
         {
-            const char* const text = d_git_doc_text(doc, &length);
+            const char* const text = d_git_doc_text(doc,
+                                                    &length);
 
-            return d_internal_set_bytes(_out, text, length);
+            return d_internal_set_bytes(_out,
+                                        text,
+                                        length);
         }
         default:
             return d_internal_set_number(_out,
@@ -975,7 +1129,8 @@ d_internal_about_doc(
 git_path(f), git_kind(f), git_text(f), git_changes(f)
 */
 static
-bool d_internal_git_path(
+bool
+d_internal_git_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -988,11 +1143,15 @@ bool d_internal_git_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_PATH);
+    return d_internal_about_doc(_user,
+                                _args[0],
+                                _out,
+                                D_INTERNAL_ABOUT_PATH);
 }
 
 static
-bool d_internal_git_kind(
+bool
+d_internal_git_kind(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1005,11 +1164,15 @@ bool d_internal_git_kind(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_KIND);
+    return d_internal_about_doc(_user,
+                                _args[0],
+                                _out,
+                                D_INTERNAL_ABOUT_KIND);
 }
 
 static
-bool d_internal_git_text(
+bool
+d_internal_git_text(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1022,11 +1185,15 @@ bool d_internal_git_text(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_about_doc(_user, _args[0], _out, D_INTERNAL_ABOUT_TEXT);
+    return d_internal_about_doc(_user,
+                                _args[0],
+                                _out,
+                                D_INTERNAL_ABOUT_TEXT);
 }
 
 static
-bool d_internal_git_changes(
+bool
+d_internal_git_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1039,7 +1206,9 @@ bool d_internal_git_changes(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_about_doc(_user, _args[0], _out,
+    return d_internal_about_doc(_user,
+                                _args[0],
+                                _out,
                                 D_INTERNAL_ABOUT_CHANGES);
 }
 
@@ -1048,7 +1217,8 @@ git_kind_of(path)
   The kind a file's name says: ignore, attributes, config, or other.
 */
 static
-bool d_internal_git_kind_of(
+bool
+d_internal_git_kind_of(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1062,9 +1232,10 @@ bool d_internal_git_kind_of(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_set_text(_out, d_git_text_kind_name(
-                                         d_git_text_kind_of(
-                                             d_internal_text(_args[0]))));
+    return d_internal_set_text(_out,
+                               d_git_text_kind_name(
+                                   d_git_text_kind_of(
+                                       d_internal_text(_args[0]))));
 }
 
 /*
@@ -1072,7 +1243,8 @@ git_problems(f), git_problem(f, i, field)
   What git refuses in a file: line, what.
 */
 static
-bool d_internal_git_problems(
+bool
+d_internal_git_problems(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1085,11 +1257,15 @@ bool d_internal_git_problems(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_count(_user, _args[0], _out, d_internal_problems_of);
+    return d_internal_count(_user,
+                            _args[0],
+                            _out,
+                            d_internal_problems_of);
 }
 
 static
-bool d_internal_git_problem(
+bool
+d_internal_git_problem(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1098,12 +1274,15 @@ bool d_internal_git_problem(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "line", "what" };
+    static const char* const  fields[] = { "line", "what" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_problems_of, &index);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_problems_of,
+         &index);
 
     (void)_count;
     (void)_problem;
@@ -1112,21 +1291,29 @@ bool d_internal_git_problem(
     // a file, and a problem of it
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const struct dj_git_text* const         text    = d_git_doc_records(doc);
     const struct dj_git_text_problem* const problem = &text->problems[index];
-    const char* const                      field   = d_internal_text(_args[2]);
+    const char* const                       field   = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 2u))
+    switch (d_internal_field(field,
+                             fields,
+                             2u))
     {
         case 0:  return d_internal_set_number(_out,
                                               (double)(problem->line + 1u));
-        case 1:  return d_internal_set_text(_out, d_git_text_string(
-                                                      text, problem->what));
-        default: return d_internal_unknown_field(host, _out, field);
+        case 1:  return d_internal_set_text(_out,
+                                            d_git_text_string(
+                                                text,
+                                                problem->what));
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1139,7 +1326,8 @@ bool d_internal_git_problem(
 d_internal_line_kind_name
   A line's kind as a program names it.
 */
-static const char*
+static
+const char*
 d_internal_line_kind_name(
     enum dj_git_text_line_kind _kind
 )
@@ -1163,7 +1351,8 @@ git_lines(f), git_line(f, i, field)
 line is set - pattern, section, entry.
 */
 static
-bool d_internal_git_lines(
+bool
+d_internal_git_lines(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1176,11 +1365,15 @@ bool d_internal_git_lines(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_count(_user, _args[0], _out, d_internal_lines_of);
+    return d_internal_count(_user,
+                            _args[0],
+                            _out,
+                            d_internal_lines_of);
 }
 
 static
-bool d_internal_git_line(
+bool
+d_internal_git_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1189,13 +1382,16 @@ bool d_internal_git_line(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "kind", "text", "pattern",
-                                          "section", "entry" };
+    static const char* const  fields[] = { "kind", "text", "pattern",
+                                           "section", "entry" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_lines_of, &index);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_lines_of,
+         &index);
 
     (void)_count;
     (void)_problem;
@@ -1204,7 +1400,9 @@ bool d_internal_git_line(
     // a file, and a line of it
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const struct dj_git_text_line* const line =
@@ -1212,19 +1410,28 @@ bool d_internal_git_line(
     const char* const                   field = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 5u))
+    switch (d_internal_field(field,
+                             fields,
+                             5u))
     {
-        case 0:  return d_internal_set_text(_out, d_internal_line_kind_name(
-                                                      line->kind));
-        case 1:  return d_internal_set_span(_out, doc,
+        case 0:  return d_internal_set_text(_out,
+                                            d_internal_line_kind_name(
+                                                line->kind));
+        case 1:  return d_internal_set_span(_out,
+                                            doc,
                                             ( (index == 0u) &&
                                               (d_git_doc_records(doc)->bom) )
                                             ? 3u : line->start,
                                             line->end);
-        case 2:  return d_internal_set_index(_out, line->pattern);
-        case 3:  return d_internal_set_index(_out, line->section);
-        case 4:  return d_internal_set_index(_out, line->entry);
-        default: return d_internal_unknown_field(host, _out, field);
+        case 2:  return d_internal_set_index(_out,
+                                             line->pattern);
+        case 3:  return d_internal_set_index(_out,
+                                             line->section);
+        case 4:  return d_internal_set_index(_out,
+                                             line->entry);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1243,7 +1450,8 @@ d_internal_change_line
   Inserts, adds, sets or removes a line: the index, from 1, of the line
 made - 1 for one removed - or -1, the file saying why.
 */
-static bool
+static
+bool
 d_internal_change_line(
     struct dj_host_git*          _host,
     struct dj_awk_value**        _args,
@@ -1251,31 +1459,37 @@ d_internal_change_line(
     enum dj_internal_line_change _change
 )
 {
-    struct dj_git_doc* const doc   = d_internal_doc(_host, _args[0]);
-    const size_t            lines = (doc) ? d_git_doc_records(doc)->line_count
-                                          : 0u;
-    const size_t            index = (_change == D_INTERNAL_LINE_ADD)
-                                    ? (lines + 1u)
-                                    : d_internal_index(_args[1]);
-    const size_t            most  = ( (_change == D_INTERNAL_LINE_INSERT) ||
-                                      (_change == D_INTERNAL_LINE_ADD) )
-                                    ? (lines + 1u)
-                                    : lines;
+    struct dj_git_doc* const doc   = d_internal_doc(_host,
+                                                    _args[0]);
+    const size_t             lines = (doc) ? d_git_doc_records(doc)->line_count
+                                           : 0u;
+    const size_t             index = (_change == D_INTERNAL_LINE_ADD)
+                                     ? (lines + 1u)
+                                     : d_internal_index(_args[1]);
+    const size_t             most  = ( (_change == D_INTERNAL_LINE_INSERT) ||
+                                       (_change == D_INTERNAL_LINE_ADD) )
+                                     ? (lines + 1u)
+                                     : lines;
 
     // a file, and a line of it - or, to insert, the place past its last
     if ( (!doc) ||
          (index == 0u) ||
          (index > most) )
     {
-        return d_internal_fail(_host, _out, (doc) ? "no such line"
-                                                  : _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               (doc) ? "no such line"
+                                     : _host->error);
     }
 
     // a line removed
     if (_change == D_INTERNAL_LINE_REMOVE)
     {
-        return d_internal_changed(_host, _out, doc,
-                                  d_git_doc_remove_line(doc, index - 1u));
+        return d_internal_changed(_host,
+                                  _out,
+                                  doc,
+                                  d_git_doc_remove_line(doc,
+                                                        index - 1u));
     }
 
     char* const text = d_internal_copy(
@@ -1287,8 +1501,12 @@ d_internal_change_line(
     if (text)
     {
         made = (_change == D_INTERNAL_LINE_SET)
-               ? d_git_doc_set_line(doc, index - 1u, text)
-               : d_git_doc_insert_line(doc, index - 1u, text);
+               ? d_git_doc_set_line(doc,
+                                    index - 1u,
+                                    text)
+               : d_git_doc_insert_line(doc,
+                                       index - 1u,
+                                       text);
     }
 
     free(text);
@@ -1296,11 +1514,14 @@ d_internal_change_line(
     // why not
     if (made == D_GIT_TEXT_NONE)
     {
-        return d_internal_fail(_host, _out, (text) ? d_git_doc_problem(doc)
-                                                   : "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               (text) ? d_git_doc_problem(doc)
+                                      : "out of memory");
     }
 
-    return d_internal_set_index(_out, made);
+    return d_internal_set_index(_out,
+                                made);
 }
 
 /*
@@ -1308,7 +1529,8 @@ git_insert_line(f, before, text), git_add_line(f, text),
 git_set_line(f, i, text), git_remove_line(f, i)
 */
 static
-bool d_internal_git_insert_line(
+bool
+d_internal_git_insert_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1321,12 +1543,15 @@ bool d_internal_git_insert_line(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_line(_user, _args, _out,
+    return d_internal_change_line(_user,
+                                  _args,
+                                  _out,
                                   D_INTERNAL_LINE_INSERT);
 }
 
 static
-bool d_internal_git_add_line(
+bool
+d_internal_git_add_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1339,11 +1564,15 @@ bool d_internal_git_add_line(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_line(_user, _args, _out, D_INTERNAL_LINE_ADD);
+    return d_internal_change_line(_user,
+                                  _args,
+                                  _out,
+                                  D_INTERNAL_LINE_ADD);
 }
 
 static
-bool d_internal_git_set_line(
+bool
+d_internal_git_set_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1356,11 +1585,15 @@ bool d_internal_git_set_line(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_line(_user, _args, _out, D_INTERNAL_LINE_SET);
+    return d_internal_change_line(_user,
+                                  _args,
+                                  _out,
+                                  D_INTERNAL_LINE_SET);
 }
 
 static
-bool d_internal_git_remove_line(
+bool
+d_internal_git_remove_line(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1373,7 +1606,9 @@ bool d_internal_git_remove_line(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_line(_user, _args, _out,
+    return d_internal_change_line(_user,
+                                  _args,
+                                  _out,
                                   D_INTERNAL_LINE_REMOVE);
 }
 
@@ -1388,7 +1623,8 @@ git_patterns(f), git_pattern(f, i, field)
 directory, anywhere, quoted, macro, states.
 */
 static
-bool d_internal_git_patterns(
+bool
+d_internal_git_patterns(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1401,11 +1637,15 @@ bool d_internal_git_patterns(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_count(_user, _args[0], _out, d_internal_patterns_of);
+    return d_internal_count(_user,
+                            _args[0],
+                            _out,
+                            d_internal_patterns_of);
 }
 
 static
-bool d_internal_git_pattern(
+bool
+d_internal_git_pattern(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1414,15 +1654,18 @@ bool d_internal_git_pattern(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "line", "text", "pattern",
-                                          "negated", "directory",
-                                          "anywhere", "quoted", "macro",
-                                          "states" };
+    static const char* const  fields[] = { "line", "text", "pattern",
+                                           "negated", "directory",
+                                           "anywhere", "quoted", "macro",
+                                           "states" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_patterns_of, &index);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_patterns_of,
+         &index);
 
     (void)_count;
     (void)_problem;
@@ -1431,31 +1674,45 @@ bool d_internal_git_pattern(
     // a file, and a pattern of it
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const struct dj_git_text* const         text    = d_git_doc_records(doc);
     const struct dj_git_text_pattern* const pattern = &text->patterns[index];
-    const char* const                      field   = d_internal_text(_args[2]);
+    const char* const                       field   = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 9u))
+    switch (d_internal_field(field,
+                             fields,
+                             9u))
     {
         case 0:  return d_internal_set_number(_out,
                                               (double)(pattern->line + 1u));
-        case 1:  return d_internal_set_span(_out, doc, pattern->start,
+        case 1:  return d_internal_set_span(_out,
+                                            doc,
+                                            pattern->start,
                                             pattern->end);
-        case 2:  return d_internal_set_bytes(_out, &text->strings[
-                                                       pattern->text],
+        case 2:  return d_internal_set_bytes(_out,
+                                             &text->strings[
+                                                 pattern->text],
                                              pattern->length);
-        case 3:  return d_internal_set_flag(_out, pattern->negated);
-        case 4:  return d_internal_set_flag(_out, pattern->directory);
-        case 5:  return d_internal_set_flag(_out, pattern->anywhere);
-        case 6:  return d_internal_set_flag(_out, pattern->quoted);
-        case 7:  return d_internal_set_flag(_out, pattern->macro);
+        case 3:  return d_internal_set_flag(_out,
+                                            pattern->negated);
+        case 4:  return d_internal_set_flag(_out,
+                                            pattern->directory);
+        case 5:  return d_internal_set_flag(_out,
+                                            pattern->anywhere);
+        case 6:  return d_internal_set_flag(_out,
+                                            pattern->quoted);
+        case 7:  return d_internal_set_flag(_out,
+                                            pattern->macro);
         case 8:  return d_internal_set_number(_out,
                                               (double)pattern->attribute_count);
-        default: return d_internal_unknown_field(host, _out, field);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1463,7 +1720,8 @@ bool d_internal_git_pattern(
 d_internal_state_name
   A state as a program names it.
 */
-static const char*
+static
+const char*
 d_internal_state_name(
     enum dj_git_text_state _state
 )
@@ -1483,7 +1741,8 @@ git_state(f, i, n, field)
   The nth state of a pattern's line: name, state, value, text.
 */
 static
-bool d_internal_git_state(
+bool
+d_internal_git_state(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1492,13 +1751,16 @@ bool d_internal_git_state(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "name", "state", "value", "text" };
+    static const char* const  fields[] = { "name", "state", "value", "text" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_patterns_of, &index);
-    const size_t             nth      = d_internal_index(_args[2]);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_patterns_of,
+         &index);
+    const size_t              nth      = d_internal_index(_args[2]);
 
     (void)_count;
     (void)_problem;
@@ -1512,8 +1774,10 @@ bool d_internal_git_state(
          (nth == 0u) ||
          (nth > text->patterns[index].attribute_count) )
     {
-        return d_internal_fail(host, _out, (doc) ? "no such state"
-                                                 : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (doc) ? "no such state"
+                                     : host->error);
     }
 
     const struct dj_git_text_attribute* const state =
@@ -1521,17 +1785,28 @@ bool d_internal_git_state(
     const char* const                        field = d_internal_text(_args[3]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 4u))
+    switch (d_internal_field(field,
+                             fields,
+                             4u))
     {
-        case 0:  return d_internal_set_span(_out, doc, state->name_start,
+        case 0:  return d_internal_set_span(_out,
+                                            doc,
+                                            state->name_start,
                                             state->name_end);
-        case 1:  return d_internal_set_text(_out, d_internal_state_name(
-                                                      state->state));
-        case 2:  return d_internal_set_span(_out, doc, state->value_start,
+        case 1:  return d_internal_set_text(_out,
+                                            d_internal_state_name(
+                                                state->state));
+        case 2:  return d_internal_set_span(_out,
+                                            doc,
+                                            state->value_start,
                                             state->value_end);
-        case 3:  return d_internal_set_span(_out, doc, state->start,
+        case 3:  return d_internal_set_span(_out,
+                                            doc,
+                                            state->start,
                                             state->end);
-        default: return d_internal_unknown_field(host, _out, field);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1541,7 +1816,8 @@ git_set_state(f, i, state), git_remove_state(f, i, name)
 line, or every state of a name taken off it.
 */
 static
-bool d_internal_git_set_state(
+bool
+d_internal_git_set_state(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1551,13 +1827,15 @@ bool d_internal_git_set_state(
 )
 {
     struct dj_host_git* const host  = _user;
-    size_t                   index = 0u;
-    struct dj_git_doc* const  doc   = d_internal_record(host, _args[0],
-                                                       _args[1],
-                                                       d_internal_patterns_of,
-                                                       &index);
-    char* const              text  = (doc) ? d_internal_copy(_args[2], NULL)
-                                           : NULL;
+    size_t                    index = 0u;
+    struct dj_git_doc* const  doc   = d_internal_record(host,
+                                                        _args[0],
+                                                        _args[1],
+                                                        d_internal_patterns_of,
+                                                        &index);
+    char* const               text  = (doc) ? d_internal_copy(_args[2],
+                                                              NULL)
+                                            : NULL;
 
     (void)_count;
     (void)_problem;
@@ -1566,20 +1844,23 @@ bool d_internal_git_set_state(
     // a file, a pattern of it, and the state copied
     if (!text)
     {
-        return d_internal_fail(host, _out, (doc) ? "out of memory"
-                                                 : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : host->error);
     }
 
-    char* const                 equals = strchr(text, '=');
+    char* const                  equals = strchr(text,
+                                                 '=');
     const enum dj_git_text_state state  = (equals) ? D_GIT_TEXT_VALUE
-                                         : (text[0] == '-') ? D_GIT_TEXT_UNSET
-                                         : (text[0] == '!')
-                                           ? D_GIT_TEXT_UNSPECIFIED
-                                           : D_GIT_TEXT_SET;
-    const char* const           name   = ( (state == D_GIT_TEXT_UNSET) ||
-                                           (state == D_GIT_TEXT_UNSPECIFIED) )
-                                         ? &text[1]
-                                         : text;
+                                          : (text[0] == '-') ? D_GIT_TEXT_UNSET
+                                          : (text[0] == '!')
+                                            ? D_GIT_TEXT_UNSPECIFIED
+                                            : D_GIT_TEXT_SET;
+    const char* const            name   = ( (state == D_GIT_TEXT_UNSET) ||
+                                            (state == D_GIT_TEXT_UNSPECIFIED) )
+                                          ? &text[1]
+                                          : text;
 
     // a value apart from its name
     if (equals)
@@ -1587,16 +1868,23 @@ bool d_internal_git_set_state(
         *equals = '\0';
     }
 
-    const bool ok = d_git_doc_set_state(doc, index, name, state,
+    const bool ok = d_git_doc_set_state(doc,
+                                        index,
+                                        name,
+                                        state,
                                         (equals) ? (equals + 1) : NULL);
 
     free(text);
 
-    return d_internal_changed(host, _out, doc, ok);
+    return d_internal_changed(host,
+                              _out,
+                              doc,
+                              ok);
 }
 
 static
-bool d_internal_git_remove_state(
+bool
+d_internal_git_remove_state(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1606,13 +1894,15 @@ bool d_internal_git_remove_state(
 )
 {
     struct dj_host_git* const host  = _user;
-    size_t                   index = 0u;
-    struct dj_git_doc* const  doc   = d_internal_record(host, _args[0],
-                                                       _args[1],
-                                                       d_internal_patterns_of,
-                                                       &index);
-    char* const              name  = (doc) ? d_internal_copy(_args[2], NULL)
-                                           : NULL;
+    size_t                    index = 0u;
+    struct dj_git_doc* const  doc   = d_internal_record(host,
+                                                        _args[0],
+                                                        _args[1],
+                                                        d_internal_patterns_of,
+                                                        &index);
+    char* const               name  = (doc) ? d_internal_copy(_args[2],
+                                                              NULL)
+                                            : NULL;
 
     (void)_count;
     (void)_problem;
@@ -1621,15 +1911,22 @@ bool d_internal_git_remove_state(
     // a file, a pattern of it, and the name copied
     if (!name)
     {
-        return d_internal_fail(host, _out, (doc) ? "out of memory"
-                                                 : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : host->error);
     }
 
-    const bool ok = d_git_doc_remove_state(doc, index, name);
+    const bool ok = d_git_doc_remove_state(doc,
+                                           index,
+                                           name);
 
     free(name);
 
-    return d_internal_changed(host, _out, doc, ok);
+    return d_internal_changed(host,
+                              _out,
+                              doc,
+                              ok);
 }
 
 /*
@@ -1638,15 +1935,19 @@ d_internal_query_of
 slashes off.
 */
 static
-struct dj_git_text_query d_internal_query_of(
+struct dj_git_text_query
+d_internal_query_of(
     const char* _path
 )
 {
-    struct dj_git_text_query query;
-    size_t                  length = strlen(_path);
+    struct dj_git_text_query query  = {0};
+    size_t                   length = strlen(_path);
 
-    memset(&query, 0, sizeof(query));
-    query.directory = ( (length > 0u) && (_path[length - 1u] == '/') );
+    memset(&query,
+           0,
+           sizeof(query));
+    query.directory = ( (length > 0u)               &&
+                        (_path[length - 1u] == '/') );
 
     // the trailing slashes off
     while ( (length > 0u) &&
@@ -1667,11 +1968,12 @@ d_internal_file_scope
 macros counting.
 */
 static
-struct dj_git_text_scope d_internal_file_scope(
+struct dj_git_text_scope
+d_internal_file_scope(
     const struct dj_git_doc* _doc
 )
 {
-    struct dj_git_text_scope scope;
+    struct dj_git_text_scope scope = {0};
 
     scope.text   = d_git_doc_records(_doc);
     scope.base   = "";
@@ -1687,7 +1989,8 @@ git decides, a directory above the path first; an attribute file's the
 last that matches it; D_GIT_TEXT_NONE for none.
 */
 static
-size_t d_internal_file_match(
+size_t
+d_internal_file_match(
     const struct dj_git_doc* _doc,
     const char*              _path,
     bool*                    _out_ignored
@@ -1695,16 +1998,20 @@ size_t d_internal_file_match(
 {
     const struct dj_git_text_scope scope = d_internal_file_scope(_doc);
     const struct dj_git_text_query query = d_internal_query_of(_path);
-    struct dj_git_text_match       match;
+    struct dj_git_text_match       match = {0};
 
     *_out_ignored = false;
 
     // an ignore file decides as git does
     if (scope.text->kind == D_GIT_TEXT_IGNORE)
     {
-        const bool decided = d_git_text_ignored(&scope, 1u, &query, &match);
+        const bool decided = d_git_text_ignored(&scope,
+                                                1u,
+                                                &query,
+                                                &match);
 
-        *_out_ignored = ( (decided) && (match.ignored) );
+        *_out_ignored = ( (decided)       &&
+                          (match.ignored) );
 
         return (decided) ? match.pattern : D_GIT_TEXT_NONE;
     }
@@ -1713,7 +2020,9 @@ size_t d_internal_file_match(
     for (size_t at = scope.text->pattern_count; at > 0u; --at)
     {
         // one that matches
-        if (d_git_text_matches(&scope, at - 1u, &query))
+        if (d_git_text_matches(&scope,
+                               at - 1u,
+                               &query))
         {
             return at - 1u;
         }
@@ -1727,7 +2036,8 @@ git_match(f, path)
   The pattern that decides a path, from 1; 0 for none.
 */
 static
-bool d_internal_git_match(
+bool
+d_internal_git_match(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1737,8 +2047,9 @@ bool d_internal_git_match(
 )
 {
     struct dj_host_git* const      host    = _user;
-    const struct dj_git_doc* const doc     = d_internal_doc(host, _args[0]);
-    bool                          ignored = false;
+    const struct dj_git_doc* const doc     = d_internal_doc(host,
+                                                            _args[0]);
+    bool                           ignored = false;
 
     (void)_count;
     (void)_problem;
@@ -1747,12 +2058,16 @@ bool d_internal_git_match(
     // a file open
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_index(_out, d_internal_file_match(
-                                          doc, d_internal_text(_args[1]),
-                                          &ignored));
+    return d_internal_set_index(_out,
+                                d_internal_file_match(
+                                    doc,
+                                    d_internal_text(_args[1]),
+                                    &ignored));
 }
 
 
@@ -1766,7 +2081,8 @@ git_sections(f), git_section(f, i, field)
 entries, first.
 */
 static
-bool d_internal_git_sections(
+bool
+d_internal_git_sections(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1779,11 +2095,15 @@ bool d_internal_git_sections(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_count(_user, _args[0], _out, d_internal_sections_of);
+    return d_internal_count(_user,
+                            _args[0],
+                            _out,
+                            d_internal_sections_of);
 }
 
 static
-bool d_internal_git_section(
+bool
+d_internal_git_section(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1792,14 +2112,17 @@ bool d_internal_git_section(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "name", "subsection", "prefix",
-                                          "line", "legacy", "entries",
-                                          "first" };
+    static const char* const  fields[] = { "name", "subsection", "prefix",
+                                           "line", "legacy", "entries",
+                                           "first" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_sections_of, &index);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_sections_of,
+         &index);
 
     (void)_count;
     (void)_problem;
@@ -1808,32 +2131,46 @@ bool d_internal_git_section(
     // a file, and a section of it
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const struct dj_git_text* const         text    = d_git_doc_records(doc);
     const struct dj_git_text_section* const section = &text->sections[index];
-    const char* const                      prefix  =
-        d_git_text_string(text, section->prefix);
-    const char* const                      dot     = strchr(prefix, '.');
-    const char* const                      field   = d_internal_text(_args[2]);
+    const char* const                       prefix  =
+        d_git_text_string(text,
+                          section->prefix);
+    const char* const                       dot     = strchr(prefix,
+                                                             '.');
+    const char* const                       field   = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 7u))
+    switch (d_internal_field(field,
+                             fields,
+                             7u))
     {
-        case 0:  return d_internal_set_span(_out, doc, section->name_start,
+        case 0:  return d_internal_set_span(_out,
+                                            doc,
+                                            section->name_start,
                                             section->name_end);
-        case 1:  return d_internal_set_text(_out, (dot) ? (dot + 1) : "");
-        case 2:  return d_internal_set_text(_out, prefix);
+        case 1:  return d_internal_set_text(_out,
+                                            (dot) ? (dot + 1) : "");
+        case 2:  return d_internal_set_text(_out,
+                                            prefix);
         case 3:  return d_internal_set_number(_out,
                                               (double)(section->line + 1u));
-        case 4:  return d_internal_set_flag(_out, section->legacy);
+        case 4:  return d_internal_set_flag(_out,
+                                            section->legacy);
         case 5:  return d_internal_set_number(_out,
                                               (double)section->entry_count);
-        case 6:  return d_internal_set_index(_out, (section->entry_count > 0u)
-                                                   ? section->first_entry
-                                                   : D_GIT_TEXT_NONE);
-        default: return d_internal_unknown_field(host, _out, field);
+        case 6:  return d_internal_set_index(_out,
+                                             (section->entry_count > 0u)
+                                             ? section->first_entry
+                                             : D_GIT_TEXT_NONE);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1843,7 +2180,8 @@ git_entries(f), git_entry(f, i, field)
 last_line, section, text.
 */
 static
-bool d_internal_git_entries(
+bool
+d_internal_git_entries(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1856,11 +2194,15 @@ bool d_internal_git_entries(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_count(_user, _args[0], _out, d_internal_entries_of);
+    return d_internal_count(_user,
+                            _args[0],
+                            _out,
+                            d_internal_entries_of);
 }
 
 static
-bool d_internal_git_entry(
+bool
+d_internal_git_entry(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1869,14 +2211,17 @@ bool d_internal_git_entry(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "key", "name", "value",
-                                          "has_value", "raw", "line",
-                                          "last_line", "section", "text" };
+    static const char* const  fields[] = { "key", "name", "value",
+                                           "has_value", "raw", "line",
+                                           "last_line", "section", "text" };
     struct dj_host_git* const host     = _user;
-    size_t                   index    = 0u;
+    size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-                                            host, _args[0], _args[1],
-                                            d_internal_entries_of, &index);
+         host,
+         _args[0],
+         _args[1],
+         d_internal_entries_of,
+         &index);
 
     (void)_count;
     (void)_problem;
@@ -1885,34 +2230,51 @@ bool d_internal_git_entry(
     // a file, and an entry of it
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const struct dj_git_text* const       text  = d_git_doc_records(doc);
     const struct dj_git_text_entry* const entry = &text->entries[index];
-    const char* const                    field = d_internal_text(_args[2]);
+    const char* const                     field = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 9u))
+    switch (d_internal_field(field,
+                             fields,
+                             9u))
     {
-        case 0:  return d_internal_set_text(_out, d_git_text_string(
-                                                      text, entry->key));
-        case 1:  return d_internal_set_span(_out, doc, entry->name_start,
+        case 0:  return d_internal_set_text(_out,
+                                            d_git_text_string(
+                                                text,
+                                                entry->key));
+        case 1:  return d_internal_set_span(_out,
+                                            doc,
+                                            entry->name_start,
                                             entry->name_end);
-        case 2:  return d_internal_set_text(_out, d_git_text_string(
-                                                      text, entry->value));
+        case 2:  return d_internal_set_text(_out,
+                                            d_git_text_string(
+                                                text,
+                                                entry->value));
         case 3:  return d_internal_set_flag(_out,
                                             (entry->value != D_GIT_TEXT_NONE));
-        case 4:  return d_internal_set_span(_out, doc, entry->value_start,
+        case 4:  return d_internal_set_span(_out,
+                                            doc,
+                                            entry->value_start,
                                             entry->value_end);
         case 5:  return d_internal_set_number(_out,
                                               (double)(entry->line + 1u));
         case 6:  return d_internal_set_number(_out,
                                               (double)(entry->last_line + 1u));
-        case 7:  return d_internal_set_index(_out, entry->section);
-        case 8:  return d_internal_set_span(_out, doc, entry->start,
+        case 7:  return d_internal_set_index(_out,
+                                             entry->section);
+        case 8:  return d_internal_set_span(_out,
+                                            doc,
+                                            entry->start,
                                             entry->end);
-        default: return d_internal_unknown_field(host, _out, field);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -1923,20 +2285,24 @@ d_internal_canonical
 NULL for one git refuses.
 */
 static
-char* d_internal_canonical(
+char*
+d_internal_canonical(
     const char* _name,
     bool        _section
 )
 {
-    struct dj_git_buffer canonical;
+    struct dj_git_buffer canonical = {0};
 
-    memset(&canonical, 0, sizeof(canonical));
+    memset(&canonical,
+           0,
+           sizeof(canonical));
 
     // a key, as git takes one
     if (!_section)
     {
         // one git refuses
-        if (!d_git_text_key(&canonical, _name))
+        if (!d_git_text_key(&canonical,
+                            _name))
         {
             d_git_buffer_free(&canonical);
 
@@ -1946,7 +2312,8 @@ char* d_internal_canonical(
         return d_git_buffer_take(&canonical);
     }
 
-    const char* const dot    = strchr(_name, '.');
+    const char* const dot    = strchr(_name,
+                                      '.');
     const size_t      length = (dot) ? (size_t)(dot - _name) : strlen(_name);
 
     // the section's name in lower case, the subsection as it is
@@ -1955,12 +2322,14 @@ char* d_internal_canonical(
         const char byte = _name[at];
 
         (void)d_git_buffer_add_char(&canonical,
-                                    ( (byte >= 'A') && (byte <= 'Z') )
+                                    ( (byte >= 'A') &&
+                                      (byte <= 'Z') )
                                     ? (char)(byte + ('a' - 'A'))
                                     : byte);
     }
 
-    (void)d_git_buffer_add_text(&canonical, (dot) ? dot : "");
+    (void)d_git_buffer_add_text(&canonical,
+                                (dot) ? dot : "");
 
     return d_git_buffer_take(&canonical);
 }
@@ -1971,7 +2340,8 @@ git_find_entry(f, key[, after]), git_find_section(f, name[, after])
 none.
 */
 static
-bool d_internal_find(
+bool
+d_internal_find(
     struct dj_host_git*   _host,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1979,15 +2349,18 @@ bool d_internal_find(
     bool                  _section
 )
 {
-    const struct dj_git_doc* const doc   = d_internal_doc(_host, _args[0]);
-    const size_t                  after = (_count > 2u)
-                                          ? d_internal_index(_args[2])
-                                          : 0u;
+    const struct dj_git_doc* const doc   = d_internal_doc(_host,
+                                                          _args[0]);
+    const size_t                   after = (_count > 2u)
+                                           ? d_internal_index(_args[2])
+                                           : 0u;
 
     // a file open
     if (!doc)
     {
-        return d_internal_fail(_host, _out, _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               _host->error);
     }
 
     char* const  name  = d_internal_canonical(d_internal_text(_args[1]),
@@ -1996,17 +2369,21 @@ bool d_internal_find(
     const size_t found = (!name) ? D_GIT_TEXT_NONE
                          : (_section)
                            ? d_git_text_find_section(d_git_doc_records(doc),
-                                                     name, from)
+                                                     name,
+                                                     from)
                            : d_git_text_find_entry(d_git_doc_records(doc),
-                                                   name, from);
+                                                   name,
+                                                   from);
 
     free(name);
 
-    return d_internal_set_index(_out, found);
+    return d_internal_set_index(_out,
+                                found);
 }
 
 static
-bool d_internal_git_find_entry(
+bool
+d_internal_git_find_entry(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2018,11 +2395,16 @@ bool d_internal_git_find_entry(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_find(_user, _args, _count, _out, false);
+    return d_internal_find(_user,
+                           _args,
+                           _count,
+                           _out,
+                           false);
 }
 
 static
-bool d_internal_git_find_section(
+bool
+d_internal_git_find_section(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2034,7 +2416,11 @@ bool d_internal_git_find_section(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_find(_user, _args, _count, _out, true);
+    return d_internal_find(_user,
+                           _args,
+                           _count,
+                           _out,
+                           true);
 }
 
 // dj_internal_config_change
@@ -2053,61 +2439,81 @@ d_internal_change_config
   Sets, adds or unsets a key, or renames or removes a section, as git
 config does: 1, or -1, the file saying why.
 */
-static bool
+static
+bool
 d_internal_change_config(
     struct dj_host_git*            _host,
     struct dj_awk_value**          _args,
-    size_t                        _count,
+    size_t                         _count,
     struct dj_awk_value*           _out,
     enum dj_internal_config_change _change
 )
 {
-    struct dj_git_doc* const doc   = d_internal_doc(_host, _args[0]);
-    char* const             name  = (doc) ? d_internal_copy(_args[1], NULL)
-                                          : NULL;
-    const bool              other = ( (_change != D_INTERNAL_CONFIG_UNSET) &&
-                                      (_change != D_INTERNAL_CONFIG_REMOVE) );
-    char* const             value = ( (name) && (other) )
-                                    ? d_internal_copy(_args[2], NULL)
-                                    : NULL;
-    bool                    ok    = false;
+    struct dj_git_doc* const doc   = d_internal_doc(_host,
+                                                    _args[0]);
+    char* const              name  = (doc) ? d_internal_copy(_args[1],
+                                                             NULL)
+                                           : NULL;
+    const bool               other = ( (_change != D_INTERNAL_CONFIG_UNSET) &&
+                                       (_change != D_INTERNAL_CONFIG_REMOVE) );
+    char* const              value = ( (name)  &&
+                                       (other) )
+                                     ? d_internal_copy(_args[2],
+                                                       NULL)
+                                     : NULL;
+    bool                     ok    = false;
 
     // a file, and the arguments copied
-    if ( (!name) ||
-         ( (other) && (!value) ) )
+    if ( (!name)      ||
+         ( (other)  &&
+           (!value) ) )
     {
         free(name);
 
-        return d_internal_fail(_host, _out, (doc) ? "out of memory"
-                                                  : _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : _host->error);
     }
 
     // a table of the changes
     switch (_change)
     {
         case D_INTERNAL_CONFIG_SET:
-            ok = d_git_doc_set(doc, name, value);
+            ok = d_git_doc_set(doc,
+                               name,
+                               value);
             break;
         case D_INTERNAL_CONFIG_ADD:
-            ok = d_git_doc_add(doc, name, value);
+            ok = d_git_doc_add(doc,
+                               name,
+                               value);
             break;
         case D_INTERNAL_CONFIG_UNSET:
-            ok = d_git_doc_unset(doc, name, ( (_count > 2u) &&
-                                              (d_awk_value_is_true(
-                                                   _args[2])) ));
+            ok = d_git_doc_unset(doc,
+                                 name,
+                                 ( (_count > 2u) &&
+                                   (d_awk_value_is_true(
+                                        _args[2])) ));
             break;
         case D_INTERNAL_CONFIG_RENAME:
-            ok = d_git_doc_rename_section(doc, name, value);
+            ok = d_git_doc_rename_section(doc,
+                                          name,
+                                          value);
             break;
         default:
-            ok = d_git_doc_remove_section(doc, name);
+            ok = d_git_doc_remove_section(doc,
+                                          name);
             break;
     }
 
     free(name);
     free(value);
 
-    return d_internal_changed(_host, _out, doc, ok);
+    return d_internal_changed(_host,
+                              _out,
+                              doc,
+                              ok);
 }
 
 /*
@@ -2115,7 +2521,8 @@ git_set(f, key, value), git_add(f, key, value), git_unset(f, key[, all]),
 git_rename_section(f, name, to), git_remove_section(f, name)
 */
 static
-bool d_internal_git_set(
+bool
+d_internal_git_set(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2127,12 +2534,16 @@ bool d_internal_git_set(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_config(_user, _args, _count, _out,
+    return d_internal_change_config(_user,
+                                    _args,
+                                    _count,
+                                    _out,
                                     D_INTERNAL_CONFIG_SET);
 }
 
 static
-bool d_internal_git_add(
+bool
+d_internal_git_add(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2144,12 +2555,16 @@ bool d_internal_git_add(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_config(_user, _args, _count, _out,
+    return d_internal_change_config(_user,
+                                    _args,
+                                    _count,
+                                    _out,
                                     D_INTERNAL_CONFIG_ADD);
 }
 
 static
-bool d_internal_git_unset(
+bool
+d_internal_git_unset(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2161,12 +2576,16 @@ bool d_internal_git_unset(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_config(_user, _args, _count, _out,
+    return d_internal_change_config(_user,
+                                    _args,
+                                    _count,
+                                    _out,
                                     D_INTERNAL_CONFIG_UNSET);
 }
 
 static
-bool d_internal_git_rename_section(
+bool
+d_internal_git_rename_section(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2178,12 +2597,16 @@ bool d_internal_git_rename_section(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_config(_user, _args, _count, _out,
+    return d_internal_change_config(_user,
+                                    _args,
+                                    _count,
+                                    _out,
                                     D_INTERNAL_CONFIG_RENAME);
 }
 
 static
-bool d_internal_git_remove_section(
+bool
+d_internal_git_remove_section(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2195,7 +2618,10 @@ bool d_internal_git_remove_section(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_config(_user, _args, _count, _out,
+    return d_internal_change_config(_user,
+                                    _args,
+                                    _count,
+                                    _out,
                                     D_INTERNAL_CONFIG_REMOVE);
 }
 
@@ -2204,7 +2630,8 @@ git_set_entry(f, i[, value]), git_remove_entry(f, i)
   One entry given a value - its name alone without one - or taken away.
 */
 static
-bool d_internal_change_entry(
+bool
+d_internal_change_entry(
     struct dj_host_git*   _host,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2212,33 +2639,48 @@ bool d_internal_change_entry(
     bool                  _remove
 )
 {
-    size_t                  index = 0u;
-    struct dj_git_doc* const doc   = d_internal_record(_host, _args[0],
-                                                      _args[1],
-                                                      d_internal_entries_of,
-                                                      &index);
-    char* const             value = ( (doc) && (!_remove) && (_count > 2u) )
-                                    ? d_internal_copy(_args[2], NULL)
-                                    : NULL;
+    size_t                   index = 0u;
+    struct dj_git_doc* const doc   = d_internal_record(_host,
+                                                       _args[0],
+                                                       _args[1],
+                                                       d_internal_entries_of,
+                                                       &index);
+    char* const              value = ( (doc)         &&
+                                       (!_remove)    &&
+                                       (_count > 2u) )
+                                     ? d_internal_copy(_args[2],
+                                                       NULL)
+                                     : NULL;
 
     // a file, an entry of it, and a value copied when one is given
-    if ( (!doc) ||
-         ( (!_remove) && (_count > 2u) && (!value) ) )
+    if ( (!doc)       ||
+         ( (!_remove)    &&
+           (_count > 2u) &&
+           (!value) ) )
     {
-        return d_internal_fail(_host, _out, (doc) ? "out of memory"
-                                                  : _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : _host->error);
     }
 
-    const bool ok = (_remove) ? d_git_doc_remove_entry(doc, index)
-                              : d_git_doc_set_entry(doc, index, value);
+    const bool ok = (_remove) ? d_git_doc_remove_entry(doc,
+                                                       index)
+                              : d_git_doc_set_entry(doc,
+                                                    index,
+                                                    value);
 
     free(value);
 
-    return d_internal_changed(_host, _out, doc, ok);
+    return d_internal_changed(_host,
+                              _out,
+                              doc,
+                              ok);
 }
 
 static
-bool d_internal_git_set_entry(
+bool
+d_internal_git_set_entry(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2250,11 +2692,16 @@ bool d_internal_git_set_entry(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_entry(_user, _args, _count, _out, false);
+    return d_internal_change_entry(_user,
+                                   _args,
+                                   _count,
+                                   _out,
+                                   false);
 }
 
 static
-bool d_internal_git_remove_entry(
+bool
+d_internal_git_remove_entry(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2266,7 +2713,11 @@ bool d_internal_git_remove_entry(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_change_entry(_user, _args, _count, _out, true);
+    return d_internal_change_entry(_user,
+                                   _args,
+                                   _count,
+                                   _out,
+                                   true);
 }
 
 
@@ -2279,7 +2730,8 @@ d_internal_values_add
   A value kept among a key's.
 */
 static
-void d_internal_values_add(
+void
+d_internal_values_add(
     struct dj_internal_values* _values,
     const char*                _value
 )
@@ -2318,7 +2770,8 @@ that ran out.
 here.
 */
 static
-bool d_internal_values_of(
+bool
+d_internal_values_of(
     struct dj_host_git*        _host,
     struct dj_awk_value*       _handle,
     const char*                _key,
@@ -2326,11 +2779,13 @@ bool d_internal_values_of(
 )
 {
     const struct dj_internal_slot* const slot = d_internal_slot_of(_host,
-                                                                  _handle);
-    char* const                         key  = d_internal_canonical(_key,
-                                                                    false);
+                                                                   _handle);
+    char* const                          key  = d_internal_canonical(_key,
+                                                                     false);
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // something open, and a key git takes
     if ( (!slot) ||
@@ -2339,8 +2794,10 @@ bool d_internal_values_of(
         // open: the key is why
         if (slot)
         {
-            (void)snprintf(_host->error, sizeof(_host->error),
-                           "%s is a key git refuses", _key);
+            (void)snprintf(_host->error,
+                           sizeof(_host->error),
+                           "%s is a key git refuses",
+                           _key);
         }
 
         free(key);
@@ -2353,25 +2810,34 @@ bool d_internal_values_of(
                                           : NULL;
 
     // a file's entries of the key
-    for (size_t at = (text) ? d_git_text_find_entry(text, key,
+    for (size_t at = (text) ? d_git_text_find_entry(text,
+                                                    key,
                                                     D_GIT_TEXT_NONE)
                             : D_GIT_TEXT_NONE;
          at != D_GIT_TEXT_NONE;
-         at = d_git_text_find_entry(text, key, at))
+         at = d_git_text_find_entry(text,
+                                    key,
+                                    at))
     {
-        d_internal_values_add(_out, d_git_text_string(
-                                        text, text->entries[at].value));
+        d_internal_values_add(_out,
+                              d_git_text_string(
+                                  text,
+                                  text->entries[at].value));
     }
 
     // a repository's settings of the key
-    for (size_t at = (slot->repo) ? d_git_repo_find_setting(slot->repo, key,
+    for (size_t at = (slot->repo) ? d_git_repo_find_setting(slot->repo,
+                                                            key,
                                                             D_GIT_REPO_NONE)
                                   : D_GIT_REPO_NONE;
          at != D_GIT_REPO_NONE;
-         at = d_git_repo_find_setting(slot->repo, key, at))
+         at = d_git_repo_find_setting(slot->repo,
+                                      key,
+                                      at))
     {
-        d_internal_values_add(_out, d_git_repo_setting(slot->repo,
-                                                       at)->value);
+        d_internal_values_add(_out,
+                              d_git_repo_setting(slot->repo,
+                                                 at)->value);
     }
 
     free(key);
@@ -2380,7 +2846,9 @@ bool d_internal_values_of(
     if (_out->failed)
     {
         free(_out->items);
-        (void)snprintf(_host->error, sizeof(_host->error), "out of memory");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "out of memory");
 
         return false;
     }
@@ -2406,7 +2874,8 @@ default - 0 unless given - for a key with none; -1 for a value git would
 refuse, a name alone among them for a number.
 */
 static
-bool d_internal_read_typed(
+bool
+d_internal_read_typed(
     struct dj_host_git*              _host,
     struct dj_awk_value*             _out,
     const struct dj_internal_values* _values,
@@ -2423,23 +2892,32 @@ bool d_internal_read_typed(
     // none: the default, or 0
     if (_values->count == 0u)
     {
-        return d_internal_set_number(_out, (_default)
-                                           ? d_awk_value_number(_default)
-                                           : 0.0);
+        return d_internal_set_number(_out,
+                                     (_default)
+                                     ? d_awk_value_number(_default)
+                                     : 0.0);
     }
 
     // a boolean
     if (_boolean)
     {
-        return (d_git_text_bool(last, &flag))
-               ? d_internal_set_flag(_out, flag)
-               : d_internal_fail(_host, _out, "a boolean git would refuse");
+        return (d_git_text_bool(last,
+                                &flag))
+               ? d_internal_set_flag(_out,
+                                     flag)
+               : d_internal_fail(_host,
+                                 _out,
+                                 "a boolean git would refuse");
     }
 
     return ( (last) &&
-             (d_git_text_int(last, &number)) )
-           ? d_internal_set_number(_out, (double)number)
-           : d_internal_fail(_host, _out, "a number git would refuse");
+             (d_git_text_int(last,
+                             &number)) )
+           ? d_internal_set_number(_out,
+                                   (double)number)
+           : d_internal_fail(_host,
+                             _out,
+                             "a number git would refuse");
 }
 
 /*
@@ -2447,57 +2925,74 @@ d_internal_read_config
   Gives a key's last value, every value a line each, how many, or the last
 as a boolean or a number.
 */
-static bool
+static
+bool
 d_internal_read_config(
     struct dj_host_git*          _host,
     struct dj_awk_value**        _args,
-    size_t                      _count,
+    size_t                       _count,
     struct dj_awk_value*         _out,
     enum dj_internal_config_read _read
 )
 {
-    char* const              key = d_internal_copy(_args[1], NULL);
-    struct dj_internal_values values;
-    struct dj_git_buffer      all;
-    bool                     set = false;
+    char* const               key    = d_internal_copy(_args[1],
+                                                       NULL);
+    struct dj_internal_values values = {0};
+    struct dj_git_buffer      all    = {0};
+    bool                      set    = false;
 
     // the key copied, and its values
     if ( (!key) ||
-         (!d_internal_values_of(_host, _args[0], key, &values)) )
+         (!d_internal_values_of(_host,
+                                _args[0],
+                                key,
+                                &values)) )
     {
         free(key);
 
-        return d_internal_fail(_host, _out, (key) ? _host->error
-                                                  : "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               (key) ? _host->error
+                                     : "out of memory");
     }
 
-    memset(&all, 0, sizeof(all));
+    memset(&all,
+           0,
+           sizeof(all));
     free(key);
 
     // a table of what is read
     switch (_read)
     {
         case D_INTERNAL_READ_LAST:
-            set = d_internal_set_text(_out, (values.count > 0u)
-                                            ? values.items[values.count - 1u]
-                                            : "");
+            set = d_internal_set_text(_out,
+                                      (values.count > 0u)
+                                      ? values.items[values.count - 1u]
+                                      : "");
             break;
         case D_INTERNAL_READ_ALL:
             // each value, a line
             for (size_t at = 0u; at < values.count; ++at)
             {
-                (void)d_git_buffer_add_text(&all, (values.items[at])
-                                                  ? values.items[at] : "");
-                (void)d_git_buffer_add_char(&all, '\n');
+                (void)d_git_buffer_add_text(&all,
+                                            (values.items[at])
+                                            ? values.items[at] : "");
+                (void)d_git_buffer_add_char(&all,
+                                            '\n');
             }
 
-            set = d_internal_set_buffer(_host, _out, &all);
+            set = d_internal_set_buffer(_host,
+                                        _out,
+                                        &all);
             break;
         case D_INTERNAL_READ_COUNT:
-            set = d_internal_set_number(_out, (double)values.count);
+            set = d_internal_set_number(_out,
+                                        (double)values.count);
             break;
         default:
-            set = d_internal_read_typed(_host, _out, &values,
+            set = d_internal_read_typed(_host,
+                                        _out,
+                                        &values,
                                         (_count > 2u) ? _args[2] : NULL,
                                         (_read == D_INTERNAL_READ_BOOL));
             break;
@@ -2513,7 +3008,8 @@ git_config(h, key), git_config_all(h, key), git_config_count(h, key),
 git_config_bool(h, key[, default]), git_config_int(h, key[, default])
 */
 static
-bool d_internal_git_config(
+bool
+d_internal_git_config(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2525,12 +3021,16 @@ bool d_internal_git_config(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_read_config(_user, _args, _count, _out,
+    return d_internal_read_config(_user,
+                                  _args,
+                                  _count,
+                                  _out,
                                   D_INTERNAL_READ_LAST);
 }
 
 static
-bool d_internal_git_config_all(
+bool
+d_internal_git_config_all(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2542,12 +3042,16 @@ bool d_internal_git_config_all(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_read_config(_user, _args, _count, _out,
+    return d_internal_read_config(_user,
+                                  _args,
+                                  _count,
+                                  _out,
                                   D_INTERNAL_READ_ALL);
 }
 
 static
-bool d_internal_git_config_count(
+bool
+d_internal_git_config_count(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2559,12 +3063,16 @@ bool d_internal_git_config_count(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_read_config(_user, _args, _count, _out,
+    return d_internal_read_config(_user,
+                                  _args,
+                                  _count,
+                                  _out,
                                   D_INTERNAL_READ_COUNT);
 }
 
 static
-bool d_internal_git_config_bool(
+bool
+d_internal_git_config_bool(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2576,12 +3084,16 @@ bool d_internal_git_config_bool(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_read_config(_user, _args, _count, _out,
+    return d_internal_read_config(_user,
+                                  _args,
+                                  _count,
+                                  _out,
                                   D_INTERNAL_READ_BOOL);
 }
 
 static
-bool d_internal_git_config_int(
+bool
+d_internal_git_config_int(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2593,7 +3105,10 @@ bool d_internal_git_config_int(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_read_config(_user, _args, _count, _out,
+    return d_internal_read_config(_user,
+                                  _args,
+                                  _count,
+                                  _out,
                                   D_INTERNAL_READ_INT);
 }
 
@@ -2608,7 +3123,8 @@ git_wildmatch(pattern, text[, flags])
 casefold.
 */
 static
-bool d_internal_git_wildmatch(
+bool
+d_internal_git_wildmatch(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2618,14 +3134,17 @@ bool d_internal_git_wildmatch(
 )
 {
     struct dj_host_git* const host    = _user;
-    size_t                   length  = 0u;
-    char* const              pattern = d_internal_copy(_args[0], &length);
-    const char* const        flags   = (_count > 2u)
-                                       ? d_internal_text(_args[2])
-                                       : "";
-    const unsigned           wanted  =
-        ( (strstr(flags, "pathname")) ? D_GIT_TEXT_PATHNAME : 0u ) |
-        ( (strstr(flags, "casefold")) ? D_GIT_TEXT_CASEFOLD : 0u );
+    size_t                    length  = 0u;
+    char* const               pattern = d_internal_copy(_args[0],
+                                                        &length);
+    const char* const         flags   = (_count > 2u)
+                                        ? d_internal_text(_args[2])
+                                        : "";
+    const unsigned            wanted  =
+        ( (strstr(flags,
+                  "pathname")) ? D_GIT_TEXT_PATHNAME : 0u ) |
+        ( (strstr(flags,
+                  "casefold")) ? D_GIT_TEXT_CASEFOLD : 0u );
 
     (void)_problem;
     (void)_capacity;
@@ -2633,19 +3152,25 @@ bool d_internal_git_wildmatch(
     // the pattern copied
     if (!pattern)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
     size_t            text_length = 0u;
-    const char* const text        = d_awk_value_text(_args[1], NULL,
+    const char* const text        = d_awk_value_text(_args[1],
+                                                     NULL,
                                                      &text_length);
-    const bool        matched     = d_git_text_wildmatch(pattern, length,
-                                                         text, text_length,
+    const bool        matched     = d_git_text_wildmatch(pattern,
+                                                         length,
+                                                         text,
+                                                         text_length,
                                                          wanted);
 
     free(pattern);
 
-    return d_internal_set_flag(_out, matched);
+    return d_internal_set_flag(_out,
+                               matched);
 }
 
 /*
@@ -2653,7 +3178,8 @@ git_key(key)
   A key as git compares keys; "" for one git refuses.
 */
 static
-bool d_internal_git_key(
+bool
+d_internal_git_key(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2662,8 +3188,10 @@ bool d_internal_git_key(
     size_t                _capacity
 )
 {
-    char* const key = d_internal_canonical(d_internal_text(_args[0]), false);
-    const bool  set = d_internal_set_text(_out, key);
+    char* const key = d_internal_canonical(d_internal_text(_args[0]),
+                                           false);
+    const bool  set = d_internal_set_text(_out,
+                                          key);
 
     (void)_user;
     (void)_count;
@@ -2691,7 +3219,8 @@ d_internal_quote
 writes a path, or unquoted from C's quotes; -1 for text not quoted, or
 badly.
 */
-static bool
+static
+bool
 d_internal_quote(
     struct dj_host_git*      _host,
     struct dj_awk_value*     _in,
@@ -2699,29 +3228,39 @@ d_internal_quote(
     enum dj_internal_quoting _quoting
 )
 {
-    size_t              length = 0u;
-    char* const         text   = d_internal_copy(_in, &length);
-    struct dj_git_buffer quoted;
-    size_t              used   = 0u;
-    bool                ok     = false;
+    size_t               length = 0u;
+    char* const          text   = d_internal_copy(_in,
+                                                  &length);
+    struct dj_git_buffer quoted = {0};
+    size_t               used   = 0u;
+    bool                 ok     = false;
 
-    memset(&quoted, 0, sizeof(quoted));
+    memset(&quoted,
+           0,
+           sizeof(quoted));
 
     // a table of the quotings
     switch ( (text) ? _quoting : D_INTERNAL_UNQUOTE )
     {
         case D_INTERNAL_QUOTE_VALUE:
-            ok = d_git_text_quote_value(&quoted, text);
+            ok = d_git_text_quote_value(&quoted,
+                                        text);
             break;
         case D_INTERNAL_QUOTE_SUBSECTION:
-            ok = d_git_text_quote_subsection(&quoted, text);
+            ok = d_git_text_quote_subsection(&quoted,
+                                             text);
             break;
         case D_INTERNAL_QUOTE_PATH:
-            ok = d_git_text_quote_path(&quoted, text, length);
+            ok = d_git_text_quote_path(&quoted,
+                                       text,
+                                       length);
             break;
         default:
             ok = ( (text) &&
-                   (d_git_text_unquote(&quoted, text, length, &used)) &&
+                   (d_git_text_unquote(&quoted,
+                                       text,
+                                       length,
+                                       &used)) &&
                    (used == length) );
             break;
     }
@@ -2733,12 +3272,16 @@ d_internal_quote(
     {
         d_git_buffer_free(&quoted);
 
-        return d_internal_fail(_host, _out, (text) ? "not quoted as git "
-                                                     "quotes text"
-                                                   : "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               (text) ? "not quoted as git "
+                                        "quotes text"
+                                      : "out of memory");
     }
 
-    return d_internal_set_buffer(_host, _out, &quoted);
+    return d_internal_set_buffer(_host,
+                                 _out,
+                                 &quoted);
 }
 
 /*
@@ -2746,7 +3289,8 @@ git_quote_value(value), git_quote_subsection(name), git_quote_path(path),
 git_unquote(text)
 */
 static
-bool d_internal_git_quote_value(
+bool
+d_internal_git_quote_value(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2759,11 +3303,15 @@ bool d_internal_git_quote_value(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_quote(_user, _args[0], _out, D_INTERNAL_QUOTE_VALUE);
+    return d_internal_quote(_user,
+                            _args[0],
+                            _out,
+                            D_INTERNAL_QUOTE_VALUE);
 }
 
 static
-bool d_internal_git_quote_subsection(
+bool
+d_internal_git_quote_subsection(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2776,12 +3324,15 @@ bool d_internal_git_quote_subsection(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_quote(_user, _args[0], _out,
+    return d_internal_quote(_user,
+                            _args[0],
+                            _out,
                             D_INTERNAL_QUOTE_SUBSECTION);
 }
 
 static
-bool d_internal_git_quote_path(
+bool
+d_internal_git_quote_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2794,11 +3345,15 @@ bool d_internal_git_quote_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_quote(_user, _args[0], _out, D_INTERNAL_QUOTE_PATH);
+    return d_internal_quote(_user,
+                            _args[0],
+                            _out,
+                            D_INTERNAL_QUOTE_PATH);
 }
 
 static
-bool d_internal_git_unquote(
+bool
+d_internal_git_unquote(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2811,7 +3366,10 @@ bool d_internal_git_unquote(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_quote(_user, _args[0], _out, D_INTERNAL_UNQUOTE);
+    return d_internal_quote(_user,
+                            _args[0],
+                            _out,
+                            D_INTERNAL_UNQUOTE);
 }
 
 
@@ -2824,7 +3382,8 @@ git_repo([path])
   The repository a path - the working directory's, without one - is in.
 */
 static
-bool d_internal_git_repo(
+bool
+d_internal_git_repo(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2833,11 +3392,12 @@ bool d_internal_git_repo(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host = _user;
-    char* const              path = (_count > 0u)
-                                    ? d_internal_copy(_args[0], NULL)
-                                    : NULL;
-    char                     why[512];
+    struct dj_host_git* const host     = _user;
+    char* const               path     = (_count > 0u)
+                                     ? d_internal_copy(_args[0],
+                                                       NULL)
+                                     : NULL;
+    char                      why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -2846,19 +3406,28 @@ bool d_internal_git_repo(
     if ( (_count > 0u) &&
          (!path) )
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
     struct dj_git_repo* const repo = d_git_repo_open(
-                                        ( (path) && (path[0] != '\0') )
-                                        ? path
-                                        : ".",
-                                        why, sizeof(why));
+        ( (path)            &&
+          (path[0] != '\0') )
+        ? path
+        : ".",
+        why,
+        sizeof(why));
 
     free(path);
 
-    return (repo) ? d_internal_add_slot(host, _out, NULL, repo)
-                  : d_internal_fail(host, _out, why);
+    return (repo) ? d_internal_add_slot(host,
+                                        _out,
+                                        NULL,
+                                        repo)
+                  : d_internal_fail(host,
+                                    _out,
+                                    why);
 }
 
 // d_internal_place
@@ -2876,7 +3445,8 @@ d_internal_place_of
   Gives a repository's directory, common directory, work tree - "" for a
 bare one - or its hash's name.
 */
-static bool
+static
+bool
 d_internal_place_of(
     struct dj_host_git*    _host,
     struct dj_awk_value*   _handle,
@@ -2884,26 +3454,33 @@ d_internal_place_of(
     enum dj_internal_place _place
 )
 {
-    const struct dj_git_repo* const repo = d_internal_repo(_host, _handle);
+    const struct dj_git_repo* const repo = d_internal_repo(_host,
+                                                           _handle);
 
     // a repository open
     if (!repo)
     {
-        return d_internal_fail(_host, _out, _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               _host->error);
     }
 
     // a table of the places
     switch (_place)
     {
         case D_INTERNAL_PLACE_GIT_DIR:
-            return d_internal_set_text(_out, d_git_repo_git_dir(repo));
+            return d_internal_set_text(_out,
+                                       d_git_repo_git_dir(repo));
         case D_INTERNAL_PLACE_COMMON_DIR:
-            return d_internal_set_text(_out, d_git_repo_common_dir(repo));
+            return d_internal_set_text(_out,
+                                       d_git_repo_common_dir(repo));
         case D_INTERNAL_PLACE_WORK_TREE:
-            return d_internal_set_text(_out, d_git_repo_work_tree(repo));
+            return d_internal_set_text(_out,
+                                       d_git_repo_work_tree(repo));
         default:
-            return d_internal_set_text(_out, (d_git_repo_hash_size(repo)
-                                              == 32u) ? "sha256" : "sha1");
+            return d_internal_set_text(_out,
+                                       (d_git_repo_hash_size(repo)
+                                        == 32u) ? "sha256" : "sha1");
     }
 }
 
@@ -2911,7 +3488,8 @@ d_internal_place_of(
 git_dir(r), git_common_dir(r), git_work_tree(r), git_hash(r)
 */
 static
-bool d_internal_git_dir(
+bool
+d_internal_git_dir(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2924,12 +3502,15 @@ bool d_internal_git_dir(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_place_of(_user, _args[0], _out,
+    return d_internal_place_of(_user,
+                               _args[0],
+                               _out,
                                D_INTERNAL_PLACE_GIT_DIR);
 }
 
 static
-bool d_internal_git_common_dir(
+bool
+d_internal_git_common_dir(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2942,12 +3523,15 @@ bool d_internal_git_common_dir(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_place_of(_user, _args[0], _out,
+    return d_internal_place_of(_user,
+                               _args[0],
+                               _out,
                                D_INTERNAL_PLACE_COMMON_DIR);
 }
 
 static
-bool d_internal_git_work_tree(
+bool
+d_internal_git_work_tree(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2960,12 +3544,15 @@ bool d_internal_git_work_tree(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_place_of(_user, _args[0], _out,
+    return d_internal_place_of(_user,
+                               _args[0],
+                               _out,
                                D_INTERNAL_PLACE_WORK_TREE);
 }
 
 static
-bool d_internal_git_hash(
+bool
+d_internal_git_hash(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2978,7 +3565,10 @@ bool d_internal_git_hash(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_place_of(_user, _args[0], _out, D_INTERNAL_PLACE_HASH);
+    return d_internal_place_of(_user,
+                               _args[0],
+                               _out,
+                               D_INTERNAL_PLACE_HASH);
 }
 
 /*
@@ -2986,11 +3576,13 @@ d_internal_readable
   Whether a file can be opened to read.
 */
 static
-bool d_internal_readable(
+bool
+d_internal_readable(
     const char* _path
 )
 {
-    FILE* const file = (_path) ? fopen(_path, "rb") : NULL;
+    FILE* const file = (_path) ? fopen(_path,
+                                       "rb") : NULL;
 
     // one opened is closed
     if (file)
@@ -3008,7 +3600,8 @@ d_internal_global_file
 ~/.config - can be read; allocated.
 */
 static
-char* d_internal_global_file(void)
+char*
+d_internal_global_file(void)
 {
     const char* const named = getenv("GIT_CONFIG_GLOBAL");
     const char* const home  = getenv("HOME");
@@ -3020,12 +3613,17 @@ char* d_internal_global_file(void)
         return d_internal_dup(named);
     }
 
-    char* const user  = (home) ? d_internal_join(home, ".gitconfig") : NULL;
-    char* const base  = ( (xdg) && (xdg[0] != '\0') )
-                        ? d_internal_join(xdg, "git")
-                        : (home) ? d_internal_join(home, ".config/git")
+    char* const user  = (home) ? d_internal_join(home,
+                                                 ".gitconfig") : NULL;
+    char* const base  = ( (xdg)            &&
+                          (xdg[0] != '\0') )
+                        ? d_internal_join(xdg,
+                                          "git")
+                        : (home) ? d_internal_join(home,
+                                                   ".config/git")
                                  : NULL;
-    char* const other = (base) ? d_internal_join(base, "config") : NULL;
+    char* const other = (base) ? d_internal_join(base,
+                                                 "config") : NULL;
 
     free(base);
 
@@ -3051,7 +3649,8 @@ local's; global d_internal_global_file's; system GIT_CONFIG_SYSTEM's or
 /etc/gitconfig. Allocated; NULL for a scope none is.
 */
 static
-char* d_internal_config_path(
+char*
+d_internal_config_path(
     const struct dj_git_repo* _repo,
     const char*               _scope
 )
@@ -3059,32 +3658,42 @@ char* d_internal_config_path(
     bool              set      = false;
     bool              worktree = false;
     const char* const value    = d_git_repo_config(
-                                     _repo, "extensions.worktreeconfig", &set);
+        _repo,
+        "extensions.worktreeconfig",
+        &set);
     const char* const system   = getenv("GIT_CONFIG_SYSTEM");
 
     // a table of the scopes
-    if (strcmp(_scope, "global") == 0)
+    if (strcmp(_scope,
+               "global") == 0)
     {
         return d_internal_global_file();
     }
-    else if (strcmp(_scope, "system") == 0)
+    else if (strcmp(_scope,
+                    "system") == 0)
     {
         return d_internal_dup((system) ? system : "/etc/gitconfig");
     }
-    else if ( (strcmp(_scope, "worktree") == 0) &&
+    else if ( (strcmp(_scope,
+                      "worktree") == 0) &&
               (set) &&
-              (d_git_text_bool(value, &worktree)) &&
+              (d_git_text_bool(value,
+                               &worktree)) &&
               (worktree) )
     {
-        return d_internal_join(d_git_repo_git_dir(_repo), "config.worktree");
+        return d_internal_join(d_git_repo_git_dir(_repo),
+                               "config.worktree");
     }
-    else if ( (strcmp(_scope, "local") != 0) &&
-              (strcmp(_scope, "worktree") != 0) )
+    else if ( (strcmp(_scope,
+                      "local") != 0) &&
+              (strcmp(_scope,
+                      "worktree") != 0) )
     {
         return NULL;
     }
 
-    return d_internal_join(d_git_repo_common_dir(_repo), "config");
+    return d_internal_join(d_git_repo_common_dir(_repo),
+                           "config");
 }
 
 /*
@@ -3093,7 +3702,8 @@ git_config_file(r[, scope])
 to open and change.
 */
 static
-bool d_internal_git_config_file(
+bool
+d_internal_git_config_file(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3103,7 +3713,8 @@ bool d_internal_git_config_file(
 )
 {
     struct dj_host_git* const       host = _user;
-    const struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
+    const struct dj_git_repo* const repo = d_internal_repo(host,
+                                                           _args[0]);
 
     (void)_problem;
     (void)_capacity;
@@ -3111,14 +3722,20 @@ bool d_internal_git_config_file(
     // a repository open
     if (!repo)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    char* const path = d_internal_config_path(repo, (_count > 1u)
-                                                    ? d_internal_text(_args[1])
-                                                    : "local");
-    const bool  set  = (path) ? d_internal_set_text(_out, path)
-                              : d_internal_fail(host, _out, "no such scope");
+    char* const path = d_internal_config_path(repo,
+                                              (_count > 1u)
+                                              ? d_internal_text(_args[1])
+                                              : "local");
+    const bool  set  = (path) ? d_internal_set_text(_out,
+                                                    path)
+                              : d_internal_fail(host,
+                                                _out,
+                                                "no such scope");
 
     free(path);
 
@@ -3131,7 +3748,8 @@ git_settings(r), git_setting(r, i, field)
 line, scope, included.
 */
 static
-bool d_internal_git_settings(
+bool
+d_internal_git_settings(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3141,7 +3759,8 @@ bool d_internal_git_settings(
 )
 {
     struct dj_host_git* const       host = _user;
-    const struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
+    const struct dj_git_repo* const repo = d_internal_repo(host,
+                                                           _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -3150,14 +3769,18 @@ bool d_internal_git_settings(
     // a repository open
     if (!repo)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)d_git_repo_settings(repo));
+    return d_internal_set_number(_out,
+                                 (double)d_git_repo_settings(repo));
 }
 
 static
-bool d_internal_git_setting(
+bool
+d_internal_git_setting(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3166,18 +3789,20 @@ bool d_internal_git_setting(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "key", "value", "has_value",
-                                          "file", "line", "scope",
-                                          "included" };
-    static const char* const scopes[] = { "system", "global", "local",
-                                          "worktree", "command" };
-    struct dj_host_git* const       host    = _user;
-    const struct dj_git_repo* const repo    = d_internal_repo(host, _args[0]);
-    const size_t                   index   = d_internal_index(_args[1]);
-    const struct dj_git_setting*    setting = ( (repo) && (index > 0u) )
-                                             ? d_git_repo_setting(repo,
-                                                                  index - 1u)
-                                             : NULL;
+    static const char* const        fields[] = { "key", "value", "has_value",
+                                           "file", "line", "scope",
+                                           "included" };
+    static const char* const        scopes[] = { "system", "global", "local",
+                                           "worktree", "command" };
+    struct dj_host_git* const       host     = _user;
+    const struct dj_git_repo* const repo     = d_internal_repo(host,
+                                                               _args[0]);
+    const size_t                    index    = d_internal_index(_args[1]);
+    const struct dj_git_setting*    setting  = ( (repo)       &&
+                                                 (index > 0u) )
+                                              ? d_git_repo_setting(repo,
+                                                                   index - 1u)
+                                              : NULL;
 
     (void)_count;
     (void)_problem;
@@ -3186,23 +3811,36 @@ bool d_internal_git_setting(
     // a repository, and a setting of it
     if (!setting)
     {
-        return d_internal_fail(host, _out, (repo) ? "no such setting"
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? "no such setting"
+                                      : host->error);
     }
 
     const char* const field = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 7u))
+    switch (d_internal_field(field,
+                             fields,
+                             7u))
     {
-        case 0:  return d_internal_set_text(_out, setting->key);
-        case 1:  return d_internal_set_text(_out, setting->value);
-        case 2:  return d_internal_set_flag(_out, (setting->value != NULL));
-        case 3:  return d_internal_set_text(_out, setting->file);
-        case 4:  return d_internal_set_number(_out, (double)setting->line);
-        case 5:  return d_internal_set_text(_out, scopes[setting->scope]);
-        case 6:  return d_internal_set_flag(_out, setting->included);
-        default: return d_internal_unknown_field(host, _out, field);
+        case 0:  return d_internal_set_text(_out,
+                                            setting->key);
+        case 1:  return d_internal_set_text(_out,
+                                            setting->value);
+        case 2:  return d_internal_set_flag(_out,
+                                            (setting->value != NULL));
+        case 3:  return d_internal_set_text(_out,
+                                            setting->file);
+        case 4:  return d_internal_set_number(_out,
+                                              (double)setting->line);
+        case 5:  return d_internal_set_text(_out,
+                                            scopes[setting->scope]);
+        case 6:  return d_internal_set_flag(_out,
+                                            setting->included);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -3217,21 +3855,27 @@ d_internal_rev
 saying why, for nothing.
 */
 static
-bool d_internal_rev(
+bool
+d_internal_rev(
     struct dj_host_git*  _host,
     struct dj_git_repo*  _repo,
     struct dj_awk_value* _name,
     struct dj_git_oid*   _out
 )
 {
-    char* const name  = d_internal_copy(_name, NULL);
+    char* const name  = d_internal_copy(_name,
+                                        NULL);
     const bool  found = ( (name) &&
-                          (d_git_repo_rev(_repo, name, _out)) );
+                          (d_git_repo_rev(_repo,
+                                          name,
+                                          _out)) );
 
     // why not
     if (!found)
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "%s",
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s",
                        (name) ? d_git_repo_problem(_repo) : "out of memory");
     }
 
@@ -3246,7 +3890,8 @@ d_internal_peel
 a commit to its tree; false, git_error() saying why, for one that does
 not peel to it.
 */
-static bool
+static
+bool
 d_internal_peel(
     struct dj_host_git*     _host,
     struct dj_git_repo*     _repo,
@@ -3255,8 +3900,10 @@ d_internal_peel(
     struct dj_git_object*   _out
 )
 {
-    char       name[(2u * D_GIT_OID_MOST) + 16u];
-    const bool read = d_git_repo_read(_repo, _oid, _out);
+    char       name[(2u * D_GIT_OID_MOST) + 16u] = {0};
+    const bool read                              = d_git_repo_read(_repo,
+                                                                   _oid,
+                                                                   _out);
 
     // read, and of the type
     if ( (read) &&
@@ -3266,19 +3913,29 @@ d_internal_peel(
     }
 
     d_git_object_release(_out);
-    d_git_repo_hex(_repo, _oid, name);
-    (void)snprintf(&name[strlen(name)], 16u, "^{%s}",
+    d_git_repo_hex(_repo,
+                   _oid,
+                   name);
+    (void)snprintf(&name[strlen(name)],
+                   16u,
+                   "^{%s}",
                    d_git_object_type_name(_type));
 
     // peeled, and read
     if ( (read) &&
-         (d_git_repo_rev(_repo, name, _oid)) &&
-         (d_git_repo_read(_repo, _oid, _out)) )
+         (d_git_repo_rev(_repo,
+                         name,
+                         _oid)) &&
+         (d_git_repo_read(_repo,
+                          _oid,
+                          _out)) )
     {
         return true;
     }
 
-    (void)snprintf(_host->error, sizeof(_host->error), "%s",
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "%s",
                    d_git_repo_problem(_repo));
 
     return false;
@@ -3290,7 +3947,8 @@ git_rev(r, name), git_short(r, name[, least]), git_exists(r, name)
 makes it; or whether the repository holds it.
 */
 static
-bool d_internal_git_rev(
+bool
+d_internal_git_rev(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3300,8 +3958,9 @@ bool d_internal_git_rev(
 )
 {
     struct dj_host_git* const host = _user;
-    struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
-    struct dj_git_oid         oid;
+    struct dj_git_repo* const repo = d_internal_repo(host,
+                                                     _args[0]);
+    struct dj_git_oid         oid  = {0};
 
     (void)_count;
     (void)_problem;
@@ -3309,16 +3968,24 @@ bool d_internal_git_rev(
 
     // a repository, and what the revision names
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &oid)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &oid)) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_hex(_out, repo, &oid);
+    return d_internal_set_hex(_out,
+                              repo,
+                              &oid);
 }
 
 static
-bool d_internal_git_short(
+bool
+d_internal_git_short(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3327,35 +3994,48 @@ bool d_internal_git_short(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const size_t             least = (_count > 2u)
-                                     ? d_internal_index(_args[2])
-                                     : 0u;
-    struct dj_git_oid         oid;
-    char                     hex[(2u * D_GIT_OID_MOST) + 1u];
+    struct dj_host_git* const host                            = _user;
+    struct dj_git_repo* const repo                            = d_internal_repo(host,
+                                                                                _args[0]);
+    const size_t              least                           = (_count > 2u)
+                                                                ? d_internal_index(_args[2])
+                                                                : 0u;
+    struct dj_git_oid         oid                             = {0};
+    char                      hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
     (void)_problem;
     (void)_capacity;
 
     // a repository, and what the revision names
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &oid)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &oid)) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // its shortest name
-    if (!d_git_repo_abbreviate(repo, &oid, least, hex))
+    if (!d_git_repo_abbreviate(repo,
+                               &oid,
+                               least,
+                               hex))
     {
-        return d_internal_repo_fail(host, _out, repo);
+        return d_internal_repo_fail(host,
+                                    _out,
+                                    repo);
     }
 
-    return d_internal_set_text(_out, hex);
+    return d_internal_set_text(_out,
+                               hex);
 }
 
 static
-bool d_internal_git_exists(
+bool
+d_internal_git_exists(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3365,8 +4045,9 @@ bool d_internal_git_exists(
 )
 {
     struct dj_host_git* const host = _user;
-    struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
-    struct dj_git_oid         oid;
+    struct dj_git_repo* const repo = d_internal_repo(host,
+                                                     _args[0]);
+    struct dj_git_oid         oid  = {0};
 
     (void)_count;
     (void)_problem;
@@ -3375,13 +4056,18 @@ bool d_internal_git_exists(
     // a repository open
     if (!repo)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     return d_internal_set_flag(_out,
-                               ( (d_internal_rev(host, repo, _args[1],
+                               ( (d_internal_rev(host,
+                                                 repo,
+                                                 _args[1],
                                                  &oid)) &&
-                                 (d_git_repo_has(repo, &oid)) ));
+                                 (d_git_repo_has(repo,
+                                                 &oid)) ));
 }
 
 // dj_internal_object_part
@@ -3397,7 +4083,8 @@ enum dj_internal_object_part
 d_internal_object_part_of
   Gives an object's type, size or content.
 */
-static bool
+static
+bool
 d_internal_object_part_of(
     struct dj_host_git*          _host,
     struct dj_awk_value**        _args,
@@ -3405,26 +4092,38 @@ d_internal_object_part_of(
     enum dj_internal_object_part _part
 )
 {
-    struct dj_git_repo* const repo = d_internal_repo(_host, _args[0]);
-    struct dj_git_oid         oid;
-    struct dj_git_object      object;
-    bool                     set  = false;
+    struct dj_git_repo* const repo   = d_internal_repo(_host,
+                                                       _args[0]);
+    struct dj_git_oid         oid    = {0};
+    struct dj_git_object      object = {0};
+    bool                      set    = false;
 
-    memset(&object, 0, sizeof(object));
+    memset(&object,
+           0,
+           sizeof(object));
 
     // a repository, and what the revision names
     if ( (!repo) ||
-         (!d_internal_rev(_host, repo, _args[1], &oid)) )
+         (!d_internal_rev(_host,
+                          repo,
+                          _args[1],
+                          &oid)) )
     {
-        return d_internal_fail(_host, _out, _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               _host->error);
     }
 
     // the object read
-    if (!d_git_repo_read(repo, &oid, &object))
+    if (!d_git_repo_read(repo,
+                         &oid,
+                         &object))
     {
         d_git_object_release(&object);
 
-        return d_internal_repo_fail(_host, _out, repo);
+        return d_internal_repo_fail(_host,
+                                    _out,
+                                    repo);
     }
 
     // a table of the parts
@@ -3435,10 +4134,13 @@ d_internal_object_part_of(
                                       d_git_object_type_name(object.type));
             break;
         case D_INTERNAL_PART_SIZE:
-            set = d_internal_set_number(_out, (double)object.size);
+            set = d_internal_set_number(_out,
+                                        (double)object.size);
             break;
         default:
-            set = d_internal_set_bytes(_out, object.data, object.size);
+            set = d_internal_set_bytes(_out,
+                                       object.data,
+                                       object.size);
             break;
     }
 
@@ -3453,7 +4155,8 @@ git_type(r, name), git_size(r, name), git_cat(r, name)
 them.
 */
 static
-bool d_internal_git_type(
+bool
+d_internal_git_type(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3466,12 +4169,15 @@ bool d_internal_git_type(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_object_part_of(_user, _args, _out,
+    return d_internal_object_part_of(_user,
+                                     _args,
+                                     _out,
                                      D_INTERNAL_PART_TYPE);
 }
 
 static
-bool d_internal_git_size(
+bool
+d_internal_git_size(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3484,12 +4190,15 @@ bool d_internal_git_size(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_object_part_of(_user, _args, _out,
+    return d_internal_object_part_of(_user,
+                                     _args,
+                                     _out,
                                      D_INTERNAL_PART_SIZE);
 }
 
 static
-bool d_internal_git_cat(
+bool
+d_internal_git_cat(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3502,7 +4211,9 @@ bool d_internal_git_cat(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_object_part_of(_user, _args, _out,
+    return d_internal_object_part_of(_user,
+                                     _args,
+                                     _out,
                                      D_INTERNAL_PART_CONTENT);
 }
 
@@ -3513,7 +4224,8 @@ paragraph, blank lines before it passed over, its lines joined by a
 blank; and what follows it, the blank lines between passed over.
 */
 static
-bool d_internal_paragraphs(
+bool
+d_internal_paragraphs(
     struct dj_host_git*  _host,
     struct dj_awk_value* _out,
     const char*          _message,
@@ -3521,22 +4233,27 @@ bool d_internal_paragraphs(
     bool                 _body
 )
 {
-    struct dj_git_buffer subject;
-    size_t              at = 0u;
-    bool                blank = true;
+    struct dj_git_buffer subject = {0};
+    size_t               at      = 0u;
+    bool                 blank   = true;
 
-    memset(&subject, 0, sizeof(subject));
+    memset(&subject,
+           0,
+           sizeof(subject));
 
     // each line, until the paragraph's end past the first
     while (at < _length)
     {
-        const char* const end   = memchr(&_message[at], '\n', _length - at);
+        const char* const end   = memchr(&_message[at],
+                                         '\n',
+                                         _length - at);
         const size_t      stop  = (end) ? (size_t)(end - _message) : _length;
         size_t            first = at;
 
         // its blanks, to see whether it is a blank line
-        while ( (first < stop) &&
-                ( (_message[first] == ' ') || (_message[first] == '\t') ||
+        while ( (first < stop)                &&
+                ( (_message[first] == ' ')  ||
+                  (_message[first] == '\t') ||
                   (_message[first] == '\r') ) )
         {
             ++first;
@@ -3550,8 +4267,11 @@ bool d_internal_paragraphs(
         }
         else if (first < stop)
         {
-            (void)d_git_buffer_add_text(&subject, (blank) ? "" : " ");
-            (void)d_git_buffer_add(&subject, &_message[first], stop - first);
+            (void)d_git_buffer_add_text(&subject,
+                                        (blank) ? "" : " ");
+            (void)d_git_buffer_add(&subject,
+                                   &_message[first],
+                                   stop - first);
             blank = false;
         }
 
@@ -3561,20 +4281,26 @@ bool d_internal_paragraphs(
     // the subject; or the body, past the blank lines after it
     if (!_body)
     {
-        return d_internal_set_buffer(_host, _out, &subject);
+        return d_internal_set_buffer(_host,
+                                     _out,
+                                     &subject);
     }
 
     d_git_buffer_free(&subject);
 
     // the blank lines between
-    while ( (at < _length) &&
-            ( (_message[at] == '\n') || (_message[at] == '\r') ||
-              (_message[at] == ' ') || (_message[at] == '\t') ) )
+    while ( (at < _length)             &&
+            ( (_message[at] == '\n') ||
+              (_message[at] == '\r') ||
+              (_message[at] == ' ')  ||
+              (_message[at] == '\t') ) )
     {
         ++at;
     }
 
-    return d_internal_set_bytes(_out, &_message[at], _length - at);
+    return d_internal_set_bytes(_out,
+                                &_message[at],
+                                _length - at);
 }
 
 /*
@@ -3583,7 +4309,8 @@ d_internal_person_field
 the person's own: 0 the name, 1 the address, 2 the time, 3 the zone.
 */
 static
-bool d_internal_person_field(
+bool
+d_internal_person_field(
     struct dj_awk_value*        _out,
     const struct dj_git_person* _person,
     size_t                      _which
@@ -3592,12 +4319,16 @@ bool d_internal_person_field(
     // a table of a person's fields
     switch (_which)
     {
-        case 0:  return d_internal_set_bytes(_out, _person->name,
+        case 0:  return d_internal_set_bytes(_out,
+                                             _person->name,
                                              _person->name_length);
-        case 1:  return d_internal_set_bytes(_out, _person->email,
+        case 1:  return d_internal_set_bytes(_out,
+                                             _person->email,
                                              _person->email_length);
-        case 2:  return d_internal_set_number(_out, (double)_person->time);
-        default: return d_internal_set_text(_out, _person->zone);
+        case 2:  return d_internal_set_number(_out,
+                                              (double)_person->time);
+        default: return d_internal_set_text(_out,
+                                            _person->zone);
     }
 }
 
@@ -3606,27 +4337,36 @@ d_internal_parents
   Gives a commit's parents in hex, apart by blanks.
 */
 static
-bool d_internal_parents(
+bool
+d_internal_parents(
     struct dj_host_git*         _host,
     struct dj_awk_value*        _out,
     const struct dj_git_repo*   _repo,
     const struct dj_git_commit* _commit
 )
 {
-    struct dj_git_buffer parents;
-    char                hex[(2u * D_GIT_OID_MOST) + 1u];
+    struct dj_git_buffer parents                         = {0};
+    char                 hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
-    memset(&parents, 0, sizeof(parents));
+    memset(&parents,
+           0,
+           sizeof(parents));
 
     // each, in order
     for (size_t at = 0u; at < _commit->parent_count; ++at)
     {
-        d_git_repo_hex(_repo, &_commit->parents[at], hex);
-        (void)d_git_buffer_add_text(&parents, (at > 0u) ? " " : "");
-        (void)d_git_buffer_add_text(&parents, hex);
+        d_git_repo_hex(_repo,
+                       &_commit->parents[at],
+                       hex);
+        (void)d_git_buffer_add_text(&parents,
+                                    (at > 0u) ? " " : "");
+        (void)d_git_buffer_add_text(&parents,
+                                    hex);
     }
 
-    return d_internal_set_buffer(_host, _out, &parents);
+    return d_internal_set_buffer(_host,
+                                 _out,
+                                 &parents);
 }
 
 /*
@@ -3634,7 +4374,8 @@ d_internal_commit_field
   Gives a field of a commit parsed.
 */
 static
-bool d_internal_commit_field(
+bool
+d_internal_commit_field(
     struct dj_host_git*         _host,
     struct dj_awk_value*        _out,
     const struct dj_git_repo*   _repo,
@@ -3645,22 +4386,34 @@ bool d_internal_commit_field(
     // a table of the fields: the person's from 4, the message's from 12
     switch (_field)
     {
-        case 0:  return d_internal_set_text(_out, "");
-        case 1:  return d_internal_set_hex(_out, _repo, &_commit->tree);
-        case 2:  return d_internal_parents(_host, _out, _repo, _commit);
+        case 0:  return d_internal_set_text(_out,
+                                            "");
+        case 1:  return d_internal_set_hex(_out,
+                                           _repo,
+                                           &_commit->tree);
+        case 2:  return d_internal_parents(_host,
+                                           _out,
+                                           _repo,
+                                           _commit);
         case 3:  return d_internal_set_number(_out,
                                               (double)_commit->parent_count);
         case 4: case 5: case 6: case 7:
-                 return d_internal_person_field(_out, &_commit->author,
+                 return d_internal_person_field(_out,
+                                                &_commit->author,
                                                 _field - 4u);
         case 8: case 9: case 10: case 11:
-                 return d_internal_person_field(_out, &_commit->committer,
+                 return d_internal_person_field(_out,
+                                                &_commit->committer,
                                                 _field - 8u);
-        case 12: return d_internal_set_bytes(_out, _commit->encoding,
+        case 12: return d_internal_set_bytes(_out,
+                                             _commit->encoding,
                                              _commit->encoding_length);
-        case 13: return d_internal_set_bytes(_out, _commit->message,
+        case 13: return d_internal_set_bytes(_out,
+                                             _commit->message,
                                              _commit->message_length);
-        default: return d_internal_paragraphs(_host, _out, _commit->message,
+        default: return d_internal_paragraphs(_host,
+                                              _out,
+                                              _commit->message,
                                               _commit->message_length,
                                               (_field == 15u));
     }
@@ -3673,7 +4426,8 @@ author_email, author_time, author_zone, committer and its kin, encoding,
 message, subject, body.
 */
 static
-bool d_internal_git_commit(
+bool
+d_internal_git_commit(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3682,44 +4436,69 @@ bool d_internal_git_commit(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = {
+    static const char* const  fields[] = {
         "oid", "tree", "parents", "parent_count", "author", "author_email",
         "author_time", "author_zone", "committer", "committer_email",
         "committer_time", "committer_zone", "encoding", "message", "subject",
         "body" };
-    struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const char* const        field = d_internal_text(_args[2]);
-    const size_t             which = d_internal_field(field, fields, 16u);
-    struct dj_git_oid         oid;
-    struct dj_git_object      object;
-    struct dj_git_commit      commit;
+    struct dj_host_git* const host     = _user;
+    struct dj_git_repo* const repo     = d_internal_repo(host,
+                                                         _args[0]);
+    const char* const         field    = d_internal_text(_args[2]);
+    const size_t              which    = d_internal_field(field,
+                                                          fields,
+                                                          16u);
+    struct dj_git_oid         oid      = {0};
+    struct dj_git_object      object   = {0};
+    struct dj_git_commit      commit   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    memset(&object, 0, sizeof(object));
-    memset(&commit, 0, sizeof(commit));
+    memset(&object,
+           0,
+           sizeof(object));
+    memset(&commit,
+           0,
+           sizeof(commit));
 
     // a repository, a commit the revision names, a field of it
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &oid)) ||
-         (!d_internal_peel(host, repo, &oid, D_GIT_OBJECT_COMMIT, &object)) ||
-         (!d_git_repo_parse_commit(repo, &object, &commit)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &oid)) ||
+         (!d_internal_peel(host,
+                           repo,
+                           &oid,
+                           D_GIT_OBJECT_COMMIT,
+                           &object)) ||
+         (!d_git_repo_parse_commit(repo,
+                                   &object,
+                                   &commit)) )
     {
         d_git_commit_release(&commit);
         d_git_object_release(&object);
 
-        return d_internal_fail(host, _out, (repo) ? d_git_repo_problem(repo)
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? d_git_repo_problem(repo)
+                                      : host->error);
     }
 
     const bool set = (which == 16u)
-                     ? d_internal_unknown_field(host, _out, field)
+                     ? d_internal_unknown_field(host,
+                                                _out,
+                                                field)
                      : (which == 0u)
-                       ? d_internal_set_hex(_out, repo, &oid)
-                       : d_internal_commit_field(host, _out, repo, &commit,
+                       ? d_internal_set_hex(_out,
+                                            repo,
+                                            &oid)
+                       : d_internal_commit_field(host,
+                                                 _out,
+                                                 repo,
+                                                 &commit,
                                                  which);
 
     d_git_commit_release(&commit);
@@ -3734,7 +4513,8 @@ git_tag(r, name, field)
 tagger_time, tagger_zone, message.
 */
 static
-bool d_internal_git_tag(
+bool
+d_internal_git_tag(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3743,33 +4523,49 @@ bool d_internal_git_tag(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = {
+    static const char* const  fields[] = {
         "oid", "object", "type", "tag", "tagger", "tagger_email",
         "tagger_time", "tagger_zone", "message" };
-    struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const char* const        field = d_internal_text(_args[2]);
-    const size_t             which = d_internal_field(field, fields, 9u);
-    struct dj_git_oid         oid;
-    struct dj_git_object      object;
-    struct dj_git_tag         tag;
+    struct dj_host_git* const host     = _user;
+    struct dj_git_repo* const repo     = d_internal_repo(host,
+                                                         _args[0]);
+    const char* const         field    = d_internal_text(_args[2]);
+    const size_t              which    = d_internal_field(field,
+                                                          fields,
+                                                          9u);
+    struct dj_git_oid         oid      = {0};
+    struct dj_git_object      object   = {0};
+    struct dj_git_tag         tag      = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    memset(&object, 0, sizeof(object));
+    memset(&object,
+           0,
+           sizeof(object));
 
     // a repository, a tag the revision names
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &oid)) ||
-         (!d_internal_peel(host, repo, &oid, D_GIT_OBJECT_TAG, &object)) ||
-         (!d_git_repo_parse_tag(repo, &object, &tag)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &oid)) ||
+         (!d_internal_peel(host,
+                           repo,
+                           &oid,
+                           D_GIT_OBJECT_TAG,
+                           &object)) ||
+         (!d_git_repo_parse_tag(repo,
+                                &object,
+                                &tag)) )
     {
         d_git_object_release(&object);
 
-        return d_internal_fail(host, _out, (repo) ? d_git_repo_problem(repo)
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? d_git_repo_problem(repo)
+                                      : host->error);
     }
 
     bool set = false;
@@ -3777,20 +4573,32 @@ bool d_internal_git_tag(
     // a table of the fields: the tagger's from 4
     switch (which)
     {
-        case 0:  set = d_internal_set_hex(_out, repo, &oid);             break;
-        case 1:  set = d_internal_set_hex(_out, repo, &tag.object);      break;
-        case 2:  set = d_internal_set_text(_out, d_git_object_type_name(
-                                                     tag.type));         break;
-        case 3:  set = d_internal_set_bytes(_out, tag.name,
+        case 0:  set = d_internal_set_hex(_out,
+                                          repo,
+                                          &oid);             break;
+        case 1:  set = d_internal_set_hex(_out,
+                                          repo,
+                                          &tag.object);      break;
+        case 2:  set = d_internal_set_text(_out,
+                                           d_git_object_type_name(
+                                               tag.type));         break;
+        case 3:  set = d_internal_set_bytes(_out,
+                                            tag.name,
                                             tag.name_length);            break;
         case 4: case 5: case 6: case 7:
                  set = (tag.has_tagger)
-                       ? d_internal_person_field(_out, &tag.tagger,
+                       ? d_internal_person_field(_out,
+                                                 &tag.tagger,
                                                  which - 4u)
-                       : d_internal_set_text(_out, "");                  break;
-        case 8:  set = d_internal_set_bytes(_out, tag.message,
+                       : d_internal_set_text(_out,
+                                             "");
+                       break;
+        case 8:  set = d_internal_set_bytes(_out,
+                                            tag.message,
                                             tag.message_length);         break;
-        default: set = d_internal_unknown_field(host, _out, field);      break;
+        default: set = d_internal_unknown_field(host,
+                                                _out,
+                                                field);      break;
     }
 
     d_git_object_release(&object);
@@ -3806,7 +4614,8 @@ subtree's entries in place of its own, as ls-tree -r has it. False when a
 tree cannot be read.
 */
 static
-bool d_internal_list_tree(
+bool
+d_internal_list_tree(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _tree,
     struct dj_git_buffer*    _prefix,
@@ -3814,43 +4623,62 @@ bool d_internal_list_tree(
     struct dj_git_buffer*    _list
 )
 {
-    struct dj_git_object     tree;
-    struct dj_git_tree_entry entry;
-    size_t                  at    = 0u;
-    bool                    ok    = d_git_repo_read(_repo, _tree, &tree);
-    const size_t            stem  = _prefix->length;
-    char                    line[(2u * D_GIT_OID_MOST) + 32u];
-    char                    hex[(2u * D_GIT_OID_MOST) + 1u];
+    struct dj_git_object     tree                              = {0};
+    struct dj_git_tree_entry entry                             = {0};
+    size_t                   at                                = 0u;
+    bool                     ok                                = d_git_repo_read(_repo,
+                                                                                 _tree,
+                                                                                 &tree);
+    const size_t             stem                              = _prefix->length;
+    char                     line[(2u * D_GIT_OID_MOST) + 32u] = {0};
+    char                     hex[(2u * D_GIT_OID_MOST) + 1u]   = {0};
 
     // each entry, while the walk is sound
     while ( (ok) &&
-            (d_git_repo_tree_next(_repo, &tree, &at, &entry)) )
+            (d_git_repo_tree_next(_repo,
+                                  &tree,
+                                  &at,
+                                  &entry)) )
     {
         const bool subtree = (entry.mode == 040000u);
 
         _prefix->length = stem;
-        (void)d_git_buffer_add(_prefix, entry.name, entry.name_length);
+        (void)d_git_buffer_add(_prefix,
+                               entry.name,
+                               entry.name_length);
 
         // a subtree walked, deep; else the entry written
         if ( (subtree) &&
              (_deep) )
         {
-            (void)d_git_buffer_add_char(_prefix, '/');
-            ok = d_internal_list_tree(_repo, &entry.oid, _prefix, true,
+            (void)d_git_buffer_add_char(_prefix,
+                                        '/');
+            ok = d_internal_list_tree(_repo,
+                                      &entry.oid,
+                                      _prefix,
+                                      true,
                                       _list);
         }
         else
         {
-            d_git_repo_hex(_repo, &entry.oid, hex);
-            (void)snprintf(line, sizeof(line), "%06o %s %s\t",
+            d_git_repo_hex(_repo,
+                           &entry.oid,
+                           hex);
+            (void)snprintf(line,
+                           sizeof(line),
+                           "%06o %s %s\t",
                            (unsigned)entry.mode,
                            (subtree) ? "tree"
                                      : (entry.mode == 0160000u) ? "commit"
                                                                 : "blob",
                            hex);
-            (void)d_git_buffer_add_text(_list, line);
-            d_internal_add_path(_list, _prefix->text, _prefix->length);
-            (void)d_git_buffer_add_char(_list, '\n');
+            (void)d_git_buffer_add_text(_list,
+                                        line);
+            d_internal_add_path(_list,
+                                _prefix->text,
+                                _prefix->length);
+            (void)d_git_buffer_add_char(_list,
+                                        '\n');
         }
     }
 
@@ -3867,7 +4695,8 @@ git_tree(r, name[, deep])
 ls-tree -r, writes them.
 */
 static
-bool d_internal_git_tree(
+bool
+d_internal_git_tree(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3876,34 +4705,54 @@ bool d_internal_git_tree(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host = _user;
-    struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
-    const bool               deep = ( (_count > 2u) &&
-                                      (d_awk_value_is_true(_args[2])) );
-    struct dj_git_oid         oid;
-    struct dj_git_object      tree;
-    struct dj_git_buffer      prefix;
-    struct dj_git_buffer      list;
+    struct dj_host_git* const host   = _user;
+    struct dj_git_repo* const repo   = d_internal_repo(host,
+                                                       _args[0]);
+    const bool                deep   = ( (_count > 2u)                   &&
+                                         (d_awk_value_is_true(_args[2])) );
+    struct dj_git_oid         oid    = {0};
+    struct dj_git_object      tree   = {0};
+    struct dj_git_buffer      prefix = {0};
+    struct dj_git_buffer      list   = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    memset(&tree, 0, sizeof(tree));
-    memset(&prefix, 0, sizeof(prefix));
-    memset(&list, 0, sizeof(list));
+    memset(&tree,
+           0,
+           sizeof(tree));
+    memset(&prefix,
+           0,
+           sizeof(prefix));
+    memset(&list,
+           0,
+           sizeof(list));
 
     // a repository, and a tree the revision names
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &oid)) ||
-         (!d_internal_peel(host, repo, &oid, D_GIT_OBJECT_TREE, &tree)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &oid)) ||
+         (!d_internal_peel(host,
+                           repo,
+                           &oid,
+                           D_GIT_OBJECT_TREE,
+                           &tree)) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     d_git_object_release(&tree);
-    (void)d_git_buffer_add_text(&prefix, "");
+    (void)d_git_buffer_add_text(&prefix,
+                                "");
 
-    const bool listed = d_internal_list_tree(repo, &oid, &prefix, deep,
+    const bool listed = d_internal_list_tree(repo,
+                                             &oid,
+                                             &prefix,
+                                             deep,
                                              &list);
 
     d_git_buffer_free(&prefix);
@@ -3913,10 +4762,14 @@ bool d_internal_git_tree(
     {
         d_git_buffer_free(&list);
 
-        return d_internal_repo_fail(host, _out, repo);
+        return d_internal_repo_fail(host,
+                                    _out,
+                                    repo);
     }
 
-    return d_internal_set_buffer(host, _out, &list);
+    return d_internal_set_buffer(host,
+                                 _out,
+                                 &list);
 }
 
 /*
@@ -3925,7 +4778,8 @@ git_hash_object(r, content[, type])
 hash-object does, writing nothing.
 */
 static
-bool d_internal_git_hash_object(
+bool
+d_internal_git_hash_object(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3934,14 +4788,15 @@ bool d_internal_git_hash_object(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const     host = _user;
-    struct dj_git_repo* const     repo = d_internal_repo(host, _args[0]);
-    const enum dj_git_object_type type = (_count > 2u)
-                                        ? d_git_object_type_named(
-                                              d_internal_text(_args[2]))
-                                        : D_GIT_OBJECT_BLOB;
-    size_t                       length = 0u;
-    struct dj_git_oid             oid;
+    struct dj_host_git* const     host   = _user;
+    struct dj_git_repo* const     repo   = d_internal_repo(host,
+                                                           _args[0]);
+    const enum dj_git_object_type type   = (_count > 2u)
+                                         ? d_git_object_type_named(
+                                               d_internal_text(_args[2]))
+                                         : D_GIT_OBJECT_BLOB;
+    size_t                        length = 0u;
+    struct dj_git_oid             oid    = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -3950,15 +4805,25 @@ bool d_internal_git_hash_object(
     if ( (!repo) ||
          (type == D_GIT_OBJECT_NONE) )
     {
-        return d_internal_fail(host, _out, (repo) ? "no such type"
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? "no such type"
+                                      : host->error);
     }
 
-    const char* const content = d_awk_value_text(_args[1], NULL, &length);
+    const char* const content = d_awk_value_text(_args[1],
+                                                 NULL,
+                                                 &length);
 
-    d_git_repo_hash_object(repo, type, content, length, &oid);
+    d_git_repo_hash_object(repo,
+                           type,
+                           content,
+                           length,
+                           &oid);
 
-    return d_internal_set_hex(_out, repo, &oid);
+    return d_internal_set_hex(_out,
+                              repo,
+                              &oid);
 }
 
 
@@ -3972,7 +4837,8 @@ git_refs(r[, prefix])
 -- by full name, sorted.
 */
 static
-bool d_internal_git_refs(
+bool
+d_internal_git_refs(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -3982,42 +4848,59 @@ bool d_internal_git_refs(
 )
 {
     struct dj_host_git* const host   = _user;
-    struct dj_git_repo* const repo   = d_internal_repo(host, _args[0]);
-    char* const              prefix = (_count > 1u)
-                                      ? d_internal_copy(_args[1], NULL)
-                                      : NULL;
-    struct dj_git_refs        refs;
-    struct dj_git_buffer      list;
+    struct dj_git_repo* const repo   = d_internal_repo(host,
+                                                       _args[0]);
+    char* const               prefix = (_count > 1u)
+                                       ? d_internal_copy(_args[1],
+                                                         NULL)
+                                       : NULL;
+    struct dj_git_refs        refs   = {0};
+    struct dj_git_buffer      list   = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    memset(&refs, 0, sizeof(refs));
-    memset(&list, 0, sizeof(list));
+    memset(&refs,
+           0,
+           sizeof(refs));
+    memset(&list,
+           0,
+           sizeof(list));
 
     // a repository, and its refs
-    if ( (!repo) ||
-         ( (_count > 1u) && (!prefix) ) ||
-         (!d_git_repo_refs(repo, (prefix) ? prefix : "", &refs)) )
+    if ( (!repo)                   ||
+         ( (_count > 1u) &&
+           (!prefix) )             ||
+         (!d_git_repo_refs(repo,
+                           (prefix) ? prefix : "",
+                           &refs)) )
     {
         free(prefix);
         d_git_refs_release(&refs);
 
-        return (repo) ? d_internal_repo_fail(host, _out, repo)
-                      : d_internal_fail(host, _out, host->error);
+        return (repo) ? d_internal_repo_fail(host,
+                                             _out,
+                                             repo)
+                      : d_internal_fail(host,
+                                        _out,
+                                        host->error);
     }
 
     // each, a line
     for (size_t at = 0u; at < refs.count; ++at)
     {
-        (void)d_git_buffer_add_text(&list, refs.items[at].name);
-        (void)d_git_buffer_add_char(&list, '\n');
+        (void)d_git_buffer_add_text(&list,
+                                    refs.items[at].name);
+        (void)d_git_buffer_add_char(&list,
+                                    '\n');
     }
 
     free(prefix);
     d_git_refs_release(&refs);
 
-    return d_internal_set_buffer(host, _out, &list);
+    return d_internal_set_buffer(host,
+                                 _out,
+                                 &list);
 }
 
 /*
@@ -4027,7 +4910,8 @@ one names first, else ""; peeled, what a tag it names peels to, else its
 oid.
 */
 static
-bool d_internal_git_ref(
+bool
+d_internal_git_ref(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4036,14 +4920,16 @@ bool d_internal_git_ref(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = { "oid", "target", "peeled" };
-    struct dj_host_git* const host   = _user;
-    struct dj_git_repo* const repo   = d_internal_repo(host, _args[0]);
-    char* const              name   = (repo) ? d_internal_copy(_args[1], NULL)
-                                             : NULL;
-    char*                    target = NULL;
-    struct dj_git_oid         oid;
-    char                     peel[(2u * D_GIT_OID_MOST) + 4u];
+    static const char* const  fields[]                         = { "oid", "target", "peeled" };
+    struct dj_host_git* const host                             = _user;
+    struct dj_git_repo* const repo                             = d_internal_repo(host,
+                                                                                 _args[0]);
+    char* const               name                             = (repo) ? d_internal_copy(_args[1],
+                                                                                          NULL)
+                                                                        : NULL;
+    char*                     target                           = NULL;
+    struct dj_git_oid         oid                              = {0};
+    char                      peel[(2u * D_GIT_OID_MOST) + 4u] = {0};
 
     (void)_count;
     (void)_problem;
@@ -4051,29 +4937,53 @@ bool d_internal_git_ref(
 
     // a repository, and a ref that leads somewhere
     if ( (!name) ||
-         (!d_git_repo_resolve(repo, name, &oid, &target)) )
+         (!d_git_repo_resolve(repo,
+                              name,
+                              &oid,
+                              &target)) )
     {
         free(name);
 
-        return (repo) ? d_internal_repo_fail(host, _out, repo)
-                      : d_internal_fail(host, _out, host->error);
+        return (repo) ? d_internal_repo_fail(host,
+                                             _out,
+                                             repo)
+                      : d_internal_fail(host,
+                                        _out,
+                                        host->error);
     }
 
     const char* const field = d_internal_text(_args[2]);
     bool              set   = false;
 
-    d_git_repo_hex(repo, &oid, peel);
-    (void)strcat(peel, "^{}");
+    d_git_repo_hex(repo,
+                   &oid,
+                   peel);
+    (void)strcat(peel,
+                 "^{}");
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 3u))
+    switch (d_internal_field(field,
+                             fields,
+                             3u))
     {
-        case 0:  set = d_internal_set_hex(_out, repo, &oid);              break;
-        case 1:  set = d_internal_set_text(_out, target);                 break;
-        case 2:  set = (d_git_repo_rev(repo, peel, &oid))
-                       ? d_internal_set_hex(_out, repo, &oid)
-                       : d_internal_repo_fail(host, _out, repo);          break;
-        default: set = d_internal_unknown_field(host, _out, field);       break;
+        case 0:  set = d_internal_set_hex(_out,
+                                          repo,
+                                          &oid);              break;
+        case 1:  set = d_internal_set_text(_out,
+                                           target);                 break;
+        case 2:  set = (d_git_repo_rev(repo,
+                                       peel,
+                                       &oid))
+                       ? d_internal_set_hex(_out,
+                                            repo,
+                                            &oid)
+                       : d_internal_repo_fail(host,
+                                              _out,
+                                              repo);
+                       break;
+        default: set = d_internal_unknown_field(host,
+                                                _out,
+                                                field);       break;
     }
 
     free(name);
@@ -4088,34 +4998,45 @@ git_symbolic(r, ref), git_branch(r)
 without refs/heads/, "" when HEAD is detached.
 */
 static
-bool d_internal_symbolic(
+bool
+d_internal_symbolic(
     struct dj_host_git*  _host,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _ref,
     struct dj_awk_value* _out
 )
 {
-    struct dj_git_repo* const repo = d_internal_repo(_host, _handle);
-    char* const              name = ( (repo) && (_ref) )
-                                    ? d_internal_copy(_ref, NULL)
+    struct dj_git_repo* const repo = d_internal_repo(_host,
+                                                     _handle);
+    char* const               name = ( (repo) &&
+                                      (_ref) )
+                                    ? d_internal_copy(_ref,
+                                                      NULL)
                                     : NULL;
 
     // a repository, and the ref's name copied
-    if ( (!repo) ||
-         ( (_ref) && (!name) ) )
+    if ( (!repo)     ||
+         ( (_ref)  &&
+           (!name) ) )
     {
-        return d_internal_fail(_host, _out, (repo) ? "out of memory"
-                                                   : _host->error);
+        return d_internal_fail(_host,
+                               _out,
+                               (repo) ? "out of memory"
+                                      : _host->error);
     }
 
-    char* const       target = d_git_repo_symbolic(repo, (name) ? name
-                                                                : "HEAD");
+    char* const       target = d_git_repo_symbolic(repo,
+                                                   (name) ? name
+                                                          : "HEAD");
     const bool        branch = ( (!_ref) &&
                                  (target) &&
-                                 (strncmp(target, "refs/heads/", 11u) == 0) );
+                                 (strncmp(target,
+                                          "refs/heads/",
+                                          11u) == 0) );
     const char* const shown  = (branch) ? &target[11]
                                : (_ref) ? target : "";
-    const bool        set    = d_internal_set_text(_out, shown);
+    const bool        set    = d_internal_set_text(_out,
+                                                   shown);
 
     free(target);
     free(name);
@@ -4124,7 +5045,8 @@ bool d_internal_symbolic(
 }
 
 static
-bool d_internal_git_symbolic(
+bool
+d_internal_git_symbolic(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4137,11 +5059,15 @@ bool d_internal_git_symbolic(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_symbolic(_user, _args[0], _args[1], _out);
+    return d_internal_symbolic(_user,
+                               _args[0],
+                               _args[1],
+                               _out);
 }
 
 static
-bool d_internal_git_branch(
+bool
+d_internal_git_branch(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4154,7 +5080,10 @@ bool d_internal_git_branch(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_symbolic(_user, _args[0], NULL, _out);
+    return d_internal_symbolic(_user,
+                               _args[0],
+                               NULL,
+                               _out);
 }
 
 /*
@@ -4162,29 +5091,38 @@ d_internal_set_oids
   Gives names in hex, a line each, and lets go of them.
 */
 static
-bool d_internal_set_oids(
+bool
+d_internal_set_oids(
     struct dj_host_git*       _host,
     struct dj_awk_value*      _out,
     const struct dj_git_repo* _repo,
     struct dj_git_oids*       _oids
 )
 {
-    struct dj_git_buffer list;
-    char                hex[(2u * D_GIT_OID_MOST) + 1u];
+    struct dj_git_buffer list                            = {0};
+    char                 hex[(2u * D_GIT_OID_MOST) + 1u] = {0};
 
-    memset(&list, 0, sizeof(list));
+    memset(&list,
+           0,
+           sizeof(list));
 
     // each, a line
     for (size_t at = 0u; at < _oids->count; ++at)
     {
-        d_git_repo_hex(_repo, &_oids->items[at], hex);
-        (void)d_git_buffer_add_text(&list, hex);
-        (void)d_git_buffer_add_char(&list, '\n');
+        d_git_repo_hex(_repo,
+                       &_oids->items[at],
+                       hex);
+        (void)d_git_buffer_add_text(&list,
+                                    hex);
+        (void)d_git_buffer_add_char(&list,
+                                    '\n');
     }
 
     d_git_oids_release(_oids);
 
-    return d_internal_set_buffer(_host, _out, &list);
+    return d_internal_set_buffer(_host,
+                                 _out,
+                                 &list);
 }
 
 /*
@@ -4193,7 +5131,8 @@ d_internal_words
 when memory runs out.
 */
 static
-bool d_internal_words(
+bool
+d_internal_words(
     char*         _text,
     const char*** _out,
     size_t*       _out_count
@@ -4205,10 +5144,13 @@ bool d_internal_words(
     *_out_count = 0u;
 
     // each word, its end made the text's
-    for (char* at = _text; ( (*_out) && (*at != '\0') );)
+    for (char* at = _text; ( (*_out)       &&
+                             (*at != '\0') );)
     {
         // blanks between
-        while ( (*at == ' ') || (*at == '\t') || (*at == '\n') )
+        while ( (*at == ' ')  ||
+                (*at == '\t') ||
+                (*at == '\n') )
         {
             *at++ = '\0';
         }
@@ -4220,7 +5162,9 @@ bool d_internal_words(
 
             // its bytes
             while ( (*at != '\0') &&
-                    (*at != ' ') && (*at != '\t') && (*at != '\n') )
+                    (*at != ' ')  &&
+                    (*at != '\t') &&
+                    (*at != '\n') )
             {
                 ++at;
             }
@@ -4237,7 +5181,8 @@ git_log(r, revisions[, most[, path[, first_parent]]])
   The commits the revisions reach, as git rev-list gives them.
 */
 static
-bool d_internal_git_log(
+bool
+d_internal_git_log(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4246,42 +5191,58 @@ bool d_internal_git_log(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    char* const              text  = (repo) ? d_internal_copy(_args[1], NULL)
+    struct dj_host_git* const host    = _user;
+    struct dj_git_repo* const repo    = d_internal_repo(host,
+                                                        _args[0]);
+    char* const               text    = (repo) ? d_internal_copy(_args[1],
+                                                                 NULL)
                                             : NULL;
-    char* const              path  = ( (text) && (_count > 3u) )
-                                     ? d_internal_copy(_args[3], NULL)
+    char* const               path    = ( (text)        &&
+                                       (_count > 3u) )
+                                     ? d_internal_copy(_args[3],
+                                                       NULL)
                                      : NULL;
-    const char**             words = NULL;
-    struct dj_git_log_options options;
-    struct dj_git_oids        oids;
+    const char**              words   = NULL;
+    struct dj_git_log_options options = {0};
+    struct dj_git_oids        oids    = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    memset(&options, 0, sizeof(options));
-    memset(&oids, 0, sizeof(oids));
+    memset(&options,
+           0,
+           sizeof(options));
+    memset(&oids,
+           0,
+           sizeof(oids));
 
     // a repository, and the revisions copied and split
-    if ( (!text) ||
-         ( (_count > 3u) && (!path) ) ||
-         (!d_internal_words(text, &words, &options.revision_count)) )
+    if ( (!text)                                      ||
+         ( (_count > 3u) &&
+           (!path) )                                  ||
+         (!d_internal_words(text,
+                            &words,
+                            &options.revision_count)) )
     {
         free(text);
         free(path);
 
-        return d_internal_fail(host, _out, (repo) ? "out of memory"
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? "out of memory"
+                                      : host->error);
     }
 
     options.revisions    = words;
     options.most         = (_count > 2u) ? d_internal_index(_args[2]) : 0u;
-    options.path         = ( (path) && (path[0] != '\0') ) ? path : NULL;
+    options.path         = ( (path)            &&
+                             (path[0] != '\0') ) ? path : NULL;
     options.first_parent = ( (_count > 4u) &&
                              (d_awk_value_is_true(_args[4])) );
 
-    const bool walked = d_git_repo_log(repo, &options, &oids);
+    const bool walked = d_git_repo_log(repo,
+                                       &options,
+                                       &oids);
 
     free(words);
     free(text);
@@ -4292,10 +5253,15 @@ bool d_internal_git_log(
     {
         d_git_oids_release(&oids);
 
-        return d_internal_repo_fail(host, _out, repo);
+        return d_internal_repo_fail(host,
+                                    _out,
+                                    repo);
     }
 
-    return d_internal_set_oids(host, _out, repo, &oids);
+    return d_internal_set_oids(host,
+                               _out,
+                               repo,
+                               &oids);
 }
 
 /*
@@ -4304,7 +5270,8 @@ git_merge_base(r, a, b)
 them.
 */
 static
-bool d_internal_git_merge_base(
+bool
+d_internal_git_merge_base(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4313,35 +5280,54 @@ bool d_internal_git_merge_base(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host = _user;
-    struct dj_git_repo* const repo = d_internal_repo(host, _args[0]);
-    struct dj_git_oid         left;
-    struct dj_git_oid         right;
-    struct dj_git_oids        oids;
+    struct dj_host_git* const host  = _user;
+    struct dj_git_repo* const repo  = d_internal_repo(host,
+                                                      _args[0]);
+    struct dj_git_oid         left  = {0};
+    struct dj_git_oid         right = {0};
+    struct dj_git_oids        oids  = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    memset(&oids, 0, sizeof(oids));
+    memset(&oids,
+           0,
+           sizeof(oids));
 
     // a repository, and what each revision names
     if ( (!repo) ||
-         (!d_internal_rev(host, repo, _args[1], &left)) ||
-         (!d_internal_rev(host, repo, _args[2], &right)) )
+         (!d_internal_rev(host,
+                          repo,
+                          _args[1],
+                          &left)) ||
+         (!d_internal_rev(host,
+                          repo,
+                          _args[2],
+                          &right)) )
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // their bases
-    if (!d_git_repo_merge_base(repo, &left, &right, &oids))
+    if (!d_git_repo_merge_base(repo,
+                               &left,
+                               &right,
+                               &oids))
     {
         d_git_oids_release(&oids);
 
-        return d_internal_repo_fail(host, _out, repo);
+        return d_internal_repo_fail(host,
+                                    _out,
+                                    repo);
     }
 
-    return d_internal_set_oids(host, _out, repo, &oids);
+    return d_internal_set_oids(host,
+                               _out,
+                               repo,
+                               &oids);
 }
 
 
@@ -4355,7 +5341,8 @@ git_index(r), git_index_entry(r, i, field)
 mtime, ctime, assume_valid, skip_worktree, intent_to_add.
 */
 static
-bool d_internal_git_index(
+bool
+d_internal_git_index(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4365,9 +5352,10 @@ bool d_internal_git_index(
 )
 {
     struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const size_t             count = (repo) ? d_git_repo_index_count(repo)
-                                            : D_GIT_REPO_NONE;
+    struct dj_git_repo* const repo  = d_internal_repo(host,
+                                                      _args[0]);
+    const size_t              count = (repo) ? d_git_repo_index_count(repo)
+                                             : D_GIT_REPO_NONE;
 
     (void)_count;
     (void)_problem;
@@ -4376,15 +5364,21 @@ bool d_internal_git_index(
     // a repository, and its index read
     if (count == D_GIT_REPO_NONE)
     {
-        return (repo) ? d_internal_repo_fail(host, _out, repo)
-                      : d_internal_fail(host, _out, host->error);
+        return (repo) ? d_internal_repo_fail(host,
+                                             _out,
+                                             repo)
+                      : d_internal_fail(host,
+                                        _out,
+                                        host->error);
     }
 
-    return d_internal_set_number(_out, (double)count);
+    return d_internal_set_number(_out,
+                                 (double)count);
 }
 
 static
-bool d_internal_git_index_entry(
+bool
+d_internal_git_index_entry(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4393,15 +5387,16 @@ bool d_internal_git_index_entry(
     size_t                _capacity
 )
 {
-    static const char* const fields[] = {
+    static const char* const  fields[] = {
         "path", "mode", "oid", "stage", "size", "mtime", "ctime",
         "assume_valid", "skip_worktree", "intent_to_add" };
-    struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const size_t             index = d_internal_index(_args[1]);
-    const size_t             count = (repo) ? d_git_repo_index_count(repo)
-                                            : D_GIT_REPO_NONE;
-    char                     mode[16];
+    struct dj_host_git* const host     = _user;
+    struct dj_git_repo* const repo     = d_internal_repo(host,
+                                                         _args[0]);
+    const size_t              index    = d_internal_index(_args[1]);
+    const size_t              count    = (repo) ? d_git_repo_index_count(repo)
+                                             : D_GIT_REPO_NONE;
+    char                      mode[16] = {0};
 
     (void)_count;
     (void)_problem;
@@ -4412,33 +5407,54 @@ bool d_internal_git_index_entry(
          (index == 0u) ||
          (index > count) )
     {
-        return d_internal_fail(host, _out, (!repo) ? host->error
-                                           : (count == D_GIT_REPO_NONE)
-                                             ? d_git_repo_problem(repo)
-                                             : "no such entry");
+        return d_internal_fail(host,
+                               _out,
+                               (!repo) ? host->error
+                               : (count == D_GIT_REPO_NONE)
+                                 ? d_git_repo_problem(repo)
+                                 : "no such entry");
     }
 
     const struct dj_git_index_entry* const entry =
-        d_git_repo_index_entry(repo, index - 1u);
+        d_git_repo_index_entry(repo,
+                               index - 1u);
     const char* const                     field = d_internal_text(_args[2]);
 
-    (void)snprintf(mode, sizeof(mode), "%06o", (unsigned)entry->mode);
+    (void)snprintf(mode,
+                   sizeof(mode),
+                   "%06o",
+                   (unsigned)entry->mode);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 10u))
+    switch (d_internal_field(field,
+                             fields,
+                             10u))
     {
-        case 0:  return d_internal_set_bytes(_out, entry->path,
+        case 0:  return d_internal_set_bytes(_out,
+                                             entry->path,
                                              entry->path_length);
-        case 1:  return d_internal_set_text(_out, mode);
-        case 2:  return d_internal_set_hex(_out, repo, &entry->oid);
-        case 3:  return d_internal_set_number(_out, (double)entry->stage);
-        case 4:  return d_internal_set_number(_out, (double)entry->size);
-        case 5:  return d_internal_set_number(_out, (double)entry->mtime);
-        case 6:  return d_internal_set_number(_out, (double)entry->ctime);
-        case 7:  return d_internal_set_flag(_out, entry->assume_valid);
-        case 8:  return d_internal_set_flag(_out, entry->skip_worktree);
-        case 9:  return d_internal_set_flag(_out, entry->intent_to_add);
-        default: return d_internal_unknown_field(host, _out, field);
+        case 1:  return d_internal_set_text(_out,
+                                            mode);
+        case 2:  return d_internal_set_hex(_out,
+                                           repo,
+                                           &entry->oid);
+        case 3:  return d_internal_set_number(_out,
+                                              (double)entry->stage);
+        case 4:  return d_internal_set_number(_out,
+                                              (double)entry->size);
+        case 5:  return d_internal_set_number(_out,
+                                              (double)entry->mtime);
+        case 6:  return d_internal_set_number(_out,
+                                              (double)entry->ctime);
+        case 7:  return d_internal_set_flag(_out,
+                                            entry->assume_valid);
+        case 8:  return d_internal_set_flag(_out,
+                                            entry->skip_worktree);
+        case 9:  return d_internal_set_flag(_out,
+                                            entry->intent_to_add);
+        default: return d_internal_unknown_field(host,
+                                                 _out,
+                                                 field);
     }
 }
 
@@ -4448,7 +5464,8 @@ git_index_find(r, path[, stage])
 for none.
 */
 static
-bool d_internal_git_index_find(
+bool
+d_internal_git_index_find(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4458,12 +5475,14 @@ bool d_internal_git_index_find(
 )
 {
     struct dj_host_git* const host  = _user;
-    struct dj_git_repo* const repo  = d_internal_repo(host, _args[0]);
-    const double             stage = (_count > 2u)
-                                     ? d_awk_value_number(_args[2])
-                                     : 0.0;
-    char* const              path  = (repo) ? d_internal_copy(_args[1], NULL)
-                                            : NULL;
+    struct dj_git_repo* const repo  = d_internal_repo(host,
+                                                      _args[0]);
+    const double              stage = (_count > 2u)
+                                      ? d_awk_value_number(_args[2])
+                                      : 0.0;
+    char* const               path  = (repo) ? d_internal_copy(_args[1],
+                                                               NULL)
+                                             : NULL;
 
     (void)_problem;
     (void)_capacity;
@@ -4471,18 +5490,23 @@ bool d_internal_git_index_find(
     // a repository, and the path copied
     if (!path)
     {
-        return d_internal_fail(host, _out, (repo) ? "out of memory"
-                                                  : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (repo) ? "out of memory"
+                                      : host->error);
     }
 
-    const size_t found = ( (stage >= 0.0) && (stage <= 3.0) )
-                         ? d_git_repo_index_find(repo, path,
+    const size_t found = ( (stage >= 0.0) &&
+                           (stage <= 3.0) )
+                         ? d_git_repo_index_find(repo,
+                                                 path,
                                                  (unsigned)stage)
                          : D_GIT_REPO_NONE;
 
     free(path);
 
-    return d_internal_set_index(_out, found);
+    return d_internal_set_index(_out,
+                                found);
 }
 
 /*
@@ -4493,7 +5517,8 @@ buffer. False, git_error() saying why, for no such handle, or a file that
 is not an ignore file.
 */
 static
-bool d_internal_ignore_of(
+bool
+d_internal_ignore_of(
     struct dj_host_git*   _host,
     struct dj_awk_value*  _handle,
     const char*           _path,
@@ -4501,10 +5526,10 @@ bool d_internal_ignore_of(
     struct dj_git_buffer* _out_rule
 )
 {
-    const struct dj_internal_slot* const slot = d_internal_slot_of(_host,
-                                                                  _handle);
-    struct dj_git_ignore_match           match;
-    char                                line[32];
+    const struct dj_internal_slot* const slot     = d_internal_slot_of(_host,
+                                                                       _handle);
+    struct dj_git_ignore_match           match    = {0};
+    char                                 line[32] = {0};
 
     *_out_ignored = false;
 
@@ -4513,8 +5538,10 @@ bool d_internal_ignore_of(
          (slot->doc) &&
          (d_git_doc_kind(slot->doc) != D_GIT_TEXT_IGNORE) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "%s is not an ignore file", d_git_doc_path(slot->doc));
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s is not an ignore file",
+                       d_git_doc_path(slot->doc));
 
         return false;
     }
@@ -4522,18 +5549,28 @@ bool d_internal_ignore_of(
     // a repository's rules
     if ( (slot) &&
          (slot->repo) &&
-         (d_git_repo_ignored(slot->repo, _path, &match)) )
+         (d_git_repo_ignored(slot->repo,
+                             _path,
+                             &match)) )
     {
         *_out_ignored = match.ignored;
-        (void)snprintf(line, sizeof(line), ":%u:", (unsigned)match.line);
-        (void)d_git_buffer_add_text(_out_rule, match.file);
-        (void)d_git_buffer_add_text(_out_rule, line);
-        (void)d_git_buffer_add(_out_rule, match.pattern,
+        (void)snprintf(line,
+                       sizeof(line),
+                       ":%u:",
+                       (unsigned)match.line);
+        (void)d_git_buffer_add_text(_out_rule,
+                                    match.file);
+        (void)d_git_buffer_add_text(_out_rule,
+                                    line);
+        (void)d_git_buffer_add(_out_rule,
+                               match.pattern,
                                match.pattern_length);
     }
 
-    const size_t pattern = ( (slot) && (slot->doc) )
-                           ? d_internal_file_match(slot->doc, _path,
+    const size_t pattern = ( (slot)      &&
+                             (slot->doc) )
+                           ? d_internal_file_match(slot->doc,
+                                                   _path,
                                                    _out_ignored)
                            : D_GIT_TEXT_NONE;
 
@@ -4545,11 +5582,16 @@ bool d_internal_ignore_of(
         const struct dj_git_text_pattern* const found =
             &text->patterns[pattern];
 
-        (void)snprintf(line, sizeof(line), ":%u:",
+        (void)snprintf(line,
+                       sizeof(line),
+                       ":%u:",
                        (unsigned)(found->line + 1u));
-        (void)d_git_buffer_add_text(_out_rule, d_git_doc_path(slot->doc));
-        (void)d_git_buffer_add_text(_out_rule, line);
-        (void)d_git_buffer_add(_out_rule, &text->text[found->start],
+        (void)d_git_buffer_add_text(_out_rule,
+                                    d_git_doc_path(slot->doc));
+        (void)d_git_buffer_add_text(_out_rule,
+                                    line);
+        (void)d_git_buffer_add(_out_rule,
+                               &text->text[found->start],
                                found->end - found->start);
     }
 
@@ -4562,28 +5604,38 @@ git_ignored(h, path), git_ignore_rule(h, path)
 and what decided, as git check-ignore -v writes it, "" for nothing.
 */
 static
-bool d_internal_ignore(
+bool
+d_internal_ignore(
     struct dj_host_git*   _host,
     struct dj_awk_value** _args,
     struct dj_awk_value*  _out,
     bool                  _rule
 )
 {
-    char* const         path    = d_internal_copy(_args[1], NULL);
-    bool                ignored = false;
-    struct dj_git_buffer rule;
+    char* const          path    = d_internal_copy(_args[1],
+                                                   NULL);
+    bool                 ignored = false;
+    struct dj_git_buffer rule    = {0};
 
-    memset(&rule, 0, sizeof(rule));
+    memset(&rule,
+           0,
+           sizeof(rule));
 
     // the path copied, and what decides it
     if ( (!path) ||
-         (!d_internal_ignore_of(_host, _args[0], path, &ignored, &rule)) )
+         (!d_internal_ignore_of(_host,
+                                _args[0],
+                                path,
+                                &ignored,
+                                &rule)) )
     {
         free(path);
         d_git_buffer_free(&rule);
 
-        return d_internal_fail(_host, _out, (path) ? _host->error
-                                                   : "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               (path) ? _host->error
+                                      : "out of memory");
     }
 
     free(path);
@@ -4591,16 +5643,20 @@ bool d_internal_ignore(
     // the rule, or whether it ignores
     if (_rule)
     {
-        return d_internal_set_buffer(_host, _out, &rule);
+        return d_internal_set_buffer(_host,
+                                     _out,
+                                     &rule);
     }
 
     d_git_buffer_free(&rule);
 
-    return d_internal_set_flag(_out, ignored);
+    return d_internal_set_flag(_out,
+                               ignored);
 }
 
 static
-bool d_internal_git_ignored(
+bool
+d_internal_git_ignored(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4613,11 +5669,15 @@ bool d_internal_git_ignored(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_ignore(_user, _args, _out, false);
+    return d_internal_ignore(_user,
+                             _args,
+                             _out,
+                             false);
 }
 
 static
-bool d_internal_git_ignore_rule(
+bool
+d_internal_git_ignore_rule(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4630,7 +5690,10 @@ bool d_internal_git_ignore_rule(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_ignore(_user, _args, _out, true);
+    return d_internal_ignore(_user,
+                             _args,
+                             _out,
+                             true);
 }
 
 /*
@@ -4640,7 +5703,8 @@ false, git_error() saying why, for no such handle, or a file that is not
 an attribute file.
 */
 static
-bool d_internal_attributes_of(
+bool
+d_internal_attributes_of(
     struct dj_host_git*        _host,
     struct dj_awk_value*       _handle,
     const char*                _path,
@@ -4648,9 +5712,11 @@ bool d_internal_attributes_of(
 )
 {
     const struct dj_internal_slot* const slot = d_internal_slot_of(_host,
-                                                                  _handle);
+                                                                   _handle);
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // nothing open
     if (!slot)
@@ -4661,12 +5727,16 @@ bool d_internal_attributes_of(
     // a repository's rules
     if (slot->repo)
     {
-        const bool found = d_git_repo_attributes(slot->repo, _path, _out);
+        const bool found = d_git_repo_attributes(slot->repo,
+                                                 _path,
+                                                 _out);
 
         // why not
         if (!found)
         {
-            (void)snprintf(_host->error, sizeof(_host->error), "%s",
+            (void)snprintf(_host->error,
+                           sizeof(_host->error),
+                           "%s",
                            d_git_repo_problem(slot->repo));
         }
 
@@ -4676,7 +5746,8 @@ bool d_internal_attributes_of(
     // a file that is no attribute file
     if (d_git_doc_kind(slot->doc) != D_GIT_TEXT_ATTRIBUTES)
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
                        "%s is not an attribute file",
                        d_git_doc_path(slot->doc));
 
@@ -4686,7 +5757,10 @@ bool d_internal_attributes_of(
     const struct dj_git_text_scope scope = d_internal_file_scope(slot->doc);
     const struct dj_git_text_query query = d_internal_query_of(_path);
 
-    return d_git_text_attributes(&scope, 1u, &query, _out);
+    return d_git_text_attributes(&scope,
+                                 1u,
+                                 &query,
+                                 _out);
 }
 
 /*
@@ -4694,7 +5768,8 @@ d_internal_add_state
   An attribute's state added to text: set, unset, or its value.
 */
 static
-void d_internal_add_state(
+void
+d_internal_add_state(
     struct dj_git_buffer*           _text,
     const struct dj_git_text_value* _value
 )
@@ -4702,12 +5777,15 @@ void d_internal_add_state(
     // a value, or a state's name
     if (_value->state == D_GIT_TEXT_VALUE)
     {
-        (void)d_git_buffer_add(_text, _value->value, _value->value_length);
+        (void)d_git_buffer_add(_text,
+                               _value->value,
+                               _value->value_length);
     }
     else
     {
-        (void)d_git_buffer_add_text(_text, d_internal_state_name(
-                                               _value->state));
+        (void)d_git_buffer_add_text(_text,
+                                    d_internal_state_name(
+                                        _value->state));
     }
 
     return;
@@ -4719,7 +5797,8 @@ git_attr(h, path[, name])
 -- or every attribute's, "name: state" a line, as git check-attr -a.
 */
 static
-bool d_internal_git_attr(
+bool
+d_internal_git_attr(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4728,61 +5807,84 @@ bool d_internal_git_attr(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const host = _user;
-    char* const              path = d_internal_copy(_args[1], NULL);
-    char* const              name = ( (path) && (_count > 2u) )
-                                    ? d_internal_copy(_args[2], NULL)
+    struct dj_host_git* const host   = _user;
+    char* const               path   = d_internal_copy(_args[1],
+                                                       NULL);
+    char* const               name   = ( (path)        &&
+                                      (_count > 2u) )
+                                    ? d_internal_copy(_args[2],
+                                                      NULL)
                                     : NULL;
-    struct dj_git_text_values values;
-    struct dj_git_buffer      text;
+    struct dj_git_text_values values = {0};
+    struct dj_git_buffer      text   = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    memset(&values, 0, sizeof(values));
-    memset(&text, 0, sizeof(text));
+    memset(&values,
+           0,
+           sizeof(values));
+    memset(&text,
+           0,
+           sizeof(text));
 
     // the arguments copied, and the path's attributes
-    if ( (!path) ||
-         ( (_count > 2u) && (!name) ) ||
-         (!d_internal_attributes_of(host, _args[0], path, &values)) )
+    if ( (!path)                              ||
+         ( (_count > 2u) &&
+           (!name) )                          ||
+         (!d_internal_attributes_of(host,
+                                    _args[0],
+                                    path,
+                                    &values)) )
     {
         free(path);
         free(name);
         d_git_text_values_release(&values);
 
-        return d_internal_fail(host, _out, (path) ? host->error
-                                                  : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (path) ? host->error
+                                      : "out of memory");
     }
 
     const struct dj_git_text_value* const one =
-        (name) ? d_git_text_value_of(&values, name) : NULL;
+        (name) ? d_git_text_value_of(&values,
+                                     name) : NULL;
 
     // one, by name - unspecified when none says it
     if (one)
     {
-        d_internal_add_state(&text, one);
+        d_internal_add_state(&text,
+                             one);
     }
     else if (name)
     {
-        (void)d_git_buffer_add_text(&text, "unspecified");
+        (void)d_git_buffer_add_text(&text,
+                                    "unspecified");
     }
 
     // else each, a line
-    for (size_t at = 0u; ( (!name) && (at < values.count) ); ++at)
+    for (size_t at = 0u; ( (!name)             &&
+                           (at < values.count) ); ++at)
     {
-        (void)d_git_buffer_add(&text, values.items[at].name,
+        (void)d_git_buffer_add(&text,
+                               values.items[at].name,
                                values.items[at].name_length);
-        (void)d_git_buffer_add_text(&text, ": ");
-        d_internal_add_state(&text, &values.items[at]);
-        (void)d_git_buffer_add_char(&text, '\n');
+        (void)d_git_buffer_add_text(&text,
+                                    ": ");
+        d_internal_add_state(&text,
+                             &values.items[at]);
+        (void)d_git_buffer_add_char(&text,
+                                    '\n');
     }
 
     free(path);
     free(name);
     d_git_text_values_release(&values);
 
-    return d_internal_set_buffer(host, _out, &text);
+    return d_internal_set_buffer(host,
+                                 _out,
+                                 &text);
 }
 
 /*
@@ -4791,7 +5893,8 @@ d_internal_status_options
 -unormal, -uall, --untracked-files=..., --ignored; false for another.
 */
 static
-bool d_internal_status_options(
+bool
+d_internal_status_options(
     char*                         _text,
     struct dj_git_status_options* _out
 )
@@ -4799,29 +5902,40 @@ bool d_internal_status_options(
     static const char* const untracked[] = { "normal", "no", "all" };
     const char**             words       = NULL;
     size_t                   count       = 0u;
-    bool                     ok          = d_internal_words(_text, &words,
+    bool                     ok          = d_internal_words(_text,
+                                                            &words,
                                                             &count);
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->untracked = D_GIT_UNTRACKED_NORMAL;
 
     // each word, while each is one status takes
-    for (size_t at = 0u; ( (ok) && (at < count) ); ++at)
+    for (size_t at = 0u; ( (ok)         &&
+                           (at < count) ); ++at)
     {
         const char* const word = words[at];
-        const char* const mode = (strncmp(word, "-u", 2u) == 0) ? &word[2]
-            : (strncmp(word, "--untracked-files=", 18u) == 0) ? &word[18]
+        const char* const mode = (strncmp(word,
+                                          "-u",
+                                          2u) == 0) ? &word[2]
+            : (strncmp(word,
+                       "--untracked-files=",
+                       18u) == 0) ? &word[18]
             : NULL;
-        const size_t      kind = (mode) ? d_internal_field(mode, untracked,
+        const size_t      kind = (mode) ? d_internal_field(mode,
+                                                           untracked,
                                                            3u)
                                         : 3u;
 
         _out->ignored   = ( (_out->ignored) ||
-                            (strcmp(word, "--ignored") == 0) );
+                            (strcmp(word,
+                                    "--ignored") == 0) );
         _out->untracked = (kind < 3u) ? (enum dj_git_untracked)kind
                                       : _out->untracked;
         ok              = ( (kind < 3u) ||
-                            (strcmp(word, "--ignored") == 0) );
+                            (strcmp(word,
+                                    "--ignored") == 0) );
     }
 
     free(words);
@@ -4835,7 +5949,8 @@ git_status(r[, options])
 it: "XY path" a line.
 */
 static
-bool d_internal_git_status(
+bool
+d_internal_git_status(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -4844,57 +5959,77 @@ bool d_internal_git_status(
     size_t                _capacity
 )
 {
-    struct dj_host_git* const    host = _user;
-    struct dj_git_repo* const    repo = d_internal_repo(host, _args[0]);
-    char* const                 text = (_count > 1u)
-                                       ? d_internal_copy(_args[1], NULL)
+    struct dj_host_git* const    host    = _user;
+    struct dj_git_repo* const    repo    = d_internal_repo(host,
+                                                           _args[0]);
+    char* const                  text    = (_count > 1u)
+                                       ? d_internal_copy(_args[1],
+                                                         NULL)
                                        : d_internal_dup("");
-    struct dj_git_status_options options;
-    struct dj_git_status         status;
-    struct dj_git_buffer         list;
+    struct dj_git_status_options options = {0};
+    struct dj_git_status         status  = {0};
+    struct dj_git_buffer         list    = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    memset(&status, 0, sizeof(status));
-    memset(&list, 0, sizeof(list));
+    memset(&status,
+           0,
+           sizeof(status));
+    memset(&list,
+           0,
+           sizeof(list));
 
     // a repository, and options status takes
     if ( (!repo) ||
          (!text) ||
-         (!d_internal_status_options(text, &options)) )
+         (!d_internal_status_options(text,
+                                     &options)) )
     {
         free(text);
 
-        return d_internal_fail(host, _out, (!repo) ? host->error
-                                           : (text) ? "no such option"
-                                                    : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (!repo) ? host->error
+                               : (text) ? "no such option"
+                                        : "out of memory");
     }
 
     free(text);
 
     // the status read
-    if (!d_git_repo_status(repo, &options, &status))
+    if (!d_git_repo_status(repo,
+                           &options,
+                           &status))
     {
         d_git_status_release(&status);
 
-        return d_internal_repo_fail(host, _out, repo);
+        return d_internal_repo_fail(host,
+                                    _out,
+                                    repo);
     }
 
     // each, a line
     for (size_t at = 0u; at < status.count; ++at)
     {
-        (void)d_git_buffer_add_char(&list, status.items[at].index);
-        (void)d_git_buffer_add_char(&list, status.items[at].work);
-        (void)d_git_buffer_add_char(&list, ' ');
-        d_internal_add_path(&list, status.items[at].path,
+        (void)d_git_buffer_add_char(&list,
+                                    status.items[at].index);
+        (void)d_git_buffer_add_char(&list,
+                                    status.items[at].work);
+        (void)d_git_buffer_add_char(&list,
+                                    ' ');
+        d_internal_add_path(&list,
+                            status.items[at].path,
                             strlen(status.items[at].path));
-        (void)d_git_buffer_add_char(&list, '\n');
+        (void)d_git_buffer_add_char(&list,
+                                    '\n');
     }
 
     d_git_status_release(&status);
 
-    return d_internal_set_buffer(host, _out, &list);
+    return d_internal_set_buffer(host,
+                                 _out,
+                                 &list);
 }
 
 
@@ -4908,7 +6043,8 @@ d_internal_functions
   Long as the table of the extension's functions is.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(
+const struct dj_awk_host_function*
+d_internal_functions(
     size_t* _out_count
 )
 {
@@ -5000,12 +6136,15 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-struct dj_host_git* d_host_git_new(void)
+struct dj_host_git*
+d_host_git_new(void)
 {
-    return calloc(1u, sizeof(struct dj_host_git));
+    return calloc(1u,
+                  sizeof(struct dj_host_git));
 }
 
-void d_host_git_free(
+void
+d_host_git_free(
     struct dj_host_git* _host
 )
 {
@@ -5028,12 +6167,13 @@ void d_host_git_free(
     return;
 }
 
-bool d_host_git_install(
+bool
+d_host_git_install(
     struct dj_host_git*   _host,
     struct dj_awk_interp* _interp
 )
 {
-    size_t                                  count     = 0;
+    size_t                                   count     = 0;
     const struct dj_awk_host_function* const functions = d_internal_functions(
                                                             &count);
 
@@ -5044,5 +6184,8 @@ bool d_host_git_install(
         return false;
     }
 
-    return d_awk_interp_add_functions(_interp, functions, count, _host);
+    return d_awk_interp_add_functions(_interp,
+                                      functions,
+                                      count,
+                                      _host);
 }

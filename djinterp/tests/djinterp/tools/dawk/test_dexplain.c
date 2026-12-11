@@ -33,7 +33,8 @@ d_tests_check
   Counts a check, and reports it when it fails.
 */
 static
-void d_tests_check(
+void
+d_tests_check(
     int         _ok,
     const char* _what
 )
@@ -44,7 +45,8 @@ void d_tests_check(
     if (!_ok)
     {
         g_failed++;
-        printf("  FAIL %s\n", _what);
+        printf("  FAIL %s\n",
+               _what);
     }
 
     return;
@@ -55,7 +57,8 @@ d_tests_slice_is
   Whether a stretch of a source is exactly the text expected.
 */
 static
-int d_tests_slice_is(
+int
+d_tests_slice_is(
     const char* _source,
     size_t      _start,
     size_t      _end,
@@ -66,7 +69,9 @@ int d_tests_slice_is(
 
     return ( (_end >= _start) &&
              ((_end - _start) == length) &&
-             (strncmp(&_source[_start], _expected, length) == 0) );
+             (strncmp(&_source[_start],
+                      _expected,
+                      length) == 0) );
 }
 
 /*
@@ -75,7 +80,8 @@ d_tests_has_item
 exactly the text expected.
 */
 static
-int d_tests_has_item(
+int
+d_tests_has_item(
     const struct dj_awk_explanation* _ex,
     const char*                      _source,
     enum dj_awk_explain_level        _level,
@@ -86,11 +92,16 @@ int d_tests_has_item(
     for (size_t at = 0u; at < d_awk_explain_item_count(_ex); ++at)
     {
         const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(_ex, at);
+            d_awk_explain_item(_ex,
+                               at);
 
         if ( (item->level == _level) &&
-             (strcmp(item->kind, _kind) == 0) &&
-             (d_tests_slice_is(_source, item->start, item->end, _text)) )
+             (strcmp(item->kind,
+                     _kind) == 0) &&
+             (d_tests_slice_is(_source,
+                               item->start,
+                               item->end,
+                               _text)) )
         {
             return 1;
         }
@@ -105,7 +116,8 @@ d_tests_role_of
 D_AWK_ROLE_COUNT when there is none.
 */
 static
-enum dj_awk_role d_tests_role_of(
+enum dj_awk_role
+d_tests_role_of(
     const struct dj_awk_explanation* _ex,
     const char*                      _source,
     const char*                      _text,
@@ -115,9 +127,13 @@ enum dj_awk_role d_tests_role_of(
     for (size_t at = 0u; at < d_awk_explain_token_count(_ex); ++at)
     {
         const struct dj_awk_explained_token* const token =
-            d_awk_explain_token(_ex, at);
+            d_awk_explain_token(_ex,
+                                at);
 
-        if ( (d_tests_slice_is(_source, token->start, token->end, _text)) &&
+        if ( (d_tests_slice_is(_source,
+                               token->start,
+                               token->end,
+                               _text)) &&
              (_nth-- == 0u) )
         {
             return token->role;
@@ -132,7 +148,8 @@ d_tests_places
   The parser's places: a node's bytes are its construct's.
 */
 static
-void d_tests_places(void)
+void
+d_tests_places(void)
 {
     const char* const source =
         "BEGIN { FS = \",\" }\n"
@@ -141,9 +158,11 @@ void d_tests_places(void)
         "      delete seen; for (k in a) total += a[k] }\n"
         "function f(x,   y) { y = (x + 1) * 2; return y }\n";
     struct dj_awk_program* const program = d_awk_parse(source,
-                                                       strlen(source), "-");
+                                                       strlen(source),
+                                                       "-");
 
-    d_tests_check(program != NULL, "places: the program parses");
+    d_tests_check(program != NULL,
+                  "places: the program parses");
 
     // abandon the group when the program did not parse
     if (!program)
@@ -153,15 +172,21 @@ void d_tests_places(void)
 
     const struct dj_awk_rule* const rules = program->rules;
 
-    d_tests_check(d_tests_slice_is(source, rules[0].start, rules[0].end,
+    d_tests_check(d_tests_slice_is(source,
+                                   rules[0].start,
+                                   rules[0].end,
                                    "BEGIN { FS = \",\" }"),
                   "places: BEGIN's rule, from BEGIN to its brace");
-    d_tests_check(d_tests_slice_is(source, rules[1].start, rules[1].end,
+    d_tests_check(d_tests_slice_is(source,
+                                   rules[1].start,
+                                   rules[1].end,
                                    "/err/ { n++; print $1, $(NF - 1) > "
                                    "\"out\" }"),
                   "places: a rule from its pattern");
-    d_tests_check(d_tests_slice_is(source, rules[1].pattern->start,
-                                   rules[1].pattern->end, "/err/"),
+    d_tests_check(d_tests_slice_is(source,
+                                   rules[1].pattern->start,
+                                   rules[1].pattern->end,
+                                   "/err/"),
                   "places: a pattern");
     d_tests_check(d_tests_slice_is(source,
                                    rules[1].action->list[1]->start,
@@ -189,7 +214,8 @@ void d_tests_places(void)
                                    rules[2].action->list[2]->end,
                                    "for (k in a) total += a[k]"),
                   "places: for-in, through its body");
-    d_tests_check(d_tests_slice_is(source, program->functions[0].start,
+    d_tests_check(d_tests_slice_is(source,
+                                   program->functions[0].start,
                                    program->functions[0].end,
                                    "function f(x,   y) { y = (x + 1) * 2; "
                                    "return y }"),
@@ -200,10 +226,14 @@ void d_tests_places(void)
     const struct dj_awk_node* const product =
         program->functions[0].body->list[0]->a->b;
 
-    d_tests_check(d_tests_slice_is(source, product->start, product->end,
+    d_tests_check(d_tests_slice_is(source,
+                                   product->start,
+                                   product->end,
                                    "(x + 1) * 2"),
                   "places: an operation, its parenthesised operand too");
-    d_tests_check(d_tests_slice_is(source, product->a->start, product->a->end,
+    d_tests_check(d_tests_slice_is(source,
+                                   product->a->start,
+                                   product->a->end,
                                    "(x + 1)"),
                   "places: a group, from ( to )");
 
@@ -217,7 +247,8 @@ d_tests_roles
   Each token's role, where context decides it.
 */
 static
-void d_tests_roles(void)
+void
+d_tests_roles(void)
 {
     const char* const source =
         "function f(x,   y) { y = x; return y }\n"
@@ -228,7 +259,8 @@ void d_tests_roles(void)
                                                         strlen(source),
                                                         "-");
 
-    d_tests_check(ex != NULL, "roles: explained");
+    d_tests_check(ex != NULL,
+                  "roles: explained");
 
     // abandon the group when nothing was explained
     if (!ex)
@@ -236,55 +268,116 @@ void d_tests_roles(void)
         return;
     }
 
-    d_tests_check(d_awk_explain_ok(ex), "roles: the program parses");
-    d_tests_check(d_tests_role_of(ex, source, "f", 0u) ==
-                  D_AWK_ROLE_USER_FUNCTION, "roles: f is the program's");
-    d_tests_check(d_tests_role_of(ex, source, "x", 0u) ==
+    d_tests_check(d_awk_explain_ok(ex),
+                  "roles: the program parses");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "f",
+                                  0u) ==
+                  D_AWK_ROLE_USER_FUNCTION,
+                  "roles: f is the program's");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "x",
+                                  0u) ==
                   D_AWK_ROLE_PARAMETER,
                   "roles: x is a parameter: no call, and no wide gap");
-    d_tests_check(d_tests_role_of(ex, source, "y", 0u) == D_AWK_ROLE_LOCAL,
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "y",
+                                  0u) == D_AWK_ROLE_LOCAL,
                   "roles: y, after the wide gap, is a working variable");
-    d_tests_check(d_tests_role_of(ex, source, "parts", 0u) ==
-                  D_AWK_ROLE_ARRAY, "roles: split's second is an array");
-    d_tests_check(d_tests_role_of(ex, source, "split", 0u) ==
-                  D_AWK_ROLE_BUILTIN_FUNCTION, "roles: split is a builtin");
-    d_tests_check(d_tests_role_of(ex, source, ">", 0u) ==
-                  D_AWK_ROLE_OPERATOR, "roles: > in a pattern compares");
-    d_tests_check(d_tests_role_of(ex, source, ">", 1u) ==
-                  D_AWK_ROLE_REDIRECTION, "roles: > after print writes");
-    d_tests_check(d_tests_role_of(ex, source, "|", 0u) ==
-                  D_AWK_ROLE_REDIRECTION, "roles: | before getline reads");
-    d_tests_check(d_tests_role_of(ex, source, "$", 0u) == D_AWK_ROLE_FIELD,
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "parts",
+                                  0u) ==
+                  D_AWK_ROLE_ARRAY,
+                  "roles: split's second is an array");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "split",
+                                  0u) ==
+                  D_AWK_ROLE_BUILTIN_FUNCTION,
+                  "roles: split is a builtin");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  ">",
+                                  0u) ==
+                  D_AWK_ROLE_OPERATOR,
+                  "roles: > in a pattern compares");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  ">",
+                                  1u) ==
+                  D_AWK_ROLE_REDIRECTION,
+                  "roles: > after print writes");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "|",
+                                  0u) ==
+                  D_AWK_ROLE_REDIRECTION,
+                  "roles: | before getline reads");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "$",
+                                  0u) == D_AWK_ROLE_FIELD,
                   "roles: $ is a field");
-    d_tests_check(d_tests_role_of(ex, source, "c", 0u) == D_AWK_ROLE_ARRAY,
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "c",
+                                  0u) == D_AWK_ROLE_ARRAY,
                   "roles: a subscripted name is an array");
-    d_tests_check(d_tests_role_of(ex, source, "++", 0u) ==
-                  D_AWK_ROLE_ASSIGNMENT, "roles: ++ changes");
-    d_tests_check(d_tests_role_of(ex, source, "# note", 0u) ==
-                  D_AWK_ROLE_COMMENT, "roles: a comment is a token");
-    d_tests_check(d_tests_role_of(ex, source, "story_open", 0u) ==
-                  D_AWK_ROLE_HOST_FUNCTION, "roles: an extension's function");
-    d_tests_check(d_tests_role_of(ex, source, "nope", 0u) ==
-                  D_AWK_ROLE_UNKNOWN_FUNCTION, "roles: a function no one has");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "++",
+                                  0u) ==
+                  D_AWK_ROLE_ASSIGNMENT,
+                  "roles: ++ changes");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "# note",
+                                  0u) ==
+                  D_AWK_ROLE_COMMENT,
+                  "roles: a comment is a token");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "story_open",
+                                  0u) ==
+                  D_AWK_ROLE_HOST_FUNCTION,
+                  "roles: an extension's function");
+    d_tests_check(d_tests_role_of(ex,
+                                  source,
+                                  "nope",
+                                  0u) ==
+                  D_AWK_ROLE_UNKNOWN_FUNCTION,
+                  "roles: a function no one has");
     d_tests_check( (d_awk_explain_need_count(ex) == 1u) &&
-                   (strcmp(d_awk_explain_need(ex, 0u), "story") == 0),
-                  "roles: story_open needs -x story");
+                   (strcmp(d_awk_explain_need(ex,
+                                              0u),
+                           "story") == 0),
+                   "roles: story_open needs -x story");
     d_tests_check(d_awk_explain_note_count(ex) >= 2u,
                   "roles: writing a file and running a command are noted");
 
     // the token at a byte, and the item there
-    const size_t at   = (size_t)(strstr(source, "getline") - source) + 2u;
-    const size_t word = d_awk_explain_token_at(ex, at);
+    const size_t at   = (size_t)(strstr(source,
+                                        "getline") - source) + 2u;
+    const size_t word = d_awk_explain_token_at(ex,
+                                               at);
 
     d_tests_check( (word != D_AWK_EXPLAIN_NONE) &&
-                   (d_awk_explain_token(ex, word)->kind ==
+                   (d_awk_explain_token(ex,
+                                        word)->kind ==
                     D_AWK_TOK_GETLINE),
-                  "roles: the token at a byte inside getline");
-    d_tests_check(d_awk_explain_token_at(ex, (size_t)(strstr(source,
-                                         "  # note") - source)) ==
+                   "roles: the token at a byte inside getline");
+    d_tests_check(d_awk_explain_token_at(ex,
+                                         (size_t)(strstr(
+                                             source,
+                                             "  # note") - source)) ==
                   D_AWK_EXPLAIN_NONE,
                   "roles: no token between tokens");
-    d_tests_check(d_awk_explain_item_at(ex, at) != D_AWK_EXPLAIN_NONE,
+    d_tests_check(d_awk_explain_item_at(ex,
+                                        at) != D_AWK_EXPLAIN_NONE,
                   "roles: an item holds getline");
 
     d_awk_explain_free(ex);
@@ -297,7 +390,8 @@ d_tests_items
   Groups, statements and expressions, placed.
 */
 static
-void d_tests_items(void)
+void
+d_tests_items(void)
 {
     const char* const source =
         "NR == 1 { next }\n"
@@ -307,7 +401,8 @@ void d_tests_items(void)
                                                         strlen(source),
                                                         "-");
 
-    d_tests_check(ex != NULL, "items: explained");
+    d_tests_check(ex != NULL,
+                  "items: explained");
 
     // abandon the group when nothing was explained
     if (!ex)
@@ -315,43 +410,66 @@ void d_tests_items(void)
         return;
     }
 
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_GROUP, "rule",
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_GROUP,
+                                   "rule",
                                    "NR == 1 { next }"),
                   "items: a rule is a group");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_STATEMENT,
-                                   "next", "next"),
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_STATEMENT,
+                                   "next",
+                                   "next"),
                   "items: next is a statement");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_GROUP, "rule",
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_GROUP,
+                                   "rule",
                                    "!seen[$0]++"),
                   "items: a rule with no action is placed on its pattern");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_STATEMENT,
-                                   "print", "!seen[$0]++"),
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_STATEMENT,
+                                   "print",
+                                   "!seen[$0]++"),
                   "items: its print, implied, is a beat of it");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_STATEMENT,
-                                   "else", "else m++"),
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_STATEMENT,
+                                   "else",
+                                   "else m++"),
                   "items: an else arm, from else");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_EXPRESSION,
-                                   "match", "$i ~ /^x/"),
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_EXPRESSION,
+                                   "match",
+                                   "$i ~ /^x/"),
                   "items: an if's condition");
-    d_tests_check(d_tests_has_item(ex, source, D_AWK_EXPLAIN_EXPRESSION,
-                                   "field", "$i"),
+    d_tests_check(d_tests_has_item(ex,
+                                   source,
+                                   D_AWK_EXPLAIN_EXPRESSION,
+                                   "field",
+                                   "$i"),
                   "items: a field");
 
     for (size_t at = 0u; at < d_awk_explain_item_count(ex); ++at)
     {
         const struct dj_awk_explained_item* const item =
-            d_awk_explain_item(ex, at);
+            d_awk_explain_item(ex,
+                               at);
 
         // every item sits inside its parent, and below it
         if (item->parent != D_AWK_EXPLAIN_NONE)
         {
             const struct dj_awk_explained_item* const parent =
-                d_awk_explain_item(ex, item->parent);
+                d_awk_explain_item(ex,
+                                   item->parent);
 
             d_tests_check( (parent->start <= item->start) &&
                            (item->end <= parent->end) &&
                            (item->depth == (parent->depth + 1u)),
-                          "items: inside the parent, one deeper");
+                           "items: inside the parent, one deeper");
         }
     }
 
@@ -365,7 +483,8 @@ d_tests_storyboard
   The storyboard read aloud, whole.
 */
 static
-void d_tests_storyboard(void)
+void
+d_tests_storyboard(void)
 {
     // dj_tests_case
     //   struct: a program and its storyboard.
@@ -456,18 +575,24 @@ void d_tests_storyboard(void)
 
     for (size_t at = 0u; at < (sizeof(cases) / sizeof(cases[0])); ++at)
     {
-        struct dj_awk_explanation* const ex =
-            d_awk_explain(cases[at].program, strlen(cases[at].program), "-");
-        char* const text = (ex) ? d_awk_explain_text(ex, NULL) : NULL;
-        const int   same = ( (text) &&
-                             (strcmp(text, cases[at].storyboard) == 0) );
+        struct dj_awk_explanation* const ex   =
+            d_awk_explain(cases[at].program,
+                          strlen(cases[at].program),
+                          "-");
+        char* const                      text = (ex) ? d_awk_explain_text(ex,
+                                                                          NULL) : NULL;
+        const int                        same = ( (text) &&
+                                                  (strcmp(text,
+                                                          cases[at].storyboard) == 0) );
 
-        d_tests_check(same, "storyboard: read aloud as expected");
+        d_tests_check(same,
+                      "storyboard: read aloud as expected");
 
         // a storyboard that differs is shown, to compare
         if (!same)
         {
-            printf("    program:\n%s    gave:\n%s", cases[at].program,
+            printf("    program:\n%s    gave:\n%s",
+                   cases[at].program,
                    (text) ? text : "(nothing)\n");
         }
 
@@ -483,7 +608,8 @@ d_tests_errors
   A program dawk cannot read: its tokens kept, its error said plainly.
 */
 static
-void d_tests_errors(void)
+void
+d_tests_errors(void)
 {
     // dj_tests_error
     //   struct: a program, where its error is, and words the plain
@@ -508,11 +634,13 @@ void d_tests_errors(void)
     for (size_t at = 0u; at < (sizeof(cases) / sizeof(cases[0])); ++at)
     {
         struct dj_awk_explanation* const ex =
-            d_awk_explain(cases[at].program, strlen(cases[at].program), "-");
+            d_awk_explain(cases[at].program,
+                          strlen(cases[at].program),
+                          "-");
 
         d_tests_check( (ex) &&
                        (!d_awk_explain_ok(ex)),
-                      "errors: the program does not parse");
+                       "errors: the program does not parse");
 
         // a failed explanation has nothing more to check
         if (!ex)
@@ -525,18 +653,21 @@ void d_tests_errors(void)
         d_tests_check( (d_awk_explain_error_line(ex) == cases[at].line) &&
                        (d_awk_explain_error_column(ex) ==
                         cases[at].column),
-                      "errors: placed where the parser says");
+                       "errors: placed where the parser says");
         d_tests_check( (plain) &&
-                       (strstr(plain, cases[at].words) != NULL),
-                      "errors: said plainly");
+                       (strstr(plain,
+                               cases[at].words) != NULL),
+                       "errors: said plainly");
         d_tests_check(d_awk_explain_token_count(ex) > 0u,
                       "errors: the tokens read are kept");
 
         // a message that differs is shown
         if ( (!plain) ||
-             (!strstr(plain, cases[at].words)) )
+             (!strstr(plain,
+                      cases[at].words)) )
         {
-            printf("    gave: %s\n", (plain) ? plain : "(nothing)");
+            printf("    gave: %s\n",
+                   (plain) ? plain : "(nothing)");
         }
 
         d_awk_explain_free(ex);
@@ -550,15 +681,19 @@ d_tests_json
   The JSON rendering holds what a front end reads.
 */
 static
-void d_tests_json(void)
+void
+d_tests_json(void)
 {
-    const char* const source = "/a\"b/ { print \"tab\\there\" }  # \"q\"\n";
-    struct dj_awk_explanation* const ex = d_awk_explain(source,
-                                                        strlen(source),
-                                                        "-");
-    char* const json = (ex) ? d_awk_explain_json(ex, NULL) : NULL;
+    const char* const                source = "/a\"b/ { print \"tab\\there\" }  # \"q\"\n";
+    struct dj_awk_explanation* const ex     = d_awk_explain(source,
+                                                            strlen(source),
+                                                            "-");
+    char* const                      json   = (ex) ? d_awk_explain_json(
+            ex,
+            NULL) : NULL;
 
-    d_tests_check(json != NULL, "json: rendered");
+    d_tests_check(json != NULL,
+                  "json: rendered");
 
     // abandon the group when nothing was rendered
     if (!json)
@@ -584,19 +719,28 @@ void d_tests_json(void)
         }
 
         quoted  = (*at == '"');
-        depth  += ( (*at == '{') || (*at == '[') ) ? 1 : 0;
-        depth  -= ( (*at == '}') || (*at == ']') ) ? 1 : 0;
-        sound   = sound && (depth >= 0) && ((unsigned char)*at >= 0x20u);
+        depth  += ( (*at == '{') ||
+                    (*at == '[') ) ? 1 : 0;
+        depth  -= ( (*at == '}') ||
+                    (*at == ']') ) ? 1 : 0;
+        sound   = ( (sound)                       &&
+                    (depth >= 0)                  &&
+                    ((unsigned char)*at >= 0x20u) );
     }
 
     d_tests_check( (sound) &&
                    (depth == 0) &&
-                   (!quoted), "json: brackets and strings balance");
-    d_tests_check( (strstr(json, "\"ok\":true") != NULL) &&
-                   (strstr(json, "\"tokens\":[") != NULL) &&
-                   (strstr(json, "\"items\":[") != NULL) &&
-                   (strstr(json, "\"role\":\"comment\"") != NULL),
-                  "json: the facts, the tokens and the items");
+                   (!quoted),
+                   "json: brackets and strings balance");
+    d_tests_check( (strstr(json,
+                           "\"ok\":true") != NULL) &&
+                   (strstr(json,
+                           "\"tokens\":[") != NULL) &&
+                   (strstr(json,
+                           "\"items\":[") != NULL) &&
+                   (strstr(json,
+                           "\"role\":\"comment\"") != NULL),
+                   "json: the facts, the tokens and the items");
 
     free(json);
     d_awk_explain_free(ex);
@@ -613,7 +757,8 @@ Parameter(s):
 Return:
   Zero when every check passed, and one otherwise.
 */
-int main(void)
+int
+main(void)
 {
     d_tests_places();
     d_tests_roles();
@@ -622,7 +767,9 @@ int main(void)
     d_tests_errors();
     d_tests_json();
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

@@ -26,9 +26,9 @@
 #include <stdlib.h>  // malloc, calloc, realloc, free, strtoul
 #include <string.h>  // memcpy, memset, strchr, strcmp, strlen, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"     // d_fs_full_path
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"   // dj_awk_host_function
-#include "../../../../../../inc/djinterp/c/util/dregex.h"  // capture groups
+#include "../../../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_full_path
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/c/util/dregex.h"   // capture groups
 #include "../../../../../../inc/djinterp/tools/dawk/dvalue.h"  // d_awk_value_text
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
 
@@ -44,9 +44,9 @@
 //   struct: one media file, and how many slide references it has.
 struct dj_internal_media
 {
-    char*                   name;
+    char*                    name;
     enum dj_story_media_kind kind;
-    size_t                  uses;
+    size_t                   uses;
 };
 
 // 1.1.2
@@ -99,16 +99,16 @@ struct dj_internal_slide
 struct dj_story
 {
     const struct dj_story_driver* driver;
-    void*                        state;
-    char*                        path;
+    void*                         state;
+    char*                         path;
     struct dj_internal_slide*     slides;
-    size_t                       slide_count;
-    size_t                       slide_capacity;
+    size_t                        slide_count;
+    size_t                        slide_capacity;
     struct dj_internal_media*     media;
-    size_t                       media_count;
-    size_t                       media_capacity;
-    size_t                       changes;
-    char*                        notes;
+    size_t                        media_count;
+    size_t                        media_capacity;
+    size_t                        changes;
+    char*                         notes;
 };
 
 // 1.2    Extension
@@ -120,10 +120,10 @@ struct dj_story
 struct dj_host_story
 {
     const struct dj_story_driver** drivers;
-    size_t                        driver_count;
+    size_t                         driver_count;
     struct dj_story*               story;
-    char                          error[256];
-    char*                         expression;
+    char                           error[256];
+    char*                          expression;
     struct dj_regex*               regex;
 };
 
@@ -137,7 +137,8 @@ d_internal_problem
   Writes a reason into a caller's buffer, which may be NULL; always false.
 */
 static
-bool d_internal_problem(
+bool
+d_internal_problem(
     char*       _problem,
     size_t      _capacity,
     const char* _message,
@@ -163,7 +164,8 @@ d_internal_copy
   Copies a string; NULL copies as "".
 */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text
 )
 {
@@ -174,7 +176,9 @@ char* d_internal_copy(
     // a copy that cannot be held is reported by its absence
     if (copy)
     {
-        memcpy(copy, text, length + 1u);
+        memcpy(copy,
+               text,
+               length + 1u);
     }
 
     return copy;
@@ -186,7 +190,8 @@ d_internal_base_name
 path from Windows may hold both.
 */
 static
-const char* d_internal_base_name(
+const char*
+d_internal_base_name(
     const char* _path
 )
 {
@@ -210,12 +215,14 @@ d_internal_extension
   The extension of a path's last part, without its dot; "" when it has none.
 */
 static
-const char* d_internal_extension(
+const char*
+d_internal_extension(
     const char* _path
 )
 {
     const char* const base = d_internal_base_name(_path);
-    const char* const dot  = strrchr(base, '.');
+    const char* const dot  = strrchr(base,
+                                     '.');
 
     return ( (dot) &&
              (dot != base) ) ? (dot + 1) : "";
@@ -226,17 +233,21 @@ d_internal_same_text
   Compares two strings ignoring ASCII case, as extensions are compared.
 */
 static
-bool d_internal_same_text(
+bool
+d_internal_same_text(
     const char* _left,
     const char* _right
 )
 {
     // the strings are walked together to the first difference
-    for (; (*_left != '\0') && (*_right != '\0'); ++_left, ++_right)
+    for (; ( (*_left != '\0')  &&
+             (*_right != '\0') ); ++_left, ++_right)
     {
-        const char left  = ((*_left >= 'A') && (*_left <= 'Z'))
+        const char left  = ( (*_left >= 'A') &&
+                             (*_left <= 'Z') )
                          ? (char)(*_left - 'A' + 'a') : *_left;
-        const char right = ((*_right >= 'A') && (*_right <= 'Z'))
+        const char right = ( (*_right >= 'A') &&
+                             (*_right <= 'Z') )
                          ? (char)(*_right - 'A' + 'a') : *_right;
 
         if (left != right)
@@ -252,7 +263,8 @@ bool d_internal_same_text(
 d_internal_kind_of
   A media file's kind, from its extension.
 */
-static enum dj_story_media_kind
+static
+enum dj_story_media_kind
 d_internal_kind_of(
     const char* _name
 )
@@ -275,7 +287,8 @@ d_internal_kind_of(
 
     for (size_t at = 0; at < (sizeof(audio) / sizeof(audio[0])); ++at)
     {
-        if (d_internal_same_text(extension, audio[at]))
+        if (d_internal_same_text(extension,
+                                 audio[at]))
         {
             return D_STORY_MEDIA_AUDIO;
         }
@@ -283,7 +296,8 @@ d_internal_kind_of(
 
     for (size_t at = 0; at < (sizeof(video) / sizeof(video[0])); ++at)
     {
-        if (d_internal_same_text(extension, video[at]))
+        if (d_internal_same_text(extension,
+                                 video[at]))
         {
             return D_STORY_MEDIA_VIDEO;
         }
@@ -291,7 +305,8 @@ d_internal_kind_of(
 
     for (size_t at = 0; at < (sizeof(image) / sizeof(image[0])); ++at)
     {
-        if (d_internal_same_text(extension, image[at]))
+        if (d_internal_same_text(extension,
+                                 image[at]))
         {
             return D_STORY_MEDIA_IMAGE;
         }
@@ -305,12 +320,14 @@ d_internal_slurp
   Reads a whole file into memory.
 */
 static
-unsigned char* d_internal_slurp(
+unsigned char*
+d_internal_slurp(
     const char* _path,
     size_t*     _out_length
 )
 {
-    FILE* const stream = fopen(_path, "rb");
+    FILE* const stream = fopen(_path,
+                               "rb");
 
     // a file that will not open has no bytes
     if (!stream)
@@ -324,7 +341,10 @@ unsigned char* d_internal_slurp(
 
     while (buffer)
     {
-        used += fread(&buffer[used], 1u, capacity - used, stream);
+        used += fread(&buffer[used],
+                      1u,
+                      capacity - used,
+                      stream);
 
         // a short read means the file is exhausted
         if (used < capacity)
@@ -332,7 +352,8 @@ unsigned char* d_internal_slurp(
             break;
         }
 
-        unsigned char* const grown = realloc(buffer, capacity * 2u);
+        unsigned char* const grown = realloc(buffer,
+                                             capacity * 2u);
 
         // abandon the read when the buffer cannot grow
         if (!grown)
@@ -369,7 +390,8 @@ unsigned char* d_internal_slurp(
 d_story_add_slide
   The slide takes the next ordinal; the driver adds them in story order.
 */
-size_t d_story_add_slide(
+size_t
+d_story_add_slide(
     struct dj_story* _story,
     const char*      _name,
     size_t           _scene,
@@ -390,7 +412,8 @@ size_t d_story_add_slide(
                               : (_story->slide_capacity * 2u);
 
         struct dj_internal_slide* const grown =
-            realloc(_story->slides, capacity * sizeof(*grown));
+            realloc(_story->slides,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than losing a slide
         if (!grown)
@@ -404,7 +427,9 @@ size_t d_story_add_slide(
 
     struct dj_internal_slide* const slide = &_story->slides[_story->slide_count];
 
-    memset(slide, 0, sizeof(*slide));
+    memset(slide,
+           0,
+           sizeof(*slide));
     slide->name   = d_internal_copy(_name);
     slide->scene  = _scene;
     slide->number = _number;
@@ -423,14 +448,16 @@ d_internal_find_media
   The index of a media file by name, or D_STORY_NONE.
 */
 static
-size_t d_internal_find_media(
+size_t
+d_internal_find_media(
     const struct dj_story* _story,
     const char*            _name
 )
 {
     for (size_t at = 0; at < _story->media_count; ++at)
     {
-        if (strcmp(_story->media[at].name, _name) == 0)
+        if (strcmp(_story->media[at].name,
+                   _name) == 0)
         {
             return at;
         }
@@ -444,7 +471,8 @@ d_internal_new_media
   Adds a media file the story has not seen.
 */
 static
-size_t d_internal_new_media(
+size_t
+d_internal_new_media(
     struct dj_story* _story,
     const char*      _name
 )
@@ -457,7 +485,8 @@ size_t d_internal_new_media(
                               : (_story->media_capacity * 2u);
 
         struct dj_internal_media* const grown =
-            realloc(_story->media, capacity * sizeof(*grown));
+            realloc(_story->media,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than losing a file
         if (!grown)
@@ -489,7 +518,8 @@ d_story_add_media
   A file a second slide names is the same file, used again: that count is
 what stops a replacement through one slide from changing another.
 */
-size_t d_story_add_media(
+size_t
+d_story_add_media(
     struct dj_story* _story,
     size_t           _slide,
     const char*      _media
@@ -503,12 +533,14 @@ size_t d_story_add_media(
         return D_STORY_NONE;
     }
 
-    size_t index = d_internal_find_media(_story, _media);
+    size_t index = d_internal_find_media(_story,
+                                         _media);
 
     // a file seen for the first time is added
     if (index == D_STORY_NONE)
     {
-        index = d_internal_new_media(_story, _media);
+        index = d_internal_new_media(_story,
+                                     _media);
 
         // abandon the reference when the file could not be added
         if (index == D_STORY_NONE)
@@ -535,7 +567,8 @@ size_t d_story_add_media(
                               ? 4u
                               : (slide->media_capacity * 2u);
 
-        size_t* const grown = realloc(slide->media, capacity * sizeof(*grown));
+        size_t* const grown = realloc(slide->media,
+                                      capacity * sizeof(*grown));
 
         // report the failure rather than losing a reference
         if (!grown)
@@ -558,7 +591,8 @@ d_story_note
   Appends a line to the notes; a note that cannot be held is dropped, since a
 note is never what a run depends on.
 */
-bool d_story_note(
+bool
+d_story_note(
     struct dj_story* _story,
     const char*      _note
 )
@@ -572,7 +606,8 @@ bool d_story_note(
 
     const size_t had    = (_story->notes) ? strlen(_story->notes) : 0u;
     const size_t length = strlen(_note);
-    char* const  grown  = realloc(_story->notes, had + length + 2u);
+    char* const  grown  = realloc(_story->notes,
+                                  had + length + 2u);
 
     // a note that cannot be held is dropped
     if (!grown)
@@ -580,7 +615,9 @@ bool d_story_note(
         return false;
     }
 
-    memcpy(&grown[had], _note, length);
+    memcpy(&grown[had],
+           _note,
+           length);
     grown[had + length]      = '\n';
     grown[had + length + 1u] = '\0';
     _story->notes            = grown;
@@ -592,7 +629,8 @@ bool d_story_note(
 d_story_add_layer
   The first layer a slide is given is its base layer.
 */
-size_t d_story_add_layer(
+size_t
+d_story_add_layer(
     struct dj_story* _story,
     size_t           _slide,
     const char*      _name,
@@ -616,7 +654,8 @@ size_t d_story_add_layer(
                               : (slide->layer_capacity * 2u);
 
         struct dj_internal_layer* const grown =
-            realloc(slide->layers, capacity * sizeof(*grown));
+            realloc(slide->layers,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than losing a layer
         if (!grown)
@@ -630,7 +669,9 @@ size_t d_story_add_layer(
 
     struct dj_internal_layer* const layer = &slide->layers[slide->layer_count];
 
-    memset(layer, 0, sizeof(*layer));
+    memset(layer,
+           0,
+           sizeof(*layer));
     layer->name   = d_internal_copy((_name) ? _name : "");
     layer->length = _length;
 
@@ -648,7 +689,8 @@ d_story_add_sound
   The sound's media is one the slide holds; one it does not yet is added to
 it, as a driver adding audio adds both.
 */
-size_t d_story_add_sound(
+size_t
+d_story_add_sound(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -668,7 +710,9 @@ size_t d_story_add_sound(
         return D_STORY_NONE;
     }
 
-    const size_t media = d_story_add_media(_story, _slide, _media);
+    const size_t media = d_story_add_media(_story,
+                                           _slide,
+                                           _media);
 
     // a sound whose media could not be kept is not added
     if (media == D_STORY_NONE)
@@ -687,7 +731,8 @@ size_t d_story_add_sound(
                               : (layer->sound_capacity * 2u);
 
         struct dj_internal_sound* const grown =
-            realloc(layer->sounds, capacity * sizeof(*grown));
+            realloc(layer->sounds,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than losing a sound
         if (!grown)
@@ -701,7 +746,9 @@ size_t d_story_add_sound(
 
     struct dj_internal_sound* const sound = &layer->sounds[layer->sound_count];
 
-    memset(sound, 0, sizeof(*sound));
+    memset(sound,
+           0,
+           sizeof(*sound));
     sound->media    = media;
     sound->label    = d_internal_copy((_label) ? _label : "");
     sound->captions = d_internal_copy((_captions) ? _captions : "");
@@ -725,7 +772,8 @@ size_t d_story_add_sound(
 d_story_set_sound_label
   The name a driver gives a sound whose audio it replaced.
 */
-bool d_story_set_sound_label(
+bool
+d_story_set_sound_label(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -764,7 +812,8 @@ bool d_story_set_sound_label(
 d_story_set_layer_length, d_story_set_sound_length
   A length a driver changed.
 */
-bool d_story_set_layer_length(
+bool
+d_story_set_layer_length(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -784,7 +833,8 @@ bool d_story_set_layer_length(
     return true;
 }
 
-bool d_story_set_sound_length(
+bool
+d_story_set_sound_length(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -817,7 +867,8 @@ d_story_open
 cannot read it is the answer, and no other is asked, since a file that is
 plainly one format's and damaged is not another format's.
 */
-struct dj_story* d_story_open(
+struct dj_story*
+d_story_open(
     const char*                          _path,
     const struct dj_story_driver* const* _drivers,
     size_t                               _count,
@@ -828,14 +879,18 @@ struct dj_story* d_story_open(
     // parameter validation first
     if (!_path)
     {
-        (void)d_internal_problem(_problem, _capacity, "no story named", NULL);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no story named",
+                                 NULL);
 
         return NULL;
     }
 
     const struct dj_story_driver* driver = NULL;
 
-    for (size_t at = 0; (at < _count) && (!driver); ++at)
+    for (size_t at = 0; ( (at < _count) &&
+                          (!driver) ); ++at)
     {
         // the first driver to claim the file is the one used
         if ( (_drivers[at]) &&
@@ -848,14 +903,17 @@ struct dj_story* d_story_open(
     // a file no driver claims is no story this build can read
     if (!driver)
     {
-        (void)d_internal_problem(_problem, _capacity,
-                                 "no driver reads this kind of file", _path);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no driver reads this kind of file",
+                                 _path);
 
         return NULL;
     }
 
-    struct dj_story* const story = calloc(1u, sizeof(*story));
-    char* const           path  = d_internal_copy(_path);
+    struct dj_story* const story = calloc(1u,
+                                          sizeof(*story));
+    char* const            path  = d_internal_copy(_path);
 
     // report the failure rather than opening half a story
     if ( (!story) ||
@@ -863,7 +921,10 @@ struct dj_story* d_story_open(
     {
         free(story);
         free(path);
-        (void)d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "out of memory",
+                                 NULL);
 
         return NULL;
     }
@@ -872,7 +933,11 @@ struct dj_story* d_story_open(
     story->path   = path;
 
     // the driver reads the file into the model, or the story is not opened
-    if (!driver->open(story, _path, &story->state, _problem, _capacity))
+    if (!driver->open(story,
+                      _path,
+                      &story->state,
+                      _problem,
+                      _capacity))
     {
         d_story_free(story);
 
@@ -886,7 +951,8 @@ struct dj_story* d_story_open(
 d_story_free
   The driver's state goes first, then the model it filled.
 */
-void d_story_free(
+void
+d_story_free(
     struct dj_story* _story
 )
 {
@@ -943,13 +1009,15 @@ d_internal_same_file
 have one.  A path that names nothing yet cannot be a file that exists.
 */
 static
-bool d_internal_same_file(
+bool
+d_internal_same_file(
     const char* _left,
     const char* _right
 )
 {
     // one spelling is one file
-    if (strcmp(_left, _right) == 0)
+    if (strcmp(_left,
+               _right) == 0)
     {
         return true;
     }
@@ -958,7 +1026,8 @@ bool d_internal_same_file(
     char* const right = d_fs_full_path(_right);
     const bool  same  = ( (left) &&
                           (right) &&
-                          (d_internal_same_text(left, right)) );
+                          (d_internal_same_text(left,
+                                                right)) );
 
     free(left);
     free(right);
@@ -971,7 +1040,8 @@ d_story_save
   The path is compared with the story's own, by full name, before the driver
 is asked: on Windows names differ in case only, so the comparison ignores it.
 */
-bool d_story_save(
+bool
+d_story_save(
     struct dj_story* _story,
     const char*      _path,
     char*            _problem,
@@ -983,26 +1053,35 @@ bool d_story_save(
          (!_path)  ||
          (_path[0] == '\0') )
     {
-        return d_internal_problem(_problem, _capacity, "no file to save to",
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "no file to save to",
                                   NULL);
     }
 
     // the file the story was read from is never written
-    if (d_internal_same_file(_story->path, _path))
+    if (d_internal_same_file(_story->path,
+                             _path))
     {
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "will not save over the story it was read "
-                                  "from", _path);
+                                  "from",
+                                  _path);
     }
 
-    return _story->driver->save(_story->state, _path, _problem, _capacity);
+    return _story->driver->save(_story->state,
+                                _path,
+                                _problem,
+                                _capacity);
 }
 
 /*
 d_story_changes
   Replacements made since the story was opened.
 */
-size_t d_story_changes(
+size_t
+d_story_changes(
     const struct dj_story* _story
 )
 {
@@ -1013,7 +1092,8 @@ size_t d_story_changes(
 d_story_notes
   Every note so far, one per line; "" when there are none.
 */
-const char* d_story_notes(
+const char*
+d_story_notes(
     const struct dj_story* _story
 )
 {
@@ -1025,7 +1105,8 @@ const char* d_story_notes(
 d_story_driver_name
   The name of the driver that read the story.
 */
-const char* d_story_driver_name(
+const char*
+d_story_driver_name(
     const struct dj_story* _story
 )
 {
@@ -1041,7 +1122,8 @@ const char* d_story_driver_name(
 d_story_slide_count
   Every slide, in story order.
 */
-size_t d_story_slide_count(
+size_t
+d_story_slide_count(
     const struct dj_story* _story
 )
 {
@@ -1054,7 +1136,8 @@ d_internal_number
 byte, and a value past what an index holds.
 */
 static
-bool d_internal_number(
+bool
+d_internal_number(
     const char* _text,
     size_t      _length,
     size_t*     _out
@@ -1091,7 +1174,8 @@ d_story_resolve
   Digits first, since a slide named "8" is rarer than a rule saying 8; then
 scene and slide; then a name.
 */
-size_t d_story_resolve(
+size_t
+d_story_resolve(
     const struct dj_story* _story,
     const char*            _key
 )
@@ -1107,19 +1191,26 @@ size_t d_story_resolve(
     size_t       number = 0;
 
     // digits are an ordinal through the whole story
-    if (d_internal_number(_key, length, &number))
+    if (d_internal_number(_key,
+                          length,
+                          &number))
     {
         return ( (number >= 1u) &&
                  (number <= _story->slide_count) ) ? number : 0u;
     }
 
-    const char* const dot   = strchr(_key, '.');
+    const char* const dot   = strchr(_key,
+                                     '.');
     size_t            scene = 0;
 
     // S.N is slide N of scene S
     if ( (dot) &&
-         (d_internal_number(_key, (size_t)(dot - _key), &scene)) &&
-         (d_internal_number(dot + 1, strlen(dot + 1), &number)) )
+         (d_internal_number(_key,
+                            (size_t)(dot - _key),
+                            &scene)) &&
+         (d_internal_number(dot + 1,
+                            strlen(dot + 1),
+                            &number)) )
     {
         for (size_t at = 0; at < _story->slide_count; ++at)
         {
@@ -1136,7 +1227,8 @@ size_t d_story_resolve(
     // anything else is a slide's name
     for (size_t at = 0; at < _story->slide_count; ++at)
     {
-        if (strcmp(_story->slides[at].name, _key) == 0)
+        if (strcmp(_story->slides[at].name,
+                   _key) == 0)
         {
             return at + 1u;
         }
@@ -1150,7 +1242,8 @@ d_internal_slide
   The slide an ordinal names, or NULL.
 */
 static
-const struct dj_internal_slide* d_internal_slide(
+const struct dj_internal_slide*
+d_internal_slide(
     const struct dj_story* _story,
     size_t                 _slide
 )
@@ -1165,35 +1258,38 @@ const struct dj_internal_slide* d_internal_slide(
 d_story_slide_name, d_story_slide_scene, d_story_slide_number
   What the driver recorded for a slide.
 */
-const char* d_story_slide_name(
+const char*
+d_story_slide_name(
     const struct dj_story* _story,
     size_t                 _slide
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     return (slide) ? slide->name : "";
 }
 
-size_t d_story_slide_scene(
+size_t
+d_story_slide_scene(
     const struct dj_story* _story,
     size_t                 _slide
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     return (slide) ? slide->scene : 0u;
 }
 
-size_t d_story_slide_number(
+size_t
+d_story_slide_number(
     const struct dj_story* _story,
     size_t                 _slide
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     return (slide) ? slide->number : 0u;
 }
@@ -1209,17 +1305,19 @@ d_internal_audio
 D_STORY_NONE.
 */
 static
-size_t d_internal_audio(
+size_t
+d_internal_audio(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _audio
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
-    size_t                               seen  = 0;
+                                                                   _slide);
+    size_t                                seen  = 0;
 
-    for (size_t at = 0; (slide) && (at < slide->media_count); ++at)
+    for (size_t at = 0; ( (slide)                   &&
+                          (at < slide->media_count) ); ++at)
     {
         const size_t index = slide->media[at];
 
@@ -1238,16 +1336,18 @@ size_t d_internal_audio(
 d_story_audio_count
   A slide's audio files.
 */
-size_t d_story_audio_count(
+size_t
+d_story_audio_count(
     const struct dj_story* _story,
     size_t                 _slide
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
-    size_t                               count = 0;
+                                                                   _slide);
+    size_t                                count = 0;
 
-    for (size_t at = 0; (slide) && (at < slide->media_count); ++at)
+    for (size_t at = 0; ( (slide)                   &&
+                          (at < slide->media_count) ); ++at)
     {
         count += (_story->media[slide->media[at]].kind == D_STORY_MEDIA_AUDIO)
                ? 1u
@@ -1261,13 +1361,16 @@ size_t d_story_audio_count(
 d_story_audio_name
   The name the format gives a slide's k-th audio file.
 */
-const char* d_story_audio_name(
+const char*
+d_story_audio_name(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _audio
 )
 {
-    const size_t index = d_internal_audio(_story, _slide, _audio);
+    const size_t index = d_internal_audio(_story,
+                                          _slide,
+                                          _audio);
 
     return (index != D_STORY_NONE) ? _story->media[index].name : "";
 }
@@ -1281,10 +1384,10 @@ static
 enum dj_story_result
 d_internal_replace_media(
     struct dj_story* _story,
-    size_t          _index,
-    const char*     _source,
-    char*           _problem,
-    size_t          _capacity
+    size_t           _index,
+    const char*      _source,
+    char*            _problem,
+    size_t           _capacity
 )
 {
     const struct dj_internal_media* const media = &_story->media[_index];
@@ -1292,12 +1395,17 @@ d_internal_replace_media(
     // a file two slides use cannot be replaced through one of them
     if (media->uses > 1u)
     {
-        char message[96];
+        char message[96] = {0};
 
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "used by %zu slides, so replacing it would change "
-                       "them all", media->uses);
-        (void)d_internal_problem(_problem, _capacity, media->name, message);
+                       "them all",
+                       media->uses);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 media->name,
+                                 message);
 
         return D_STORY_FAILED;
     }
@@ -1306,24 +1414,32 @@ d_internal_replace_media(
     if (!d_internal_same_text(d_internal_extension(_source),
                               d_internal_extension(media->name)))
     {
-        char message[96];
+        char message[96] = {0};
 
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "a .%s file cannot replace .%s audio",
                        d_internal_extension(_source),
                        d_internal_extension(media->name));
-        (void)d_internal_problem(_problem, _capacity, _source, message);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 _source,
+                                 message);
 
         return D_STORY_FAILED;
     }
 
     size_t               length = 0;
-    unsigned char* const bytes  = d_internal_slurp(_source, &length);
+    unsigned char* const bytes  = d_internal_slurp(_source,
+                                                   &length);
 
     // a file that cannot be read replaces nothing
     if (!bytes)
     {
-        (void)d_internal_problem(_problem, _capacity, "cannot read", _source);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "cannot read",
+                                 _source);
 
         return D_STORY_FAILED;
     }
@@ -1356,24 +1472,28 @@ d_story_replace_audio
 enum dj_story_result
 d_story_replace_audio(
     struct dj_story* _story,
-    size_t          _slide,
-    size_t          _audio,
-    const char*     _source,
-    char*           _problem,
-    size_t          _capacity
+    size_t           _slide,
+    size_t           _audio,
+    const char*      _source,
+    char*            _problem,
+    size_t           _capacity
 )
 {
     // parameter validation first
     if ( (!_story) ||
          (!_source) )
     {
-        (void)d_internal_problem(_problem, _capacity, "no story or no file",
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no story or no file",
                                  NULL);
 
         return D_STORY_FAILED;
     }
 
-    const size_t index = d_internal_audio(_story, _slide, _audio);
+    const size_t index = d_internal_audio(_story,
+                                          _slide,
+                                          _audio);
 
     // a slide or an audio file that is not there is absent, not failed
     if (index == D_STORY_NONE)
@@ -1381,7 +1501,10 @@ d_story_replace_audio(
         return D_STORY_ABSENT;
     }
 
-    return d_internal_replace_media(_story, index, _source, _problem,
+    return d_internal_replace_media(_story,
+                                    index,
+                                    _source,
+                                    _problem,
                                     _capacity);
 }
 
@@ -1396,14 +1519,15 @@ d_internal_layer, d_internal_sound
 layer's ordinal names; NULL for one that is not there.
 */
 static
-const struct dj_internal_layer* d_internal_layer(
+const struct dj_internal_layer*
+d_internal_layer(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     return ( (slide) &&
              (_layer < slide->layer_count) ) ? &slide->layers[_layer]
@@ -1411,7 +1535,8 @@ const struct dj_internal_layer* d_internal_layer(
 }
 
 static
-const struct dj_internal_sound* d_internal_sound(
+const struct dj_internal_sound*
+d_internal_sound(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1419,8 +1544,8 @@ const struct dj_internal_sound* d_internal_sound(
 )
 {
     const struct dj_internal_layer* const layer = d_internal_layer(_story,
-                                                                  _slide,
-                                                                  _layer);
+                                                                   _slide,
+                                                                   _layer);
 
     return ( (layer)                       &&
              (_sound >= 1u)                &&
@@ -1432,13 +1557,14 @@ const struct dj_internal_sound* d_internal_sound(
 d_story_layer_count
   The layers over the base layer.
 */
-size_t d_story_layer_count(
+size_t
+d_story_layer_count(
     const struct dj_story* _story,
     size_t                 _slide
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     return ( (slide) &&
              (slide->layer_count > 0u) ) ? (slide->layer_count - 1u) : 0u;
@@ -1448,28 +1574,30 @@ size_t d_story_layer_count(
 d_story_layer_name, d_story_layer_length
   What the driver recorded for a layer.
 */
-const char* d_story_layer_name(
+const char*
+d_story_layer_name(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 )
 {
     const struct dj_internal_layer* const layer = d_internal_layer(_story,
-                                                                  _slide,
-                                                                  _layer);
+                                                                   _slide,
+                                                                   _layer);
 
     return (layer) ? layer->name : "";
 }
 
-long d_story_layer_length(
+long
+d_story_layer_length(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 )
 {
     const struct dj_internal_layer* const layer = d_internal_layer(_story,
-                                                                  _slide,
-                                                                  _layer);
+                                                                   _slide,
+                                                                   _layer);
 
     return (layer) ? layer->length : -1L;
 }
@@ -1484,7 +1612,8 @@ layer "Bonnes pratiques" can call it bonnes-pratiques, and "Epuisement"
 epuisement.  False when it does not fit in _size bytes.
 */
 static
-bool d_internal_fold(
+bool
+d_internal_fold(
     const char* _text,
     char*       _out,
     size_t      _size
@@ -1507,13 +1636,17 @@ bool d_internal_fold(
 
     while (*at != '\0')
     {
-        const char* plain = NULL;
+        const char* plain  = NULL;
         char        one[2] = { 0, 0 };
-        size_t      step  = 1u;
+        size_t      step   = 1u;
 
         // a separator: blanks, dashes, underscores, dots, apostrophes
-        if ( (*at == ' ') || (*at == '\t') || (*at == '-') || (*at == '_') ||
-             (*at == '.') || (*at == '\'') )
+        if ( (*at == ' ')  ||
+             (*at == '\t') ||
+             (*at == '-')  ||
+             (*at == '_')  ||
+             (*at == '.')  ||
+             (*at == '\'') )
         {
             blank = (used > 0u);
             at++;
@@ -1541,8 +1674,9 @@ bool d_internal_fold(
             step  = 2u;
         }
         // oe, OE, Y with diaeresis
-        else if ( (at[0] == 0xC5u) &&
-                  ( (at[1] == 0x92u) || (at[1] == 0x93u) ||
+        else if ( (at[0] == 0xC5u)     &&
+                  ( (at[1] == 0x92u) ||
+                    (at[1] == 0x93u) ||
                     (at[1] == 0xB8u) ) )
         {
             plain = (at[1] == 0xB8u) ? "y" : "oe";
@@ -1550,7 +1684,8 @@ bool d_internal_fold(
         }
         else
         {
-            one[0] = ( (*at >= 'A') && (*at <= 'Z') )
+            one[0] = ( (*at >= 'A') &&
+                       (*at <= 'Z') )
                          ? (char)(*at - 'A' + 'a')
                          : (char)*at;
             plain  = one;
@@ -1570,7 +1705,9 @@ bool d_internal_fold(
             blank        = false;
         }
 
-        memcpy(&_out[used], plain, strlen(plain));
+        memcpy(&_out[used],
+               plain,
+               strlen(plain));
         used += strlen(plain);
         at   += step;
     }
@@ -1587,14 +1724,15 @@ layer; digits that name no layer count the layers over the base, 0 the base
 itself; anything else is a layer's name compared loosely.  Blanks around a
 key are not part of it.
 */
-size_t d_story_resolve_layer(
+size_t
+d_story_resolve_layer(
     const struct dj_story* _story,
     size_t                 _slide,
     const char*            _key
 )
 {
     const struct dj_internal_slide* const slide = d_internal_slide(_story,
-                                                                  _slide);
+                                                                   _slide);
 
     // a slide that is not there, or has no layers, has none to name
     if ( (!slide) ||
@@ -1621,7 +1759,7 @@ size_t d_story_resolve_layer(
         end--;
     }
 
-    char trimmed[256];
+    char trimmed[256] = {0};
 
     // a key past any name's length names nothing
     if (end >= sizeof(trimmed))
@@ -1629,12 +1767,15 @@ size_t d_story_resolve_layer(
         return D_STORY_NONE;
     }
 
-    memcpy(trimmed, key, end);
+    memcpy(trimmed,
+           key,
+           end);
     trimmed[end] = '\0';
 
     // the base layer, by any of its names
     if ( (end == 0u) ||
-         (d_internal_same_text(trimmed, "base")) )
+         (d_internal_same_text(trimmed,
+                               "base")) )
     {
         return 0u;
     }
@@ -1642,7 +1783,8 @@ size_t d_story_resolve_layer(
     // a layer's name, as it is
     for (size_t at = 1u; at < slide->layer_count; ++at)
     {
-        if (d_internal_same_text(slide->layers[at].name, trimmed))
+        if (d_internal_same_text(slide->layers[at].name,
+                                 trimmed))
         {
             return at;
         }
@@ -1652,33 +1794,39 @@ size_t d_story_resolve_layer(
 
     for (size_t at = 0; at < end; ++at)
     {
-        digits = (digits) &&
-                 (trimmed[at] >= '0') &&
-                 (trimmed[at] <= '9');
+        digits = ( (digits)             &&
+                   (trimmed[at] >= '0') &&
+                   (trimmed[at] <= '9') );
     }
 
     // digits count the layers over the base
     if (digits)
     {
-        const unsigned long counted = strtoul(trimmed, NULL, 10);
+        const unsigned long counted = strtoul(trimmed,
+                                              NULL,
+                                              10);
 
         return (counted < slide->layer_count) ? (size_t)counted : D_STORY_NONE;
     }
 
-    char key_folded[256];
-    char name_folded[256];
+    char key_folded[256]  = {0};
+    char name_folded[256] = {0};
 
     // a layer's name, loosely
-    if (!d_internal_fold(trimmed, key_folded, sizeof(key_folded)))
+    if (!d_internal_fold(trimmed,
+                         key_folded,
+                         sizeof(key_folded)))
     {
         return D_STORY_NONE;
     }
 
     for (size_t at = 1u; at < slide->layer_count; ++at)
     {
-        if ( (d_internal_fold(slide->layers[at].name, name_folded,
+        if ( (d_internal_fold(slide->layers[at].name,
+                              name_folded,
                               sizeof(name_folded))) &&
-             (strcmp(name_folded, key_folded) == 0) )
+             (strcmp(name_folded,
+                     key_folded) == 0) )
         {
             return at;
         }
@@ -1691,15 +1839,16 @@ size_t d_story_resolve_layer(
 d_story_sound_count
   A layer's sounds.
 */
-size_t d_story_sound_count(
+size_t
+d_story_sound_count(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 )
 {
     const struct dj_internal_layer* const layer = d_internal_layer(_story,
-                                                                  _slide,
-                                                                  _layer);
+                                                                   _slide,
+                                                                   _layer);
 
     return (layer) ? layer->sound_count : 0u;
 }
@@ -1709,7 +1858,8 @@ d_story_sound_label, d_story_sound_media, d_story_sound_captions,
 d_story_sound_start, d_story_sound_length
   What the driver recorded for a sound.
 */
-const char* d_story_sound_label(
+const char*
+d_story_sound_label(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1717,12 +1867,16 @@ const char* d_story_sound_label(
 )
 {
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     return (sound) ? sound->label : "";
 }
 
-const char* d_story_sound_media(
+const char*
+d_story_sound_media(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1730,12 +1884,16 @@ const char* d_story_sound_media(
 )
 {
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     return (sound) ? _story->media[sound->media].name : "";
 }
 
-const char* d_story_sound_captions(
+const char*
+d_story_sound_captions(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1743,12 +1901,16 @@ const char* d_story_sound_captions(
 )
 {
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     return (sound) ? sound->captions : "";
 }
 
-long d_story_sound_start(
+long
+d_story_sound_start(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1756,12 +1918,16 @@ long d_story_sound_start(
 )
 {
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     return (sound) ? sound->start : -1L;
 }
 
-long d_story_sound_length(
+long
+d_story_sound_length(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
@@ -1769,7 +1935,10 @@ long d_story_sound_length(
 )
 {
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     return (sound) ? sound->length : -1L;
 }
@@ -1778,7 +1947,8 @@ long d_story_sound_length(
 d_story_replace_sound
   The sound's media, replaced as any audio is.
 */
-enum dj_story_result d_story_replace_sound(
+enum dj_story_result
+d_story_replace_sound(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -1792,14 +1962,19 @@ enum dj_story_result d_story_replace_sound(
     if ( (!_story) ||
          (!_source) )
     {
-        (void)d_internal_problem(_problem, _capacity, "no story or no file",
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no story or no file",
                                  NULL);
 
         return D_STORY_FAILED;
     }
 
     const struct dj_internal_sound* const sound =
-        d_internal_sound(_story, _slide, _layer, _sound);
+        d_internal_sound(_story,
+                         _slide,
+                         _layer,
+                         _sound);
 
     // a slide, a layer or a sound that is not there is absent, not failed
     if (!sound)
@@ -1807,7 +1982,10 @@ enum dj_story_result d_story_replace_sound(
         return D_STORY_ABSENT;
     }
 
-    return d_internal_replace_media(_story, sound->media, _source, _problem,
+    return d_internal_replace_media(_story,
+                                    sound->media,
+                                    _source,
+                                    _problem,
                                     _capacity);
 }
 
@@ -1816,7 +1994,8 @@ d_story_add_audio
   Checked as a replacement is, before the file is read: the slide and the
 layer, then that the file is audio, then that the driver can add it.
 */
-enum dj_story_result d_story_add_audio(
+enum dj_story_result
+d_story_add_audio(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -1830,14 +2009,18 @@ enum dj_story_result d_story_add_audio(
     if ( (!_story) ||
          (!_source) )
     {
-        (void)d_internal_problem(_problem, _capacity, "no story or no file",
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no story or no file",
                                  NULL);
 
         return D_STORY_FAILED;
     }
 
     // a slide or a layer that is not there is absent, not failed
-    if (!d_internal_layer(_story, _slide, _layer))
+    if (!d_internal_layer(_story,
+                          _slide,
+                          _layer))
     {
         return D_STORY_ABSENT;
     }
@@ -1845,7 +2028,9 @@ enum dj_story_result d_story_add_audio(
     // only audio is added as a sound
     if (d_internal_kind_of(_source) != D_STORY_MEDIA_AUDIO)
     {
-        (void)d_internal_problem(_problem, _capacity, _source,
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 _source,
                                  "not an audio file");
 
         return D_STORY_FAILED;
@@ -1854,7 +2039,8 @@ enum dj_story_result d_story_add_audio(
     // a format whose driver cannot add audio has none added
     if (!_story->driver->add_audio)
     {
-        (void)d_internal_problem(_problem, _capacity,
+        (void)d_internal_problem(_problem,
+                                 _capacity,
                                  "this format's driver cannot add audio",
                                  _story->driver->name);
 
@@ -1862,12 +2048,16 @@ enum dj_story_result d_story_add_audio(
     }
 
     size_t               length = 0;
-    unsigned char* const bytes  = d_internal_slurp(_source, &length);
+    unsigned char* const bytes  = d_internal_slurp(_source,
+                                                   &length);
 
     // a file that cannot be read adds nothing
     if (!bytes)
     {
-        (void)d_internal_problem(_problem, _capacity, "cannot read", _source);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "cannot read",
+                                 _source);
 
         return D_STORY_FAILED;
     }
@@ -1907,7 +2097,8 @@ part, or else the last run of digits within the match, short of the name's
 extension: the 3 of .mp3 is no slide number.
 */
 static
-void d_internal_key(
+void
+d_internal_key(
     const char*                  _name,
     const struct dj_regex_match* _groups,
     size_t                       _group,
@@ -1928,7 +2119,8 @@ void d_internal_key(
     }
     else
     {
-        const char* const dot = strrchr(_name, '.');
+        const char* const dot = strrchr(_name,
+                                        '.');
         size_t            at  = _groups[0].start + _groups[0].length;
 
         // the extension, when the match reaches into it, is left out
@@ -1940,8 +2132,9 @@ void d_internal_key(
         }
 
         // the last digit of the match ends the run
-        while ( (at > _groups[0].start) &&
-                ( (_name[at - 1u] < '0') || (_name[at - 1u] > '9') ) )
+        while ( (at > _groups[0].start)    &&
+                ( (_name[at - 1u] < '0') ||
+                  (_name[at - 1u] > '9') ) )
         {
             at--;
         }
@@ -1966,7 +2159,9 @@ void d_internal_key(
         length = _key_size - 1u;
     }
 
-    memcpy(_key, &_name[start], length);
+    memcpy(_key,
+           &_name[start],
+           length);
     _key[length] = '\0';
 
     return;
@@ -1977,7 +2172,8 @@ d_internal_match_with
   Matches a compiled rule against a name and takes the key out.
 */
 static
-bool d_internal_match_with(
+bool
+d_internal_match_with(
     struct dj_regex* _regex,
     const char*      _path,
     size_t           _group,
@@ -1987,36 +2183,44 @@ bool d_internal_match_with(
     size_t           _capacity
 )
 {
-    const char* const    name  = d_internal_base_name(_path);
-    struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1];
+    const char* const     name                          = d_internal_base_name(_path);
+    struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
 
     _key[0] = '\0';
 
     // a group the expression does not have cannot be the key
     if (_group > d_regex_group_count(_regex))
     {
-        return d_internal_problem(_problem, _capacity,
-                                  "the rule has no such group", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "the rule has no such group",
+                                  NULL);
     }
 
     const enum dj_regex_status status = d_regex_search_groups(_regex,
-                                                             name,
-                                                             strlen(name),
-                                                             0,
-                                                             groups,
-                                                             _group + 1u);
+                                                              name,
+                                                              strlen(name),
+                                                              0,
+                                                              groups,
+                                                              _group + 1u);
 
     // a pattern too costly to match is reported, not taken as no match
     if (status != D_REGEX_OK)
     {
-        return d_internal_problem(_problem, _capacity,
-                                  d_regex_status_text(status), _path);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  d_regex_status_text(status),
+                                  _path);
     }
 
     // a name the rule does not match has no key
     if (groups[0].start != D_REGEX_NO_MATCH)
     {
-        d_internal_key(name, groups, _group, _key, _key_size);
+        d_internal_key(name,
+                       groups,
+                       _group,
+                       _key,
+                       _key_size);
     }
 
     return true;
@@ -2026,7 +2230,8 @@ bool d_internal_match_with(
 d_story_match
   Compiled for one call; the extension keeps its compiled rule between calls.
 */
-bool d_story_match(
+bool
+d_story_match(
     const char* _expression,
     const char* _path,
     size_t      _group,
@@ -2042,24 +2247,34 @@ bool d_story_match(
          (!_key)        ||
          (_key_size == 0) )
     {
-        return d_internal_problem(_problem, _capacity, "nothing to match",
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "nothing to match",
                                   NULL);
     }
 
     enum dj_regex_status   status = D_REGEX_OK;
-    struct dj_regex* const regex  = d_regex_compile(_expression, &status);
+    struct dj_regex* const regex  = d_regex_compile(_expression,
+                                                    &status);
 
     // a rule that does not compile is a mistake in the rule
     if (!regex)
     {
         _key[0] = '\0';
 
-        return d_internal_problem(_problem, _capacity,
-                                  d_regex_status_text(status), _expression);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  d_regex_status_text(status),
+                                  _expression);
     }
 
-    const bool ok = d_internal_match_with(regex, _path, _group, _key,
-                                          _key_size, _problem, _capacity);
+    const bool ok = d_internal_match_with(regex,
+                                          _path,
+                                          _group,
+                                          _key,
+                                          _key_size,
+                                          _problem,
+                                          _capacity);
 
     d_regex_free(regex);
 
@@ -2077,15 +2292,19 @@ d_internal_text, d_internal_index
 or none at all, is 0, which names nothing.
 */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
 static
-size_t d_internal_index(
+size_t
+d_internal_index(
     struct dj_awk_value* _value
 )
 {
@@ -2107,7 +2326,8 @@ d_internal_needs_story
 without one is a mistake in the program, and stops it.
 */
 static
-bool d_internal_needs_story(
+bool
+d_internal_needs_story(
     const struct dj_host_story* _host,
     const char*                 _function,
     char*                       _problem,
@@ -2120,8 +2340,10 @@ bool d_internal_needs_story(
         return true;
     }
 
-    (void)snprintf(_problem, _capacity,
-                   "no story is open; call story_open before %s", _function);
+    (void)snprintf(_problem,
+                   _capacity,
+                   "no story is open; call story_open before %s",
+                   _function);
 
     return false;
 }
@@ -2131,7 +2353,8 @@ d_internal_fail_soft
   Records a failure the program can recover from, and gives -1.
 */
 static
-bool d_internal_fail_soft(
+bool
+d_internal_fail_soft(
     struct dj_host_story* _host,
     struct dj_awk_value*  _out
 )
@@ -2139,10 +2362,13 @@ bool d_internal_fail_soft(
     // an empty reason is still a failure, said as one
     if (_host->error[0] == '\0')
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "failed");
     }
 
-    d_awk_value_set_number(_out, -1.0);
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
@@ -2153,7 +2379,8 @@ story_open(path)
 changes and all, as a program that opens a second has finished the first.
 */
 static
-bool d_internal_story_open(
+bool
+d_internal_story_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2179,10 +2406,12 @@ bool d_internal_story_open(
     // a story that will not open is reported to the program
     if (!host->story)
     {
-        return d_internal_fail_soft(host, _out);
+        return d_internal_fail_soft(host,
+                                    _out);
     }
 
-    d_awk_value_set_number(_out, (double)d_story_slide_count(host->story));
+    d_awk_value_set_number(_out,
+                           (double)d_story_slide_count(host->story));
 
     return true;
 }
@@ -2192,7 +2421,8 @@ story_close()
   Always 1; closing nothing is not a mistake.
 */
 static
-bool d_internal_story_close(
+bool
+d_internal_story_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2210,7 +2440,8 @@ bool d_internal_story_close(
 
     d_story_free(host->story);
     host->story = NULL;
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -2220,7 +2451,8 @@ story_error()
   Why the last open, replacement or save failed; "" after one that worked.
 */
 static
-bool d_internal_story_error(
+bool
+d_internal_story_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2236,7 +2468,9 @@ bool d_internal_story_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, host->error, strlen(host->error));
+    return d_awk_value_set_string(_out,
+                                  host->error,
+                                  strlen(host->error));
 }
 
 /*
@@ -2244,7 +2478,8 @@ story_notes()
   What the driver noted of the story open, one note per line; "" with none.
 */
 static
-bool d_internal_story_notes(
+bool
+d_internal_story_notes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2259,14 +2494,19 @@ bool d_internal_story_notes(
     (void)_count;
 
     // the notes on a story need one
-    if (!d_internal_needs_story(host, "story_notes", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_notes",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
 
     const char* const notes = d_story_notes(host->story);
 
-    return d_awk_value_set_string(_out, notes, strlen(notes));
+    return d_awk_value_set_string(_out,
+                                  notes,
+                                  strlen(notes));
 }
 
 /*
@@ -2274,7 +2514,8 @@ story_slides(), story_changes()
   The slide count, and the replacements not yet saved.
 */
 static
-bool d_internal_story_slides(
+bool
+d_internal_story_slides(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2289,18 +2530,23 @@ bool d_internal_story_slides(
     (void)_count;
 
     // the count of a story needs one
-    if (!d_internal_needs_story(host, "story_slides", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_slides",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
 
-    d_awk_value_set_number(_out, (double)d_story_slide_count(host->story));
+    d_awk_value_set_number(_out,
+                           (double)d_story_slide_count(host->story));
 
     return true;
 }
 
 static
-bool d_internal_story_changes(
+bool
+d_internal_story_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2315,12 +2561,16 @@ bool d_internal_story_changes(
     (void)_count;
 
     // the changes to a story need one
-    if (!d_internal_needs_story(host, "story_changes", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_changes",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
 
-    d_awk_value_set_number(_out, (double)d_story_changes(host->story));
+    d_awk_value_set_number(_out,
+                           (double)d_story_changes(host->story));
 
     return true;
 }
@@ -2330,7 +2580,8 @@ story_slide(key)
   The slide a key names, from 1, or 0.
 */
 static
-bool d_internal_story_slide(
+bool
+d_internal_story_slide(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2344,7 +2595,10 @@ bool d_internal_story_slide(
     (void)_count;
 
     // resolving a key needs a story to resolve it in
-    if (!d_internal_needs_story(host, "story_slide", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_slide",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2361,7 +2615,8 @@ story_slide_name(n), story_slide_scene(n), story_slide_number(n)
   What the story says of a slide; "" or 0 for one that is not there.
 */
 static
-bool d_internal_story_slide_name(
+bool
+d_internal_story_slide_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2375,7 +2630,10 @@ bool d_internal_story_slide_name(
     (void)_count;
 
     // a slide's name needs a story
-    if (!d_internal_needs_story(host, "story_slide_name", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_slide_name",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2383,11 +2641,14 @@ bool d_internal_story_slide_name(
     const char* const name = d_story_slide_name(host->story,
                                                 d_internal_index(_args[0]));
 
-    return d_awk_value_set_input(_out, name, strlen(name));
+    return d_awk_value_set_input(_out,
+                                 name,
+                                 strlen(name));
 }
 
 static
-bool d_internal_story_slide_scene(
+bool
+d_internal_story_slide_scene(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2401,7 +2662,9 @@ bool d_internal_story_slide_scene(
     (void)_count;
 
     // a slide's scene needs a story
-    if (!d_internal_needs_story(host, "story_slide_scene", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_slide_scene",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2409,13 +2672,15 @@ bool d_internal_story_slide_scene(
 
     d_awk_value_set_number(_out,
                            (double)d_story_slide_scene(
-                               host->story, d_internal_index(_args[0])));
+                               host->story,
+                               d_internal_index(_args[0])));
 
     return true;
 }
 
 static
-bool d_internal_story_slide_number(
+bool
+d_internal_story_slide_number(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2429,7 +2694,9 @@ bool d_internal_story_slide_number(
     (void)_count;
 
     // a slide's number needs a story
-    if (!d_internal_needs_story(host, "story_slide_number", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_slide_number",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2437,7 +2704,8 @@ bool d_internal_story_slide_number(
 
     d_awk_value_set_number(_out,
                            (double)d_story_slide_number(
-                               host->story, d_internal_index(_args[0])));
+                               host->story,
+                               d_internal_index(_args[0])));
 
     return true;
 }
@@ -2447,7 +2715,8 @@ story_audio(n), story_audio_name(n [, k])
   How many audio files a slide holds, and the name of its k-th, 1 by default.
 */
 static
-bool d_internal_story_audio(
+bool
+d_internal_story_audio(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2461,20 +2730,25 @@ bool d_internal_story_audio(
     (void)_count;
 
     // a slide's audio needs a story
-    if (!d_internal_needs_story(host, "story_audio", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_audio",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
 
     d_awk_value_set_number(_out,
                            (double)d_story_audio_count(
-                               host->story, d_internal_index(_args[0])));
+                               host->story,
+                               d_internal_index(_args[0])));
 
     return true;
 }
 
 static
-bool d_internal_story_audio_name(
+bool
+d_internal_story_audio_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2486,7 +2760,9 @@ bool d_internal_story_audio_name(
     struct dj_host_story* const host = _user;
 
     // a slide's audio needs a story
-    if (!d_internal_needs_story(host, "story_audio_name", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_audio_name",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2497,7 +2773,9 @@ bool d_internal_story_audio_name(
                                                  d_internal_index(_args[0]),
                                                  audio);
 
-    return d_awk_value_set_input(_out, name, strlen(name));
+    return d_awk_value_set_input(_out,
+                                 name,
+                                 strlen(name));
 }
 
 /*
@@ -2506,7 +2784,8 @@ story_replace_audio(n, file [, k])
 refused or failed, with story_error() saying why.
 */
 static
-bool d_internal_story_replace_audio(
+bool
+d_internal_story_replace_audio(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2518,7 +2797,9 @@ bool d_internal_story_replace_audio(
     struct dj_host_story* const host = _user;
 
     // replacing audio needs a story to replace it in
-    if (!d_internal_needs_story(host, "story_replace_audio", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_replace_audio",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2539,10 +2820,12 @@ bool d_internal_story_replace_audio(
     // a refusal or a failure is the program's to handle
     if (result == D_STORY_FAILED)
     {
-        return d_internal_fail_soft(host, _out);
+        return d_internal_fail_soft(host,
+                                    _out);
     }
 
-    d_awk_value_set_number(_out, (result == D_STORY_REPLACED) ? 1.0 : 0.0);
+    d_awk_value_set_number(_out,
+                           (result == D_STORY_REPLACED) ? 1.0 : 0.0);
 
     return true;
 }
@@ -2554,7 +2837,8 @@ none at all, is D_STORY_NONE, which names nothing - so a layer a program
 looked for and did not find is never the base layer.
 */
 static
-size_t d_internal_layer_index(
+size_t
+d_internal_layer_index(
     struct dj_awk_value* _value
 )
 {
@@ -2576,7 +2860,8 @@ base layer; how long a layer's timeline is, in milliseconds, -1 when not
 known or not there.
 */
 static
-bool d_internal_story_layers(
+bool
+d_internal_story_layers(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2590,20 +2875,25 @@ bool d_internal_story_layers(
     (void)_count;
 
     // a slide's layers need a story
-    if (!d_internal_needs_story(host, "story_layers", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_layers",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
 
     d_awk_value_set_number(_out,
                            (double)d_story_layer_count(
-                               host->story, d_internal_index(_args[0])));
+                               host->story,
+                               d_internal_index(_args[0])));
 
     return true;
 }
 
 static
-bool d_internal_story_layer_name(
+bool
+d_internal_story_layer_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2617,7 +2907,9 @@ bool d_internal_story_layer_name(
     (void)_count;
 
     // a layer's name needs a story
-    if (!d_internal_needs_story(host, "story_layer_name", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_layer_name",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2628,11 +2920,14 @@ bool d_internal_story_layer_name(
                                  d_internal_index(_args[0]),
                                  d_internal_layer_index(_args[1]));
 
-    return d_awk_value_set_input(_out, name, strlen(name));
+    return d_awk_value_set_input(_out,
+                                 name,
+                                 strlen(name));
 }
 
 static
-bool d_internal_story_layer_length(
+bool
+d_internal_story_layer_length(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2644,7 +2939,9 @@ bool d_internal_story_layer_length(
     struct dj_host_story* const host = _user;
 
     // a layer's length needs a story
-    if (!d_internal_needs_story(host, "story_layer_length", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_layer_length",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2654,7 +2951,8 @@ bool d_internal_story_layer_length(
 
     d_awk_value_set_number(_out,
                            (double)d_story_layer_length(
-                               host->story, d_internal_index(_args[0]),
+                               host->story,
+                               d_internal_index(_args[0]),
                                layer));
 
     return true;
@@ -2665,7 +2963,8 @@ story_layer(n, key)
   The layer of slide n a key names - 0 for the base layer - or -1.
 */
 static
-bool d_internal_story_layer(
+bool
+d_internal_story_layer(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2679,7 +2978,10 @@ bool d_internal_story_layer(
     (void)_count;
 
     // resolving a layer needs a story to resolve it in
-    if (!d_internal_needs_story(host, "story_layer", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_layer",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2699,7 +3001,8 @@ story_sounds(n [, l])
   The sounds on a slide's layer, the base layer when none is named.
 */
 static
-bool d_internal_story_sounds(
+bool
+d_internal_story_sounds(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2711,7 +3014,10 @@ bool d_internal_story_sounds(
     struct dj_host_story* const host = _user;
 
     // a layer's sounds need a story
-    if (!d_internal_needs_story(host, "story_sounds", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_sounds",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2720,7 +3026,8 @@ bool d_internal_story_sounds(
 
     d_awk_value_set_number(_out,
                            (double)d_story_sound_count(
-                               host->story, d_internal_index(_args[0]),
+                               host->story,
+                               d_internal_index(_args[0]),
                                layer));
 
     return true;
@@ -2807,7 +3114,8 @@ story_replace_sound(n, l, k, file)
 when refused or failed, with story_error() saying why.
 */
 static
-bool d_internal_story_replace_sound(
+bool
+d_internal_story_replace_sound(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2821,7 +3129,9 @@ bool d_internal_story_replace_sound(
     (void)_count;
 
     // replacing a sound needs a story to replace it in
-    if (!d_internal_needs_story(host, "story_replace_sound", _problem,
+    if (!d_internal_needs_story(host,
+                                "story_replace_sound",
+                                _problem,
                                 _capacity))
     {
         return false;
@@ -2841,10 +3151,12 @@ bool d_internal_story_replace_sound(
     // a refusal or a failure is the program's to handle
     if (result == D_STORY_FAILED)
     {
-        return d_internal_fail_soft(host, _out);
+        return d_internal_fail_soft(host,
+                                    _out);
     }
 
-    d_awk_value_set_number(_out, (result == D_STORY_REPLACED) ? 1.0 : 0.0);
+    d_awk_value_set_number(_out,
+                           (result == D_STORY_REPLACED) ? 1.0 : 0.0);
 
     return true;
 }
@@ -2856,7 +3168,8 @@ story_add_audio(n, l, file [, start])
 refused or failed, with story_error() saying why.
 */
 static
-bool d_internal_story_add_audio(
+bool
+d_internal_story_add_audio(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2868,7 +3181,10 @@ bool d_internal_story_add_audio(
     struct dj_host_story* const host = _user;
 
     // adding audio needs a story to add it to
-    if (!d_internal_needs_story(host, "story_add_audio", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_add_audio",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2882,7 +3198,8 @@ bool d_internal_story_add_audio(
                           d_internal_index(_args[0]),
                           d_internal_layer_index(_args[1]),
                           d_internal_text(_args[2]),
-                          ( (start >= 1.0) && (start < 2147483647.0) )
+                          ( (start >= 1.0)         &&
+                            (start < 2147483647.0) )
                               ? (long)start
                               : 0L,
                           host->error,
@@ -2891,10 +3208,12 @@ bool d_internal_story_add_audio(
     // a refusal or a failure is the program's to handle
     if (result == D_STORY_FAILED)
     {
-        return d_internal_fail_soft(host, _out);
+        return d_internal_fail_soft(host,
+                                    _out);
     }
 
-    d_awk_value_set_number(_out, (result == D_STORY_REPLACED) ? 1.0 : 0.0);
+    d_awk_value_set_number(_out,
+                           (result == D_STORY_REPLACED) ? 1.0 : 0.0);
 
     return true;
 }
@@ -2906,7 +3225,8 @@ it; -1 for a file that cannot be read or is not MP3 or WAV audio.  It needs
 no story.
 */
 static
-bool d_internal_story_audio_length(
+bool
+d_internal_story_audio_length(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2915,12 +3235,13 @@ bool d_internal_story_audio_length(
     size_t                _capacity
 )
 {
-    struct dj_audio_facts facts;
+    struct dj_audio_facts facts  = {0};
     size_t                length = 0u;
     const char* const     path   = d_internal_text(_args[0]);
     unsigned char* const  bytes  = ( (path) &&
                                      (path[0] != '\0') )
-                                       ? d_internal_slurp(path, &length)
+                                       ? d_internal_slurp(path,
+                                                          &length)
                                        : NULL;
 
     (void)_user;
@@ -2931,7 +3252,9 @@ bool d_internal_story_audio_length(
     // the file is read here and measured from its bytes
     d_awk_value_set_number(_out,
                            ( (bytes) &&
-                             (d_audio_facts(bytes, length, &facts)) )
+                             (d_audio_facts(bytes,
+                                            length,
+                                            &facts)) )
                                ? (double)facts.milliseconds
                                : -1.0);
 
@@ -2945,7 +3268,8 @@ story_save(path)
   1 when written, -1 otherwise.
 */
 static
-bool d_internal_story_save(
+bool
+d_internal_story_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2959,7 +3283,10 @@ bool d_internal_story_save(
     (void)_count;
 
     // saving needs a story to save
-    if (!d_internal_needs_story(host, "story_save", _problem, _capacity))
+    if (!d_internal_needs_story(host,
+                                "story_save",
+                                _problem,
+                                _capacity))
     {
         return false;
     }
@@ -2972,10 +3299,12 @@ bool d_internal_story_save(
                       host->error,
                       sizeof(host->error)))
     {
-        return d_internal_fail_soft(host, _out);
+        return d_internal_fail_soft(host,
+                                    _out);
     }
 
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -2987,7 +3316,8 @@ The key is input-derived text, so "08" compares equal to 8.  A rule that does
 not compile is a mistake in the program, and stops it.
 */
 static
-bool d_internal_story_match(
+bool
+d_internal_story_match(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2997,18 +3327,20 @@ bool d_internal_story_match(
 )
 {
     struct dj_host_story* const host       = _user;
-    const char* const          expression = d_internal_text(_args[0]);
-    const size_t               group      = (_count > 2u)
-                                          ? d_internal_index(_args[2])
-                                          : 0u;
+    const char* const           expression = d_internal_text(_args[0]);
+    const size_t                group      = (_count > 2u)
+                                           ? d_internal_index(_args[2])
+                                           : 0u;
 
     // a rule other than the one compiled last is compiled in its place
     if ( (!host->expression) ||
-         (strcmp(host->expression, expression) != 0) )
+         (strcmp(host->expression,
+                 expression) != 0) )
     {
         enum dj_regex_status   status = D_REGEX_OK;
-        struct dj_regex* const regex  = d_regex_compile(expression, &status);
-        char* const           copy   = d_internal_copy(expression);
+        struct dj_regex* const regex  = d_regex_compile(expression,
+                                                        &status);
+        char* const            copy   = d_internal_copy(expression);
 
         // a rule that does not compile, or cannot be kept, stops the program
         if ( (!regex) ||
@@ -3017,7 +3349,8 @@ bool d_internal_story_match(
             d_regex_free(regex);
             free(copy);
 
-            return d_internal_problem(_problem, _capacity,
+            return d_internal_problem(_problem,
+                                      _capacity,
                                       (regex) ? "out of memory"
                                               : d_regex_status_text(status),
                                       expression);
@@ -3029,7 +3362,7 @@ bool d_internal_story_match(
         host->expression = copy;
     }
 
-    char key[1024];
+    char key[1024] = {0};
 
     // a match too costly to make stops the program as well
     if (!d_internal_match_with(host->regex,
@@ -3043,7 +3376,9 @@ bool d_internal_story_match(
         return false;
     }
 
-    return d_awk_value_set_input(_out, key, strlen(key));
+    return d_awk_value_set_input(_out,
+                                 key,
+                                 strlen(key));
 }
 
 // D_INTERNAL_STORY_FUNCTIONS
@@ -3055,7 +3390,8 @@ d_internal_functions
   The extension's host functions, as a program calls them.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(void)
+const struct dj_awk_host_function*
+d_internal_functions(void)
 {
     static const struct dj_awk_host_function functions[
         D_INTERNAL_STORY_FUNCTIONS] =
@@ -3102,16 +3438,19 @@ const struct dj_awk_host_function* d_internal_functions(void)
 d_host_story_new
   An extension with no drivers, which can open nothing until one is added.
 */
-struct dj_host_story* d_host_story_new(void)
+struct dj_host_story*
+d_host_story_new(void)
 {
-    return calloc(1u, sizeof(struct dj_host_story));
+    return calloc(1u,
+                  sizeof(struct dj_host_story));
 }
 
 /*
 d_host_story_free
   Closes the story open, unsaved changes and all.
 */
-void d_host_story_free(
+void
+d_host_story_free(
     struct dj_host_story* _host
 )
 {
@@ -3132,7 +3471,8 @@ d_host_story_add_driver
   A driver missing any of its operations is refused, so a call through one is
 never a call through NULL.
 */
-bool d_host_story_add_driver(
+bool
+d_host_story_add_driver(
     struct dj_host_story*         _host,
     const struct dj_story_driver* _driver
 )
@@ -3168,7 +3508,8 @@ bool d_host_story_add_driver(
 d_host_story_install
   The functions are added with the extension as their user pointer.
 */
-bool d_host_story_install(
+bool
+d_host_story_install(
     struct dj_host_story* _host,
     struct dj_awk_interp* _interp
 )

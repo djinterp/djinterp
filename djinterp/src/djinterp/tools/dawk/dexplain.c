@@ -150,7 +150,8 @@ Return:
   none; a failure latches in `_t->failed`.
 */
 static
-void d_internal_put_n(
+void
+d_internal_put_n(
     struct dj_internal_text* _t,
     const char*              _bytes,
     size_t                   _length
@@ -185,7 +186,8 @@ void d_internal_put_n(
                                                       : (capacity * 2u);
         }
 
-        char* const grown = realloc(_t->data, capacity);
+        char* const grown = realloc(_t->data,
+                                    capacity);
 
         // a text that cannot grow is marked, not truncated silently
         if (!grown)
@@ -199,7 +201,9 @@ void d_internal_put_n(
         _t->capacity = capacity;
     }
 
-    memcpy(&_t->data[_t->length], _bytes, _length);
+    memcpy(&_t->data[_t->length],
+           _bytes,
+           _length);
     _t->length               += _length;
     _t->data[_t->length]     = '\0';
 
@@ -211,7 +215,8 @@ d_internal_put
   Appends a terminated string to a text.
 */
 static
-void d_internal_put(
+void
+d_internal_put(
     struct dj_internal_text* _t,
     const char*              _text
 )
@@ -219,7 +224,9 @@ void d_internal_put(
     // nothing to put is nothing put
     if (_text)
     {
-        d_internal_put_n(_t, _text, strlen(_text));
+        d_internal_put_n(_t,
+                         _text,
+                         strlen(_text));
     }
 
     return;
@@ -230,17 +237,22 @@ d_internal_putf
   Appends formatted text to a text.
 */
 static
-void d_internal_putf(
+void
+d_internal_putf(
     struct dj_internal_text* _t,
     const char*              _format,
     ...
 )
 {
-    char    small[256];
+    char    small[256] = {0};
     va_list args;
 
-    va_start(args, _format);
-    const int needed = vsnprintf(small, sizeof(small), _format, args);
+    va_start(args,
+             _format);
+    const int needed = vsnprintf(small,
+                                 sizeof(small),
+                                 _format,
+                                 args);
     va_end(args);
 
     // a format that fails puts nothing
@@ -252,7 +264,9 @@ void d_internal_putf(
     // what fits the small buffer goes in at once
     if ((size_t)needed < sizeof(small))
     {
-        d_internal_put_n(_t, small, (size_t)needed);
+        d_internal_put_n(_t,
+                         small,
+                         (size_t)needed);
 
         return;
     }
@@ -267,11 +281,17 @@ void d_internal_putf(
         return;
     }
 
-    va_start(args, _format);
-    (void)vsnprintf(large, (size_t)needed + 1u, _format, args);
+    va_start(args,
+             _format);
+    (void)vsnprintf(large,
+                    (size_t)needed + 1u,
+                    _format,
+                    args);
     va_end(args);
 
-    d_internal_put_n(_t, large, (size_t)needed);
+    d_internal_put_n(_t,
+                     large,
+                     (size_t)needed);
     free(large);
 
     return;
@@ -282,7 +302,8 @@ d_internal_text_free
   Releases a text's bytes.
 */
 static
-void d_internal_text_free(
+void
+d_internal_text_free(
     struct dj_internal_text* _t
 )
 {
@@ -299,7 +320,8 @@ d_internal_upper_first
   Capitalises a text's first letter, for a phrase that begins a sentence.
 */
 static
-void d_internal_upper_first(
+void
+d_internal_upper_first(
     struct dj_internal_text* _t
 )
 {
@@ -326,7 +348,8 @@ Return:
   The kept string, or "" when memory ran out (and the explanation is marked).
 */
 static
-const char* d_internal_keep(
+const char*
+d_internal_keep(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t
 )
@@ -335,7 +358,8 @@ const char* d_internal_keep(
     if ( (_t->failed) ||
          (!_t->data) )
     {
-        _ex->failed = _ex->failed || _t->failed;
+        _ex->failed = ( (_ex->failed) ||
+                        (_t->failed) );
         d_internal_text_free(_t);
 
         return "";
@@ -375,7 +399,7 @@ const char* d_internal_keep(
 //==============================================================================
 // 3.  WORDS
 //==============================================================================
-// What is said of the language's own names: its keywords, its builtin
+// what is said of the language's own names: its keywords, its builtin
 // functions and its special variables.  These are the explainer's words,
 // written for someone who has never written a program.
 
@@ -582,7 +606,8 @@ d_internal_word_of
   The word a table holds for a name, or NULL.
 */
 static
-const struct dj_internal_word* d_internal_word_of(
+const struct dj_internal_word*
+d_internal_word_of(
     const struct dj_internal_word* _table,
     size_t                         _count,
     const char*                    _name
@@ -591,7 +616,8 @@ const struct dj_internal_word* d_internal_word_of(
     for (size_t at = 0u; at < _count; ++at)
     {
         // names are matched exactly
-        if (strcmp(_table[at].name, _name) == 0)
+        if (strcmp(_table[at].name,
+                   _name) == 0)
         {
             return &_table[at];
         }
@@ -600,6 +626,8 @@ const struct dj_internal_word* d_internal_word_of(
     return NULL;
 }
 
+// D_INTERNAL_COUNT_OF
+//   macro: how many elements the array `_array` holds.
 #define D_INTERNAL_COUNT_OF(_array) (sizeof(_array) / sizeof((_array)[0]))
 
 /*
@@ -607,11 +635,13 @@ d_internal_special
   What is said of a special variable, or NULL for any other name.
 */
 static
-const struct dj_internal_word* d_internal_special(
+const struct dj_internal_word*
+d_internal_special(
     const char* _name
 )
 {
-    return d_internal_word_of(g_specials, D_INTERNAL_COUNT_OF(g_specials),
+    return d_internal_word_of(g_specials,
+                              D_INTERNAL_COUNT_OF(g_specials),
                               _name);
 }
 
@@ -620,7 +650,8 @@ d_internal_host_doc_of
   An extension's host function of that name, or NULL.
 */
 static
-const struct dj_internal_host_doc* d_internal_host_doc_of(
+const struct dj_internal_host_doc*
+d_internal_host_doc_of(
     const char* _name
 )
 {
@@ -628,7 +659,8 @@ const struct dj_internal_host_doc* d_internal_host_doc_of(
          ++at)
     {
         // host functions are matched by name exactly
-        if (strcmp(d_internal_host_docs[at].name, _name) == 0)
+        if (strcmp(d_internal_host_docs[at].name,
+                   _name) == 0)
         {
             return &d_internal_host_docs[at];
         }
@@ -652,11 +684,13 @@ static const char* const g_role_names[D_AWK_ROLE_COUNT] =
 d_awk_role_name
   The stable name of a role, as JSON gives it.
 */
-const char* d_awk_role_name(
+const char*
+d_awk_role_name(
     enum dj_awk_role _role
 )
 {
-    return ( ((int)_role >= 0) && (_role < D_AWK_ROLE_COUNT) )
+    return ( ((int)_role >= 0)          &&
+             (_role < D_AWK_ROLE_COUNT) )
                ? g_role_names[_role]
                : "unknown";
 }
@@ -665,7 +699,8 @@ const char* d_awk_role_name(
 d_awk_explain_level_name
   The stable name of a level.
 */
-const char* d_awk_explain_level_name(
+const char*
+d_awk_explain_level_name(
     enum dj_awk_explain_level _level
 )
 {
@@ -682,7 +717,8 @@ const char* d_awk_explain_level_name(
 d_awk_explain_stage_name
   The stable name of a stage.
 */
-const char* d_awk_explain_stage_name(
+const char*
+d_awk_explain_stage_name(
     enum dj_awk_explain_stage _stage
 )
 {
@@ -707,7 +743,8 @@ d_internal_offset
 counts both from 1, columns in bytes.
 */
 static
-size_t d_internal_offset(
+size_t
+d_internal_offset(
     const struct dj_awk_explanation* _ex,
     size_t                           _line,
     size_t                           _column
@@ -731,7 +768,8 @@ d_internal_place_of
   The line and column of a byte.
 */
 static
-void d_internal_place_of(
+void
+d_internal_place_of(
     const struct dj_awk_explanation* _ex,
     size_t                           _offset,
     size_t*                          _line,
@@ -772,7 +810,8 @@ d_internal_add_token
   Appends a token, its role and words to come.
 */
 static
-bool d_internal_add_token(
+bool
+d_internal_add_token(
     struct dj_awk_explanation* _ex,
     enum dj_awk_token_kind     _kind,
     enum dj_awk_role           _role,
@@ -787,7 +826,8 @@ bool d_internal_add_token(
                                   ? 128u
                                   : (_ex->token_capacity * 2u);
         struct dj_awk_explained_token* const grown =
-            realloc(_ex->tokens, capacity * sizeof(*grown));
+            realloc(_ex->tokens,
+                    capacity * sizeof(*grown));
 
         // a token that cannot be held fails the explanation
         if (!grown)
@@ -811,7 +851,10 @@ bool d_internal_add_token(
     token->item    = D_AWK_EXPLAIN_NONE;
     token->summary = "";
     token->detail  = "";
-    d_internal_place_of(_ex, _start, &token->line, &token->column);
+    d_internal_place_of(_ex,
+                        _start,
+                        &token->line,
+                        &token->column);
 
     return true;
 }
@@ -822,7 +865,8 @@ d_internal_comments_between
 there that is not inside a token runs to the end of its line.
 */
 static
-void d_internal_comments_between(
+void
+d_internal_comments_between(
     struct dj_awk_explanation* _ex,
     size_t                     _from,
     size_t                     _to
@@ -844,8 +888,11 @@ void d_internal_comments_between(
                 end++;
             }
 
-            (void)d_internal_add_token(_ex, D_AWK_TOK_EOF,
-                                       D_AWK_ROLE_COMMENT, at, end);
+            (void)d_internal_add_token(_ex,
+                                       D_AWK_TOK_EOF,
+                                       D_AWK_ROLE_COMMENT,
+                                       at,
+                                       end);
             at = end;
 
             continue;
@@ -864,14 +911,15 @@ the scanner stopped, and every comment between them.  A scanning error
 stops the reading where it is; the parser reports it.
 */
 static
-void d_internal_scan(
+void
+d_internal_scan(
     struct dj_awk_explanation* _ex
 )
 {
     struct dj_awk_lexer* const lexer = d_awk_lexer_new(_ex->source,
                                                        _ex->length,
                                                        "-");
-    struct dj_awk_token        token;
+    struct dj_awk_token        token = {0};
     size_t                     after = 0u;
 
     // a scanner that cannot be made reads nothing
@@ -882,22 +930,28 @@ void d_internal_scan(
         return;
     }
 
-    while (d_awk_lexer_next(lexer, &token))
+    while (d_awk_lexer_next(lexer,
+                            &token))
     {
-        const size_t start = d_internal_offset(_ex, token.line,
+        const size_t start = d_internal_offset(_ex,
+                                               token.line,
                                                token.column);
         const size_t end   = d_internal_offset(_ex,
                                                d_awk_lexer_line(lexer),
                                                d_awk_lexer_column(lexer));
 
-        d_internal_comments_between(_ex, after, start);
+        d_internal_comments_between(_ex,
+                                    after,
+                                    start);
 
         // a newline the grammar needed ends a statement; its role says so
-        if (!d_internal_add_token(_ex, token.kind,
+        if (!d_internal_add_token(_ex,
+                                  token.kind,
                                   (token.kind == D_AWK_TOK_NEWLINE)
                                       ? D_AWK_ROLE_TERMINATOR
                                       : D_AWK_ROLE_PUNCTUATION,
-                                  start, end))
+                                  start,
+                                  end))
         {
             break;
         }
@@ -908,7 +962,9 @@ void d_internal_scan(
     // what is left after the last token may still hold a comment
     if (!d_awk_lexer_error(lexer))
     {
-        d_internal_comments_between(_ex, after, _ex->length);
+        d_internal_comments_between(_ex,
+                                    after,
+                                    _ex->length);
     }
 
     d_awk_lexer_free(lexer);
@@ -933,7 +989,8 @@ Return:
   The symbol, or NULL when memory runs out.
 */
 static
-struct dj_internal_symbol* d_internal_symbol(
+struct dj_internal_symbol*
+d_internal_symbol(
     struct dj_awk_explanation* _ex,
     const char*                _name,
     size_t                     _function
@@ -955,7 +1012,8 @@ struct dj_internal_symbol* d_internal_symbol(
         {
             // a name in another scope is another symbol
             if ( (_ex->symbols[at].function == wanted) &&
-                 (strcmp(_ex->symbols[at].name, _name) == 0) )
+                 (strcmp(_ex->symbols[at].name,
+                         _name) == 0) )
             {
                 return &_ex->symbols[at];
             }
@@ -969,7 +1027,8 @@ struct dj_internal_symbol* d_internal_symbol(
                                   ? 32u
                                   : (_ex->symbol_capacity * 2u);
         struct dj_internal_symbol* const grown =
-            realloc(_ex->symbols, capacity * sizeof(*grown));
+            realloc(_ex->symbols,
+                    capacity * sizeof(*grown));
 
         // a name that cannot be held fails the explanation
         if (!grown)
@@ -994,7 +1053,9 @@ struct dj_internal_symbol* d_internal_symbol(
         return NULL;
     }
 
-    memcpy(copy, _name, length + 1u);
+    memcpy(copy,
+           _name,
+           length + 1u);
 
     struct dj_internal_symbol* const symbol =
         &_ex->symbols[_ex->symbol_count++];
@@ -1017,7 +1078,8 @@ d_internal_function_index
   The index of the program's function of that name, or D_AWK_EXPLAIN_NONE.
 */
 static
-size_t d_internal_function_index(
+size_t
+d_internal_function_index(
     const struct dj_awk_explanation* _ex,
     const char*                      _name
 )
@@ -1031,7 +1093,8 @@ size_t d_internal_function_index(
     for (size_t at = 0u; at < _ex->program->function_count; ++at)
     {
         // functions are named exactly
-        if (strcmp(_ex->program->functions[at].name, _name) == 0)
+        if (strcmp(_ex->program->functions[at].name,
+                   _name) == 0)
         {
             return at;
         }
@@ -1045,7 +1108,8 @@ d_internal_name_of
   The symbol a VAR node names, in the function being walked.
 */
 static
-struct dj_internal_symbol* d_internal_name_of(
+struct dj_internal_symbol*
+d_internal_name_of(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_node*  _node
 )
@@ -1058,7 +1122,9 @@ struct dj_internal_symbol* d_internal_name_of(
         return NULL;
     }
 
-    return d_internal_symbol(_ex, _node->text, _ex->function_now);
+    return d_internal_symbol(_ex,
+                             _node->text,
+                             _ex->function_now);
 }
 
 /*
@@ -1067,12 +1133,14 @@ d_internal_mark_array
 deleted from, or tested with `in`.
 */
 static
-void d_internal_mark_array(
+void
+d_internal_mark_array(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_node*  _node
 )
 {
-    struct dj_internal_symbol* const symbol = d_internal_name_of(_ex, _node);
+    struct dj_internal_symbol* const symbol = d_internal_name_of(_ex,
+                                                                 _node);
 
     // a parameter or a local holds an array as readily; a global becomes one
     if ( (symbol) &&
@@ -1089,7 +1157,8 @@ d_internal_mark_set
   Counts a name as set, at a line.
 */
 static
-void d_internal_mark_set(
+void
+d_internal_mark_set(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_node*  _target
 )
@@ -1115,7 +1184,8 @@ void d_internal_mark_set(
                                                    : symbol->first_set;
 
     // a program that sets RS reads records, not lines
-    if (strcmp(symbol->name, "RS") == 0)
+    if (strcmp(symbol->name,
+               "RS") == 0)
     {
         _ex->records = true;
     }
@@ -1128,7 +1198,8 @@ d_internal_note
   Adds a remark about the whole program, once.
 */
 static
-void d_internal_note(
+void
+d_internal_note(
     struct dj_awk_explanation* _ex,
     const char*                _note
 )
@@ -1136,7 +1207,8 @@ void d_internal_note(
     for (size_t at = 0u; at < _ex->note_count; ++at)
     {
         // a remark made already is not repeated
-        if (strcmp(_ex->notes[at], _note) == 0)
+        if (strcmp(_ex->notes[at],
+                   _note) == 0)
         {
             return;
         }
@@ -1156,7 +1228,8 @@ d_internal_need
   Adds an extension the program needs, once, in the order first called.
 */
 static
-void d_internal_need(
+void
+d_internal_need(
     struct dj_awk_explanation* _ex,
     const char*                _extension
 )
@@ -1164,7 +1237,8 @@ void d_internal_need(
     for (size_t at = 0u; at < _ex->need_count; ++at)
     {
         // an extension needed already is not repeated
-        if (strcmp(_ex->needs[at], _extension) == 0)
+        if (strcmp(_ex->needs[at],
+                   _extension) == 0)
         {
             return;
         }
@@ -1187,7 +1261,8 @@ NOTE:
   Recursive, as the parser is.
 */
 static
-void d_internal_settle(
+void
+d_internal_settle(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_node*  _node
 )
@@ -1203,7 +1278,8 @@ void d_internal_settle(
         case D_AWK_N_VAR:
         {
             struct dj_internal_symbol* const symbol = d_internal_name_of(
-                                                          _ex, _node);
+                _ex,
+                _node);
 
             // each use counted, the first remembered
             if (symbol)
@@ -1220,28 +1296,33 @@ void d_internal_settle(
         case D_AWK_N_INDEX:
         case D_AWK_N_DELETE:
         case D_AWK_N_DELETE_ALL:
-            d_internal_mark_array(_ex, _node->a);
+            d_internal_mark_array(_ex,
+                                  _node->a);
             break;
 
         case D_AWK_N_IN:
         case D_AWK_N_FORIN:
-            d_internal_mark_array(_ex, _node->b);
+            d_internal_mark_array(_ex,
+                                  _node->b);
             break;
 
         case D_AWK_N_ASSIGN:
         case D_AWK_N_PREINCR:
         case D_AWK_N_POSTINCR:
-            d_internal_mark_set(_ex, _node->a);
+            d_internal_mark_set(_ex,
+                                _node->a);
             break;
 
         case D_AWK_N_GETLINE:
-            d_internal_mark_set(_ex, _node->a);
+            d_internal_mark_set(_ex,
+                                _node->a);
 
             // a command's output is another program's
             if (_node->op == D_AWK_TOK_PIPE)
             {
-                d_internal_note(_ex, "It runs commands: getline reads from "
-                                     "one.");
+                d_internal_note(_ex,
+                                "It runs commands: getline reads from "
+                                "one.");
             }
 
             break;
@@ -1251,13 +1332,15 @@ void d_internal_settle(
             // a redirection to a command, or to a file
             if (_node->op == D_AWK_TOK_PIPE)
             {
-                d_internal_note(_ex, "It runs commands: print sends to "
-                                     "one.");
+                d_internal_note(_ex,
+                                "It runs commands: print sends to "
+                                "one.");
             }
             else if ( (_node->op == D_AWK_TOK_GT) ||
                       (_node->op == D_AWK_TOK_APPEND) )
             {
-                d_internal_note(_ex, "It writes files.");
+                d_internal_note(_ex,
+                                "It writes files.");
             }
 
             break;
@@ -1265,27 +1348,35 @@ void d_internal_settle(
         case D_AWK_N_BUILTIN:
             // split fills its second argument, an array
             if ( (_node->text) &&
-                 (strcmp(_node->text, "split") == 0) &&
+                 (strcmp(_node->text,
+                         "split") == 0) &&
                  (_node->count > 1u) )
             {
-                d_internal_mark_array(_ex, _node->list[1]);
-                d_internal_mark_set(_ex, _node->list[1]);
+                d_internal_mark_array(_ex,
+                                      _node->list[1]);
+                d_internal_mark_set(_ex,
+                                    _node->list[1]);
             }
 
             // sub and gsub write their third argument back
             if ( (_node->text) &&
-                 ( (strcmp(_node->text, "sub") == 0) ||
-                   (strcmp(_node->text, "gsub") == 0) ) &&
+                 ( (strcmp(_node->text,
+                           "sub") == 0) ||
+                   (strcmp(_node->text,
+                           "gsub") == 0) ) &&
                  (_node->count > 2u) )
             {
-                d_internal_mark_set(_ex, _node->list[2]);
+                d_internal_mark_set(_ex,
+                                    _node->list[2]);
             }
 
             // system runs another program
             if ( (_node->text) &&
-                 (strcmp(_node->text, "system") == 0) )
+                 (strcmp(_node->text,
+                         "system") == 0) )
             {
-                d_internal_note(_ex, "It runs commands: system() runs one.");
+                d_internal_note(_ex,
+                                "It runs commands: system() runs one.");
             }
 
             break;
@@ -1294,7 +1385,8 @@ void d_internal_settle(
         {
             const struct dj_internal_host_doc* const host =
                 ( (_node->text) &&
-                  (d_internal_function_index(_ex, _node->text) ==
+                  (d_internal_function_index(_ex,
+                                             _node->text) ==
                    D_AWK_EXPLAIN_NONE) )
                     ? d_internal_host_doc_of(_node->text)
                     : NULL;
@@ -1302,7 +1394,8 @@ void d_internal_settle(
             // an extension's function needs the extension installed
             if (host)
             {
-                d_internal_need(_ex, host->extension);
+                d_internal_need(_ex,
+                                host->extension);
             }
 
             break;
@@ -1313,14 +1406,19 @@ void d_internal_settle(
     }
 
     // and everything beneath it
-    d_internal_settle(_ex, _node->a);
-    d_internal_settle(_ex, _node->b);
-    d_internal_settle(_ex, _node->c);
-    d_internal_settle(_ex, _node->d);
+    d_internal_settle(_ex,
+                      _node->a);
+    d_internal_settle(_ex,
+                      _node->b);
+    d_internal_settle(_ex,
+                      _node->c);
+    d_internal_settle(_ex,
+                      _node->d);
 
     for (size_t at = 0u; at < _node->count; ++at)
     {
-        d_internal_settle(_ex, _node->list[at]);
+        d_internal_settle(_ex,
+                          _node->list[at]);
     }
 
     return;
@@ -1332,7 +1430,8 @@ d_internal_settle_program
 its own, then every rule's and every body's uses.
 */
 static
-void d_internal_settle_program(
+void
+d_internal_settle_program(
     struct dj_awk_explanation* _ex
 )
 {
@@ -1343,7 +1442,9 @@ void d_internal_settle_program(
         for (size_t p = 0u; p < program->functions[f].param_count; ++p)
         {
             struct dj_internal_symbol* const symbol =
-                d_internal_symbol(_ex, program->functions[f].params[p], f);
+                d_internal_symbol(_ex,
+                                  program->functions[f].params[p],
+                                  f);
 
             // a parameter belongs to its function
             if (symbol)
@@ -1357,9 +1458,12 @@ void d_internal_settle_program(
     for (size_t r = 0u; r < program->rule_count; ++r)
     {
         _ex->function_now = D_AWK_EXPLAIN_NONE;
-        d_internal_settle(_ex, program->rules[r].pattern);
-        d_internal_settle(_ex, program->rules[r].pattern_end);
-        d_internal_settle(_ex, program->rules[r].action);
+        d_internal_settle(_ex,
+                          program->rules[r].pattern);
+        d_internal_settle(_ex,
+                          program->rules[r].pattern_end);
+        d_internal_settle(_ex,
+                          program->rules[r].action);
 
         // a rule other than BEGIN reads the input
         if (program->rules[r].kind != D_AWK_RULE_BEGIN)
@@ -1371,7 +1475,8 @@ void d_internal_settle_program(
     for (size_t f = 0u; f < program->function_count; ++f)
     {
         _ex->function_now = f;
-        d_internal_settle(_ex, program->functions[f].body);
+        d_internal_settle(_ex,
+                          program->functions[f].body);
     }
 
     _ex->function_now = D_AWK_EXPLAIN_NONE;
@@ -1389,13 +1494,16 @@ void d_internal_settle_program(
 // three are declared together.
 
 static
-void d_internal_value(
+void
+d_internal_value(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
 );
+
 static
-void d_internal_condition(
+void
+d_internal_condition(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -1406,7 +1514,8 @@ d_internal_line_word
   "line", or "record" in a program that sets RS.
 */
 static
-const char* d_internal_line_word(
+const char*
+d_internal_line_word(
     const struct dj_awk_explanation* _ex
 )
 {
@@ -1419,7 +1528,8 @@ d_internal_put_number
 digits.
 */
 static
-void d_internal_put_number(
+void
+d_internal_put_number(
     struct dj_internal_text* _t,
     double                   _number
 )
@@ -1428,11 +1538,15 @@ void d_internal_put_number(
     if ( (floor(_number) == _number) &&
          (fabs(_number) < 1e15) )
     {
-        d_internal_putf(_t, "%.0f", _number);
+        d_internal_putf(_t,
+                        "%.0f",
+                        _number);
     }
     else
     {
-        d_internal_putf(_t, "%.6g", _number);
+        d_internal_putf(_t,
+                        "%.6g",
+                        _number);
     }
 
     return;
@@ -1443,7 +1557,8 @@ d_internal_is_number
   Whether a node is the number literal given.
 */
 static
-bool d_internal_is_number(
+bool
+d_internal_is_number(
     const struct dj_awk_node* _node,
     double                    _number
 )
@@ -1458,7 +1573,8 @@ d_internal_is_name
   Whether a node is the name given.
 */
 static
-bool d_internal_is_name(
+bool
+d_internal_is_name(
     const struct dj_awk_node* _node,
     const char*               _name
 )
@@ -1466,7 +1582,8 @@ bool d_internal_is_name(
     return ( (_node) &&
              (_node->kind == D_AWK_N_VAR) &&
              (_node->text) &&
-             (strcmp(_node->text, _name) == 0) );
+             (strcmp(_node->text,
+                     _name) == 0) );
 }
 
 /*
@@ -1475,7 +1592,8 @@ d_internal_is_plain
 are, so it can be said as text in quotes.
 */
 static
-bool d_internal_is_plain(
+bool
+d_internal_is_plain(
     const char* _text,
     size_t      _length
 )
@@ -1489,7 +1607,8 @@ bool d_internal_is_plain(
     for (size_t at = 0u; at < _length; ++at)
     {
         // any operator character makes it a pattern
-        if (strchr("\\^$.[]|()*+?{}", _text[at]))
+        if (strchr("\\^$.[]|()*+?{}",
+                   _text[at]))
         {
             return false;
         }
@@ -1504,13 +1623,15 @@ d_internal_put_quoted
 written, so "\t" reads as it was typed.
 */
 static
-void d_internal_put_quoted(
+void
+d_internal_put_quoted(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
 )
 {
-    d_internal_put(_t, "\"");
+    d_internal_put(_t,
+                   "\"");
 
     for (size_t at = 0u; at < _length; ++at)
     {
@@ -1519,16 +1640,24 @@ void d_internal_put_quoted(
         // the characters a reader cannot see are written as their escapes
         switch (ch)
         {
-            case '\n': d_internal_put(_t, "\\n");  break;
-            case '\t': d_internal_put(_t, "\\t");  break;
-            case '\r': d_internal_put(_t, "\\r");  break;
-            case '"':  d_internal_put(_t, "\\\""); break;
-            case '\\': d_internal_put(_t, "\\\\"); break;
-            default:   d_internal_put_n(_t, &ch, 1u); break;
+            case '\n': d_internal_put(_t,
+                                      "\\n");  break;
+            case '\t': d_internal_put(_t,
+                                      "\\t");  break;
+            case '\r': d_internal_put(_t,
+                                      "\\r");  break;
+            case '"':  d_internal_put(_t,
+                                      "\\\""); break;
+            case '\\': d_internal_put(_t,
+                                      "\\\\"); break;
+            default:   d_internal_put_n(_t,
+                                        &ch,
+                                        1u); break;
         }
     }
 
-    d_internal_put(_t, "\"");
+    d_internal_put(_t,
+                   "\"");
 
     return;
 }
@@ -1539,7 +1668,8 @@ d_internal_put_string
 might not see are named, the rest quoted.
 */
 static
-void d_internal_put_string(
+void
+d_internal_put_string(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
@@ -1563,24 +1693,28 @@ void d_internal_put_string(
     // the empty text is nothing at all
     if (_length == 0u)
     {
-        d_internal_put(_t, "empty text (\"\")");
+        d_internal_put(_t,
+                       "empty text (\"\")");
 
         return;
     }
 
-    for (size_t at = 0u; (_length == 1u) &&
-                         (at < D_INTERNAL_COUNT_OF(names)); ++at)
+    for (size_t at = 0u; ( (_length == 1u)                   &&
+                           (at < D_INTERNAL_COUNT_OF(names)) ); ++at)
     {
         // a character with a name is said by it
         if (names[at].text[0] == _text[0])
         {
-            d_internal_put(_t, names[at].name);
+            d_internal_put(_t,
+                           names[at].name);
 
             return;
         }
     }
 
-    d_internal_put_quoted(_t, _text, _length);
+    d_internal_put_quoted(_t,
+                          _text,
+                          _length);
 
     return;
 }
@@ -1591,22 +1725,30 @@ d_internal_put_regex
 between slashes.
 */
 static
-void d_internal_put_regex(
+void
+d_internal_put_regex(
     struct dj_internal_text*  _t,
     const struct dj_awk_node* _node
 )
 {
     // plain characters are text to look for
-    if (d_internal_is_plain(_node->text, _node->length))
+    if (d_internal_is_plain(_node->text,
+                            _node->length))
     {
-        d_internal_put_quoted(_t, _node->text, _node->length);
+        d_internal_put_quoted(_t,
+                              _node->text,
+                              _node->length);
 
         return;
     }
 
-    d_internal_put(_t, "the pattern /");
-    d_internal_put_n(_t, _node->text, _node->length);
-    d_internal_put(_t, "/");
+    d_internal_put(_t,
+                   "the pattern /");
+    d_internal_put_n(_t,
+                     _node->text,
+                     _node->length);
+    d_internal_put(_t,
+                   "/");
 
     return;
 }
@@ -1618,7 +1760,8 @@ punctuation making it literal too; the characters, unescaped, into `_out`,
 which holds `_length` bytes and a terminator.
 */
 static
-bool d_internal_regex_literal(
+bool
+d_internal_regex_literal(
     const char* _text,
     size_t      _length,
     char*       _out
@@ -1631,7 +1774,8 @@ bool d_internal_regex_literal(
         // a backslash before punctuation is that punctuation itself
         if ( (_text[at] == '\\') &&
              ((at + 1u) < _length) &&
-             (strchr("\\^$.[]|()*+?{}/\"", _text[at + 1u])) )
+             (strchr("\\^$.[]|()*+?{}/\"",
+                     _text[at + 1u])) )
         {
             _out[used++] = _text[++at];
 
@@ -1639,7 +1783,8 @@ bool d_internal_regex_literal(
         }
 
         // any other operator makes it a pattern
-        if (strchr("\\^$.[]|()*+?{}", _text[at]))
+        if (strchr("\\^$.[]|()*+?{}",
+                   _text[at]))
         {
             return false;
         }
@@ -1659,7 +1804,8 @@ d_internal_regex_test
 the pattern /x/; or, negated, the opposite of each.
 */
 static
-void d_internal_regex_test(
+void
+d_internal_regex_test(
     struct dj_internal_text*  _t,
     const struct dj_awk_node* _node,
     bool                      _negated
@@ -1667,7 +1813,8 @@ void d_internal_regex_test(
 {
     const char* const text   = _node->text;
     const size_t      length = _node->length;
-    const bool        first  = ( (length > 0u) && (text[0] == '^') );
+    const bool        first  = ( (length > 0u)    &&
+                                 (text[0] == '^') );
     const bool        last   = ( (length > (first ? 1u : 0u)) &&
                                  (text[length - 1u] == '$') &&
                                  ( (length < 2u) ||
@@ -1680,7 +1827,8 @@ void d_internal_regex_test(
          (last) &&
          (inner == 0u) )
     {
-        d_internal_put(_t, (_negated) ? "is not empty" : "is empty");
+        d_internal_put(_t,
+                       (_negated) ? "is not empty" : "is empty");
         free(plain);
 
         return;
@@ -1688,7 +1836,9 @@ void d_internal_regex_test(
 
     // literal characters, anchored or not, are said as text
     if ( (plain) &&
-         (d_internal_regex_literal(&text[first ? 1u : 0u], inner, plain)) )
+         (d_internal_regex_literal(&text[first ? 1u : 0u],
+                                   inner,
+                                   plain)) )
     {
         const char* verb = NULL;
 
@@ -1710,18 +1860,25 @@ void d_internal_regex_test(
             verb = (_negated) ? "does not contain " : "contains ";
         }
 
-        d_internal_put(_t, verb);
-        d_internal_put_quoted(_t, plain, strlen(plain));
+        d_internal_put(_t,
+                       verb);
+        d_internal_put_quoted(_t,
+                              plain,
+                              strlen(plain));
         free(plain);
 
         return;
     }
 
     free(plain);
-    d_internal_put(_t, (_negated) ? "does not match the pattern /"
-                                  : "matches the pattern /");
-    d_internal_put_n(_t, text, length);
-    d_internal_put(_t, "/");
+    d_internal_put(_t,
+                   (_negated) ? "does not match the pattern /"
+                              : "matches the pattern /");
+    d_internal_put_n(_t,
+                     text,
+                     length);
+    d_internal_put(_t,
+                   "/");
 
     return;
 }
@@ -1732,7 +1889,8 @@ d_internal_is_simple
 literal, a field, an element or a call.
 */
 static
-bool d_internal_is_simple(
+bool
+d_internal_is_simple(
     const struct dj_awk_node* _node
 )
 {
@@ -1765,7 +1923,8 @@ d_internal_operand
 operation, so "(x plus 1) times 2" cannot be read two ways.
 */
 static
-void d_internal_operand(
+void
+d_internal_operand(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -1773,9 +1932,13 @@ void d_internal_operand(
 {
     const bool wrap = !d_internal_is_simple(_node);
 
-    d_internal_put(_t, wrap ? "(" : "");
-    d_internal_value(_ex, _t, _node);
-    d_internal_put(_t, wrap ? ")" : "");
+    d_internal_put(_t,
+                   wrap ? "(" : "");
+    d_internal_value(_ex,
+                     _t,
+                     _node);
+    d_internal_put(_t,
+                   wrap ? ")" : "");
 
     return;
 }
@@ -1785,7 +1948,8 @@ d_internal_list
   Values as a list: "a", "a and b", "a, b and c".
 */
 static
-void d_internal_list(
+void
+d_internal_list(
     struct dj_awk_explanation*       _ex,
     struct dj_internal_text*         _t,
     const struct dj_awk_node* const* _nodes,
@@ -1798,20 +1962,27 @@ void d_internal_list(
         // the last joins with "and", every other with a comma
         if (at > 0u)
         {
-            d_internal_put(_t, ((at + 1u) == _count) ? _and : ", ");
+            d_internal_put(_t,
+                           ((at + 1u) == _count) ? _and : ", ");
         }
 
         // a choice holds a comma of its own, so it is set apart
         if ( (_nodes[at]) &&
              (_nodes[at]->kind == D_AWK_N_TERNARY) )
         {
-            d_internal_put(_t, "(");
-            d_internal_value(_ex, _t, _nodes[at]);
-            d_internal_put(_t, ")");
+            d_internal_put(_t,
+                           "(");
+            d_internal_value(_ex,
+                             _t,
+                             _nodes[at]);
+            d_internal_put(_t,
+                           ")");
         }
         else
         {
-            d_internal_value(_ex, _t, _nodes[at]);
+            d_internal_value(_ex,
+                             _t,
+                             _nodes[at]);
         }
     }
 
@@ -1824,7 +1995,8 @@ d_internal_field_number
 field", "field 3", "field number i".
 */
 static
-void d_internal_field(
+void
+d_internal_field(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -1833,49 +2005,66 @@ void d_internal_field(
     const struct dj_awk_node* const which = _node->a;
 
     // $0 is the whole line
-    if (d_internal_is_number(which, 0.0))
+    if (d_internal_is_number(which,
+                             0.0))
     {
-        d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the whole %s",
+                        d_internal_line_word(_ex));
     }
     else if ( (which) &&
               (which->kind == D_AWK_N_NUMBER) )
     {
-        d_internal_put(_t, "field ");
-        d_internal_put_number(_t, which->number);
+        d_internal_put(_t,
+                       "field ");
+        d_internal_put_number(_t,
+                              which->number);
     }
-    else if (d_internal_is_name(which, "NF"))
+    else if (d_internal_is_name(which,
+                                "NF"))
     {
-        d_internal_put(_t, "the last field");
+        d_internal_put(_t,
+                       "the last field");
     }
     else if ( (which) &&
               (which->kind == D_AWK_N_VAR) )
     {
-        d_internal_put(_t, "field ");
-        d_internal_put(_t, which->text);
+        d_internal_put(_t,
+                       "field ");
+        d_internal_put(_t,
+                       which->text);
     }
     else if ( (which) &&
               (which->kind == D_AWK_N_BINARY) &&
               (which->op == D_AWK_TOK_MINUS) &&
-              (d_internal_is_name(which->a, "NF")) &&
+              (d_internal_is_name(which->a,
+                                  "NF")) &&
               (which->b) &&
               (which->b->kind == D_AWK_N_NUMBER) )
     {
         // $(NF-1) is the one before the last
         if (which->b->number == 1.0)
         {
-            d_internal_put(_t, "the field before the last");
+            d_internal_put(_t,
+                           "the field before the last");
         }
         else
         {
-            d_internal_put(_t, "the field ");
-            d_internal_put_number(_t, which->b->number);
-            d_internal_put(_t, " before the last");
+            d_internal_put(_t,
+                           "the field ");
+            d_internal_put_number(_t,
+                                  which->b->number);
+            d_internal_put(_t,
+                           " before the last");
         }
     }
     else
     {
-        d_internal_put(_t, "the field numbered by ");
-        d_internal_operand(_ex, _t, which);
+        d_internal_put(_t,
+                       "the field numbered by ");
+        d_internal_operand(_ex,
+                           _t,
+                           which);
     }
 
     return;
@@ -1886,27 +2075,35 @@ d_internal_element
   An array's element: "count's entry for field 1".
 */
 static
-void d_internal_element(
+void
+d_internal_element(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
 )
 {
-    const char* const name   = (_node->a && _node->a->text) ? _node->a->text
+    const char* const name   = ( (_node->a)       &&
+                                 (_node->a->text) ) ? _node->a->text
                                                               : "?";
     const size_t      length = strlen(name);
 
-    d_internal_put(_t, name);
-    d_internal_put(_t, ( (length > 0u) && (name[length - 1u] == 's') )
-                           ? "' entry for "
-                           : "'s entry for ");
+    d_internal_put(_t,
+                   name);
+    d_internal_put(_t,
+                   ( (length > 0u)              &&
+                     (name[length - 1u] == 's') )
+                       ? "' entry for "
+                       : "'s entry for ");
 
     // a key that is itself an operation is set apart
     for (size_t at = 0u; at < _node->count; ++at)
     {
-        d_internal_put(_t, (at == 0u) ? ""
-                           : ((at + 1u) == _node->count) ? " and " : ", ");
-        d_internal_operand(_ex, _t, _node->list[at]);
+        d_internal_put(_t,
+                       (at == 0u) ? ""
+                       : ((at + 1u) == _node->count) ? " and " : ", ");
+        d_internal_operand(_ex,
+                           _t,
+                           _node->list[at]);
     }
 
     return;
@@ -1917,7 +2114,8 @@ d_internal_special_value
   A special variable said as what it holds, or false for any other name.
 */
 static
-bool d_internal_special_value(
+bool
+d_internal_special_value(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const char*                _name
@@ -1949,9 +2147,12 @@ bool d_internal_special_value(
     };
 
     // NR is the line's number, or a record's
-    if (strcmp(_name, "NR") == 0)
+    if (strcmp(_name,
+               "NR") == 0)
     {
-        d_internal_putf(_t, "the %s number (NR)", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the %s number (NR)",
+                        d_internal_line_word(_ex));
 
         return true;
     }
@@ -1959,9 +2160,11 @@ bool d_internal_special_value(
     for (size_t at = 0u; at < D_INTERNAL_COUNT_OF(said); ++at)
     {
         // the rest are said by the table
-        if (strcmp(said[at].name, _name) == 0)
+        if (strcmp(said[at].name,
+                   _name) == 0)
         {
-            d_internal_put(_t, said[at].phrase);
+            d_internal_put(_t,
+                           said[at].phrase);
 
             return true;
         }
@@ -1976,7 +2179,8 @@ d_internal_separator
 each colon", anything else as a value.
 */
 static
-void d_internal_separator(
+void
+d_internal_separator(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -1984,22 +2188,30 @@ void d_internal_separator(
 {
     struct dj_internal_text said = { NULL, 0u, 0u, false };
 
-    d_internal_value(_ex, &said, _node);
+    d_internal_value(_ex,
+                     &said,
+                     _node);
 
     // "a colon" is put as "colon"
     if ( (said.data) &&
-         (strncmp(said.data, "a ", 2u) == 0) &&
+         (strncmp(said.data,
+                  "a ",
+                  2u) == 0) &&
          (_node) &&
          (_node->kind == D_AWK_N_STRING) )
     {
-        d_internal_put(_t, &said.data[2]);
+        d_internal_put(_t,
+                       &said.data[2]);
     }
     else
     {
-        d_internal_put_n(_t, said.data, said.length);
+        d_internal_put_n(_t,
+                         said.data,
+                         said.length);
     }
 
-    _t->failed = _t->failed || said.failed;
+    _t->failed = ( (_t->failed)  ||
+                   (said.failed) );
     d_internal_text_free(&said);
 
     return;
@@ -2010,225 +2222,331 @@ d_internal_call
   A call's phrase: a builtin's by what it does, a function's by its name.
 */
 static
-void d_internal_call(
+void
+d_internal_call(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
 )
 {
-    const char* const               name = (_node->text) ? _node->text : "";
+    const char* const                name = (_node->text) ? _node->text : "";
     const struct dj_awk_node* const* args =
         (const struct dj_awk_node* const*)_node->list;
-    const size_t                    n    = _node->count;
+    const size_t                     n    = _node->count;
 
     // the builtins each have words of their own
     if (_node->kind == D_AWK_N_BUILTIN)
     {
-        if (strcmp(name, "length") == 0)
+        if (strcmp(name,
+                   "length") == 0)
         {
-            d_internal_put(_t, "the length of ");
+            d_internal_put(_t,
+                           "the length of ");
 
             // length alone measures the line
             if (n == 0u)
             {
-                d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+                d_internal_putf(_t,
+                                "the whole %s",
+                                d_internal_line_word(_ex));
             }
             else
             {
-                d_internal_value(_ex, _t, args[0]);
+                d_internal_value(_ex,
+                                 _t,
+                                 args[0]);
             }
 
             return;
         }
 
-        if ( (strcmp(name, "substr") == 0) &&
+        if ( (strcmp(name,
+                     "substr") == 0) &&
              (n >= 2u) )
         {
             // a count from the first character reads as "the first n"
             if ( (n == 3u) &&
-                 (d_internal_is_number(args[1], 1.0)) )
+                 (d_internal_is_number(args[1],
+                                       1.0)) )
             {
-                d_internal_put(_t, "the first ");
-                d_internal_operand(_ex, _t, args[2]);
-                d_internal_put(_t, " characters of ");
-                d_internal_operand(_ex, _t, args[0]);
+                d_internal_put(_t,
+                               "the first ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   args[2]);
+                d_internal_put(_t,
+                               " characters of ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   args[0]);
 
                 return;
             }
 
-            d_internal_put(_t, (n == 3u) ? "" : "the rest of ");
+            d_internal_put(_t,
+                           (n == 3u) ? "" : "the rest of ");
 
             if (n == 3u)
             {
-                d_internal_operand(_ex, _t, args[2]);
-                d_internal_put(_t, " characters of ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   args[2]);
+                d_internal_put(_t,
+                               " characters of ");
             }
 
-            d_internal_operand(_ex, _t, args[0]);
-            d_internal_put(_t, " from character ");
-            d_internal_operand(_ex, _t, args[1]);
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
+            d_internal_put(_t,
+                           " from character ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[1]);
 
             return;
         }
 
-        if ( (strcmp(name, "index") == 0) &&
+        if ( (strcmp(name,
+                     "index") == 0) &&
              (n == 2u) )
         {
-            d_internal_put(_t, "the position of ");
-            d_internal_operand(_ex, _t, args[1]);
-            d_internal_put(_t, " in ");
-            d_internal_operand(_ex, _t, args[0]);
+            d_internal_put(_t,
+                           "the position of ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[1]);
+            d_internal_put(_t,
+                           " in ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
 
             return;
         }
 
-        if ( (strcmp(name, "toupper") == 0) &&
+        if ( (strcmp(name,
+                     "toupper") == 0) &&
              (n == 1u) )
         {
-            d_internal_operand(_ex, _t, args[0]);
-            d_internal_put(_t, " in capitals");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
+            d_internal_put(_t,
+                           " in capitals");
 
             return;
         }
 
-        if ( (strcmp(name, "tolower") == 0) &&
+        if ( (strcmp(name,
+                     "tolower") == 0) &&
              (n == 1u) )
         {
-            d_internal_operand(_ex, _t, args[0]);
-            d_internal_put(_t, " in small letters");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
+            d_internal_put(_t,
+                           " in small letters");
 
             return;
         }
 
-        if ( (strcmp(name, "int") == 0) &&
+        if ( (strcmp(name,
+                     "int") == 0) &&
              (n == 1u) )
         {
-            d_internal_put(_t, "the whole-number part of ");
-            d_internal_operand(_ex, _t, args[0]);
+            d_internal_put(_t,
+                           "the whole-number part of ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
 
             return;
         }
 
-        if ( (strcmp(name, "sqrt") == 0) &&
+        if ( (strcmp(name,
+                     "sqrt") == 0) &&
              (n == 1u) )
         {
-            d_internal_put(_t, "the square root of ");
-            d_internal_operand(_ex, _t, args[0]);
+            d_internal_put(_t,
+                           "the square root of ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
 
             return;
         }
 
-        if (strcmp(name, "rand") == 0)
+        if (strcmp(name,
+                   "rand") == 0)
         {
-            d_internal_put(_t, "a random number from 0 to 1");
+            d_internal_put(_t,
+                           "a random number from 0 to 1");
 
             return;
         }
 
-        if ( (strcmp(name, "split") == 0) &&
+        if ( (strcmp(name,
+                     "split") == 0) &&
              (n >= 2u) )
         {
-            d_internal_put(_t, "the number of pieces ");
-            d_internal_operand(_ex, _t, args[0]);
-            d_internal_put(_t, " splits into");
+            d_internal_put(_t,
+                           "the number of pieces ");
+            d_internal_operand(_ex,
+                               _t,
+                               args[0]);
+            d_internal_put(_t,
+                           " splits into");
 
             // the separator, where one is given
             if (n == 3u)
             {
-                d_internal_put(_t, " at each ");
-                d_internal_separator(_ex, _t, args[2]);
+                d_internal_put(_t,
+                               " at each ");
+                d_internal_separator(_ex,
+                                     _t,
+                                     args[2]);
             }
 
-            d_internal_put(_t, ", put in ");
-            d_internal_value(_ex, _t, args[1]);
+            d_internal_put(_t,
+                           ", put in ");
+            d_internal_value(_ex,
+                             _t,
+                             args[1]);
 
             return;
         }
 
-        if ( ( (strcmp(name, "sub") == 0) ||
-               (strcmp(name, "gsub") == 0) ) &&
+        if ( ( (strcmp(name,
+                       "sub") == 0) ||
+               (strcmp(name,
+                       "gsub") == 0) ) &&
              (n >= 2u) )
         {
-            d_internal_put(_t, (name[0] == 'g')
-                                   ? "the number of replacements of every "
-                                     "match of "
-                                   : "whether the first match of ");
-            d_internal_value(_ex, _t, args[0]);
-            d_internal_put(_t, (name[0] == 'g') ? " in " : " was replaced in ");
+            d_internal_put(_t,
+                           (name[0] == 'g')
+                               ? "the number of replacements of every "
+                                 "match of "
+                               : "whether the first match of ");
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
+            d_internal_put(_t,
+                           (name[0] == 'g') ? " in " : " was replaced in ");
 
             // the target, or the line
             if (n == 3u)
             {
-                d_internal_value(_ex, _t, args[2]);
+                d_internal_value(_ex,
+                                 _t,
+                                 args[2]);
             }
             else
             {
-                d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+                d_internal_putf(_t,
+                                "the whole %s",
+                                d_internal_line_word(_ex));
             }
 
-            d_internal_put(_t, " by ");
-            d_internal_value(_ex, _t, args[1]);
+            d_internal_put(_t,
+                           " by ");
+            d_internal_value(_ex,
+                             _t,
+                             args[1]);
 
             return;
         }
 
-        if ( (strcmp(name, "match") == 0) &&
+        if ( (strcmp(name,
+                     "match") == 0) &&
              (n == 2u) )
         {
-            d_internal_put(_t, "where ");
-            d_internal_value(_ex, _t, args[1]);
-            d_internal_put(_t, " first matches in ");
-            d_internal_value(_ex, _t, args[0]);
+            d_internal_put(_t,
+                           "where ");
+            d_internal_value(_ex,
+                             _t,
+                             args[1]);
+            d_internal_put(_t,
+                           " first matches in ");
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
 
             return;
         }
 
-        if ( (strcmp(name, "sprintf") == 0) &&
+        if ( (strcmp(name,
+                     "sprintf") == 0) &&
              (n >= 1u) )
         {
             // the values first, then the format they are laid out by
             if (n > 1u)
             {
-                d_internal_list(_ex, _t, &args[1], n - 1u, " and ");
-                d_internal_put(_t, " formatted by ");
+                d_internal_list(_ex,
+                                _t,
+                                &args[1],
+                                n - 1u,
+                                " and ");
+                d_internal_put(_t,
+                               " formatted by ");
             }
             else
             {
-                d_internal_put(_t, "the text formatted by ");
+                d_internal_put(_t,
+                               "the text formatted by ");
             }
 
-            d_internal_value(_ex, _t, args[0]);
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
 
             return;
         }
 
-        if ( (strcmp(name, "system") == 0) &&
+        if ( (strcmp(name,
+                     "system") == 0) &&
              (n == 1u) )
         {
-            d_internal_put(_t, "the status of running the command ");
-            d_internal_value(_ex, _t, args[0]);
+            d_internal_put(_t,
+                           "the status of running the command ");
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
 
             return;
         }
     }
 
     // any other call is said by its name and its values
-    d_internal_put(_t, (_node->kind == D_AWK_N_BUILTIN)
-                           ? "the result of "
-                           : "what ");
-    d_internal_put(_t, name);
-    d_internal_put(_t, (_node->kind == D_AWK_N_BUILTIN) ? "(" : " gives");
+    d_internal_put(_t,
+                   (_node->kind == D_AWK_N_BUILTIN)
+                       ? "the result of "
+                       : "what ");
+    d_internal_put(_t,
+                   name);
+    d_internal_put(_t,
+                   (_node->kind == D_AWK_N_BUILTIN) ? "(" : " gives");
 
     // a builtin's values sit in its parentheses; a function's follow "for"
     if (_node->kind == D_AWK_N_BUILTIN)
     {
-        d_internal_list(_ex, _t, args, n, ", ");
-        d_internal_put(_t, ")");
+        d_internal_list(_ex,
+                        _t,
+                        args,
+                        n,
+                        ", ");
+        d_internal_put(_t,
+                       ")");
     }
     else if (n > 0u)
     {
-        d_internal_put(_t, " for ");
-        d_internal_list(_ex, _t, args, n, " and ");
+        d_internal_put(_t,
+                       " for ");
+        d_internal_list(_ex,
+                        _t,
+                        args,
+                        n,
+                        " and ");
     }
 
     return;
@@ -2239,7 +2557,8 @@ d_internal_getline_value
   What a getline reads, as a phrase.
 */
 static
-void d_internal_getline(
+void
+d_internal_getline(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -2248,29 +2567,42 @@ void d_internal_getline(
     // from a command, from a file, or from the input
     if (_node->op == D_AWK_TOK_PIPE)
     {
-        d_internal_put(_t, "the next line of output from the command ");
-        d_internal_value(_ex, _t, _node->b);
+        d_internal_put(_t,
+                       "the next line of output from the command ");
+        d_internal_value(_ex,
+                         _t,
+                         _node->b);
     }
     else if (_node->op == D_AWK_TOK_LT)
     {
-        d_internal_put(_t, "the next line of the file ");
-        d_internal_value(_ex, _t, _node->b);
+        d_internal_put(_t,
+                       "the next line of the file ");
+        d_internal_value(_ex,
+                         _t,
+                         _node->b);
     }
     else
     {
-        d_internal_putf(_t, "the next %s of input", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the next %s of input",
+                        d_internal_line_word(_ex));
     }
 
-    d_internal_put(_t, ", read into ");
+    d_internal_put(_t,
+                   ", read into ");
 
     // into its target, or into the line
     if (_node->a)
     {
-        d_internal_value(_ex, _t, _node->a);
+        d_internal_value(_ex,
+                         _t,
+                         _node->a);
     }
     else
     {
-        d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the whole %s",
+                        d_internal_line_word(_ex));
     }
 
     return;
@@ -2281,7 +2613,8 @@ d_internal_operator_words
   The words of an arithmetic operator between its operands.
 */
 static
-const char* d_internal_operator_words(
+const char*
+d_internal_operator_words(
     enum dj_awk_token_kind _op
 )
 {
@@ -2302,7 +2635,8 @@ d_internal_concat_parts
   The parts a run of concatenations joins, leftmost first.
 */
 static
-size_t d_internal_concat_parts(
+size_t
+d_internal_concat_parts(
     const struct dj_awk_node*  _node,
     const struct dj_awk_node** _out,
     size_t                     _capacity
@@ -2312,7 +2646,9 @@ size_t d_internal_concat_parts(
     if ( (_node) &&
          (_node->kind == D_AWK_N_CONCAT) )
     {
-        size_t count = d_internal_concat_parts(_node->a, _out, _capacity);
+        size_t count = d_internal_concat_parts(_node->a,
+                                               _out,
+                                               _capacity);
 
         if (count < _capacity)
         {
@@ -2338,7 +2674,8 @@ d_internal_value
   A value as a noun phrase.
 */
 static
-void d_internal_value(
+void
+d_internal_value(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -2347,7 +2684,8 @@ void d_internal_value(
     // nothing is said as nothing
     if (!_node)
     {
-        d_internal_put(_t, "nothing");
+        d_internal_put(_t,
+                       "nothing");
 
         return;
     }
@@ -2355,46 +2693,70 @@ void d_internal_value(
     switch (_node->kind)
     {
         case D_AWK_N_NUMBER:
-            d_internal_put_number(_t, _node->number);
+            d_internal_put_number(_t,
+                                  _node->number);
             break;
 
         case D_AWK_N_STRING:
-            d_internal_put_string(_t, _node->text, _node->length);
+            d_internal_put_string(_t,
+                                  _node->text,
+                                  _node->length);
             break;
 
         case D_AWK_N_REGEX:
-            d_internal_put_regex(_t, _node);
+            d_internal_put_regex(_t,
+                                 _node);
             break;
 
         case D_AWK_N_VAR:
             // a special variable is said by what it holds
-            if (!d_internal_special_value(_ex, _t, _node->text))
+            if (!d_internal_special_value(_ex,
+                                          _t,
+                                          _node->text))
             {
-                d_internal_put(_t, _node->text);
+                d_internal_put(_t,
+                               _node->text);
             }
 
             break;
 
         case D_AWK_N_FIELD:
-            d_internal_field(_ex, _t, _node);
+            d_internal_field(_ex,
+                             _t,
+                             _node);
             break;
 
         case D_AWK_N_INDEX:
-            d_internal_element(_ex, _t, _node);
+            d_internal_element(_ex,
+                               _t,
+                               _node);
             break;
 
         case D_AWK_N_ASSIGN:
-            d_internal_operand(_ex, _t, _node->a);
-            d_internal_put(_t, ", once set to ");
-            d_internal_operand(_ex, _t, _node->b);
+            d_internal_operand(_ex,
+                               _t,
+                               _node->a);
+            d_internal_put(_t,
+                           ", once set to ");
+            d_internal_operand(_ex,
+                               _t,
+                               _node->b);
             break;
 
         case D_AWK_N_TERNARY:
-            d_internal_operand(_ex, _t, _node->b);
-            d_internal_put(_t, " if ");
-            d_internal_condition(_ex, _t, _node->a);
-            d_internal_put(_t, ", otherwise ");
-            d_internal_operand(_ex, _t, _node->c);
+            d_internal_operand(_ex,
+                               _t,
+                               _node->b);
+            d_internal_put(_t,
+                           " if ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node->a);
+            d_internal_put(_t,
+                           ", otherwise ");
+            d_internal_operand(_ex,
+                               _t,
+                               _node->c);
             break;
 
         case D_AWK_N_BINARY:
@@ -2403,10 +2765,14 @@ void d_internal_value(
 
             // x + 0 is awk's way to read x as a number
             if ( (_node->op == D_AWK_TOK_PLUS) &&
-                 (d_internal_is_number(_node->b, 0.0)) )
+                 (d_internal_is_number(_node->b,
+                                       0.0)) )
             {
-                d_internal_operand(_ex, _t, _node->a);
-                d_internal_put(_t, " as a number");
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->a);
+                d_internal_put(_t,
+                               " as a number");
 
                 break;
             }
@@ -2414,14 +2780,22 @@ void d_internal_value(
             // arithmetic is said by its operator; the rest is a condition
             if (words)
             {
-                d_internal_operand(_ex, _t, _node->a);
-                d_internal_put(_t, words);
-                d_internal_operand(_ex, _t, _node->b);
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->a);
+                d_internal_put(_t,
+                               words);
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->b);
             }
             else
             {
-                d_internal_put(_t, "whether ");
-                d_internal_condition(_ex, _t, _node);
+                d_internal_put(_t,
+                               "whether ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node);
             }
 
             break;
@@ -2431,39 +2805,60 @@ void d_internal_value(
             // minus negates; not is a condition
             if (_node->op == D_AWK_TOK_MINUS)
             {
-                d_internal_put(_t, "minus ");
-                d_internal_operand(_ex, _t, _node->a);
+                d_internal_put(_t,
+                               "minus ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->a);
             }
             else if (_node->op == D_AWK_TOK_PLUS)
             {
-                d_internal_operand(_ex, _t, _node->a);
-                d_internal_put(_t, " as a number");
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->a);
+                d_internal_put(_t,
+                               " as a number");
             }
             else
             {
-                d_internal_put(_t, "whether ");
-                d_internal_condition(_ex, _t, _node);
+                d_internal_put(_t,
+                               "whether ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node);
             }
 
             break;
 
         case D_AWK_N_CONCAT:
         {
-            const struct dj_awk_node* parts[32];
-            const size_t              count =
-                d_internal_concat_parts(_node, parts, 32u);
+            const struct dj_awk_node* parts[32] = {0};
+            const size_t              count     =
+                d_internal_concat_parts(_node,
+                                        parts,
+                                        32u);
 
             // two parts read as one after the other; more as a list
             if (count == 2u)
             {
-                d_internal_operand(_ex, _t, parts[0]);
-                d_internal_put(_t, " followed by ");
-                d_internal_operand(_ex, _t, parts[1]);
+                d_internal_operand(_ex,
+                                   _t,
+                                   parts[0]);
+                d_internal_put(_t,
+                               " followed by ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   parts[1]);
             }
             else
             {
-                d_internal_list(_ex, _t, parts, count, " and ");
-                d_internal_put(_t, ", joined together");
+                d_internal_list(_ex,
+                                _t,
+                                parts,
+                                count,
+                                " and ");
+                d_internal_put(_t,
+                               ", joined together");
             }
 
             break;
@@ -2471,41 +2866,57 @@ void d_internal_value(
 
         case D_AWK_N_MATCH:
         case D_AWK_N_IN:
-            d_internal_put(_t, "whether ");
-            d_internal_condition(_ex, _t, _node);
+            d_internal_put(_t,
+                           "whether ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node);
             break;
 
         case D_AWK_N_GROUPLIST:
-            d_internal_list(_ex, _t,
+            d_internal_list(_ex,
+                            _t,
                             (const struct dj_awk_node* const*)_node->list,
-                            _node->count, " and ");
+                            _node->count,
+                            " and ");
             break;
 
         case D_AWK_N_PREINCR:
-            d_internal_operand(_ex, _t, _node->a);
-            d_internal_put(_t, (_node->op == D_AWK_TOK_INCR)
-                                   ? " after 1 is added to it"
-                                   : " after 1 is taken from it");
+            d_internal_operand(_ex,
+                               _t,
+                               _node->a);
+            d_internal_put(_t,
+                           (_node->op == D_AWK_TOK_INCR)
+                               ? " after 1 is added to it"
+                               : " after 1 is taken from it");
             break;
 
         case D_AWK_N_POSTINCR:
-            d_internal_operand(_ex, _t, _node->a);
-            d_internal_put(_t, (_node->op == D_AWK_TOK_INCR)
-                                   ? " (then 1 is added to it)"
-                                   : " (then 1 is taken from it)");
+            d_internal_operand(_ex,
+                               _t,
+                               _node->a);
+            d_internal_put(_t,
+                           (_node->op == D_AWK_TOK_INCR)
+                               ? " (then 1 is added to it)"
+                               : " (then 1 is taken from it)");
             break;
 
         case D_AWK_N_CALL:
         case D_AWK_N_BUILTIN:
-            d_internal_call(_ex, _t, _node);
+            d_internal_call(_ex,
+                            _t,
+                            _node);
             break;
 
         case D_AWK_N_GETLINE:
-            d_internal_getline(_ex, _t, _node);
+            d_internal_getline(_ex,
+                               _t,
+                               _node);
             break;
 
         default:
-            d_internal_put(_t, "a value");
+            d_internal_put(_t,
+                           "a value");
             break;
     }
 
@@ -2517,7 +2928,8 @@ d_internal_comparison_words
   The words of a comparison between its operands.
 */
 static
-const char* d_internal_comparison_words(
+const char*
+d_internal_comparison_words(
     enum dj_awk_token_kind _op
 )
 {
@@ -2539,7 +2951,8 @@ d_internal_comparison
 and lengths said as a reader would say them.
 */
 static
-void d_internal_comparison(
+void
+d_internal_comparison(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -2551,26 +2964,35 @@ void d_internal_comparison(
 
     // NR == FNR holds while the first file is read
     if ( (_node->op == D_AWK_TOK_EQ) &&
-         ( ( (d_internal_is_name(left, "NR")) &&
-             (d_internal_is_name(right, "FNR")) ) ||
-           ( (d_internal_is_name(left, "FNR")) &&
-             (d_internal_is_name(right, "NR")) ) ) )
+         ( ( (d_internal_is_name(left,
+                                 "NR")) &&
+             (d_internal_is_name(right,
+                                 "FNR")) ) ||
+           ( (d_internal_is_name(left,
+                                 "FNR")) &&
+             (d_internal_is_name(right,
+                                 "NR")) ) ) )
     {
-        d_internal_put(_t, "the first input file is being read");
+        d_internal_put(_t,
+                       "the first input file is being read");
 
         return;
     }
 
     // NF == 0: a line with no fields
-    if ( (d_internal_is_name(left, "NF")) &&
-         (d_internal_is_number(right, 0.0)) &&
+    if ( (d_internal_is_name(left,
+                             "NF")) &&
+         (d_internal_is_number(right,
+                               0.0)) &&
          ( (_node->op == D_AWK_TOK_EQ) ||
            (_node->op == D_AWK_TOK_GT) ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
-        d_internal_putf(_t, (_node->op == D_AWK_TOK_EQ)
-                                ? "the %s is blank (has no fields)"
-                                : "the %s is not blank", word);
+        d_internal_putf(_t,
+                        (_node->op == D_AWK_TOK_EQ)
+                            ? "the %s is blank (has no fields)"
+                            : "the %s is not blank",
+                        word);
 
         return;
     }
@@ -2578,16 +3000,19 @@ void d_internal_comparison(
     // $0 == "": an empty line
     if ( (left) &&
          (left->kind == D_AWK_N_FIELD) &&
-         (d_internal_is_number(left->a, 0.0)) &&
+         (d_internal_is_number(left->a,
+                               0.0)) &&
          (right) &&
          (right->kind == D_AWK_N_STRING) &&
          (right->length == 0u) &&
          ( (_node->op == D_AWK_TOK_EQ) ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
-        d_internal_putf(_t, (_node->op == D_AWK_TOK_EQ)
-                                ? "the %s is empty"
-                                : "the %s is not empty", word);
+        d_internal_putf(_t,
+                        (_node->op == D_AWK_TOK_EQ)
+                            ? "the %s is empty"
+                            : "the %s is not empty",
+                        word);
 
         return;
     }
@@ -2599,15 +3024,19 @@ void d_internal_comparison(
          ( (_node->op == D_AWK_TOK_EQ) ||
            (_node->op == D_AWK_TOK_NE) ) )
     {
-        d_internal_operand(_ex, _t, left);
-        d_internal_put(_t, (_node->op == D_AWK_TOK_EQ) ? " is empty"
-                                                       : " is not empty");
+        d_internal_operand(_ex,
+                           _t,
+                           left);
+        d_internal_put(_t,
+                       (_node->op == D_AWK_TOK_EQ) ? " is empty"
+                                                   : " is not empty");
 
         return;
     }
 
     // NF compared with a number: how many fields the line has
-    if ( (d_internal_is_name(left, "NF")) &&
+    if ( (d_internal_is_name(left,
+                             "NF")) &&
          (right) &&
          (right->kind == D_AWK_N_NUMBER) )
     {
@@ -2624,9 +3053,14 @@ void d_internal_comparison(
             default:           how = "";              break;
         }
 
-        d_internal_putf(_t, "the %s has %s ", word, how);
-        d_internal_put_number(_t, right->number);
-        d_internal_put(_t, (right->number == 1.0) ? " field" : " fields");
+        d_internal_putf(_t,
+                        "the %s has %s ",
+                        word,
+                        how);
+        d_internal_put_number(_t,
+                              right->number);
+        d_internal_put(_t,
+                       (right->number == 1.0) ? " field" : " fields");
 
         return;
     }
@@ -2635,7 +3069,8 @@ void d_internal_comparison(
     if ( (left) &&
          (left->kind == D_AWK_N_BUILTIN) &&
          (left->text) &&
-         (strcmp(left->text, "length") == 0) &&
+         (strcmp(left->text,
+                 "length") == 0) &&
          (right) &&
          (right->kind == D_AWK_N_NUMBER) &&
          ( (_node->op == D_AWK_TOK_GT) ||
@@ -2644,27 +3079,40 @@ void d_internal_comparison(
         // length alone, or length($0), is the line's
         if ( (left->count == 0u) ||
              ( (left->list[0]->kind == D_AWK_N_FIELD) &&
-               (d_internal_is_number(left->list[0]->a, 0.0)) ) )
+               (d_internal_is_number(left->list[0]->a,
+                                     0.0)) ) )
         {
-            d_internal_putf(_t, "the %s", word);
+            d_internal_putf(_t,
+                            "the %s",
+                            word);
         }
         else
         {
-            d_internal_operand(_ex, _t, left->list[0]);
+            d_internal_operand(_ex,
+                               _t,
+                               left->list[0]);
         }
 
-        d_internal_put(_t, (_node->op == D_AWK_TOK_GT) ? " is longer than "
-                                                         : " is shorter than ");
-        d_internal_put_number(_t, right->number);
-        d_internal_put(_t, (right->number == 1.0) ? " character"
-                                                    : " characters");
+        d_internal_put(_t,
+                       (_node->op == D_AWK_TOK_GT) ? " is longer than "
+                                                     : " is shorter than ");
+        d_internal_put_number(_t,
+                              right->number);
+        d_internal_put(_t,
+                       (right->number == 1.0) ? " character"
+                                                : " characters");
 
         return;
     }
 
-    d_internal_operand(_ex, _t, left);
-    d_internal_put(_t, d_internal_comparison_words(_node->op));
-    d_internal_operand(_ex, _t, right);
+    d_internal_operand(_ex,
+                       _t,
+                       left);
+    d_internal_put(_t,
+                   d_internal_comparison_words(_node->op));
+    d_internal_operand(_ex,
+                       _t,
+                       right);
 
     return;
 }
@@ -2675,7 +3123,8 @@ d_internal_replacement
 it found nothing to replace.  False for any other builtin.
 */
 static
-bool d_internal_replacement(
+bool
+d_internal_replacement(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node,
@@ -2683,12 +3132,14 @@ bool d_internal_replacement(
 )
 {
     const bool global = ( (_node->text) &&
-                          (strcmp(_node->text, "gsub") == 0) );
+                          (strcmp(_node->text,
+                                  "gsub") == 0) );
 
     // only sub and gsub, with their two values at least
     if ( (!_node->text) ||
          ( (!global) &&
-           (strcmp(_node->text, "sub") != 0) ) ||
+           (strcmp(_node->text,
+                   "sub") != 0) ) ||
          (_node->count < 2u) )
     {
         return false;
@@ -2701,28 +3152,40 @@ bool d_internal_replacement(
                                   _node->list[0]->length)) ) ||
            (_node->list[0]->kind == D_AWK_N_STRING) ) )
     {
-        d_internal_put(_t, (_negated) ? "no " : "");
+        d_internal_put(_t,
+                       (_negated) ? "no " : "");
     }
     else
     {
-        d_internal_put(_t, (_negated) ? "no match of " : "a match of ");
+        d_internal_put(_t,
+                       (_negated) ? "no match of " : "a match of ");
     }
 
-    d_internal_value(_ex, _t, _node->list[0]);
-    d_internal_put(_t, " was found in ");
+    d_internal_value(_ex,
+                     _t,
+                     _node->list[0]);
+    d_internal_put(_t,
+                   " was found in ");
 
     // in the target, or the line
     if (_node->count == 3u)
     {
-        d_internal_value(_ex, _t, _node->list[2]);
+        d_internal_value(_ex,
+                         _t,
+                         _node->list[2]);
     }
     else
     {
-        d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the whole %s",
+                        d_internal_line_word(_ex));
     }
 
-    d_internal_put(_t, (_negated) ? " to replace with " : " and replaced with ");
-    d_internal_value(_ex, _t, _node->list[1]);
+    d_internal_put(_t,
+                   (_negated) ? " to replace with " : " and replaced with ");
+    d_internal_value(_ex,
+                     _t,
+                     _node->list[1]);
 
     return true;
 }
@@ -2732,7 +3195,8 @@ d_internal_is_seen_idiom
   Whether a node is !a[k]++, the first time a key is seen.
 */
 static
-bool d_internal_is_seen_idiom(
+bool
+d_internal_is_seen_idiom(
     const struct dj_awk_node* _node
 )
 {
@@ -2751,7 +3215,8 @@ d_internal_is_getline_test
   Whether a node is (getline ...) > 0, or its like: a line could be read.
 */
 static
-bool d_internal_is_getline_test(
+bool
+d_internal_is_getline_test(
     const struct dj_awk_node* _node
 )
 {
@@ -2760,9 +3225,11 @@ bool d_internal_is_getline_test(
              (_node->a) &&
              (_node->a->kind == D_AWK_N_GETLINE) &&
              ( ( (_node->op == D_AWK_TOK_GT) &&
-                 (d_internal_is_number(_node->b, 0.0)) ) ||
+                 (d_internal_is_number(_node->b,
+                                       0.0)) ) ||
                ( (_node->op == D_AWK_TOK_EQ) &&
-                 (d_internal_is_number(_node->b, 1.0)) ) ) );
+                 (d_internal_is_number(_node->b,
+                                       1.0)) ) ) );
 }
 
 /*
@@ -2771,7 +3238,8 @@ d_internal_condition
 line contains "error"".
 */
 static
-void d_internal_condition(
+void
+d_internal_condition(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -2782,7 +3250,8 @@ void d_internal_condition(
     // nothing is always true, as a missing for condition is
     if (!_node)
     {
-        d_internal_put(_t, "always");
+        d_internal_put(_t,
+                       "always");
 
         return;
     }
@@ -2792,14 +3261,20 @@ void d_internal_condition(
     {
         const struct dj_awk_node* const element = _node->a->a;
 
-        d_internal_list(_ex, _t,
+        d_internal_list(_ex,
+                        _t,
                         (const struct dj_awk_node* const*)element->list,
-                        element->count, " and ");
-        d_internal_put(_t, " has not been seen before (");
-        d_internal_put(_t, (element->a && element->a->text)
-                               ? element->a->text
-                               : "?");
-        d_internal_put(_t, " counts each one)");
+                        element->count,
+                        " and ");
+        d_internal_put(_t,
+                       " has not been seen before (");
+        d_internal_put(_t,
+                       ( (element->a)       &&
+                         (element->a->text) )
+                           ? element->a->text
+                           : "?");
+        d_internal_put(_t,
+                       " counts each one)");
 
         return;
     }
@@ -2808,29 +3283,40 @@ void d_internal_condition(
     {
         const struct dj_awk_node* const read = _node->a;
 
-        d_internal_put(_t, "another line can be read");
+        d_internal_put(_t,
+                       "another line can be read");
 
         // from where
         if (read->op == D_AWK_TOK_PIPE)
         {
-            d_internal_put(_t, " from the command ");
-            d_internal_value(_ex, _t, read->b);
+            d_internal_put(_t,
+                           " from the command ");
+            d_internal_value(_ex,
+                             _t,
+                             read->b);
         }
         else if (read->op == D_AWK_TOK_LT)
         {
-            d_internal_put(_t, " from the file ");
-            d_internal_value(_ex, _t, read->b);
+            d_internal_put(_t,
+                           " from the file ");
+            d_internal_value(_ex,
+                             _t,
+                             read->b);
         }
         else
         {
-            d_internal_put(_t, " from the input");
+            d_internal_put(_t,
+                           " from the input");
         }
 
         // into what
         if (read->a)
         {
-            d_internal_put(_t, " into ");
-            d_internal_value(_ex, _t, read->a);
+            d_internal_put(_t,
+                           " into ");
+            d_internal_value(_ex,
+                             _t,
+                             read->a);
         }
 
         return;
@@ -2839,27 +3325,39 @@ void d_internal_condition(
     switch (_node->kind)
     {
         case D_AWK_N_REGEX:
-            d_internal_putf(_t, "the %s ", word);
-            d_internal_regex_test(_t, _node, false);
+            d_internal_putf(_t,
+                            "the %s ",
+                            word);
+            d_internal_regex_test(_t,
+                                  _node,
+                                  false);
+
             return;
 
         case D_AWK_N_MATCH:
-            d_internal_operand(_ex, _t, _node->a);
-            d_internal_put(_t, " ");
+            d_internal_operand(_ex,
+                               _t,
+                               _node->a);
+            d_internal_put(_t,
+                           " ");
 
             // a pattern written /.../ is said as one; any other value is one
             if ( (_node->b) &&
                  (_node->b->kind == D_AWK_N_REGEX) )
             {
-                d_internal_regex_test(_t, _node->b,
+                d_internal_regex_test(_t,
+                                      _node->b,
                                       (_node->op == D_AWK_TOK_NOMATCH));
             }
             else
             {
-                d_internal_put(_t, (_node->op == D_AWK_TOK_NOMATCH)
-                                       ? "has no match for "
-                                       : "has a match for ");
-                d_internal_operand(_ex, _t, _node->b);
+                d_internal_put(_t,
+                               (_node->op == D_AWK_TOK_NOMATCH)
+                                   ? "has no match for "
+                                   : "has a match for ");
+                d_internal_operand(_ex,
+                                   _t,
+                                   _node->b);
             }
 
             return;
@@ -2868,25 +3366,37 @@ void d_internal_condition(
             // and, or: two clauses; a comparison: one
             if (_node->op == D_AWK_TOK_AND)
             {
-                d_internal_condition(_ex, _t, _node->a);
-                d_internal_put(_t, ", and ");
-                d_internal_condition(_ex, _t, _node->b);
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node->a);
+                d_internal_put(_t,
+                               ", and ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node->b);
 
                 return;
             }
 
             if (_node->op == D_AWK_TOK_OR)
             {
-                d_internal_condition(_ex, _t, _node->a);
-                d_internal_put(_t, ", or ");
-                d_internal_condition(_ex, _t, _node->b);
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node->a);
+                d_internal_put(_t,
+                               ", or ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node->b);
 
                 return;
             }
 
             if (d_internal_comparison_words(_node->op))
             {
-                d_internal_comparison(_ex, _t, _node);
+                d_internal_comparison(_ex,
+                                      _t,
+                                      _node);
 
                 return;
             }
@@ -2903,12 +3413,17 @@ void d_internal_condition(
             if ( (_node->a) &&
                  (_node->a->kind == D_AWK_N_IN) )
             {
-                d_internal_list(_ex, _t,
+                d_internal_list(_ex,
+                                _t,
                                 (const struct dj_awk_node* const*)
                                     _node->a->list,
-                                _node->a->count, " and ");
-                d_internal_put(_t, " is not a key of ");
-                d_internal_value(_ex, _t, _node->a->b);
+                                _node->a->count,
+                                " and ");
+                d_internal_put(_t,
+                               " is not a key of ");
+                d_internal_value(_ex,
+                                 _t,
+                                 _node->a->b);
 
                 return;
             }
@@ -2917,16 +3432,23 @@ void d_internal_condition(
             if ( (_node->a) &&
                  (_node->a->kind == D_AWK_N_REGEX) )
             {
-                d_internal_putf(_t, "the %s ", word);
-                d_internal_regex_test(_t, _node->a, true);
+                d_internal_putf(_t,
+                                "the %s ",
+                                word);
+                d_internal_regex_test(_t,
+                                      _node->a,
+                                      true);
 
                 return;
             }
 
             // not NF: a blank line
-            if (d_internal_is_name(_node->a, "NF"))
+            if (d_internal_is_name(_node->a,
+                                   "NF"))
             {
-                d_internal_putf(_t, "the %s is blank (has no fields)", word);
+                d_internal_putf(_t,
+                                "the %s is blank (has no fields)",
+                                word);
 
                 return;
             }
@@ -2934,7 +3456,10 @@ void d_internal_condition(
             // not of sub or gsub: nothing was replaced
             if ( (_node->a) &&
                  (_node->a->kind == D_AWK_N_BUILTIN) &&
-                 (d_internal_replacement(_ex, _t, _node->a, true)) )
+                 (d_internal_replacement(_ex,
+                                         _t,
+                                         _node->a,
+                                         true)) )
             {
                 return;
             }
@@ -2946,34 +3471,51 @@ void d_internal_condition(
                    (_node->a->kind == D_AWK_N_MATCH) ||
                    (_node->a->kind == D_AWK_N_UNARY) ) )
             {
-                d_internal_put(_t, "it is not so that ");
-                d_internal_condition(_ex, _t, _node->a);
+                d_internal_put(_t,
+                               "it is not so that ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     _node->a);
 
                 return;
             }
 
-            d_internal_value(_ex, _t, _node->a);
-            d_internal_put(_t, " is zero or empty");
+            d_internal_value(_ex,
+                             _t,
+                             _node->a);
+            d_internal_put(_t,
+                           " is zero or empty");
 
             return;
 
         case D_AWK_N_IN:
-            d_internal_list(_ex, _t,
+            d_internal_list(_ex,
+                            _t,
                             (const struct dj_awk_node* const*)_node->list,
-                            _node->count, " and ");
-            d_internal_put(_t, " is a key of ");
-            d_internal_value(_ex, _t, _node->b);
+                            _node->count,
+                            " and ");
+            d_internal_put(_t,
+                           " is a key of ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->b);
+
             return;
 
         case D_AWK_N_NUMBER:
-            d_internal_put(_t, (_node->number != 0.0) ? "always" : "never");
+            d_internal_put(_t,
+                           (_node->number != 0.0) ? "always" : "never");
+
             return;
 
         case D_AWK_N_VAR:
             // NF alone: a line with fields
-            if (d_internal_is_name(_node, "NF"))
+            if (d_internal_is_name(_node,
+                                   "NF"))
             {
-                d_internal_putf(_t, "the %s is not blank", word);
+                d_internal_putf(_t,
+                                "the %s is not blank",
+                                word);
 
                 return;
             }
@@ -2982,7 +3524,10 @@ void d_internal_condition(
 
         case D_AWK_N_BUILTIN:
             // sub and gsub are true when they replaced something
-            if ( (d_internal_replacement(_ex, _t, _node, false)) )
+            if ( (d_internal_replacement(_ex,
+                                         _t,
+                                         _node,
+                                         false)) )
             {
                 return;
             }
@@ -2994,8 +3539,11 @@ void d_internal_condition(
     }
 
     // any other value is true when not zero and not empty
-    d_internal_value(_ex, _t, _node);
-    d_internal_put(_t, " is not zero or empty");
+    d_internal_value(_ex,
+                     _t,
+                     _node);
+    d_internal_put(_t,
+                   " is not zero or empty");
 
     return;
 }
@@ -3015,7 +3563,8 @@ a; i <= b; i++), or < b, or down with >= and --.  Gives the name and its
 direction.
 */
 static
-bool d_internal_is_counting_loop(
+bool
+d_internal_is_counting_loop(
     const struct dj_awk_node* _node,
     bool*                     _up
 )
@@ -3039,7 +3588,8 @@ bool d_internal_is_counting_loop(
     // the test compares the same name with a limit
     if ( (!test) ||
          (test->kind != D_AWK_N_BINARY) ||
-         (!d_internal_is_name(test->a, name)) )
+         (!d_internal_is_name(test->a,
+                              name)) )
     {
         return false;
     }
@@ -3048,23 +3598,25 @@ bool d_internal_is_counting_loop(
     if ( (!step) ||
          ( (step->kind != D_AWK_N_POSTINCR) &&
            (step->kind != D_AWK_N_PREINCR) ) ||
-         (!d_internal_is_name(step->a, name)) )
+         (!d_internal_is_name(step->a,
+                              name)) )
     {
         return false;
     }
 
     *_up = (step->op == D_AWK_TOK_INCR);
 
-    return ( (*_up) &&
-             ( (test->op == D_AWK_TOK_LE) ||
-               (test->op == D_AWK_TOK_LT) ) ) ||
-           ( (!*_up) &&
-             ( (test->op == D_AWK_TOK_GE) ||
-               (test->op == D_AWK_TOK_GT) ) );
+    return ( ( (*_up)                         &&
+               ( (test->op == D_AWK_TOK_LE) ||
+                 (test->op == D_AWK_TOK_LT) ) ) ||
+             ( (!*_up)                        &&
+               ( (test->op == D_AWK_TOK_GE) ||
+                 (test->op == D_AWK_TOK_GT) ) ) );
 }
 
 static
-void d_internal_instruction(
+void
+d_internal_instruction(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node,
@@ -3077,7 +3629,8 @@ d_internal_assignment
 the special ones said by what they change.
 */
 static
-void d_internal_assignment(
+void
+d_internal_assignment(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -3089,45 +3642,87 @@ void d_internal_assignment(
     switch (_node->op)
     {
         case D_AWK_TOK_ADD_ASSIGN:
-            d_internal_put(_t, "Add ");
-            d_internal_value(_ex, _t, value);
-            d_internal_put(_t, " to ");
-            d_internal_value(_ex, _t, target);
+            d_internal_put(_t,
+                           "Add ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+            d_internal_put(_t,
+                           " to ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+
             return;
 
         case D_AWK_TOK_SUB_ASSIGN:
-            d_internal_put(_t, "Take ");
-            d_internal_value(_ex, _t, value);
-            d_internal_put(_t, " from ");
-            d_internal_value(_ex, _t, target);
+            d_internal_put(_t,
+                           "Take ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+            d_internal_put(_t,
+                           " from ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+
             return;
 
         case D_AWK_TOK_MUL_ASSIGN:
-            d_internal_put(_t, "Multiply ");
-            d_internal_value(_ex, _t, target);
-            d_internal_put(_t, " by ");
-            d_internal_value(_ex, _t, value);
+            d_internal_put(_t,
+                           "Multiply ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+            d_internal_put(_t,
+                           " by ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+
             return;
 
         case D_AWK_TOK_DIV_ASSIGN:
-            d_internal_put(_t, "Divide ");
-            d_internal_value(_ex, _t, target);
-            d_internal_put(_t, " by ");
-            d_internal_value(_ex, _t, value);
+            d_internal_put(_t,
+                           "Divide ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+            d_internal_put(_t,
+                           " by ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+
             return;
 
         case D_AWK_TOK_MOD_ASSIGN:
-            d_internal_put(_t, "Set ");
-            d_internal_value(_ex, _t, target);
-            d_internal_put(_t, " to what is left after dividing it by ");
-            d_internal_value(_ex, _t, value);
+            d_internal_put(_t,
+                           "Set ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+            d_internal_put(_t,
+                           " to what is left after dividing it by ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+
             return;
 
         case D_AWK_TOK_POW_ASSIGN:
-            d_internal_put(_t, "Raise ");
-            d_internal_value(_ex, _t, target);
-            d_internal_put(_t, " to the power of ");
-            d_internal_value(_ex, _t, value);
+            d_internal_put(_t,
+                           "Raise ");
+            d_internal_value(_ex,
+                             _t,
+                             target);
+            d_internal_put(_t,
+                           " to the power of ");
+            d_internal_value(_ex,
+                             _t,
+                             value);
+
             return;
 
         default:
@@ -3137,11 +3732,15 @@ void d_internal_assignment(
     // $0 set is the line replaced, and split again
     if ( (target) &&
          (target->kind == D_AWK_N_FIELD) &&
-         (d_internal_is_number(target->a, 0.0)) )
+         (d_internal_is_number(target->a,
+                               0.0)) )
     {
-        d_internal_putf(_t, "Replace the whole %s with ",
+        d_internal_putf(_t,
+                        "Replace the whole %s with ",
                         d_internal_line_word(_ex));
-        d_internal_value(_ex, _t, value);
+        d_internal_value(_ex,
+                         _t,
+                         value);
 
         return;
     }
@@ -3151,9 +3750,9 @@ void d_internal_assignment(
          (value->kind == D_AWK_N_ASSIGN) &&
          (value->op == D_AWK_TOK_ASSIGN) )
     {
-        const struct dj_awk_node* targets[32];
-        size_t                    count = 0u;
-        const struct dj_awk_node* last  = _node;
+        const struct dj_awk_node* targets[32] = {0};
+        size_t                    count       = 0u;
+        const struct dj_awk_node* last        = _node;
 
         while ( (last->kind == D_AWK_N_ASSIGN) &&
                 (last->op == D_AWK_TOK_ASSIGN) &&
@@ -3163,18 +3762,32 @@ void d_internal_assignment(
             last             = last->b;
         }
 
-        d_internal_put(_t, "Set ");
-        d_internal_list(_ex, _t, targets, count, " and ");
-        d_internal_put(_t, " to ");
-        d_internal_value(_ex, _t, last);
+        d_internal_put(_t,
+                       "Set ");
+        d_internal_list(_ex,
+                        _t,
+                        targets,
+                        count,
+                        " and ");
+        d_internal_put(_t,
+                       " to ");
+        d_internal_value(_ex,
+                         _t,
+                         last);
 
         return;
     }
 
-    d_internal_put(_t, "Set ");
-    d_internal_value(_ex, _t, target);
-    d_internal_put(_t, " to ");
-    d_internal_value(_ex, _t, value);
+    d_internal_put(_t,
+                   "Set ");
+    d_internal_value(_ex,
+                     _t,
+                     target);
+    d_internal_put(_t,
+                   " to ");
+    d_internal_value(_ex,
+                     _t,
+                     value);
 
     return;
 }
@@ -3184,7 +3797,8 @@ d_internal_expression_statement
   An expression run for what it does: an assignment, a count, a call.
 */
 static
-void d_internal_expression_statement(
+void
+d_internal_expression_statement(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -3195,7 +3809,8 @@ void d_internal_expression_statement(
     // nothing to run is nothing done
     if (!_node)
     {
-        d_internal_put(_t, "Do nothing");
+        d_internal_put(_t,
+                       "Do nothing");
 
         return;
     }
@@ -3203,7 +3818,10 @@ void d_internal_expression_statement(
     switch (_node->kind)
     {
         case D_AWK_N_ASSIGN:
-            d_internal_assignment(_ex, _t, _node);
+            d_internal_assignment(_ex,
+                                  _t,
+                                  _node);
+
             return;
 
         case D_AWK_N_PREINCR:
@@ -3213,41 +3831,59 @@ void d_internal_expression_statement(
                  (_node->a) &&
                  (_node->a->kind == D_AWK_N_INDEX) )
             {
-                d_internal_put(_t, "Count ");
-                d_internal_list(_ex, _t,
+                d_internal_put(_t,
+                               "Count ");
+                d_internal_list(_ex,
+                                _t,
                                 (const struct dj_awk_node* const*)
                                     _node->a->list,
-                                _node->a->count, " and ");
-                d_internal_put(_t, " in the array ");
-                d_internal_put(_t, (_node->a->a && _node->a->a->text)
-                                       ? _node->a->a->text
-                                       : "?");
+                                _node->a->count,
+                                " and ");
+                d_internal_put(_t,
+                               " in the array ");
+                d_internal_put(_t,
+                               ( (_node->a->a)       &&
+                                 (_node->a->a->text) )
+                                   ? _node->a->a->text
+                                   : "?");
 
                 return;
             }
 
-            d_internal_put(_t, (_node->op == D_AWK_TOK_INCR) ? "Add 1 to "
-                                                              : "Take 1 from ");
-            d_internal_value(_ex, _t, _node->a);
+            d_internal_put(_t,
+                           (_node->op == D_AWK_TOK_INCR) ? "Add 1 to "
+                                                          : "Take 1 from ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->a);
 
             return;
 
         case D_AWK_N_GETLINE:
-            d_internal_put(_t, "Read ");
-            d_internal_getline(_ex, _t, _node);
+            d_internal_put(_t,
+                           "Read ");
+            d_internal_getline(_ex,
+                               _t,
+                               _node);
+
             return;
 
         case D_AWK_N_CALL:
-            d_internal_put(_t, "Run ");
-            d_internal_put(_t, (_node->text) ? _node->text : "?");
+            d_internal_put(_t,
+                           "Run ");
+            d_internal_put(_t,
+                           (_node->text) ? _node->text : "?");
 
             // its values, if it is given any
             if (_node->count > 0u)
             {
-                d_internal_put(_t, " with ");
-                d_internal_list(_ex, _t,
+                d_internal_put(_t,
+                               " with ");
+                d_internal_list(_ex,
+                                _t,
                                 (const struct dj_awk_node* const*)_node->list,
-                                _node->count, " and ");
+                                _node->count,
+                                " and ");
             }
 
             return;
@@ -3260,89 +3896,127 @@ void d_internal_expression_statement(
                 (const struct dj_awk_node* const*)_node->list;
 
             // the builtins run for what they change
-            if ( ( (strcmp(name, "sub") == 0) ||
-                   (strcmp(name, "gsub") == 0) ) &&
+            if ( ( (strcmp(name,
+                           "sub") == 0) ||
+                   (strcmp(name,
+                           "gsub") == 0) ) &&
                  (_node->count >= 2u) )
             {
-                d_internal_put(_t, (name[0] == 'g')
-                                       ? "Replace every match of "
-                                       : "Replace the first match of ");
-                d_internal_value(_ex, _t, args[0]);
-                d_internal_put(_t, " in ");
+                d_internal_put(_t,
+                               (name[0] == 'g')
+                                   ? "Replace every match of "
+                                   : "Replace the first match of ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[0]);
+                d_internal_put(_t,
+                               " in ");
 
                 // in its target, or in the line
                 if (_node->count == 3u)
                 {
-                    d_internal_value(_ex, _t, args[2]);
+                    d_internal_value(_ex,
+                                     _t,
+                                     args[2]);
                 }
                 else
                 {
-                    d_internal_putf(_t, "the whole %s", word);
+                    d_internal_putf(_t,
+                                    "the whole %s",
+                                    word);
                 }
 
-                d_internal_put(_t, " with ");
-                d_internal_value(_ex, _t, args[1]);
+                d_internal_put(_t,
+                               " with ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[1]);
 
                 return;
             }
 
-            if ( (strcmp(name, "split") == 0) &&
+            if ( (strcmp(name,
+                         "split") == 0) &&
                  (_node->count >= 2u) )
             {
-                d_internal_put(_t, "Split ");
-                d_internal_value(_ex, _t, args[0]);
+                d_internal_put(_t,
+                               "Split ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[0]);
 
                 // at its separator, or as fields are split
                 if (_node->count == 3u)
                 {
-                    d_internal_put(_t, " at each ");
-                    d_internal_separator(_ex, _t, args[2]);
+                    d_internal_put(_t,
+                                   " at each ");
+                    d_internal_separator(_ex,
+                                         _t,
+                                         args[2]);
                 }
 
-                d_internal_put(_t, " into the array ");
-                d_internal_value(_ex, _t, args[1]);
+                d_internal_put(_t,
+                               " into the array ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[1]);
 
                 return;
             }
 
-            if ( (strcmp(name, "system") == 0) &&
+            if ( (strcmp(name,
+                         "system") == 0) &&
                  (_node->count == 1u) )
             {
-                d_internal_put(_t, "Run the command ");
-                d_internal_value(_ex, _t, args[0]);
+                d_internal_put(_t,
+                               "Run the command ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[0]);
 
                 return;
             }
 
-            if ( (strcmp(name, "close") == 0) &&
+            if ( (strcmp(name,
+                         "close") == 0) &&
                  (_node->count == 1u) )
             {
-                d_internal_put(_t, "Close ");
-                d_internal_value(_ex, _t, args[0]);
+                d_internal_put(_t,
+                               "Close ");
+                d_internal_value(_ex,
+                                 _t,
+                                 args[0]);
 
                 return;
             }
 
-            if (strcmp(name, "fflush") == 0)
+            if (strcmp(name,
+                       "fflush") == 0)
             {
-                d_internal_put(_t, "Write out whatever is waiting to be "
-                                   "written");
+                d_internal_put(_t,
+                               "Write out whatever is waiting to be "
+                               "written");
 
                 return;
             }
 
-            if (strcmp(name, "srand") == 0)
+            if (strcmp(name,
+                       "srand") == 0)
             {
-                d_internal_put(_t, "Start the random numbers from ");
+                d_internal_put(_t,
+                               "Start the random numbers from ");
 
                 // from its seed, or the time of day
                 if (_node->count == 1u)
                 {
-                    d_internal_value(_ex, _t, args[0]);
+                    d_internal_value(_ex,
+                                     _t,
+                                     args[0]);
                 }
                 else
                 {
-                    d_internal_put(_t, "the time of day");
+                    d_internal_put(_t,
+                                   "the time of day");
                 }
 
                 return;
@@ -3355,9 +4029,13 @@ void d_internal_expression_statement(
             break;
     }
 
-    d_internal_put(_t, "Work out ");
-    d_internal_value(_ex, _t, _node);
-    d_internal_put(_t, " (and do nothing with it)");
+    d_internal_put(_t,
+                   "Work out ");
+    d_internal_value(_ex,
+                     _t,
+                     _node);
+    d_internal_put(_t,
+                   " (and do nothing with it)");
 
     return;
 }
@@ -3367,7 +4045,8 @@ d_internal_embedded
   An expression statement said inside another sentence: in small letters.
 */
 static
-void d_internal_embedded(
+void
+d_internal_embedded(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -3375,7 +4054,9 @@ void d_internal_embedded(
 {
     struct dj_internal_text inner = { NULL, 0u, 0u, false };
 
-    d_internal_expression_statement(_ex, &inner, _node);
+    d_internal_expression_statement(_ex,
+                                    &inner,
+                                    _node);
 
     // its first letter made small, unless it is a name's capital
     if ( (inner.data) &&
@@ -3388,8 +4069,11 @@ void d_internal_embedded(
         inner.data[0] = (char)(inner.data[0] - 'A' + 'a');
     }
 
-    d_internal_put_n(_t, inner.data, inner.length);
-    _t->failed = _t->failed || inner.failed;
+    d_internal_put_n(_t,
+                     inner.data,
+                     inner.length);
+    _t->failed = ( (_t->failed)   ||
+                   (inner.failed) );
     d_internal_text_free(&inner);
 
     return;
@@ -3400,7 +4084,8 @@ d_internal_print_statement
   A print or printf as an instruction, its destination said.
 */
 static
-void d_internal_print_statement(
+void
+d_internal_print_statement(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node
@@ -3408,23 +4093,26 @@ void d_internal_print_statement(
 {
     const struct dj_awk_node* const* args =
         (const struct dj_awk_node* const*)_node->list;
-    const size_t                    n    = _node->count;
-    const bool                      to   = (_node->b != NULL);
+    const size_t                     n    = _node->count;
+    const bool                       to   = (_node->b != NULL);
 
     // where it goes: a file emptied first, a file added to, a command
     if ( (to) &&
          (_node->op == D_AWK_TOK_APPEND) )
     {
-        d_internal_put(_t, "Add ");
+        d_internal_put(_t,
+                       "Add ");
     }
     else if ( (to) &&
               (_node->op == D_AWK_TOK_PIPE) )
     {
-        d_internal_put(_t, "Send ");
+        d_internal_put(_t,
+                       "Send ");
     }
     else
     {
-        d_internal_put(_t, (to) ? "Write " : "Print ");
+        d_internal_put(_t,
+                       (to) ? "Write " : "Print ");
     }
 
     // what goes: printf's values laid out by its format, print's as they are
@@ -3433,23 +4121,39 @@ void d_internal_print_statement(
         // a format and nothing else is printed as it is
         if (n == 1u)
         {
-            d_internal_value(_ex, _t, args[0]);
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
         }
         else if (n > 1u)
         {
-            d_internal_list(_ex, _t, &args[1], n - 1u, " and ");
-            d_internal_put(_t, ", formatted by ");
-            d_internal_value(_ex, _t, args[0]);
-            d_internal_put(_t, (to) ? "," : "");
+            d_internal_list(_ex,
+                            _t,
+                            &args[1],
+                            n - 1u,
+                            " and ");
+            d_internal_put(_t,
+                           ", formatted by ");
+            d_internal_value(_ex,
+                             _t,
+                             args[0]);
+            d_internal_put(_t,
+                           (to) ? "," : "");
         }
     }
     else if (n == 0u)
     {
-        d_internal_putf(_t, "the whole %s", d_internal_line_word(_ex));
+        d_internal_putf(_t,
+                        "the whole %s",
+                        d_internal_line_word(_ex));
     }
     else
     {
-        d_internal_list(_ex, _t, args, n, " and ");
+        d_internal_list(_ex,
+                        _t,
+                        args,
+                        n,
+                        " and ");
     }
 
     // where to: the two standard outputs by their names, else the file or
@@ -3457,28 +4161,36 @@ void d_internal_print_statement(
     if ( (to) &&
          (_node->op != D_AWK_TOK_PIPE) &&
          (_node->b->kind == D_AWK_N_STRING) &&
-         ( (strcmp(_node->b->text, "/dev/stderr") == 0) ||
-           (strcmp(_node->b->text, "/dev/stdout") == 0) ) )
+         ( (strcmp(_node->b->text,
+                   "/dev/stderr") == 0) ||
+           (strcmp(_node->b->text,
+                   "/dev/stdout") == 0) ) )
     {
-        d_internal_put(_t, (strcmp(_node->b->text, "/dev/stderr") == 0)
-                               ? " to standard error, where errors are shown"
-                               : " to standard output");
+        d_internal_put(_t,
+                       (strcmp(_node->b->text,
+                               "/dev/stderr") == 0)
+                           ? " to standard error, where errors are shown"
+                           : " to standard output");
     }
     else if (to)
     {
-        d_internal_put(_t, (_node->op == D_AWK_TOK_APPEND)
-                               ? " to the end of the file "
-                               : (_node->op == D_AWK_TOK_PIPE)
-                                     ? " to the command "
-                                     : " to the file ");
-        d_internal_value(_ex, _t, _node->b);
+        d_internal_put(_t,
+                       (_node->op == D_AWK_TOK_APPEND)
+                           ? " to the end of the file "
+                           : (_node->op == D_AWK_TOK_PIPE)
+                                 ? " to the command "
+                                 : " to the file ");
+        d_internal_value(_ex,
+                         _t,
+                         _node->b);
     }
 
     // several values print writes apart by OFS
     if ( (_node->kind == D_AWK_N_PRINT) &&
          (n > 1u) )
     {
-        d_internal_put(_t, ", with the output field separator between them");
+        d_internal_put(_t,
+                       ", with the output field separator between them");
     }
 
     return;
@@ -3489,7 +4201,8 @@ d_internal_instruction
   A statement as an instruction.
 */
 static
-void d_internal_instruction(
+void
+d_internal_instruction(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_node*  _node,
@@ -3501,30 +4214,51 @@ void d_internal_instruction(
     switch (_node->kind)
     {
         case D_AWK_N_EXPR_STMT:
-            d_internal_expression_statement(_ex, _t, _node->a);
+            d_internal_expression_statement(_ex,
+                                            _t,
+                                            _node->a);
+
             return;
 
         case D_AWK_N_PRINT:
         case D_AWK_N_PRINTF:
-            d_internal_print_statement(_ex, _t, _node);
+            d_internal_print_statement(_ex,
+                                       _t,
+                                       _node);
+
             return;
 
         case D_AWK_N_IF:
-            d_internal_put(_t, "If ");
-            d_internal_condition(_ex, _t, _node->a);
-            d_internal_put(_t, ":");
+            d_internal_put(_t,
+                           "If ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node->a);
+            d_internal_put(_t,
+                           ":");
+
             return;
 
         case D_AWK_N_WHILE:
-            d_internal_put(_t, "While ");
-            d_internal_condition(_ex, _t, _node->a);
-            d_internal_put(_t, ", repeat:");
+            d_internal_put(_t,
+                           "While ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node->a);
+            d_internal_put(_t,
+                           ", repeat:");
+
             return;
 
         case D_AWK_N_DO:
-            d_internal_put(_t, "Do this, then again while ");
-            d_internal_condition(_ex, _t, _node->b);
-            d_internal_put(_t, ":");
+            d_internal_put(_t,
+                           "Do this, then again while ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node->b);
+            d_internal_put(_t,
+                           ":");
+
             return;
 
         case D_AWK_N_FOR:
@@ -3532,18 +4266,27 @@ void d_internal_instruction(
             bool up = true;
 
             // a count by one from a start to a limit says so
-            if (d_internal_is_counting_loop(_node, &up))
+            if (d_internal_is_counting_loop(_node,
+                                            &up))
             {
                 const struct dj_awk_node* const test = _node->b;
 
-                d_internal_putf(_t, "For each %s from ", _node->a->a->text);
-                d_internal_value(_ex, _t, _node->a->b);
-                d_internal_put(_t, (up) ? " up to " : " down to ");
-                d_internal_value(_ex, _t, test->b);
-                d_internal_put(_t, ( (test->op == D_AWK_TOK_LT) ||
-                                     (test->op == D_AWK_TOK_GT) )
-                                       ? " (not including it):"
-                                       : ":");
+                d_internal_putf(_t,
+                                "For each %s from ",
+                                _node->a->a->text);
+                d_internal_value(_ex,
+                                 _t,
+                                 _node->a->b);
+                d_internal_put(_t,
+                               (up) ? " up to " : " down to ");
+                d_internal_value(_ex,
+                                 _t,
+                                 test->b);
+                d_internal_put(_t,
+                               ( (test->op == D_AWK_TOK_LT) ||
+                                 (test->op == D_AWK_TOK_GT) )
+                                   ? " (not including it):"
+                                   : ":");
 
                 return;
             }
@@ -3551,55 +4294,84 @@ void d_internal_instruction(
             // any other is its three parts
             if (_node->a)
             {
-                d_internal_put(_t, "First ");
-                d_internal_embedded(_ex, _t, _node->a);
-                d_internal_put(_t, "; then, ");
+                d_internal_put(_t,
+                               "First ");
+                d_internal_embedded(_ex,
+                                    _t,
+                                    _node->a);
+                d_internal_put(_t,
+                               "; then, ");
             }
 
-            d_internal_put(_t, "while ");
-            d_internal_condition(_ex, _t, _node->b);
-            d_internal_put(_t, ", repeat");
+            d_internal_put(_t,
+                           "while ");
+            d_internal_condition(_ex,
+                                 _t,
+                                 _node->b);
+            d_internal_put(_t,
+                           ", repeat");
 
             if (_node->c)
             {
-                d_internal_put(_t, ", and after each round ");
-                d_internal_embedded(_ex, _t, _node->c);
+                d_internal_put(_t,
+                               ", and after each round ");
+                d_internal_embedded(_ex,
+                                    _t,
+                                    _node->c);
             }
 
-            d_internal_put(_t, ":");
+            d_internal_put(_t,
+                           ":");
             d_internal_upper_first(_t);
 
             return;
         }
 
         case D_AWK_N_FORIN:
-            d_internal_put(_t, "For each key ");
-            d_internal_value(_ex, _t, _node->a);
-            d_internal_put(_t, " of ");
-            d_internal_value(_ex, _t, _node->b);
-            d_internal_put(_t, ", in no particular order:");
+            d_internal_put(_t,
+                           "For each key ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->a);
+            d_internal_put(_t,
+                           " of ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->b);
+            d_internal_put(_t,
+                           ", in no particular order:");
+
             return;
 
         case D_AWK_N_NEXT:
-            d_internal_putf(_t, "Stop here and go on to the next %s", word);
+            d_internal_putf(_t,
+                            "Stop here and go on to the next %s",
+                            word);
+
             return;
 
         case D_AWK_N_NEXTFILE:
-            d_internal_put(_t, "Stop reading this file and go on to the "
-                               "next");
+            d_internal_put(_t,
+                           "Stop reading this file and go on to the "
+                           "next");
+
             return;
 
         case D_AWK_N_EXIT:
             // in END it ends at once; elsewhere END still runs
-            d_internal_put(_t, (_stage == D_AWK_STAGE_AFTER)
-                                   ? "End the program now"
-                                   : "Stop reading input (the END rules "
-                                     "still run)");
+            d_internal_put(_t,
+                           (_stage == D_AWK_STAGE_AFTER)
+                               ? "End the program now"
+                               : "Stop reading input (the END rules "
+                                 "still run)");
 
             if (_node->a)
             {
-                d_internal_put(_t, ", with the status ");
-                d_internal_value(_ex, _t, _node->a);
+                d_internal_put(_t,
+                               ", with the status ");
+                d_internal_value(_ex,
+                                 _t,
+                                 _node->a);
             }
 
             return;
@@ -3608,47 +4380,73 @@ void d_internal_instruction(
             // a result, or none
             if (_node->a)
             {
-                d_internal_put(_t, "Give back ");
-                d_internal_value(_ex, _t, _node->a);
-                d_internal_put(_t, " as the result");
+                d_internal_put(_t,
+                               "Give back ");
+                d_internal_value(_ex,
+                                 _t,
+                                 _node->a);
+                d_internal_put(_t,
+                               " as the result");
             }
             else
             {
-                d_internal_put(_t, "Return from this function");
+                d_internal_put(_t,
+                               "Return from this function");
             }
 
             return;
 
         case D_AWK_N_BREAK:
-            d_internal_put(_t, "Leave the loop");
+            d_internal_put(_t,
+                           "Leave the loop");
+
             return;
 
         case D_AWK_N_CONTINUE:
-            d_internal_put(_t, "Go straight on to the loop's next round");
+            d_internal_put(_t,
+                           "Go straight on to the loop's next round");
+
             return;
 
         case D_AWK_N_DELETE:
-            d_internal_put(_t, "Remove ");
-            d_internal_list(_ex, _t,
+            d_internal_put(_t,
+                           "Remove ");
+            d_internal_list(_ex,
+                            _t,
                             (const struct dj_awk_node* const*)_node->list,
-                            _node->count, " and ");
-            d_internal_put(_t, " from ");
-            d_internal_value(_ex, _t, _node->a);
+                            _node->count,
+                            " and ");
+            d_internal_put(_t,
+                           " from ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->a);
+
             return;
 
         case D_AWK_N_DELETE_ALL:
-            d_internal_put(_t, "Empty the array ");
-            d_internal_value(_ex, _t, _node->a);
+            d_internal_put(_t,
+                           "Empty the array ");
+            d_internal_value(_ex,
+                             _t,
+                             _node->a);
+
             return;
 
         case D_AWK_N_BLOCK:
-            d_internal_put(_t, "Do these:");
+            d_internal_put(_t,
+                           "Do these:");
+
             return;
 
         default:
-            d_internal_put(_t, "Do this");
+            d_internal_put(_t,
+                           "Do this");
+
             return;
     }
+
+    return;
 }
 
 
@@ -3661,12 +4459,15 @@ d_internal_keyword_detail
   The detail the keywords' table gives a keyword.
 */
 static
-const char* d_internal_keyword_detail(
+const char*
+d_internal_keyword_detail(
     const char* _name
 )
 {
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords, D_INTERNAL_COUNT_OF(g_keywords), _name);
+        d_internal_word_of(g_keywords,
+                           D_INTERNAL_COUNT_OF(g_keywords),
+                           _name);
 
     return (word) ? word->detail : "";
 }
@@ -3679,7 +4480,8 @@ NOTE:
   Recursive, as the parser is.
 */
 static
-size_t d_internal_most_given(
+size_t
+d_internal_most_given(
     const struct dj_awk_node* _node,
     const char*               _name
 )
@@ -3690,9 +4492,10 @@ size_t d_internal_most_given(
         return 0u;
     }
 
-    size_t most = ( (_node->kind == D_AWK_N_CALL) &&
+    size_t                          most     = ( (_node->kind == D_AWK_N_CALL) &&
                     (_node->text) &&
-                    (strcmp(_node->text, _name) == 0) )
+                    (strcmp(_node->text,
+                            _name) == 0) )
                       ? (_node->count + 1u)
                       : 0u;
     const struct dj_awk_node* const fixed[4] = { _node->a, _node->b,
@@ -3716,7 +4519,8 @@ d_internal_kind_name
   The stable name of a node's kind, as an item gives it.
 */
 static
-const char* d_internal_kind_name(
+const char*
+d_internal_kind_name(
     const struct dj_awk_node* _node
 )
 {
@@ -3752,7 +4556,8 @@ Return:
   Its index, or D_AWK_EXPLAIN_NONE when memory runs out.
 */
 static
-size_t d_internal_add_item(
+size_t
+d_internal_add_item(
     struct dj_awk_explanation*          _ex,
     const struct dj_awk_explained_item* _item,
     const struct dj_awk_node*           _node
@@ -3765,7 +4570,8 @@ size_t d_internal_add_item(
                                   ? 64u
                                   : (_ex->item_capacity * 2u);
         struct dj_awk_explained_item* const items =
-            realloc(_ex->items, capacity * sizeof(*items));
+            realloc(_ex->items,
+                    capacity * sizeof(*items));
 
         // an item that cannot be held fails the explanation
         if (!items)
@@ -3778,7 +4584,8 @@ size_t d_internal_add_item(
         _ex->items = items;
 
         const struct dj_awk_node** const nodes =
-            realloc(_ex->item_nodes, capacity * sizeof(*nodes));
+            realloc(_ex->item_nodes,
+                    capacity * sizeof(*nodes));
 
         if (!nodes)
         {
@@ -3803,7 +4610,8 @@ d_internal_item_of
 its strings kept.
 */
 static
-size_t d_internal_item_of(
+size_t
+d_internal_item_of(
     struct dj_awk_explanation* _ex,
     enum dj_awk_explain_level  _level,
     size_t                     _parent,
@@ -3815,7 +4623,7 @@ size_t d_internal_item_of(
 )
 {
     const struct dj_awk_explained_item* const parent = &_ex->items[_parent];
-    struct dj_awk_explained_item              item;
+    struct dj_awk_explained_item              item   = {0};
 
     item.level   = _level;
     item.stage   = parent->stage;
@@ -3825,12 +4633,20 @@ size_t d_internal_item_of(
     item.start   = _node->start;
     item.end     = _node->end;
     item.kind    = _kind;
-    item.title   = d_internal_keep(_ex, _title);
-    item.summary = d_internal_keep(_ex, _summary);
-    item.detail  = (_detail) ? d_internal_keep(_ex, _detail) : "";
-    d_internal_place_of(_ex, item.start, &item.line, &item.column);
+    item.title   = d_internal_keep(_ex,
+                                   _title);
+    item.summary = d_internal_keep(_ex,
+                                   _summary);
+    item.detail  = (_detail) ? d_internal_keep(_ex,
+                                               _detail) : "";
+    d_internal_place_of(_ex,
+                        item.start,
+                        &item.line,
+                        &item.column);
 
-    return d_internal_add_item(_ex, &item, _node);
+    return d_internal_add_item(_ex,
+                               &item,
+                               _node);
 }
 
 /*
@@ -3839,7 +4655,8 @@ d_internal_is_condition_child
 and, or and not, a choice's test.
 */
 static
-bool d_internal_is_condition_child(
+bool
+d_internal_is_condition_child(
     const struct dj_awk_node* _node,
     const struct dj_awk_node* _child
 )
@@ -3862,7 +4679,8 @@ bool d_internal_is_condition_child(
 }
 
 static
-void d_internal_expression_items(
+void
+d_internal_expression_items(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node,
@@ -3874,7 +4692,8 @@ d_internal_expression_summary
   An expression's sentence: what kind of value it is, and its phrase.
 */
 static
-void d_internal_expression_summary(
+void
+d_internal_expression_summary(
     struct dj_awk_explanation*     _ex,
     struct dj_internal_text*       _t,
     const struct dj_awk_node*      _node,
@@ -3886,76 +4705,102 @@ void d_internal_expression_summary(
     switch (_node->kind)
     {
         case D_AWK_N_NUMBER:
-            d_internal_put(_t, "The number ");
+            d_internal_put(_t,
+                           "The number ");
             break;
 
         case D_AWK_N_STRING:
-            d_internal_put(_t, "The text ");
-            d_internal_put_quoted(_t, _node->text, _node->length);
-            d_internal_put(_t, ( (_node->length == 1u) &&
-                                 (_phrase->data) &&
-                                 (_phrase->data[0] != '"') ) ? ": " : ".");
+            d_internal_put(_t,
+                           "The text ");
+            d_internal_put_quoted(_t,
+                                  _node->text,
+                                  _node->length);
+            d_internal_put(_t,
+                           ( (_node->length == 1u) &&
+                             (_phrase->data) &&
+                             (_phrase->data[0] != '"') ) ? ": " : ".");
 
             // a named character is named after its quotes
             if ( (_node->length == 1u) &&
                  (_phrase->data) &&
                  (_phrase->data[0] != '"') )
             {
-                d_internal_put_n(_t, _phrase->data, _phrase->length);
-                d_internal_put(_t, ".");
+                d_internal_put_n(_t,
+                                 _phrase->data,
+                                 _phrase->length);
+                d_internal_put(_t,
+                               ".");
             }
 
             return;
 
         case D_AWK_N_REGEX:
-            d_internal_put(_t, "The pattern /");
-            d_internal_put_n(_t, _node->text, _node->length);
-            d_internal_put(_t, "/.");
+            d_internal_put(_t,
+                           "The pattern /");
+            d_internal_put_n(_t,
+                             _node->text,
+                             _node->length);
+            d_internal_put(_t,
+                           "/.");
+
             return;
 
         case D_AWK_N_VAR:
         {
             struct dj_internal_symbol* const symbol =
-                d_internal_name_of(_ex, _node);
+                d_internal_name_of(_ex,
+                                   _node);
 
             // a name is said by what it was settled as
             if ( (symbol) &&
                  (symbol->role == D_AWK_ROLE_ARRAY) )
             {
-                d_internal_put(_t, "The array ");
+                d_internal_put(_t,
+                               "The array ");
             }
             else if ( (symbol) &&
                       (symbol->role == D_AWK_ROLE_PARAMETER) )
             {
-                d_internal_put(_t, "The value given as ");
+                d_internal_put(_t,
+                               "The value given as ");
             }
             else if ( (symbol) &&
                       (symbol->role != D_AWK_ROLE_SPECIAL_VARIABLE) )
             {
-                d_internal_put(_t, "The variable ");
+                d_internal_put(_t,
+                               "The variable ");
             }
 
             break;
         }
 
         case D_AWK_N_FIELD:
-            d_internal_put_n(_t, _phrase->data, _phrase->length);
+            d_internal_put_n(_t,
+                             _phrase->data,
+                             _phrase->length);
             d_internal_upper_first(_t);
 
             // the whole line is the line itself
-            if (!d_internal_is_number(_node->a, 0.0))
+            if (!d_internal_is_number(_node->a,
+                                      0.0))
             {
-                d_internal_putf(_t, " of the current %s", word);
+                d_internal_putf(_t,
+                                " of the current %s",
+                                word);
             }
 
-            d_internal_put(_t, ".");
+            d_internal_put(_t,
+                           ".");
+
             return;
 
         default:
             break;
     }
 
-    d_internal_put_n(_t, _phrase->data, _phrase->length);
+    d_internal_put_n(_t,
+                     _phrase->data,
+                     _phrase->length);
 
     // a phrase that begins the sentence begins with a capital
     if ( (_t->length == _phrase->length) &&
@@ -3964,7 +4809,8 @@ void d_internal_expression_summary(
         d_internal_upper_first(_t);
     }
 
-    d_internal_put(_t, ".");
+    d_internal_put(_t,
+                   ".");
 
     return;
 }
@@ -3974,7 +4820,8 @@ d_internal_expression_children
   An item for each operand of a node.
 */
 static
-void d_internal_expression_children(
+void
+d_internal_expression_children(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node
@@ -3989,7 +4836,9 @@ void d_internal_expression_children(
                                                     ? fixed[at]
                                                     : _node->list[at - 4u];
 
-        d_internal_expression_items(_ex, _parent, child,
+        d_internal_expression_items(_ex,
+                                    _parent,
+                                    child,
                                     (child) &&
                                     (d_internal_is_condition_child(_node,
                                                                    child)));
@@ -4004,7 +4853,8 @@ d_internal_expression_items
 beneath it.
 */
 static
-void d_internal_expression_items(
+void
+d_internal_expression_items(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node,
@@ -4022,7 +4872,9 @@ void d_internal_expression_items(
     // a parenthesised list is its elements
     if (_node->kind == D_AWK_N_GROUPLIST)
     {
-        d_internal_expression_children(_ex, _parent, _node);
+        d_internal_expression_children(_ex,
+                                       _parent,
+                                       _node);
 
         return;
     }
@@ -4033,29 +4885,47 @@ void d_internal_expression_items(
     // a condition is said as a clause, any other value as a phrase
     if (_as_condition)
     {
-        d_internal_condition(_ex, &title, _node);
-        d_internal_put(&summary, "True when ");
-        d_internal_put_n(&summary, title.data, title.length);
-        d_internal_put(&summary, ".");
+        d_internal_condition(_ex,
+                             &title,
+                             _node);
+        d_internal_put(&summary,
+                       "True when ");
+        d_internal_put_n(&summary,
+                         title.data,
+                         title.length);
+        d_internal_put(&summary,
+                       ".");
     }
     else
     {
-        d_internal_value(_ex, &title, _node);
-        d_internal_expression_summary(_ex, &summary, _node, &title);
+        d_internal_value(_ex,
+                         &title,
+                         _node);
+        d_internal_expression_summary(_ex,
+                                      &summary,
+                                      _node,
+                                      &title);
     }
 
-    const size_t item = d_internal_item_of(_ex, D_AWK_EXPLAIN_EXPRESSION,
-                                           _parent, _node,
+    const size_t item = d_internal_item_of(_ex,
+                                           D_AWK_EXPLAIN_EXPRESSION,
+                                           _parent,
+                                           _node,
                                            d_internal_kind_name(_node),
-                                           &title, &summary, NULL);
+                                           &title,
+                                           &summary,
+                                           NULL);
 
-    d_internal_expression_children(_ex, item, _node);
+    d_internal_expression_children(_ex,
+                                   item,
+                                   _node);
 
     return;
 }
 
 static
-void d_internal_statement_items(
+void
+d_internal_statement_items(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node
@@ -4067,7 +4937,8 @@ d_internal_else_item
 of the arm, with the arm's statements beneath it.
 */
 static
-void d_internal_else_item(
+void
+d_internal_else_item(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _if
@@ -4094,14 +4965,24 @@ void d_internal_else_item(
     struct dj_internal_text title   = { NULL, 0u, 0u, false };
     struct dj_internal_text summary = { NULL, 0u, 0u, false };
 
-    d_internal_put(&title, "Otherwise:");
-    d_internal_put(&summary, "What runs when the condition was false: ");
-    d_internal_condition(_ex, &summary, _if->a);
-    d_internal_put(&summary, " did not hold.");
+    d_internal_put(&title,
+                   "Otherwise:");
+    d_internal_put(&summary,
+                   "What runs when the condition was false: ");
+    d_internal_condition(_ex,
+                         &summary,
+                         _if->a);
+    d_internal_put(&summary,
+                   " did not hold.");
 
-    const size_t item = d_internal_item_of(_ex, D_AWK_EXPLAIN_STATEMENT,
-                                           _parent, &place, "else",
-                                           &title, &summary, NULL);
+    const size_t item = d_internal_item_of(_ex,
+                                           D_AWK_EXPLAIN_STATEMENT,
+                                           _parent,
+                                           &place,
+                                           "else",
+                                           &title,
+                                           &summary,
+                                           NULL);
 
     // the item was made from a copy; it stands for the arm itself
     if (item != D_AWK_EXPLAIN_NONE)
@@ -4109,7 +4990,9 @@ void d_internal_else_item(
         _ex->item_nodes[item] = NULL;
     }
 
-    d_internal_statement_items(_ex, item, arm);
+    d_internal_statement_items(_ex,
+                               item,
+                               arm);
 
     return;
 }
@@ -4119,7 +5002,8 @@ d_internal_statement_detail
   What more a statement's item says: what its kind of statement does.
 */
 static
-void d_internal_statement_detail(
+void
+d_internal_statement_detail(
     struct dj_internal_text*  _t,
     const struct dj_awk_node* _node
 )
@@ -4150,10 +5034,12 @@ void d_internal_statement_detail(
     if (keyword)
     {
         const struct dj_internal_word* const word =
-            d_internal_word_of(g_keywords, D_INTERNAL_COUNT_OF(g_keywords),
+            d_internal_word_of(g_keywords,
+                               D_INTERNAL_COUNT_OF(g_keywords),
                                keyword);
 
-        d_internal_put(_t, (word) ? word->detail : "");
+        d_internal_put(_t,
+                       (word) ? word->detail : "");
 
         return;
     }
@@ -4165,17 +5051,19 @@ void d_internal_statement_detail(
         switch (_node->a->kind)
         {
             case D_AWK_N_ASSIGN:
-                d_internal_put(_t, "Changes what a name, a field or an "
-                                   "array's entry holds. The = sets it; += "
-                                   "-= *= /= %= ^= change it by the value on "
-                                   "the right.");
+                d_internal_put(_t,
+                               "Changes what a name, a field or an "
+                               "array's entry holds. The = sets it; += "
+                               "-= *= /= %= ^= change it by the value on "
+                               "the right.");
                 break;
 
             case D_AWK_N_PREINCR:
             case D_AWK_N_POSTINCR:
-                d_internal_put(_t, "++ adds 1 and -- takes 1 away. A name "
-                                   "never set counts from 0, so x++ counts "
-                                   "from the first time it runs.");
+                d_internal_put(_t,
+                               "++ adds 1 and -- takes 1 away. A name "
+                               "never set counts from 0, so x++ counts "
+                               "from the first time it runs.");
                 break;
 
             default:
@@ -4192,7 +5080,8 @@ d_internal_statement_item
 holds.
 */
 static
-void d_internal_statement_item(
+void
+d_internal_statement_item(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node
@@ -4202,23 +5091,34 @@ void d_internal_statement_item(
     struct dj_internal_text summary = { NULL, 0u, 0u, false };
     struct dj_internal_text detail  = { NULL, 0u, 0u, false };
 
-    d_internal_instruction(_ex, &title, _node, _ex->items[_parent].stage);
+    d_internal_instruction(_ex,
+                           &title,
+                           _node,
+                           _ex->items[_parent].stage);
 
     // a statement's sentence ends with a full stop, a head with its colon
-    d_internal_put_n(&summary, title.data, title.length);
+    d_internal_put_n(&summary,
+                     title.data,
+                     title.length);
 
     if ( (title.length == 0u) ||
          (title.data[title.length - 1u] != ':') )
     {
-        d_internal_put(&summary, ".");
+        d_internal_put(&summary,
+                       ".");
     }
 
-    d_internal_statement_detail(&detail, _node);
+    d_internal_statement_detail(&detail,
+                                _node);
 
-    const size_t item = d_internal_item_of(_ex, D_AWK_EXPLAIN_STATEMENT,
-                                           _parent, _node,
+    const size_t item = d_internal_item_of(_ex,
+                                           D_AWK_EXPLAIN_STATEMENT,
+                                           _parent,
+                                           _node,
                                            d_internal_kind_name(_node),
-                                           &title, &summary, &detail);
+                                           &title,
+                                           &summary,
+                                           &detail);
 
     // a failed explanation makes no more
     if (item == D_AWK_EXPLAIN_NONE)
@@ -4233,48 +5133,88 @@ void d_internal_statement_item(
             // the expression is the statement; its parts are beneath it
             if (_node->a)
             {
-                d_internal_expression_children(_ex, item, _node->a);
+                d_internal_expression_children(_ex,
+                                               item,
+                                               _node->a);
             }
 
             break;
 
         case D_AWK_N_IF:
-            d_internal_expression_items(_ex, item, _node->a, true);
-            d_internal_statement_items(_ex, item, _node->b);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->a,
+                                        true);
+            d_internal_statement_items(_ex,
+                                       item,
+                                       _node->b);
 
             // the else arm is a statement of its own, "Otherwise:"
             if (_node->c)
             {
-                d_internal_else_item(_ex, item, _node);
+                d_internal_else_item(_ex,
+                                     item,
+                                     _node);
             }
 
             break;
 
         case D_AWK_N_WHILE:
-            d_internal_expression_items(_ex, item, _node->a, true);
-            d_internal_statement_items(_ex, item, _node->b);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->a,
+                                        true);
+            d_internal_statement_items(_ex,
+                                       item,
+                                       _node->b);
             break;
 
         case D_AWK_N_DO:
-            d_internal_statement_items(_ex, item, _node->a);
-            d_internal_expression_items(_ex, item, _node->b, true);
+            d_internal_statement_items(_ex,
+                                       item,
+                                       _node->a);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->b,
+                                        true);
             break;
 
         case D_AWK_N_FOR:
-            d_internal_expression_items(_ex, item, _node->a, false);
-            d_internal_expression_items(_ex, item, _node->b, true);
-            d_internal_expression_items(_ex, item, _node->c, false);
-            d_internal_statement_items(_ex, item, _node->d);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->a,
+                                        false);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->b,
+                                        true);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->c,
+                                        false);
+            d_internal_statement_items(_ex,
+                                       item,
+                                       _node->d);
             break;
 
         case D_AWK_N_FORIN:
-            d_internal_expression_items(_ex, item, _node->a, false);
-            d_internal_expression_items(_ex, item, _node->b, false);
-            d_internal_statement_items(_ex, item, _node->d);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->a,
+                                        false);
+            d_internal_expression_items(_ex,
+                                        item,
+                                        _node->b,
+                                        false);
+            d_internal_statement_items(_ex,
+                                       item,
+                                       _node->d);
             break;
 
         default:
-            d_internal_expression_children(_ex, item, _node);
+            d_internal_expression_children(_ex,
+                                           item,
+                                           _node);
             break;
     }
 
@@ -4289,7 +5229,8 @@ NOTE:
   Recursive, as the parser is.
 */
 static
-void d_internal_statement_items(
+void
+d_internal_statement_items(
     struct dj_awk_explanation* _ex,
     size_t                     _parent,
     const struct dj_awk_node*  _node
@@ -4308,13 +5249,17 @@ void d_internal_statement_items(
     {
         for (size_t at = 0u; at < _node->count; ++at)
         {
-            d_internal_statement_items(_ex, _parent, _node->list[at]);
+            d_internal_statement_items(_ex,
+                                       _parent,
+                                       _node->list[at]);
         }
 
         return;
     }
 
-    d_internal_statement_item(_ex, _parent, _node);
+    d_internal_statement_item(_ex,
+                              _parent,
+                              _node);
 
     return;
 }
@@ -4324,7 +5269,8 @@ d_internal_rule_title
   A rule's panel caption, from when it runs.
 */
 static
-void d_internal_rule_title(
+void
+d_internal_rule_title(
     struct dj_awk_explanation* _ex,
     struct dj_internal_text*   _t,
     const struct dj_awk_rule*  _rule
@@ -4336,13 +5282,18 @@ void d_internal_rule_title(
     switch (_rule->kind)
     {
         case D_AWK_RULE_BEGIN:
-            d_internal_put(_t, (_ex->reads_input)
-                                   ? "Before reading any input"
-                                   : "When the program starts");
+            d_internal_put(_t,
+                           (_ex->reads_input)
+                               ? "Before reading any input"
+                               : "When the program starts");
+
             return;
 
         case D_AWK_RULE_END:
-            d_internal_putf(_t, "After the last %s", word);
+            d_internal_putf(_t,
+                            "After the last %s",
+                            word);
+
             return;
 
         default:
@@ -4352,7 +5303,9 @@ void d_internal_rule_title(
     // no pattern: every line
     if (!pattern)
     {
-        d_internal_putf(_t, "For every %s", word);
+        d_internal_putf(_t,
+                        "For every %s",
+                        word);
 
         return;
     }
@@ -4363,22 +5316,31 @@ void d_internal_rule_title(
         const struct dj_awk_node* const ends[2] = { pattern,
                                                     _rule->pattern_end };
 
-        d_internal_putf(_t, "For the %ss from one", word);
+        d_internal_putf(_t,
+                        "For the %ss from one",
+                        word);
 
         for (size_t at = 0u; at < 2u; ++at)
         {
-            d_internal_put(_t, (at == 0u) ? "" : " through the next");
+            d_internal_put(_t,
+                           (at == 0u) ? "" : " through the next");
 
             // a pattern says what the line does; anything else, where
             if (ends[at]->kind == D_AWK_N_REGEX)
             {
-                d_internal_put(_t, " that ");
-                d_internal_regex_test(_t, ends[at], false);
+                d_internal_put(_t,
+                               " that ");
+                d_internal_regex_test(_t,
+                                      ends[at],
+                                      false);
             }
             else
             {
-                d_internal_put(_t, " where ");
-                d_internal_condition(_ex, _t, ends[at]);
+                d_internal_put(_t,
+                               " where ");
+                d_internal_condition(_ex,
+                                     _t,
+                                     ends[at]);
             }
         }
 
@@ -4388,8 +5350,12 @@ void d_internal_rule_title(
     // the patterns said best whole
     if (pattern->kind == D_AWK_N_REGEX)
     {
-        d_internal_putf(_t, "For every %s that ", word);
-        d_internal_regex_test(_t, pattern, false);
+        d_internal_putf(_t,
+                        "For every %s that ",
+                        word);
+        d_internal_regex_test(_t,
+                              pattern,
+                              false);
 
         return;
     }
@@ -4399,20 +5365,28 @@ void d_internal_rule_title(
          (pattern->a) &&
          (pattern->a->kind == D_AWK_N_REGEX) )
     {
-        d_internal_putf(_t, "For every %s that ", word);
-        d_internal_regex_test(_t, pattern->a, true);
+        d_internal_putf(_t,
+                        "For every %s that ",
+                        word);
+        d_internal_regex_test(_t,
+                              pattern->a,
+                              true);
 
         return;
     }
 
     if ( (pattern->kind == D_AWK_N_BINARY) &&
-         (d_internal_is_name(pattern->a, "NR")) &&
-         (d_internal_is_number(pattern->b, 1.0)) )
+         (d_internal_is_name(pattern->a,
+                             "NR")) &&
+         (d_internal_is_number(pattern->b,
+                               1.0)) )
     {
         // the first line, or every one after it
         if (pattern->op == D_AWK_TOK_EQ)
         {
-            d_internal_putf(_t, "For the first %s only", word);
+            d_internal_putf(_t,
+                            "For the first %s only",
+                            word);
 
             return;
         }
@@ -4420,7 +5394,9 @@ void d_internal_rule_title(
         if ( (pattern->op == D_AWK_TOK_GT) ||
              (pattern->op == D_AWK_TOK_NE) )
         {
-            d_internal_putf(_t, "For every %s after the first", word);
+            d_internal_putf(_t,
+                            "For every %s after the first",
+                            word);
 
             return;
         }
@@ -4433,23 +5409,34 @@ void d_internal_rule_title(
         // keyed by the whole line: each line the first time it appears
         if ( (element->count == 1u) &&
              (element->list[0]->kind == D_AWK_N_FIELD) &&
-             (d_internal_is_number(element->list[0]->a, 0.0)) )
+             (d_internal_is_number(element->list[0]->a,
+                                   0.0)) )
         {
-            d_internal_putf(_t, "For every %s not seen before", word);
+            d_internal_putf(_t,
+                            "For every %s not seen before",
+                            word);
 
             return;
         }
 
-        d_internal_putf(_t, "For the first %s with each ", word);
-        d_internal_list(_ex, _t,
+        d_internal_putf(_t,
+                        "For the first %s with each ",
+                        word);
+        d_internal_list(_ex,
+                        _t,
                         (const struct dj_awk_node* const*)element->list,
-                        element->count, " and ");
+                        element->count,
+                        " and ");
 
         return;
     }
 
-    d_internal_putf(_t, "For every %s where ", word);
-    d_internal_condition(_ex, _t, pattern);
+    d_internal_putf(_t,
+                    "For every %s where ",
+                    word);
+    d_internal_condition(_ex,
+                         _t,
+                         pattern);
 
     return;
 }
@@ -4460,18 +5447,21 @@ d_internal_rule_item
 and its statements'.
 */
 static
-void d_internal_rule_item(
+void
+d_internal_rule_item(
     struct dj_awk_explanation* _ex,
     const struct dj_awk_rule*  _rule
 )
 {
-    struct dj_awk_explained_item item;
+    struct dj_awk_explained_item item    = {0};
     struct dj_internal_text      title   = { NULL, 0u, 0u, false };
     struct dj_internal_text      summary = { NULL, 0u, 0u, false };
     struct dj_internal_text      detail  = { NULL, 0u, 0u, false };
     const char* const            word    = d_internal_line_word(_ex);
 
-    d_internal_rule_title(_ex, &title, _rule);
+    d_internal_rule_title(_ex,
+                          &title,
+                          _rule);
 
     switch (_rule->kind)
     {
@@ -4481,24 +5471,30 @@ void d_internal_rule_item(
             // a program of BEGIN alone reads no input at all
             if (_ex->reads_input)
             {
-                d_internal_putf(&summary, "Runs once, before the first %s "
-                                          "is read.", word);
+                d_internal_putf(&summary,
+                                "Runs once, before the first %s "
+                                "is read.",
+                                word);
             }
             else
             {
-                d_internal_put(&summary, "Runs once, and is the whole "
-                                         "program: it reads no input.");
+                d_internal_put(&summary,
+                               "Runs once, and is the whole "
+                               "program: it reads no input.");
             }
 
-            d_internal_put(&detail, d_internal_keyword_detail("BEGIN"));
+            d_internal_put(&detail,
+                           d_internal_keyword_detail("BEGIN"));
             break;
 
         case D_AWK_RULE_END:
             item.stage = D_AWK_STAGE_AFTER;
             item.kind  = "end";
-            d_internal_put(&summary, "Runs once, after all the input has "
-                                     "been read.");
-            d_internal_put(&detail, d_internal_keyword_detail("END"));
+            d_internal_put(&summary,
+                           "Runs once, after all the input has "
+                           "been read.");
+            d_internal_put(&detail,
+                           d_internal_keyword_detail("END"));
             break;
 
         default:
@@ -4506,35 +5502,48 @@ void d_internal_rule_item(
             item.kind  = (_rule->pattern_end) ? "range"
                        : (_rule->pattern)     ? "rule"
                                               : "every";
-            d_internal_putf(&summary, "Runs for each %s of input", word);
+            d_internal_putf(&summary,
+                            "Runs for each %s of input",
+                            word);
 
             // what it holds for
             if (_rule->pattern_end)
             {
-                d_internal_putf(&summary, " in such a run of %ss", word);
+                d_internal_putf(&summary,
+                                " in such a run of %ss",
+                                word);
             }
             else if (_rule->pattern)
             {
-                d_internal_put(&summary, " for which this holds: ");
-                d_internal_condition(_ex, &summary, _rule->pattern);
+                d_internal_put(&summary,
+                               " for which this holds: ");
+                d_internal_condition(_ex,
+                                     &summary,
+                                     _rule->pattern);
             }
 
-            d_internal_put(&summary, ".");
+            d_internal_put(&summary,
+                           ".");
 
             // with no action it prints
             if (!_rule->action)
             {
-                d_internal_putf(&summary, " Having no action of its own, it "
-                                          "prints the %s.", word);
+                d_internal_putf(&summary,
+                                " Having no action of its own, it "
+                                "prints the %s.",
+                                word);
             }
 
-            d_internal_putf(&detail, "A rule is a pattern and an action: "
-                                     "for each %s, in turn, every rule's "
-                                     "pattern is tested, top to bottom, and "
-                                     "the action of each that holds runs. A "
-                                     "rule with no pattern holds for every "
-                                     "%s; one with no action prints the %s.",
-                            word, word, word);
+            d_internal_putf(&detail,
+                            "A rule is a pattern and an action: "
+                            "for each %s, in turn, every rule's "
+                            "pattern is tested, top to bottom, and "
+                            "the action of each that holds runs. A "
+                            "rule with no pattern holds for every "
+                            "%s; one with no action prints the %s.",
+                            word,
+                            word,
+                            word);
             break;
     }
 
@@ -4546,11 +5555,16 @@ void d_internal_rule_item(
     item.end     = _rule->end;
     item.line    = _rule->line;
     item.column  = _rule->column;
-    item.title   = d_internal_keep(_ex, &title);
-    item.summary = d_internal_keep(_ex, &summary);
-    item.detail  = d_internal_keep(_ex, &detail);
+    item.title   = d_internal_keep(_ex,
+                                   &title);
+    item.summary = d_internal_keep(_ex,
+                                   &summary);
+    item.detail  = d_internal_keep(_ex,
+                                   &detail);
 
-    const size_t group = d_internal_add_item(_ex, &item, NULL);
+    const size_t group = d_internal_add_item(_ex,
+                                             &item,
+                                             NULL);
 
     // a failed explanation makes no more
     if (group == D_AWK_EXPLAIN_NONE)
@@ -4558,13 +5572,21 @@ void d_internal_rule_item(
         return;
     }
 
-    d_internal_expression_items(_ex, group, _rule->pattern, true);
-    d_internal_expression_items(_ex, group, _rule->pattern_end, true);
+    d_internal_expression_items(_ex,
+                                group,
+                                _rule->pattern,
+                                true);
+    d_internal_expression_items(_ex,
+                                group,
+                                _rule->pattern_end,
+                                true);
 
     // the action's statements, or the print a rule without one does
     if (_rule->action)
     {
-        d_internal_statement_items(_ex, group, _rule->action);
+        d_internal_statement_items(_ex,
+                                   group,
+                                   _rule->action);
     }
     else
     {
@@ -4572,18 +5594,26 @@ void d_internal_rule_item(
         struct dj_internal_text      said     = { NULL, 0u, 0u, false };
         struct dj_internal_text      why      = { NULL, 0u, 0u, false };
 
-        d_internal_putf(&said, "Print the whole %s", word);
-        d_internal_putf(&why, "Print the whole %s: a rule with no action "
-                              "prints it.", word);
+        d_internal_putf(&said,
+                        "Print the whole %s",
+                        word);
+        d_internal_putf(&why,
+                        "Print the whole %s: a rule with no action "
+                        "prints it.",
+                        word);
         printing.level   = D_AWK_EXPLAIN_STATEMENT;
         printing.parent  = group;
         printing.group   = group;
         printing.depth   = 1u;
         printing.kind    = "print";
-        printing.title   = d_internal_keep(_ex, &said);
-        printing.summary = d_internal_keep(_ex, &why);
+        printing.title   = d_internal_keep(_ex,
+                                           &said);
+        printing.summary = d_internal_keep(_ex,
+                                           &why);
         printing.detail  = d_internal_keyword_detail("print");
-        (void)d_internal_add_item(_ex, &printing, NULL);
+        (void)d_internal_add_item(_ex,
+                                  &printing,
+                                  NULL);
     }
 
     return;
@@ -4597,7 +5627,8 @@ one blank or a line break after the comma, so those before the first such
 gap are the parameters.
 */
 static
-size_t d_internal_written_parameters(
+size_t
+d_internal_written_parameters(
     const struct dj_awk_explanation* _ex,
     const struct dj_awk_function*    _function
 )
@@ -4630,7 +5661,8 @@ size_t d_internal_written_parameters(
         // a name after a comma and a wide gap begins the working variables
         if ( (_ex->tokens[at - 1u].kind == D_AWK_TOK_COMMA) &&
              ( ((token->start - _ex->tokens[at - 1u].end) > 1u) ||
-               (memchr(&_ex->source[_ex->tokens[at - 1u].end], '\n',
+               (memchr(&_ex->source[_ex->tokens[at - 1u].end],
+                       '\n',
                        token->start - _ex->tokens[at - 1u].end)) ) )
         {
             return names;
@@ -4649,13 +5681,14 @@ gives it, its parameters said - those no call fills in as its own working
 variables - and its statements.
 */
 static
-void d_internal_function_item(
+void
+d_internal_function_item(
     struct dj_awk_explanation*    _ex,
     size_t                        _index,
     const struct dj_awk_function* _function
 )
 {
-    struct dj_awk_explained_item item;
+    struct dj_awk_explained_item item    = {0};
     struct dj_internal_text      title   = { NULL, 0u, 0u, false };
     struct dj_internal_text      summary = { NULL, 0u, 0u, false };
     struct dj_internal_text      detail  = { NULL, 0u, 0u, false };
@@ -4693,64 +5726,84 @@ void d_internal_function_item(
     // what the calls give; a function no one calls is read as written,
     // its working variables after the wider gap awk's convention leaves
     given = (given > 0u) ? (given - 1u)
-                         : d_internal_written_parameters(_ex, _function);
+                         : d_internal_written_parameters(_ex,
+                                                         _function);
 
-    d_internal_put(&title, "Helper: ");
-    d_internal_put(&title, _function->name);
-    d_internal_put(&title, "(");
+    d_internal_put(&title,
+                   "Helper: ");
+    d_internal_put(&title,
+                   _function->name);
+    d_internal_put(&title,
+                   "(");
 
     // the title names what a call gives it; its working names are said below
-    for (size_t at = 0u; (at < given) && (at < _function->param_count); ++at)
+    for (size_t at = 0u; ( (at < given)                  &&
+                           (at < _function->param_count) ); ++at)
     {
-        d_internal_put(&title, (at > 0u) ? ", " : "");
-        d_internal_put(&title, _function->params[at]);
+        d_internal_put(&title,
+                       (at > 0u) ? ", " : "");
+        d_internal_put(&title,
+                       _function->params[at]);
     }
 
-    d_internal_put(&title, ")");
+    d_internal_put(&title,
+                   ")");
 
-    d_internal_put(&summary, "A function, ");
-    d_internal_put(&summary, _function->name);
-    d_internal_put(&summary, ", run wherever the program calls it");
+    d_internal_put(&summary,
+                   "A function, ");
+    d_internal_put(&summary,
+                   _function->name);
+    d_internal_put(&summary,
+                   ", run wherever the program calls it");
 
     // the values it is given, and the names it keeps for itself
     if ( (given > 0u) &&
          (_function->param_count > 0u) )
     {
-        d_internal_put(&summary, ", given ");
+        d_internal_put(&summary,
+                       ", given ");
 
-        for (size_t at = 0u; (at < given) &&
-                             (at < _function->param_count); ++at)
+        for (size_t at = 0u; ( (at < given)                  &&
+                               (at < _function->param_count) ); ++at)
         {
-            d_internal_put(&summary, (at == 0u) ? ""
-                                     : ((at + 1u) == given) ? " and "
-                                                            : ", ");
-            d_internal_put(&summary, _function->params[at]);
+            d_internal_put(&summary,
+                           (at == 0u) ? ""
+                           : ((at + 1u) == given) ? " and "
+                                                  : ", ");
+            d_internal_put(&summary,
+                           _function->params[at]);
         }
     }
 
-    d_internal_put(&summary, ".");
+    d_internal_put(&summary,
+                   ".");
 
     if (given < _function->param_count)
     {
-        d_internal_put(&summary, " ");
+        d_internal_put(&summary,
+                       " ");
 
         for (size_t at = given; at < _function->param_count; ++at)
         {
-            d_internal_put(&summary, (at == given) ? ""
-                                     : ((at + 1u) == _function->param_count)
-                                           ? " and "
-                                           : ", ");
-            d_internal_put(&summary, _function->params[at]);
+            d_internal_put(&summary,
+                           (at == given) ? ""
+                           : ((at + 1u) == _function->param_count)
+                                 ? " and "
+                                 : ", ");
+            d_internal_put(&summary,
+                           _function->params[at]);
         }
 
-        d_internal_put(&summary, ((_function->param_count - given) == 1u)
-                                     ? " is its own working variable: no "
-                                       "call gives it a value."
-                                     : " are its own working variables: no "
-                                       "call gives them values.");
+        d_internal_put(&summary,
+                       ((_function->param_count - given) == 1u)
+                           ? " is its own working variable: no "
+                             "call gives it a value."
+                           : " are its own working variables: no "
+                             "call gives them values.");
     }
 
-    d_internal_put(&detail, d_internal_keyword_detail("function"));
+    d_internal_put(&detail,
+                   d_internal_keyword_detail("function"));
 
     item.level   = D_AWK_EXPLAIN_GROUP;
     item.stage   = D_AWK_STAGE_HELPER;
@@ -4762,17 +5815,24 @@ void d_internal_function_item(
     item.line    = _function->line;
     item.column  = _function->column;
     item.kind    = "function";
-    item.title   = d_internal_keep(_ex, &title);
-    item.summary = d_internal_keep(_ex, &summary);
-    item.detail  = d_internal_keep(_ex, &detail);
+    item.title   = d_internal_keep(_ex,
+                                   &title);
+    item.summary = d_internal_keep(_ex,
+                                   &summary);
+    item.detail  = d_internal_keep(_ex,
+                                   &detail);
 
-    const size_t group = d_internal_add_item(_ex, &item, NULL);
+    const size_t group = d_internal_add_item(_ex,
+                                             &item,
+                                             NULL);
 
     // its parameters past what any call gives are its locals
     for (size_t at = given; at < _function->param_count; ++at)
     {
         struct dj_internal_symbol* const symbol =
-            d_internal_symbol(_ex, _function->params[at], _index);
+            d_internal_symbol(_ex,
+                              _function->params[at],
+                              _index);
 
         if ( (symbol) &&
              (symbol->role == D_AWK_ROLE_PARAMETER) )
@@ -4781,7 +5841,9 @@ void d_internal_function_item(
         }
     }
 
-    d_internal_statement_items(_ex, group, _function->body);
+    d_internal_statement_items(_ex,
+                               group,
+                               _function->body);
 
     return;
 }
@@ -4792,11 +5854,12 @@ d_internal_build_items
 each line, END rules, then the functions.
 */
 static
-void d_internal_build_items(
+void
+d_internal_build_items(
     struct dj_awk_explanation* _ex
 )
 {
-    const struct dj_awk_program* const program = _ex->program;
+    const struct dj_awk_program* const program  = _ex->program;
     const enum dj_awk_rule_kind        order[3] = { D_AWK_RULE_BEGIN,
                                                     D_AWK_RULE_MAIN,
                                                     D_AWK_RULE_END };
@@ -4808,14 +5871,17 @@ void d_internal_build_items(
             // each stage's rules in the order they are written
             if (program->rules[at].kind == order[stage])
             {
-                d_internal_rule_item(_ex, &program->rules[at]);
+                d_internal_rule_item(_ex,
+                                     &program->rules[at]);
             }
         }
     }
 
     for (size_t at = 0u; at < program->function_count; ++at)
     {
-        d_internal_function_item(_ex, at, &program->functions[at]);
+        d_internal_function_item(_ex,
+                                 at,
+                                 &program->functions[at]);
     }
 
     return;
@@ -4832,7 +5898,8 @@ d_internal_innermost
 as narrow the later made, which is the deeper.
 */
 static
-size_t d_internal_innermost(
+size_t
+d_internal_innermost(
     const struct dj_awk_explanation* _ex,
     size_t                           _start,
     size_t                           _end
@@ -4864,7 +5931,8 @@ d_internal_node_at
 item above it made from one.
 */
 static
-const struct dj_awk_node* d_internal_node_at(
+const struct dj_awk_node*
+d_internal_node_at(
     const struct dj_awk_explanation* _ex,
     size_t                           _item,
     const struct dj_awk_node**       _outer
@@ -4897,7 +5965,8 @@ d_internal_function_of_group
   The index of the function a group defines, or D_AWK_EXPLAIN_NONE.
 */
 static
-size_t d_internal_function_of_group(
+size_t
+d_internal_function_of_group(
     const struct dj_awk_explanation* _ex,
     size_t                           _item
 )
@@ -4913,8 +5982,8 @@ size_t d_internal_function_of_group(
         &_ex->items[_ex->items[_item].group];
 
     // a function's group begins where the function does
-    for (size_t at = 0u; (group->stage == D_AWK_STAGE_HELPER) &&
-                         (at < _ex->program->function_count); ++at)
+    for (size_t at = 0u; ( (group->stage == D_AWK_STAGE_HELPER) &&
+                           (at < _ex->program->function_count) ); ++at)
     {
         if (_ex->program->functions[at].start == group->start)
         {
@@ -4931,7 +6000,8 @@ d_internal_escapes
 sentence after the rest.
 */
 static
-void d_internal_escapes(
+void
+d_internal_escapes(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
@@ -4970,8 +6040,11 @@ void d_internal_escapes(
             if ( (escapes[e].letter == _text[at + 1u]) &&
                  (!said[e]) )
             {
-                d_internal_put(_t, (any) ? "; " : " In it, ");
-                d_internal_putf(_t, "\\%c is %s", escapes[e].letter,
+                d_internal_put(_t,
+                               (any) ? "; " : " In it, ");
+                d_internal_putf(_t,
+                                "\\%c is %s",
+                                escapes[e].letter,
                                 escapes[e].means);
                 said[e] = true;
                 any     = true;
@@ -4981,7 +6054,8 @@ void d_internal_escapes(
         at++;
     }
 
-    d_internal_put(_t, (any) ? "." : "");
+    d_internal_put(_t,
+                   (any) ? "." : "");
 
     return;
 }
@@ -4991,7 +6065,8 @@ d_internal_regex_class
   Says a bracket expression, [...], from after its `[` to its `]`.
 */
 static
-void d_internal_regex_class(
+void
+d_internal_regex_class(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
@@ -5023,17 +6098,20 @@ void d_internal_regex_class(
     if ( (at < _length) &&
          (_text[at] == '^') )
     {
-        d_internal_put(_t, "any one character except ");
+        d_internal_put(_t,
+                       "any one character except ");
         at++;
     }
     else
     {
-        d_internal_put(_t, "one of ");
+        d_internal_put(_t,
+                       "one of ");
     }
 
     while (at < _length)
     {
-        d_internal_put(_t, (first) ? "" : ", ");
+        d_internal_put(_t,
+                       (first) ? "" : ", ");
         first = false;
 
         // a named class
@@ -5046,9 +6124,12 @@ void d_internal_regex_class(
                 const size_t n = strlen(classes[c].name);
 
                 if ( ((at + n) <= _length) &&
-                     (memcmp(&_text[at], classes[c].name, n) == 0) )
+                     (memcmp(&_text[at],
+                             classes[c].name,
+                             n) == 0) )
                 {
-                    d_internal_put(_t, classes[c].means);
+                    d_internal_put(_t,
+                                   classes[c].means);
                     at   += n;
                     named = true;
                     break;
@@ -5065,13 +6146,18 @@ void d_internal_regex_class(
         if ( ((at + 2u) < _length) &&
              (_text[at + 1u] == '-') )
         {
-            d_internal_putf(_t, "%c to %c", _text[at], _text[at + 2u]);
+            d_internal_putf(_t,
+                            "%c to %c",
+                            _text[at],
+                            _text[at + 2u]);
             at += 3u;
 
             continue;
         }
 
-        d_internal_putf(_t, "\"%c\"", _text[at]);
+        d_internal_putf(_t,
+                        "\"%c\"",
+                        _text[at]);
         at++;
     }
 
@@ -5084,7 +6170,8 @@ d_internal_regex_parts
 9, one or more times, then the end of the text".
 */
 static
-void d_internal_regex_parts(
+void
+d_internal_regex_parts(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
@@ -5100,30 +6187,35 @@ void d_internal_regex_parts(
         // an alternative begins: either what came before, or what follows
         if (ch == '|')
         {
-            d_internal_put(_t, "; or else ");
+            d_internal_put(_t,
+                           "; or else ");
             first = true;
             at++;
 
             continue;
         }
 
-        d_internal_put(_t, (first) ? "" : ", then ");
+        d_internal_put(_t,
+                       (first) ? "" : ", then ");
         first = false;
 
         // the atom
         if (ch == '^')
         {
-            d_internal_put(_t, "the start of the text");
+            d_internal_put(_t,
+                           "the start of the text");
             at++;
         }
         else if (ch == '$')
         {
-            d_internal_put(_t, "the end of the text");
+            d_internal_put(_t,
+                           "the end of the text");
             at++;
         }
         else if (ch == '.')
         {
-            d_internal_put(_t, "any one character");
+            d_internal_put(_t,
+                           "any one character");
             at++;
         }
         else if (ch == '[')
@@ -5151,7 +6243,8 @@ void d_internal_regex_parts(
                      ((close + 1u) < _length) &&
                      (_text[close + 1u] == ':') )
                 {
-                    const char* const end = strstr(&_text[close], ":]");
+                    const char* const end = strstr(&_text[close],
+                                                   ":]");
 
                     close = (end) ? (size_t)(end - _text) + 2u : _length;
 
@@ -5161,7 +6254,9 @@ void d_internal_regex_parts(
                 close++;
             }
 
-            d_internal_regex_class(_t, &_text[at + 1u], close - at - 1u);
+            d_internal_regex_class(_t,
+                                   &_text[at + 1u],
+                                   close - at - 1u);
             at = (close < _length) ? (close + 1u) : _length;
         }
         else if (ch == '(')
@@ -5177,9 +6272,13 @@ void d_internal_regex_parts(
                 close += (depth > 0u) ? 1u : 0u;
             }
 
-            d_internal_put(_t, "a group: (");
-            d_internal_regex_parts(_t, &_text[at + 1u], close - at - 1u);
-            d_internal_put(_t, ")");
+            d_internal_put(_t,
+                           "a group: (");
+            d_internal_regex_parts(_t,
+                                   &_text[at + 1u],
+                                   close - at - 1u);
+            d_internal_put(_t,
+                           ")");
             at = (close < _length) ? (close + 1u) : _length;
         }
         else if ( (ch == '\\') &&
@@ -5187,9 +6286,11 @@ void d_internal_regex_parts(
         {
             const char next = _text[at + 1u];
 
-            d_internal_putf(_t, (next == 'n') ? "a new line"
-                              : (next == 't') ? "a tab"
-                                              : "the character \"%c\"", next);
+            d_internal_putf(_t,
+                            (next == 'n') ? "a new line"
+                          : (next == 't') ? "a tab"
+                                          : "the character \"%c\"",
+                            next);
             at += 2u;
         }
         else
@@ -5198,7 +6299,8 @@ void d_internal_regex_parts(
 
             // a run of plain characters is said as text
             while ( (run < _length) &&
-                    (!strchr("\\^$.[]|()*+?{}", _text[run])) )
+                    (!strchr("\\^$.[]|()*+?{}",
+                             _text[run])) )
             {
                 run++;
             }
@@ -5206,15 +6308,20 @@ void d_internal_regex_parts(
             // the last character of a run a repeat follows is its own atom
             if ( ((run - at) > 1u) &&
                  (run < _length) &&
-                 (strchr("*+?{", _text[run])) )
+                 (strchr("*+?{",
+                         _text[run])) )
             {
                 run--;
             }
 
             run = (run == at) ? (at + 1u) : run;
-            d_internal_put(_t, "\"");
-            d_internal_put_n(_t, &_text[at], run - at);
-            d_internal_put(_t, "\"");
+            d_internal_put(_t,
+                           "\"");
+            d_internal_put_n(_t,
+                             &_text[at],
+                             run - at);
+            d_internal_put(_t,
+                           "\"");
             at = run;
         }
 
@@ -5224,32 +6331,40 @@ void d_internal_regex_parts(
             switch (_text[at])
             {
                 case '*':
-                    d_internal_put(_t, ", any number of times (or not at "
-                                       "all)");
+                    d_internal_put(_t,
+                                   ", any number of times (or not at "
+                                   "all)");
                     at++;
                     break;
 
                 case '+':
-                    d_internal_put(_t, ", once or more");
+                    d_internal_put(_t,
+                                   ", once or more");
                     at++;
                     break;
 
                 case '?':
-                    d_internal_put(_t, ", optionally");
+                    d_internal_put(_t,
+                                   ", optionally");
                     at++;
                     break;
 
                 case '{':
                 {
-                    const char* const close = memchr(&_text[at], '}',
+                    const char* const close = memchr(&_text[at],
+                                                     '}',
                                                      _length - at);
                     const size_t      end   = (close)
                                                   ? (size_t)(close - _text)
                                                   : _length;
 
-                    d_internal_put(_t, ", repeated {");
-                    d_internal_put_n(_t, &_text[at + 1u], end - at - 1u);
-                    d_internal_put(_t, "} times");
+                    d_internal_put(_t,
+                                   ", repeated {");
+                    d_internal_put_n(_t,
+                                     &_text[at + 1u],
+                                     end - at - 1u);
+                    d_internal_put(_t,
+                                   "} times");
                     at = (end < _length) ? (end + 1u) : _length;
                     break;
                 }
@@ -5268,27 +6383,37 @@ d_internal_regex_detail
   What a pattern matches, said part by part.
 */
 static
-void d_internal_regex_detail(
+void
+d_internal_regex_detail(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
 )
 {
     // plain text is looked for as it is
-    if (d_internal_is_plain(_text, _length))
+    if (d_internal_is_plain(_text,
+                            _length))
     {
-        d_internal_put(_t, "A pattern of plain characters: it matches "
-                           "wherever ");
-        d_internal_put_quoted(_t, _text, _length);
-        d_internal_put(_t, " appears, anywhere in the text.");
+        d_internal_put(_t,
+                       "A pattern of plain characters: it matches "
+                       "wherever ");
+        d_internal_put_quoted(_t,
+                              _text,
+                              _length);
+        d_internal_put(_t,
+                       " appears, anywhere in the text.");
 
         return;
     }
 
-    d_internal_put(_t, "A pattern (a regular expression). It matches "
-                       "text holding, in order: ");
-    d_internal_regex_parts(_t, _text, _length);
-    d_internal_put(_t, ".");
+    d_internal_put(_t,
+                   "A pattern (a regular expression). It matches "
+                   "text holding, in order: ");
+    d_internal_regex_parts(_t,
+                           _text,
+                           _length);
+    d_internal_put(_t,
+                   ".");
 
     return;
 }
@@ -5299,7 +6424,8 @@ d_internal_format_detail
 precision and flags.
 */
 static
-void d_internal_format_detail(
+void
+d_internal_format_detail(
     struct dj_internal_text* _t,
     const char*              _text,
     size_t                   _length
@@ -5307,7 +6433,8 @@ void d_internal_format_detail(
 {
     bool any = false;
 
-    d_internal_put(_t, " As a format, each % takes the next value:");
+    d_internal_put(_t,
+                   " As a format, each % takes the next value:");
 
     for (size_t at = 0u; at < _length; ++at)
     {
@@ -5326,26 +6453,33 @@ void d_internal_format_detail(
         if ( (at < _length) &&
              (_text[at] == '%') )
         {
-            d_internal_put(_t, (any) ? ";" : "");
-            d_internal_put(_t, " %% is a percent sign");
+            d_internal_put(_t,
+                           (any) ? ";" : "");
+            d_internal_put(_t,
+                           " %% is a percent sign");
             any = true;
 
             continue;
         }
 
         while ( (at < _length) &&
-                (strchr("-+ #0", _text[at])) )
+                (strchr("-+ #0",
+                        _text[at])) )
         {
-            left = left || (_text[at] == '-');
-            zero = zero || (_text[at] == '0');
-            plus = plus || (_text[at] == '+');
+            left = ( (left)             ||
+                     (_text[at] == '-') );
+            zero = ( (zero)             ||
+                     (_text[at] == '0') );
+            plus = ( (plus)             ||
+                     (_text[at] == '+') );
             at++;
         }
 
         const size_t width_at = at;
 
-        while ( (at < _length) &&
-                ( ( (_text[at] >= '0') && (_text[at] <= '9') ) ||
+        while ( (at < _length)         &&
+                ( ( (_text[at] >= '0') &&
+                    (_text[at] <= '9') ) ||
                   (_text[at] == '*') ) )
         {
             at++;
@@ -5360,8 +6494,9 @@ void d_internal_format_detail(
         {
             prec_at = ++at;
 
-            while ( (at < _length) &&
-                    ( ( (_text[at] >= '0') && (_text[at] <= '9') ) ||
+            while ( (at < _length)         &&
+                    ( ( (_text[at] >= '0') &&
+                        (_text[at] <= '9') ) ||
                       (_text[at] == '*') ) )
             {
                 at++;
@@ -5393,40 +6528,60 @@ void d_internal_format_detail(
             default:            what = "a value";                       break;
         }
 
-        d_internal_put(_t, (any) ? ";" : "");
-        d_internal_put(_t, " ");
-        d_internal_put_n(_t, &_text[begin], at - begin + 1u);
-        d_internal_putf(_t, " is %s", what);
+        d_internal_put(_t,
+                       (any) ? ";" : "");
+        d_internal_put(_t,
+                       " ");
+        d_internal_put_n(_t,
+                         &_text[begin],
+                         at - begin + 1u);
+        d_internal_putf(_t,
+                        " is %s",
+                        what);
 
         // the precision: decimals for a number, characters for text
         if (prec_end > prec_at)
         {
-            d_internal_put(_t, (conversion == 's') ? ", at most "
-                                                   : ", with ");
-            d_internal_put_n(_t, &_text[prec_at], prec_end - prec_at);
-            d_internal_put(_t, (conversion == 's') ? " characters of it"
-                                                   : " digits after the "
-                                                     "point");
+            d_internal_put(_t,
+                           (conversion == 's') ? ", at most "
+                                               : ", with ");
+            d_internal_put_n(_t,
+                             &_text[prec_at],
+                             prec_end - prec_at);
+            d_internal_put(_t,
+                           (conversion == 's') ? " characters of it"
+                                               : " digits after the "
+                                                 "point");
         }
 
         // the width, and how it is filled
         if (width_end > width_at)
         {
-            d_internal_put(_t, ", ");
-            d_internal_put(_t, (left) ? "left-aligned" : "right-aligned");
-            d_internal_put(_t, " in ");
-            d_internal_put_n(_t, &_text[width_at], width_end - width_at);
-            d_internal_put(_t, " columns");
-            d_internal_put(_t, ( (zero) && (!left) ) ? ", filled with zeros"
-                                                     : "");
+            d_internal_put(_t,
+                           ", ");
+            d_internal_put(_t,
+                           (left) ? "left-aligned" : "right-aligned");
+            d_internal_put(_t,
+                           " in ");
+            d_internal_put_n(_t,
+                             &_text[width_at],
+                             width_end - width_at);
+            d_internal_put(_t,
+                           " columns");
+            d_internal_put(_t,
+                           ( (zero)  &&
+                             (!left) ) ? ", filled with zeros"
+                                                 : "");
         }
 
-        d_internal_put(_t, (plus) ? ", its sign always shown" : "");
+        d_internal_put(_t,
+                       (plus) ? ", its sign always shown" : "");
         any = true;
     }
 
-    d_internal_put(_t, (any) ? "." : " it has none, so it is printed as it "
-                                     "is.");
+    d_internal_put(_t,
+                   (any) ? "." : " it has none, so it is printed as it "
+                                 "is.");
 
     return;
 }
@@ -5437,7 +6592,8 @@ d_internal_is_pattern_argument
 first of sub, gsub and the second of match, and split's separator.
 */
 static
-bool d_internal_is_pattern_argument(
+bool
+d_internal_is_pattern_argument(
     const struct dj_awk_node* _outer,
     const struct dj_awk_node* _node
 )
@@ -5452,14 +6608,18 @@ bool d_internal_is_pattern_argument(
                  (_outer->b == _node) );
     }
 
-    return ( ( ( (strcmp(_outer->text, "sub") == 0) ||
-                 (strcmp(_outer->text, "gsub") == 0) ) &&
+    return ( ( ( (strcmp(_outer->text,
+                         "sub") == 0) ||
+                 (strcmp(_outer->text,
+                         "gsub") == 0) ) &&
                (_outer->count > 0u) &&
                (_outer->list[0] == _node) ) ||
-             ( (strcmp(_outer->text, "match") == 0) &&
+             ( (strcmp(_outer->text,
+                       "match") == 0) &&
                (_outer->count > 1u) &&
                (_outer->list[1] == _node) ) ||
-             ( (strcmp(_outer->text, "split") == 0) &&
+             ( (strcmp(_outer->text,
+                       "split") == 0) &&
                (_outer->count > 2u) &&
                (_outer->list[2] == _node) ) );
 }
@@ -5470,7 +6630,8 @@ d_internal_name_words
 variable's, an array's, a parameter's, with where it is set and used.
 */
 static
-enum dj_awk_role d_internal_name_words(
+enum dj_awk_role
+d_internal_name_words(
     struct dj_awk_explanation* _ex,
     size_t                     _function,
     const char*                _name,
@@ -5480,11 +6641,14 @@ enum dj_awk_role d_internal_name_words(
 {
     const struct dj_internal_word* const special = d_internal_special(_name);
     struct dj_internal_symbol* const     symbol  =
-        d_internal_symbol(_ex, _name, _function);
+        d_internal_symbol(_ex,
+                          _name,
+                          _function);
     const enum dj_awk_role               role    =
         (symbol) ? symbol->role : D_AWK_ROLE_VARIABLE;
     const char* const                    owner   =
-        ( (_function != D_AWK_EXPLAIN_NONE) && (_ex->program) )
+        ( (_function != D_AWK_EXPLAIN_NONE) &&
+          (_ex->program) )
             ? _ex->program->functions[_function].name
             : "";
 
@@ -5492,8 +6656,10 @@ enum dj_awk_role d_internal_name_words(
     if ( (special) &&
          (role == D_AWK_ROLE_SPECIAL_VARIABLE) )
     {
-        d_internal_put(_summary, special->summary);
-        d_internal_put(_detail, special->detail);
+        d_internal_put(_summary,
+                       special->summary);
+        d_internal_put(_detail,
+                       special->detail);
 
         return D_AWK_ROLE_SPECIAL_VARIABLE;
     }
@@ -5501,38 +6667,54 @@ enum dj_awk_role d_internal_name_words(
     switch (role)
     {
         case D_AWK_ROLE_ARRAY:
-            d_internal_putf(_summary, "%s: an array", _name);
-            d_internal_putf(_detail, "A name holding many values, each "
-                                     "under a key, as a table of two "
-                                     "columns does: %s[key]. A key is any "
-                                     "text or number; an entry not yet set "
-                                     "is empty.", _name);
+            d_internal_putf(_summary,
+                            "%s: an array",
+                            _name);
+            d_internal_putf(_detail,
+                            "A name holding many values, each "
+                            "under a key, as a table of two "
+                            "columns does: %s[key]. A key is any "
+                            "text or number; an entry not yet set "
+                            "is empty.",
+                            _name);
             break;
 
         case D_AWK_ROLE_PARAMETER:
-            d_internal_putf(_summary, "%s: a value given to %s", _name,
+            d_internal_putf(_summary,
+                            "%s: a value given to %s",
+                            _name,
                             owner);
-            d_internal_putf(_detail, "A parameter of the function %s: each "
-                                     "call gives it a value, the one in its "
-                                     "place in the parentheses.", owner);
+            d_internal_putf(_detail,
+                            "A parameter of the function %s: each "
+                            "call gives it a value, the one in its "
+                            "place in the parentheses.",
+                            owner);
             break;
 
         case D_AWK_ROLE_LOCAL:
-            d_internal_putf(_summary, "%s: %s's own working variable",
-                            _name, owner);
-            d_internal_putf(_detail, "Listed among %s's parameters, but no "
-                                     "call gives it a value: so it starts "
-                                     "empty each time %s runs, and is "
-                                     "%s's alone. That is how a function "
-                                     "keeps names of its own.",
-                            owner, owner, owner);
+            d_internal_putf(_summary,
+                            "%s: %s's own working variable",
+                            _name,
+                            owner);
+            d_internal_putf(_detail,
+                            "Listed among %s's parameters, but no "
+                            "call gives it a value: so it starts "
+                            "empty each time %s runs, and is "
+                            "%s's alone. That is how a function "
+                            "keeps names of its own.",
+                            owner,
+                            owner,
+                            owner);
             break;
 
         default:
-            d_internal_putf(_summary, "%s: a variable", _name);
-            d_internal_put(_detail, "A name the program keeps a value in. "
-                                    "Until it is set it holds nothing: "
-                                    "empty as text, 0 as a number.");
+            d_internal_putf(_summary,
+                            "%s: a variable",
+                            _name);
+            d_internal_put(_detail,
+                           "A name the program keeps a value in. "
+                           "Until it is set it holds nothing: "
+                           "empty as text, 0 as a number.");
             break;
     }
 
@@ -5545,22 +6727,26 @@ enum dj_awk_role d_internal_name_words(
 
         if (symbol->sets > 0u)
         {
-            d_internal_putf(_detail, " It is first set on line %lu",
+            d_internal_putf(_detail,
+                            " It is first set on line %lu",
                             (unsigned long)symbol->first_set);
         }
         else
         {
-            d_internal_put(_detail, " It is never set");
+            d_internal_put(_detail,
+                           " It is never set");
         }
 
         // once, or how many times
         if (times == 1u)
         {
-            d_internal_put(_detail, "; it appears once.");
+            d_internal_put(_detail,
+                           "; it appears once.");
         }
         else
         {
-            d_internal_putf(_detail, "; it appears %lu times in all.",
+            d_internal_putf(_detail,
+                            "; it appears %lu times in all.",
                             (unsigned long)times);
         }
     }
@@ -5574,14 +6760,16 @@ d_internal_function_words
 an extension's, or one dawk does not know.
 */
 static
-enum dj_awk_role d_internal_function_words(
+enum dj_awk_role
+d_internal_function_words(
     struct dj_awk_explanation* _ex,
     const char*                _name,
     struct dj_internal_text*   _summary,
     struct dj_internal_text*   _detail
 )
 {
-    const size_t index = d_internal_function_index(_ex, _name);
+    const size_t index = d_internal_function_index(_ex,
+                                                   _name);
 
     // the program's own comes first: it wins over a host function
     if (index != D_AWK_EXPLAIN_NONE)
@@ -5589,11 +6777,14 @@ enum dj_awk_role d_internal_function_words(
         const struct dj_awk_function* const function =
             &_ex->program->functions[index];
 
-        d_internal_putf(_summary, "%s: a function of this program", _name);
-        d_internal_putf(_detail, "Defined on line %lu. Calling it runs its "
-                                 "statements with the values given in the "
-                                 "parentheses, and stands for what it "
-                                 "returns.",
+        d_internal_putf(_summary,
+                        "%s: a function of this program",
+                        _name);
+        d_internal_putf(_detail,
+                        "Defined on line %lu. Calling it runs its "
+                        "statements with the values given in the "
+                        "parentheses, and stands for what it "
+                        "returns.",
                         (unsigned long)function->line);
 
         return D_AWK_ROLE_USER_FUNCTION;
@@ -5605,24 +6796,36 @@ enum dj_awk_role d_internal_function_words(
     // an extension's, in its own words
     if (host)
     {
-        d_internal_putf(_summary, "%s: ", _name);
-        d_internal_put(_summary, (host->phrase[0] != '\0')
-                                     ? host->phrase
-                                     : "a function of an extension");
-        d_internal_putf(_detail, "From dawk's %s extension, which a run "
-                                 "installs with -x %s. %s(%s)",
-                        host->extension, host->extension, _name,
+        d_internal_putf(_summary,
+                        "%s: ",
+                        _name);
+        d_internal_put(_summary,
+                       (host->phrase[0] != '\0')
+                           ? host->phrase
+                           : "a function of an extension");
+        d_internal_putf(_detail,
+                        "From dawk's %s extension, which a run "
+                        "installs with -x %s. %s(%s)",
+                        host->extension,
+                        host->extension,
+                        _name,
                         host->params);
-        d_internal_put(_detail, (host->sentence[0] != '\0') ? ": " : ".");
-        d_internal_put(_detail, host->sentence);
+        d_internal_put(_detail,
+                       (host->sentence[0] != '\0') ? ": " : ".");
+        d_internal_put(_detail,
+                       host->sentence);
 
         return D_AWK_ROLE_HOST_FUNCTION;
     }
 
-    d_internal_putf(_summary, "%s: no such function", _name);
-    d_internal_putf(_detail, "This program defines no function %s, and no "
-                             "extension of dawk has one: running the call "
-                             "stops with an error.", _name);
+    d_internal_putf(_summary,
+                    "%s: no such function",
+                    _name);
+    d_internal_putf(_detail,
+                    "This program defines no function %s, and no "
+                    "extension of dawk has one: running the call "
+                    "stops with an error.",
+                    _name);
 
     return D_AWK_ROLE_UNKNOWN_FUNCTION;
 }
@@ -5632,7 +6835,8 @@ d_internal_operator_token
   What an operator token says, given the node it belongs to.
 */
 static
-enum dj_awk_role d_internal_operator_token(
+enum dj_awk_role
+d_internal_operator_token(
     const struct dj_awk_explained_token* _token,
     const struct dj_awk_node*            _node,
     struct dj_internal_text*             _summary,
@@ -5650,211 +6854,301 @@ enum dj_awk_role d_internal_operator_token(
         case D_AWK_TOK_GT:
             if (printing)
             {
-                d_internal_put(_summary, ">: write to a file");
-                d_internal_put(_detail, "Sends what print writes to the "
-                                        "file named after it instead of "
-                                        "the screen. The file is emptied the "
-                                        "first time; later prints to it add "
-                                        "to it, until it is closed.");
+                d_internal_put(_summary,
+                               ">: write to a file");
+                d_internal_put(_detail,
+                               "Sends what print writes to the "
+                               "file named after it instead of "
+                               "the screen. The file is emptied the "
+                               "first time; later prints to it add "
+                               "to it, until it is closed.");
 
                 return D_AWK_ROLE_REDIRECTION;
             }
 
-            d_internal_put(_summary, ">: greater than");
-            d_internal_put(_detail, "True when the left side is greater than "
-                                    "the right. Two numbers, or text that "
-                                    "looks like numbers read from input, "
-                                    "compare as numbers; otherwise as text, "
-                                    "letter by letter.");
+            d_internal_put(_summary,
+                           ">: greater than");
+            d_internal_put(_detail,
+                           "True when the left side is greater than "
+                           "the right. Two numbers, or text that "
+                           "looks like numbers read from input, "
+                           "compare as numbers; otherwise as text, "
+                           "letter by letter.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_APPEND:
-            d_internal_put(_summary, ">>: add to the end of a file");
-            d_internal_put(_detail, "Sends what print writes to the end of "
-                                    "the file named after it, keeping what "
-                                    "the file held.");
+            d_internal_put(_summary,
+                           ">>: add to the end of a file");
+            d_internal_put(_detail,
+                           "Sends what print writes to the end of "
+                           "the file named after it, keeping what "
+                           "the file held.");
+
             return D_AWK_ROLE_REDIRECTION;
 
         case D_AWK_TOK_PIPE:
             if (reading)
             {
-                d_internal_put(_summary, "|: read a command's output");
-                d_internal_put(_detail, "Runs the command before it and lets "
-                                        "getline read its output, a line at a "
-                                        "time.");
+                d_internal_put(_summary,
+                               "|: read a command's output");
+                d_internal_put(_detail,
+                               "Runs the command before it and lets "
+                               "getline read its output, a line at a "
+                               "time.");
 
                 return D_AWK_ROLE_REDIRECTION;
             }
 
-            d_internal_put(_summary, "|: send to a command");
-            d_internal_put(_detail, "Runs the command named after it and "
-                                    "sends what print writes into it, as a "
-                                    "shell's pipe does: print | \"sort\" "
-                                    "sorts the lines printed.");
+            d_internal_put(_summary,
+                           "|: send to a command");
+            d_internal_put(_detail,
+                           "Runs the command named after it and "
+                           "sends what print writes into it, as a "
+                           "shell's pipe does: print | \"sort\" "
+                           "sorts the lines printed.");
+
             return D_AWK_ROLE_REDIRECTION;
 
         case D_AWK_TOK_LT:
             if (reading)
             {
-                d_internal_put(_summary, "<: read from a file");
-                d_internal_put(_detail, "Lets getline read the file named "
-                                        "after it, a line at a time, instead "
-                                        "of the input.");
+                d_internal_put(_summary,
+                               "<: read from a file");
+                d_internal_put(_detail,
+                               "Lets getline read the file named "
+                               "after it, a line at a time, instead "
+                               "of the input.");
 
                 return D_AWK_ROLE_REDIRECTION;
             }
 
-            d_internal_put(_summary, "<: less than");
-            d_internal_put(_detail, "True when the left side is less than the "
-                                    "right: as numbers where both are, as "
-                                    "text otherwise.");
+            d_internal_put(_summary,
+                           "<: less than");
+            d_internal_put(_detail,
+                           "True when the left side is less than the "
+                           "right: as numbers where both are, as "
+                           "text otherwise.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_LE:
-            d_internal_put(_summary, "<=: at most");
-            d_internal_put(_detail, "True when the left side is less than or "
-                                    "equal to the right.");
+            d_internal_put(_summary,
+                           "<=: at most");
+            d_internal_put(_detail,
+                           "True when the left side is less than or "
+                           "equal to the right.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_GE:
-            d_internal_put(_summary, ">=: at least");
-            d_internal_put(_detail, "True when the left side is greater than "
-                                    "or equal to the right.");
+            d_internal_put(_summary,
+                           ">=: at least");
+            d_internal_put(_detail,
+                           "True when the left side is greater than "
+                           "or equal to the right.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_EQ:
-            d_internal_put(_summary, "==: is equal to");
-            d_internal_put(_detail, "True when the two sides are the same: "
-                                    "as numbers where both are, as text "
-                                    "otherwise. One = sets; two compare.");
+            d_internal_put(_summary,
+                           "==: is equal to");
+            d_internal_put(_detail,
+                           "True when the two sides are the same: "
+                           "as numbers where both are, as text "
+                           "otherwise. One = sets; two compare.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_NE:
-            d_internal_put(_summary, "!=: is not equal to");
-            d_internal_put(_detail, "True when the two sides differ.");
+            d_internal_put(_summary,
+                           "!=: is not equal to");
+            d_internal_put(_detail,
+                           "True when the two sides differ.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_MATCH:
-            d_internal_put(_summary, "~: contains a match for");
-            d_internal_put(_detail, "True when the text on the left has a "
-                                    "match for the pattern on the right "
-                                    "anywhere in it.");
+            d_internal_put(_summary,
+                           "~: contains a match for");
+            d_internal_put(_detail,
+                           "True when the text on the left has a "
+                           "match for the pattern on the right "
+                           "anywhere in it.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_NOMATCH:
-            d_internal_put(_summary, "!~: has no match for");
-            d_internal_put(_detail, "True when the text on the left has no "
-                                    "match for the pattern on the right.");
+            d_internal_put(_summary,
+                           "!~: has no match for");
+            d_internal_put(_detail,
+                           "True when the text on the left has no "
+                           "match for the pattern on the right.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_AND:
-            d_internal_put(_summary, "&&: and");
-            d_internal_put(_detail, "True when both sides are true. When the "
-                                    "left is false the right is not even "
-                                    "worked out.");
+            d_internal_put(_summary,
+                           "&&: and");
+            d_internal_put(_detail,
+                           "True when both sides are true. When the "
+                           "left is false the right is not even "
+                           "worked out.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_OR:
-            d_internal_put(_summary, "||: or");
-            d_internal_put(_detail, "True when either side is true. When the "
-                                    "left is true the right is not worked "
-                                    "out.");
+            d_internal_put(_summary,
+                           "||: or");
+            d_internal_put(_detail,
+                           "True when either side is true. When the "
+                           "left is true the right is not worked "
+                           "out.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_NOT:
-            d_internal_put(_summary, "!: not");
-            d_internal_put(_detail, "Turns true into false and false into "
-                                    "true: !x is true when x is 0 or "
-                                    "empty.");
+            d_internal_put(_summary,
+                           "!: not");
+            d_internal_put(_detail,
+                           "Turns true into false and false into "
+                           "true: !x is true when x is 0 or "
+                           "empty.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_PLUS:
-            d_internal_put(_summary, "+: plus");
-            d_internal_put(_detail, "Adds two numbers; text is read as the "
-                                    "number it begins with, or 0.");
+            d_internal_put(_summary,
+                           "+: plus");
+            d_internal_put(_detail,
+                           "Adds two numbers; text is read as the "
+                           "number it begins with, or 0.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_MINUS:
-            d_internal_put(_summary, "-: minus");
-            d_internal_put(_detail, "Takes the right from the left, or, "
-                                    "before a single value, makes it "
-                                    "negative.");
+            d_internal_put(_summary,
+                           "-: minus");
+            d_internal_put(_detail,
+                           "Takes the right from the left, or, "
+                           "before a single value, makes it "
+                           "negative.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_STAR:
-            d_internal_put(_summary, "*: times");
-            d_internal_put(_detail, "Multiplies two numbers.");
+            d_internal_put(_summary,
+                           "*: times");
+            d_internal_put(_detail,
+                           "Multiplies two numbers.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_SLASH:
-            d_internal_put(_summary, "/: divided by");
-            d_internal_put(_detail, "Divides the left by the right, with any "
-                                    "fraction kept: 7 / 2 is 3.5. Dividing "
-                                    "by 0 stops the program with an error.");
+            d_internal_put(_summary,
+                           "/: divided by");
+            d_internal_put(_detail,
+                           "Divides the left by the right, with any "
+                           "fraction kept: 7 / 2 is 3.5. Dividing "
+                           "by 0 stops the program with an error.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_PERCENT:
-            d_internal_put(_summary, "%: remainder");
-            d_internal_put(_detail, "What is left over after dividing the "
-                                    "left by the right: 7 % 2 is 1, which is "
-                                    "how a program tells odd from even.");
+            d_internal_put(_summary,
+                           "%: remainder");
+            d_internal_put(_detail,
+                           "What is left over after dividing the "
+                           "left by the right: 7 % 2 is 1, which is "
+                           "how a program tells odd from even.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_CARET:
-            d_internal_put(_summary, "^: to the power of");
-            d_internal_put(_detail, "Raises the left to the power of the "
-                                    "right: 2 ^ 3 is 8.");
+            d_internal_put(_summary,
+                           "^: to the power of");
+            d_internal_put(_detail,
+                           "Raises the left to the power of the "
+                           "right: 2 ^ 3 is 8.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_ASSIGN:
-            d_internal_put(_summary, "=: set to");
-            d_internal_put(_detail, "Puts the value on the right into the "
-                                    "name, field or entry on the left. "
-                                    "(To compare, write ==.)");
+            d_internal_put(_summary,
+                           "=: set to");
+            d_internal_put(_detail,
+                           "Puts the value on the right into the "
+                           "name, field or entry on the left. "
+                           "(To compare, write ==.)");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_ADD_ASSIGN:
-            d_internal_put(_summary, "+=: add to");
-            d_internal_put(_detail, "x += y adds y to x: the same as "
-                                    "x = x + y.");
+            d_internal_put(_summary,
+                           "+=: add to");
+            d_internal_put(_detail,
+                           "x += y adds y to x: the same as "
+                           "x = x + y.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_SUB_ASSIGN:
-            d_internal_put(_summary, "-=: take from");
-            d_internal_put(_detail, "x -= y takes y from x.");
+            d_internal_put(_summary,
+                           "-=: take from");
+            d_internal_put(_detail,
+                           "x -= y takes y from x.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_MUL_ASSIGN:
-            d_internal_put(_summary, "*=: multiply by");
-            d_internal_put(_detail, "x *= y multiplies x by y.");
+            d_internal_put(_summary,
+                           "*=: multiply by");
+            d_internal_put(_detail,
+                           "x *= y multiplies x by y.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_DIV_ASSIGN:
-            d_internal_put(_summary, "/=: divide by");
-            d_internal_put(_detail, "x /= y divides x by y.");
+            d_internal_put(_summary,
+                           "/=: divide by");
+            d_internal_put(_detail,
+                           "x /= y divides x by y.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_MOD_ASSIGN:
-            d_internal_put(_summary, "%=: keep the remainder");
-            d_internal_put(_detail, "x %= y sets x to what is left after "
-                                    "dividing it by y.");
+            d_internal_put(_summary,
+                           "%=: keep the remainder");
+            d_internal_put(_detail,
+                           "x %= y sets x to what is left after "
+                           "dividing it by y.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_POW_ASSIGN:
-            d_internal_put(_summary, "^=: raise to the power");
-            d_internal_put(_detail, "x ^= y raises x to the power of y.");
+            d_internal_put(_summary,
+                           "^=: raise to the power");
+            d_internal_put(_detail,
+                           "x ^= y raises x to the power of y.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_INCR:
-            d_internal_put(_summary, "++: add 1");
-            d_internal_put(_detail, "Adds 1. After a name, x++ stands for "
-                                    "x's value before the 1 is added; "
-                                    "before it, ++x for the value after.");
+            d_internal_put(_summary,
+                           "++: add 1");
+            d_internal_put(_detail,
+                           "Adds 1. After a name, x++ stands for "
+                           "x's value before the 1 is added; "
+                           "before it, ++x for the value after.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         case D_AWK_TOK_DECR:
-            d_internal_put(_summary, "--: take 1");
-            d_internal_put(_detail, "Takes 1 away, as ++ adds it.");
+            d_internal_put(_summary,
+                           "--: take 1");
+            d_internal_put(_detail,
+                           "Takes 1 away, as ++ adds it.");
+
             return D_AWK_ROLE_ASSIGNMENT;
 
         default:
@@ -5867,7 +7161,8 @@ d_internal_punctuation_token
   What a bracket, a comma or a terminator says, given where it stands.
 */
 static
-enum dj_awk_role d_internal_punctuation_token(
+enum dj_awk_role
+d_internal_punctuation_token(
     struct dj_awk_explanation*           _ex,
     const struct dj_awk_explained_token* _token,
     size_t                               _item,
@@ -5893,62 +7188,80 @@ enum dj_awk_role d_internal_punctuation_token(
     {
         case D_AWK_TOK_LPAREN:
         case D_AWK_TOK_RPAREN:
-            d_internal_putf(_summary, "%s ", (_token->kind == D_AWK_TOK_LPAREN)
-                                                 ? "(" : ")");
+            d_internal_putf(_summary,
+                            "%s ",
+                            (_token->kind == D_AWK_TOK_LPAREN)
+                                ? "(" : ")");
 
             if (call)
             {
-                d_internal_put(_summary, "the values given to the function");
-                d_internal_put(_detail, "Parentheses after a function's name "
-                                        "hold the values it is given, apart "
-                                        "by commas.");
+                d_internal_put(_summary,
+                               "the values given to the function");
+                d_internal_put(_detail,
+                               "Parentheses after a function's name "
+                               "hold the values it is given, apart "
+                               "by commas.");
             }
             else if (head)
             {
-                d_internal_put(_summary, "around the condition");
-                d_internal_put(_detail, "The parentheses after if, while and "
-                                        "for hold what is tested, or the "
-                                        "loop's header.");
+                d_internal_put(_summary,
+                               "around the condition");
+                d_internal_put(_detail,
+                               "The parentheses after if, while and "
+                               "for hold what is tested, or the "
+                               "loop's header.");
             }
-            else if (strcmp(kind, "function") == 0)
+            else if (strcmp(kind,
+                            "function") == 0)
             {
-                d_internal_put(_summary, "the function's parameters");
-                d_internal_put(_detail, "The names a function's callers give "
-                                        "values to, and after them its own "
-                                        "working variables.");
+                d_internal_put(_summary,
+                               "the function's parameters");
+                d_internal_put(_detail,
+                               "The names a function's callers give "
+                               "values to, and after them its own "
+                               "working variables.");
             }
             else
             {
-                d_internal_put(_summary, "grouping");
-                d_internal_put(_detail, "Parentheses group what is inside, so "
-                                        "it is worked out first, as in "
-                                        "arithmetic: (1 + 2) * 3 is 9.");
+                d_internal_put(_summary,
+                               "grouping");
+                d_internal_put(_detail,
+                               "Parentheses group what is inside, so "
+                               "it is worked out first, as in "
+                               "arithmetic: (1 + 2) * 3 is 9.");
             }
 
             return D_AWK_ROLE_PUNCTUATION;
 
         case D_AWK_TOK_LBRACE:
         case D_AWK_TOK_RBRACE:
-            d_internal_put(_summary, (_token->kind == D_AWK_TOK_LBRACE)
-                                         ? "{ begins "
-                                         : "} ends ");
-            d_internal_put(_summary, (_item != D_AWK_EXPLAIN_NONE) &&
-                                     (_ex->items[_item].level ==
-                                      D_AWK_EXPLAIN_GROUP)
-                                         ? "the action"
-                                         : "a block of statements");
-            d_internal_put(_detail, "Braces hold statements that run "
-                                    "together: a rule's action, or what an "
-                                    "if or a loop runs.");
+            d_internal_put(_summary,
+                           (_token->kind == D_AWK_TOK_LBRACE)
+                               ? "{ begins "
+                               : "} ends ");
+            d_internal_put(_summary,
+                           (_item != D_AWK_EXPLAIN_NONE) &&
+                           (_ex->items[_item].level ==
+                            D_AWK_EXPLAIN_GROUP)
+                               ? "the action"
+                               : "a block of statements");
+            d_internal_put(_detail,
+                           "Braces hold statements that run "
+                           "together: a rule's action, or what an "
+                           "if or a loop runs.");
+
             return D_AWK_ROLE_PUNCTUATION;
 
         case D_AWK_TOK_LBRACKET:
         case D_AWK_TOK_RBRACKET:
-            d_internal_put(_summary, "[ ] the key of an array's entry");
-            d_internal_put(_detail, "Square brackets after an array's name "
-                                    "hold the key of the entry meant: "
-                                    "count[\"apple\"] is the entry for "
-                                    "apple.");
+            d_internal_put(_summary,
+                           "[ ] the key of an array's entry");
+            d_internal_put(_detail,
+                           "Square brackets after an array's name "
+                           "hold the key of the entry meant: "
+                           "count[\"apple\"] is the entry for "
+                           "apple.");
+
             return D_AWK_ROLE_PUNCTUATION;
 
         case D_AWK_TOK_COMMA:
@@ -5956,73 +7269,96 @@ enum dj_awk_role d_internal_punctuation_token(
                  ( (_node->kind == D_AWK_N_PRINT) ||
                    (_node->kind == D_AWK_N_PRINTF) ) )
             {
-                d_internal_put(_summary, ", next value to print");
-                d_internal_put(_detail, "Separates print's values. print "
-                                        "writes the output field separator "
-                                        "(OFS, a space) between them; to join "
-                                        "values with nothing between, leave "
-                                        "out the comma.");
+                d_internal_put(_summary,
+                               ", next value to print");
+                d_internal_put(_detail,
+                               "Separates print's values. print "
+                               "writes the output field separator "
+                               "(OFS, a space) between them; to join "
+                               "values with nothing between, leave "
+                               "out the comma.");
             }
             else if (call)
             {
-                d_internal_put(_summary, ", next value given");
-                d_internal_put(_detail, "Separates the values given to a "
-                                        "function.");
+                d_internal_put(_summary,
+                               ", next value given");
+                d_internal_put(_detail,
+                               "Separates the values given to a "
+                               "function.");
             }
-            else if (strcmp(kind, "range") == 0)
+            else if (strcmp(kind,
+                            "range") == 0)
             {
-                d_internal_put(_summary, ", through");
-                d_internal_put(_detail, "Two patterns with a comma between "
-                                        "make a range: from a line where the "
-                                        "first holds through the next line "
-                                        "where the second does.");
+                d_internal_put(_summary,
+                               ", through");
+                d_internal_put(_detail,
+                               "Two patterns with a comma between "
+                               "make a range: from a line where the "
+                               "first holds through the next line "
+                               "where the second does.");
             }
-            else if (strcmp(kind, "function") == 0)
+            else if (strcmp(kind,
+                            "function") == 0)
             {
-                d_internal_put(_summary, ", next parameter");
-                d_internal_put(_detail, "Separates a function's parameters.");
+                d_internal_put(_summary,
+                               ", next parameter");
+                d_internal_put(_detail,
+                               "Separates a function's parameters.");
             }
             else
             {
-                d_internal_put(_summary, ", next part of the key");
-                d_internal_put(_detail, "Separates the parts of a key, which "
-                                        "are joined with SUBSEP: a[i, j] is "
-                                        "one entry, for i and j together.");
+                d_internal_put(_summary,
+                               ", next part of the key");
+                d_internal_put(_detail,
+                               "Separates the parts of a key, which "
+                               "are joined with SUBSEP: a[i, j] is "
+                               "one entry, for i and j together.");
             }
 
             return D_AWK_ROLE_PUNCTUATION;
 
         case D_AWK_TOK_QUESTION:
         case D_AWK_TOK_COLON:
-            d_internal_put(_summary, (_token->kind == D_AWK_TOK_QUESTION)
-                                         ? "? if so"
-                                         : ": otherwise");
-            d_internal_put(_detail, "test ? a : b is a when the test is true "
-                                    "and b when it is not.");
+            d_internal_put(_summary,
+                           (_token->kind == D_AWK_TOK_QUESTION)
+                               ? "? if so"
+                               : ": otherwise");
+            d_internal_put(_detail,
+                           "test ? a : b is a when the test is true "
+                           "and b when it is not.");
+
             return D_AWK_ROLE_OPERATOR;
 
         case D_AWK_TOK_SEMI:
             if ( (_node) &&
                  (_node->kind == D_AWK_N_FOR) )
             {
-                d_internal_put(_summary, "; between the loop's parts");
-                d_internal_put(_detail, "Separates a for loop's three parts: "
-                                        "what to do first, what to test "
-                                        "before each round, what to do after "
-                                        "each.");
+                d_internal_put(_summary,
+                               "; between the loop's parts");
+                d_internal_put(_detail,
+                               "Separates a for loop's three parts: "
+                               "what to do first, what to test "
+                               "before each round, what to do after "
+                               "each.");
 
                 return D_AWK_ROLE_PUNCTUATION;
             }
 
-            d_internal_put(_summary, "; end of a statement");
-            d_internal_put(_detail, "A semicolon ends a statement, as a line "
-                                    "break does, so another can follow on "
-                                    "the same line.");
+            d_internal_put(_summary,
+                           "; end of a statement");
+            d_internal_put(_detail,
+                           "A semicolon ends a statement, as a line "
+                           "break does, so another can follow on "
+                           "the same line.");
+
             return D_AWK_ROLE_TERMINATOR;
 
         case D_AWK_TOK_NEWLINE:
-            d_internal_put(_summary, "end of a statement");
-            d_internal_put(_detail, "This line break ends a statement.");
+            d_internal_put(_summary,
+                           "end of a statement");
+            d_internal_put(_detail,
+                           "This line break ends a statement.");
+
             return D_AWK_ROLE_TERMINATOR;
 
         default:
@@ -6035,15 +7371,16 @@ d_internal_keyword_token
   What a keyword says; `in` and getline by where they stand.
 */
 static
-enum dj_awk_role d_internal_keyword_token(
+enum dj_awk_role
+d_internal_keyword_token(
     const struct dj_awk_explanation*     _ex,
     const struct dj_awk_explained_token* _token,
     struct dj_internal_text*             _summary,
     struct dj_internal_text*             _detail
 )
 {
-    const size_t length = _token->end - _token->start;
-    char         name[16];
+    const size_t length   = _token->end - _token->start;
+    char         name[16] = {0};
 
     // keywords are short; anything longer is not one
     if (length >= sizeof(name))
@@ -6051,17 +7388,23 @@ enum dj_awk_role d_internal_keyword_token(
         return D_AWK_ROLE_KEYWORD;
     }
 
-    memcpy(name, &_ex->source[_token->start], length);
+    memcpy(name,
+           &_ex->source[_token->start],
+           length);
     name[length] = '\0';
 
     const struct dj_internal_word* const word =
-        d_internal_word_of(g_keywords, D_INTERNAL_COUNT_OF(g_keywords), name);
+        d_internal_word_of(g_keywords,
+                           D_INTERNAL_COUNT_OF(g_keywords),
+                           name);
 
     // the words for the keyword
     if (word)
     {
-        d_internal_put(_summary, word->summary);
-        d_internal_put(_detail, word->detail);
+        d_internal_put(_summary,
+                       word->summary);
+        d_internal_put(_detail,
+                       word->detail);
     }
 
     return ( (_token->kind == D_AWK_TOK_BEGIN) ||
@@ -6075,24 +7418,30 @@ d_internal_say_token
   A token's role and words, from its kind and the innermost item holding it.
 */
 static
-void d_internal_say_token(
+void
+d_internal_say_token(
     struct dj_awk_explanation* _ex,
     size_t                     _index
 )
 {
-    struct dj_awk_explained_token* const token = &_ex->tokens[_index];
-    const size_t                         item  =
-        d_internal_innermost(_ex, token->start, token->end);
-    const struct dj_awk_node*            outer = NULL;
-    const struct dj_awk_node* const      node  =
-        d_internal_node_at(_ex, item, &outer);
-    const size_t                         scope =
-        d_internal_function_of_group(_ex, item);
-    const char* const                    text  = &_ex->source[token->start];
-    const size_t                         size  = token->end - token->start;
-    struct dj_internal_text              sum   = { NULL, 0u, 0u, false };
-    struct dj_internal_text              det   = { NULL, 0u, 0u, false };
-    char                                 name[128];
+    struct dj_awk_explained_token* const token     = &_ex->tokens[_index];
+    const size_t                         item      =
+        d_internal_innermost(_ex,
+                             token->start,
+                             token->end);
+    const struct dj_awk_node*            outer     = NULL;
+    const struct dj_awk_node* const      node      =
+        d_internal_node_at(_ex,
+                           item,
+                           &outer);
+    const size_t                         scope     =
+        d_internal_function_of_group(_ex,
+                                     item);
+    const char* const                    text      = &_ex->source[token->start];
+    const size_t                         size      = token->end - token->start;
+    struct dj_internal_text              sum       = { NULL, 0u, 0u, false };
+    struct dj_internal_text              det       = { NULL, 0u, 0u, false };
+    char                                 name[128] = {0};
 
     token->item = item;
 
@@ -6107,7 +7456,9 @@ void d_internal_say_token(
     // a name's text, terminated, for the tables
     if (size < sizeof(name))
     {
-        memcpy(name, text, size);
+        memcpy(name,
+               text,
+               size);
         name[size] = '\0';
     }
     else
@@ -6120,25 +7471,37 @@ void d_internal_say_token(
         case D_AWK_TOK_EOF:
             // the only tokens of this kind kept are comments
             token->role = D_AWK_ROLE_COMMENT;
-            d_internal_put(&sum, "# a comment");
-            d_internal_put(&det, "A note for people reading the program: "
-                                 "dawk ignores everything from # to the end "
-                                 "of the line.");
+            d_internal_put(&sum,
+                           "# a comment");
+            d_internal_put(&det,
+                           "A note for people reading the program: "
+                           "dawk ignores everything from # to the end "
+                           "of the line.");
             break;
 
         case D_AWK_TOK_NUMBER:
             token->role = D_AWK_ROLE_NUMBER;
-            d_internal_put(&sum, "the number ");
-            d_internal_put_n(&sum, text, size);
-            d_internal_put(&det, "A number written into the program.");
+            d_internal_put(&sum,
+                           "the number ");
+            d_internal_put_n(&sum,
+                             text,
+                             size);
+            d_internal_put(&det,
+                           "A number written into the program.");
             break;
 
         case D_AWK_TOK_STRING:
             token->role = D_AWK_ROLE_STRING;
-            d_internal_put(&sum, "the text ");
-            d_internal_put_n(&sum, text, size);
-            d_internal_put(&det, "Text, written between double quotes.");
-            d_internal_escapes(&det, text, size);
+            d_internal_put(&sum,
+                           "the text ");
+            d_internal_put_n(&sum,
+                             text,
+                             size);
+            d_internal_put(&det,
+                           "Text, written between double quotes.");
+            d_internal_escapes(&det,
+                               text,
+                               size);
 
             // a format, or a pattern, says what it lays out or matches
             if ( (outer) &&
@@ -6148,25 +7511,35 @@ void d_internal_say_token(
                      (outer->list[0] == node) ) ||
                    ( (outer->kind == D_AWK_N_BUILTIN) &&
                      (outer->text) &&
-                     (strcmp(outer->text, "sprintf") == 0) &&
+                     (strcmp(outer->text,
+                             "sprintf") == 0) &&
                      (outer->count > 0u) &&
                      (outer->list[0] == node) ) ) )
             {
-                d_internal_format_detail(&det, node->text, node->length);
+                d_internal_format_detail(&det,
+                                         node->text,
+                                         node->length);
             }
             else if ( (node) &&
-                      (d_internal_is_pattern_argument(outer, node)) )
+                      (d_internal_is_pattern_argument(outer,
+                                                      node)) )
             {
-                d_internal_put(&det, " Here it is read as a pattern. ");
-                d_internal_regex_detail(&det, node->text, node->length);
+                d_internal_put(&det,
+                               " Here it is read as a pattern. ");
+                d_internal_regex_detail(&det,
+                                        node->text,
+                                        node->length);
             }
 
             break;
 
         case D_AWK_TOK_ERE:
             token->role = D_AWK_ROLE_REGEX;
-            d_internal_put(&sum, "the pattern ");
-            d_internal_put_n(&sum, text, size);
+            d_internal_put(&sum,
+                           "the pattern ");
+            d_internal_put_n(&sum,
+                             text,
+                             size);
 
             // the pattern's text is between its slashes
             d_internal_regex_detail(&det,
@@ -6176,42 +7549,57 @@ void d_internal_say_token(
             // a pattern alone tests the line
             if ( (!outer) ||
                  ( (outer->kind != D_AWK_N_MATCH) &&
-                   (!d_internal_is_pattern_argument(outer, node)) ) )
+                   (!d_internal_is_pattern_argument(outer,
+                                                    node)) ) )
             {
-                d_internal_putf(&det, " Standing alone, as here, it tests "
-                                      "the whole %s: /x/ is short for $0 ~ "
-                                      "/x/.", d_internal_line_word(_ex));
+                d_internal_putf(&det,
+                                " Standing alone, as here, it tests "
+                                "the whole %s: /x/ is short for $0 ~ "
+                                "/x/.",
+                                d_internal_line_word(_ex));
             }
 
             break;
 
         case D_AWK_TOK_NAME:
-            token->role = d_internal_name_words(_ex, scope, name, &sum, &det);
+            token->role = d_internal_name_words(_ex,
+                                                scope,
+                                                name,
+                                                &sum,
+                                                &det);
             break;
 
         case D_AWK_TOK_FUNC_NAME:
-            token->role = d_internal_function_words(_ex, name, &sum, &det);
+            token->role = d_internal_function_words(_ex,
+                                                    name,
+                                                    &sum,
+                                                    &det);
             break;
 
         case D_AWK_TOK_BUILTIN:
         {
             const struct dj_internal_word* const word =
-                d_internal_word_of(g_builtins, D_INTERNAL_COUNT_OF(g_builtins),
+                d_internal_word_of(g_builtins,
+                                   D_INTERNAL_COUNT_OF(g_builtins),
                                    name);
 
             token->role = D_AWK_ROLE_BUILTIN_FUNCTION;
-            d_internal_put(&sum, (word) ? word->summary : name);
-            d_internal_put(&det, (word) ? word->detail : "");
+            d_internal_put(&sum,
+                           (word) ? word->summary : name);
+            d_internal_put(&det,
+                           (word) ? word->detail : "");
             break;
         }
 
         case D_AWK_TOK_DOLLAR:
             token->role = D_AWK_ROLE_FIELD;
-            d_internal_put(&sum, "$: a field");
-            d_internal_putf(&det, "A field is one of the pieces a %s is "
-                                  "split into, at the field separator (FS: "
-                                  "blanks unless set). $1 is the first, $NF "
-                                  "the last, $0 the whole %s.",
+            d_internal_put(&sum,
+                           "$: a field");
+            d_internal_putf(&det,
+                            "A field is one of the pieces a %s is "
+                            "split into, at the field separator (FS: "
+                            "blanks unless set). $1 is the first, $NF "
+                            "the last, $0 the whole %s.",
                             d_internal_line_word(_ex),
                             d_internal_line_word(_ex));
 
@@ -6219,9 +7607,13 @@ void d_internal_say_token(
             if ( (node) &&
                  (node->kind == D_AWK_N_FIELD) )
             {
-                d_internal_put(&det, " Here: ");
-                d_internal_value(_ex, &det, node);
-                d_internal_put(&det, ".");
+                d_internal_put(&det,
+                               " Here: ");
+                d_internal_value(_ex,
+                                 &det,
+                                 node);
+                d_internal_put(&det,
+                               ".");
             }
 
             break;
@@ -6245,7 +7637,10 @@ void d_internal_say_token(
         case D_AWK_TOK_PRINT:
         case D_AWK_TOK_PRINTF:
         case D_AWK_TOK_GETLINE:
-            token->role = d_internal_keyword_token(_ex, token, &sum, &det);
+            token->role = d_internal_keyword_token(_ex,
+                                                   token,
+                                                   &sum,
+                                                   &det);
             break;
 
         case D_AWK_TOK_LPAREN:
@@ -6259,17 +7654,26 @@ void d_internal_say_token(
         case D_AWK_TOK_COLON:
         case D_AWK_TOK_SEMI:
         case D_AWK_TOK_NEWLINE:
-            token->role = d_internal_punctuation_token(_ex, token, item, node,
-                                                       &sum, &det);
+            token->role = d_internal_punctuation_token(_ex,
+                                                       token,
+                                                       item,
+                                                       node,
+                                                       &sum,
+                                                       &det);
             break;
 
         default:
-            token->role = d_internal_operator_token(token, node, &sum, &det);
+            token->role = d_internal_operator_token(token,
+                                                    node,
+                                                    &sum,
+                                                    &det);
             break;
     }
 
-    token->summary = d_internal_keep(_ex, &sum);
-    token->detail  = d_internal_keep(_ex, &det);
+    token->summary = d_internal_keep(_ex,
+                                     &sum);
+    token->detail  = d_internal_keep(_ex,
+                                     &det);
 
     return;
 }
@@ -6284,7 +7688,8 @@ d_internal_token_said
   A token kind's name, as the parser gives it, said for a reader.
 */
 static
-const char* d_internal_token_said(
+const char*
+d_internal_token_said(
     const char* _name,
     size_t      _length
 )
@@ -6316,7 +7721,9 @@ const char* d_internal_token_said(
     {
         // a name the table knows is said by it
         if ( (strlen(said[at].name) == _length) &&
-             (strncmp(said[at].name, _name, _length) == 0) )
+             (strncmp(said[at].name,
+                      _name,
+                      _length) == 0) )
         {
             return said[at].said;
         }
@@ -6330,100 +7737,136 @@ d_internal_plain_error
   The parser's diagnostic said for someone who does not write programs.
 */
 static
-void d_internal_plain_error(
+void
+d_internal_plain_error(
     struct dj_awk_explanation* _ex,
     const char*                _message
 )
 {
-    struct dj_internal_text t = { NULL, 0u, 0u, false };
-    const char*             what = strstr(_message, "syntax error: ");
+    struct dj_internal_text t    = { NULL, 0u, 0u, false };
+    const char*             what = strstr(_message,
+                                          "syntax error: ");
 
     what = (what) ? (what + strlen("syntax error: ")) : _message;
 
-    d_internal_putf(&t, "dawk could not read the program at line %lu, "
-                        "column %lu: ",
+    d_internal_putf(&t,
+                    "dawk could not read the program at line %lu, "
+                    "column %lu: ",
                     (unsigned long)_ex->error_line,
                     (unsigned long)_ex->error_column);
 
     // "expected X, found Y": something missing or out of place
-    if (strncmp(what, "expected ", 9u) == 0)
+    if (strncmp(what,
+                "expected ",
+                9u) == 0)
     {
-        const char* const found = strstr(what, ", found ");
+        const char* const found = strstr(what,
+                                         ", found ");
 
         if (found)
         {
             const char* const wanted     = what + 9u;
             const char* const wanted_say =
-                d_internal_token_said(wanted, (size_t)(found - wanted));
+                d_internal_token_said(wanted,
+                                      (size_t)(found - wanted));
             const char* const got        = found + 8u;
             const char* const got_say    =
-                d_internal_token_said(got, strlen(got));
+                d_internal_token_said(got,
+                                      strlen(got));
 
-            d_internal_put(&t, "something is missing or out of place. It "
-                               "expected ");
+            d_internal_put(&t,
+                           "something is missing or out of place. It "
+                           "expected ");
 
             // each said plainly where it can be
             if (wanted_say)
             {
-                d_internal_put(&t, wanted_say);
+                d_internal_put(&t,
+                               wanted_say);
             }
             else
             {
-                d_internal_put_n(&t, wanted, (size_t)(found - wanted));
+                d_internal_put_n(&t,
+                                 wanted,
+                                 (size_t)(found - wanted));
             }
 
-            d_internal_put(&t, " but found ");
-            d_internal_put(&t, (got_say) ? got_say : got);
-            d_internal_put(&t, ".");
+            d_internal_put(&t,
+                           " but found ");
+            d_internal_put(&t,
+                           (got_say) ? got_say : got);
+            d_internal_put(&t,
+                           ".");
         }
-        else if (strcmp(what, "expected an expression") == 0)
+        else if (strcmp(what,
+                        "expected an expression") == 0)
         {
-            d_internal_put(&t, "a value is missing here: a number, a text "
-                               "in quotes, a name, or a field such as $1.");
+            d_internal_put(&t,
+                           "a value is missing here: a number, a text "
+                           "in quotes, a name, or a field such as $1.");
         }
         else
         {
-            d_internal_put(&t, what);
-            d_internal_put(&t, ".");
+            d_internal_put(&t,
+                           what);
+            d_internal_put(&t,
+                           ".");
         }
     }
-    else if (strncmp(what, "expected a newline or ; before", 30u) == 0)
+    else if (strncmp(what,
+                     "expected a newline or ; before",
+                     30u) == 0)
     {
-        d_internal_put(&t, "two statements run together. Put a ; or start "
-                           "a new line between them.");
+        d_internal_put(&t,
+                       "two statements run together. Put a ; or start "
+                       "a new line between them.");
     }
-    else if (strstr(what, "unterminated string"))
+    else if (strstr(what,
+                    "unterminated string"))
     {
-        d_internal_put(&t, "a text in quotes has no closing \".");
+        d_internal_put(&t,
+                       "a text in quotes has no closing \".");
     }
-    else if (strstr(what, "unterminated regular expression"))
+    else if (strstr(what,
+                    "unterminated regular expression"))
     {
-        d_internal_put(&t, "a pattern begun with / has no closing /.");
+        d_internal_put(&t,
+                       "a pattern begun with / has no closing /.");
     }
-    else if (strstr(what, "BEGIN and END require an action"))
+    else if (strstr(what,
+                    "BEGIN and END require an action"))
     {
-        d_internal_put(&t, "BEGIN and END need an action in braces, as in "
-                           "BEGIN { print \"hello\" }.");
+        d_internal_put(&t,
+                       "BEGIN and END need an action in braces, as in "
+                       "BEGIN { print \"hello\" }.");
     }
-    else if (strstr(what, "called with too few arguments"))
+    else if (strstr(what,
+                    "called with too few arguments"))
     {
-        d_internal_put(&t, "a builtin function is given too few values in "
-                           "its parentheses.");
+        d_internal_put(&t,
+                       "a builtin function is given too few values in "
+                       "its parentheses.");
     }
-    else if (strstr(what, "called with too many arguments"))
+    else if (strstr(what,
+                    "called with too many arguments"))
     {
-        d_internal_put(&t, "a builtin function is given too many values in "
-                           "its parentheses.");
+        d_internal_put(&t,
+                       "a builtin function is given too many values in "
+                       "its parentheses.");
     }
-    else if (strstr(what, "requires a variable or field"))
+    else if (strstr(what,
+                    "requires a variable or field"))
     {
-        d_internal_put(&t, "only a name, a field or an array's entry can be "
-                           "changed here.");
+        d_internal_put(&t,
+                       "only a name, a field or an array's entry can be "
+                       "changed here.");
     }
     else
     {
-        d_internal_put(&t, what);
-        d_internal_put(&t, ".");
+        d_internal_put(&t,
+                       what);
+        d_internal_put(&t,
+                       ".");
     }
 
     _ex->error_plain = t.data;
@@ -6436,12 +7879,14 @@ d_internal_take_error
   Records the parser's diagnostic, and where it points.
 */
 static
-void d_internal_take_error(
+void
+d_internal_take_error(
     struct dj_awk_explanation* _ex
 )
 {
     const char* const message = d_awk_parse_error();
-    const char*       place   = (message) ? strchr(message, ':') : NULL;
+    const char*       place   = (message) ? strchr(message,
+                                                   ':') : NULL;
     const size_t      length  = (message) ? strlen(message) : 0u;
 
     _ex->error = malloc(length + 1u);
@@ -6454,20 +7899,28 @@ void d_internal_take_error(
         return;
     }
 
-    memcpy(_ex->error, (message) ? message : "", length + 1u);
+    memcpy(_ex->error,
+           (message) ? message : "",
+           length + 1u);
 
     // "-:line:column: syntax error: what"
     if (place)
     {
         char* rest = NULL;
 
-        _ex->error_line   = (size_t)strtoul(place + 1, &rest, 10);
-        _ex->error_column = ( (rest) && (*rest == ':') )
-                                ? (size_t)strtoul(rest + 1, NULL, 10)
+        _ex->error_line   = (size_t)strtoul(place + 1,
+                                            &rest,
+                                            10);
+        _ex->error_column = ( (rest)         &&
+                              (*rest == ':') )
+                                ? (size_t)strtoul(rest + 1,
+                                                  NULL,
+                                                  10)
                                 : 0u;
     }
 
-    d_internal_plain_error(_ex, (message) ? message : "");
+    d_internal_plain_error(_ex,
+                           (message) ? message : "");
 
     return;
 }
@@ -6483,12 +7936,14 @@ d_internal_json_string
 escaped.
 */
 static
-void d_internal_json_string(
+void
+d_internal_json_string(
     struct dj_internal_text* _t,
     const char*              _text
 )
 {
-    d_internal_put(_t, "\"");
+    d_internal_put(_t,
+                   "\"");
 
     for (const char* at = (_text) ? _text : ""; *at != '\0'; ++at)
     {
@@ -6497,31 +7952,40 @@ void d_internal_json_string(
         // what JSON cannot hold bare is escaped
         if (ch == '"')
         {
-            d_internal_put(_t, "\\\"");
+            d_internal_put(_t,
+                           "\\\"");
         }
         else if (ch == '\\')
         {
-            d_internal_put(_t, "\\\\");
+            d_internal_put(_t,
+                           "\\\\");
         }
         else if (ch == '\n')
         {
-            d_internal_put(_t, "\\n");
+            d_internal_put(_t,
+                           "\\n");
         }
         else if (ch == '\t')
         {
-            d_internal_put(_t, "\\t");
+            d_internal_put(_t,
+                           "\\t");
         }
         else if (ch < 0x20u)
         {
-            d_internal_putf(_t, "\\u%04x", (unsigned)ch);
+            d_internal_putf(_t,
+                            "\\u%04x",
+                            (unsigned)ch);
         }
         else
         {
-            d_internal_put_n(_t, at, 1u);
+            d_internal_put_n(_t,
+                             at,
+                             1u);
         }
     }
 
-    d_internal_put(_t, "\"");
+    d_internal_put(_t,
+                   "\"");
 
     return;
 }
@@ -6531,7 +7995,8 @@ d_internal_json_index
   An index as JSON: a number, or -1 for none.
 */
 static
-void d_internal_json_index(
+void
+d_internal_json_index(
     struct dj_internal_text* _t,
     size_t                   _index
 )
@@ -6539,11 +8004,14 @@ void d_internal_json_index(
     // none is -1, which no index is
     if (_index == D_AWK_EXPLAIN_NONE)
     {
-        d_internal_put(_t, "-1");
+        d_internal_put(_t,
+                       "-1");
     }
     else
     {
-        d_internal_putf(_t, "%lu", (unsigned long)_index);
+        d_internal_putf(_t,
+                        "%lu",
+                        (unsigned long)_index);
     }
 
     return;
@@ -6553,7 +8021,8 @@ void d_internal_json_index(
 d_awk_explain_json
   The explanation as JSON.
 */
-char* d_awk_explain_json(
+char*
+d_awk_explain_json(
     const struct dj_awk_explanation* _explanation,
     size_t*                          _out_length
 )
@@ -6566,99 +8035,140 @@ char* d_awk_explain_json(
         return NULL;
     }
 
-    d_internal_putf(&t, "{\"ok\":%s,\"error\":",
+    d_internal_putf(&t,
+                    "{\"ok\":%s,\"error\":",
                     (_explanation->program) ? "true" : "false");
 
     // the error, when there is one
     if (_explanation->error)
     {
-        d_internal_put(&t, "{\"message\":");
-        d_internal_json_string(&t, _explanation->error);
-        d_internal_put(&t, ",\"plain\":");
-        d_internal_json_string(&t, _explanation->error_plain);
-        d_internal_putf(&t, ",\"line\":%lu,\"column\":%lu}",
+        d_internal_put(&t,
+                       "{\"message\":");
+        d_internal_json_string(&t,
+                               _explanation->error);
+        d_internal_put(&t,
+                       ",\"plain\":");
+        d_internal_json_string(&t,
+                               _explanation->error_plain);
+        d_internal_putf(&t,
+                        ",\"line\":%lu,\"column\":%lu}",
                         (unsigned long)_explanation->error_line,
                         (unsigned long)_explanation->error_column);
     }
     else
     {
-        d_internal_put(&t, "null");
+        d_internal_put(&t,
+                       "null");
     }
 
-    d_internal_putf(&t, ",\"readsInput\":%s,\"needs\":[",
+    d_internal_putf(&t,
+                    ",\"readsInput\":%s,\"needs\":[",
                     (_explanation->reads_input) ? "true" : "false");
 
     for (size_t at = 0u; at < _explanation->need_count; ++at)
     {
-        d_internal_put(&t, (at > 0u) ? "," : "");
-        d_internal_json_string(&t, _explanation->needs[at]);
+        d_internal_put(&t,
+                       (at > 0u) ? "," : "");
+        d_internal_json_string(&t,
+                               _explanation->needs[at]);
     }
 
-    d_internal_put(&t, "],\"notes\":[");
+    d_internal_put(&t,
+                   "],\"notes\":[");
 
     for (size_t at = 0u; at < _explanation->note_count; ++at)
     {
-        d_internal_put(&t, (at > 0u) ? "," : "");
-        d_internal_json_string(&t, _explanation->notes[at]);
+        d_internal_put(&t,
+                       (at > 0u) ? "," : "");
+        d_internal_json_string(&t,
+                               _explanation->notes[at]);
     }
 
-    d_internal_put(&t, "],\"tokens\":[");
+    d_internal_put(&t,
+                   "],\"tokens\":[");
 
     for (size_t at = 0u; at < _explanation->token_count; ++at)
     {
         const struct dj_awk_explained_token* const token =
             &_explanation->tokens[at];
 
-        d_internal_putf(&t, "%s{\"start\":%lu,\"end\":%lu,\"line\":%lu,"
-                            "\"column\":%lu,\"role\":",
+        d_internal_putf(&t,
+                        "%s{\"start\":%lu,\"end\":%lu,\"line\":%lu,"
+                        "\"column\":%lu,\"role\":",
                         (at > 0u) ? "," : "",
                         (unsigned long)token->start,
                         (unsigned long)token->end,
                         (unsigned long)token->line,
                         (unsigned long)token->column);
-        d_internal_json_string(&t, d_awk_role_name(token->role));
-        d_internal_put(&t, ",\"item\":");
-        d_internal_json_index(&t, token->item);
-        d_internal_put(&t, ",\"summary\":");
-        d_internal_json_string(&t, token->summary);
-        d_internal_put(&t, ",\"detail\":");
-        d_internal_json_string(&t, token->detail);
-        d_internal_put(&t, "}");
+        d_internal_json_string(&t,
+                               d_awk_role_name(token->role));
+        d_internal_put(&t,
+                       ",\"item\":");
+        d_internal_json_index(&t,
+                              token->item);
+        d_internal_put(&t,
+                       ",\"summary\":");
+        d_internal_json_string(&t,
+                               token->summary);
+        d_internal_put(&t,
+                       ",\"detail\":");
+        d_internal_json_string(&t,
+                               token->detail);
+        d_internal_put(&t,
+                       "}");
     }
 
-    d_internal_put(&t, "],\"items\":[");
+    d_internal_put(&t,
+                   "],\"items\":[");
 
     for (size_t at = 0u; at < _explanation->item_count; ++at)
     {
         const struct dj_awk_explained_item* const item =
             &_explanation->items[at];
 
-        d_internal_putf(&t, "%s{\"level\":", (at > 0u) ? "," : "");
-        d_internal_json_string(&t, d_awk_explain_level_name(item->level));
-        d_internal_put(&t, ",\"stage\":");
-        d_internal_json_string(&t, d_awk_explain_stage_name(item->stage));
-        d_internal_put(&t, ",\"parent\":");
-        d_internal_json_index(&t, item->parent);
-        d_internal_putf(&t, ",\"group\":%lu,\"depth\":%lu,\"start\":%lu,"
-                            "\"end\":%lu,\"line\":%lu,\"column\":%lu,"
-                            "\"kind\":",
+        d_internal_putf(&t,
+                        "%s{\"level\":",
+                        (at > 0u) ? "," : "");
+        d_internal_json_string(&t,
+                               d_awk_explain_level_name(item->level));
+        d_internal_put(&t,
+                       ",\"stage\":");
+        d_internal_json_string(&t,
+                               d_awk_explain_stage_name(item->stage));
+        d_internal_put(&t,
+                       ",\"parent\":");
+        d_internal_json_index(&t,
+                              item->parent);
+        d_internal_putf(&t,
+                        ",\"group\":%lu,\"depth\":%lu,\"start\":%lu,"
+                        "\"end\":%lu,\"line\":%lu,\"column\":%lu,"
+                        "\"kind\":",
                         (unsigned long)item->group,
                         (unsigned long)item->depth,
                         (unsigned long)item->start,
                         (unsigned long)item->end,
                         (unsigned long)item->line,
                         (unsigned long)item->column);
-        d_internal_json_string(&t, item->kind);
-        d_internal_put(&t, ",\"title\":");
-        d_internal_json_string(&t, item->title);
-        d_internal_put(&t, ",\"summary\":");
-        d_internal_json_string(&t, item->summary);
-        d_internal_put(&t, ",\"detail\":");
-        d_internal_json_string(&t, item->detail);
-        d_internal_put(&t, "}");
+        d_internal_json_string(&t,
+                               item->kind);
+        d_internal_put(&t,
+                       ",\"title\":");
+        d_internal_json_string(&t,
+                               item->title);
+        d_internal_put(&t,
+                       ",\"summary\":");
+        d_internal_json_string(&t,
+                               item->summary);
+        d_internal_put(&t,
+                       ",\"detail\":");
+        d_internal_json_string(&t,
+                               item->detail);
+        d_internal_put(&t,
+                       "}");
     }
 
-    d_internal_put(&t, "]}");
+    d_internal_put(&t,
+                   "]}");
 
     // a text that could not grow is no text
     if (t.failed)
@@ -6681,7 +8191,8 @@ d_awk_explain_text
   The storyboard in words: each panel's title and its beats, numbered and
 nested.
 */
-char* d_awk_explain_text(
+char*
+d_awk_explain_text(
     const struct dj_awk_explanation* _explanation,
     size_t*                          _out_length
 )
@@ -6694,19 +8205,23 @@ char* d_awk_explain_text(
         return NULL;
     }
 
-    d_internal_put(&t, "");
+    d_internal_put(&t,
+                   "");
 
     // a program dawk could not read is its error; an empty one, empty
     if (!_explanation->program)
     {
-        d_internal_put(&t, (_explanation->error_plain)
-                               ? _explanation->error_plain
-                               : "dawk could not read the program.");
-        d_internal_put(&t, "\n");
+        d_internal_put(&t,
+                       (_explanation->error_plain)
+                           ? _explanation->error_plain
+                           : "dawk could not read the program.");
+        d_internal_put(&t,
+                       "\n");
     }
     else if (_explanation->item_count == 0u)
     {
-        d_internal_put(&t, "The program is empty: it does nothing yet.\n");
+        d_internal_put(&t,
+                       "The program is empty: it does nothing yet.\n");
     }
 
     size_t* const numbers = calloc(_explanation->item_count + 1u,
@@ -6733,9 +8248,12 @@ char* d_awk_explain_text(
         // a group is a panel: its title, then its beats
         if (item->level == D_AWK_EXPLAIN_GROUP)
         {
-            d_internal_put(&t, (at > 0u) ? "\n" : "");
-            d_internal_put(&t, item->title);
-            d_internal_put(&t, "\n");
+            d_internal_put(&t,
+                           (at > 0u) ? "\n" : "");
+            d_internal_put(&t,
+                           item->title);
+            d_internal_put(&t,
+                           "\n");
 
             continue;
         }
@@ -6751,26 +8269,31 @@ char* d_awk_explain_text(
         size_t parent = item->parent;
         size_t elses  = 0u;
 
-        for (size_t up = at; (up != D_AWK_EXPLAIN_NONE) &&
-                             (_explanation->items[up].level ==
-                              D_AWK_EXPLAIN_STATEMENT);
+        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
+                               (_explanation->items[up].level ==
+                                D_AWK_EXPLAIN_STATEMENT) );
              up = _explanation->items[up].parent)
         {
-            elses += (strcmp(_explanation->items[up].kind, "else") == 0)
+            elses += (strcmp(_explanation->items[up].kind,
+                             "else") == 0)
                          ? 1u : 0u;
         }
 
         while ( (parent != D_AWK_EXPLAIN_NONE) &&
-                (strcmp(_explanation->items[parent].kind, "else") == 0) )
+                (strcmp(_explanation->items[parent].kind,
+                        "else") == 0) )
         {
             parent = _explanation->items[parent].parent;
         }
 
         // "Otherwise:" itself is said at its arm's level, unnumbered
-        if (strcmp(item->kind, "else") == 0)
+        if (strcmp(item->kind,
+                   "else") == 0)
         {
-            d_internal_putf(&t, "%*s%s\n",
-                            (int)(2u * (item->depth - elses + 1u)), "",
+            d_internal_putf(&t,
+                            "%*s%s\n",
+                            (int)(2u * (item->depth - elses + 1u)),
+                            "",
                             item->title);
 
             continue;
@@ -6779,40 +8302,50 @@ char* d_awk_explain_text(
         numbers[at] = ++counts[parent];
 
         // the number is the path of numbers down to it: 2.1.
-        size_t path[64];
-        size_t depth = 0u;
+        size_t path[64] = {0};
+        size_t depth    = 0u;
 
-        for (size_t up = at; (up != D_AWK_EXPLAIN_NONE) &&
-                             (_explanation->items[up].level ==
-                              D_AWK_EXPLAIN_STATEMENT) &&
-                             (depth < 64u);
+        for (size_t up = at; ( (up != D_AWK_EXPLAIN_NONE) &&
+                               (_explanation->items[up].level ==
+                                D_AWK_EXPLAIN_STATEMENT)  &&
+                               (depth < 64u) );
              up = _explanation->items[up].parent)
         {
             // an else arm adds no number of its own
-            if (strcmp(_explanation->items[up].kind, "else") != 0)
+            if (strcmp(_explanation->items[up].kind,
+                       "else") != 0)
             {
                 path[depth++] = numbers[up];
             }
         }
 
-        d_internal_putf(&t, "%*s", (int)(2u * (item->depth - elses)), "");
+        d_internal_putf(&t,
+                        "%*s",
+                        (int)(2u * (item->depth - elses)),
+                        "");
 
         while (depth > 0u)
         {
-            d_internal_putf(&t, "%lu.", (unsigned long)path[--depth]);
+            d_internal_putf(&t,
+                            "%lu.",
+                            (unsigned long)path[--depth]);
         }
 
-        d_internal_put(&t, " ");
-        d_internal_put(&t, item->title);
+        d_internal_put(&t,
+                       " ");
+        d_internal_put(&t,
+                       item->title);
 
         // a beat's sentence ends with a full stop; a head ends with a colon
         if ( (item->title[0] != '\0') &&
              (item->title[strlen(item->title) - 1u] != ':') )
         {
-            d_internal_put(&t, ".");
+            d_internal_put(&t,
+                           ".");
         }
 
-        d_internal_put(&t, "\n");
+        d_internal_put(&t,
+                       "\n");
     }
 
     free(numbers);
@@ -6844,13 +8377,15 @@ d_awk_explain
   Explains a program: its tokens, its parse, its names, its items and what
 each token is where it stands.
 */
-struct dj_awk_explanation* d_awk_explain(
+struct dj_awk_explanation*
+d_awk_explain(
     const char* _source,
     size_t      _length,
     const char* _origin
 )
 {
-    struct dj_awk_explanation* const ex = calloc(1u, sizeof(*ex));
+    struct dj_awk_explanation* const ex = calloc(1u,
+                                                 sizeof(*ex));
 
     // an explanation that cannot be held is none
     if (!ex)
@@ -6881,7 +8416,9 @@ struct dj_awk_explanation* d_awk_explain(
 
     if (ex->length > 0u)
     {
-        memcpy(ex->source, _source, ex->length);
+        memcpy(ex->source,
+               _source,
+               ex->length);
     }
 
     ex->source[ex->length] = '\0';
@@ -6897,7 +8434,8 @@ struct dj_awk_explanation* d_awk_explain(
     }
 
     d_internal_scan(ex);
-    ex->program = d_awk_parse(ex->source, ex->length,
+    ex->program = d_awk_parse(ex->source,
+                              ex->length,
                               (_origin) ? _origin : "-");
 
     // a program that will not parse keeps its tokens and its error
@@ -6913,7 +8451,8 @@ struct dj_awk_explanation* d_awk_explain(
 
     for (size_t at = 0u; at < ex->token_count; ++at)
     {
-        d_internal_say_token(ex, at);
+        d_internal_say_token(ex,
+                             at);
     }
 
     // an explanation memory ran out in the middle of is none
@@ -6931,7 +8470,8 @@ struct dj_awk_explanation* d_awk_explain(
 d_awk_explain_free
   Releases an explanation and every string it holds.
 */
-void d_awk_explain_free(
+void
+d_awk_explain_free(
     struct dj_awk_explanation* _explanation
 )
 {
@@ -6966,7 +8506,8 @@ void d_awk_explain_free(
     return;
 }
 
-bool d_awk_explain_ok(
+bool
+d_awk_explain_ok(
     const struct dj_awk_explanation* _explanation
 )
 {
@@ -6974,42 +8515,48 @@ bool d_awk_explain_ok(
              (_explanation->program) );
 }
 
-const char* d_awk_explain_error(
+const char*
+d_awk_explain_error(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error : NULL;
 }
 
-const char* d_awk_explain_error_plain(
+const char*
+d_awk_explain_error_plain(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error_plain : NULL;
 }
 
-size_t d_awk_explain_error_line(
+size_t
+d_awk_explain_error_line(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error_line : 0u;
 }
 
-size_t d_awk_explain_error_column(
+size_t
+d_awk_explain_error_column(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->error_column : 0u;
 }
 
-size_t d_awk_explain_need_count(
+size_t
+d_awk_explain_need_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->need_count : 0u;
 }
 
-const char* d_awk_explain_need(
+const char*
+d_awk_explain_need(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 )
@@ -7020,14 +8567,16 @@ const char* d_awk_explain_need(
                : NULL;
 }
 
-size_t d_awk_explain_note_count(
+size_t
+d_awk_explain_note_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->note_count : 0u;
 }
 
-const char* d_awk_explain_note(
+const char*
+d_awk_explain_note(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 )
@@ -7038,7 +8587,8 @@ const char* d_awk_explain_note(
                : NULL;
 }
 
-bool d_awk_explain_reads_input(
+bool
+d_awk_explain_reads_input(
     const struct dj_awk_explanation* _explanation
 )
 {
@@ -7046,14 +8596,16 @@ bool d_awk_explain_reads_input(
              (_explanation->reads_input) );
 }
 
-size_t d_awk_explain_token_count(
+size_t
+d_awk_explain_token_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->token_count : 0u;
 }
 
-const struct dj_awk_explained_token* d_awk_explain_token(
+const struct dj_awk_explained_token*
+d_awk_explain_token(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 )
@@ -7069,7 +8621,8 @@ d_awk_explain_token_at
   The token holding a byte: tokens are in the order of the source, so the
 last beginning at or before it, if it reaches that far.
 */
-size_t d_awk_explain_token_at(
+size_t
+d_awk_explain_token_at(
     const struct dj_awk_explanation* _explanation,
     size_t                           _offset
 )
@@ -7101,14 +8654,16 @@ size_t d_awk_explain_token_at(
     return D_AWK_EXPLAIN_NONE;
 }
 
-size_t d_awk_explain_item_count(
+size_t
+d_awk_explain_item_count(
     const struct dj_awk_explanation* _explanation
 )
 {
     return (_explanation) ? _explanation->item_count : 0u;
 }
 
-const struct dj_awk_explained_item* d_awk_explain_item(
+const struct dj_awk_explained_item*
+d_awk_explain_item(
     const struct dj_awk_explanation* _explanation,
     size_t                           _index
 )
@@ -7119,12 +8674,15 @@ const struct dj_awk_explained_item* d_awk_explain_item(
                : NULL;
 }
 
-size_t d_awk_explain_item_at(
+size_t
+d_awk_explain_item_at(
     const struct dj_awk_explanation* _explanation,
     size_t                           _offset
 )
 {
     return (_explanation)
-               ? d_internal_innermost(_explanation, _offset, _offset + 1u)
+               ? d_internal_innermost(_explanation,
+                                      _offset,
+                                      _offset + 1u)
                : D_AWK_EXPLAIN_NONE;
 }

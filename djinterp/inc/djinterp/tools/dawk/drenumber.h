@@ -85,7 +85,8 @@ TABLE OF CONTENTS
  *                       string, good until the next call.
  * @return `false` only when memory runs out.
  */
-bool d_renumber_text(
+bool
+d_renumber_text(
     const char*  _text,
     size_t       _length,
     bool         _header,
@@ -103,7 +104,8 @@ bool d_renumber_text(
  * @return 0 when every file was read and every conversion written, 2
  *         otherwise.
  */
-int d_renumber_tree(
+int
+d_renumber_tree(
     const char* _base,
     FILE*       _out,
     FILE*       _report

@@ -55,14 +55,15 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
-// The scalar tags, the opaque scalar and array handles, and the default
+// the scalar tags, the opaque scalar and array handles, and the default
 // formats a caller supplies when none has been set by the program.
 
 // 1.1    Constants
@@ -128,64 +129,85 @@ typedef const char*
 //==============================================================================
 // 2.  SCALARS
 //==============================================================================
-// Assignment decides the tag, and the tag decides the comparison.  The two
+// assignment decides the tag, and the tag decides the comparison.  The two
 // text-assigning entry points differ in exactly that: d_awk_value_set_string
 // always yields a STRING, while d_awk_value_set_input applies the numeric
 // string test and may yield a STRNUM.
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
-struct dj_awk_value* d_awk_value_new(void);
-void d_awk_value_free(
+struct dj_awk_value*
+d_awk_value_new(void);
+
+void
+d_awk_value_free(
     struct dj_awk_value* _value
 );
 
 // 2.2    Assignment
 //------------------------------------------------------------------------------
-// Input-derived text - a field, a getline result, an ARGV or ENVIRON element,
+// input-derived text - a field, a getline result, an ARGV or ENVIRON element,
 // a split() result, FILENAME - goes through d_awk_value_set_input.  A string
 // constant in the program text never does.
-void d_awk_value_set_uninit(
+void
+d_awk_value_set_uninit(
     struct dj_awk_value* _value
 );
-void d_awk_value_set_number(
+
+void
+d_awk_value_set_number(
     struct dj_awk_value* _value,
     double               _number
 );
-bool d_awk_value_set_string(
+
+bool
+d_awk_value_set_string(
     struct dj_awk_value* _value,
     const char*          _text,
     size_t               _length
 );
-bool d_awk_value_set_input(
+
+bool
+d_awk_value_set_input(
     struct dj_awk_value* _value,
     const char*          _text,
     size_t               _length
 );
-void d_awk_value_set_extern(
+
+void
+d_awk_value_set_extern(
     struct dj_awk_value*  _value,
     void*                 _object,
     dj_awk_fn_extern_text _text,
     void*                 _user
 );
-bool d_awk_value_set_array(
+
+bool
+d_awk_value_set_array(
     struct dj_awk_value* _value,
     struct dj_awk_array* _array
 );
-bool d_awk_value_copy(
+
+bool
+d_awk_value_copy(
     struct dj_awk_value*       _target,
     const struct dj_awk_value* _source
 );
 
 // 2.3    Inspection
 //------------------------------------------------------------------------------
-enum dj_awk_value_tag d_awk_value_tag_of(
+enum dj_awk_value_tag
+d_awk_value_tag_of(
     const struct dj_awk_value* _value
 );
-struct dj_awk_array* d_awk_value_array_of(
+
+struct dj_awk_array*
+d_awk_value_array_of(
     const struct dj_awk_value* _value
 );
-bool d_awk_value_is_true(
+
+bool
+d_awk_value_is_true(
     struct dj_awk_value* _value
 );
 
@@ -194,24 +216,33 @@ bool d_awk_value_is_true(
 // d_awk_value_text caches its result on the value, so the returned buffer is
 // invalidated by the next assignment to that value.  An integral number
 // converts as an integer whatever the format says, as POSIX requires.
-const char* d_awk_value_text(
+const char*
+d_awk_value_text(
     struct dj_awk_value* _value,
     const char*          _format,
     size_t*              _out_length
 );
-double d_awk_value_number(
+
+double
+d_awk_value_number(
     struct dj_awk_value* _value
 );
-bool d_awk_looks_numeric(
+
+bool
+d_awk_looks_numeric(
     const char* _text,
     size_t      _length,
     double*     _out_number
 );
-double d_awk_text_to_number(
+
+double
+d_awk_text_to_number(
     const char* _text,
     size_t      _length
 );
-size_t d_awk_number_to_text(
+
+size_t
+d_awk_number_to_text(
     double      _number,
     const char* _format,
     char*       _buffer,
@@ -220,9 +251,10 @@ size_t d_awk_number_to_text(
 
 // 2.5    Comparison
 //------------------------------------------------------------------------------
-// Numeric when both operands are numeric, a numeric string, or uninitialised;
+// numeric when both operands are numeric, a numeric string, or uninitialised;
 // otherwise textual, with any number converted through `_format`.
-int d_awk_value_compare(
+int
+d_awk_value_compare(
     struct dj_awk_value* _left,
     struct dj_awk_value* _right,
     const char*          _format
@@ -232,36 +264,48 @@ int d_awk_value_compare(
 //==============================================================================
 // 3.  ASSOCIATIVE ARRAYS
 //==============================================================================
-// Referencing an element creates it; testing membership does not.  That is an
+// referencing an element creates it; testing membership does not.  That is an
 // observable awk behaviour, not an implementation detail, so the two are
 // separate entry points rather than one with a flag.
 
 // 3.1    Lifecycle
 //------------------------------------------------------------------------------
-struct dj_awk_array* d_awk_array_new(void);
-void d_awk_array_free(
+struct dj_awk_array*
+d_awk_array_new(void);
+
+void
+d_awk_array_free(
     struct dj_awk_array* _array
 );
-void d_awk_array_clear(
+
+void
+d_awk_array_clear(
     struct dj_awk_array* _array
 );
-size_t d_awk_array_count(
+
+size_t
+d_awk_array_count(
     const struct dj_awk_array* _array
 );
 
 // 3.2    Element access
 //------------------------------------------------------------------------------
-struct dj_awk_value* d_awk_array_lookup(
+struct dj_awk_value*
+d_awk_array_lookup(
     struct dj_awk_array* _array,
     const char*          _key,
     size_t               _length
 );
-struct dj_awk_value* d_awk_array_find(
+
+struct dj_awk_value*
+d_awk_array_find(
     const struct dj_awk_array* _array,
     const char*                _key,
     size_t                     _length
 );
-bool d_awk_array_delete(
+
+bool
+d_awk_array_delete(
     struct dj_awk_array* _array,
     const char*          _key,
     size_t               _length
@@ -271,7 +315,8 @@ bool d_awk_array_delete(
 //------------------------------------------------------------------------------
 // `_cursor` starts at zero and is advanced by each call.  Deleting during a
 // walk is permitted; inserting during a walk is not.
-bool d_awk_array_next(
+bool
+d_awk_array_next(
     const struct dj_awk_array* _array,
     size_t*                    _cursor,
     const char**               _out_key,
@@ -281,7 +326,8 @@ bool d_awk_array_next(
 
 // 3.4    Subscripts
 //------------------------------------------------------------------------------
-size_t d_awk_subscript_join(
+size_t
+d_awk_subscript_join(
     char*              _buffer,
     size_t             _capacity,
     const char* const* _parts,
@@ -292,6 +338,6 @@ size_t d_awk_subscript_join(
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DVALUE_H

@@ -52,15 +52,15 @@ struct dj_internal_open
 struct dj_internal_gnu
 {
     struct dj_make_reader*   reader;
-    const char*             text;
-    char                    prefix;
-    bool                    in_rule;
+    const char*              text;
+    char                     prefix;
+    bool                     in_rule;
     struct dj_internal_open* opens;
-    size_t                  open_count;
-    size_t                  open_capacity;
-    size_t                  define;
-    size_t                  define_depth;
-    size_t                  body_start;
+    size_t                   open_count;
+    size_t                   open_capacity;
+    size_t                   define;
+    size_t                   define_depth;
+    size_t                   body_start;
 };
 
 // 1.1.3
@@ -112,7 +112,8 @@ struct dj_internal_parts
  * as each decides what the next may be.
  */
 static
-bool d_internal_operator(
+bool
+d_internal_operator(
     const char*          _text,
     size_t               _at,
     size_t               _end,
@@ -127,7 +128,9 @@ bool d_internal_operator(
     // each byte, until the operator or what rules one out
     while (at < _end)
     {
-        const size_t skipped = d_make_skip_blanks(_text, at, _end);
+        const size_t skipped = d_make_skip_blanks(_text,
+                                                  at,
+                                                  _end);
 
         // blanks, which only an operator may follow
         if (skipped > at)
@@ -146,7 +149,9 @@ bool d_internal_operator(
         // two-byte operators, `::=`, and anything else after a blank
         if (byte == '$')
         {
-            at = d_make_reference_end(_text, at, _end);
+            at = d_make_reference_end(_text,
+                                      at,
+                                      _end);
 
             continue;
         }
@@ -216,18 +221,21 @@ bool d_internal_operator(
  * GNU make 4.3's modifiers are override, export and private; `unexport` is
  * a directive of its own there, and no modifier.
  */
-static enum dj_internal_found
+static
+enum dj_internal_found
 d_internal_assignment(
-    const char*              _text,
-    size_t                   _at,
-    size_t                   _end,
-    bool                     _for_rule,
+    const char*               _text,
+    size_t                    _at,
+    size_t                    _end,
+    bool                      _for_rule,
     struct dj_internal_parts* _out
 )
 {
     size_t at = _at;
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->modifiers.start = _at;
     _out->modifiers.end   = _at;
 
@@ -237,9 +245,15 @@ d_internal_assignment(
         size_t name_end = 0;
 
         // an assignment, its name here
-        if (d_internal_operator(_text, at, _end, &name_end, &_out->separator))
+        if (d_internal_operator(_text,
+                                at,
+                                _end,
+                                &name_end,
+                                &_out->separator))
         {
-            _out->modifiers.end = d_make_trim_end(_text, _at, at);
+            _out->modifiers.end = d_make_trim_end(_text,
+                                                  _at,
+                                                  at);
             _out->name.start    = at;
             _out->name.end      = name_end;
             _out->value.start   = d_make_skip_blanks(_text,
@@ -252,23 +266,44 @@ d_internal_assignment(
             return D_INTERNAL_ASSIGNED;
         }
 
-        const size_t word = d_make_word_end(_text, at, _end);
-        const size_t next = d_make_skip_blanks(_text, word, _end);
+        const size_t word = d_make_word_end(_text,
+                                            at,
+                                            _end);
+        const size_t next = d_make_skip_blanks(_text,
+                                               word,
+                                               _end);
 
         // a table of the words: the modifiers, define and undefine
-        if ( (d_make_is_word(_text, at, word, "export")) ||
-             (d_make_is_word(_text, at, word, "override")) ||
-             (d_make_is_word(_text, at, word, "private")) )
+        if ( (d_make_is_word(_text,
+                             at,
+                             word,
+                             "export")) ||
+             (d_make_is_word(_text,
+                             at,
+                             word,
+                             "override")) ||
+             (d_make_is_word(_text,
+                             at,
+                             word,
+                             "private")) )
         {
             at = next;
 
             continue;
         }
         else if ( (!_for_rule) &&
-                  ( (d_make_is_word(_text, at, word, "define")) ||
-                    (d_make_is_word(_text, at, word, "undefine")) ) )
+                  ( (d_make_is_word(_text,
+                                    at,
+                                    word,
+                                    "define")) ||
+                    (d_make_is_word(_text,
+                                    at,
+                                    word,
+                                    "undefine")) ) )
         {
-            _out->modifiers.end = d_make_trim_end(_text, _at, at);
+            _out->modifiers.end = d_make_trim_end(_text,
+                                                  _at,
+                                                  at);
             _out->word.start    = at;
             _out->word.end      = word;
             _out->value.start   = next;
@@ -296,7 +331,8 @@ d_internal_assignment(
  * sets it: the text's first byte, or a tab for an empty text.
  */
 static
-size_t d_internal_assigned(
+size_t
+d_internal_assigned(
     struct dj_internal_gnu*         _gnu,
     const struct dj_make_line*      _line,
     const struct dj_internal_parts* _parts
@@ -321,8 +357,8 @@ size_t d_internal_assigned(
     statement->text      = _parts->value;
 
     const struct dj_make_span value = _parts->value;
-    const size_t             op    = _parts->separator.end -
-                                     _parts->separator.start;
+    const size_t              op    = _parts->separator.end -
+                                      _parts->separator.start;
 
     // a literal prefix set
     if ( (d_make_is_word(_gnu->text,
@@ -332,7 +368,10 @@ size_t d_internal_assigned(
          (_gnu->text[_parts->separator.end - 1u] == '=') &&
          ( (op == 1u) ||
            (_gnu->text[_parts->separator.start] == ':') ) &&
-         (d_make_find(_gnu->text, value.start, value.end, "$") == value.end) )
+         (d_make_find(_gnu->text,
+                      value.start,
+                      value.end,
+                      "$") == value.end) )
     {
         _gnu->prefix = (value.start < value.end) ? _gnu->text[value.start]
                                                  : '\t';
@@ -362,7 +401,8 @@ size_t d_internal_assigned(
  * and dmake_eval's.
  */
 static
-size_t d_internal_define(
+size_t
+d_internal_define(
     struct dj_internal_gnu*         _gnu,
     const struct dj_make_line*      _line,
     const struct dj_internal_parts* _parts
@@ -381,7 +421,7 @@ size_t d_internal_define(
     struct dj_make_statement* const statement =
         &_gnu->reader->make->statements[index];
     const struct dj_make_span       rest      = _parts->value;
-    size_t                         name_end  = rest.end;
+    size_t                          name_end  = rest.end;
 
     statement->modifiers = _parts->modifiers;
     statement->word      = _parts->word;
@@ -401,7 +441,9 @@ size_t d_internal_define(
     }
 
     statement->name.start = rest.start;
-    statement->name.end   = d_make_trim_end(_gnu->text, rest.start, name_end);
+    statement->name.end   = d_make_trim_end(_gnu->text,
+                                            rest.start,
+                                            name_end);
     statement->body.start = _line->next;
     statement->body.end   = _line->next;
 
@@ -427,7 +469,8 @@ size_t d_internal_define(
  * last `endef` is its own.
  */
 static
-bool d_internal_define_line(
+bool
+d_internal_define_line(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line
 )
@@ -441,15 +484,25 @@ bool d_internal_define_line(
         return true;
     }
 
-    const size_t at   = d_make_skip_blanks(text, _line->start, _line->end);
-    const size_t word = d_make_word_end(text, at, _line->end);
+    const size_t at   = d_make_skip_blanks(text,
+                                           _line->start,
+                                           _line->end);
+    const size_t word = d_make_word_end(text,
+                                        at,
+                                        _line->end);
 
     // a table of the words that count: define, and endef
-    if (d_make_is_word(text, at, word, "define"))
+    if (d_make_is_word(text,
+                       at,
+                       word,
+                       "define"))
     {
         _gnu->define_depth++;
     }
-    else if (d_make_is_word(text, at, word, "endef"))
+    else if (d_make_is_word(text,
+                            at,
+                            word,
+                            "endef"))
     {
         _gnu->define_depth--;
     }
@@ -462,7 +515,7 @@ bool d_internal_define_line(
 
     struct dj_make_statement* const statement =
         &_gnu->reader->make->statements[_gnu->define];
-    const size_t                   define    = _gnu->define;
+    const size_t                    define    = _gnu->define;
 
     statement->body.start = _gnu->body_start;
     statement->body.end   = _line->start;
@@ -470,7 +523,10 @@ bool d_internal_define_line(
     statement->end_line   = _line->end_line;
     _gnu->define          = D_MAKE_NONE;
 
-    const size_t comment = d_make_find(text, word, _line->end, "#");
+    const size_t comment = d_make_find(text,
+                                       word,
+                                       _line->end,
+                                       "#");
 
     // a comment after the endef
     if (comment < _line->end)
@@ -496,7 +552,8 @@ bool d_internal_define_line(
  * @return `true` if there is room; `false` when memory runs out.
  */
 static
-bool d_internal_open_room(
+bool
+d_internal_open_room(
     struct dj_internal_gnu* _gnu
 )
 {
@@ -509,7 +566,8 @@ bool d_internal_open_room(
     const size_t wanted = (_gnu->open_capacity > 0u)
                               ? (_gnu->open_capacity * 2u)
                               : 8u;
-    void* const  grown  = realloc(_gnu->opens, wanted * sizeof(*_gnu->opens));
+    void* const  grown  = realloc(_gnu->opens,
+                                  wanted * sizeof(*_gnu->opens));
 
     // memory that ran out
     if (!grown)
@@ -532,16 +590,29 @@ bool d_internal_open_room(
  * @return `true` for ifdef, ifndef, ifeq and ifneq.
  */
 static
-bool d_internal_is_if(
+bool
+d_internal_is_if(
     const char* _text,
     size_t      _start,
     size_t      _end
 )
 {
-    return ( (d_make_is_word(_text, _start, _end, "ifdef"))  ||
-             (d_make_is_word(_text, _start, _end, "ifndef")) ||
-             (d_make_is_word(_text, _start, _end, "ifeq"))   ||
-             (d_make_is_word(_text, _start, _end, "ifneq")) );
+    return ( (d_make_is_word(_text,
+                             _start,
+                             _end,
+                             "ifdef"))  ||
+             (d_make_is_word(_text,
+                             _start,
+                             _end,
+                             "ifndef")) ||
+             (d_make_is_word(_text,
+                             _start,
+                             _end,
+                             "ifeq"))   ||
+             (d_make_is_word(_text,
+                             _start,
+                             _end,
+                             "ifneq")) );
 }
 
 /**
@@ -562,7 +633,8 @@ bool d_internal_is_if(
  * together as conditional_line keeps them.
  */
 static
-bool d_internal_conditional(
+bool
+d_internal_conditional(
     struct dj_internal_gnu* _gnu,
     size_t                  _index
 )
@@ -570,10 +642,12 @@ bool d_internal_conditional(
     struct dj_make_statement* const statement =
         &_gnu->reader->make->statements[_index];
     const struct dj_make_span       word      = statement->word;
-    const char* const              text      = _gnu->text;
+    const char* const               text      = _gnu->text;
 
     // an if opens one
-    if (d_internal_is_if(text, word.start, word.end))
+    if (d_internal_is_if(text,
+                         word.start,
+                         word.end))
     {
         // room for it
         if (!d_internal_open_room(_gnu))
@@ -591,7 +665,10 @@ bool d_internal_conditional(
         return true;
     }
 
-    const bool is_else = d_make_is_word(text, word.start, word.end, "else");
+    const bool is_else = d_make_is_word(text,
+                                        word.start,
+                                        word.end,
+                                        "else");
 
     // an else or an endif with none open
     if (_gnu->open_count == 0u)
@@ -649,7 +726,8 @@ bool d_internal_conditional(
  * the shell's.
  */
 static
-bool d_internal_recipe(
+bool
+d_internal_recipe(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line,
     bool                       _orphan
@@ -706,7 +784,8 @@ bool d_internal_recipe(
  * recipe.
  */
 static
-void d_internal_rule_parts(
+void
+d_internal_rule_parts(
     struct dj_make_statement*  _statement,
     const char*                _text,
     size_t                     _stop,
@@ -714,13 +793,18 @@ void d_internal_rule_parts(
 )
 {
     const size_t after = _statement->colon.end;
-    const size_t colon = d_make_find(_text, after, _stop, ":");
+    const size_t colon = d_make_find(_text,
+                                     after,
+                                     _stop,
+                                     ":");
     size_t       from  = after;
 
     // a static pattern
     if (colon < _stop)
     {
-        _statement->pattern.start = d_make_skip_blanks(_text, after, colon);
+        _statement->pattern.start = d_make_skip_blanks(_text,
+                                                       after,
+                                                       colon);
         _statement->pattern.end   = d_make_trim_end(_text,
                                                     _statement->pattern.start,
                                                     colon);
@@ -732,11 +816,18 @@ void d_internal_rule_parts(
         _statement->pattern.end   = after;
     }
 
-    const size_t bar   = d_make_find(_text, from, _stop, "|");
-    const size_t start = d_make_skip_blanks(_text, from, bar);
+    const size_t bar   = d_make_find(_text,
+                                     from,
+                                     _stop,
+                                     "|");
+    const size_t start = d_make_skip_blanks(_text,
+                                            from,
+                                            bar);
 
     _statement->text.start = start;
-    _statement->text.end   = d_make_trim_end(_text, start, bar);
+    _statement->text.end   = d_make_trim_end(_text,
+                                             start,
+                                             bar);
 
     // order-only prerequisites
     if (bar < _stop)
@@ -782,7 +873,8 @@ void d_internal_rule_parts(
  * @return `true`; `false` when memory runs out.
  */
 static
-bool d_internal_rule_comment(
+bool
+d_internal_rule_comment(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line,
     size_t                     _stop,
@@ -816,15 +908,22 @@ bool d_internal_rule_comment(
  * a step of the one before.
  */
 static
-bool d_internal_rule(
+bool
+d_internal_rule(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line,
     size_t                     _at
 )
 {
     const char* const text  = _gnu->text;
-    const size_t      stop  = d_make_find(text, _at, _line->end, ";#");
-    const size_t      colon = d_make_find(text, _at, stop, ":");
+    const size_t      stop  = d_make_find(text,
+                                          _at,
+                                          _line->end,
+                                          ";#");
+    const size_t      colon = d_make_find(text,
+                                          _at,
+                                          stop,
+                                          ":");
     const size_t      code  = ( (stop < _line->end) &&
                                 (text[stop] == ';') ) ? _line->end : stop;
 
@@ -843,10 +942,15 @@ bool d_internal_rule(
 
         _gnu->reader->make->statements[index].text.start = _at;
         _gnu->reader->make->statements[index].text.end   =
-            d_make_trim_end(text, _at, code);
+            d_make_trim_end(text,
+                            _at,
+                            code);
         _gnu->in_rule = true;
 
-        return d_internal_rule_comment(_gnu, _line, stop, index);
+        return d_internal_rule_comment(_gnu,
+                                       _line,
+                                       stop,
+                                       index);
     }
 
     const bool   grouped = ( (colon > _at) &&
@@ -856,10 +960,12 @@ bool d_internal_rule(
                              (text[colon + 1u] == ':') ) ? (colon + 2u)
                                                          : (colon + 1u);
 
-    struct dj_internal_parts parts;
-    const bool              assigns =
+    struct dj_internal_parts parts   = {0};
+    const bool               assigns =
         (d_internal_assignment(text,
-                               d_make_skip_blanks(text, last, stop),
+                               d_make_skip_blanks(text,
+                                                  last,
+                                                  stop),
                                stop,
                                true,
                                &parts) == D_INTERNAL_ASSIGNED);
@@ -867,8 +973,11 @@ bool d_internal_rule(
     // the operator stands before the `;`, and the value runs past it
     if (assigns)
     {
-        parts.value.end = d_make_trim_end(text, parts.value.start, code);
+        parts.value.end = d_make_trim_end(text,
+                                          parts.value.start,
+                                          code);
     }
+
     const size_t            index   = d_make_reader_statement(
                                           _gnu->reader,
                                           assigns ? D_MAKE_ASSIGNMENT
@@ -885,7 +994,9 @@ bool d_internal_rule(
         &_gnu->reader->make->statements[index];
 
     statement->targets.start = _at;
-    statement->targets.end   = d_make_trim_end(text, _at, first);
+    statement->targets.end   = d_make_trim_end(text,
+                                               _at,
+                                               first);
     statement->colon.start   = first;
     statement->colon.end     = last;
 
@@ -900,11 +1011,17 @@ bool d_internal_rule(
     }
     else
     {
-        d_internal_rule_parts(statement, text, stop, _line);
+        d_internal_rule_parts(statement,
+                              text,
+                              stop,
+                              _line);
         _gnu->in_rule = true;
     }
 
-    return d_internal_rule_comment(_gnu, _line, stop, index);
+    return d_internal_rule_comment(_gnu,
+                                   _line,
+                                   stop,
+                                   index);
 }
 
 
@@ -922,13 +1039,14 @@ bool d_internal_rule(
  * @param[in]     _code  where the line's code ends.
  * @return the statement's index, or D_MAKE_NONE when memory runs out.
  */
-static size_t
+static
+size_t
 d_internal_directive(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line,
     enum dj_make_kind          _kind,
     struct dj_make_span        _word,
-    size_t                    _code
+    size_t                     _code
 )
 {
     const size_t index = d_make_reader_statement(_gnu->reader,
@@ -943,13 +1061,15 @@ d_internal_directive(
 
     struct dj_make_statement* const statement =
         &_gnu->reader->make->statements[index];
-    const size_t                   argument  = d_make_skip_blanks(_gnu->text,
-                                                                  _word.end,
-                                                                  _code);
+    const size_t                    argument  = d_make_skip_blanks(_gnu->text,
+                                                                   _word.end,
+                                                                   _code);
 
     statement->word       = _word;
     statement->text.start = argument;
-    statement->text.end   = d_make_trim_end(_gnu->text, argument, _code);
+    statement->text.end   = d_make_trim_end(_gnu->text,
+                                            argument,
+                                            _code);
 
     return index;
 }
@@ -964,9 +1084,10 @@ d_internal_directive(
  *         assignment: the conditionals, export, unexport, vpath, the
  *         includes, and load.
  */
-static bool
+static
+bool
 d_internal_directive_kind(
-    const char*        _text,
+    const char*         _text,
     struct dj_make_span _word,
     enum dj_make_kind*  _out
 )
@@ -975,23 +1096,55 @@ d_internal_directive_kind(
     const size_t end   = _word.end;
 
     // a table of the directives, by kind
-    if ( (d_internal_is_if(_text, start, end)) ||
-         (d_make_is_word(_text, start, end, "else")) ||
-         (d_make_is_word(_text, start, end, "endif")) )
+    if ( (d_internal_is_if(_text,
+                           start,
+                           end)) ||
+         (d_make_is_word(_text,
+                         start,
+                         end,
+                         "else")) ||
+         (d_make_is_word(_text,
+                         start,
+                         end,
+                         "endif")) )
     {
         *_out = D_MAKE_CONDITIONAL;
     }
-    else if ( (d_make_is_word(_text, start, end, "include")) ||
-              (d_make_is_word(_text, start, end, "-include")) ||
-              (d_make_is_word(_text, start, end, "sinclude")) )
+    else if ( (d_make_is_word(_text,
+                              start,
+                              end,
+                              "include")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "-include")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "sinclude")) )
     {
         *_out = D_MAKE_INCLUDE;
     }
-    else if ( (d_make_is_word(_text, start, end, "export")) ||
-              (d_make_is_word(_text, start, end, "unexport")) ||
-              (d_make_is_word(_text, start, end, "vpath")) ||
-              (d_make_is_word(_text, start, end, "load")) ||
-              (d_make_is_word(_text, start, end, "-load")) )
+    else if ( (d_make_is_word(_text,
+                              start,
+                              end,
+                              "export")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "unexport")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "vpath")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "load")) ||
+              (d_make_is_word(_text,
+                              start,
+                              end,
+                              "-load")) )
     {
         *_out = D_MAKE_DIRECTIVE;
     }
@@ -1013,7 +1166,8 @@ d_internal_directive_kind(
  * @param[in]     _parts  its parts.
  * @return the statement's index, or D_MAKE_NONE when memory runs out.
  */
-static size_t
+static
+size_t
 d_internal_found_assignment(
     struct dj_internal_gnu*         _gnu,
     const struct dj_make_line*      _line,
@@ -1024,11 +1178,15 @@ d_internal_found_assignment(
     // a table of the three
     if (_found == D_INTERNAL_ASSIGNED)
     {
-        return d_internal_assigned(_gnu, _line, _parts);
+        return d_internal_assigned(_gnu,
+                                   _line,
+                                   _parts);
     }
     else if (_found == D_INTERNAL_DEFINED)
     {
-        return d_internal_define(_gnu, _line, _parts);
+        return d_internal_define(_gnu,
+                                 _line,
+                                 _parts);
     }
 
     const size_t index = d_make_reader_statement(_gnu->reader,
@@ -1068,7 +1226,8 @@ d_internal_found_assignment(
  * expansion, or a recipe's line with no rule above.
  */
 static
-bool d_internal_line(
+bool
+d_internal_line(
     struct dj_internal_gnu*    _gnu,
     const struct dj_make_line* _line
 )
@@ -1093,29 +1252,41 @@ bool d_internal_line(
                                         D_MAKE_NONE)) );
     }
 
-    struct dj_internal_parts     parts;
+    struct dj_internal_parts     parts = {0};
     const enum dj_internal_found found = d_internal_assignment(text,
-                                                              at,
-                                                              comment,
-                                                              false,
-                                                              &parts);
+                                                               at,
+                                                               comment,
+                                                               false,
+                                                               &parts);
     const struct dj_make_span    word  = { at,
-                                          d_make_word_end(text, at, comment) };
+                                          d_make_word_end(text,
+                                                          at,
+                                                          comment) };
     enum dj_make_kind            kind  = D_MAKE_DIRECTIVE;
 
     // a table of eval's trials, in its order
     if (found != D_INTERNAL_NOTHING)
     {
-        index = d_internal_found_assignment(_gnu, _line, found, &parts);
+        index = d_internal_found_assignment(_gnu,
+                                            _line,
+                                            found,
+                                            &parts);
     }
-    else if (d_internal_directive_kind(text, word, &kind))
+    else if (d_internal_directive_kind(text,
+                                       word,
+                                       &kind))
     {
-        index = d_internal_directive(_gnu, _line, kind, word, comment);
+        index = d_internal_directive(_gnu,
+                                     _line,
+                                     kind,
+                                     word,
+                                     comment);
 
         // a conditional is counted; the others end a rule
         if ( (index != D_MAKE_NONE) &&
              (kind == D_MAKE_CONDITIONAL) &&
-             (!d_internal_conditional(_gnu, index)) )
+             (!d_internal_conditional(_gnu,
+                                      index)) )
         {
             return false;
         }
@@ -1125,11 +1296,15 @@ bool d_internal_line(
     }
     else if (text[_line->start] == _gnu->prefix)
     {
-        return d_internal_recipe(_gnu, _line, true);
+        return d_internal_recipe(_gnu,
+                                 _line,
+                                 true);
     }
     else
     {
-        return d_internal_rule(_gnu, _line, at);
+        return d_internal_rule(_gnu,
+                               _line,
+                               at);
     }
 
     // memory that ran out, or a comment that ends the line
@@ -1151,40 +1326,48 @@ d_make_read_gnu
 end, a define still open is refused at its line, and a conditional still
 open one line past the file's last, where make names it.
 */
-bool d_make_read_gnu(
+bool
+d_make_read_gnu(
     struct dj_make_reader* _reader
 )
 {
-    struct dj_internal_gnu gnu;
+    struct dj_internal_gnu gnu = {0};
 
-    memset(&gnu, 0, sizeof(gnu));
+    memset(&gnu,
+           0,
+           sizeof(gnu));
     gnu.reader = _reader;
     gnu.text   = _reader->make->text;
     gnu.prefix = '\t';
     gnu.define = D_MAKE_NONE;
 
     const struct dj_make_lines* const lines = &_reader->make->lines;
-    bool                             read  = true;
+    bool                              read  = true;
 
     // each logical line, while reading goes on
-    for (size_t index = 0; (read) && (index < lines->count); index++)
+    for (size_t index = 0; ( (read)                 &&
+                             (index < lines->count) ); index++)
     {
         const struct dj_make_line* const line = &lines->lines[index];
 
         // a table of the readings: a define's body, a recipe's line, the rest
         if (gnu.define != D_MAKE_NONE)
         {
-            read = d_internal_define_line(&gnu, line);
+            read = d_internal_define_line(&gnu,
+                                          line);
         }
         else if ( (gnu.in_rule) &&
                   (line->start < line->end) &&
                   (gnu.text[line->start] == gnu.prefix) )
         {
-            read = d_internal_recipe(&gnu, line, false);
+            read = d_internal_recipe(&gnu,
+                                     line,
+                                     false);
         }
         else
         {
-            read = d_internal_line(&gnu, line);
+            read = d_internal_line(&gnu,
+                                   line);
         }
     }
 
@@ -1204,7 +1387,9 @@ bool d_make_read_gnu(
     else if ( (read) &&
               (gnu.open_count > 0u) )
     {
-        read = d_make_reader_fail(_reader, last + 1u, "missing 'endif'");
+        read = d_make_reader_fail(_reader,
+                                  last + 1u,
+                                  "missing 'endif'");
     }
 
     free(gnu.opens);

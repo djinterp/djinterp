@@ -28,7 +28,8 @@ d_internal_cell
   Adds a cell node measured at `[_from, _from + _width)` on the line.
 */
 static
-void d_internal_cell(
+void
+d_internal_cell(
     struct dj_node_tree* _tree,
     uint32_t             _row,
     const char*          _type,
@@ -38,21 +39,27 @@ void d_internal_cell(
     uint32_t             _line_number
 )
 {
-    const uint32_t cell = d_node_add(_tree, _row, _type);
+    const uint32_t cell = d_node_add(_tree,
+                                     _row,
+                                     _type);
 
     if (cell == D_DSS_NO_INDEX)
     {
         return;
     }
 
-    struct dj_node* const node = d_node_at(_tree, cell);
+    struct dj_node* const node = d_node_at(_tree,
+                                           cell);
 
     node->line         = _line_number;
     node->start_column = (uint32_t)(_from + 1u);
     node->width        = (uint32_t)_width;
     node->end_column   = (uint32_t)(_from + _width);
 
-    (void)d_node_set_text(_tree, cell, _line + _from, _width);
+    (void)d_node_set_text(_tree,
+                          cell,
+                          _line + _from,
+                          _width);
 
     return;
 }
@@ -63,7 +70,8 @@ d_internal_row
 not have the shape of an include row, in which case no cells are added.
 */
 static
-bool d_internal_row(
+bool
+d_internal_row(
     struct dj_node_tree* _tree,
     uint32_t             _row,
     const char*          _line,
@@ -73,12 +81,16 @@ bool d_internal_row(
 {
     size_t at = strlen("#include");
 
-    while ((at < _length) && ((_line[at] == ' ') || (_line[at] == '\t')))
+    while ( (at < _length)          &&
+            ( (_line[at] == ' ')  ||
+              (_line[at] == '\t') ) )
     {
         ++at;
     }
 
-    if ((at >= _length) || ((_line[at] != '<') && (_line[at] != '"')))
+    if ( (at >= _length)        ||
+         ( (_line[at] != '<') &&
+           (_line[at] != '"') ) )
     {
         return false;
     }
@@ -87,7 +99,8 @@ bool d_internal_row(
 
     size_t end = at + 1u;
 
-    while ((end < _length) && (_line[end] != close))
+    while ( (end < _length)       &&
+            (_line[end] != close) )
     {
         ++end;
     }
@@ -101,7 +114,9 @@ bool d_internal_row(
 
     size_t rest = directive_width;
 
-    while ((rest < _length) && ((_line[rest] == ' ') || (_line[rest] == '\t')))
+    while ( (rest < _length)          &&
+            ( (_line[rest] == ' ')  ||
+              (_line[rest] == '\t') ) )
     {
         ++rest;
     }
@@ -111,8 +126,9 @@ bool d_internal_row(
     if (rest < _length)
     {
         // anything after the directive other than a // comment is not a row
-        if ((rest + 1u >= _length) || (_line[rest] != '/') ||
-            (_line[rest + 1u] != '/'))
+        if ( (rest + 1u >= _length)    ||
+             (_line[rest] != '/')      ||
+             (_line[rest + 1u] != '/') )
         {
             return false;
         }
@@ -120,73 +136,98 @@ bool d_internal_row(
         has_summary = true;
     }
 
-    d_internal_cell(_tree, _row, "directive", _line, 0u, directive_width,
+    d_internal_cell(_tree,
+                    _row,
+                    "directive",
+                    _line,
+                    0u,
+                    directive_width,
                     _line_number);
 
     if (has_summary)
     {
         size_t summary_end = _length;
 
-        while ((summary_end > rest) && (_line[summary_end - 1u] == ' '))
+        while ( (summary_end > rest)             &&
+                (_line[summary_end - 1u] == ' ') )
         {
             --summary_end;
         }
 
-        d_internal_cell(_tree, _row, "summary", _line, rest,
-                        summary_end - rest, _line_number);
+        d_internal_cell(_tree,
+                        _row,
+                        "summary",
+                        _line,
+                        rest,
+                        summary_end - rest,
+                        _line_number);
     }
     else
     {
-        const uint32_t absent = d_node_add(_tree, _row, "summary");
+        const uint32_t absent = d_node_add(_tree,
+                                           _row,
+                                           "summary");
 
         if (absent != D_DSS_NO_INDEX)
         {
-            d_node_at(_tree, absent)->present = false;
+            d_node_at(_tree,
+                      absent)->present = false;
         }
     }
 
     return true;
 }
 
-uint32_t d_include_build(
+uint32_t
+d_include_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 )
 {
     // parameter validation first
-    if ((!_tree) || (!_path) || (_file == D_DSS_NO_INDEX))
+    if ( (!_tree)                  ||
+         (!_path)                  ||
+         (_file == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;
     }
 
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
         return D_DSS_NO_INDEX;
     }
 
-    char     buffer[D_BANNER_LINE_MAX];
-    uint32_t line   = 0;
-    uint32_t block  = D_DSS_NO_INDEX;
-    uint32_t group  = D_DSS_NO_INDEX;
-    uint32_t groups = 0;
+    char     buffer[D_BANNER_LINE_MAX] = {0};
+    uint32_t line                      = 0;
+    uint32_t block                     = D_DSS_NO_INDEX;
+    uint32_t group                     = D_DSS_NO_INDEX;
+    uint32_t groups                    = 0;
 
-    while (fgets(buffer, (int)sizeof(buffer), handle))
+    while (fgets(buffer,
+                 (int)sizeof(buffer),
+                 handle))
     {
         ++line;
 
-        const size_t length = d_edit_trim_end(buffer, strlen(buffer));
+        const size_t length = d_edit_trim_end(buffer,
+                                              strlen(buffer));
 
-        if (strncmp(buffer, "#include", 8u) != 0)
+        if (strncmp(buffer,
+                    "#include",
+                    8u) != 0)
         {
             // a comment line inside a run of includes - a category such as
             // `// std` - ends the group but continues the block
             group = D_DSS_NO_INDEX;
 
             if ((block != D_DSS_NO_INDEX) &&
-                (strncmp(buffer, "//", 2u) == 0))
+                (strncmp(buffer,
+                         "//",
+                         2u) == 0))
             {
                 continue;
             }
@@ -197,7 +238,9 @@ uint32_t d_include_build(
 
         if (block == D_DSS_NO_INDEX)
         {
-            block = d_node_add(_tree, _file, "include-block");
+            block = d_node_add(_tree,
+                               _file,
+                               "include-block");
 
             if (block == D_DSS_NO_INDEX)
             {
@@ -208,7 +251,9 @@ uint32_t d_include_build(
         // the first include after anything else opens a new group
         if (group == D_DSS_NO_INDEX)
         {
-            group = d_node_add(_tree, block, "include-group");
+            group = d_node_add(_tree,
+                               block,
+                               "include-group");
 
             if (group == D_DSS_NO_INDEX)
             {
@@ -218,20 +263,33 @@ uint32_t d_include_build(
             ++groups;
         }
 
-        const uint32_t row = d_node_add(_tree, group, "include");
+        const uint32_t row = d_node_add(_tree,
+                                        group,
+                                        "include");
 
         if (row == D_DSS_NO_INDEX)
         {
             break;
         }
 
-        d_node_at(_tree, row)->line = line;
+        d_node_at(_tree,
+                  row)->line = line;
 
-        (void)d_node_set_text(_tree, row, buffer, length);
+        (void)d_node_set_text(_tree,
+                              row,
+                              buffer,
+                              length);
 
-        if (!d_internal_row(_tree, row, buffer, length, line))
+        if (!d_internal_row(_tree,
+                            row,
+                            buffer,
+                            length,
+                            line))
         {
-            (void)d_node_set_attribute(_tree, row, "irregular", "true");
+            (void)d_node_set_attribute(_tree,
+                                       row,
+                                       "irregular",
+                                       "true");
         }
     }
 

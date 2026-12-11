@@ -42,14 +42,17 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
-uint32_t d_section_build(
+uint32_t
+d_section_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 );
+
 // d_section_build_marked reads delimiters whose comment opens with
 // `_comment` - "//" as d_section_build reads them, "#" in a CMake file
-uint32_t d_section_build_marked(
+uint32_t
+d_section_build_marked(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path,

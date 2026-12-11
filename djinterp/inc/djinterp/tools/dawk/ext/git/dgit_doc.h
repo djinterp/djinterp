@@ -103,12 +103,14 @@ enum dj_git_saved
  * @return the document; `NULL` when the file cannot be read, its kind is
  *         none git reads, or memory ran out.
  */
-struct dj_git_doc* d_git_doc_read(
+struct dj_git_doc*
+d_git_doc_read(
     const char*           _path,
     enum dj_git_text_kind _kind,
     char*                 _problem,
     size_t                _capacity
 );
+
 /**
  * @brief Makes a document of a text not yet on disk.
  *
@@ -123,7 +125,8 @@ struct dj_git_doc* d_git_doc_read(
  * @return the document; `NULL` for a kind git reads none of, or when
  *         memory ran out.
  */
-struct dj_git_doc* d_git_doc_make(
+struct dj_git_doc*
+d_git_doc_make(
     const char*           _path,
     enum dj_git_text_kind _kind,
     const char*           _text,
@@ -131,32 +134,48 @@ struct dj_git_doc* d_git_doc_make(
     char*                 _problem,
     size_t                _capacity
 );
-void d_git_doc_free(
+
+void
+d_git_doc_free(
     struct dj_git_doc* _doc
 );
+
 // the document's records, path, kind, and changes kept; whether its text
 // differs from the one it was made from; why the last change failed, ""
 // when it did not; and its text, `_out_length` bytes, which may be NULL.
 // The records and text are the document's until its next change.
-const struct dj_git_text* d_git_doc_records(
+const struct dj_git_text*
+d_git_doc_records(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_path(
+
+const char*
+d_git_doc_path(
     const struct dj_git_doc* _doc
 );
-enum dj_git_text_kind d_git_doc_kind(
+
+enum dj_git_text_kind
+d_git_doc_kind(
     const struct dj_git_doc* _doc
 );
-size_t d_git_doc_changes(
+
+size_t
+d_git_doc_changes(
     const struct dj_git_doc* _doc
 );
-bool d_git_doc_changed(
+
+bool
+d_git_doc_changed(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_problem(
+
+const char*
+d_git_doc_problem(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_text(
+
+const char*
+d_git_doc_text(
     const struct dj_git_doc* _doc,
     size_t*                  _out_length
 );
@@ -177,7 +196,8 @@ const char* d_git_doc_text(
  * @return `true` if the change was kept; `false`, the document as it was
  *         and d_git_doc_problem saying why, otherwise.
  */
-bool d_git_doc_splice(
+bool
+d_git_doc_splice(
     struct dj_git_doc* _doc,
     size_t             _start,
     size_t             _end,
@@ -187,24 +207,29 @@ bool d_git_doc_splice(
 
 // 2.3    Lines
 //------------------------------------------------------------------------------
-// Each is kept as d_git_doc_splice keeps a change; each invalidates the
+// each is kept as d_git_doc_splice keeps a change; each invalidates the
 // records on success. A line's text is one line, with no ending: the
 // document's is added.
 // d_git_doc_insert_line puts a line before line `_before` - or after the
 // last for the line count - and d_git_doc_set_line replaces a line's text,
 // each giving the index of the line it made, D_GIT_TEXT_NONE when refused;
 // d_git_doc_remove_line takes a line and its ending away.
-size_t d_git_doc_insert_line(
+size_t
+d_git_doc_insert_line(
     struct dj_git_doc* _doc,
     size_t             _before,
     const char*        _text
 );
-size_t d_git_doc_set_line(
+
+size_t
+d_git_doc_set_line(
     struct dj_git_doc* _doc,
     size_t             _line,
     const char*        _text
 );
-bool d_git_doc_remove_line(
+
+bool
+d_git_doc_remove_line(
     struct dj_git_doc* _doc,
     size_t             _line
 );
@@ -217,14 +242,17 @@ bool d_git_doc_remove_line(
 // d_git_doc_remove_state takes every state of the name off the line, the
 // blank before each with it. Each is kept as d_git_doc_splice keeps a
 // change, and invalidates the records on success.
-bool d_git_doc_set_state(
+bool
+d_git_doc_set_state(
     struct dj_git_doc*     _doc,
     size_t                 _pattern,
     const char*            _name,
     enum dj_git_text_state _state,
     const char*            _value
 );
-bool d_git_doc_remove_state(
+
+bool
+d_git_doc_remove_state(
     struct dj_git_doc* _doc,
     size_t             _pattern,
     const char*        _name
@@ -232,7 +260,7 @@ bool d_git_doc_remove_state(
 
 // 2.5    Configuration
 //------------------------------------------------------------------------------
-// Keys are as git config takes them, in any case; a section and a name
+// keys are as git config takes them, in any case; a section and a name
 // written new are written as given. Each is kept whole or not at all, as
 // d_git_doc_splice keeps a change, and invalidates the records on success.
 // d_git_doc_set gives a key a value: the one entry it has, or a new entry,
@@ -242,41 +270,54 @@ bool d_git_doc_remove_state(
 // d_git_doc_unset takes a key's entry away - every one with `_all`, else
 // refused for several - as git config --unset and --unset-all; and
 // d_git_doc_remove_entry takes one entry away.
-bool d_git_doc_set(
+bool
+d_git_doc_set(
     struct dj_git_doc* _doc,
     const char*        _key,
     const char*        _value
 );
-bool d_git_doc_add(
+
+bool
+d_git_doc_add(
     struct dj_git_doc* _doc,
     const char*        _key,
     const char*        _value
 );
-bool d_git_doc_set_entry(
+
+bool
+d_git_doc_set_entry(
     struct dj_git_doc* _doc,
     size_t             _entry,
     const char*        _value
 );
-bool d_git_doc_unset(
+
+bool
+d_git_doc_unset(
     struct dj_git_doc* _doc,
     const char*        _key,
     bool               _all
 );
-bool d_git_doc_remove_entry(
+
+bool
+d_git_doc_remove_entry(
     struct dj_git_doc* _doc,
     size_t             _entry
 );
+
 // d_git_doc_rename_section gives every section of a name - "section" or
 // "section.subsection" - another, as git config --rename-section, and
 // d_git_doc_remove_section takes every one away, its entries and comments
 // to the next section with it, as git config --remove-section; each is
 // refused when there is no such section.
-bool d_git_doc_rename_section(
+bool
+d_git_doc_rename_section(
     struct dj_git_doc* _doc,
     const char*        _name,
     const char*        _to
 );
-bool d_git_doc_remove_section(
+
+bool
+d_git_doc_remove_section(
     struct dj_git_doc* _doc,
     const char*        _name
 );
@@ -292,7 +333,8 @@ bool d_git_doc_remove_section(
  * @param[in]  _capacity  the size of `_problem`.
  * @return D_GIT_SAVE_WRITTEN, D_GIT_SAVE_UNCHANGED, or D_GIT_SAVE_FAILED.
  */
-enum dj_git_saved d_git_doc_save(
+enum dj_git_saved
+d_git_doc_save(
     const struct dj_git_doc* _doc,
     const char*              _path,
     char*                    _problem,

@@ -158,11 +158,16 @@ struct dj_host_wiki;
 //                                  matches
 //   wiki_exists(path)              1 for a file, 2 for a directory
 //   wiki_move(path, to)            a file renamed; never over another
-struct dj_host_wiki* d_host_wiki_new(void);
-void d_host_wiki_free(
+struct dj_host_wiki*
+d_host_wiki_new(void);
+
+void
+d_host_wiki_free(
     struct dj_host_wiki* _host
 );
-bool d_host_wiki_install(
+
+bool
+d_host_wiki_install(
     struct dj_host_wiki*  _host,
     struct dj_awk_interp* _interp
 );

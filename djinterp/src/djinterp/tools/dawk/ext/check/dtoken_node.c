@@ -30,8 +30,8 @@
 
 // djinterp
 #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"  // grouping
-#include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"   // items
-#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"            // d_parse_grow
+#include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"  // items
+#include "../../../../../../inc/djinterp/modules/parse/c/storage.h"  // d_parse_grow
 
 // the recognizer grows its arrays and has no fixed-storage mode
 #if (D_INTERNAL_PARSE_HEAP != 1)
@@ -125,20 +125,20 @@ struct dj_internal_build
     const struct dj_source*     source;
     struct dj_lexer*            lexer;
     struct dj_token*            tokens;
-    size_t                     count;
+    size_t                      count;
     struct dj_syntax_groups     groups;
-    uint32_t*                  node_of;
-    uint32_t*                  depth;
-    char*                      spelling;
-    uint32_t                   spelling_size;
+    uint32_t*                   node_of;
+    uint32_t*                   depth;
+    char*                       spelling;
+    uint32_t                    spelling_size;
     struct dj_token_node_stats* stats;
 
-    struct dj_syntax_items      items;
-    uint32_t*                  item_node;   // per item: its node
-    uint32_t*                  head_of;     // per token: first item begun there
-    uint32_t*                  next_start;  // per item: next begun at its token
-    uint8_t*                   declarator;  // per token: a declared name
-    uint8_t*                   macro_lift;  // per item: the namespace macros
+    struct dj_syntax_items items;
+    uint32_t*              item_node;   // per item: its node
+    uint32_t*              head_of;     // per token: first item begun there
+    uint32_t*              next_start;  // per item: next begun at its token
+    uint8_t*               declarator;  // per token: a declared name
+    uint8_t*               macro_lift;  // per item: the namespace macros
                                             // around it that indent
 
     const struct dj_lex_dialect* dialect;    // the language being read
@@ -175,12 +175,14 @@ struct dj_internal_fn_facts
  * @return true when its dialect is C++'s, false for C and for none.
  */
 static
-bool d_internal_is_cpp(
+bool
+d_internal_is_cpp(
     const struct dj_internal_build* _build
 )
 {
     return ( (_build->dialect) &&
-             (strcmp(_build->dialect->language, "c++") == 0) );
+             (strcmp(_build->dialect->language,
+                     "c++") == 0) );
 }
 
 /**
@@ -195,7 +197,8 @@ bool d_internal_is_cpp(
  * @return the spelling's length, or (size_t)-1 when the buffer could not grow.
  */
 static
-size_t d_internal_spell(
+size_t
+d_internal_spell(
     struct dj_internal_build* _build,
     const struct dj_token*    _token
 )
@@ -206,7 +209,10 @@ size_t d_internal_spell(
     // the spelling of an unrewritten token is its byte range
     const size_t needed = copy
                         ? _token->span.length
-                        : d_token_spell(_build->lexer, _token, NULL, 0u);
+                        : d_token_spell(_build->lexer,
+                                        _token,
+                                        NULL,
+                                        0u);
 
     uint32_t capacity = _build->spelling_size;
 
@@ -233,13 +239,16 @@ size_t d_internal_spell(
 
     if (copy)
     {
-        memcpy(_build->spelling, _build->source->text + _token->span.offset,
+        memcpy(_build->spelling,
+               _build->source->text + _token->span.offset,
                needed);
         _build->spelling[needed] = '\0';
     }
     else
     {
-        (void)d_token_spell(_build->lexer, _token, _build->spelling,
+        (void)d_token_spell(_build->lexer,
+                            _token,
+                            _build->spelling,
                             _build->spelling_size);
     }
 
@@ -258,14 +267,16 @@ size_t d_internal_spell(
  * @return the width of the first line, in bytes.
  */
 static
-size_t d_internal_first_line_width(
+size_t
+d_internal_first_line_width(
     const char* _text,
     size_t      _length
 )
 {
     size_t width = 0u;
 
-    while ((width < _length) && (_text[width] != '\n'))
+    while ( (width < _length)      &&
+            (_text[width] != '\n') )
     {
         ++width;
     }
@@ -283,7 +294,8 @@ size_t d_internal_first_line_width(
  * @param[in]     _size    the buffer's size.
  */
 static
-void d_internal_kind_attribute(
+void
+d_internal_kind_attribute(
     int    _kind,
     char*  _buffer,
     size_t _size
@@ -300,13 +312,15 @@ void d_internal_kind_attribute(
 
     name += strlen("D_TOKEN_");
 
-    while ((name[length] != '\0') && ((length + 1u) < _size))
+    while ( (name[length] != '\0')  &&
+            ((length + 1u) < _size) )
     {
         const char c = name[length];
 
         _buffer[length] = (c == '_')
                         ? '-'
-                        : (((c >= 'A') && (c <= 'Z')) ? (char)(c + 32) : c);
+                        : (( (c >= 'A') &&
+                             (c <= 'Z') ) ? (char)(c + 32) : c);
         ++length;
     }
 
@@ -325,7 +339,8 @@ void d_internal_kind_attribute(
  * @return "upper", "lower", "mixed", or "none".
  */
 static
-const char* d_internal_case_of(
+const char*
+d_internal_case_of(
     const char* _text,
     size_t      _length
 )
@@ -335,17 +350,20 @@ const char* d_internal_case_of(
 
     for (size_t at = 0u; at < _length; ++at)
     {
-        if ((_text[at] >= 'A') && (_text[at] <= 'Z'))
+        if ( (_text[at] >= 'A') &&
+             (_text[at] <= 'Z') )
         {
             upper = true;
         }
-        else if ((_text[at] >= 'a') && (_text[at] <= 'z'))
+        else if ( (_text[at] >= 'a') &&
+                  (_text[at] <= 'z') )
         {
             lower = true;
         }
     }
 
-    if (upper && lower)
+    if ( (upper) &&
+         (lower) )
     {
         return "mixed";
     }
@@ -367,17 +385,24 @@ const char* d_internal_case_of(
  * @param[in]     _value  its value.
  */
 static
-void d_internal_number(
+void
+d_internal_number(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     size_t               _value
 )
 {
-    char text[D_INTERNAL_NUMBER_MAX];
+    char text[D_INTERNAL_NUMBER_MAX] = {0};
 
-    (void)snprintf(text, sizeof(text), "%zu", _value);
-    (void)d_node_set_attribute(_tree, _node, _name, text);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%zu",
+                   _value);
+    (void)d_node_set_attribute(_tree,
+                               _node,
+                               _name,
+                               text);
 
     return;
 }
@@ -390,7 +415,8 @@ void d_internal_number(
  * @param[in]     _flags  the token's D_TOKEN_FLAG_* bits.
  */
 static
-void d_internal_flag_attributes(
+void
+d_internal_flag_attributes(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     uint32_t             _flags
@@ -420,7 +446,10 @@ void d_internal_flag_attributes(
     {
         if ((_flags & table[at].flag) != 0u)
         {
-            (void)d_node_set_attribute(_tree, _node, table[at].name, NULL);
+            (void)d_node_set_attribute(_tree,
+                                       _node,
+                                       table[at].name,
+                                       NULL);
         }
     }
 
@@ -434,7 +463,8 @@ void d_internal_flag_attributes(
  * @return the type name.
  */
 static
-const char* d_internal_type_of(
+const char*
+d_internal_type_of(
     int _kind
 )
 {
@@ -471,14 +501,16 @@ const char* d_internal_type_of(
  * @param[in]     _width  the spelling's width on its first line.
  */
 static
-void d_internal_geometry(
+void
+d_internal_geometry(
     struct dj_node_tree*   _tree,
     uint32_t               _node,
     const struct dj_token* _token,
     size_t                 _width
 )
 {
-    struct dj_node* const node = d_node_at(_tree, _node);
+    struct dj_node* const node = d_node_at(_tree,
+                                           _node);
 
     if (!node)
     {
@@ -509,7 +541,8 @@ void d_internal_geometry(
  *         otherwise.
  */
 static
-bool d_internal_define_guarded(
+bool
+d_internal_define_guarded(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     uint32_t                        _macro
@@ -597,7 +630,8 @@ bool d_internal_define_guarded(
  *         its first branch, `false` otherwise.
  */
 static
-bool d_internal_define_under_guard(
+bool
+d_internal_define_under_guard(
     const struct dj_internal_build* _build,
     uint32_t                        _macro
 )
@@ -638,7 +672,8 @@ bool d_internal_define_under_guard(
  * @return `true` if the name is spelled exactly `_word`, `false` otherwise.
  */
 static
-bool d_internal_directive_is(
+bool
+d_internal_directive_is(
     const struct dj_internal_build* _build,
     uint32_t                        _name,
     const char*                     _word
@@ -667,7 +702,8 @@ bool d_internal_directive_is(
  *         identifier character on either side, `false` otherwise.
  */
 static
-bool d_internal_comment_names(
+bool
+d_internal_comment_names(
     const struct dj_internal_build* _build,
     uint32_t                        _comment,
     uint32_t                        _macro
@@ -680,19 +716,22 @@ bool d_internal_comment_names(
                                _build->tokens[_macro].span.offset;
     const size_t      size   = _build->tokens[_macro].span.length;
 
-    for (size_t at = 0u; (size > 0u) && (at + size <= length); ++at)
+    for (size_t at = 0u; ( (size > 0u)           &&
+                           (at + size <= length) ); ++at)
     {
-        const bool bounded_before = (at == 0u) ||
-                                    ( (text[at - 1u] != '_') &&
-                                      (!isalnum((unsigned char)text[at - 1u])) );
-        const bool bounded_after  = (at + size == length) ||
-                                    ( (text[at + size] != '_') &&
-                                      (!isalnum((unsigned char)text[at + size])) );
+        const bool bounded_before = ( (at == 0u) ||
+                                      ( (text[at - 1u] != '_') &&
+                                        (!isalnum((unsigned char)text[at - 1u])) ) );
+        const bool bounded_after  = ( (at + size == length) ||
+                                      ( (text[at + size] != '_') &&
+                                        (!isalnum((unsigned char)text[at + size])) ) );
 
         // an occurrence with no identifier character touching it
         if ( (bounded_before) &&
              (bounded_after)  &&
-             (memcmp(text + at, name, size) == 0) )
+             (memcmp(text + at,
+                     name,
+                     size) == 0) )
         {
             return true;
         }
@@ -712,7 +751,8 @@ bool d_internal_comment_names(
  * @return the count; for the first token, the lines above it.
  */
 static
-uint32_t d_internal_blank_before(
+uint32_t
+d_internal_blank_before(
     const struct dj_internal_build* _build,
     uint32_t                        _at
 )
@@ -733,18 +773,23 @@ uint32_t d_internal_blank_before(
  * @param[in]     _at     the index of the token it begins with.
  */
 static
-void d_internal_blank_attribute(
+void
+d_internal_blank_attribute(
     struct dj_internal_build* _build,
     uint32_t                  _node,
     uint32_t                  _at
 )
 {
-    const uint32_t blank = d_internal_blank_before(_build, _at);
+    const uint32_t blank = d_internal_blank_before(_build,
+                                                   _at);
 
     if ( ((_build->tokens[_at].flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
          (blank > 0u) )
     {
-        d_internal_number(_build->tree, _node, "blank-before", blank);
+        d_internal_number(_build->tree,
+                          _node,
+                          "blank-before",
+                          blank);
     }
 
     return;
@@ -765,7 +810,8 @@ void d_internal_blank_attribute(
  *         else, or names a family the name belongs to (`PREFIX<...>`).
  */
 static
-bool d_internal_comment_line_is(
+bool
+d_internal_comment_line_is(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     const char*                     _name,
@@ -781,7 +827,8 @@ bool d_internal_comment_line_is(
     {
         size_t end = at;
 
-        while ( (end < size) && (text[end] != '\n') )
+        while ( (end < size)        &&
+                (text[end] != '\n') )
         {
             ++end;
         }
@@ -790,23 +837,29 @@ bool d_internal_comment_line_is(
         size_t last  = end;
 
         // comment punctuation and space on either side of the words
-        while ( (first < last) &&
-                ( (text[first] == '/') || (text[first] == '*') ||
-                  (text[first] == '!') || (text[first] == ' ') ||
+        while ( (first < last)            &&
+                ( (text[first] == '/')  ||
+                  (text[first] == '*')  ||
+                  (text[first] == '!')  ||
+                  (text[first] == ' ')  ||
                   (text[first] == '\r') ) )
         {
             ++first;
         }
 
-        while ( (last > first) &&
-                ( (text[last - 1u] == '/') || (text[last - 1u] == '*') ||
-                  (text[last - 1u] == ' ') || (text[last - 1u] == '\r') ) )
+        while ( (last > first)                &&
+                ( (text[last - 1u] == '/')  ||
+                  (text[last - 1u] == '*')  ||
+                  (text[last - 1u] == ' ')  ||
+                  (text[last - 1u] == '\r') ) )
         {
             --last;
         }
 
         if ( (last - first == _length) &&
-             (memcmp(text + first, _name, _length) == 0) )
+             (memcmp(text + first,
+                     _name,
+                     _length) == 0) )
         {
             return true;
         }
@@ -815,7 +868,9 @@ bool d_internal_comment_line_is(
         // `integer_value::to_string`, and an operator with its symbol,
         // `integer_value::operator+=`
         if ( (last - first > _length + 2u)                         &&
-             (memcmp(text + last - _length, _name, _length) == 0)  &&
+             (memcmp(text + last - _length,
+                     _name,
+                     _length) == 0)  &&
              (text[last - _length - 1u] == ':')                    &&
              (text[last - _length - 2u] == ':') )
         {
@@ -823,11 +878,16 @@ bool d_internal_comment_line_is(
         }
 
         for (size_t at_word = first;
-             (_length == 8u) && (memcmp(_name, "operator", 8u) == 0) &&
-             ((at_word + _length) <= last);
+             ( (_length == 8u)               &&
+               (memcmp(_name,
+                       "operator",
+                       8u) == 0)             &&
+               ((at_word + _length) <= last) );
              ++at_word)
         {
-            if ( (memcmp(text + at_word, _name, _length) == 0) &&
+            if ( (memcmp(text + at_word,
+                         _name,
+                         _length) == 0) &&
                  ( (at_word == first) ||
                    ( (at_word >= first + 2u)        &&
                      (text[at_word - 1u] == ':')    &&
@@ -839,13 +899,18 @@ bool d_internal_comment_line_is(
 
         // a family, `D_INTERNAL_ARGS<01-10>`, names each member it prefixes
         const char* const open = (last > first)
-            ? memchr(text + first, '<', last - first)
+            ? memchr(text + first,
+                     '<',
+                     last - first)
             : NULL;
 
-        if ( (open) && (text[last - 1u] == '>') &&
-             ((size_t)(open - (text + first)) > 0u) &&
+        if ( (open)                                      &&
+             (text[last - 1u] == '>')                    &&
+             ((size_t)(open - (text + first)) > 0u)      &&
              ((size_t)(open - (text + first)) < _length) &&
-             (memcmp(text + first, _name, (size_t)(open - (text + first)))
+             (memcmp(text + first,
+                     _name,
+                     (size_t)(open - (text + first)))
               == 0) )
         {
             return true;
@@ -870,7 +935,8 @@ bool d_internal_comment_line_is(
  * @return `true` if a comment of the run has a line that is the name.
  */
 static
-bool d_internal_documented(
+bool
+d_internal_documented(
     const struct dj_internal_build* _build,
     uint32_t                        _first,
     const char*                     _name,
@@ -891,7 +957,10 @@ bool d_internal_documented(
             break;
         }
 
-        if (d_internal_comment_line_is(_build, at - 1u, _name, _length))
+        if (d_internal_comment_line_is(_build,
+                                       at - 1u,
+                                       _name,
+                                       _length))
         {
             return true;
         }
@@ -913,7 +982,8 @@ bool d_internal_documented(
  * @return `true` if a top-level `=` follows before the declarator ends.
  */
 static
-bool d_internal_initialized(
+bool
+d_internal_initialized(
     const struct dj_internal_build* _build,
     uint32_t                        _at
 )
@@ -921,7 +991,7 @@ bool d_internal_initialized(
     for (uint32_t at = _at + 1u; at < (uint32_t)_build->count; ++at)
     {
         const struct dj_token* const token   = &_build->tokens[at];
-        const char* const           spelled = d_token_spelling(token->kind);
+        const char* const            spelled = d_token_spelling(token->kind);
 
         if (token->kind == D_TOKEN_COMMENT)
         {
@@ -944,13 +1014,18 @@ bool d_internal_initialized(
             continue;
         }
 
-        if ( (spelled) && (strcmp(spelled, "=") == 0) )
+        if ( (spelled)          &&
+             (strcmp(spelled,
+                     "=") == 0) )
         {
             return true;
         }
 
-        if ( (spelled) &&
-             ( (strcmp(spelled, ",") == 0) || (strcmp(spelled, ";") == 0) ) )
+        if ( (spelled)              &&
+             ( (strcmp(spelled,
+                       ",") == 0) ||
+               (strcmp(spelled,
+                       ";") == 0) ) )
         {
             return false;
         }
@@ -968,7 +1043,8 @@ bool d_internal_initialized(
  * @return the stem's first character.
  */
 static
-const char* d_internal_stem(
+const char*
+d_internal_stem(
     const char* _path,
     size_t      _length,
     size_t*     _out_length
@@ -976,8 +1052,9 @@ const char* d_internal_stem(
 {
     size_t start = _length;
 
-    while ( (start > 0u) &&
-            (_path[start - 1u] != '/') && (_path[start - 1u] != '\\') )
+    while ( (start > 0u)                &&
+            (_path[start - 1u] != '/')  &&
+            (_path[start - 1u] != '\\') )
     {
         --start;
     }
@@ -1012,7 +1089,8 @@ const char* d_internal_stem(
  * @return the node, or D_DSS_NO_INDEX.
  */
 static
-uint32_t d_internal_emit_directive(
+uint32_t
+d_internal_emit_directive(
     struct dj_internal_build* _build,
     uint32_t                  _at,
     uint32_t                  _parent
@@ -1044,13 +1122,16 @@ uint32_t d_internal_emit_directive(
             macro = at;
         }
 
-        if ((header == D_SYNTAX_NONE) && (token->kind == D_TOKEN_HEADER_NAME))
+        if ( (header == D_SYNTAX_NONE)            &&
+             (token->kind == D_TOKEN_HEADER_NAME) )
         {
             header = at;
         }
     }
 
-    const uint32_t node = d_node_add(_build->tree, _parent, "directive");
+    const uint32_t node = d_node_add(_build->tree,
+                                     _parent,
+                                     "directive");
 
     if (node == D_DSS_NO_INDEX)
     {
@@ -1058,28 +1139,38 @@ uint32_t d_internal_emit_directive(
     }
 
     struct dj_node_tree* const tree = _build->tree;
-    const size_t              none = (size_t)-1;
+    const size_t               none = (size_t)-1;
 
     if (name != D_SYNTAX_NONE)
     {
-        const size_t length = d_internal_spell(_build, &_build->tokens[name]);
+        const size_t length = d_internal_spell(_build,
+                                               &_build->tokens[name]);
 
         if (length != none)
         {
-            (void)d_node_set_attribute(tree, node, "name", _build->spelling);
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "name",
+                                       _build->spelling);
         }
     }
 
     if (macro != D_SYNTAX_NONE)
     {
-        const size_t length = d_internal_spell(_build, &_build->tokens[macro]);
+        const size_t length = d_internal_spell(_build,
+                                               &_build->tokens[macro]);
 
         if (length != none)
         {
-            (void)d_node_set_attribute(tree, node, "macro", _build->spelling);
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "macro",
+                                       _build->spelling);
 
             // defined with `(` touching the name: a function-like macro
-            if ( (d_internal_directive_is(_build, name, "define")) &&
+            if ( (d_internal_directive_is(_build,
+                                          name,
+                                          "define")) &&
                  (macro + 1u <= last) &&
                  (d_token_spelling(_build->tokens[macro + 1u].kind)) &&
                  (strcmp(d_token_spelling(_build->tokens[macro + 1u].kind),
@@ -1087,7 +1178,9 @@ uint32_t d_internal_emit_directive(
                  ((_build->tokens[macro + 1u].flags &
                    D_TOKEN_FLAG_LEADING_SPACE) == 0u) )
             {
-                (void)d_node_set_attribute(tree, node, "function-like",
+                (void)d_node_set_attribute(tree,
+                                           node,
+                                           "function-like",
                                            NULL);
 
                 // `...` among its parameters: a variadic macro
@@ -1096,14 +1189,18 @@ uint32_t d_internal_emit_directive(
                     const char* const spelt =
                         d_token_spelling(_build->tokens[at].kind);
 
-                    if ((spelt) && (strcmp(spelt, ")") == 0))
+                    if ( (spelt)            &&
+                         (strcmp(spelt,
+                                 ")") == 0) )
                     {
                         break;
                     }
 
                     if (_build->tokens[at].kind == D_TOKEN_ELLIPSIS)
                     {
-                        (void)d_node_set_attribute(tree, node, "variadic",
+                        (void)d_node_set_attribute(tree,
+                                                   node,
+                                                   "variadic",
                                                    NULL);
                     }
                 }
@@ -1115,21 +1212,29 @@ uint32_t d_internal_emit_directive(
             bool documented = false;
 
             for (uint32_t open = _build->cond_depth + 1u;
-                 (d_internal_directive_is(_build, name, "define")) &&
-                 (!documented) && (open > 0u);
+                 ( (d_internal_directive_is(_build,
+                                            name,
+                                            "define")) &&
+                   (!documented)                       &&
+                   (open > 0u) );
                  --open)
             {
                 const uint32_t anchor = (open == _build->cond_depth + 1u)
                                         ? _at
                                         : _build->cond_hash[open - 1u];
 
-                documented = d_internal_documented(_build, anchor,
-                                                   _build->spelling, length);
+                documented = d_internal_documented(_build,
+                                                   anchor,
+                                                   _build->spelling,
+                                                   length);
             }
 
             if (documented)
             {
-                (void)d_node_set_attribute(tree, node, "documented", NULL);
+                (void)d_node_set_attribute(tree,
+                                           node,
+                                           "documented",
+                                           NULL);
             }
         }
     }
@@ -1142,8 +1247,11 @@ uint32_t d_internal_emit_directive(
          (memcmp(_build->source->text + _build->tokens[name].span.offset,
                  "define",
                  6u) == 0) &&
-         ( (d_internal_define_guarded(_build, _at, macro)) ||
-           (d_internal_define_under_guard(_build, macro)) ) )
+         ( (d_internal_define_guarded(_build,
+                                      _at,
+                                      macro)) ||
+           (d_internal_define_under_guard(_build,
+                                          macro)) ) )
     {
         (void)d_node_set_attribute(tree,
                                    node,
@@ -1155,24 +1263,31 @@ uint32_t d_internal_emit_directive(
     if (header != D_SYNTAX_NONE)
     {
         const size_t length =
-            d_internal_spell(_build, &_build->tokens[header]);
+            d_internal_spell(_build,
+                             &_build->tokens[header]);
 
-        if ((length != none) && (length >= 2u))
+        if ( (length != none) &&
+             (length >= 2u) )
         {
             const bool angle = (_build->spelling[0] == '<');
 
             _build->spelling[length - 1u] = '\0';
-            (void)d_node_set_attribute(tree, node, "header",
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "header",
                                        _build->spelling + 1);
-            (void)d_node_set_attribute(tree, node, "form",
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "form",
                                        angle ? "angle" : "quote");
 
             size_t            header_stem_length = 0u;
             size_t            file_stem_length   = 0u;
-            const char* const header_stem =
-                d_internal_stem(_build->spelling + 1, length - 2u,
+            const char* const header_stem        =
+                d_internal_stem(_build->spelling + 1,
+                                length - 2u,
                                 &header_stem_length);
-            const char* const file_stem =
+            const char* const file_stem          =
                 _build->source->name
                 ? d_internal_stem(_build->source->name,
                                   strlen(_build->source->name),
@@ -1184,9 +1299,14 @@ uint32_t d_internal_emit_directive(
                  (file_stem)                               &&
                  (header_stem_length == file_stem_length)  &&
                  (header_stem_length > 0u)                 &&
-                 (memcmp(header_stem, file_stem, file_stem_length) == 0) )
+                 (memcmp(header_stem,
+                         file_stem,
+                         file_stem_length) == 0) )
             {
-                (void)d_node_set_attribute(tree, node, "corresponding", NULL);
+                (void)d_node_set_attribute(tree,
+                                           node,
+                                           "corresponding",
+                                           NULL);
             }
         }
     }
@@ -1197,7 +1317,9 @@ uint32_t d_internal_emit_directive(
 
     for (uint8_t form = 0u; form < 3u; ++form)
     {
-        if ( (d_internal_directive_is(_build, name, forms[form])) &&
+        if ( (d_internal_directive_is(_build,
+                                      name,
+                                      forms[form])) &&
              (_build->cond_depth <= (uint32_t)_build->count) )
         {
             _build->cond_kind[_build->cond_depth]  = form;
@@ -1211,15 +1333,25 @@ uint32_t d_internal_emit_directive(
     // past its #else or an #elif, a conditional's first test no longer
     // says what is defined: `d_internal_define_under_guard` reads this
     if ( (_build->cond_depth > 0u) &&
-         ( (d_internal_directive_is(_build, name, "else"))    ||
-           (d_internal_directive_is(_build, name, "elif"))    ||
-           (d_internal_directive_is(_build, name, "elifdef")) ||
-           (d_internal_directive_is(_build, name, "elifndef")) ) )
+         ( (d_internal_directive_is(_build,
+                                    name,
+                                    "else"))    ||
+           (d_internal_directive_is(_build,
+                                    name,
+                                    "elif"))    ||
+           (d_internal_directive_is(_build,
+                                    name,
+                                    "elifdef")) ||
+           (d_internal_directive_is(_build,
+                                    name,
+                                    "elifndef")) ) )
     {
         _build->cond_else[_build->cond_depth - 1u] = 1u;
     }
 
-    if ( (d_internal_directive_is(_build, name, "endif")) &&
+    if ( (d_internal_directive_is(_build,
+                                  name,
+                                  "endif")) &&
          (_build->cond_depth > 0u) )
     {
         --_build->cond_depth;
@@ -1230,46 +1362,73 @@ uint32_t d_internal_emit_directive(
 
         // a comment anywhere on the line may carry the name
         for (uint32_t at = _at + 1u;
-             (tested != D_SYNTAX_NONE) && (at <= last) && (!named);
+             ( (tested != D_SYNTAX_NONE) &&
+               (at <= last)              &&
+               (!named) );
              ++at)
         {
             named = ( (_build->tokens[at].kind == D_TOKEN_COMMENT) &&
-                      (d_internal_comment_names(_build, at, tested)) );
+                      (d_internal_comment_names(_build,
+                                                at,
+                                                tested)) );
         }
 
-        (void)d_node_set_attribute(tree, node, "closes", forms[form]);
+        (void)d_node_set_attribute(tree,
+                                   node,
+                                   "closes",
+                                   forms[form]);
 
         // the macro the conditional tested, which is what its #endif names
         if ( (tested != D_SYNTAX_NONE) &&
-             (d_internal_spell(_build, &_build->tokens[tested])
+             (d_internal_spell(_build,
+                               &_build->tokens[tested])
               != (size_t)-1) )
         {
-            (void)d_node_set_attribute(tree, node, "symbol",
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "symbol",
                                        _build->spelling);
         }
 
         if (named)
         {
-            (void)d_node_set_attribute(tree, node, "named", NULL);
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "named",
+                                       NULL);
         }
     }
 
-    d_internal_number(tree, node, "depth", _build->depth[_at]);
-    d_internal_number(tree, node, "pp-depth", _build->items.pp_of[_at]);
-    d_internal_blank_attribute(_build, node, _at);
+    d_internal_number(tree,
+                      node,
+                      "depth",
+                      _build->depth[_at]);
+    d_internal_number(tree,
+                      node,
+                      "pp-depth",
+                      _build->items.pp_of[_at]);
+    d_internal_blank_attribute(_build,
+                               node,
+                               _at);
 
     // the directive spans its line, from the `#` to its last token
     const struct dj_token* const first = &_build->tokens[_at];
     const struct dj_token* const end   = &_build->tokens[last];
-    size_t                      width = 1u;
+    size_t                       width = 1u;
 
     if (end->span.line == first->span.line)
     {
         width = (end->span.column + end->span.length) - first->span.column;
     }
 
-    d_internal_geometry(tree, node, first, width);
-    (void)d_node_set_text(tree, node, "#", 1u);
+    d_internal_geometry(tree,
+                        node,
+                        first,
+                        width);
+    (void)d_node_set_text(tree,
+                          node,
+                          "#",
+                          1u);
 
     ++_build->stats->directives;
 
@@ -1291,7 +1450,8 @@ uint32_t d_internal_emit_directive(
  *         further right than the block does; false otherwise.
  */
 static
-bool d_internal_namespace_indents(
+bool
+d_internal_namespace_indents(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -1310,7 +1470,8 @@ bool d_internal_namespace_indents(
         const struct dj_syntax_item* const inner = &_build->items.items[at];
 
         // the first item at the namespace's own conditional depth
-        if ( (inner->scope == item->body) && (inner->parent == D_SYNTAX_NONE) &&
+        if ( (inner->scope == item->body)        &&
+             (inner->parent == D_SYNTAX_NONE)    &&
              (inner->pp_total == item->pp_total) )
         {
             return ( ((_build->tokens[inner->first].flags &
@@ -1339,7 +1500,8 @@ bool d_internal_namespace_indents(
  *         conditional stays open until its closing brace; false otherwise.
  */
 static
-bool d_internal_extern_indents(
+bool
+d_internal_extern_indents(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -1355,7 +1517,8 @@ bool d_internal_extern_indents(
 
     const uint32_t close = _build->groups.match[item->body];
 
-    if ( (close == D_SYNTAX_NONE) || (close <= item->body) ||
+    if ( (close == D_SYNTAX_NONE)           ||
+         (close <= item->body)              ||
          (close >= (uint32_t)_build->count) )
     {
         return false;
@@ -1388,7 +1551,8 @@ bool d_internal_extern_indents(
  *         (lane F's F24).
  */
 static
-unsigned d_internal_lift(
+unsigned
+d_internal_lift(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -1397,20 +1561,24 @@ unsigned d_internal_lift(
     uint32_t at   = _k;
 
     // out through braceless bodies and the scopes that hold them
-    while ( (at != D_SYNTAX_NONE) && (at < (uint32_t)_build->items.count) )
+    while ( (at != D_SYNTAX_NONE)                &&
+            (at < (uint32_t)_build->items.count) )
     {
         const struct dj_syntax_item* const item = &_build->items.items[at];
-        const uint32_t                    out  =
+        const uint32_t                     out  =
             (item->parent != D_SYNTAX_NONE) ? item->parent
           : (item->scope != D_SYNTAX_NONE)  ? _build->items.item_of[item->scope]
                                             : D_SYNTAX_NONE;
 
         // the namespace or `extern "C"` block holding it, which is never the
         // item itself, and the namespace macros around it in its scope
-        if ( (out != at) && (out != D_SYNTAX_NONE) &&
-             (item->parent == D_SYNTAX_NONE) &&
-             ( d_internal_namespace_indents(_build, out) ||
-               d_internal_extern_indents(_build, out) ) )
+        if ( (out != at)                          &&
+             (out != D_SYNTAX_NONE)               &&
+             (item->parent == D_SYNTAX_NONE)      &&
+             ( (d_internal_namespace_indents(_build,
+                                             out)) ||
+               (d_internal_extern_indents(_build,
+                                          out)) ) )
         {
             ++lift;
         }
@@ -1435,57 +1603,85 @@ unsigned d_internal_lift(
  * @return the node, or D_DSS_NO_INDEX.
  */
 static
-uint32_t d_internal_emit_group(
+uint32_t
+d_internal_emit_group(
     struct dj_internal_build* _build,
     uint32_t                  _at,
     uint32_t                  _parent
 )
 {
     const struct dj_token* const token = &_build->tokens[_at];
-    const uint32_t              close = _build->groups.match[_at];
+    const uint32_t               close = _build->groups.match[_at];
     struct dj_node_tree* const   tree  = _build->tree;
 
-    const uint32_t node = d_node_add(tree, _parent, "group");
+    const uint32_t node = d_node_add(tree,
+                                     _parent,
+                                     "group");
 
     if (node == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
     }
 
-    char kind[D_INTERNAL_NAME_MAX];
+    char kind[D_INTERNAL_NAME_MAX] = {0};
 
-    d_internal_kind_attribute(token->kind, kind, sizeof(kind));
+    d_internal_kind_attribute(token->kind,
+                              kind,
+                              sizeof(kind));
 
-    (void)d_node_set_attribute(tree, node, "kind", kind);
-    (void)d_node_set_attribute(tree, node, "open",
+    (void)d_node_set_attribute(tree,
+                               node,
+                               "kind",
+                               kind);
+    (void)d_node_set_attribute(tree,
+                               node,
+                               "open",
                                d_token_spelling(token->kind));
     (void)d_node_set_attribute(
-        tree, node, "close",
+        tree,
+        node,
+        "close",
         d_token_spelling(d_syntax_closer_for(token->kind)));
 
     if (close != D_SYNTAX_NONE)
     {
         const struct dj_token* const closer = &_build->tokens[close];
 
-        d_internal_number(tree, node, "close-line",   closer->span.line);
-        d_internal_number(tree, node, "close-column", closer->span.column);
+        d_internal_number(tree,
+                          node,
+                          "close-line",
+                          closer->span.line);
+        d_internal_number(tree,
+                          node,
+                          "close-column",
+                          closer->span.column);
 
         // a closer first on its line is what a brace-placement rule reads
         if ((closer->flags & D_TOKEN_FLAG_LINE_START) != 0u)
         {
-            (void)d_node_set_attribute(tree, node, "close-line-start", NULL);
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "close-line-start",
+                                       NULL);
         }
     }
     else
     {
-        (void)d_node_set_attribute(tree, node, "unclosed", NULL);
+        (void)d_node_set_attribute(tree,
+                                   node,
+                                   "unclosed",
+                                   NULL);
     }
 
-    d_internal_flag_attributes(tree, node,
+    d_internal_flag_attributes(tree,
+                               node,
                                token->flags & (D_TOKEN_FLAG_LINE_START    |
                                                D_TOKEN_FLAG_LEADING_SPACE |
                                                D_TOKEN_FLAG_DIGRAPH));
-    d_internal_number(tree, node, "depth", _build->depth[_at]);
+    d_internal_number(tree,
+                      node,
+                      "depth",
+                      _build->depth[_at]);
 
     // a body's brace sits at the level of the item that owns it
     if (_build->items.level_of[_at] != 0xFFu)
@@ -1498,7 +1694,8 @@ uint32_t d_internal_emit_group(
                           node,
                           "level",
                           _build->items.level_of[_at] +
-                          ((known) ? d_internal_lift(_build, owner) : 0u));
+                          ((known) ? d_internal_lift(_build,
+                                                     owner) : 0u));
 
         // and under the conditionals that item is under, which is what a
         // layout rule asks before it asks for a column.  Only a brace is
@@ -1512,19 +1709,28 @@ uint32_t d_internal_emit_group(
             const unsigned own   = _build->items.pp_of[_at];
             const unsigned outer = _build->items.items[owner].pp_total;
 
-            d_internal_number(tree, node, "pp-depth",
+            d_internal_number(tree,
+                              node,
+                              "pp-depth",
                               (outer > own) ? outer : own);
         }
     }
 
     if (_build->head_of[_at] == D_SYNTAX_NONE)
     {
-        d_internal_blank_attribute(_build, node, _at);
+        d_internal_blank_attribute(_build,
+                                   node,
+                                   _at);
     }
 
-    d_internal_geometry(tree, node, token, token->span.length);
+    d_internal_geometry(tree,
+                        node,
+                        token,
+                        token->span.length);
 
-    (void)d_node_set_text(tree, node, d_token_spelling(token->kind),
+    (void)d_node_set_text(tree,
+                          node,
+                          d_token_spelling(token->kind),
                           strlen(d_token_spelling(token->kind)));
 
     ++_build->stats->groups;
@@ -1544,22 +1750,26 @@ uint32_t d_internal_emit_group(
  *         year such as 2011; 0 if the table has no such row.
  */
 static
-unsigned d_internal_keyword_since(
+unsigned
+d_internal_keyword_since(
     const struct dj_internal_build* _build,
     int                             _kind
 )
 {
     const struct dj_lex_dialect* const dialect = _build->dialect;
-    unsigned                          since   = 0u;
+    unsigned                           since   = 0u;
 
-    for (size_t at = 0u; (dialect) && (at < dialect->keyword_count); ++at)
+    for (size_t at = 0u; ( (dialect)                     &&
+                           (at < dialect->keyword_count) ); ++at)
     {
         const struct dj_lex_keyword* const row = &dialect->keywords[at];
 
-        if ( (row->kind == _kind)                         &&
-             (row->since != D_LEX_NEVER)                  &&
-             (strcmp(row->text, _build->spelling) == 0)   &&
-             ((since == 0u) || (row->since < since)) )
+        if ( (row->kind == _kind)            &&
+             (row->since != D_LEX_NEVER)     &&
+             (strcmp(row->text,
+                     _build->spelling) == 0) &&
+             ( (since == 0u)        ||
+               (row->since < since) ) )
         {
             since = row->since;
         }
@@ -1578,7 +1788,8 @@ unsigned d_internal_keyword_since(
  *         least ten characters long.
  */
 static
-bool d_internal_comment_is_rule(
+bool
+d_internal_comment_is_rule(
     const struct dj_internal_build* _build,
     uint32_t                        _at
 )
@@ -1594,20 +1805,23 @@ bool d_internal_comment_is_rule(
     const char* const text = _build->source->text + token->span.offset;
     size_t            size = token->span.length;
 
-    while ( (size > 0u) &&
-            ( (text[size - 1u] == ' ') || (text[size - 1u] == '\r') ) )
+    while ( (size > 0u)                   &&
+            ( (text[size - 1u] == ' ')  ||
+              (text[size - 1u] == '\r') ) )
     {
         --size;
     }
 
     size_t at = 0u;
 
-    while ( (at < size) && (text[at] == '/') )
+    while ( (at < size)       &&
+            (text[at] == '/') )
     {
         ++at;
     }
 
-    while ( (at < size) && (text[at] == ' ') )
+    while ( (at < size)       &&
+            (text[at] == ' ') )
     {
         ++at;
     }
@@ -1615,7 +1829,8 @@ bool d_internal_comment_is_rule(
     // what follows the slashes is one character repeated to the end
     for (size_t scan = at; scan < size; ++scan)
     {
-        if ( (text[scan] != '=') && (text[scan] != '-') &&
+        if ( (text[scan] != '=') &&
+             (text[scan] != '-') &&
              (text[scan] != '/') )
         {
             return false;
@@ -1633,7 +1848,8 @@ bool d_internal_comment_is_rule(
  *         spell one in a way it is not written (`IIII`, `VX`, `IC`).
  */
 static
-unsigned d_internal_roman_value(
+unsigned
+d_internal_roman_value(
     const char* _text
 )
 {
@@ -1671,7 +1887,8 @@ unsigned d_internal_roman_value(
         }
     }
 
-    return ( (at > 0u) && (_text[at] == '\0') ) ? total : 0u;
+    return ( (at > 0u)           &&
+             (_text[at] == '\0') ) ? total : 0u;
 }
 
 /**
@@ -1685,13 +1902,15 @@ unsigned d_internal_roman_value(
  *         list.
  */
 static
-char d_internal_rule_above(
+char
+d_internal_rule_above(
     const struct dj_internal_build* _build,
     uint32_t                        _at
 )
 {
     if ( (_at == 0u)                                          ||
-         (!d_internal_comment_is_rule(_build, _at - 1u))      ||
+         (!d_internal_comment_is_rule(_build,
+                                      _at - 1u))      ||
          (_build->tokens[_at - 1u].end_line + 1u
           != _build->tokens[_at].span.line) )
     {
@@ -1699,13 +1918,14 @@ char d_internal_rule_above(
     }
 
     const struct dj_token* const rule = &_build->tokens[_at - 1u];
-    const char* const           text = _build->source->text +
-                                       rule->span.offset;
-    size_t                      size = rule->span.length;
+    const char* const            text = _build->source->text +
+                                        rule->span.offset;
+    size_t                       size = rule->span.length;
 
     // a delimiter ends in the character it is drawn in
-    while ( (size > 1u) &&
-            ( (text[size - 1u] == ' ') || (text[size - 1u] == '\r') ) )
+    while ( (size > 1u)                   &&
+            ( (text[size - 1u] == ' ')  ||
+              (text[size - 1u] == '\r') ) )
     {
         --size;
     }
@@ -1727,7 +1947,8 @@ char d_internal_rule_above(
  *         its end.
  */
 static
-size_t d_internal_ordinal_span(
+size_t
+d_internal_ordinal_span(
     const char* _text,
     size_t      _size,
     size_t*     _out_first,
@@ -1736,41 +1957,51 @@ size_t d_internal_ordinal_span(
 {
     size_t at = 0u;
 
-    while ( (_size > 0u) &&
-            ( (_text[_size - 1u] == ' ') || (_text[_size - 1u] == '\r') ) )
+    while ( (_size > 0u)                    &&
+            ( (_text[_size - 1u] == ' ')  ||
+              (_text[_size - 1u] == '\r') ) )
     {
         --_size;
     }
 
-    while ( (at < _size) && (_text[at] == '/') )
+    while ( (at < _size)       &&
+            (_text[at] == '/') )
     {
         ++at;
     }
 
     const size_t slashes = at;
 
-    while ( (at < _size) && (_text[at] == ' ') )
+    while ( (at < _size)       &&
+            (_text[at] == ' ') )
     {
         ++at;
     }
 
     const size_t first = at;
 
-    while ( (at < _size) && (isalpha((unsigned char)_text[at]) != 0) )
+    while ( (at < _size)                             &&
+            (isalpha((unsigned char)_text[at]) != 0) )
     {
         ++at;
     }
 
-    if ( (slashes < 2u) || (slashes > 3u) || (first == slashes)      ||
-         (at == first) || (at >= _size) || (_text[at] != '.')        ||
-         ( ((at + 1u) < _size) && (_text[at + 1u] != ' ') ) )
+    if ( (slashes < 2u)              ||
+         (slashes > 3u)              ||
+         (first == slashes)          ||
+         (at == first)               ||
+         (at >= _size)               ||
+         (_text[at] != '.')          ||
+         ( ((at + 1u) < _size)     &&
+           (_text[at + 1u] != ' ') ) )
     {
         return 0u;
     }
 
     *_out_first = first;
-    *_out_apart = ( ((at + 1u) >= _size) ||
-                    ( ((at + 2u) < _size) && (_text[at + 2u] == ' ') ) );
+    *_out_apart = ( ((at + 1u) >= _size)        ||
+                    ( ((at + 2u) < _size)     &&
+                      (_text[at + 2u] == ' ') ) );
 
     return (at - first);
 }
@@ -1795,7 +2026,8 @@ size_t d_internal_ordinal_span(
  *         that opens with such an ordinal.
  */
 static
-size_t d_internal_letter_ordinal(
+size_t
+d_internal_letter_ordinal(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     char*                           _out,
@@ -1803,8 +2035,8 @@ size_t d_internal_letter_ordinal(
 )
 {
     const struct dj_token* const token = &_build->tokens[_at];
-    size_t                      first = 0u;
-    bool                        apart = false;
+    size_t                       first = 0u;
+    bool                         apart = false;
 
     if ( (token->kind != D_TOKEN_COMMENT) ||
          ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) == 0u) )
@@ -1815,21 +2047,28 @@ size_t d_internal_letter_ordinal(
     const char* const text   = _build->source->text + token->span.offset;
     const size_t      length = d_internal_ordinal_span(text,
                                                        token->span.length,
-                                                       &first, &apart);
+                                                       &first,
+                                                       &apart);
 
-    if ( (length == 0u) || (length > D_INTERNAL_ORDINAL_MAX) )
+    if ( (length == 0u)                    ||
+         (length > D_INTERNAL_ORDINAL_MAX) )
     {
         return 0u;
     }
 
-    memcpy(_out, text + first, length);
+    memcpy(_out,
+           text + first,
+           length);
     _out[length] = '\0';
-    *_out_rule   = d_internal_rule_above(_build, _at);
+    *_out_rule   = d_internal_rule_above(_build,
+                                         _at);
 
     // one letter or a numeral; and with no delimiter above, apart from its
     // name
-    if ( ( (length > 1u) && (d_internal_roman_value(_out) == 0u) ) ||
-         ( (*_out_rule == '\0') && (!apart) ) )
+    if ( ( (length > 1u)                        &&
+           (d_internal_roman_value(_out) == 0u) ) ||
+         ( (*_out_rule == '\0') &&
+           (!apart) ) )
     {
         _out[0] = '\0';
 
@@ -1851,7 +2090,8 @@ size_t d_internal_letter_ordinal(
  * @return that heading's token, or `_at` itself when there is none.
  */
 static
-uint32_t d_internal_ordinal_before(
+uint32_t
+d_internal_ordinal_before(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     char*                           _out
@@ -1862,7 +2102,10 @@ uint32_t d_internal_ordinal_before(
 
     _out[0] = '\0';
 
-    if (d_internal_letter_ordinal(_build, _at, own, &rule) == 0u)
+    if (d_internal_letter_ordinal(_build,
+                                  _at,
+                                  own,
+                                  &rule) == 0u)
     {
         return _at;
     }
@@ -1871,7 +2114,9 @@ uint32_t d_internal_ordinal_before(
     {
         char shape = '\0';
 
-        if ( (d_internal_letter_ordinal(_build, at - 1u, _out,
+        if ( (d_internal_letter_ordinal(_build,
+                                        at - 1u,
+                                        _out,
                                         &shape) != 0u)            &&
              (shape == rule)                                      &&
              ((_out[0] <= 'Z') == (own[0] <= 'Z')) )
@@ -1913,7 +2158,8 @@ uint32_t d_internal_ordinal_before(
  *         ordinal in letters.
  */
 static
-unsigned d_internal_ordinal_value(
+unsigned
+d_internal_ordinal_value(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     unsigned                        _depth
@@ -1923,18 +2169,24 @@ unsigned d_internal_ordinal_value(
     char before[D_INTERNAL_ORDINAL_MAX + 1u] = "";
     char rule                                = '\0';
 
-    const size_t   length = d_internal_letter_ordinal(_build, _at, own,
+    const size_t   length = d_internal_letter_ordinal(_build,
+                                                      _at,
+                                                      own,
                                                       &rule);
     const unsigned value  = (length != 0u) ? d_internal_roman_value(own)
                                            : 0u;
 
     // more than one letter says what it is by itself
-    if ( (length != 1u) || (value == 0u) || (_depth >= D_INTERNAL_LIST_MAX) )
+    if ( (length != 1u)                  ||
+         (value == 0u)                   ||
+         (_depth >= D_INTERNAL_LIST_MAX) )
     {
         return value;
     }
 
-    const uint32_t previous = d_internal_ordinal_before(_build, _at, before);
+    const uint32_t previous = d_internal_ordinal_before(_build,
+                                                        _at,
+                                                        before);
 
     if (value >= 50u)
     {
@@ -1946,7 +2198,8 @@ unsigned d_internal_ordinal_value(
         return value;
     }
 
-    const unsigned earlier = d_internal_ordinal_value(_build, previous,
+    const unsigned earlier = d_internal_ordinal_value(_build,
+                                                      previous,
                                                       _depth + 1u);
 
     return (earlier != 0u) ? value : 0u;
@@ -1967,7 +2220,8 @@ unsigned d_internal_ordinal_value(
  *         as none of a numeral; `false` otherwise.
  */
 static
-bool d_internal_ordinal_is_letter(
+bool
+d_internal_ordinal_is_letter(
     const struct dj_internal_build* _build,
     uint32_t                        _at
 )
@@ -1975,8 +2229,13 @@ bool d_internal_ordinal_is_letter(
     char own[D_INTERNAL_ORDINAL_MAX + 1u] = "";
     char rule                             = '\0';
 
-    return ( (d_internal_letter_ordinal(_build, _at, own, &rule) == 1u) &&
-             (d_internal_ordinal_value(_build, _at, 0u) == 0u) );
+    return ( (d_internal_letter_ordinal(_build,
+                                        _at,
+                                        own,
+                                        &rule) == 1u) &&
+             (d_internal_ordinal_value(_build,
+                                       _at,
+                                       0u) == 0u) );
 }
 
 /**
@@ -1995,19 +2254,21 @@ bool d_internal_ordinal_is_letter(
  *                        or roman).
  */
 static
-void d_internal_comment_marker(
+void
+d_internal_comment_marker(
     struct dj_internal_build* _build,
     uint32_t                  _at,
     uint32_t                  _node
 )
 {
     const struct dj_token* const token = &_build->tokens[_at];
-    const char* const           text  = _build->source->text +
-                                        token->span.offset;
-    size_t                      size  = token->span.length;
+    const char* const            text  = _build->source->text +
+                                         token->span.offset;
+    size_t                       size  = token->span.length;
 
-    while ( (size > 0u) &&
-            ( (text[size - 1u] == ' ') || (text[size - 1u] == '\r') ||
+    while ( (size > 0u)                  &&
+            ( (text[size - 1u] == ' ')  ||
+              (text[size - 1u] == '\r') ||
               (text[size - 1u] == '/') ) )
     {
         --size;
@@ -2015,20 +2276,25 @@ void d_internal_comment_marker(
 
     size_t at = 0u;
 
-    while ( (at < size) && (text[at] == '/') )
+    while ( (at < size)       &&
+            (text[at] == '/') )
     {
         ++at;
     }
 
     const size_t slashes = at;
 
-    while ( (at < size) && (text[at] == ' ') )
+    while ( (at < size)       &&
+            (text[at] == ' ') )
     {
         ++at;
     }
 
     // `//` or `///`, a space, and then the ordinal
-    if ( (slashes < 2u) || (slashes > 3u) || (at == slashes) || (at >= size) )
+    if ( (slashes < 2u)  ||
+         (slashes > 3u)  ||
+         (at == slashes) ||
+         (at >= size) )
     {
         return;
     }
@@ -2038,14 +2304,17 @@ void d_internal_comment_marker(
     bool         dotted  = false;
     const char*  numeral = "decimal";
 
-    if ( (text[at] >= '0') && (text[at] <= '9') )
+    if ( (text[at] >= '0') &&
+         (text[at] <= '9') )
     {
         // digits, and further digits after each period
         while (at < size)
         {
             const size_t digits = at;
 
-            while ( (at < size) && (text[at] >= '0') && (text[at] <= '9') )
+            while ( (at < size)       &&
+                    (text[at] >= '0') &&
+                    (text[at] <= '9') )
             {
                 ++at;
             }
@@ -2058,7 +2327,8 @@ void d_internal_comment_marker(
             ++parts;
             dotted = false;
 
-            if ( (at < size) && (text[at] == '.') )
+            if ( (at < size)       &&
+                 (text[at] == '.') )
             {
                 dotted = true;
                 ++at;
@@ -2071,10 +2341,12 @@ void d_internal_comment_marker(
     }
     else
     {
-        const bool upper = (strchr("IVXLC", text[at]) != NULL);
+        const bool upper = (strchr("IVXLC",
+                                   text[at]) != NULL);
 
         while ( (at < size) &&
-                (strchr(upper ? "IVXLC" : "ivx", text[at]) != NULL) )
+                (strchr(upper ? "IVXLC" : "ivx",
+                        text[at]) != NULL) )
         {
             ++at;
         }
@@ -2082,8 +2354,11 @@ void d_internal_comment_marker(
         // a Roman ordinal ends in its period; and one that is a single
         // letter and no more is not a letter of a list that counts in
         // letters
-        if ( (at == ordinal) || (at >= size) || (text[at] != '.')       ||
-             (d_internal_ordinal_is_letter(_build, _at)) )
+        if ( (at == ordinal)                     ||
+             (at >= size)                        ||
+             (text[at] != '.')                   ||
+             (d_internal_ordinal_is_letter(_build,
+                                           _at)) )
         {
             return;
         }
@@ -2096,19 +2371,22 @@ void d_internal_comment_marker(
 
     const size_t after = at;
 
-    while ( (at < size) && (text[at] == ' ') )
+    while ( (at < size)       &&
+            (text[at] == ' ') )
     {
         ++at;
     }
 
-    const bool   named = (at < size);
-    const size_t gap   = at - after;
-    const bool   under = ( (_at > 0u)                                    &&
-                           (d_internal_comment_is_rule(_build, _at - 1u)) &&
-                           (_build->tokens[_at - 1u].end_line + 1u
-                            == token->span.line) );
-    const bool   over  = ( ((size_t)_at + 1u < _build->count)            &&
-                           (d_internal_comment_is_rule(_build, _at + 1u)) );
+    const bool   named  = (at < size);
+    const size_t gap    = at - after;
+    const bool   under  = ( (_at > 0u)                             &&
+                            (d_internal_comment_is_rule(_build,
+                                                        _at - 1u)) &&
+                            (_build->tokens[_at - 1u].end_line + 1u
+                             == token->span.line) );
+    const bool   over   = ( ((size_t)_at + 1u < _build->count)     &&
+                            (d_internal_comment_is_rule(_build,
+                                                        _at + 1u)) );
     const char*  marker = NULL;
 
     if (numeral[0] == 'r')
@@ -2116,37 +2394,59 @@ void d_internal_comment_marker(
         // `// II.  NAME` under a rule is a section; the older headings
         // over a run of declarations, `// I.    creation` and
         // `// i.    creation`, stand apart from their names by two spaces
-        if ( (parts == 1u) && (named) && (under) )
+        if ( (parts == 1u) &&
+             (named)       &&
+             (under) )
         {
             marker = "section";
         }
-        else if ( (named) && (gap >= 2u) && (slashes == 2u) )
+        else if ( (named)         &&
+                  (gap >= 2u)     &&
+                  (slashes == 2u) )
         {
             marker = "subsection";
         }
     }
-    else if ( (parts == 4u) && (!dotted) && (!named) && (after == size) )
+    else if ( (parts == 4u)   &&
+              (!dotted)       &&
+              (!named)        &&
+              (after == size) )
     {
         marker = "entry";
     }
-    else if ( (parts == 3u) && (!dotted) && (!named) && (after == size) )
+    else if ( (parts == 3u)   &&
+              (!dotted)       &&
+              (!named)        &&
+              (after == size) )
     {
         marker = "item";
     }
-    else if ( (parts == 2u) && (!dotted) && (named) && (gap >= 2u) &&
+    else if ( (parts == 2u) &&
+              (!dotted)     &&
+              (named)       &&
+              (gap >= 2u)   &&
               (over) )
     {
         marker = "subsection";
     }
-    else if ( (parts == 1u) && (dotted) && (named) && (under) )
+    else if ( (parts == 1u) &&
+              (dotted)      &&
+              (named)       &&
+              (under) )
     {
         marker = "section";
     }
 
     if (marker)
     {
-        (void)d_node_set_attribute(_build->tree, _node, "marker", marker);
-        (void)d_node_set_attribute(_build->tree, _node, "numeral", numeral);
+        (void)d_node_set_attribute(_build->tree,
+                                   _node,
+                                   "marker",
+                                   marker);
+        (void)d_node_set_attribute(_build->tree,
+                                   _node,
+                                   "numeral",
+                                   numeral);
     }
 
     return;
@@ -2167,7 +2467,8 @@ void d_internal_comment_marker(
  *                        entry before at the same indentation.
  */
 static
-void d_internal_comment_toc(
+void
+d_internal_comment_toc(
     struct dj_internal_build* _build,
     uint32_t                  _at,
     uint32_t                  _node
@@ -2176,21 +2477,26 @@ void d_internal_comment_toc(
     static const char heading[] = "TABLE OF CONTENTS";
 
     const struct dj_token* const token = &_build->tokens[_at];
-    const char* const           text  = _build->source->text +
-                                        token->span.offset;
-    const size_t                size  = token->span.length;
-    size_t                      at    = 0u;
+    const char* const            text  = _build->source->text +
+                                         token->span.offset;
+    const size_t                 size  = token->span.length;
+    size_t                       at    = 0u;
 
     // the opener and the space after it
-    while ( (at < size) &&
-            ( (text[at] == '/') || (text[at] == '*') || (text[at] == ' ') ||
-              (text[at] == '\r') || (text[at] == '\n') ) )
+    while ( (at < size)            &&
+            ( (text[at] == '/')  ||
+              (text[at] == '*')  ||
+              (text[at] == ' ')  ||
+              (text[at] == '\r') ||
+              (text[at] == '\n') ) )
     {
         ++at;
     }
 
     if ( (size - at < sizeof(heading) - 1u) ||
-         (memcmp(text + at, heading, sizeof(heading) - 1u) != 0) )
+         (memcmp(text + at,
+                 heading,
+                 sizeof(heading) - 1u) != 0) )
     {
         return;
     }
@@ -2200,26 +2506,28 @@ void d_internal_comment_toc(
     // there is read by it, as a heading is by the heading before it
     unsigned last[D_INTERNAL_TOC_INDENT_MAX + 1u] = { 0u };
     bool     seen[D_INTERNAL_TOC_INDENT_MAX + 1u] = { false };
-    size_t lettered = 0u;
-    size_t roman    = 0u;
-    size_t blank    = 0u;
-    size_t pending  = 0u;
-    bool   begun    = false;
+    size_t   lettered                             = 0u;
+    size_t   roman                                = 0u;
+    size_t   blank                                = 0u;
+    size_t   pending                              = 0u;
+    bool     begun                                = false;
 
     while (at < size)
     {
         // one line: its first and last characters that are not space
         size_t end = at;
 
-        while ( (end < size) && (text[end] != '\n') )
+        while ( (end < size)        &&
+                (text[end] != '\n') )
         {
             ++end;
         }
 
         size_t first = at;
 
-        while ( (first < end) &&
-                ( (text[first] == ' ') || (text[first] == '\r') ) )
+        while ( (first < end)             &&
+                ( (text[first] == ' ')  ||
+                  (text[first] == '\r') ) )
         {
             ++first;
         }
@@ -2231,7 +2539,8 @@ void d_internal_comment_toc(
         at = end + 1u;
 
         // the closer's line holds no entry
-        if ( (first < end) && (text[first] == '*') )
+        if ( (first < end)        &&
+             (text[first] == '*') )
         {
             continue;
         }
@@ -2250,14 +2559,19 @@ void d_internal_comment_toc(
 
         size_t scan = first;
 
-        while ( (scan < end) && (text[scan] != '.') && (text[scan] != ' ') )
+        while ( (scan < end)        &&
+                (text[scan] != '.') &&
+                (text[scan] != ' ') )
         {
             ++scan;
         }
 
         // an ordinal is a word ending in a period, with a name after it
-        if ( (scan == first) || (scan >= end) || (text[scan] != '.') ||
-             (scan + 1u >= end) || (text[scan + 1u] != ' ') )
+        if ( (scan == first)          ||
+             (scan >= end)            ||
+             (text[scan] != '.')      ||
+             (scan + 1u >= end)       ||
+             (text[scan + 1u] != ' ') )
         {
             continue;
         }
@@ -2270,9 +2584,14 @@ void d_internal_comment_toc(
 
         for (size_t which = first; which < scan; ++which)
         {
-            upper = (upper) && (strchr("IVXLC", text[which]) != NULL);
-            lower = (lower) && (strchr("ivx", text[which]) != NULL);
-            alpha = (alpha) && (isalpha((unsigned char)text[which]) != 0);
+            upper = ( (upper)                       &&
+                      (strchr("IVXLC",
+                              text[which]) != NULL) );
+            lower = ( (lower)                       &&
+                      (strchr("ivx",
+                              text[which]) != NULL) );
+            alpha = ( (alpha)                                    &&
+                      (isalpha((unsigned char)text[which]) != 0) );
         }
 
         // as a heading's: an ordinal of several numeral letters is one;
@@ -2281,17 +2600,24 @@ void d_internal_comment_toc(
         char     word[D_INTERNAL_ORDINAL_MAX + 1u] = "";
         unsigned value                             = 0u;
 
-        if ( ((upper) || (lower)) && (length <= D_INTERNAL_ORDINAL_MAX) )
+        if ( ( (upper) ||
+               (lower) )                        &&
+             (length <= D_INTERNAL_ORDINAL_MAX) )
         {
-            memcpy(word, text + first, length);
+            memcpy(word,
+                   text + first,
+                   length);
             value = d_internal_roman_value(word);
         }
 
-        if ( (length == 1u) && (value >= 50u) )
+        if ( (length == 1u) &&
+             (value >= 50u) )
         {
             value = (last[indent] == (value - 1u)) ? value : 0u;
         }
-        else if ( (length == 1u) && (seen[indent]) && (last[indent] == 0u) )
+        else if ( (length == 1u)       &&
+                  (seen[indent])       &&
+                  (last[indent] == 0u) )
         {
             value = 0u;
         }
@@ -2303,21 +2629,35 @@ void d_internal_comment_toc(
             seen[indent] = true;
         }
 
-        if ( (length > 1u) ? ((upper) || (lower)) : (value != 0u) )
+        if ( (length > 1u) ? ( (upper) ||
+                               (lower) ) : (value != 0u) )
         {
             ++roman;
         }
-        else if ( (length == 1u) && (text[first] >= 'a') &&
+        else if ( (length == 1u)       &&
+                  (text[first] >= 'a') &&
                   (text[first] <= 'z') )
         {
             ++lettered;
         }
     }
 
-    (void)d_node_set_attribute(_build->tree, _node, "toc", NULL);
-    d_internal_number(_build->tree, _node, "lettered", lettered);
-    d_internal_number(_build->tree, _node, "roman", roman);
-    d_internal_number(_build->tree, _node, "blank", blank);
+    (void)d_node_set_attribute(_build->tree,
+                               _node,
+                               "toc",
+                               NULL);
+    d_internal_number(_build->tree,
+                      _node,
+                      "lettered",
+                      lettered);
+    d_internal_number(_build->tree,
+                      _node,
+                      "roman",
+                      roman);
+    d_internal_number(_build->tree,
+                      _node,
+                      "blank",
+                      blank);
 
     return;
 }
@@ -2331,7 +2671,8 @@ void d_internal_comment_toc(
  * @return the node, or D_DSS_NO_INDEX.
  */
 static
-uint32_t d_internal_emit_leaf(
+uint32_t
+d_internal_emit_leaf(
     struct dj_internal_build* _build,
     uint32_t                  _at,
     uint32_t                  _parent
@@ -2339,7 +2680,8 @@ uint32_t d_internal_emit_leaf(
 {
     const struct dj_token* const token  = &_build->tokens[_at];
     struct dj_node_tree* const   tree   = _build->tree;
-    const size_t                length = d_internal_spell(_build, token);
+    const size_t                 length = d_internal_spell(_build,
+                                                           token);
 
     // the spelling could not be held
     if (length == (size_t)-1)
@@ -2347,7 +2689,8 @@ uint32_t d_internal_emit_leaf(
         return D_DSS_NO_INDEX;
     }
 
-    const uint32_t node = d_node_add(tree, _parent,
+    const uint32_t node = d_node_add(tree,
+                                     _parent,
                                      d_internal_type_of(token->kind));
 
     if (node == D_DSS_NO_INDEX)
@@ -2355,29 +2698,46 @@ uint32_t d_internal_emit_leaf(
         return D_DSS_NO_INDEX;
     }
 
-    char kind[D_INTERNAL_NAME_MAX];
+    char kind[D_INTERNAL_NAME_MAX] = {0};
 
-    d_internal_kind_attribute(token->kind, kind, sizeof(kind));
+    d_internal_kind_attribute(token->kind,
+                              kind,
+                              sizeof(kind));
 
-    (void)d_node_set_attribute(tree, node, "kind", kind);
-    (void)d_node_set_attribute(tree, node, "text", _build->spelling);
+    (void)d_node_set_attribute(tree,
+                               node,
+                               "kind",
+                               kind);
+    (void)d_node_set_attribute(tree,
+                               node,
+                               "text",
+                               _build->spelling);
 
     // the conditionals around the token, the include guard excluded
-    d_internal_number(tree, node, "pp-depth", _build->items.pp_of[_at]);
+    d_internal_number(tree,
+                      node,
+                      "pp-depth",
+                      _build->items.pp_of[_at]);
 
     // a keyword newer than its language's first standard says which
     // standard made it one: above C89 in C, above C++98 in C++
-    if (strcmp(d_internal_type_of(token->kind), "keyword") == 0)
+    if (strcmp(d_internal_type_of(token->kind),
+               "keyword") == 0)
     {
-        const unsigned since = d_internal_keyword_since(_build, token->kind);
+        const unsigned since = d_internal_keyword_since(_build,
+                                                        token->kind);
         const unsigned first =
             ( (_build->dialect) &&
-              (strcmp(_build->dialect->language, "c") == 0) ) ? D_LEX_C89
+              (strcmp(_build->dialect->language,
+                      "c") == 0) ) ? D_LEX_C89
                                                                : D_LEX_CPP98;
 
         if (since > first)
         {
-            d_internal_number(tree, node, "since", since);
+            d_internal_number(tree,
+                              node,
+                              "since",
+                              since);
         }
     }
 
@@ -2385,7 +2745,9 @@ uint32_t d_internal_emit_leaf(
     // rule reads the name's own `text` through :not([text^=...])
     if (token->kind == D_TOKEN_IDENTIFIER)
     {
-        (void)d_node_set_attribute(tree, node, "case",
+        (void)d_node_set_attribute(tree,
+                                   node,
+                                   "case",
                                    d_internal_case_of(_build->spelling,
                                                       length));
     }
@@ -2394,7 +2756,9 @@ uint32_t d_internal_emit_leaf(
     if (token->kind == D_TOKEN_COMMENT)
     {
         (void)d_node_set_attribute(
-            tree, node, "form",
+            tree,
+            node,
+            "form",
             ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) != 0u) ? "line"
                                                                 : "block");
         ++_build->stats->comments;
@@ -2403,21 +2767,30 @@ uint32_t d_internal_emit_leaf(
         // contents a block
         if ((token->flags & D_TOKEN_FLAG_COMMENT_LINE) == 0u)
         {
-            d_internal_comment_toc(_build, _at, node);
+            d_internal_comment_toc(_build,
+                                   _at,
+                                   node);
         }
         else if ((token->flags & D_TOKEN_FLAG_LINE_START) != 0u)
         {
-            d_internal_comment_marker(_build, _at, node);
+            d_internal_comment_marker(_build,
+                                      _at,
+                                      node);
         }
     }
 
     // a closer with no opener is a leaf, and says so
     if (d_syntax_is_closer(token->kind))
     {
-        (void)d_node_set_attribute(tree, node, "unpaired", NULL);
+        (void)d_node_set_attribute(tree,
+                                   node,
+                                   "unpaired",
+                                   NULL);
     }
 
-    d_internal_flag_attributes(tree, node, token->flags);
+    d_internal_flag_attributes(tree,
+                               node,
+                               token->flags);
 
     // the identifier a declaration names, which is what a naming rule reads
     if (_build->declarator[_at])
@@ -2427,23 +2800,37 @@ uint32_t d_internal_emit_leaf(
                                    "declarator",
                                    NULL);
 
-        if (d_internal_initialized(_build, _at))
+        if (d_internal_initialized(_build,
+                                   _at))
         {
-            (void)d_node_set_attribute(tree, node, "initialized", NULL);
+            (void)d_node_set_attribute(tree,
+                                       node,
+                                       "initialized",
+                                       NULL);
         }
     }
 
     if (_build->head_of[_at] == D_SYNTAX_NONE)
     {
-        d_internal_blank_attribute(_build, node, _at);
+        d_internal_blank_attribute(_build,
+                                   node,
+                                   _at);
     }
 
-    d_internal_number(tree, node, "depth", _build->depth[_at]);
-    d_internal_geometry(tree, node, token,
+    d_internal_number(tree,
+                      node,
+                      "depth",
+                      _build->depth[_at]);
+    d_internal_geometry(tree,
+                        node,
+                        token,
                         d_internal_first_line_width(_build->spelling,
                                                     length));
 
-    (void)d_node_set_text(tree, node, _build->spelling, length);
+    (void)d_node_set_text(tree,
+                          node,
+                          _build->spelling,
+                          length);
 
     return node;
 }
@@ -2459,7 +2846,8 @@ uint32_t d_internal_emit_leaf(
  * @return the parameter count; zero for `()` and `(void)`.
  */
 static
-uint32_t d_internal_param_count(
+uint32_t
+d_internal_param_count(
     const struct dj_internal_build* _build,
     uint32_t                        _opener
 )
@@ -2522,18 +2910,22 @@ uint32_t d_internal_param_count(
  * @param[out] _out_facts  receives the facts.
  */
 static
-void d_internal_fn_facts(
+void
+d_internal_fn_facts(
     const struct dj_internal_build* _build,
     uint32_t                        _k,
     struct dj_internal_fn_facts*    _out_facts
 )
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
-    const uint32_t                    body = item->body;
+    const uint32_t                     body = item->body;
 
-    memset(_out_facts, 0, sizeof(*_out_facts));
+    memset(_out_facts,
+           0,
+           sizeof(*_out_facts));
 
-    _out_facts->params = d_internal_param_count(_build, item->params);
+    _out_facts->params = d_internal_param_count(_build,
+                                                item->params);
 
     // a body that never closed has no extent to measure
     if ( (body == D_SYNTAX_NONE) ||
@@ -2578,7 +2970,8 @@ void d_internal_fn_facts(
  *         typedef's own level.
  */
 static
-const char* d_internal_hidden_tag(
+const char*
+d_internal_hidden_tag(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -2619,7 +3012,8 @@ const char* d_internal_hidden_tag(
  *         list holds no parameter item.
  */
 static
-uint16_t d_internal_first_param_flags(
+uint16_t
+d_internal_first_param_flags(
     const struct dj_internal_build* _build,
     uint32_t                        _opener
 )
@@ -2670,7 +3064,8 @@ uint16_t d_internal_first_param_flags(
  *                        `@return` or `@retval`.
  */
 static
-void d_internal_contract(
+void
+d_internal_contract(
     struct dj_internal_build* _build,
     uint32_t                  _k,
     uint32_t                  _node
@@ -2698,17 +3093,20 @@ void d_internal_contract(
     const char* const text = _build->source->text + comment->span.offset;
     const size_t      size = comment->span.length;
 
-    if ( (memcmp(text, "/**", 3u) != 0) || (text[3] == '*') )
+    if ( (memcmp(text,
+                 "/**",
+                 3u) != 0) ||
+         (text[3] == '*') )
     {
         return;
     }
 
     // the tags: each @param's name, and whether a return is described
-    size_t tag_at[D_INTERNAL_CONTRACT_MAX];
-    size_t tag_length[D_INTERNAL_CONTRACT_MAX];
-    size_t tags       = 0u;
-    size_t undirected = 0u;
-    bool   returns    = false;
+    size_t tag_at[D_INTERNAL_CONTRACT_MAX]     = {0};
+    size_t tag_length[D_INTERNAL_CONTRACT_MAX] = {0};
+    size_t tags                                = 0u;
+    size_t undirected                          = 0u;
+    bool   returns                             = false;
 
     bool   fresh      = true;
 
@@ -2722,7 +3120,9 @@ void d_internal_contract(
         }
 
         // the comment's own margin: space and stars
-        if ( (text[at] == ' ') || (text[at] == '*') || (text[at] == '\r') ||
+        if ( (text[at] == ' ')  ||
+             (text[at] == '*')  ||
+             (text[at] == '\r') ||
              (text[at] == '/') )
         {
             continue;
@@ -2732,65 +3132,88 @@ void d_internal_contract(
 
         fresh = false;
 
-        if ( (text[at] != '@') || (!opens) )
+        if ( (text[at] != '@') ||
+             (!opens) )
         {
             continue;
         }
 
         size_t end = at + 1u;
 
-        while ( (end < size) && (text[end] >= 'a') && (text[end] <= 'z') )
+        while ( (end < size)       &&
+                (text[end] >= 'a') &&
+                (text[end] <= 'z') )
         {
             ++end;
         }
 
         const size_t word = end - at - 1u;
 
-        if ( ((word == 6u) && (memcmp(text + at + 1u, "return", 6u) == 0))  ||
-             ((word == 7u) && (memcmp(text + at + 1u, "returns", 7u) == 0)) ||
-             ((word == 6u) && (memcmp(text + at + 1u, "retval", 6u) == 0)) )
+        if ( ( (word == 6u)      &&
+               (memcmp(text + at + 1u,
+                       "return",
+                       6u) == 0) ) ||
+             ( (word == 7u)      &&
+               (memcmp(text + at + 1u,
+                       "returns",
+                       7u) == 0) ) ||
+             ( (word == 6u)      &&
+               (memcmp(text + at + 1u,
+                       "retval",
+                       6u) == 0) ) )
         {
             returns = true;
         }
 
-        if ( (word != 5u) || (memcmp(text + at + 1u, "param", 5u) != 0) )
+        if ( (word != 5u)      ||
+             (memcmp(text + at + 1u,
+                     "param",
+                     5u) != 0) )
         {
             continue;
         }
 
         // `[in]`, `[out]` or `[in,out]`, hard against the tag
-        if ( (end < size) && (text[end] == '[') )
+        if ( (end < size)       &&
+             (text[end] == '[') )
         {
-            while ( (end < size) && (text[end] != ']') &&
+            while ( (end < size)        &&
+                    (text[end] != ']')  &&
                     (text[end] != '\n') )
             {
                 ++end;
             }
 
-            end += ((end < size) && (text[end] == ']')) ? 1u : 0u;
+            end += ( (end < size)       &&
+                     (text[end] == ']') ) ? 1u : 0u;
         }
         else
         {
             ++undirected;
         }
 
-        while ( (end < size) && (text[end] == ' ') )
+        while ( (end < size)       &&
+                (text[end] == ' ') )
         {
             ++end;
         }
 
         const size_t name = end;
 
-        while ( (end < size) &&
-                ( (text[end] == '_')                           ||
-                  ((text[end] >= 'a') && (text[end] <= 'z'))   ||
-                  ((text[end] >= 'A') && (text[end] <= 'Z'))   ||
-                  ((text[end] >= '0') && (text[end] <= '9')) ) )
+        while ( (end < size)               &&
+                ( (text[end] == '_')     ||
+                  ( (text[end] >= 'a') &&
+                    (text[end] <= 'z') ) ||
+                  ( (text[end] >= 'A') &&
+                    (text[end] <= 'Z') ) ||
+                  ( (text[end] >= '0') &&
+                    (text[end] <= '9') ) ) )
         {
             ++end;
         }
 
-        if ( (end > name) && (tags < D_INTERNAL_CONTRACT_MAX) )
+        if ( (end > name)                     &&
+             (tags < D_INTERNAL_CONTRACT_MAX) )
         {
             tag_at[tags]     = name;
             tag_length[tags] = end - name;
@@ -2799,8 +3222,8 @@ void d_internal_contract(
     }
 
     // the function's own parameters: an item begun directly inside its list
-    uint32_t names[D_INTERNAL_CONTRACT_MAX];
-    size_t   named = 0u;
+    uint32_t names[D_INTERNAL_CONTRACT_MAX] = {0};
+    size_t   named                          = 0u;
 
     if ( (item->params != D_SYNTAX_NONE) &&
          (_build->groups.match[item->params] != D_SYNTAX_NONE) )
@@ -2826,21 +3249,23 @@ void d_internal_contract(
         }
     }
 
-    size_t undocumented = 0u;
-    size_t strangers    = tags;
+    size_t undocumented                 = 0u;
+    size_t strangers                    = tags;
     bool   met[D_INTERNAL_CONTRACT_MAX] = { false };
 
     for (size_t which = 0u; which < named; ++which)
     {
         const struct dj_token* const name   = &_build->tokens[names[which]];
-        const char* const           spelt  = _build->source->text +
-                                             name->span.offset;
-        bool                        tagged = false;
+        const char* const            spelt  = _build->source->text +
+                                              name->span.offset;
+        bool                         tagged = false;
 
         for (size_t tag = 0u; tag < tags; ++tag)
         {
             if ( (tag_length[tag] == name->span.length) &&
-                 (memcmp(text + tag_at[tag], spelt, tag_length[tag]) == 0) )
+                 (memcmp(text + tag_at[tag],
+                         spelt,
+                         tag_length[tag]) == 0) )
             {
                 tagged = true;
 
@@ -2856,14 +3281,29 @@ void d_internal_contract(
         undocumented += tagged ? 0u : 1u;
     }
 
-    (void)d_node_set_attribute(_build->tree, _node, "contract", NULL);
-    d_internal_number(_build->tree, _node, "undocumented", undocumented);
-    d_internal_number(_build->tree, _node, "undirected", undirected);
-    d_internal_number(_build->tree, _node, "strangers", strangers);
+    (void)d_node_set_attribute(_build->tree,
+                               _node,
+                               "contract",
+                               NULL);
+    d_internal_number(_build->tree,
+                      _node,
+                      "undocumented",
+                      undocumented);
+    d_internal_number(_build->tree,
+                      _node,
+                      "undirected",
+                      undirected);
+    d_internal_number(_build->tree,
+                      _node,
+                      "strangers",
+                      strangers);
 
     if (returns)
     {
-        (void)d_node_set_attribute(_build->tree, _node, "return-tag", NULL);
+        (void)d_node_set_attribute(_build->tree,
+                                   _node,
+                                   "return-tag",
+                                   NULL);
     }
 
     return;
@@ -2886,7 +3326,8 @@ void d_internal_contract(
  * parameter named `noreturn` says nothing about its function.
  */
 static
-bool d_internal_fn_no_return(
+bool
+d_internal_fn_no_return(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -2900,7 +3341,7 @@ bool d_internal_fn_no_return(
     };
 
     const struct dj_syntax_item* const item = &_build->items.items[_k];
-    const uint32_t                    end  =
+    const uint32_t                     end  =
         (item->name != D_SYNTAX_NONE)   ? item->name
       : (item->params != D_SYNTAX_NONE) ? item->params
                                         : item->last;
@@ -2939,7 +3380,8 @@ bool d_internal_fn_no_return(
  * @return true when their byte ranges hold the same text, false otherwise.
  */
 static
-bool d_internal_same_spelling(
+bool
+d_internal_same_spelling(
     const struct dj_internal_build* _build,
     uint32_t                        _a,
     uint32_t                        _b
@@ -2965,7 +3407,8 @@ bool d_internal_same_spelling(
  *         D_SYNTAX_NONE when the list runs back past `_first`.
  */
 static
-uint32_t d_internal_before_angles(
+uint32_t
+d_internal_before_angles(
     const struct dj_internal_build* _build,
     uint32_t                        _first,
     uint32_t                        _at
@@ -3013,13 +3456,14 @@ uint32_t d_internal_before_angles(
  *         conversion function returns what it names.
  */
 static
-bool d_internal_fn_special(
+bool
+d_internal_fn_special(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
-    const uint32_t                    name = item->name;
+    const uint32_t                     name = item->name;
 
     if ( (name == D_SYNTAX_NONE) ||
          (_build->tokens[name].kind == D_TOKEN_KW_OPERATOR) )
@@ -3037,13 +3481,18 @@ bool d_internal_fn_special(
             return true;
         }
 
-        if ( (before == D_TOKEN_SCOPE) && (name - 1u > item->first) )
+        if ( (before == D_TOKEN_SCOPE) &&
+             (name - 1u > item->first) )
         {
             const uint32_t owner =
-                d_internal_before_angles(_build, item->first, name - 2u);
+                d_internal_before_angles(_build,
+                                         item->first,
+                                         name - 2u);
 
             return ( (owner != D_SYNTAX_NONE) &&
-                     (d_internal_same_spelling(_build, owner, name)) );
+                     (d_internal_same_spelling(_build,
+                                               owner,
+                                               name)) );
         }
     }
 
@@ -3052,11 +3501,13 @@ bool d_internal_fn_special(
         const int kind = _build->tokens[at].kind;
 
         // a template head's arguments, and an attribute's brackets
-        if ( (kind == D_TOKEN_LESS) || (kind == D_TOKEN_BRACKET_OPEN) )
+        if ( (kind == D_TOKEN_LESS)         ||
+             (kind == D_TOKEN_BRACKET_OPEN) )
         {
             int open = 1;
 
-            while ( (open > 0) && (++at < name) )
+            while ( (open > 0)    &&
+                    (++at < name) )
             {
                 const int inner = _build->tokens[at].kind;
 
@@ -3097,15 +3548,16 @@ bool d_internal_fn_special(
  *         Only the head's own tokens are read; a group's are its own.
  */
 static
-bool d_internal_void_outside_angles(
+bool
+d_internal_void_outside_angles(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
-    const uint32_t                    end  =
+    const uint32_t                     end  =
         (item->name != D_SYNTAX_NONE) ? item->name : item->last;
-    int                               open = 0;
+    int                                open = 0;
 
     for (uint32_t at = item->first; at < end; ++at)
     {
@@ -3122,7 +3574,8 @@ bool d_internal_void_outside_angles(
                                               : 0;
         open  = (open < 0) ? 0 : open;
 
-        if ( (kind == D_TOKEN_KW_VOID) && (open == 0) )
+        if ( (kind == D_TOKEN_KW_VOID) &&
+             (open == 0) )
         {
             return true;
         }
@@ -3142,22 +3595,26 @@ bool d_internal_void_outside_angles(
  *         template argument list; `value` otherwise.
  */
 static
-const char* d_internal_fn_returns(
+const char*
+d_internal_fn_returns(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
 {
     const struct dj_syntax_item* const item = &_build->items.items[_k];
 
-    if ( (d_internal_fn_no_return(_build, _k)) ||
+    if ( (d_internal_fn_no_return(_build,
+                                  _k)) ||
          ( (d_internal_is_cpp(_build)) &&
-           (d_internal_fn_special(_build, _k)) ) )
+           (d_internal_fn_special(_build,
+                                  _k)) ) )
     {
         return "none";
     }
 
     return ( ((item->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID) != 0u) &&
-             (d_internal_void_outside_angles(_build, _k)) )
+             (d_internal_void_outside_angles(_build,
+                                             _k)) )
            ? "void"
            : "value";
 }
@@ -3170,29 +3627,35 @@ const char* d_internal_fn_returns(
  * @param[in] _node   the function's node.
  */
 static
-void d_internal_fn_attributes(
+void
+d_internal_fn_attributes(
     struct dj_internal_build* _build,
     uint32_t                  _k,
     uint32_t                  _node
 )
 {
-    const struct dj_syntax_item* const item = &_build->items.items[_k];
-    struct dj_node_tree* const         tree = _build->tree;
-    struct dj_internal_fn_facts        facts;
+    const struct dj_syntax_item* const item  = &_build->items.items[_k];
+    struct dj_node_tree* const         tree  = _build->tree;
+    struct dj_internal_fn_facts        facts = {0};
 
-    d_internal_fn_facts(_build, _k, &facts);
+    d_internal_fn_facts(_build,
+                        _k,
+                        &facts);
 
     (void)d_node_set_attribute(tree,
                                _node,
                                "returns",
-                               d_internal_fn_returns(_build, _k));
+                               d_internal_fn_returns(_build,
+                                                     _k));
     d_internal_number(tree,
                       _node,
                       "params",
                       facts.params);
 
     // the contract block above it, when it carries one
-    d_internal_contract(_build, _k, _node);
+    d_internal_contract(_build,
+                        _k,
+                        _node);
 
     if ((item->flags & D_SYNTAX_ITEM_FLAG_MACRO_HEAD) != 0u)
     {
@@ -3203,7 +3666,8 @@ void d_internal_fn_attributes(
     }
 
     // the parameter layout, once per function: how its first one lies
-    const uint16_t layout = d_internal_first_param_flags(_build, item->params);
+    const uint16_t layout = d_internal_first_param_flags(_build,
+                                                         item->params);
 
     if ((layout & D_SYNTAX_ITEM_FLAG_ALIGNED) != 0u)
     {
@@ -3270,7 +3734,8 @@ void d_internal_fn_attributes(
  * @param[in] _node   the item's node.
  */
 static
-void d_internal_decl_attributes(
+void
+d_internal_decl_attributes(
     struct dj_internal_build* _build,
     uint32_t                  _k,
     uint32_t                  _node
@@ -3313,7 +3778,8 @@ void d_internal_decl_attributes(
         // the one typedef the guide forbids: one hiding a tag
         if ((item->flags & D_SYNTAX_ITEM_FLAG_HIDES_TAG) != 0u)
         {
-            const char* const tag = d_internal_hidden_tag(_build, _k);
+            const char* const tag = d_internal_hidden_tag(_build,
+                                                          _k);
 
             (void)d_node_set_attribute(tree,
                                        _node,
@@ -3352,7 +3818,8 @@ void d_internal_decl_attributes(
  * @return the node, or `D_DSS_NO_INDEX` if it could not be added.
  */
 static
-uint32_t d_internal_emit_item(
+uint32_t
+d_internal_emit_item(
     struct dj_internal_build* _build,
     uint32_t                  _k,
     uint32_t                  _parent
@@ -3361,7 +3828,7 @@ uint32_t d_internal_emit_item(
     const struct dj_syntax_item* const item  = &_build->items.items[_k];
     const struct dj_token* const       first = &_build->tokens[item->first];
     struct dj_node_tree* const         tree  = _build->tree;
-    const size_t                      none  = (size_t)-1;
+    const size_t                       none  = (size_t)-1;
 
     const uint32_t node = d_node_add(tree,
                                      _parent,
@@ -3385,7 +3852,8 @@ uint32_t d_internal_emit_item(
 
     // the name the item declares
     if ( (item->name != D_SYNTAX_NONE) &&
-         (d_internal_spell(_build, &_build->tokens[item->name]) != none) )
+         (d_internal_spell(_build,
+                           &_build->tokens[item->name]) != none) )
     {
         (void)d_node_set_attribute(tree,
                                    node,
@@ -3396,12 +3864,16 @@ uint32_t d_internal_emit_item(
     if ( (item->kind == D_SYNTAX_ITEM_FN_DEF) ||
          (item->kind == D_SYNTAX_ITEM_FN_DECL) )
     {
-        d_internal_fn_attributes(_build, _k, node);
+        d_internal_fn_attributes(_build,
+                                 _k,
+                                 node);
     }
     else if ( (item->kind == D_SYNTAX_ITEM_TYPEDEF) ||
               (item->kind == D_SYNTAX_ITEM_PARAM) )
     {
-        d_internal_decl_attributes(_build, _k, node);
+        d_internal_decl_attributes(_build,
+                                   _k,
+                                   node);
     }
 
     // an aligned or detached parameter's column follows other parameters,
@@ -3412,7 +3884,8 @@ uint32_t d_internal_emit_item(
         d_internal_number(tree,
                           node,
                           "level",
-                          item->level + d_internal_lift(_build, _k));
+                          item->level + d_internal_lift(_build,
+                                                        _k));
     }
 
     // every conditional around the item, the include guard excluded: the
@@ -3455,22 +3928,31 @@ uint32_t d_internal_emit_item(
     // one node per token carries its blank lines: the outermost item
     if (_build->head_of[item->first] == _k)
     {
-        d_internal_blank_attribute(_build, node, item->first);
+        d_internal_blank_attribute(_build,
+                                   node,
+                                   item->first);
     }
 
     // the comment run above names what the item declares
     if ( (item->name != D_SYNTAX_NONE) &&
-         (d_internal_spell(_build, &_build->tokens[item->name]) != none) &&
-         (d_internal_documented(_build, item->first, _build->spelling,
+         (d_internal_spell(_build,
+                           &_build->tokens[item->name]) != none) &&
+         (d_internal_documented(_build,
+                                item->first,
+                                _build->spelling,
                                 strlen(_build->spelling))) )
     {
-        (void)d_node_set_attribute(tree, node, "documented", NULL);
+        (void)d_node_set_attribute(tree,
+                                   node,
+                                   "documented",
+                                   NULL);
     }
 
     // shown as its name, or as the token it begins with
     const struct dj_token* const shown =
         (item->name != D_SYNTAX_NONE) ? &_build->tokens[item->name] : first;
-    const size_t length = d_internal_spell(_build, shown);
+    const size_t length = d_internal_spell(_build,
+                                           shown);
 
     d_internal_geometry(tree,
                         node,
@@ -3503,7 +3985,8 @@ uint32_t d_internal_emit_item(
  * @return the containing node.
  */
 static
-uint32_t d_internal_container(
+uint32_t
+d_internal_container(
     const struct dj_internal_build* _build,
     uint32_t                        _at,
     uint32_t                        _root
@@ -3541,7 +4024,8 @@ uint32_t d_internal_container(
  * @return the containing node.
  */
 static
-uint32_t d_internal_item_container(
+uint32_t
+d_internal_item_container(
     const struct dj_internal_build* _build,
     uint32_t                        _k,
     uint32_t                        _root
@@ -3580,7 +4064,8 @@ uint32_t d_internal_item_container(
  *         otherwise.
  */
 static
-bool d_internal_macro_indents(
+bool
+d_internal_macro_indents(
     const struct dj_internal_build* _build,
     uint32_t                        _k
 )
@@ -3605,8 +4090,8 @@ bool d_internal_macro_indents(
         if ( (inner->parent == D_SYNTAX_NONE) &&
              (inner->pp_total == items[_k].pp_total) )
         {
-            return ( !( (inner->kind == D_SYNTAX_ITEM_BLOCK) &&
-                        (inner->statement == D_SYNTAX_STMT_CLOSE) ) &&
+            return ( (!( (inner->kind == D_SYNTAX_ITEM_BLOCK) &&
+                         (inner->statement == D_SYNTAX_STMT_CLOSE) )) &&
                      ((first->flags & D_TOKEN_FLAG_LINE_START) != 0u) &&
                      (first->span.column > macro->span.column) );
         }
@@ -3627,14 +4112,15 @@ bool d_internal_macro_indents(
  * @param[in,out] _build  the build, its `macro_lift` allocated.
  */
 static
-void d_internal_macro_scopes(
+void
+d_internal_macro_scopes(
     struct dj_internal_build* _build
 )
 {
     uint8_t  indents[D_INTERNAL_SCOPE_DEPTH_MAX] = { 0u };
-    uint32_t depth                              = 0u;
-    uint32_t lift                               = 0u;
-    uint32_t scope                              = D_SYNTAX_NONE;
+    uint32_t depth                               = 0u;
+    uint32_t lift                                = 0u;
+    uint32_t scope                               = D_SYNTAX_NONE;
 
     for (uint32_t k = 0u; k < (uint32_t)_build->items.count; ++k)
     {
@@ -3644,14 +4130,16 @@ void d_internal_macro_scopes(
               (item->parent == D_SYNTAX_NONE) );
 
         // a new scope starts with nothing open
-        if ( (k == 0u) || (item->scope != scope) )
+        if ( (k == 0u)              ||
+             (item->scope != scope) )
         {
             scope = item->scope;
             depth = 0u;
             lift  = 0u;
         }
 
-        if ( (block) && (item->statement == D_SYNTAX_STMT_CLOSE) &&
+        if ( (block)                                  &&
+             (item->statement == D_SYNTAX_STMT_CLOSE) &&
              (depth > 0u) )
         {
             lift -= indents[--depth];
@@ -3660,10 +4148,12 @@ void d_internal_macro_scopes(
         _build->macro_lift[k] = (uint8_t)((lift < 255u) ? lift : 255u);
 
         // past the deepest a stack keeps, an open macro indents nothing
-        if ( (block) && (item->statement == D_SYNTAX_STMT_OPEN) &&
+        if ( (block)                                 &&
+             (item->statement == D_SYNTAX_STMT_OPEN) &&
              (depth < D_INTERNAL_SCOPE_DEPTH_MAX) )
         {
-            indents[depth] = d_internal_macro_indents(_build, k) ? 1u : 0u;
+            indents[depth] = d_internal_macro_indents(_build,
+                                                      k) ? 1u : 0u;
             lift          += indents[depth++];
         }
     }
@@ -3681,7 +4171,8 @@ void d_internal_macro_scopes(
  * @param[in,out] _build  the build, its arrays allocated.
  */
 static
-void d_internal_prepare(
+void
+d_internal_prepare(
     struct dj_internal_build* _build
 )
 {
@@ -3741,7 +4232,8 @@ void d_internal_prepare(
  * @return `true` if the source was lexed, `false` if memory ran out.
  */
 static
-bool d_internal_lex_all(
+bool
+d_internal_lex_all(
     struct dj_internal_build* _build
 )
 {
@@ -3770,7 +4262,8 @@ bool d_internal_lex_all(
 
         _build->tokens = grown;
 
-        if (!d_lex_next(_build->lexer, &_build->tokens[_build->count]))
+        if (!d_lex_next(_build->lexer,
+                        &_build->tokens[_build->count]))
         {
             break;
         }
@@ -3787,7 +4280,8 @@ bool d_internal_lex_all(
  * @param[in,out] _build  the build to release.
  */
 static
-void d_internal_release(
+void
+d_internal_release(
     struct dj_internal_build* _build
 )
 {
@@ -3822,7 +4316,8 @@ void d_internal_release(
  * @return true when the items were recognized, false if memory ran out.
  */
 static
-bool d_internal_recognize(
+bool
+d_internal_recognize(
     struct dj_internal_build* _build
 )
 {
@@ -3844,7 +4339,8 @@ bool d_internal_recognize(
  *         that were left for d_internal_release.
  */
 static
-bool d_internal_allocate(
+bool
+d_internal_allocate(
     struct dj_internal_build* _build
 )
 {
@@ -3880,7 +4376,8 @@ bool d_internal_allocate(
 d_token_node_build
   Lexes, groups and emits a source beneath a parent node.
 */
-uint32_t d_token_node_build(
+uint32_t
+d_token_node_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     const struct dj_lex_dialect*      _dialect,
@@ -3888,9 +4385,9 @@ uint32_t d_token_node_build(
     struct dj_token_node_stats*       _out_stats
 )
 {
-    struct dj_token_node_stats scratch;
-    struct dj_internal_build   build;
-    struct dj_parse_diag_sink  counter;
+    struct dj_token_node_stats scratch = {0};
+    struct dj_internal_build   build   = {0};
+    struct dj_parse_diag_sink  counter = {0};
 
     // parameter validation first
     if ( (!_tree)          ||
@@ -3903,17 +4400,24 @@ uint32_t d_token_node_build(
 
     const struct dj_source* const source = _input->source;
 
-    memset(&build, 0, sizeof(build));
-    memset(&scratch, 0, sizeof(scratch));
+    memset(&build,
+           0,
+           sizeof(build));
+    memset(&scratch,
+           0,
+           sizeof(scratch));
 
     build.tree    = _tree;
     build.source  = source;
     build.dialect = _dialect;
     build.stats  = _out_stats ? _out_stats : &scratch;
 
-    memset(build.stats, 0, sizeof(*build.stats));
+    memset(build.stats,
+           0,
+           sizeof(*build.stats));
 
-    build.lexer = d_lex_create(source, _dialect,
+    build.lexer = d_lex_create(source,
+                               _dialect,
                                D_LEX_OPT_KEYWORDS | D_LEX_OPT_EMIT_COMMENTS);
 
     // with no sink of the caller's, a storage-less one still counts
@@ -3925,7 +4429,7 @@ uint32_t d_token_node_build(
 
     struct dj_parse_diag_sink* const sink   = _input->sink ? _input->sink
                                                          : &counter;
-    const uint32_t                  before =
+    const uint32_t                   before =
         d_parse_diag_tally(sink,
                            D_PARSE_SEVERITY_ERROR);
 
@@ -3934,7 +4438,9 @@ uint32_t d_token_node_build(
 
     if ( (!build.lexer)                        ||
          (!d_internal_lex_all(&build))         ||
-         (!d_syntax_group(build.tokens, build.count, &build.groups)) )
+         (!d_syntax_group(build.tokens,
+                          build.count,
+                          &build.groups)) )
     {
         d_internal_release(&build);
 
@@ -3966,7 +4472,9 @@ uint32_t d_token_node_build(
     // a host with no file node of its own still gets the element model
     if (root == D_DSS_NO_INDEX)
     {
-        root = d_node_add(_tree, D_DSS_NO_INDEX, "file");
+        root = d_node_add(_tree,
+                          D_DSS_NO_INDEX,
+                          "file");
 
         if (root == D_DSS_NO_INDEX)
         {
@@ -3977,11 +4485,20 @@ uint32_t d_token_node_build(
 
         if (source->name)
         {
-            (void)d_node_set_attribute(_tree, root, "path", source->name);
+            (void)d_node_set_attribute(_tree,
+                                       root,
+                                       "path",
+                                       source->name);
         }
 
-        (void)d_node_set_attribute(_tree, root, "lang", _dialect->language);
-        (void)d_node_set_attribute(_tree, root, "std",  _dialect->name);
+        (void)d_node_set_attribute(_tree,
+                                   root,
+                                   "lang",
+                                   _dialect->language);
+        (void)d_node_set_attribute(_tree,
+                                   root,
+                                   "std",
+                                   _dialect->name);
     }
 
     for (uint32_t at = 0u; at < (uint32_t)build.count; ++at)
@@ -4007,7 +4524,7 @@ uint32_t d_token_node_build(
         }
 
         // a paired closer is represented by its group
-        if ( d_syntax_is_closer(token->kind) &&
+        if ( (d_syntax_is_closer(token->kind))         &&
              (build.groups.match[at] != D_SYNTAX_NONE) )
         {
             continue;

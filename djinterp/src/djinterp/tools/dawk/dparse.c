@@ -55,26 +55,26 @@ struct dj_internal_parser
 {
     struct dj_awk_lexer*   lexer;
     struct dj_awk_token    token;
-    char*                 token_text;
-    size_t                token_length;
+    char*                  token_text;
+    size_t                 token_length;
     struct dj_awk_token    saved;
-    char*                 saved_text;
-    size_t                saved_length;
-    bool                  has_saved;
+    char*                  saved_text;
+    size_t                 saved_length;
+    bool                   has_saved;
     enum dj_awk_token_kind previous;
-    bool                  at_end;
-    bool                  no_gt;
-    bool                  failed;
-    const char*           origin;
+    bool                   at_end;
+    bool                   no_gt;
+    bool                   failed;
+    const char*            origin;
     struct dj_awk_program* program;
-    size_t                source_length;
-    size_t*               line_starts;
-    size_t                line_count;
-    size_t                token_start;
-    size_t                token_end;
-    size_t                saved_start;
-    size_t                saved_end;
-    size_t                content_end;
+    size_t                 source_length;
+    size_t*                line_starts;
+    size_t                 line_count;
+    size_t                 token_start;
+    size_t                 token_end;
+    size_t                 saved_start;
+    size_t                 saved_end;
+    size_t                 content_end;
 };
 
 // g_error
@@ -90,35 +90,50 @@ struct dj_internal_parser
 #endif
 
 static
-struct dj_awk_node* d_internal_expr(
+struct dj_awk_node*
+d_internal_expr(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_power(
+struct dj_awk_node*
+d_internal_power(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_unary(
+struct dj_awk_node*
+d_internal_unary(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_postfix(
+struct dj_awk_node*
+d_internal_postfix(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_primary(
+struct dj_awk_node*
+d_internal_primary(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_concat(
+struct dj_awk_node*
+d_internal_concat(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_statement(
+struct dj_awk_node*
+d_internal_statement(
     struct dj_internal_parser* _p
 );
+
 static
-struct dj_awk_node* d_internal_block(
+struct dj_awk_node*
+d_internal_block(
     struct dj_internal_parser* _p
 );
 
@@ -133,14 +148,15 @@ Return:
   none.
 */
 static
-void d_internal_error_at(
+void
+d_internal_error_at(
     struct dj_internal_parser* _p,
     size_t                     _line,
     size_t                     _column,
     const char*                _message
 )
 {
-    // Every diagnostic reads `file:line:col: syntax error: what`.  The
+    // every diagnostic reads `file:line:col: syntax error: what`.  The
     // position leads so editors and CI parse it without configuration, and
     // the phrase `syntax error` is there because every awk emits it and
     // scripts grep for it.
@@ -170,12 +186,16 @@ Return:
   none.
 */
 static
-void d_internal_error(
+void
+d_internal_error(
     struct dj_internal_parser* _p,
     const char*                _message
 )
 {
-    d_internal_error_at(_p, _p->token.line, _p->token.column, _message);
+    d_internal_error_at(_p,
+                        _p->token.line,
+                        _p->token.column,
+                        _message);
 
     return;
 }
@@ -193,7 +213,8 @@ Return:
   The offset, never past the end of the source.
 */
 static
-size_t d_internal_offset(
+size_t
+d_internal_offset(
     const struct dj_internal_parser* _p,
     size_t                           _line,
     size_t                           _column
@@ -223,17 +244,19 @@ Return:
   none.
 */
 static
-bool d_internal_take(
+bool
+d_internal_take(
     struct dj_internal_parser* _p,
     struct dj_awk_token*       _out,
     char**                     _buffer,
     size_t*                    _capacity
 )
 {
-    struct dj_awk_token next;
+    struct dj_awk_token next = {0};
 
     // a scanner that is finished produces nothing further
-    if (!d_awk_lexer_next(_p->lexer, &next))
+    if (!d_awk_lexer_next(_p->lexer,
+                          &next))
     {
         return false;
     }
@@ -241,12 +264,15 @@ bool d_internal_take(
     // the scanner reuses its scratch buffer, so the text must be copied
     if (next.length >= *_capacity)
     {
-        char* grown = realloc(*_buffer, next.length + 1u);
+        char* grown = realloc(*_buffer,
+                              next.length + 1u);
 
         // report the failure rather than reading a stale buffer
         if (!grown)
         {
-            d_internal_error(_p, "out of memory");
+            d_internal_error(_p,
+                             "out of memory");
+
             return false;
         }
 
@@ -257,7 +283,9 @@ bool d_internal_take(
     // a token without text leaves the buffer alone
     if (next.text)
     {
-        memcpy(*_buffer, next.text, next.length);
+        memcpy(*_buffer,
+               next.text,
+               next.length);
         (*_buffer)[next.length] = '\0';
         next.text               = *_buffer;
     }
@@ -276,7 +304,8 @@ Parameter(s):
 Return:
   The kind, or D_AWK_TOK_EOF at end of input.
 */
-static enum dj_awk_token_kind
+static
+enum dj_awk_token_kind
 d_internal_peek_kind(
     struct dj_internal_parser* _p
 )
@@ -307,11 +336,12 @@ d_internal_peek_kind(
 }
 
 static
-void d_internal_advance(
+void
+d_internal_advance(
     struct dj_internal_parser* _p
 )
 {
-    struct dj_awk_token next;
+    struct dj_awk_token next = {0};
 
     _p->previous = _p->token.kind;
 
@@ -335,12 +365,15 @@ void d_internal_advance(
         // the saved text must be copied, since the buffers are distinct
         if (_p->saved.length >= _p->token_length)
         {
-            char* grown = realloc(_p->token_text, _p->saved.length + 1u);
+            char* grown = realloc(_p->token_text,
+                                  _p->saved.length + 1u);
 
             // report the failure rather than reading a stale buffer
             if (!grown)
             {
-                d_internal_error(_p, "out of memory");
+                d_internal_error(_p,
+                                 "out of memory");
+
                 return;
             }
 
@@ -351,7 +384,9 @@ void d_internal_advance(
         // a token without text leaves the buffer alone
         if (_p->saved.text)
         {
-            memcpy(_p->token_text, _p->saved.text, _p->saved.length);
+            memcpy(_p->token_text,
+                   _p->saved.text,
+                   _p->saved.length);
             _p->token_text[_p->saved.length] = '\0';
             _p->saved.text                   = _p->token_text;
         }
@@ -362,7 +397,8 @@ void d_internal_advance(
     }
 
     // end of input latches, so the lookahead stays stable afterwards
-    if (!d_awk_lexer_next(_p->lexer, &next))
+    if (!d_awk_lexer_next(_p->lexer,
+                          &next))
     {
         const char* const message = d_awk_lexer_error(_p->lexer);
 
@@ -386,7 +422,9 @@ void d_internal_advance(
     }
 
     // the token begins where the scanner says, and ends where it stopped
-    _p->token_start = d_internal_offset(_p, next.line, next.column);
+    _p->token_start = d_internal_offset(_p,
+                                        next.line,
+                                        next.column);
     _p->token_end   = d_internal_offset(_p,
                                         d_awk_lexer_line(_p->lexer),
                                         d_awk_lexer_column(_p->lexer));
@@ -394,12 +432,15 @@ void d_internal_advance(
     // the scanner reuses its scratch buffer, so the text must be copied
     if (next.length >= _p->token_length)
     {
-        char* grown = realloc(_p->token_text, next.length + 1u);
+        char* grown = realloc(_p->token_text,
+                              next.length + 1u);
 
         // report the failure rather than reading a stale buffer
         if (!grown)
         {
-            d_internal_error(_p, "out of memory");
+            d_internal_error(_p,
+                             "out of memory");
+
             return;
         }
 
@@ -410,7 +451,9 @@ void d_internal_advance(
     // a token without text leaves the buffer alone
     if (next.text)
     {
-        memcpy(_p->token_text, next.text, next.length);
+        memcpy(_p->token_text,
+               next.text,
+               next.length);
         _p->token_text[next.length] = '\0';
         next.text                   = _p->token_text;
     }
@@ -432,13 +475,15 @@ Return:
   - true, if the lookahead matches, or
   - false, otherwise.
 */
-static bool
+static
+bool
 d_internal_check(
     struct dj_internal_parser* _p,
     enum dj_awk_token_kind     _kind
 )
 {
-    return ((!_p->at_end) && (_p->token.kind == _kind));
+    return ( (!_p->at_end)             &&
+             (_p->token.kind == _kind) );
 }
 
 /*
@@ -453,14 +498,16 @@ Return:
   - true, if the token was consumed, or
   - false, otherwise.
 */
-static bool
+static
+bool
 d_internal_accept(
     struct dj_internal_parser* _p,
     enum dj_awk_token_kind     _kind
 )
 {
     // only a matching lookahead is consumed
-    if (!d_internal_check(_p, _kind))
+    if (!d_internal_check(_p,
+                          _kind))
     {
         return false;
     }
@@ -482,26 +529,29 @@ Return:
   - true, if the token was consumed, or
   - false, otherwise.
 */
-static bool
+static
+bool
 d_internal_expect(
     struct dj_internal_parser* _p,
     enum dj_awk_token_kind     _kind
 )
 {
     // a matching lookahead is simply consumed
-    if (d_internal_accept(_p, _kind))
+    if (d_internal_accept(_p,
+                          _kind))
     {
         return true;
     }
 
-    char message[128];
+    char message[128] = {0};
 
     snprintf(message,
              sizeof(message),
              "expected %s, found %s",
              d_awk_token_name(_kind),
              _p->at_end ? "end of input" : d_awk_token_name(_p->token.kind));
-    d_internal_error(_p, message);
+    d_internal_error(_p,
+                     message);
 
     return false;
 }
@@ -516,12 +566,15 @@ Return:
   none.
 */
 static
-void d_internal_skip_terminators(
+void
+d_internal_skip_terminators(
     struct dj_internal_parser* _p
 )
 {
-    while ( (d_internal_check(_p, D_AWK_TOK_NEWLINE)) ||
-            (d_internal_check(_p, D_AWK_TOK_SEMI)) )
+    while ( (d_internal_check(_p,
+                              D_AWK_TOK_NEWLINE)) ||
+            (d_internal_check(_p,
+                              D_AWK_TOK_SEMI)) )
     {
         d_internal_advance(_p);
     }
@@ -544,18 +597,22 @@ Parameter(s):
 Return:
   The node, or NULL on failure.
 */
-static struct dj_awk_node*
+static
+struct dj_awk_node*
 d_internal_node(
     struct dj_internal_parser* _p,
     enum dj_awk_node_kind      _kind
 )
 {
-    struct dj_awk_node* node = calloc(1, sizeof(*node));
+    struct dj_awk_node* node = calloc(1,
+                                      sizeof(*node));
 
     // report the failure rather than returning a null child silently
     if (!node)
     {
-        d_internal_error(_p, "out of memory");
+        d_internal_error(_p,
+                         "out of memory");
+
         return NULL;
     }
 
@@ -582,7 +639,8 @@ Return:
   none.
 */
 static
-void d_internal_place(
+void
+d_internal_place(
     const struct dj_internal_parser* _p,
     struct dj_awk_node*              _node,
     size_t                           _start
@@ -622,7 +680,8 @@ Return:
   none.
 */
 static
-void d_internal_widen(
+void
+d_internal_widen(
     struct dj_awk_node* _node
 )
 {
@@ -676,14 +735,16 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_push(
+bool
+d_internal_push(
     struct dj_internal_parser* _p,
     struct dj_awk_node*        _node,
     struct dj_awk_node*        _child
 )
 {
     // a failed child never reaches the list
-    if ((!_node) || (!_child))
+    if ( (!_node)  ||
+         (!_child) )
     {
         return false;
     }
@@ -696,12 +757,15 @@ bool d_internal_push(
                               : (_node->capacity * 2u);
 
         struct dj_awk_node** grown =
-            realloc(_node->list, capacity * sizeof(*grown));
+            realloc(_node->list,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than dropping the child
         if (!grown)
         {
-            d_internal_error(_p, "out of memory");
+            d_internal_error(_p,
+                             "out of memory");
+
             return false;
         }
 
@@ -727,7 +791,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_set_text(
+bool
+d_internal_set_text(
     struct dj_internal_parser* _p,
     struct dj_awk_node*        _node
 )
@@ -737,14 +802,18 @@ bool d_internal_set_text(
     // report the failure rather than leaving a textless node
     if (!copy)
     {
-        d_internal_error(_p, "out of memory");
+        d_internal_error(_p,
+                         "out of memory");
+
         return false;
     }
 
     // a zero-length token still needs a terminated buffer
     if (_p->token.length > 0)
     {
-        memcpy(copy, _p->token.text, _p->token.length);
+        memcpy(copy,
+               _p->token.text,
+               _p->token.length);
     }
 
     copy[_p->token.length] = '\0';
@@ -764,7 +833,8 @@ Return:
   none.
 */
 static
-void d_internal_node_free(
+void
+d_internal_node_free(
     struct dj_awk_node* _node
 )
 {
@@ -793,7 +863,7 @@ void d_internal_node_free(
 //==============================================================================
 // 3.  EXPRESSIONS
 //==============================================================================
-// The ladder runs, weakest binder first: assignment, conditional, or, and, in,
+// the ladder runs, weakest binder first: assignment, conditional, or, and, in,
 // match, relational, concatenation, additive, multiplicative, unary, power,
 // increment, field, primary.
 
@@ -813,7 +883,8 @@ Return:
   - true, if an expression may begin here, or
   - false, otherwise.
 */
-static bool
+static
+bool
 d_internal_starts_expr(
     enum dj_awk_token_kind _kind
 )
@@ -850,7 +921,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_is_lvalue(
+bool
+d_internal_is_lvalue(
     const struct dj_awk_node* _node
 )
 {
@@ -886,7 +958,8 @@ Return:
   - false, otherwise, with the error recorded.
 */
 static
-bool d_internal_check_builtin(
+bool
+d_internal_check_builtin(
     struct dj_internal_parser* _p,
     const struct dj_awk_node*  _node,
     size_t                     _column
@@ -917,12 +990,13 @@ bool d_internal_check_builtin(
         { "close",   1u, 1u       }, { "fflush",  0u, 1u }
     };
 
-    char message[96];
+    char message[96] = {0};
 
     for (size_t at = 0; at < (sizeof(arities) / sizeof(arities[0])); ++at)
     {
         // only the entry naming this builtin applies
-        if (strcmp(arities[at].name, _node->text) != 0)
+        if (strcmp(arities[at].name,
+                   _node->text) != 0)
         {
             continue;
         }
@@ -937,7 +1011,10 @@ bool d_internal_check_builtin(
                            _node->text,
                            (_node->count < arities[at].least) ? "too few"
                                                               : "too many");
-            d_internal_error_at(_p, _node->line, _column, message);
+            d_internal_error_at(_p,
+                                _node->line,
+                                _column,
+                                message);
 
             return false;
         }
@@ -946,7 +1023,8 @@ bool d_internal_check_builtin(
     }
 
     // split fills an array, so its second argument must name one
-    if ( (strcmp(_node->text, "split") == 0) &&
+    if ( (strcmp(_node->text,
+                 "split") == 0) &&
          (_node->list[1]->kind != D_AWK_N_VAR) )
     {
         d_internal_error_at(_p,
@@ -958,8 +1036,10 @@ bool d_internal_check_builtin(
     }
 
     // sub and gsub write their result back through the third argument
-    if ( ( (strcmp(_node->text, "sub") == 0)  ||
-           (strcmp(_node->text, "gsub") == 0) )   &&
+    if ( ( (strcmp(_node->text,
+                   "sub") == 0)  ||
+           (strcmp(_node->text,
+                   "gsub") == 0) )   &&
          (_node->count > 2u)                      &&
          (!d_internal_is_lvalue(_node->list[2])) )
     {
@@ -968,7 +1048,10 @@ bool d_internal_check_builtin(
                        "%s's third argument must be a variable, field or "
                        "array element",
                        _node->text);
-        d_internal_error_at(_p, _node->line, _column, message);
+        d_internal_error_at(_p,
+                            _node->line,
+                            _column,
+                            message);
 
         return false;
     }
@@ -986,14 +1069,17 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_primary_body(
+struct dj_awk_node*
+d_internal_primary_body(
     struct dj_internal_parser* _p
 )
 {
     // a numeric literal
-    if (d_internal_check(_p, D_AWK_TOK_NUMBER))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_NUMBER))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_NUMBER);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_NUMBER);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -1008,14 +1094,19 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a string literal
-    if (d_internal_check(_p, D_AWK_TOK_STRING))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_STRING))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_STRING);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_STRING);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_set_text(_p, node)))
+        if ( (!node)                      ||
+             (!d_internal_set_text(_p,
+                                   node)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1025,26 +1116,34 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a regular-expression literal, compiled once here
-    if (d_internal_check(_p, D_AWK_TOK_ERE))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_ERE))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_REGEX);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_REGEX);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_set_text(_p, node)))
+        if ( (!node)                      ||
+             (!d_internal_set_text(_p,
+                                   node)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         enum dj_regex_status status = D_REGEX_OK;
 
-        node->regex = d_regex_compile(node->text, &status);
+        node->regex = d_regex_compile(node->text,
+                                      &status);
 
         // a pattern that will not compile is a syntax error in the program
         if (!node->regex)
         {
-            d_internal_error(_p, d_regex_status_text(status));
+            d_internal_error(_p,
+                             d_regex_status_text(status));
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1054,9 +1153,11 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a field reference binds tighter than anything but grouping
-    if (d_internal_accept(_p, D_AWK_TOK_DOLLAR))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_DOLLAR))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_FIELD);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_FIELD);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -1070,6 +1171,7 @@ struct dj_awk_node* d_internal_primary_body(
         if (!node->a)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1077,10 +1179,13 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a prefix increment or decrement
-    if ( (d_internal_check(_p, D_AWK_TOK_INCR)) ||
-         (d_internal_check(_p, D_AWK_TOK_DECR)) )
+    if ( (d_internal_check(_p,
+                           D_AWK_TOK_INCR)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_DECR)) )
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_PREINCR);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_PREINCR);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -1095,8 +1200,10 @@ struct dj_awk_node* d_internal_primary_body(
         // the target of an increment must be assignable
         if (!d_internal_is_lvalue(node->a))
         {
-            d_internal_error(_p, "increment requires a variable or field");
+            d_internal_error(_p,
+                             "increment requires a variable or field");
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1104,9 +1211,10 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a parenthesised group, or a parenthesised subscript list before `in`
-    if (d_internal_accept(_p, D_AWK_TOK_LPAREN))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_LPAREN))
     {
-        // Inside parentheses a `>` is a comparison again, even within a print
+        // inside parentheses a `>` is a comparison again, even within a print
         // argument list: `print (a > b)` compares while `print a > b`
         // redirects.  Every bracketing construct below restores the flag the
         // same way.
@@ -1123,25 +1231,35 @@ struct dj_awk_node* d_internal_primary_body(
         }
 
         // a comma inside makes it a subscript list, which only `in` accepts
-        if (d_internal_check(_p, D_AWK_TOK_COMMA))
+        if (d_internal_check(_p,
+                             D_AWK_TOK_COMMA))
         {
             _p->no_gt = outer_no_gt;
-            struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_IN);
+            struct dj_awk_node* node = d_internal_node(_p,
+                                                       D_AWK_N_IN);
 
             // abandon the parse when the node could not be held
-            if ((!node) || (!d_internal_push(_p, node, first)))
+            if ( (!node)                   ||
+                 (!d_internal_push(_p,
+                                   node,
+                                   first)) )
             {
                 d_internal_node_free(node);
                 d_internal_node_free(first);
+
                 return NULL;
             }
 
-            while (d_internal_accept(_p, D_AWK_TOK_COMMA))
+            while (d_internal_accept(_p,
+                                     D_AWK_TOK_COMMA))
             {
                 // abandon the parse when a subscript part failed
-                if (!d_internal_push(_p, node, d_internal_expr(_p)))
+                if (!d_internal_push(_p,
+                                     node,
+                                     d_internal_expr(_p)))
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
             }
@@ -1149,9 +1267,11 @@ struct dj_awk_node* d_internal_primary_body(
             _p->no_gt = outer_no_gt;
 
             // abandon the parse when the list is not closed
-            if (!d_internal_expect(_p, D_AWK_TOK_RPAREN))
+            if (!d_internal_expect(_p,
+                                   D_AWK_TOK_RPAREN))
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
 
@@ -1159,25 +1279,33 @@ struct dj_awk_node* d_internal_primary_body(
             // follows, and otherwise print's argument list - `print (a, b)`.
             // Nothing else in the grammar accepts one, so it is carried as a
             // GROUPLIST that print flattens and every other context rejects.
-            if (!d_internal_accept(_p, D_AWK_TOK_IN))
+            if (!d_internal_accept(_p,
+                                   D_AWK_TOK_IN))
             {
                 node->kind = D_AWK_N_GROUPLIST;
+
                 return node;
             }
 
-            node->b = d_internal_node(_p, D_AWK_N_VAR);
+            node->b = d_internal_node(_p,
+                                      D_AWK_N_VAR);
 
             // abandon the parse when the array name failed
-            if ((!node->b) || (!d_internal_set_text(_p, node->b)))
+            if ( (!node->b)                      ||
+                 (!d_internal_set_text(_p,
+                                       node->b)) )
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
 
             // the right operand of `in` must be a name
-            if (!d_internal_expect(_p, D_AWK_TOK_NAME))
+            if (!d_internal_expect(_p,
+                                   D_AWK_TOK_NAME))
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
 
@@ -1187,9 +1315,11 @@ struct dj_awk_node* d_internal_primary_body(
         _p->no_gt = outer_no_gt;
 
         // abandon the parse when the group is not closed
-        if (!d_internal_expect(_p, D_AWK_TOK_RPAREN))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_RPAREN))
         {
             d_internal_node_free(first);
+
             return NULL;
         }
 
@@ -1197,62 +1327,81 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a builtin call, held to its arity once its arguments are read
-    if (d_internal_check(_p, D_AWK_TOK_BUILTIN))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_BUILTIN))
     {
-        struct dj_awk_node* node   = d_internal_node(_p, D_AWK_N_BUILTIN);
-        const size_t       column = _p->token.column;
+        struct dj_awk_node* node   = d_internal_node(_p,
+                                                     D_AWK_N_BUILTIN);
+        const size_t        column = _p->token.column;
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_set_text(_p, node)))
+        if ( (!node)                      ||
+             (!d_internal_set_text(_p,
+                                   node)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         d_internal_advance(_p);
 
         // length is the one builtin whose parentheses may be omitted
-        if (d_internal_accept(_p, D_AWK_TOK_LPAREN))
+        if (d_internal_accept(_p,
+                              D_AWK_TOK_LPAREN))
         {
             const bool outer_no_gt = _p->no_gt;
 
             _p->no_gt = false;
 
             // an empty list is permitted, so the close is checked first
-            if (!d_internal_check(_p, D_AWK_TOK_RPAREN))
+            if (!d_internal_check(_p,
+                                  D_AWK_TOK_RPAREN))
             {
                 do
                 {
                     // abandon the parse when an argument failed
-                    if (!d_internal_push(_p, node, d_internal_expr(_p)))
+                    if (!d_internal_push(_p,
+                                         node,
+                                         d_internal_expr(_p)))
                     {
                         d_internal_node_free(node);
+
                         return NULL;
                     }
                 }
-                while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+                while (d_internal_accept(_p,
+                                         D_AWK_TOK_COMMA));
             }
 
             _p->no_gt = outer_no_gt;
 
             // abandon the parse when the list is not closed
-            if (!d_internal_expect(_p, D_AWK_TOK_RPAREN))
+            if (!d_internal_expect(_p,
+                                   D_AWK_TOK_RPAREN))
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
-        else if (strcmp(node->text, "length") != 0)
+        else if (strcmp(node->text,
+                        "length") != 0)
         {
-            d_internal_error(_p, "builtin call requires an argument list");
+            d_internal_error(_p,
+                             "builtin call requires an argument list");
             d_internal_node_free(node);
+
             return NULL;
         }
 
         // abandon the parse when the call is outside the builtin's arity
-        if (!d_internal_check_builtin(_p, node, column))
+        if (!d_internal_check_builtin(_p,
+                                      node,
+                                      column))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1260,23 +1409,30 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a user-defined function call
-    if (d_internal_check(_p, D_AWK_TOK_FUNC_NAME))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_FUNC_NAME))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_CALL);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_CALL);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_set_text(_p, node)))
+        if ( (!node)                      ||
+             (!d_internal_set_text(_p,
+                                   node)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         d_internal_advance(_p);
 
         // abandon the parse when the argument list does not open
-        if (!d_internal_expect(_p, D_AWK_TOK_LPAREN))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_LPAREN))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1285,26 +1441,33 @@ struct dj_awk_node* d_internal_primary_body(
         _p->no_gt = false;
 
         // an empty list is permitted, so the close is checked first
-        if (!d_internal_check(_p, D_AWK_TOK_RPAREN))
+        if (!d_internal_check(_p,
+                              D_AWK_TOK_RPAREN))
         {
             do
             {
                 // abandon the parse when an argument failed
-                if (!d_internal_push(_p, node, d_internal_expr(_p)))
+                if (!d_internal_push(_p,
+                                     node,
+                                     d_internal_expr(_p)))
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
             }
-            while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+            while (d_internal_accept(_p,
+                                     D_AWK_TOK_COMMA));
         }
 
         _p->no_gt = outer_no_gt;
 
         // abandon the parse when the list is not closed
-        if (!d_internal_expect(_p, D_AWK_TOK_RPAREN))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_RPAREN))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1312,28 +1475,36 @@ struct dj_awk_node* d_internal_primary_body(
     }
 
     // a plain name, possibly subscripted
-    if (d_internal_check(_p, D_AWK_TOK_NAME))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_NAME))
     {
-        struct dj_awk_node* name = d_internal_node(_p, D_AWK_N_VAR);
+        struct dj_awk_node* name = d_internal_node(_p,
+                                                   D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ((!name) || (!d_internal_set_text(_p, name)))
+        if ( (!name)                      ||
+             (!d_internal_set_text(_p,
+                                   name)) )
         {
             d_internal_node_free(name);
+
             return NULL;
         }
 
         d_internal_advance(_p);
 
         // a bracket makes it a subscript rather than a scalar
-        if (d_internal_accept(_p, D_AWK_TOK_LBRACKET))
+        if (d_internal_accept(_p,
+                              D_AWK_TOK_LBRACKET))
         {
-            struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_INDEX);
+            struct dj_awk_node* node = d_internal_node(_p,
+                                                       D_AWK_N_INDEX);
 
             // abandon the parse when the node could not be held
             if (!node)
             {
                 d_internal_node_free(name);
+
                 return NULL;
             }
 
@@ -1346,20 +1517,26 @@ struct dj_awk_node* d_internal_primary_body(
             do
             {
                 // abandon the parse when a subscript part failed
-                if (!d_internal_push(_p, node, d_internal_expr(_p)))
+                if (!d_internal_push(_p,
+                                     node,
+                                     d_internal_expr(_p)))
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
             }
-            while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+            while (d_internal_accept(_p,
+                                     D_AWK_TOK_COMMA));
 
             _p->no_gt = outer_no_gt;
 
             // abandon the parse when the subscript is not closed
-            if (!d_internal_expect(_p, D_AWK_TOK_RBRACKET))
+            if (!d_internal_expect(_p,
+                                   D_AWK_TOK_RBRACKET))
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
 
@@ -1372,9 +1549,11 @@ struct dj_awk_node* d_internal_primary_body(
     // getline, in the four forms that do not read from a pipe.  The tree is
     // built now and rejected by the interpreter, so a program using getline
     // still parses and the grammar can be exercised against real corpora.
-    if (d_internal_check(_p, D_AWK_TOK_GETLINE))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_GETLINE))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_GETLINE);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_GETLINE);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -1385,22 +1564,27 @@ struct dj_awk_node* d_internal_primary_body(
         d_internal_advance(_p);
 
         // an optional target follows, and it must be assignable
-        if ( (d_internal_check(_p, D_AWK_TOK_NAME)) ||
-             (d_internal_check(_p, D_AWK_TOK_DOLLAR)) )
+        if ( (d_internal_check(_p,
+                               D_AWK_TOK_NAME)) ||
+             (d_internal_check(_p,
+                               D_AWK_TOK_DOLLAR)) )
         {
             node->a = d_internal_postfix(_p);
 
             // abandon the parse when the target is not assignable
             if (!d_internal_is_lvalue(node->a))
             {
-                d_internal_error(_p, "getline requires a variable or field");
+                d_internal_error(_p,
+                                 "getline requires a variable or field");
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
 
         // a `<` here opens a source file rather than comparing
-        if (d_internal_accept(_p, D_AWK_TOK_LT))
+        if (d_internal_accept(_p,
+                              D_AWK_TOK_LT))
         {
             node->op = D_AWK_TOK_LT;
             node->b  = d_internal_concat(_p);
@@ -1409,6 +1593,7 @@ struct dj_awk_node* d_internal_primary_body(
             if (!node->b)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
@@ -1416,7 +1601,8 @@ struct dj_awk_node* d_internal_primary_body(
         return node;
     }
 
-    d_internal_error(_p, "expected an expression");
+    d_internal_error(_p,
+                     "expected an expression");
 
     return NULL;
 }
@@ -1433,14 +1619,17 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_primary(
+struct dj_awk_node*
+d_internal_primary(
     struct dj_internal_parser* _p
 )
 {
     const size_t              start = _p->token_start;
     struct dj_awk_node* const node  = d_internal_primary_body(_p);
 
-    d_internal_place(_p, node, start);
+    d_internal_place(_p,
+                     node,
+                     start);
 
     return node;
 }
@@ -1455,7 +1644,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_postfix(
+struct dj_awk_node*
+d_internal_postfix(
     struct dj_internal_parser* _p
 )
 {
@@ -1469,15 +1659,19 @@ struct dj_awk_node* d_internal_postfix(
 
     // a postfix operator applies only to something assignable
     while ( (d_internal_is_lvalue(node))              &&
-            ((d_internal_check(_p, D_AWK_TOK_INCR)) ||
-             (d_internal_check(_p, D_AWK_TOK_DECR))) )
+            ((d_internal_check(_p,
+                               D_AWK_TOK_INCR)) ||
+             (d_internal_check(_p,
+                               D_AWK_TOK_DECR))) )
     {
-        struct dj_awk_node* wrapper = d_internal_node(_p, D_AWK_N_POSTINCR);
+        struct dj_awk_node* wrapper = d_internal_node(_p,
+                                                      D_AWK_N_POSTINCR);
 
         // abandon the parse when the node could not be held
         if (!wrapper)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1502,7 +1696,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_power(
+struct dj_awk_node*
+d_internal_power(
     struct dj_internal_parser* _p
 )
 {
@@ -1515,14 +1710,17 @@ struct dj_awk_node* d_internal_power(
     }
 
     // right association is expressed by recursing rather than looping
-    if (d_internal_check(_p, D_AWK_TOK_CARET))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_CARET))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_BINARY);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_BINARY);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(left);
+
             return NULL;
         }
 
@@ -1535,6 +1733,7 @@ struct dj_awk_node* d_internal_power(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1556,7 +1755,8 @@ Parameter(s):
 Return:
   The node, or NULL on failure.
 */
-static struct dj_awk_node*
+static
+struct dj_awk_node*
 d_internal_binary_left(
     struct dj_internal_parser*    _p,
     struct dj_awk_node*         (*_next)(struct dj_internal_parser*),
@@ -1600,12 +1800,14 @@ d_internal_binary_left(
             break;
         }
 
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_BINARY);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_BINARY);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(left);
+
             return NULL;
         }
 
@@ -1618,6 +1820,7 @@ d_internal_binary_left(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1641,16 +1844,21 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_unary(
+struct dj_awk_node*
+d_internal_unary(
     struct dj_internal_parser* _p
 )
 {
     // a sign or negation wraps whatever the rung below produces
-    if ( (d_internal_check(_p, D_AWK_TOK_NOT))   ||
-         (d_internal_check(_p, D_AWK_TOK_MINUS)) ||
-         (d_internal_check(_p, D_AWK_TOK_PLUS)) )
+    if ( (d_internal_check(_p,
+                           D_AWK_TOK_NOT))   ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_MINUS)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_PLUS)) )
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_UNARY);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_UNARY);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -1666,6 +1874,7 @@ struct dj_awk_node* d_internal_unary(
         if (!node->a)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1685,7 +1894,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_multiplicative(
+struct dj_awk_node*
+d_internal_multiplicative(
     struct dj_internal_parser* _p
 )
 {
@@ -1694,7 +1904,10 @@ struct dj_awk_node* d_internal_multiplicative(
         D_AWK_TOK_STAR, D_AWK_TOK_SLASH, D_AWK_TOK_PERCENT
     };
 
-    return d_internal_binary_left(_p, d_internal_unary, kinds, 3u);
+    return d_internal_binary_left(_p,
+                                  d_internal_unary,
+                                  kinds,
+                                  3u);
 }
 
 /*
@@ -1707,7 +1920,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_additive(
+struct dj_awk_node*
+d_internal_additive(
     struct dj_internal_parser* _p
 )
 {
@@ -1716,7 +1930,10 @@ struct dj_awk_node* d_internal_additive(
         D_AWK_TOK_PLUS, D_AWK_TOK_MINUS
     };
 
-    return d_internal_binary_left(_p, d_internal_multiplicative, kinds, 2u);
+    return d_internal_binary_left(_p,
+                                  d_internal_multiplicative,
+                                  kinds,
+                                  2u);
 }
 
 /*
@@ -1729,7 +1946,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_concat(
+struct dj_awk_node*
+d_internal_concat(
     struct dj_internal_parser* _p
 )
 {
@@ -1742,7 +1960,8 @@ struct dj_awk_node* d_internal_concat(
     }
 
     // another operand follows whenever the next token could begin one
-    while ((!_p->at_end) && (d_internal_starts_expr(_p->token.kind)))
+    while ( (!_p->at_end)                            &&
+            (d_internal_starts_expr(_p->token.kind)) )
     {
         // `in` is a keyword, not the start of an operand
         if (_p->token.kind == D_AWK_TOK_IN)
@@ -1750,12 +1969,14 @@ struct dj_awk_node* d_internal_concat(
             break;
         }
 
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_CONCAT);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_CONCAT);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(left);
+
             return NULL;
         }
 
@@ -1766,6 +1987,7 @@ struct dj_awk_node* d_internal_concat(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1794,7 +2016,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_getline_pipe(
+struct dj_awk_node*
+d_internal_getline_pipe(
     struct dj_internal_parser* _p
 )
 {
@@ -1807,15 +2030,18 @@ struct dj_awk_node* d_internal_getline_pipe(
     }
 
     // only `| getline` is this operator; a bare `|` belongs to print
-    while ( (d_internal_check(_p, D_AWK_TOK_PIPE)) &&
+    while ( (d_internal_check(_p,
+                              D_AWK_TOK_PIPE)) &&
             (d_internal_peek_kind(_p) == D_AWK_TOK_GETLINE) )
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_GETLINE);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_GETLINE);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(left);
+
             return NULL;
         }
 
@@ -1826,16 +2052,20 @@ struct dj_awk_node* d_internal_getline_pipe(
         d_internal_advance(_p);  // consume getline
 
         // an optional target follows, and it must be assignable
-        if ( (d_internal_check(_p, D_AWK_TOK_NAME)) ||
-             (d_internal_check(_p, D_AWK_TOK_DOLLAR)) )
+        if ( (d_internal_check(_p,
+                               D_AWK_TOK_NAME)) ||
+             (d_internal_check(_p,
+                               D_AWK_TOK_DOLLAR)) )
         {
             node->a = d_internal_postfix(_p);
 
             // abandon the parse when the target is not assignable
             if (!d_internal_is_lvalue(node->a))
             {
-                d_internal_error(_p, "getline requires a variable or field");
+                d_internal_error(_p,
+                                 "getline requires a variable or field");
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
@@ -1860,7 +2090,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_relational(
+struct dj_awk_node*
+d_internal_relational(
     struct dj_internal_parser* _p
 )
 {
@@ -1872,25 +2103,31 @@ struct dj_awk_node* d_internal_relational(
         return NULL;
     }
 
-    const enum dj_awk_token_kind kind = _p->token.kind;
-    const bool                  is_relational =
-        ( (kind == D_AWK_TOK_LT) || (kind == D_AWK_TOK_LE) ||
-          (kind == D_AWK_TOK_NE) || (kind == D_AWK_TOK_EQ) ||
+    const enum dj_awk_token_kind kind          = _p->token.kind;
+    const bool                   is_relational =
+        ( (kind == D_AWK_TOK_LT) ||
+          (kind == D_AWK_TOK_LE) ||
+          (kind == D_AWK_TOK_NE) ||
+          (kind == D_AWK_TOK_EQ) ||
           (kind == D_AWK_TOK_GE) ||
-          ((kind == D_AWK_TOK_GT) && (!_p->no_gt)) );
+          ( (kind == D_AWK_TOK_GT) &&
+            (!_p->no_gt) ) );
 
     // a single comparison is read, and no more
-    if ((_p->at_end) || (!is_relational))
+    if ( (_p->at_end)     ||
+         (!is_relational) )
     {
         return left;
     }
 
-    struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_BINARY);
+    struct dj_awk_node* node = d_internal_node(_p,
+                                               D_AWK_N_BINARY);
 
     // abandon the parse when the node could not be held
     if (!node)
     {
         d_internal_node_free(left);
+
         return NULL;
     }
 
@@ -1903,6 +2140,7 @@ struct dj_awk_node* d_internal_relational(
     if (!node->b)
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -1919,7 +2157,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_match(
+struct dj_awk_node*
+d_internal_match(
     struct dj_internal_parser* _p
 )
 {
@@ -1931,15 +2170,19 @@ struct dj_awk_node* d_internal_match(
         return NULL;
     }
 
-    while ( (d_internal_check(_p, D_AWK_TOK_MATCH)) ||
-            (d_internal_check(_p, D_AWK_TOK_NOMATCH)) )
+    while ( (d_internal_check(_p,
+                              D_AWK_TOK_MATCH)) ||
+            (d_internal_check(_p,
+                              D_AWK_TOK_NOMATCH)) )
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_MATCH);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_MATCH);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(left);
+
             return NULL;
         }
 
@@ -1952,6 +2195,7 @@ struct dj_awk_node* d_internal_match(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -1971,7 +2215,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_in(
+struct dj_awk_node*
+d_internal_in(
     struct dj_internal_parser* _p
 )
 {
@@ -1983,31 +2228,43 @@ struct dj_awk_node* d_internal_in(
         return NULL;
     }
 
-    while (d_internal_accept(_p, D_AWK_TOK_IN))
+    while (d_internal_accept(_p,
+                             D_AWK_TOK_IN))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_IN);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_IN);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_push(_p, node, left)))
+        if ( (!node)                  ||
+             (!d_internal_push(_p,
+                               node,
+                               left)) )
         {
             d_internal_node_free(node);
             d_internal_node_free(left);
+
             return NULL;
         }
 
-        node->b = d_internal_node(_p, D_AWK_N_VAR);
+        node->b = d_internal_node(_p,
+                                  D_AWK_N_VAR);
 
         // abandon the parse when the array name failed
-        if ((!node->b) || (!d_internal_set_text(_p, node->b)))
+        if ( (!node->b)                      ||
+             (!d_internal_set_text(_p,
+                                   node->b)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         // the right operand of `in` must be a name
-        if (!d_internal_expect(_p, D_AWK_TOK_NAME))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_NAME))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2027,13 +2284,17 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_and(
+struct dj_awk_node*
+d_internal_and(
     struct dj_internal_parser* _p
 )
 {
     static const enum dj_awk_token_kind kinds[] = { D_AWK_TOK_AND };
 
-    return d_internal_binary_left(_p, d_internal_in, kinds, 1u);
+    return d_internal_binary_left(_p,
+                                  d_internal_in,
+                                  kinds,
+                                  1u);
 }
 
 /*
@@ -2046,13 +2307,17 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_or(
+struct dj_awk_node*
+d_internal_or(
     struct dj_internal_parser* _p
 )
 {
     static const enum dj_awk_token_kind kinds[] = { D_AWK_TOK_OR };
 
-    return d_internal_binary_left(_p, d_internal_and, kinds, 1u);
+    return d_internal_binary_left(_p,
+                                  d_internal_and,
+                                  kinds,
+                                  1u);
 }
 
 /*
@@ -2065,7 +2330,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_ternary(
+struct dj_awk_node*
+d_internal_ternary(
     struct dj_internal_parser* _p
 )
 {
@@ -2078,17 +2344,20 @@ struct dj_awk_node* d_internal_ternary(
     }
 
     // a question mark makes it conditional, and the arms recurse
-    if (!d_internal_accept(_p, D_AWK_TOK_QUESTION))
+    if (!d_internal_accept(_p,
+                           D_AWK_TOK_QUESTION))
     {
         return condition;
     }
 
-    struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_TERNARY);
+    struct dj_awk_node* node = d_internal_node(_p,
+                                               D_AWK_N_TERNARY);
 
     // abandon the parse when the node could not be held
     if (!node)
     {
         d_internal_node_free(condition);
+
         return NULL;
     }
 
@@ -2096,9 +2365,12 @@ struct dj_awk_node* d_internal_ternary(
     node->b = d_internal_ternary(_p);
 
     // abandon the parse when the first arm failed or the colon is missing
-    if ((!node->b) || (!d_internal_expect(_p, D_AWK_TOK_COLON)))
+    if ( (!node->b)                            ||
+         (!d_internal_expect(_p,
+                             D_AWK_TOK_COLON)) )
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -2108,6 +2380,7 @@ struct dj_awk_node* d_internal_ternary(
     if (!node->c)
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -2124,7 +2397,8 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_expr(
+struct dj_awk_node*
+d_internal_expr(
     struct dj_internal_parser* _p
 )
 {
@@ -2136,15 +2410,19 @@ struct dj_awk_node* d_internal_expr(
         return NULL;
     }
 
-    const enum dj_awk_token_kind kind = _p->token.kind;
-    const bool                  is_assign =
-        ( (kind == D_AWK_TOK_ASSIGN)     || (kind == D_AWK_TOK_ADD_ASSIGN) ||
-          (kind == D_AWK_TOK_SUB_ASSIGN) || (kind == D_AWK_TOK_MUL_ASSIGN) ||
-          (kind == D_AWK_TOK_DIV_ASSIGN) || (kind == D_AWK_TOK_MOD_ASSIGN) ||
+    const enum dj_awk_token_kind kind      = _p->token.kind;
+    const bool                   is_assign =
+        ( (kind == D_AWK_TOK_ASSIGN)     ||
+          (kind == D_AWK_TOK_ADD_ASSIGN) ||
+          (kind == D_AWK_TOK_SUB_ASSIGN) ||
+          (kind == D_AWK_TOK_MUL_ASSIGN) ||
+          (kind == D_AWK_TOK_DIV_ASSIGN) ||
+          (kind == D_AWK_TOK_MOD_ASSIGN) ||
           (kind == D_AWK_TOK_POW_ASSIGN) );
 
     // an assignment is recognised only when the left side accepts one
-    if ((_p->at_end) || (!is_assign))
+    if ( (_p->at_end) ||
+         (!is_assign) )
     {
         return left;
     }
@@ -2152,17 +2430,21 @@ struct dj_awk_node* d_internal_expr(
     // the target of an assignment must be assignable
     if (!d_internal_is_lvalue(left))
     {
-        d_internal_error(_p, "assignment requires a variable or field");
+        d_internal_error(_p,
+                         "assignment requires a variable or field");
         d_internal_node_free(left);
+
         return NULL;
     }
 
-    struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_ASSIGN);
+    struct dj_awk_node* node = d_internal_node(_p,
+                                               D_AWK_N_ASSIGN);
 
     // abandon the parse when the node could not be held
     if (!node)
     {
         d_internal_node_free(left);
+
         return NULL;
     }
 
@@ -2175,6 +2457,7 @@ struct dj_awk_node* d_internal_expr(
     if (!node->b)
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -2200,12 +2483,14 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_simple_or_block(
+struct dj_awk_node*
+d_internal_simple_or_block(
     struct dj_internal_parser* _p
 )
 {
     // a body may start on a later line, but a semicolon is a body itself
-    while (d_internal_check(_p, D_AWK_TOK_NEWLINE))
+    while (d_internal_check(_p,
+                            D_AWK_TOK_NEWLINE))
     {
         d_internal_advance(_p);
     }
@@ -2224,14 +2509,15 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_print(
+struct dj_awk_node*
+d_internal_print(
     struct dj_internal_parser* _p,
     bool                       _is_printf
 )
 {
     struct dj_awk_node* node = d_internal_node(_p,
-                                              _is_printf ? D_AWK_N_PRINTF
-                                                         : D_AWK_N_PRINT);
+                                               _is_printf ? D_AWK_N_PRINTF
+                                                          : D_AWK_N_PRINT);
 
     // abandon the parse when the node could not be held
     if (!node)
@@ -2257,20 +2543,27 @@ struct dj_awk_node* d_internal_print(
         do
         {
             // abandon the parse when an argument failed
-            if (!d_internal_push(_p, node, d_internal_expr(_p)))
+            if (!d_internal_push(_p,
+                                 node,
+                                 d_internal_expr(_p)))
             {
                 _p->no_gt = saved;
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
-        while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+        while (d_internal_accept(_p,
+                                 D_AWK_TOK_COMMA));
     }
 
     // a redirection target is parsed but not yet executable
-    if ( (d_internal_check(_p, D_AWK_TOK_GT))     ||
-         (d_internal_check(_p, D_AWK_TOK_APPEND)) ||
-         (d_internal_check(_p, D_AWK_TOK_PIPE)) )
+    if ( (d_internal_check(_p,
+                           D_AWK_TOK_GT))     ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_APPEND)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_PIPE)) )
     {
         node->op = _p->token.kind;
         d_internal_advance(_p);
@@ -2281,6 +2574,7 @@ struct dj_awk_node* d_internal_print(
         {
             _p->no_gt = saved;
             d_internal_node_free(node);
+
             return NULL;
         }
     }
@@ -2317,55 +2611,72 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_statement_body(
+struct dj_awk_node*
+d_internal_statement_body(
     struct dj_internal_parser* _p
 )
 {
     // a brace opens a nested block
-    if (d_internal_check(_p, D_AWK_TOK_LBRACE))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_LBRACE))
     {
         return d_internal_block(_p);
     }
 
     // an empty statement is a bare terminator
-    if ( (d_internal_check(_p, D_AWK_TOK_SEMI)) ||
-         (d_internal_check(_p, D_AWK_TOK_NEWLINE)) )
+    if ( (d_internal_check(_p,
+                           D_AWK_TOK_SEMI)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_NEWLINE)) )
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_BLOCK);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_BLOCK);
 
         d_internal_advance(_p);
 
         return node;
     }
 
-    if (d_internal_check(_p, D_AWK_TOK_PRINT))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_PRINT))
     {
-        return d_internal_print(_p, false);
+        return d_internal_print(_p,
+                                false);
     }
 
-    if (d_internal_check(_p, D_AWK_TOK_PRINTF))
+    if (d_internal_check(_p,
+                         D_AWK_TOK_PRINTF))
     {
-        return d_internal_print(_p, true);
+        return d_internal_print(_p,
+                                true);
     }
 
     // if, with an optional else arm
-    if (d_internal_accept(_p, D_AWK_TOK_IF))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_IF))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_IF);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_IF);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_expect(_p, D_AWK_TOK_LPAREN)))
+        if ( (!node)                                ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_LPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ((!node->a) || (!d_internal_expect(_p, D_AWK_TOK_RPAREN)))
+        if ( (!node->a)                             ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_RPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2375,6 +2686,7 @@ struct dj_awk_node* d_internal_statement_body(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2384,7 +2696,8 @@ struct dj_awk_node* d_internal_statement_body(
         d_internal_skip_terminators(_p);
 
         // an else arm is optional and may follow any number of terminators
-        if (d_internal_accept(_p, D_AWK_TOK_ELSE))
+        if (d_internal_accept(_p,
+                              D_AWK_TOK_ELSE))
         {
             node->c = d_internal_simple_or_block(_p);
 
@@ -2392,6 +2705,7 @@ struct dj_awk_node* d_internal_statement_body(
             if (!node->c)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
@@ -2400,23 +2714,31 @@ struct dj_awk_node* d_internal_statement_body(
     }
 
     // while
-    if (d_internal_accept(_p, D_AWK_TOK_WHILE))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_WHILE))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_WHILE);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_WHILE);
 
         // abandon the parse when the node could not be held
-        if ((!node) || (!d_internal_expect(_p, D_AWK_TOK_LPAREN)))
+        if ( (!node)                                ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_LPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         node->a = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ((!node->a) || (!d_internal_expect(_p, D_AWK_TOK_RPAREN)))
+        if ( (!node->a)                             ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_RPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2426,6 +2748,7 @@ struct dj_awk_node* d_internal_statement_body(
         if (!node->b)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2433,9 +2756,11 @@ struct dj_awk_node* d_internal_statement_body(
     }
 
     // do ... while
-    if (d_internal_accept(_p, D_AWK_TOK_DO))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_DO))
     {
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_DO);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_DO);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -2449,25 +2774,32 @@ struct dj_awk_node* d_internal_statement_body(
         if (!node->a)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         d_internal_skip_terminators(_p);
 
         // abandon the parse when the trailing condition is malformed
-        if ( (!d_internal_expect(_p, D_AWK_TOK_WHILE)) ||
-             (!d_internal_expect(_p, D_AWK_TOK_LPAREN)) )
+        if ( (!d_internal_expect(_p,
+                                 D_AWK_TOK_WHILE)) ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_LPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
         node->b = d_internal_expr(_p);
 
         // abandon the parse when the condition failed or is not closed
-        if ((!node->b) || (!d_internal_expect(_p, D_AWK_TOK_RPAREN)))
+        if ( (!node->b)                             ||
+             (!d_internal_expect(_p,
+                                 D_AWK_TOK_RPAREN)) )
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2475,57 +2807,74 @@ struct dj_awk_node* d_internal_statement_body(
     }
 
     // for, in both its three-clause and its membership forms
-    if (d_internal_accept(_p, D_AWK_TOK_FOR))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_FOR))
     {
         // abandon the parse when the header does not open
-        if (!d_internal_expect(_p, D_AWK_TOK_LPAREN))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_LPAREN))
         {
             return NULL;
         }
 
         // the membership form needs two tokens of lookahead to recognise,
         // since `for (i` may still turn out to be the three-clause form
-        if ( (d_internal_check(_p, D_AWK_TOK_NAME)) &&
+        if ( (d_internal_check(_p,
+                               D_AWK_TOK_NAME)) &&
              (d_internal_peek_kind(_p) == D_AWK_TOK_IN) )
         {
-            struct dj_awk_node* name = d_internal_node(_p, D_AWK_N_VAR);
+            struct dj_awk_node* name = d_internal_node(_p,
+                                                       D_AWK_N_VAR);
 
             // abandon the parse when the node could not be held
-            if ((!name) || (!d_internal_set_text(_p, name)))
+            if ( (!name)                      ||
+                 (!d_internal_set_text(_p,
+                                       name)) )
             {
                 d_internal_node_free(name);
+
                 return NULL;
             }
 
             d_internal_advance(_p);
 
             // the membership form is taken only when `in` actually follows
-            if (d_internal_accept(_p, D_AWK_TOK_IN))
+            if (d_internal_accept(_p,
+                                  D_AWK_TOK_IN))
             {
-                struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_FORIN);
+                struct dj_awk_node* node = d_internal_node(_p,
+                                                           D_AWK_N_FORIN);
 
                 // abandon the parse when the node could not be held
                 if (!node)
                 {
                     d_internal_node_free(name);
+
                     return NULL;
                 }
 
                 node->a = name;
-                node->b = d_internal_node(_p, D_AWK_N_VAR);
+                node->b = d_internal_node(_p,
+                                          D_AWK_N_VAR);
 
                 // abandon the parse when the array name failed
-                if ((!node->b) || (!d_internal_set_text(_p, node->b)))
+                if ( (!node->b)                      ||
+                     (!d_internal_set_text(_p,
+                                           node->b)) )
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
 
                 // abandon the parse when the header is malformed
-                if ( (!d_internal_expect(_p, D_AWK_TOK_NAME)) ||
-                     (!d_internal_expect(_p, D_AWK_TOK_RPAREN)) )
+                if ( (!d_internal_expect(_p,
+                                         D_AWK_TOK_NAME)) ||
+                     (!d_internal_expect(_p,
+                                         D_AWK_TOK_RPAREN)) )
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
 
@@ -2535,19 +2884,22 @@ struct dj_awk_node* d_internal_statement_body(
                 if (!node->d)
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
 
                 return node;
             }
 
-            d_internal_error(_p, "expected `in` after the loop variable");
+            d_internal_error(_p,
+                             "expected `in` after the loop variable");
             d_internal_node_free(name);
 
             return NULL;
         }
 
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_FOR);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_FOR);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -2556,7 +2908,8 @@ struct dj_awk_node* d_internal_statement_body(
         }
 
         // each of the three clauses is optional
-        if (!d_internal_check(_p, D_AWK_TOK_SEMI))
+        if (!d_internal_check(_p,
+                              D_AWK_TOK_SEMI))
         {
             node->a = d_internal_expr(_p);
 
@@ -2564,18 +2917,22 @@ struct dj_awk_node* d_internal_statement_body(
             if (!node->a)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
 
         // abandon the parse when the first separator is missing
-        if (!d_internal_expect(_p, D_AWK_TOK_SEMI))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_SEMI))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
-        if (!d_internal_check(_p, D_AWK_TOK_SEMI))
+        if (!d_internal_check(_p,
+                              D_AWK_TOK_SEMI))
         {
             node->b = d_internal_expr(_p);
 
@@ -2583,18 +2940,22 @@ struct dj_awk_node* d_internal_statement_body(
             if (!node->b)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
 
         // abandon the parse when the second separator is missing
-        if (!d_internal_expect(_p, D_AWK_TOK_SEMI))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_SEMI))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
-        if (!d_internal_check(_p, D_AWK_TOK_RPAREN))
+        if (!d_internal_check(_p,
+                              D_AWK_TOK_RPAREN))
         {
             node->c = d_internal_expr(_p);
 
@@ -2602,14 +2963,17 @@ struct dj_awk_node* d_internal_statement_body(
             if (!node->c)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
 
         // abandon the parse when the header is not closed
-        if (!d_internal_expect(_p, D_AWK_TOK_RPAREN))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_RPAREN))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2619,6 +2983,7 @@ struct dj_awk_node* d_internal_statement_body(
         if (!node->d)
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2626,12 +2991,18 @@ struct dj_awk_node* d_internal_statement_body(
     }
 
     // the jump statements, three of which take an optional expression
-    if ( (d_internal_check(_p, D_AWK_TOK_NEXT))     ||
-         (d_internal_check(_p, D_AWK_TOK_NEXTFILE)) ||
-         (d_internal_check(_p, D_AWK_TOK_BREAK))    ||
-         (d_internal_check(_p, D_AWK_TOK_CONTINUE)) ||
-         (d_internal_check(_p, D_AWK_TOK_EXIT))     ||
-         (d_internal_check(_p, D_AWK_TOK_RETURN)) )
+    if ( (d_internal_check(_p,
+                           D_AWK_TOK_NEXT))     ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_NEXTFILE)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_BREAK))    ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_CONTINUE)) ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_EXIT))     ||
+         (d_internal_check(_p,
+                           D_AWK_TOK_RETURN)) )
     {
         enum dj_awk_node_kind kind = D_AWK_N_NEXT;
 
@@ -2645,7 +3016,8 @@ struct dj_awk_node* d_internal_statement_body(
             default:                 kind = D_AWK_N_NEXT;     break;
         }
 
-        struct dj_awk_node* node = d_internal_node(_p, kind);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   kind);
 
         // abandon the parse when the node could not be held
         if (!node)
@@ -2657,10 +3029,11 @@ struct dj_awk_node* d_internal_statement_body(
 
         // exit and return take an optional value, which a sign may begin
         // though no operand of a concatenation may
-        if ( ((kind == D_AWK_N_EXIT) || (kind == D_AWK_N_RETURN)) &&
-             (!_p->at_end)                                        &&
+        if ( ( (kind == D_AWK_N_EXIT)   ||
+               (kind == D_AWK_N_RETURN) )            &&
+             (!_p->at_end)                           &&
              ( (d_internal_starts_expr(_p->token.kind)) ||
-               (_p->token.kind == D_AWK_TOK_PLUS) ||
+               (_p->token.kind == D_AWK_TOK_PLUS)       ||
                (_p->token.kind == D_AWK_TOK_MINUS) ) )
         {
             node->a = d_internal_expr(_p);
@@ -2669,6 +3042,7 @@ struct dj_awk_node* d_internal_statement_body(
             if (!node->a)
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
         }
@@ -2677,33 +3051,43 @@ struct dj_awk_node* d_internal_statement_body(
     }
 
     // delete, of one element or of a whole array
-    if (d_internal_accept(_p, D_AWK_TOK_DELETE))
+    if (d_internal_accept(_p,
+                          D_AWK_TOK_DELETE))
     {
-        struct dj_awk_node* name = d_internal_node(_p, D_AWK_N_VAR);
+        struct dj_awk_node* name = d_internal_node(_p,
+                                                   D_AWK_N_VAR);
 
         // abandon the parse when the node could not be held
-        if ((!name) || (!d_internal_set_text(_p, name)))
+        if ( (!name)                      ||
+             (!d_internal_set_text(_p,
+                                   name)) )
         {
             d_internal_node_free(name);
+
             return NULL;
         }
 
         // abandon the parse when no array name follows
-        if (!d_internal_expect(_p, D_AWK_TOK_NAME))
+        if (!d_internal_expect(_p,
+                               D_AWK_TOK_NAME))
         {
             d_internal_node_free(name);
+
             return NULL;
         }
 
         // a subscript makes it an element deletion rather than a clear
-        if (d_internal_accept(_p, D_AWK_TOK_LBRACKET))
+        if (d_internal_accept(_p,
+                              D_AWK_TOK_LBRACKET))
         {
-            struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_DELETE);
+            struct dj_awk_node* node = d_internal_node(_p,
+                                                       D_AWK_N_DELETE);
 
             // abandon the parse when the node could not be held
             if (!node)
             {
                 d_internal_node_free(name);
+
                 return NULL;
             }
 
@@ -2712,30 +3096,38 @@ struct dj_awk_node* d_internal_statement_body(
             do
             {
                 // abandon the parse when a subscript part failed
-                if (!d_internal_push(_p, node, d_internal_expr(_p)))
+                if (!d_internal_push(_p,
+                                     node,
+                                     d_internal_expr(_p)))
                 {
                     d_internal_node_free(node);
+
                     return NULL;
                 }
             }
-            while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+            while (d_internal_accept(_p,
+                                     D_AWK_TOK_COMMA));
 
             // abandon the parse when the subscript is not closed
-            if (!d_internal_expect(_p, D_AWK_TOK_RBRACKET))
+            if (!d_internal_expect(_p,
+                                   D_AWK_TOK_RBRACKET))
             {
                 d_internal_node_free(node);
+
                 return NULL;
             }
 
             return node;
         }
 
-        struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_DELETE_ALL);
+        struct dj_awk_node* node = d_internal_node(_p,
+                                                   D_AWK_N_DELETE_ALL);
 
         // abandon the parse when the node could not be held
         if (!node)
         {
             d_internal_node_free(name);
+
             return NULL;
         }
 
@@ -2749,7 +3141,8 @@ struct dj_awk_node* d_internal_statement_body(
         return node;
     }
 
-    struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_EXPR_STMT);
+    struct dj_awk_node* node = d_internal_node(_p,
+                                               D_AWK_N_EXPR_STMT);
 
     // abandon the parse when the node could not be held
     if (!node)
@@ -2763,6 +3156,7 @@ struct dj_awk_node* d_internal_statement_body(
     if (!node->a)
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -2782,14 +3176,17 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_statement(
+struct dj_awk_node*
+d_internal_statement(
     struct dj_internal_parser* _p
 )
 {
     const size_t              start = _p->token_start;
     struct dj_awk_node* const node  = d_internal_statement_body(_p);
 
-    d_internal_place(_p, node, start);
+    d_internal_place(_p,
+                     node,
+                     start);
 
     return node;
 }
@@ -2804,28 +3201,38 @@ Return:
   The node, or NULL on failure.
 */
 static
-struct dj_awk_node* d_internal_block(
+struct dj_awk_node*
+d_internal_block(
     struct dj_internal_parser* _p
 )
 {
-    struct dj_awk_node* node = d_internal_node(_p, D_AWK_N_BLOCK);
+    struct dj_awk_node* node = d_internal_node(_p,
+                                               D_AWK_N_BLOCK);
 
     // abandon the parse when the node could not be held
-    if ((!node) || (!d_internal_expect(_p, D_AWK_TOK_LBRACE)))
+    if ( (!node)                                ||
+         (!d_internal_expect(_p,
+                             D_AWK_TOK_LBRACE)) )
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
     d_internal_skip_terminators(_p);
 
     // statements accumulate until the closing brace
-    while ((!_p->at_end) && (!d_internal_check(_p, D_AWK_TOK_RBRACE)))
+    while ( (!_p->at_end)                         &&
+            (!d_internal_check(_p,
+                               D_AWK_TOK_RBRACE)) )
     {
         // abandon the parse when a statement failed
-        if (!d_internal_push(_p, node, d_internal_statement(_p)))
+        if (!d_internal_push(_p,
+                             node,
+                             d_internal_statement(_p)))
         {
             d_internal_node_free(node);
+
             return NULL;
         }
 
@@ -2833,19 +3240,24 @@ struct dj_awk_node* d_internal_block(
         // block, or is one that ended with a brace or a terminator of its
         // own; another may not simply follow it
         if ( (!_p->at_end) &&
-             (!d_internal_check(_p, D_AWK_TOK_RBRACE)) &&
-             (!d_internal_check(_p, D_AWK_TOK_NEWLINE)) &&
-             (!d_internal_check(_p, D_AWK_TOK_SEMI)) &&
+             (!d_internal_check(_p,
+                                D_AWK_TOK_RBRACE)) &&
+             (!d_internal_check(_p,
+                                D_AWK_TOK_NEWLINE)) &&
+             (!d_internal_check(_p,
+                                D_AWK_TOK_SEMI)) &&
              (_p->previous != D_AWK_TOK_RBRACE) &&
              (_p->previous != D_AWK_TOK_NEWLINE) &&
              (_p->previous != D_AWK_TOK_SEMI) )
         {
-            char message[128];
+            char message[128] = {0};
 
-            (void)snprintf(message, sizeof(message),
+            (void)snprintf(message,
+                           sizeof(message),
                            "expected a newline or ; before %s",
                            d_awk_token_name(_p->token.kind));
-            d_internal_error(_p, message);
+            d_internal_error(_p,
+                             message);
             d_internal_node_free(node);
 
             return NULL;
@@ -2855,9 +3267,11 @@ struct dj_awk_node* d_internal_block(
     }
 
     // abandon the parse when the block is not closed
-    if (!d_internal_expect(_p, D_AWK_TOK_RBRACE))
+    if (!d_internal_expect(_p,
+                           D_AWK_TOK_RBRACE))
     {
         d_internal_node_free(node);
+
         return NULL;
     }
 
@@ -2882,7 +3296,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_add_rule(
+bool
+d_internal_add_rule(
     struct dj_internal_parser* _p,
     const struct dj_awk_rule*  _rule
 )
@@ -2897,12 +3312,15 @@ bool d_internal_add_rule(
                               : (program->rule_capacity * 2u);
 
         struct dj_awk_rule* grown =
-            realloc(program->rules, capacity * sizeof(*grown));
+            realloc(program->rules,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than dropping the rule
         if (!grown)
         {
-            d_internal_error(_p, "out of memory");
+            d_internal_error(_p,
+                             "out of memory");
+
             return false;
         }
 
@@ -2927,7 +3345,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_function(
+bool
+d_internal_function(
     struct dj_internal_parser* _p
 )
 {
@@ -2938,46 +3357,61 @@ bool d_internal_function(
     d_internal_advance(_p);  // consume `function`
 
     // the name may lex as a call when the parenthesis is adjacent
-    if ( (!d_internal_check(_p, D_AWK_TOK_NAME)) &&
-         (!d_internal_check(_p, D_AWK_TOK_FUNC_NAME)) )
+    if ( (!d_internal_check(_p,
+                            D_AWK_TOK_NAME)) &&
+         (!d_internal_check(_p,
+                            D_AWK_TOK_FUNC_NAME)) )
     {
-        d_internal_error(_p, "expected a function name");
+        d_internal_error(_p,
+                         "expected a function name");
+
         return false;
     }
 
-    struct dj_awk_function entry;
+    struct dj_awk_function entry = {0};
 
-    memset(&entry, 0, sizeof(entry));
+    memset(&entry,
+           0,
+           sizeof(entry));
 
     entry.name = malloc(_p->token.length + 1u);
 
     // abandon the parse when the name could not be held
     if (!entry.name)
     {
-        d_internal_error(_p, "out of memory");
+        d_internal_error(_p,
+                         "out of memory");
+
         return false;
     }
 
-    memcpy(entry.name, _p->token.text, _p->token.length);
+    memcpy(entry.name,
+           _p->token.text,
+           _p->token.length);
     entry.name[_p->token.length] = '\0';
     d_internal_advance(_p);
 
     // abandon the parse when the parameter list does not open
-    if (!d_internal_expect(_p, D_AWK_TOK_LPAREN))
+    if (!d_internal_expect(_p,
+                           D_AWK_TOK_LPAREN))
     {
         free(entry.name);
+
         return false;
     }
 
     // an empty parameter list is permitted
-    if (!d_internal_check(_p, D_AWK_TOK_RPAREN))
+    if (!d_internal_check(_p,
+                          D_AWK_TOK_RPAREN))
     {
         do
         {
             // a parameter must be a plain name
-            if (!d_internal_check(_p, D_AWK_TOK_NAME))
+            if (!d_internal_check(_p,
+                                  D_AWK_TOK_NAME))
             {
-                d_internal_error(_p, "expected a parameter name");
+                d_internal_error(_p,
+                                 "expected a parameter name");
                 break;
             }
 
@@ -2988,7 +3422,8 @@ bool d_internal_function(
             // abandon the parse when the list could not grow
             if (!grown)
             {
-                d_internal_error(_p, "out of memory");
+                d_internal_error(_p,
+                                 "out of memory");
                 break;
             }
 
@@ -2998,7 +3433,8 @@ bool d_internal_function(
             // abandon the parse when the name could not be held
             if (!entry.params[entry.param_count])
             {
-                d_internal_error(_p, "out of memory");
+                d_internal_error(_p,
+                                 "out of memory");
                 break;
             }
 
@@ -3010,11 +3446,14 @@ bool d_internal_function(
 
             d_internal_advance(_p);
         }
-        while (d_internal_accept(_p, D_AWK_TOK_COMMA));
+        while (d_internal_accept(_p,
+                                 D_AWK_TOK_COMMA));
     }
 
     // abandon the parse when the list is not closed
-    if ((_p->failed) || (!d_internal_expect(_p, D_AWK_TOK_RPAREN)))
+    if ( (_p->failed)                           ||
+         (!d_internal_expect(_p,
+                             D_AWK_TOK_RPAREN)) )
     {
         for (size_t at = 0; at < entry.param_count; ++at)
         {
@@ -3059,12 +3498,15 @@ bool d_internal_function(
                               : (program->function_capacity * 2u);
 
         struct dj_awk_function* grown =
-            realloc(program->functions, capacity * sizeof(*grown));
+            realloc(program->functions,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than dropping the definition
         if (!grown)
         {
-            d_internal_error(_p, "out of memory");
+            d_internal_error(_p,
+                             "out of memory");
+
             return false;
         }
 
@@ -3088,7 +3530,8 @@ Parameter(s):
 Return:
   The program, or NULL on failure, with the diagnostic in d_awk_parse_error.
 */
-struct dj_awk_program* d_awk_parse(
+struct dj_awk_program*
+d_awk_parse(
     const char* _source,
     size_t      _length,
     const char* _origin
@@ -3096,13 +3539,18 @@ struct dj_awk_program* d_awk_parse(
 {
     g_error[0] = '\0';
 
-    struct dj_internal_parser parser;
+    struct dj_internal_parser parser = {0};
 
-    memset(&parser, 0, sizeof(parser));
+    memset(&parser,
+           0,
+           sizeof(parser));
 
     parser.origin  = _origin;
-    parser.lexer   = d_awk_lexer_new(_source, _length, _origin);
-    parser.program = calloc(1, sizeof(*parser.program));
+    parser.lexer   = d_awk_lexer_new(_source,
+                                     _length,
+                                     _origin);
+    parser.program = calloc(1,
+                            sizeof(*parser.program));
 
     // where each line begins, so the scanner's lines and columns name bytes
     parser.source_length = (_source) ? _length : 0u;
@@ -3117,12 +3565,16 @@ struct dj_awk_program* d_awk_parse(
                                 sizeof(*parser.line_starts));
 
     // abandon the parse when any handle could not be held
-    if ((!parser.lexer) || (!parser.program) || (!parser.line_starts))
+    if ( (!parser.lexer)       ||
+         (!parser.program)     ||
+         (!parser.line_starts) )
     {
         d_awk_lexer_free(parser.lexer);
         free(parser.program);
         free(parser.line_starts);
-        snprintf(g_error, sizeof(g_error), "out of memory");
+        snprintf(g_error,
+                 sizeof(g_error),
+                 "out of memory");
 
         return NULL;
     }
@@ -3142,34 +3594,41 @@ struct dj_awk_program* d_awk_parse(
     d_internal_skip_terminators(&parser);
 
     // items accumulate until the source is exhausted
-    while ((!parser.at_end) && (!parser.failed))
+    while ( (!parser.at_end) &&
+            (!parser.failed) )
     {
         // a function definition is not a rule
-        if (d_internal_check(&parser, D_AWK_TOK_FUNCTION))
+        if (d_internal_check(&parser,
+                             D_AWK_TOK_FUNCTION))
         {
             (void)d_internal_function(&parser);
             d_internal_skip_terminators(&parser);
             continue;
         }
 
-        struct dj_awk_rule rule;
+        struct dj_awk_rule rule = {0};
 
-        memset(&rule, 0, sizeof(rule));
+        memset(&rule,
+               0,
+               sizeof(rule));
         rule.kind   = D_AWK_RULE_MAIN;
         rule.line   = parser.token.line;
         rule.column = parser.token.column;
         rule.start  = parser.token_start;
 
         // BEGIN and END take an action and no pattern
-        if (d_internal_accept(&parser, D_AWK_TOK_BEGIN))
+        if (d_internal_accept(&parser,
+                              D_AWK_TOK_BEGIN))
         {
             rule.kind = D_AWK_RULE_BEGIN;
         }
-        else if (d_internal_accept(&parser, D_AWK_TOK_END))
+        else if (d_internal_accept(&parser,
+                                   D_AWK_TOK_END))
         {
             rule.kind = D_AWK_RULE_END;
         }
-        else if (!d_internal_check(&parser, D_AWK_TOK_LBRACE))
+        else if (!d_internal_check(&parser,
+                                   D_AWK_TOK_LBRACE))
         {
             rule.pattern = d_internal_expr(&parser);
 
@@ -3180,7 +3639,8 @@ struct dj_awk_program* d_awk_parse(
             }
 
             // a comma makes it a range, whose second pattern ends it
-            if (d_internal_accept(&parser, D_AWK_TOK_COMMA))
+            if (d_internal_accept(&parser,
+                                  D_AWK_TOK_COMMA))
             {
                 rule.pattern_end = d_internal_expr(&parser);
 
@@ -3194,7 +3654,8 @@ struct dj_awk_program* d_awk_parse(
         }
 
         // an action is optional for a main rule and required for the others
-        if (d_internal_check(&parser, D_AWK_TOK_LBRACE))
+        if (d_internal_check(&parser,
+                             D_AWK_TOK_LBRACE))
         {
             rule.action = d_internal_block(&parser);
 
@@ -3208,7 +3669,8 @@ struct dj_awk_program* d_awk_parse(
         }
         else if (rule.kind != D_AWK_RULE_MAIN)
         {
-            d_internal_error(&parser, "BEGIN and END require an action");
+            d_internal_error(&parser,
+                             "BEGIN and END require an action");
             d_internal_node_free(rule.pattern);
             break;
         }
@@ -3216,7 +3678,8 @@ struct dj_awk_program* d_awk_parse(
         rule.end = parser.content_end;
 
         // abandon the parse when the rule could not be recorded
-        if (!d_internal_add_rule(&parser, &rule))
+        if (!d_internal_add_rule(&parser,
+                                 &rule))
         {
             d_internal_node_free(rule.pattern);
             d_internal_node_free(rule.pattern_end);
@@ -3238,6 +3701,7 @@ struct dj_awk_program* d_awk_parse(
     if (failed)
     {
         d_awk_program_free(parser.program);
+
         return NULL;
     }
 
@@ -3266,7 +3730,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_program_free(
+void
+d_awk_program_free(
     struct dj_awk_program* _program
 )
 {
@@ -3309,7 +3774,8 @@ Parameter(s):
 Return:
   The diagnostic, or NULL when the last parse succeeded.
 */
-const char* d_awk_parse_error(void)
+const char*
+d_awk_parse_error(void)
 {
     return (g_error[0] == '\0') ? NULL : g_error;
 }

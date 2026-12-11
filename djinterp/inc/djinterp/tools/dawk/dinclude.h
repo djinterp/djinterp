@@ -40,7 +40,8 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
-uint32_t d_include_build(
+uint32_t
+d_include_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path

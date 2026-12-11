@@ -72,11 +72,16 @@ struct dj_host_msvs;
 //   msvs_kind(path)              what Visual Studio file its name says it
 //                                is: solution, project, filters, user,
 //                                props or other
-struct dj_host_msvs* d_host_msvs_new(void);
-void d_host_msvs_free(
+struct dj_host_msvs*
+d_host_msvs_new(void);
+
+void
+d_host_msvs_free(
     struct dj_host_msvs* _host
 );
-bool d_host_msvs_install(
+
+bool
+d_host_msvs_install(
     struct dj_host_msvs*  _host,
     struct dj_awk_interp* _interp
 );

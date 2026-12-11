@@ -116,11 +116,16 @@ struct dj_host_sln;
 // and `\` alike; a folder may be written "tools/dawk" or "/tools/dawk/".
 // A number that names nothing reads as "" or 0, and changes nothing,
 // giving -1.
-struct dj_host_sln* d_host_sln_new(void);
-void d_host_sln_free(
+struct dj_host_sln*
+d_host_sln_new(void);
+
+void
+d_host_sln_free(
     struct dj_host_sln* _host
 );
-bool d_host_sln_install(
+
+bool
+d_host_sln_install(
     struct dj_host_sln*   _host,
     struct dj_awk_interp* _interp
 );

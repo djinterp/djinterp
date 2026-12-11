@@ -51,7 +51,8 @@ d_internal_rotl, d_internal_rotr, d_internal_big
   A word rotated left or right, and four bytes read big-endian.
 */
 static
-uint32_t d_internal_rotl(
+uint32_t
+d_internal_rotl(
     uint32_t _word,
     unsigned _by
 )
@@ -60,7 +61,8 @@ uint32_t d_internal_rotl(
 }
 
 static
-uint32_t d_internal_rotr(
+uint32_t
+d_internal_rotr(
     uint32_t _word,
     unsigned _by
 )
@@ -69,7 +71,8 @@ uint32_t d_internal_rotr(
 }
 
 static
-uint32_t d_internal_big(
+uint32_t
+d_internal_big(
     const uint8_t* _bytes
 )
 {
@@ -85,7 +88,8 @@ d_internal_sha1_round
 plus k, by the round's quarter.
 */
 static
-uint32_t d_internal_sha1_round(
+uint32_t
+d_internal_sha1_round(
     unsigned _round,
     uint32_t _b,
     uint32_t _c,
@@ -115,12 +119,13 @@ d_internal_sha1_block
 80 rounds.
 */
 static
-void d_internal_sha1_block(
+void
+d_internal_sha1_block(
     uint32_t*      _state,
     const uint8_t* _block
 )
 {
-    uint32_t w[80];
+    uint32_t w[80] = {0};
 
     // the schedule: the block's words, then each from four before it
     for (unsigned at = 0u; at < 80u; ++at)
@@ -141,14 +146,19 @@ void d_internal_sha1_block(
     // the rounds
     for (unsigned at = 0u; at < 80u; ++at)
     {
-        const uint32_t next = d_internal_rotl(a, 5u)
-                              + d_internal_sha1_round(at, b, c, d)
+        const uint32_t next = d_internal_rotl(a,
+                                              5u)
+                              + d_internal_sha1_round(at,
+                                                      b,
+                                                      c,
+                                                      d)
                               + e
                               + w[at];
 
         e = d;
         d = c;
-        c = d_internal_rotl(b, 30u);
+        c = d_internal_rotl(b,
+                            30u);
         b = a;
         a = next;
     }
@@ -168,13 +178,14 @@ d_internal_sha256_block
 then 64 rounds.
 */
 static
-void d_internal_sha256_block(
+void
+d_internal_sha256_block(
     uint32_t*      _state,
     const uint8_t* _block
 )
 {
-    uint32_t w[64];
-    uint32_t v[8];
+    uint32_t w[64] = {0};
+    uint32_t v[8]  = {0};
 
     // the schedule: the block's words, then each from those before it
     for (unsigned at = 0u; at < 64u; ++at)
@@ -187,32 +198,46 @@ void d_internal_sha256_block(
             continue;
         }
 
-        const uint32_t s0 = d_internal_rotr(w[at - 15u], 7u)
-                            ^ d_internal_rotr(w[at - 15u], 18u)
+        const uint32_t s0 = d_internal_rotr(w[at - 15u],
+                                            7u)
+                            ^ d_internal_rotr(w[at - 15u],
+                                              18u)
                             ^ (w[at - 15u] >> 3);
-        const uint32_t s1 = d_internal_rotr(w[at - 2u], 17u)
-                            ^ d_internal_rotr(w[at - 2u], 19u)
+        const uint32_t s1 = d_internal_rotr(w[at - 2u],
+                                            17u)
+                            ^ d_internal_rotr(w[at - 2u],
+                                              19u)
                             ^ (w[at - 2u] >> 10);
 
         w[at] = w[at - 16u] + s0 + w[at - 7u] + s1;
     }
 
-    memcpy(v, _state, sizeof(v));
+    memcpy(v,
+           _state,
+           sizeof(v));
 
     // the rounds
     for (unsigned at = 0u; at < 64u; ++at)
     {
-        const uint32_t s1 = d_internal_rotr(v[4], 6u)
-                            ^ d_internal_rotr(v[4], 11u)
-                            ^ d_internal_rotr(v[4], 25u);
+        const uint32_t s1 = d_internal_rotr(v[4],
+                                            6u)
+                            ^ d_internal_rotr(v[4],
+                                              11u)
+                            ^ d_internal_rotr(v[4],
+                                              25u);
         const uint32_t ch = (v[4] & v[5]) ^ (~v[4] & v[6]);
         const uint32_t t1 = v[7] + s1 + ch + d_internal_sha256_k[at] + w[at];
-        const uint32_t s0 = d_internal_rotr(v[0], 2u)
-                            ^ d_internal_rotr(v[0], 13u)
-                            ^ d_internal_rotr(v[0], 22u);
+        const uint32_t s0 = d_internal_rotr(v[0],
+                                            2u)
+                            ^ d_internal_rotr(v[0],
+                                              13u)
+                            ^ d_internal_rotr(v[0],
+                                              22u);
         const uint32_t mj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
 
-        memmove(&v[1], &v[0], 7u * sizeof(v[0]));
+        memmove(&v[1],
+                &v[0],
+                7u * sizeof(v[0]));
         v[4] += t1;
         v[0]  = t1 + s0 + mj;
     }
@@ -231,7 +256,8 @@ d_internal_compress
   A full block compressed, by the hash's kind.
 */
 static
-void d_internal_compress(
+void
+d_internal_compress(
     struct dj_git_hash* _hash,
     const uint8_t*      _block
 )
@@ -239,11 +265,13 @@ void d_internal_compress(
     // each kind its own compression
     if (_hash->kind == D_GIT_HASH_SHA256)
     {
-        d_internal_sha256_block(_hash->state, _block);
+        d_internal_sha256_block(_hash->state,
+                                _block);
     }
     else
     {
-        d_internal_sha1_block(_hash->state, _block);
+        d_internal_sha1_block(_hash->state,
+                              _block);
     }
 
     return;
@@ -269,23 +297,30 @@ d_git_hash_begin(
                                         0xa54ff53au, 0x510e527fu, 0x9b05688cu,
                                         0x1f83d9abu, 0x5be0cd19u };
 
-    memset(_hash, 0, sizeof(*_hash));
+    memset(_hash,
+           0,
+           sizeof(*_hash));
     _hash->kind = _kind;
 
     // the kind's first state
     if (_kind == D_GIT_HASH_SHA256)
     {
-        memcpy(_hash->state, sha256, sizeof(sha256));
+        memcpy(_hash->state,
+               sha256,
+               sizeof(sha256));
     }
     else
     {
-        memcpy(_hash->state, sha1, sizeof(sha1));
+        memcpy(_hash->state,
+               sha1,
+               sizeof(sha1));
     }
 
     return;
 }
 
-void d_git_hash_feed(
+void
+d_git_hash_feed(
     struct dj_git_hash* _hash,
     const void*         _bytes,
     size_t              _length
@@ -301,7 +336,9 @@ void d_git_hash_feed(
         const size_t room = 64u - _hash->waiting;
         const size_t take = (_length < room) ? _length : room;
 
-        memcpy(&_hash->block[_hash->waiting], bytes, take);
+        memcpy(&_hash->block[_hash->waiting],
+               bytes,
+               take);
         _hash->waiting += take;
         bytes          += take;
         _length        -= take;
@@ -309,7 +346,8 @@ void d_git_hash_feed(
         // a full block is compressed
         if (_hash->waiting == 64u)
         {
-            d_internal_compress(_hash, _hash->block);
+            d_internal_compress(_hash,
+                                _hash->block);
             _hash->waiting = 0u;
         }
     }
@@ -317,14 +355,15 @@ void d_git_hash_feed(
     return;
 }
 
-void d_git_hash_end(
+void
+d_git_hash_end(
     struct dj_git_hash* _hash,
     uint8_t*            _out
 )
 {
-    const uint64_t bits = _hash->fed * 8u;
-    uint8_t        pad  = 0x80u;
-    uint8_t        length[8];
+    const uint64_t bits      = _hash->fed * 8u;
+    uint8_t        pad       = 0x80u;
+    uint8_t        length[8] = {0};
 
     // the length, big-endian
     for (unsigned at = 0u; at < 8u; ++at)
@@ -332,16 +371,22 @@ void d_git_hash_end(
         length[at] = (uint8_t)(bits >> (56u - (at * 8u)));
     }
 
-    d_git_hash_feed(_hash, &pad, 1u);
+    d_git_hash_feed(_hash,
+                    &pad,
+                    1u);
     pad = 0u;
 
     // zeros until the length fits at the block's end
     while (_hash->waiting != 56u)
     {
-        d_git_hash_feed(_hash, &pad, 1u);
+        d_git_hash_feed(_hash,
+                        &pad,
+                        1u);
     }
 
-    d_git_hash_feed(_hash, length, 8u);
+    d_git_hash_feed(_hash,
+                    length,
+                    8u);
 
     const size_t words = d_git_hash_size(_hash->kind) / 4u;
 
@@ -354,7 +399,8 @@ void d_git_hash_end(
         _out[(at * 4u) + 3u] = (uint8_t)_hash->state[at];
     }
 
-    d_git_hash_begin(_hash, _hash->kind);
+    d_git_hash_begin(_hash,
+                     _hash->kind);
 
     return;
 }

@@ -156,8 +156,8 @@ struct dj_repair_edit
 struct dj_repair_plan
 {
     struct dj_repair_edit* edits;
-    size_t                count;
-    size_t                capacity;
+    size_t                 count;
+    size_t                 capacity;
 };
 
 
@@ -169,13 +169,18 @@ struct dj_repair_plan
 //------------------------------------------------------------------------------
 // a plan starts empty, is cleared between files and keeps its storage until
 // freed; none of the three can fail
-void d_repair_plan_init(
+void
+d_repair_plan_init(
     struct dj_repair_plan* _plan
 );
-void d_repair_plan_clear(
+
+void
+d_repair_plan_clear(
     struct dj_repair_plan* _plan
 );
-void d_repair_plan_free(
+
+void
+d_repair_plan_free(
     struct dj_repair_plan* _plan
 );
 
@@ -192,13 +197,15 @@ void d_repair_plan_free(
  * @return `true` if an edit was noted; `false` if the rule states no repair,
  *         the repair does not apply to this node, or memory ran out.
  */
-bool d_repair_plan_note(
+bool
+d_repair_plan_note(
     struct dj_repair_plan*     _plan,
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
     const struct dj_dss_rule*  _rule
 );
+
 /**
  * @brief Reports whether a rule says how its findings are repaired.
  *
@@ -212,7 +219,8 @@ bool d_repair_plan_note(
  * @return `true` if the rule carries a `repair` declaration with a value,
  *         `false` otherwise.
  */
-bool d_repair_stated(
+bool
+d_repair_stated(
     const struct dj_dss_sheet* _sheet,
     const struct dj_dss_rule*  _rule
 );
@@ -236,7 +244,8 @@ bool d_repair_stated(
  * @return the number of lines added, removed or rewritten.
  * @post Every node measured from `_path` before the call is stale.
  */
-size_t d_repair_plan_apply(
+size_t
+d_repair_plan_apply(
     struct dj_repair_plan* _plan,
     const char*            _path,
     const uint32_t*        _touched,

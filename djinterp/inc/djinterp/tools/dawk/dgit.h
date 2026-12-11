@@ -26,16 +26,21 @@
 
 struct dj_git_history;
 
-struct dj_git_history* d_git_read(
+struct dj_git_history*
+d_git_read(
     const char* _root
 );
-bool d_git_build(
+
+bool
+d_git_build(
     const struct dj_git_history* _history,
     struct dj_node_tree*         _tree,
     uint32_t                     _file,
     const char*                  _relative
 );
-void d_git_free(
+
+void
+d_git_free(
     struct dj_git_history* _history
 );
 

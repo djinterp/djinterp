@@ -1,181 +1,549 @@
 /*******************************************************************************
 * djinterp [c][tools]                                             test_dselect.c
 *
-* Test_dselect.c - selector engine: the Selectors Level 4 pseudo-classes.
+* Exercises the selector engine of `dmatch.h` and `dss.h`: the Selectors
+* Level 4 pseudo-classes (:not :is :has :first-child :last-child :only-child
+* :nth-child :nth-last-child), relative selectors inside :has, contiguity of
+* nested selector lists, and the parser's `a[x] [y]` warning.
 *
 *
 * path:      /tests/djinterp/tools/dawk/test_dselect.c
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.22
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
+*                                                            revised: 2026.12.05
 *******************************************************************************/
-// test_dselect.c - selector engine: the Selectors Level 4 pseudo-classes
-// (:not :is :has :first-child :last-child :only-child :nth-child
-// :nth-last-child), relative selectors inside :has, contiguity of nested
-// selector lists, and the parser's `a[x] [y]` warning.
-#include "../../../../inc/djinterp/tools/dawk/dmatch.h"
-#include "../../../../inc/djinterp/tools/dawk/dnode.h"
-#include "../../../../inc/djinterp/tools/dawk/dss.h"
-#include <stdio.h>
-#include <string.h>
+// djinterp
+#include "../../../../inc/djinterp/tools/dawk/dmatch.h"  // d_match_rule, d_match_unsupported
+#include "../../../../inc/djinterp/tools/dawk/dnode.h"   // dj_node_tree, d_node_add
+#include "../../../../inc/djinterp/tools/dawk/dss.h"     // dj_dss_sheet, d_dss_parse
+// std
+#include <stdio.h>   // printf, snprintf
+#include <string.h>  // strcmp, strlen, strncat
 
 
-static int failures = 0;
+// D_TESTS_NONE
+//   constant: no node, where d_tests_select_expect() is given fewer than
+// three.
+#define D_TESTS_NONE 999u
 
+// d_tests_select_tree
+//   struct: the fixture's tree, and the index of each node the tests name:
+//
+//     file
+//       fn(name=a)  > param(n=1) param(n=2) param(n=3) body > ret
+//       fn(name=b)  > param(n=1) body
+//       fn(name=c)  > body
+//       decl(name=d)
+struct d_tests_select_tree
+{
+    struct dj_node_tree* tree;
+    uint32_t             file;
+    uint32_t             fn_a;
+    uint32_t             fn_b;
+    uint32_t             fn_c;
+    uint32_t             decl_d;
+    uint32_t             params_a[3];
+    uint32_t             param_b;
+    uint32_t             body_a;
+    uint32_t             body_b;
+    uint32_t             body_c;
+    uint32_t             ret;
+};
+
+static int                        g_failed  = 0;
+static struct d_tests_select_tree g_fixture = {0};
+
+/**
+ * @brief Counts a check that fails, and names it.
+ *
+ * @param[in] _ok    whether the check held.
+ * @param[in] _what  what it checked, printed when it did not hold.
+ */
 static
-void check(
-    int         ok,
-    const char* what
+void
+d_tests_check(
+    bool        _ok,
+    const char* _what
 )
 {
-    if (!ok) { printf("  FAIL %s\n", what); ++failures; }
-}
-
-// the fixture:  file
-//                 fn(name=a)  > param(n=1) param(n=2) param(n=3) body > ret
-//                 fn(name=b)  > param(n=1) body
-//                 fn(name=c)  > body
-//                 decl(name=d)
-static struct dj_node_tree* tree;
-static uint32_t file_n, fa, fb, fc, dd, pa[3], pb, ba, bb, bc, ret;
-
-static
-void build(void)
-{
-    tree   = d_node_tree_new();
-    file_n = d_node_add(tree, D_DSS_NO_INDEX, "file");
-    fa     = d_node_add(tree, file_n, "fn");
-    (void)d_node_set_attribute(tree, fa, "name", "a");
-    for (int k = 0; k < 3; ++k) {
-        char n[2] = { (char)('1' + k), 0 };
-        pa[k] = d_node_add(tree, fa, "param");
-        (void)d_node_set_attribute(tree, pa[k], "n", n);
+    // a failed check is named
+    if (!_ok)
+    {
+        printf("  FAIL %s\n",
+               _what);
+        ++g_failed;
     }
-    ba  = d_node_add(tree, fa, "body");
-    ret = d_node_add(tree, ba, "ret");
-    fb  = d_node_add(tree, file_n, "fn");
-    (void)d_node_set_attribute(tree, fb, "name", "b");
-    pb  = d_node_add(tree, fb, "param");
-    (void)d_node_set_attribute(tree, pb, "n", "1");
-    bb  = d_node_add(tree, fb, "body");
-    fc  = d_node_add(tree, file_n, "fn");
-    (void)d_node_set_attribute(tree, fc, "name", "c");
-    bc  = d_node_add(tree, fc, "body");
-    dd  = d_node_add(tree, file_n, "decl");
-    (void)d_node_set_attribute(tree, dd, "name", "d");
+
+    return;
 }
 
-// matches: the nodes, in index order, that the sheet's first rule selects
+/**
+ * @brief Builds the fixture's tree into g_fixture.
+ */
 static
-void matches(
-    const char* sheet_text,
-    char*       out,
-    size_t      size
+void
+d_tests_select_build(void)
+{
+    struct d_tests_select_tree* const f = &g_fixture;
+
+    f->tree = d_node_tree_new();
+    f->file = d_node_add(f->tree,
+                         D_DSS_NO_INDEX,
+                         "file");
+    f->fn_a = d_node_add(f->tree,
+                         f->file,
+                         "fn");
+    (void)d_node_set_attribute(f->tree,
+                               f->fn_a,
+                               "name",
+                               "a");
+
+    // fn a's three params, numbered from 1
+    for (int k = 0; k < 3; ++k)
+    {
+        const char n[2] = { (char)('1' + k), 0 };
+
+        f->params_a[k] = d_node_add(f->tree,
+                                    f->fn_a,
+                                    "param");
+        (void)d_node_set_attribute(f->tree,
+                                   f->params_a[k],
+                                   "n",
+                                   n);
+    }
+
+    f->body_a = d_node_add(f->tree,
+                           f->fn_a,
+                           "body");
+    f->ret    = d_node_add(f->tree,
+                           f->body_a,
+                           "ret");
+    f->fn_b   = d_node_add(f->tree,
+                           f->file,
+                           "fn");
+    (void)d_node_set_attribute(f->tree,
+                               f->fn_b,
+                               "name",
+                               "b");
+    f->param_b = d_node_add(f->tree,
+                            f->fn_b,
+                            "param");
+    (void)d_node_set_attribute(f->tree,
+                               f->param_b,
+                               "n",
+                               "1");
+    f->body_b = d_node_add(f->tree,
+                           f->fn_b,
+                           "body");
+    f->fn_c   = d_node_add(f->tree,
+                           f->file,
+                           "fn");
+    (void)d_node_set_attribute(f->tree,
+                               f->fn_c,
+                               "name",
+                               "c");
+    f->body_c = d_node_add(f->tree,
+                           f->fn_c,
+                           "body");
+    f->decl_d = d_node_add(f->tree,
+                           f->file,
+                           "decl");
+    (void)d_node_set_attribute(f->tree,
+                               f->decl_d,
+                               "name",
+                               "d");
+
+    return;
+}
+
+/**
+ * @brief Writes the nodes, in index order, that a sheet's first rule selects.
+ *
+ * @param[in]  _sheet_text  the sheet.
+ * @param[out] _out         the indices, separated by spaces, or "PARSE: "
+ *                          and the parser's message when the sheet does not
+ *                          parse.
+ * @param[in]  _size        the size of `_out`.
+ */
+static
+void
+d_tests_select_matches(
+    const char* _sheet_text,
+    char*       _out,
+    size_t      _size
 )
 {
-    struct dj_dss_error error;
-    struct dj_dss_sheet* sheet = d_dss_parse(sheet_text, strlen(sheet_text), &error);
-    out[0] = 0;
-    if (!sheet) { snprintf(out, size, "PARSE: %s", error.message ? error.message : "?"); return; }
-    const struct dj_dss_rule* rule = d_dss_rule_at(sheet, 0);
-    for (uint32_t n = 0; n < (uint32_t)d_node_count(tree); ++n) {
-        if (!d_match_rule(sheet, tree, n, rule)) continue;
-        char item[16];
-        snprintf(item, sizeof item, "%s%u", out[0] ? " " : "", n);
-        strncat(out, item, size - strlen(out) - 1);
+    struct dj_dss_error        error = {0};
+    struct dj_dss_sheet* const sheet = d_dss_parse(_sheet_text,
+                                                   strlen(_sheet_text),
+                                                   &error);
+
+    _out[0] = 0;
+
+    // a sheet that does not parse says why
+    if (!sheet)
+    {
+        snprintf(_out,
+                 _size,
+                 "PARSE: %s",
+                 error.message ? error.message : "?");
+
+        return;
     }
+
+    const struct dj_dss_rule* const rule = d_dss_rule_at(sheet,
+                                                         0);
+
+    // every node, in index order
+    for (uint32_t n = 0; n < (uint32_t)d_node_count(g_fixture.tree); ++n)
+    {
+        // a node the rule does not select
+        if (!d_match_rule(sheet,
+                          g_fixture.tree,
+                          n,
+                          rule))
+        {
+            continue;
+        }
+
+        char item[16] = {0};
+
+        snprintf(item,
+                 sizeof(item),
+                 "%s%u",
+                 _out[0] ? " " : "",
+                 n);
+        strncat(_out,
+                item,
+                _size - strlen(_out) - 1);
+    }
+
     d_dss_free(sheet);
+
+    return;
 }
 
+/**
+ * @brief Checks that a sheet's first rule selects exactly the nodes given.
+ *
+ * @param[in] _sheet_text  the sheet.
+ * @param[in] _first       the first node selected, in index order, or
+ *                         D_TESTS_NONE for none at all.
+ * @param[in] _second      the second, or D_TESTS_NONE.
+ * @param[in] _third       the third, or D_TESTS_NONE.
+ *
+ * A mismatch is printed with what was selected and what was wanted.
+ */
 static
-void expect(
-    const char* sheet_text,
-    const char* want
+void
+d_tests_select_expect(
+    const char* _sheet_text,
+    uint32_t    _first,
+    uint32_t    _second,
+    uint32_t    _third
 )
 {
-    char got[256];
-    matches(sheet_text, got, sizeof got);
-    if (strcmp(got, want) != 0) {
-        printf("  FAIL %-44s got [%s] want [%s]\n", sheet_text, got, want);
-        ++failures;
+    const uint32_t ids[3]   = { _first, _second, _third };
+    char           want[64] = {0};
+    char           got[256] = {0};
+
+    // the wanted indices, separated by spaces
+    for (size_t k = 0; k < 3; ++k)
+    {
+        // fewer than three
+        if (ids[k] == D_TESTS_NONE)
+        {
+            break;
+        }
+
+        char item[16] = {0};
+
+        snprintf(item,
+                 sizeof(item),
+                 "%s%u",
+                 want[0] ? " " : "",
+                 ids[k]);
+        strncat(want,
+                item,
+                sizeof(want) - strlen(want) - 1);
     }
+
+    d_tests_select_matches(_sheet_text,
+                           got,
+                           sizeof(got));
+
+    // what was selected is not what was wanted
+    if (strcmp(got,
+               want) != 0)
+    {
+        printf("  FAIL %-44s got [%s] want [%s]\n",
+               _sheet_text,
+               got,
+               want);
+        ++g_failed;
+    }
+
+    return;
 }
 
+/*
+d_tests_select_structural
+  The structural pseudo-classes, each against the fixture.
+  Tests the following:
+  - :first-child, :last-child and :only-child
+  - :nth-child with a number, odd, 2n, n + 2 and -n+2
+  - :nth-last-child
+*/
 static
-const char* ids(
-    uint32_t a,
-    uint32_t b,
-    uint32_t c
-)
+void
+d_tests_select_structural(void)
 {
-    static char buf[64];
-    if (c != 999) snprintf(buf, sizeof buf, "%u %u %u", a, b, c);
-    else if (b != 999) snprintf(buf, sizeof buf, "%u %u", a, b);
-    else snprintf(buf, sizeof buf, "%u", a);
-    return buf;
+    const struct d_tests_select_tree* const f = &g_fixture;
+
+    d_tests_select_expect("param:first-child { x: 1; }",
+                          f->params_a[0],
+                          f->param_b,
+                          D_TESTS_NONE);
+    d_tests_select_expect("param:last-child { x: 1; }",
+                          D_TESTS_NONE,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("*:only-child { x: 1; }",
+                          f->ret,
+                          f->body_c,
+                          D_TESTS_NONE);
+    d_tests_select_expect("param:nth-child(2) { x: 1; }",
+                          f->params_a[1],
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("param:nth-child(odd) { x: 1; }",
+                          f->params_a[0],
+                          f->params_a[2],
+                          f->param_b);
+    d_tests_select_expect("param:nth-child(2n) { x: 1; }",
+                          f->params_a[1],
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("param:nth-child(n + 2) { x: 1; }",
+                          f->params_a[1],
+                          f->params_a[2],
+                          D_TESTS_NONE);
+    // fn b's own param is first of two children, so it is in both of these
+    d_tests_select_expect("param:nth-child(-n+2) { x: 1; }",
+                          f->params_a[0],
+                          f->params_a[1],
+                          f->param_b);
+    d_tests_select_expect("param:nth-last-child(2) { x: 1; }",
+                          f->params_a[2],
+                          f->param_b,
+                          D_TESTS_NONE);
+
+    return;
 }
 
-int main(void)
+/*
+d_tests_select_logical
+  The logical pseudo-classes.
+  Tests the following:
+  - :not of an attribute selector
+  - :is of a list
+*/
+static
+void
+d_tests_select_logical(void)
 {
-    build();
-    char want[64];
+    const struct d_tests_select_tree* const f = &g_fixture;
 
-    // structural
-    strcpy(want, ids(pa[0], pb, 999));
-    expect("param:first-child { x: 1; }", want);
-    expect("param:last-child { x: 1; }", "");
-    strcpy(want, ids(bc, ret, 999));
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", ret, bc); expect("*:only-child { x: 1; }", w2); }
-    strcpy(want, ids(pa[1], 999, 999));
-    expect("param:nth-child(2) { x: 1; }", want);
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u %u", pa[0], pa[2], pb); expect("param:nth-child(odd) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u", pa[1]); expect("param:nth-child(2n) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", pa[1], pa[2]); expect("param:nth-child(n + 2) { x: 1; }", w2); }
-    // fn b's own param is first of two children, so it is in both of these
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u %u", pa[0], pa[1], pb); expect("param:nth-child(-n+2) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", pa[2], pb); expect("param:nth-last-child(2) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fb, fc); expect("fn:not([name=a]) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fa, dd); expect(":is(fn[name=a], decl) { x: 1; }", w2); }
+    d_tests_select_expect("fn:not([name=a]) { x: 1; }",
+                          f->fn_b,
+                          f->fn_c,
+                          D_TESTS_NONE);
+    d_tests_select_expect(":is(fn[name=a], decl) { x: 1; }",
+                          f->fn_a,
+                          f->decl_d,
+                          D_TESTS_NONE);
 
-    // :has, relative forms
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fa, fb); expect("fn:has(> param) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u", fa); expect("fn:has(ret) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u", fa); expect("fn:has(> body > ret) { x: 1; }", w2); }
-    expect("fn:has(> ret) { x: 1; }", "");
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fa, fb); expect("fn:has(+ fn) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u %u", fa, fb, fc); expect("fn:has(... decl) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fb, fc); expect("fn:not(:has(ret)) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u", file_n); expect("file:has(fn[name=c]) { x: 1; }", w2); }
-    { char w2[64]; snprintf(w2, sizeof w2, "%u", fc); expect("fn:not(:has(> param)) { x: 1; }", w2); }
+    return;
+}
 
-    // nested lists stay contiguous: a rule list whose members nest
-    { char w2[64]; snprintf(w2, sizeof w2, "%u %u", fc, dd);
-      expect("fn:not(:has(param), :is([name=a])), decl:not(:has(x)) { x: 1; }", w2); }
+/*
+d_tests_select_has
+  :has, in its relative forms.
+  Tests the following:
+  - a child, a descendant and a path of children
+  - a next sibling and a following one
+  - :has inside :not, and :not of :has
+*/
+static
+void
+d_tests_select_has(void)
+{
+    const struct d_tests_select_tree* const f = &g_fixture;
 
-    // unknown pseudo-classes are refused, nested ones too
-    { struct dj_dss_error e; const char* t = "fn:not(:frist-child) { x: 1; }";
-      struct dj_dss_sheet* sh = d_dss_parse(t, strlen(t), &e);
-      uint32_t line = 0; const char* name = NULL;
-      check(sh && d_match_unsupported(sh, &line, &name) && name && !strcmp(name, "frist-child"),
-            "a misspelt pseudo-class inside :not is reported");
-      d_dss_free(sh); }
-    { struct dj_dss_error e; const char* t = "fn:first-child(2) { x: 1; }";
-      check(d_dss_parse(t, strlen(t), &e) == NULL, "a structural pseudo-class takes no argument"); }
-    { struct dj_dss_error e; const char* t = "fn:nth-child(x) { x: 1; }";
-      check(d_dss_parse(t, strlen(t), &e) == NULL, "An+B is checked"); }
+    d_tests_select_expect("fn:has(> param) { x: 1; }",
+                          f->fn_a,
+                          f->fn_b,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(ret) { x: 1; }",
+                          f->fn_a,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(> body > ret) { x: 1; }",
+                          f->fn_a,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(> ret) { x: 1; }",
+                          D_TESTS_NONE,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(+ fn) { x: 1; }",
+                          f->fn_a,
+                          f->fn_b,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:has(... decl) { x: 1; }",
+                          f->fn_a,
+                          f->fn_b,
+                          f->fn_c);
+    d_tests_select_expect("fn:not(:has(ret)) { x: 1; }",
+                          f->fn_b,
+                          f->fn_c,
+                          D_TESTS_NONE);
+    d_tests_select_expect("file:has(fn[name=c]) { x: 1; }",
+                          f->file,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
+    d_tests_select_expect("fn:not(:has(> param)) { x: 1; }",
+                          f->fn_c,
+                          D_TESTS_NONE,
+                          D_TESTS_NONE);
 
-    // C2: whitespace before `[` warns; `*[` silences it
-    { struct dj_dss_error e; const char* t = "fn[name=a]\n    [n=1] { x: 1; }";
-      struct dj_dss_sheet* sh = d_dss_parse(t, strlen(t), &e);
-      check(sh && d_dss_warning_count(sh) == 1 && d_dss_warning_at(sh, 0)->line == 2,
-            "a compound broken across a line warns, on the line of the `[`");
-      d_dss_free(sh); }
-    { struct dj_dss_error e; const char* t = "fn[name=a] *[n=1] { x: 1; }";
-      struct dj_dss_sheet* sh = d_dss_parse(t, strlen(t), &e);
-      check(sh && d_dss_warning_count(sh) == 0, "an explicit `*[` does not warn");
-      d_dss_free(sh); }
+    return;
+}
 
-    d_node_tree_free(tree);
-    printf(failures ? "%d failure(s)\n" : "all checks passed\n", failures);
-    return failures ? 1 : 0;
+/*
+d_tests_select_lists
+  Nested lists stay contiguous.
+  Tests the following:
+  - a rule list whose members nest lists of their own
+*/
+static
+void
+d_tests_select_lists(void)
+{
+    const struct d_tests_select_tree* const f = &g_fixture;
+
+    d_tests_select_expect(
+        "fn:not(:has(param), :is([name=a])), decl:not(:has(x)) { x: 1; }",
+        f->fn_c,
+        f->decl_d,
+        D_TESTS_NONE);
+
+    return;
+}
+
+/*
+d_tests_select_refusals
+  What the parser refuses, or reports.
+  Tests the following:
+  - a misspelt pseudo-class inside :not is reported
+  - a structural pseudo-class takes no argument
+  - An+B is checked
+*/
+static
+void
+d_tests_select_refusals(void)
+{
+    struct dj_dss_error        error    = {0};
+    const char* const          misspelt = "fn:not(:frist-child) { x: 1; }";
+    struct dj_dss_sheet* const sheet    = d_dss_parse(misspelt,
+                                                      strlen(misspelt),
+                                                      &error);
+    uint32_t                   line     = 0;
+    const char*                name     = NULL;
+
+    d_tests_check( ( (sheet)                            &&
+                     (d_match_unsupported(sheet,
+                                          &line,
+                                          &name))           &&
+                     (name)                             &&
+                     (!strcmp(name,
+                              "frist-child")) ),
+                   "a misspelt pseudo-class inside :not is reported");
+    d_dss_free(sheet);
+
+    const char* const argued = "fn:first-child(2) { x: 1; }";
+
+    d_tests_check(d_dss_parse(argued,
+                              strlen(argued),
+                              &error) == NULL,
+                  "a structural pseudo-class takes no argument");
+
+    const char* const unchecked = "fn:nth-child(x) { x: 1; }";
+
+    d_tests_check(d_dss_parse(unchecked,
+                              strlen(unchecked),
+                              &error) == NULL,
+                  "An+B is checked");
+
+    return;
+}
+
+/*
+d_tests_select_warnings
+  C2: whitespace before `[` warns; `*[` silences it.
+  Tests the following:
+  - a compound broken across a line warns, on the line of the `[`
+  - an explicit `*[` does not warn
+*/
+static
+void
+d_tests_select_warnings(void)
+{
+    struct dj_dss_error        error  = {0};
+    const char* const          broken = "fn[name=a]\n    [n=1] { x: 1; }";
+    struct dj_dss_sheet* const sheet  = d_dss_parse(broken,
+                                                    strlen(broken),
+                                                    &error);
+
+    d_tests_check( ( (sheet)                             &&
+                     (d_dss_warning_count(sheet) == 1)   &&
+                     (d_dss_warning_at(sheet,
+                                       0)->line == 2) ),
+                   "a compound broken across a line warns, on the line of the "
+                   "`[`");
+    d_dss_free(sheet);
+
+    const char* const          starred = "fn[name=a] *[n=1] { x: 1; }";
+    struct dj_dss_sheet* const quiet   = d_dss_parse(starred,
+                                                     strlen(starred),
+                                                     &error);
+
+    d_tests_check( ( (quiet)                           &&
+                     (d_dss_warning_count(quiet) == 0) ),
+                   "an explicit `*[` does not warn");
+    d_dss_free(quiet);
+
+    return;
+}
+
+/*
+main
+  Builds the fixture and runs the checks against it.
+*/
+int
+main(void)
+{
+    d_tests_select_build();
+    d_tests_select_structural();
+    d_tests_select_logical();
+    d_tests_select_has();
+    d_tests_select_lists();
+    d_tests_select_refusals();
+    d_tests_select_warnings();
+
+    d_node_tree_free(g_fixture.tree);
+    printf(g_failed ? "%d failure(s)\n" : "all checks passed\n",
+           g_failed);
+
+    return (g_failed == 0) ? 0 : 1;
 }

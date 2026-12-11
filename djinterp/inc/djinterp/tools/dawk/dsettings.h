@@ -90,7 +90,7 @@ enum dj_setting_source
 struct dj_setting_def
 {
     const char*          name;
-    enum dj_setting_kind  kind;
+    enum dj_setting_kind kind;
     const char*          fallback;   // the default, written as its text
     const char* const*   choices;    // ENUM: NULL-terminated
     const char* const*   unbuilt;    // ENUM: NULL-terminated, or NULL
@@ -112,11 +112,16 @@ struct dj_settings;
 
 // 2.1    Lifecycle and registration
 //------------------------------------------------------------------------------
-struct dj_settings* d_settings_new(void);
-void d_settings_free(
+struct dj_settings*
+d_settings_new(void);
+
+void
+d_settings_free(
     struct dj_settings* _settings
 );
-bool d_settings_register(
+
+bool
+d_settings_register(
     struct dj_settings*          _settings,
     const struct dj_setting_def* _defs,
     size_t                       _count
@@ -124,7 +129,8 @@ bool d_settings_register(
 
 // 2.2    Assignment
 //------------------------------------------------------------------------------
-bool d_settings_set(
+bool
+d_settings_set(
     struct dj_settings*    _settings,
     const char*            _name,
     const char*            _value,
@@ -132,7 +138,9 @@ bool d_settings_set(
     char*                  _error,
     size_t                 _error_size
 );
-bool d_settings_apply(
+
+bool
+d_settings_apply(
     struct dj_settings*    _settings,
     const char*            _list,
     enum dj_setting_source _source,
@@ -142,52 +150,71 @@ bool d_settings_apply(
 
 // 2.3    Reading
 //------------------------------------------------------------------------------
-const char* d_settings_text(
+const char*
+d_settings_text(
     const struct dj_settings* _settings,
     const char*               _name
 );
-long d_settings_int(
+
+long
+d_settings_int(
     const struct dj_settings* _settings,
     const char*               _name
 );
-bool d_settings_bool(
+
+bool
+d_settings_bool(
     const struct dj_settings* _settings,
     const char*               _name
 );
-bool d_settings_is(
+
+bool
+d_settings_is(
     const struct dj_settings* _settings,
     const char*               _name,
     const char*               _word
 );
-enum dj_setting_source d_settings_source(
+
+enum dj_setting_source
+d_settings_source(
     const struct dj_settings* _settings,
     const char*               _name
 );
 
 // 2.4    Listing
 //------------------------------------------------------------------------------
-size_t d_settings_count(
+size_t
+d_settings_count(
     const struct dj_settings* _settings
 );
-const struct dj_setting_def* d_settings_def_at(
+
+const struct dj_setting_def*
+d_settings_def_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-const char* d_settings_value_at(
+
+const char*
+d_settings_value_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-enum dj_setting_source d_settings_source_at(
+
+enum dj_setting_source
+d_settings_source_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-const char* d_settings_source_name(
+
+const char*
+d_settings_source_name(
     enum dj_setting_source _source
 );
 
 // 2.5    Command line
 //------------------------------------------------------------------------------
-int d_settings_take_option(
+int
+d_settings_take_option(
     struct dj_settings* _settings,
     int                 _argc,
     char**              _argv,
@@ -195,7 +222,9 @@ int d_settings_take_option(
     char*               _error,
     size_t              _error_size
 );
-void d_settings_describe(
+
+void
+d_settings_describe(
     const struct dj_settings* _settings,
     FILE*                     _out
 );

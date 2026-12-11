@@ -32,7 +32,8 @@ an attribute and the value's columns measured.  The value's start column is
 what the guide's "values all begin on character 14" rule compares against.
 */
 static
-uint32_t d_internal_field(
+uint32_t
+d_internal_field(
     struct dj_node_tree* _tree,
     uint32_t             _banner,
     const char*          _name,
@@ -42,23 +43,31 @@ uint32_t d_internal_field(
     uint32_t             _line_number
 )
 {
-    const uint32_t field = d_node_add(_tree, _banner, "field");
+    const uint32_t field = d_node_add(_tree,
+                                      _banner,
+                                      "field");
 
     if (field == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
     }
 
-    (void)d_node_set_attribute(_tree, field, "name", _name);
+    (void)d_node_set_attribute(_tree,
+                               field,
+                               "name",
+                               _name);
 
-    struct dj_node* const field_node = d_node_at(_tree, field);
+    struct dj_node* const field_node = d_node_at(_tree,
+                                                 field);
 
     field_node->start_column = 1u;
     field_node->width        = (uint32_t)_length;
     field_node->end_column = (uint32_t)_length;
     field_node->line       = _line_number;
 
-    const uint32_t value = d_node_add(_tree, field, "value");
+    const uint32_t value = d_node_add(_tree,
+                                      field,
+                                      "value");
 
     if (value == D_DSS_NO_INDEX)
     {
@@ -67,19 +76,23 @@ uint32_t d_internal_field(
 
     size_t end = _length;
 
-    while ((end > _value_start) && (_line[end - 1u] == ' '))
+    while ( (end > _value_start)     &&
+            (_line[end - 1u] == ' ') )
     {
         --end;
     }
 
-    struct dj_node* const value_node = d_node_at(_tree, value);
+    struct dj_node* const value_node = d_node_at(_tree,
+                                                 value);
 
     value_node->start_column = (uint32_t)(_value_start + 1u);
     value_node->end_column   = (uint32_t)end;
     value_node->width        = (uint32_t)(end - _value_start);
     value_node->line         = _line_number;
 
-    (void)d_node_set_text(_tree, value, _line + _value_start,
+    (void)d_node_set_text(_tree,
+                          value,
+                          _line + _value_start,
                           end - _value_start);
 
     return field;
@@ -94,16 +107,20 @@ the label repair then rewrites prose: `read-copy-update:` became
 it is not a label.
 */
 static
-const char* d_internal_find_label(
+const char*
+d_internal_find_label(
     const char* _line,
     const char* _label
 )
 {
     const char* scan = _line;
 
-    while ((scan = strstr(scan, _label)) != NULL)
+    while ((scan = strstr(scan,
+                          _label)) != NULL)
     {
-        if ((scan == _line) || (scan[-1] == ' ') || (scan[-1] == '\t'))
+        if ( (scan == _line)    ||
+             (scan[-1] == ' ')  ||
+             (scan[-1] == '\t') )
         {
             return scan;
         }
@@ -122,7 +139,8 @@ d_internal_label
 them apart is what lets a sheet say "this means created but is spelled date".
 */
 static
-void d_internal_label(
+void
+d_internal_label(
     struct dj_node_tree* _tree,
     uint32_t             _field,
     const char*          _spelling,
@@ -135,21 +153,27 @@ void d_internal_label(
         return;
     }
 
-    const uint32_t label = d_node_add(_tree, _field, "label");
+    const uint32_t label = d_node_add(_tree,
+                                      _field,
+                                      "label");
 
     if (label == D_DSS_NO_INDEX)
     {
         return;
     }
 
-    struct dj_node* const node = d_node_at(_tree, label);
+    struct dj_node* const node = d_node_at(_tree,
+                                           label);
 
     node->start_column = (uint32_t)_column;
     node->width        = (uint32_t)strlen(_spelling);
     node->end_column   = (uint32_t)(_column + strlen(_spelling) - 1u);
     node->line         = _line_number;
 
-    (void)d_node_set_text(_tree, label, _spelling, strlen(_spelling));
+    (void)d_node_set_text(_tree,
+                          label,
+                          _spelling,
+                          strlen(_spelling));
 
     return;
 }
@@ -163,24 +187,29 @@ that cannot bring the pair back to column 80, and the line is reported as
 unfixable when it is not.
 */
 static
-void d_internal_span_unit(
+void
+d_internal_span_unit(
     struct dj_node_tree* _tree,
     uint32_t             _field,
     size_t               _label_column
 )
 {
-    struct dj_node* field = d_node_at(_tree, _field);
+    struct dj_node* field = d_node_at(_tree,
+                                      _field);
 
-    if ((!field) || (field->first_child == D_DSS_NO_INDEX))
+    if ( (!field)                               ||
+         (field->first_child == D_DSS_NO_INDEX) )
     {
         return;
     }
 
-    const uint32_t value_end = d_node_at(_tree, field->first_child)
+    const uint32_t value_end = d_node_at(_tree,
+                                         field->first_child)
                                    ->end_column;
 
     // re-fetched: a node pointer is only good until the next insertion
-    field = d_node_at(_tree, _field);
+    field = d_node_at(_tree,
+                      _field);
 
     field->start_column = (uint32_t)_label_column;
     field->end_column   = value_end;
@@ -201,7 +230,8 @@ every root was taken by before, and was right only for a root exactly two
 deep.
 */
 static
-size_t d_internal_repository_part(
+size_t
+d_internal_repository_part(
     const char* _root,
     size_t      _length
 )
@@ -217,7 +247,8 @@ size_t d_internal_repository_part(
     {
         size_t start = end;
 
-        while ( (start > 0u) && (_root[start - 1u] != '/') )
+        while ( (start > 0u)               &&
+                (_root[start - 1u] != '/') )
         {
             --start;
         }
@@ -225,7 +256,9 @@ size_t d_internal_repository_part(
         for (size_t which = 0u; which < count; ++which)
         {
             if ( ((end - start) == strlen(tops[which])) &&
-                 (memcmp(_root + start, tops[which], end - start) == 0) )
+                 (memcmp(_root + start,
+                         tops[which],
+                         end - start) == 0) )
             {
                 return start;
             }
@@ -237,7 +270,8 @@ size_t d_internal_repository_part(
     // none of them: the last two directories
     while (base > 0u)
     {
-        if ( (_root[base - 1u] == '/') && (++seen == 2u) )
+        if ( (_root[base - 1u] == '/') &&
+             (++seen == 2u) )
         {
             break;
         }
@@ -254,13 +288,16 @@ d_banner_file
 of d_banner_build so a file with no banner still gets the same node, and the
 driver can go on to check everything else about it.
 */
-uint32_t d_banner_file(
+uint32_t
+d_banner_file(
     struct dj_node_tree* _tree,
     const char*          _path,
     const char*          _root
 )
 {
-    const uint32_t file = d_node_add(_tree, D_DSS_NO_INDEX, "file");
+    const uint32_t file = d_node_add(_tree,
+                                     D_DSS_NO_INDEX,
+                                     "file");
 
     if (file == D_DSS_NO_INDEX)
     {
@@ -269,20 +306,23 @@ uint32_t d_banner_file(
 
     size_t root_length = strlen(_root);
 
-    while ((root_length > 0) && (_root[root_length - 1u] == '/'))
+    while ( (root_length > 0)                &&
+            (_root[root_length - 1u] == '/') )
     {
         --root_length;
     }
 
     const char* relative = _path;
 
-    if ((strncmp(_path, _root, root_length) == 0) &&
+    if ((strncmp(_path,
+                 _root,
+                 root_length) == 0) &&
         (_path[root_length] == '/'))
     {
         relative = _path + root_length + 1u;
     }
 
-    // The root as a sheet reads it is two directories, inc/djinterp or
+    // the root as a sheet reads it is two directories, inc/djinterp or
     // src/djinterp, and a file's path is its way down from there: the
     // subsystem a banner names, the guard a header carries and the path a
     // banner states are each derived from the two.  A run may name a root
@@ -290,13 +330,15 @@ uint32_t d_banner_file(
     // reaches below those two directories is then part of the file's path,
     // so that a sheet says the same of a file whichever root it was read
     // under.
-    const size_t base  = d_internal_repository_part(_root, root_length);
+    const size_t base  = d_internal_repository_part(_root,
+                                                    root_length);
     size_t       split = base;
     unsigned     seen  = 0u;
 
     while (split < root_length)
     {
-        if ( (_root[split] == '/') && (++seen == 2u) )
+        if ( (_root[split] == '/') &&
+             (++seen == 2u) )
         {
             break;
         }
@@ -304,41 +346,62 @@ uint32_t d_banner_file(
         ++split;
     }
 
-    char         repository[256];
+    char         repository[256]          = {0};
     char         below[D_BANNER_LINE_MAX] = "";
-    const size_t lower = (split < root_length) ? (root_length - split - 1u)
+    const size_t lower                    = (split < root_length) ? (root_length - split - 1u)
                                                : 0u;
 
-    if ( (lower > 0u) && ((lower + strlen(relative) + 2u) < sizeof(below)) )
+    if ( (lower > 0u)                                      &&
+         ((lower + strlen(relative) + 2u) < sizeof(below)) )
     {
-        memcpy(below, _root + split + 1u, lower);
+        memcpy(below,
+               _root + split + 1u,
+               lower);
         below[lower] = '/';
-        memcpy(below + lower + 1u, relative, strlen(relative) + 1u);
+        memcpy(below + lower + 1u,
+               relative,
+               strlen(relative) + 1u);
         relative = below;
     }
 
-    (void)d_node_set_attribute(_tree, file, "path", relative);
+    (void)d_node_set_attribute(_tree,
+                               file,
+                               "path",
+                               relative);
 
-    if ( (split > base) && ((split - base) < sizeof(repository)) )
+    if ( (split > base)                        &&
+         ((split - base) < sizeof(repository)) )
     {
-        memcpy(repository, _root + base, split - base);
+        memcpy(repository,
+               _root + base,
+               split - base);
         repository[split - base] = '\0';
 
-        (void)d_node_set_attribute(_tree, file, "root", repository);
+        (void)d_node_set_attribute(_tree,
+                                   file,
+                                   "root",
+                                   repository);
     }
 
-    const char* const slash = strrchr(relative, '/');
+    const char* const slash = strrchr(relative,
+                                      '/');
 
-    (void)d_node_set_attribute(_tree, file, "name",
+    (void)d_node_set_attribute(_tree,
+                               file,
+                               "name",
                                slash ? (slash + 1) : relative);
 
-    char top[256];
+    char top[256] = {0};
 
-    const char* const first = strchr(relative, '/');
+    const char* const first = strchr(relative,
+                                     '/');
 
-    if ((first) && ((size_t)(first - relative) < sizeof(top)))
+    if ( (first)                                    &&
+         ((size_t)(first - relative) < sizeof(top)) )
     {
-        memcpy(top, relative, (size_t)(first - relative));
+        memcpy(top,
+               relative,
+               (size_t)(first - relative));
         top[first - relative] = '\0';
     }
     else
@@ -346,19 +409,24 @@ uint32_t d_banner_file(
         top[0] = '\0';
     }
 
-    // Under build/, the subsystem a file builds or tests is the directory
+    // under build/, the subsystem a file builds or tests is the directory
     // after the last `djinterp` on its way down, as it is under inc/ and
     // src/: build/cmake/config/testing/djinterp/tools/dawk is tools.  A file
     // with no such directory keeps its first.
-    if ( (split > base) &&
-         ((split - base) >= 5u) &&
-         (strncmp(_root + base, "build", 5u) == 0) &&
-         ( ((split - base) == 5u) || (_root[base + 5u] == '/') ) )
+    if ( (split > base)                &&
+         ((split - base) >= 5u)        &&
+         (strncmp(_root + base,
+                  "build",
+                  5u) == 0)            &&
+         ( ((split - base) == 5u)    ||
+           (_root[base + 5u] == '/') ) )
     {
         const char* found = NULL;
 
-        for (const char* at = strstr(relative, "djinterp/"); at;
-             at = strstr(at + 1, "djinterp/"))
+        for (const char* at = strstr(relative,
+                                     "djinterp/"); at;
+             at = strstr(at + 1,
+                         "djinterp/"))
         {
             // a whole directory, not the end of a longer name
             if ( (at == relative) ||
@@ -368,17 +436,23 @@ uint32_t d_banner_file(
             }
         }
 
-        const char* const end = found ? strchr(found, '/') : NULL;
+        const char* const end = found ? strchr(found,
+                                               '/') : NULL;
 
         if ( (end) &&
              ((size_t)(end - found) < sizeof(top)) )
         {
-            memcpy(top, found, (size_t)(end - found));
+            memcpy(top,
+                   found,
+                   (size_t)(end - found));
             top[end - found] = '\0';
         }
     }
 
-    (void)d_node_set_attribute(_tree, file, "top", top);
+    (void)d_node_set_attribute(_tree,
+                               file,
+                               "top",
+                               top);
 
     return file;
 }
@@ -389,29 +463,34 @@ d_banner_build
 banner node, or D_DSS_NO_INDEX when the file has no banner at all - which is
 itself a finding, and is counted by the caller rather than reported here.
 */
-uint32_t d_banner_build(
+uint32_t
+d_banner_build(
     struct dj_node_tree* _tree,
     const char*          _path,
     const char*          _root
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
         return D_DSS_NO_INDEX;
     }
 
-    char buffer[D_BANNER_LINE_MAX];
+    char buffer[D_BANNER_LINE_MAX] = {0};
 
-    if (!fgets(buffer, (int)sizeof(buffer), handle))
+    if (!fgets(buffer,
+               (int)sizeof(buffer),
+               handle))
     {
         (void)fclose(handle);
 
         return D_DSS_NO_INDEX;
     }
 
-    size_t length = d_edit_trim_end(buffer, strlen(buffer));
+    size_t length = d_edit_trim_end(buffer,
+                                    strlen(buffer));
 
     // the `#` form opens with `#*`; its lines begin `# ` where C's begin `* `
     const bool hashed = ( (length >= 2u)     &&
@@ -421,7 +500,8 @@ uint32_t d_banner_build(
 
     // a file whose first line is not an opening rule has no banner
     if ( (length < 2u) ||
-         ( ( (buffer[0] != '/') || (buffer[1] != '*') ) &&
+         ( ( (buffer[0] != '/') ||
+             (buffer[1] != '*') ) &&
            (!hashed) ) )
     {
         (void)fclose(handle);
@@ -429,44 +509,63 @@ uint32_t d_banner_build(
         return D_DSS_NO_INDEX;
     }
 
-    // The banner hangs beneath a file node rather than standing alone, so a
+    // the banner hangs beneath a file node rather than standing alone, so a
     // derivation such as top-level-dir() reads a fact off an ancestor rather
     // than being handed the path out of band.  It is also the shape the tree
     // has to take once anything below the banner is modelled.
-    const uint32_t file = d_banner_file(_tree, _path, _root);
+    const uint32_t file = d_banner_file(_tree,
+                                        _path,
+                                        _root);
 
-    const uint32_t banner = d_node_add(_tree, file, "banner");
+    const uint32_t banner = d_node_add(_tree,
+                                       file,
+                                       "banner");
 
-    uint32_t open_rule = d_node_add(_tree, banner, "rule");
+    const uint32_t open_rule = d_node_add(_tree,
+                                          banner,
+                                          "rule");
 
-    struct dj_node* rule_node = d_node_at(_tree, open_rule);
+    struct dj_node* rule_node = d_node_at(_tree,
+                                          open_rule);
 
     rule_node->width      = (uint32_t)length;
     rule_node->end_column = (uint32_t)length;
     rule_node->line       = 1;
 
-    (void)d_node_set_attribute(_tree, open_rule, "position", "open");
-    (void)d_node_set_text(_tree, open_rule, buffer, length);
+    (void)d_node_set_attribute(_tree,
+                               open_rule,
+                               "position",
+                               "open");
+    (void)d_node_set_text(_tree,
+                          open_rule,
+                          buffer,
+                          length);
 
     uint32_t line_number = 1;
 
-    while (fgets(buffer, (int)sizeof(buffer), handle))
+    while (fgets(buffer,
+                 (int)sizeof(buffer),
+                 handle))
     {
         ++line_number;
 
-        length = d_edit_trim_end(buffer, strlen(buffer));
+        length = d_edit_trim_end(buffer,
+                                 strlen(buffer));
 
-        // The closing rule is a run of '*' then '/', and nothing else.  A
+        // the closing rule is a run of '*' then '/', and nothing else.  A
         // looser test ends the banner on any prose line that happens to end
         // in a slash, of which this tree has 158; the banner is then
         // truncated and every field after the cut reads as missing.  In the
         // `#` form it is `#` then a run of '*', as the opening rule is.
         bool is_close = (hashed)
-                      ? ( (length >= 2u) && (buffer[0] == '#') )
-                      : ( (length >= 2u) && (buffer[length - 1u] == '/') );
+                      ? ( (length >= 2u)     &&
+                          (buffer[0] == '#') )
+                      : ( (length >= 2u)               &&
+                          (buffer[length - 1u] == '/') );
 
         for (size_t at = (hashed) ? 1u : 0u;
-             (is_close) && (at < ( (hashed) ? length : (length - 1u) ));
+             ( (is_close)                                   &&
+               (at < ( (hashed) ? length : (length - 1u) )) );
              ++at)
         {
             if (buffer[at] != '*')
@@ -477,48 +576,68 @@ uint32_t d_banner_build(
 
         if (is_close)
         {
-            const uint32_t close_rule = d_node_add(_tree, banner, "rule");
+            const uint32_t close_rule = d_node_add(_tree,
+                                                   banner,
+                                                   "rule");
 
-            struct dj_node* const close_node = d_node_at(_tree, close_rule);
+            struct dj_node* const close_node = d_node_at(_tree,
+                                                         close_rule);
 
             close_node->width      = (uint32_t)length;
             close_node->end_column = (uint32_t)length;
             close_node->line       = line_number;
 
-            (void)d_node_set_attribute(_tree, close_rule, "position", "close");
-            (void)d_node_set_text(_tree, close_rule, buffer, length);
+            (void)d_node_set_attribute(_tree,
+                                       close_rule,
+                                       "position",
+                                       "close");
+            (void)d_node_set_text(_tree,
+                                  close_rule,
+                                  buffer,
+                                  length);
             break;
         }
 
         // the title line carries the subsystem tag and the file name
         if (line_number == 2)
         {
-            const uint32_t title = d_node_add(_tree, banner, "title");
+            const uint32_t title = d_node_add(_tree,
+                                              banner,
+                                              "title");
 
-            struct dj_node* const title_node = d_node_at(_tree, title);
+            struct dj_node* const title_node = d_node_at(_tree,
+                                                         title);
 
             title_node->width      = (uint32_t)length;
             title_node->end_column = (uint32_t)length;
             title_node->line       = line_number;
 
-            (void)d_node_set_text(_tree, title, buffer, length);
+            (void)d_node_set_text(_tree,
+                                  title,
+                                  buffer,
+                                  length);
 
             // A title may carry a tag list, `[config][db]`: one tag node per
             // bracketed group, contiguous, each measured where it sits.
-            for (const char* open_bracket = strchr(buffer, '[');
+            for (const char* open_bracket = strchr(buffer,
+                                                   '[');
                  open_bracket;
                  )
             {
-                const char* const close_bracket = strchr(open_bracket, ']');
+                const char* const close_bracket = strchr(open_bracket,
+                                                         ']');
 
                 if (!close_bracket)
                 {
                     break;
                 }
 
-                const uint32_t tag = d_node_add(_tree, title, "tag");
+                const uint32_t tag = d_node_add(_tree,
+                                                title,
+                                                "tag");
 
-                struct dj_node* const tag_node = d_node_at(_tree, tag);
+                struct dj_node* const tag_node = d_node_at(_tree,
+                                                           tag);
 
                 tag_node->start_column =
                     (uint32_t)(open_bracket - buffer) + 2u;
@@ -528,7 +647,9 @@ uint32_t d_banner_build(
                     (uint32_t)(close_bracket - buffer);
                 tag_node->line         = line_number;
 
-                (void)d_node_set_text(_tree, tag, open_bracket + 1,
+                (void)d_node_set_text(_tree,
+                                      tag,
+                                      open_bracket + 1,
                                       (size_t)(close_bracket - open_bracket)
                                       - 1u);
 
@@ -539,23 +660,29 @@ uint32_t d_banner_build(
 
             size_t name_start = length;
 
-            while ((name_start > 0) && (buffer[name_start - 1u] != ' '))
+            while ( (name_start > 0)                 &&
+                    (buffer[name_start - 1u] != ' ') )
             {
                 --name_start;
             }
 
             if (name_start < length)
             {
-                const uint32_t name = d_node_add(_tree, title, "name");
+                const uint32_t name = d_node_add(_tree,
+                                                 title,
+                                                 "name");
 
-                struct dj_node* const name_node = d_node_at(_tree, name);
+                struct dj_node* const name_node = d_node_at(_tree,
+                                                            name);
 
                 name_node->start_column = (uint32_t)(name_start + 1u);
                 name_node->end_column   = (uint32_t)length;
                 name_node->width        = (uint32_t)(length - name_start);
                 name_node->line         = line_number;
 
-                (void)d_node_set_text(_tree, name, buffer + name_start,
+                (void)d_node_set_text(_tree,
+                                      name,
+                                      buffer + name_start,
                                       length - name_start);
             }
 
@@ -580,40 +707,55 @@ uint32_t d_banner_build(
         for (size_t which = 0; which < 4u; ++which)
         {
             // the table's prefixes are C's; the form's own lead replaces `*`
-            char prefix[32];
+            char prefix[32] = {0};
 
-            (void)snprintf(prefix, sizeof(prefix), "%c%s", lead,
+            (void)snprintf(prefix,
+                           sizeof(prefix),
+                           "%c%s",
+                           lead,
                            fields[which].prefix + 1);
 
             const size_t prefix_length = strlen(prefix);
 
-            if (strncmp(buffer, prefix, prefix_length) != 0)
+            if (strncmp(buffer,
+                        prefix,
+                        prefix_length) != 0)
             {
                 continue;
             }
 
             size_t value_start = prefix_length;
 
-            while ((value_start < length) && (buffer[value_start] == ' '))
+            while ( (value_start < length)       &&
+                    (buffer[value_start] == ' ') )
             {
                 ++value_start;
             }
 
-            const uint32_t field = d_internal_field(_tree, banner,
+            const uint32_t field = d_internal_field(_tree,
+                                                    banner,
                                                     fields[which].name,
-                                                    buffer, length,
-                                                    value_start, line_number);
+                                                    buffer,
+                                                    length,
+                                                    value_start,
+                                                    line_number);
 
             // the spelling is the prefix without "* " and without the colon
-            char spelling[32];
+            char spelling[32] = {0};
 
             const size_t spelling_length = strlen(fields[which].prefix) - 3u;
 
-            (void)memcpy(spelling, fields[which].prefix + 2, spelling_length);
+            (void)memcpy(spelling,
+                         fields[which].prefix + 2,
+                         spelling_length);
 
             spelling[spelling_length] = '\0';
 
-            d_internal_label(_tree, field, spelling, 3u, line_number);
+            d_internal_label(_tree,
+                             field,
+                             spelling,
+                             3u,
+                             line_number);
 
             handled = true;
             break;
@@ -625,16 +767,19 @@ uint32_t d_banner_build(
         // the spelling it was written with, so the sheet can correct it.  A
         // line carrying both is read as created, and the stray `date:` is
         // left inside the value for the format rule to reject.
-        const char* created = d_internal_find_label(buffer, "created:");
+        const char* created = d_internal_find_label(buffer,
+                                                    "created:");
         const char* spelled = "created";
 
         if (!created)
         {
-            created = d_internal_find_label(buffer, "date:");
+            created = d_internal_find_label(buffer,
+                                            "date:");
             spelled = "date";
         }
 
-        const char* const revised = d_internal_find_label(buffer, "revised:");
+        const char* const revised = d_internal_find_label(buffer,
+                                                          "revised:");
 
         if (created)
         {
@@ -642,18 +787,28 @@ uint32_t d_banner_build(
             const size_t at       = label_at + strlen(spelled) + 1u;
             size_t       vs       = at;
 
-            while ((vs < length) && (buffer[vs] == ' '))
+            while ( (vs < length)       &&
+                    (buffer[vs] == ' ') )
             {
                 ++vs;
             }
 
-            const uint32_t field = d_internal_field(_tree, banner, "created",
-                                                    buffer, length, vs,
+            const uint32_t field = d_internal_field(_tree,
+                                                    banner,
+                                                    "created",
+                                                    buffer,
+                                                    length,
+                                                    vs,
                                                     line_number);
 
-            d_internal_label(_tree, field, spelled, label_at + 1u,
+            d_internal_label(_tree,
+                             field,
+                             spelled,
+                             label_at + 1u,
                              line_number);
-            d_internal_span_unit(_tree, field, label_at + 1u);
+            d_internal_span_unit(_tree,
+                                 field,
+                                 label_at + 1u);
 
             handled = true;
         }
@@ -664,18 +819,28 @@ uint32_t d_banner_build(
             const size_t at       = label_at + strlen("revised:");
             size_t       vs       = at;
 
-            while ((vs < length) && (buffer[vs] == ' '))
+            while ( (vs < length)       &&
+                    (buffer[vs] == ' ') )
             {
                 ++vs;
             }
 
-            const uint32_t field = d_internal_field(_tree, banner, "revised",
-                                                    buffer, length, vs,
+            const uint32_t field = d_internal_field(_tree,
+                                                    banner,
+                                                    "revised",
+                                                    buffer,
+                                                    length,
+                                                    vs,
                                                     line_number);
 
-            d_internal_label(_tree, field, "revised", label_at + 1u,
+            d_internal_label(_tree,
+                             field,
+                             "revised",
+                             label_at + 1u,
                              line_number);
-            d_internal_span_unit(_tree, field, label_at + 1u);
+            d_internal_span_unit(_tree,
+                                 field,
+                                 label_at + 1u);
 
             handled = true;
         }
@@ -698,13 +863,16 @@ uint32_t d_banner_build(
         bool seen = false;
 
         // a field's name is an attribute value, so it is text, not a symbol
-        const uint32_t wanted = d_node_find_text(_tree, mandatory[which]);
+        const uint32_t wanted = d_node_find_text(_tree,
+                                                 mandatory[which]);
 
         for (uint32_t at = 0; at < (uint32_t)d_node_count(_tree); ++at)
         {
-            const struct dj_node* const node = d_node_at(_tree, at);
+            const struct dj_node* const node = d_node_at(_tree,
+                                                         at);
 
-            if ((!node) || (node->parent != banner))
+            if ( (!node)                  ||
+                 (node->parent != banner) )
             {
                 continue;
             }
@@ -718,7 +886,8 @@ uint32_t d_banner_build(
                                         node->first_attribute
                                         + which_attribute);
 
-                if ((attribute) && (attribute->value == wanted))
+                if ( (attribute)                  &&
+                     (attribute->value == wanted) )
                 {
                     seen = true;
                     break;
@@ -736,14 +905,19 @@ uint32_t d_banner_build(
             continue;
         }
 
-        const uint32_t absent = d_node_add(_tree, banner, "field");
+        const uint32_t absent = d_node_add(_tree,
+                                           banner,
+                                           "field");
 
         if (absent != D_DSS_NO_INDEX)
         {
-            (void)d_node_set_attribute(_tree, absent, "name",
+            (void)d_node_set_attribute(_tree,
+                                       absent,
+                                       "name",
                                        mandatory[which]);
 
-            d_node_at(_tree, absent)->present = false;
+            d_node_at(_tree,
+                      absent)->present = false;
         }
     }
 

@@ -48,13 +48,16 @@ TABLE OF CONTENTS
 
 // 1.1    Computed values
 //------------------------------------------------------------------------------
-const char* d_layout_computed(
+const char*
+d_layout_computed(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
     const char*                _property
 );
-double d_layout_computed_number(
+
+double
+d_layout_computed_number(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -64,13 +67,16 @@ double d_layout_computed_number(
 
 // 1.2    Table layout
 //------------------------------------------------------------------------------
-bool d_layout_table_holds(
+bool
+d_layout_table_holds(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _table,
     bool*                      _out_evaluated
 );
-bool d_layout_table_repair(
+
+bool
+d_layout_table_repair(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _table,

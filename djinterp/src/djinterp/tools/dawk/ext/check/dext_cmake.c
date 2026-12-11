@@ -33,8 +33,8 @@ struct dj_internal_build
     struct dj_node_tree*       tree;
     const struct dj_cmake*     cmake;
     struct dj_ext_cmake_stats* stats;
-    char*                     scratch;
-    size_t                    scratch_capacity;
+    char*                      scratch;
+    size_t                     scratch_capacity;
 };
 
 /*
@@ -42,17 +42,24 @@ d_internal_number
   Writes a count as an attribute's text, which the tree keeps as a number.
 */
 static
-void d_internal_number(
+void
+d_internal_number(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     size_t               _value
 )
 {
-    char text[32];
+    char text[32] = {0};
 
-    (void)snprintf(text, sizeof(text), "%lu", (unsigned long)_value);
-    (void)d_node_set_attribute(_tree, _node, _name, text);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%lu",
+                   (unsigned long)_value);
+    (void)d_node_set_attribute(_tree,
+                               _node,
+                               _name,
+                               text);
 
     return;
 }
@@ -63,7 +70,8 @@ d_internal_place
 how far along that line it reaches.
 */
 static
-void d_internal_place(
+void
+d_internal_place(
     const struct dj_internal_build* _build,
     uint32_t                        _node,
     size_t                          _start,
@@ -72,9 +80,10 @@ void d_internal_place(
     size_t                          _column
 )
 {
-    struct dj_node* const node = d_node_at(_build->tree, _node);
-    const char* const    text = _build->cmake->text;
-    size_t               last = _start;
+    struct dj_node* const node = d_node_at(_build->tree,
+                                           _node);
+    const char* const     text = _build->cmake->text;
+    size_t                last = _start;
 
     // the record's first line ends at its end or at a line ending
     while ( (last < _end) &&
@@ -97,13 +106,16 @@ d_internal_comment
   Adds one comment beneath a parent.
 */
 static
-void d_internal_comment(
+void
+d_internal_comment(
     struct dj_internal_build*      _build,
     uint32_t                       _parent,
     const struct dj_cmake_comment* _comment
 )
 {
-    const uint32_t node = d_node_add(_build->tree, _parent, "comment");
+    const uint32_t node = d_node_add(_build->tree,
+                                     _parent,
+                                     "comment");
 
     // a node that cannot be added leaves the rest of the tree as it is
     if (node == D_DSS_NO_INDEX)
@@ -111,19 +123,29 @@ void d_internal_comment(
         return;
     }
 
-    (void)d_node_set_attribute(_build->tree, node, "kind",
+    (void)d_node_set_attribute(_build->tree,
+                               node,
+                               "kind",
                                _comment->bracket ? "bracket" : "line");
 
     if (_comment->trailing)
     {
-        (void)d_node_set_attribute(_build->tree, node, "trailing", NULL);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "trailing",
+                                   NULL);
     }
 
-    (void)d_node_set_text(_build->tree, node,
+    (void)d_node_set_text(_build->tree,
+                          node,
                           &_build->cmake->text[_comment->start],
                           _comment->end - _comment->start);
-    d_internal_place(_build, node, _comment->start, _comment->end,
-                     _comment->line, _comment->column);
+    d_internal_place(_build,
+                     node,
+                     _comment->start,
+                     _comment->end,
+                     _comment->line,
+                     _comment->column);
     _build->stats->comments++;
 
     return;
@@ -134,7 +156,8 @@ d_internal_value
   The argument's value, in the build's scratch buffer.
 */
 static
-const char* d_internal_value(
+const char*
+d_internal_value(
     struct dj_internal_build*       _build,
     const struct dj_cmake_argument* _argument
 )
@@ -144,7 +167,8 @@ const char* d_internal_value(
     // the buffer grows to the longest argument
     if (wanted > _build->scratch_capacity)
     {
-        char* const grown = realloc(_build->scratch, wanted);
+        char* const grown = realloc(_build->scratch,
+                                    wanted);
 
         if (!grown)
         {
@@ -155,7 +179,9 @@ const char* d_internal_value(
         _build->scratch_capacity = wanted;
     }
 
-    (void)d_cmake_value(_build->cmake, _argument, _build->scratch);
+    (void)d_cmake_value(_build->cmake,
+                        _argument,
+                        _build->scratch);
 
     return _build->scratch;
 }
@@ -165,7 +191,8 @@ d_internal_argument
   Adds one argument beneath its command.
 */
 static
-void d_internal_argument(
+void
+d_internal_argument(
     struct dj_internal_build*       _build,
     uint32_t                        _command,
     const struct dj_cmake_argument* _argument
@@ -173,7 +200,9 @@ void d_internal_argument(
 {
     static const char* const kinds[] = { "unquoted", "quoted", "bracket" };
 
-    const uint32_t node = d_node_add(_build->tree, _command, "argument");
+    const uint32_t node = d_node_add(_build->tree,
+                                     _command,
+                                     "argument");
 
     // a node that cannot be added leaves the rest of the tree as it is
     if (node == D_DSS_NO_INDEX)
@@ -181,33 +210,50 @@ void d_internal_argument(
         return;
     }
 
-    const char* const value = d_internal_value(_build, _argument);
+    const char* const value = d_internal_value(_build,
+                                               _argument);
 
-    (void)d_node_set_attribute(_build->tree, node, "kind",
+    (void)d_node_set_attribute(_build->tree,
+                               node,
+                               "kind",
                                kinds[_argument->kind]);
 
     if (value)
     {
-        (void)d_node_set_attribute(_build->tree, node, "value", value);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "value",
+                                   value);
     }
 
     if (_argument->paren != '\0')
     {
         const char paren[2] = { _argument->paren, '\0' };
 
-        (void)d_node_set_attribute(_build->tree, node, "paren", paren);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "paren",
+                                   paren);
     }
 
     if (_argument->legacy)
     {
-        (void)d_node_set_attribute(_build->tree, node, "legacy", NULL);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "legacy",
+                                   NULL);
     }
 
-    (void)d_node_set_text(_build->tree, node,
+    (void)d_node_set_text(_build->tree,
+                          node,
                           &_build->cmake->text[_argument->start],
                           _argument->end - _argument->start);
-    d_internal_place(_build, node, _argument->start, _argument->end,
-                     _argument->line, _argument->column);
+    d_internal_place(_build,
+                     node,
+                     _argument->start,
+                     _argument->end,
+                     _argument->line,
+                     _argument->column);
     _build->stats->arguments++;
 
     return;
@@ -218,7 +264,8 @@ d_internal_case
   Whether a name is written in lower case, upper case, or both.
 */
 static
-const char* d_internal_case(
+const char*
+d_internal_case(
     const char* _name,
     size_t      _length
 )
@@ -228,11 +275,16 @@ const char* d_internal_case(
 
     for (size_t at = 0; at < _length; ++at)
     {
-        lower = lower || ( (_name[at] >= 'a') && (_name[at] <= 'z') );
-        upper = upper || ( (_name[at] >= 'A') && (_name[at] <= 'Z') );
+        lower = ( (lower)                ||
+                  ( (_name[at] >= 'a') &&
+                    (_name[at] <= 'z') ) );
+        upper = ( (upper)                ||
+                  ( (_name[at] >= 'A') &&
+                    (_name[at] <= 'Z') ) );
     }
 
-    return ( (lower) && (upper) ) ? "mixed"
+    return ( (lower) &&
+             (upper) ) ? "mixed"
          : (upper)                ? "upper"
          :                          "lower";
 }
@@ -243,7 +295,8 @@ d_internal_command
 them in the order the file has them, and the comment cursor past them.
 */
 static
-uint32_t d_internal_command(
+uint32_t
+d_internal_command(
     struct dj_internal_build* _build,
     uint32_t                  _parent,
     size_t                    _which,
@@ -254,7 +307,9 @@ uint32_t d_internal_command(
 
     const struct dj_cmake* const         cmake   = _build->cmake;
     const struct dj_cmake_command* const command = &cmake->commands[_which];
-    const uint32_t node = d_node_add(_build->tree, _parent, "command");
+    const uint32_t                       node    = d_node_add(_build->tree,
+                                                              _parent,
+                                                              "command");
 
     // a node that cannot be added leaves the rest of the tree as it is
     if (node == D_DSS_NO_INDEX)
@@ -262,47 +317,71 @@ uint32_t d_internal_command(
         return D_DSS_NO_INDEX;
     }
 
-    char   name[128];
-    size_t span = (command->name_length < (sizeof(name) - 1u))
-                ? command->name_length : (sizeof(name) - 1u);
+    char         name[128] = {0};
+    const size_t span      = (command->name_length < (sizeof(name) - 1u))
+                           ? command->name_length : (sizeof(name) - 1u);
 
     for (size_t at = 0; at < span; ++at)
     {
         const char byte = cmake->text[command->start + at];
 
-        name[at] = ( (byte >= 'A') && (byte <= 'Z') )
+        name[at] = ( (byte >= 'A') &&
+                     (byte <= 'Z') )
                  ? (char)(byte - 'A' + 'a') : byte;
     }
 
     name[span] = '\0';
 
-    (void)d_node_set_attribute(_build->tree, node, "name", name);
-    (void)d_node_set_attribute(_build->tree, node, "case",
+    (void)d_node_set_attribute(_build->tree,
+                               node,
+                               "name",
+                               name);
+    (void)d_node_set_attribute(_build->tree,
+                               node,
+                               "case",
                                d_internal_case(&cmake->text[command->start],
                                                command->name_length));
-    d_internal_number(_build->tree, node, "depth", command->depth);
+    d_internal_number(_build->tree,
+                      node,
+                      "depth",
+                      command->depth);
 
     if (command->role != D_CMAKE_ROLE_NONE)
     {
-        (void)d_node_set_attribute(_build->tree, node, "role",
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "role",
                                    roles[command->role]);
     }
 
-    d_internal_number(_build->tree, node, "arguments",
+    d_internal_number(_build->tree,
+                      node,
+                      "arguments",
                       command->argument_count);
-    d_internal_number(_build->tree, node, "lines",
+    d_internal_number(_build->tree,
+                      node,
+                      "lines",
                       (command->end_line - command->line) + 1u);
 
     if (command->unpaired)
     {
-        (void)d_node_set_attribute(_build->tree, node, "unpaired", NULL);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "unpaired",
+                                   NULL);
         _build->stats->unpaired++;
     }
 
-    (void)d_node_set_text(_build->tree, node, &cmake->text[command->start],
+    (void)d_node_set_text(_build->tree,
+                          node,
+                          &cmake->text[command->start],
                           command->name_length);
-    d_internal_place(_build, node, command->start, command->end,
-                     command->line, command->column);
+    d_internal_place(_build,
+                     node,
+                     command->start,
+                     command->end,
+                     command->line,
+                     command->column);
     _build->stats->commands++;
 
     size_t       argument = command->first_argument;
@@ -315,20 +394,24 @@ uint32_t d_internal_command(
               (cmake->comments[*_comment].within == _which) ) )
     {
         const bool comment_first =
-            (*_comment < cmake->comment_count)               &&
-            (cmake->comments[*_comment].within == _which)    &&
-            ( (argument >= last) ||
-              (cmake->comments[*_comment].start <
-               cmake->arguments[argument].start) );
+            ( (*_comment < cmake->comment_count)            &&
+              (cmake->comments[*_comment].within == _which) &&
+              ( (argument >= last)                 ||
+                (cmake->comments[*_comment].start <
+                 cmake->arguments[argument].start) ) );
 
         if (comment_first)
         {
-            d_internal_comment(_build, node, &cmake->comments[*_comment]);
+            d_internal_comment(_build,
+                               node,
+                               &cmake->comments[*_comment]);
             (*_comment)++;
         }
         else
         {
-            d_internal_argument(_build, node, &cmake->arguments[argument]);
+            d_internal_argument(_build,
+                                node,
+                                &cmake->arguments[argument]);
             argument++;
         }
     }
@@ -341,7 +424,8 @@ d_internal_block
   Opens a block node for an opener, beneath a parent.
 */
 static
-uint32_t d_internal_block(
+uint32_t
+d_internal_block(
     struct dj_internal_build* _build,
     uint32_t                  _parent,
     size_t                    _which
@@ -349,7 +433,9 @@ uint32_t d_internal_block(
 {
     const struct dj_cmake* const         cmake   = _build->cmake;
     const struct dj_cmake_command* const command = &cmake->commands[_which];
-    const uint32_t node = d_node_add(_build->tree, _parent, "block");
+    const uint32_t                       node    = d_node_add(_build->tree,
+                                                              _parent,
+                                                              "block");
 
     // a node that cannot be added leaves the rest of the tree as it is
     if (node == D_DSS_NO_INDEX)
@@ -357,7 +443,9 @@ uint32_t d_internal_block(
         return D_DSS_NO_INDEX;
     }
 
-    (void)d_node_set_attribute(_build->tree, node, "kind",
+    (void)d_node_set_attribute(_build->tree,
+                               node,
+                               "kind",
                                d_cmake_block_name(command->block));
 
     // a function or a macro is named by its first argument
@@ -371,19 +459,31 @@ uint32_t d_internal_block(
 
         if (value)
         {
-            (void)d_node_set_attribute(_build->tree, node, "name", value);
+            (void)d_node_set_attribute(_build->tree,
+                                       node,
+                                       "name",
+                                       value);
         }
     }
 
     if (command->unpaired)
     {
-        (void)d_node_set_attribute(_build->tree, node, "unclosed", NULL);
+        (void)d_node_set_attribute(_build->tree,
+                                   node,
+                                   "unclosed",
+                                   NULL);
     }
 
-    (void)d_node_set_text(_build->tree, node, &cmake->text[command->start],
+    (void)d_node_set_text(_build->tree,
+                          node,
+                          &cmake->text[command->start],
                           command->name_length);
-    d_internal_place(_build, node, command->start, command->end,
-                     command->line, command->column);
+    d_internal_place(_build,
+                     node,
+                     command->start,
+                     command->end,
+                     command->line,
+                     command->column);
     _build->stats->blocks++;
 
     return node;
@@ -395,19 +495,20 @@ d_internal_tree
 block's commands beneath it.
 */
 static
-void d_internal_tree(
+void
+d_internal_tree(
     struct dj_internal_build* _build,
     uint32_t                  _file
 )
 {
-    const struct dj_cmake* const cmake = _build->cmake;
-    uint32_t* const nodes  = malloc((cmake->command_count + 1u)
-                                    * sizeof(uint32_t));
-    size_t* const   owners = malloc((cmake->command_count + 1u)
-                                    * sizeof(size_t));
-    size_t          open    = 0;
-    size_t          command = 0;
-    size_t          comment = 0;
+    const struct dj_cmake* const cmake   = _build->cmake;
+    uint32_t* const              nodes   = malloc((cmake->command_count + 1u)
+                                                  * sizeof(uint32_t));
+    size_t* const                owners  = malloc((cmake->command_count + 1u)
+                                                  * sizeof(size_t));
+    size_t                       open    = 0;
+    size_t                       command = 0;
+    size_t                       comment = 0;
 
     // the stack is as deep as the file could nest
     if ( (!nodes) ||
@@ -430,7 +531,9 @@ void d_internal_tree(
                (cmake->comments[comment].start <
                 cmake->commands[command].start) ) )
         {
-            d_internal_comment(_build, parent, &cmake->comments[comment]);
+            d_internal_comment(_build,
+                               parent,
+                               &cmake->comments[comment]);
             comment++;
             continue;
         }
@@ -441,18 +544,26 @@ void d_internal_tree(
         // an opener holds itself and what follows, until its closer
         if (record->role == D_CMAKE_ROLE_OPEN)
         {
-            const uint32_t block = d_internal_block(_build, parent, command);
+            const uint32_t block = d_internal_block(_build,
+                                                    parent,
+                                                    command);
 
             if (block != D_DSS_NO_INDEX)
             {
-                (void)d_internal_command(_build, block, command, &comment);
+                (void)d_internal_command(_build,
+                                         block,
+                                         command,
+                                         &comment);
                 nodes[open]  = block;
                 owners[open] = command;
                 open++;
             }
             else
             {
-                (void)d_internal_command(_build, parent, command, &comment);
+                (void)d_internal_command(_build,
+                                         parent,
+                                         command,
+                                         &comment);
             }
 
             command++;
@@ -474,20 +585,28 @@ void d_internal_tree(
             // a block the stack lost is no reason to lose the command
             if (found > 0u)
             {
-                (void)d_internal_command(_build, nodes[found - 1u], command,
+                (void)d_internal_command(_build,
+                                         nodes[found - 1u],
+                                         command,
                                          &comment);
                 open = found - 1u;
             }
             else
             {
-                (void)d_internal_command(_build, parent, command, &comment);
+                (void)d_internal_command(_build,
+                                         parent,
+                                         command,
+                                         &comment);
             }
 
             command++;
             continue;
         }
 
-        (void)d_internal_command(_build, parent, command, &comment);
+        (void)d_internal_command(_build,
+                                 parent,
+                                 command,
+                                 &comment);
         command++;
     }
 
@@ -501,7 +620,8 @@ void d_internal_tree(
 d_ext_cmake_accepts
   The base name decides: CMakeLists.txt, *.cmake, *.cmake.in.
 */
-bool d_ext_cmake_accepts(
+bool
+d_ext_cmake_accepts(
     const char* _path
 )
 {
@@ -511,8 +631,10 @@ bool d_ext_cmake_accepts(
         return false;
     }
 
-    const char* const slash     = strrchr(_path, '/');
-    const char* const backslash = strrchr(_path, '\\');
+    const char* const slash     = strrchr(_path,
+                                          '/');
+    const char* const backslash = strrchr(_path,
+                                          '\\');
     const char*       name      = _path;
 
     // the base name follows the last separator of either kind
@@ -530,11 +652,14 @@ bool d_ext_cmake_accepts(
 
     const size_t span = strlen(name);
 
-    return ( (strcmp(name, "CMakeLists.txt") == 0)                 ||
+    return ( (strcmp(name,
+                     "CMakeLists.txt") == 0)                 ||
              ( (span > 6u) &&
-               (strcmp(&name[span - 6u], ".cmake") == 0) )         ||
+               (strcmp(&name[span - 6u],
+                       ".cmake") == 0) )         ||
              ( (span > 9u) &&
-               (strcmp(&name[span - 9u], ".cmake.in") == 0) ) );
+               (strcmp(&name[span - 9u],
+                       ".cmake.in") == 0) ) );
 }
 
 /*
@@ -542,7 +667,8 @@ d_ext_cmake_build
   The file node is marked before anything is read, so a sheet can key on the
 language even for a file that is generated or refused.
 */
-uint32_t d_ext_cmake_build(
+uint32_t
+d_ext_cmake_build(
     struct dj_node_tree*       _tree,
     uint32_t                   _parent,
     const char*                _text,
@@ -551,11 +677,13 @@ uint32_t d_ext_cmake_build(
     struct dj_ext_cmake_stats* _out_stats
 )
 {
-    struct dj_ext_cmake_stats        scratch;
-    struct dj_ext_cmake_stats* const stats = _out_stats ? _out_stats
+    struct dj_ext_cmake_stats        scratch = {0};
+    struct dj_ext_cmake_stats* const stats   = _out_stats ? _out_stats
                                                        : &scratch;
 
-    memset(stats, 0, sizeof(*stats));
+    memset(stats,
+           0,
+           sizeof(*stats));
 
     // parameter validation first
     if (!_tree)
@@ -564,7 +692,9 @@ uint32_t d_ext_cmake_build(
     }
 
     const uint32_t file = (_parent == D_DSS_NO_INDEX)
-                        ? d_node_add(_tree, D_DSS_NO_INDEX, "file")
+                        ? d_node_add(_tree,
+                                     D_DSS_NO_INDEX,
+                                     "file")
                         : _parent;
 
     // with no file node there is nowhere to build
@@ -573,51 +703,72 @@ uint32_t d_ext_cmake_build(
         return D_DSS_NO_INDEX;
     }
 
-    (void)d_node_set_attribute(_tree, file, "lang", "cmake");
+    (void)d_node_set_attribute(_tree,
+                               file,
+                               "lang",
+                               "cmake");
 
-    stats->generated = d_cmake_generated(_text, _text ? _length : 0u) ||
-                       ( (_path) &&
-                         ( (strstr(_path, "/CMakeFiles/") != NULL) ||
-                           (strstr(_path, "\\CMakeFiles\\") != NULL) ) );
+    stats->generated = ( (d_cmake_generated(_text,
+                                            _text ? _length : 0u))  ||
+                         ( (_path)                                &&
+                           ( (strstr(_path,
+                                     "/CMakeFiles/") != NULL)   ||
+                             (strstr(_path,
+                                     "\\CMakeFiles\\") != NULL) ) ) );
 
     // a generated file is marked, and given no tree
     if (stats->generated)
     {
-        (void)d_node_set_attribute(_tree, file, "generated", NULL);
+        (void)d_node_set_attribute(_tree,
+                                   file,
+                                   "generated",
+                                   NULL);
 
         return file;
     }
 
-    struct dj_cmake cmake;
-    char           why[256];
+    struct dj_cmake cmake    = {0};
+    char            why[256] = {0};
 
-    stats->refused = !d_cmake_read(&cmake, _text, _text ? _length : 0u, why,
+    stats->refused = !d_cmake_read(&cmake,
+                                   _text,
+                                   _text ? _length : 0u,
+                                   why,
                                    sizeof(why));
 
-    struct dj_internal_build build;
+    struct dj_internal_build build = {0};
 
-    memset(&build, 0, sizeof(build));
+    memset(&build,
+           0,
+           sizeof(build));
     build.tree  = _tree;
     build.cmake = &cmake;
     build.stats = stats;
 
-    d_internal_tree(&build, file);
+    d_internal_tree(&build,
+                    file);
 
     // where the text stopped being CMake, after everything before it
     if (stats->refused)
     {
-        const uint32_t refusal = d_node_add(_tree, file, "refusal");
+        const uint32_t refusal = d_node_add(_tree,
+                                            file,
+                                            "refusal");
 
         if (refusal != D_DSS_NO_INDEX)
         {
-            struct dj_node* const node = d_node_at(_tree, refusal);
+            struct dj_node* const node = d_node_at(_tree,
+                                                   refusal);
 
             node->line         = (uint32_t)cmake.error_line;
             node->start_column = (uint32_t)cmake.error_column;
             node->end_column   = (uint32_t)cmake.error_column;
             node->width        = 1u;
 
-            (void)d_node_set_text(_tree, refusal, why, strlen(why));
+            (void)d_node_set_text(_tree,
+                                  refusal,
+                                  why,
+                                  strlen(why));
         }
     }
 
@@ -632,12 +783,14 @@ d_internal_slurp
   Reads a whole file; the caller frees it.
 */
 static
-char* d_internal_slurp(
+char*
+d_internal_slurp(
     const char* _path,
     size_t*     _length
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     // a file that cannot be opened has no text
     if (!handle)
@@ -651,7 +804,10 @@ char* d_internal_slurp(
 
     while (text)
     {
-        used += fread(&text[used], 1u, capacity - used, handle);
+        used += fread(&text[used],
+                      1u,
+                      capacity - used,
+                      handle);
 
         // a short read is the end of the file
         if (used < capacity)
@@ -659,7 +815,8 @@ char* d_internal_slurp(
             break;
         }
 
-        char* const grown = realloc(text, capacity * 2u);
+        char* const grown = realloc(text,
+                                    capacity * 2u);
 
         if (!grown)
         {
@@ -682,7 +839,8 @@ char* d_internal_slurp(
 d_ext_cmake_build_path
   The driver's adapter: read the file, then build beneath its node.
 */
-uint32_t d_ext_cmake_build_path(
+uint32_t
+d_ext_cmake_build_path(
     struct dj_node_tree*       _tree,
     uint32_t                   _file,
     const char*                _path,
@@ -698,22 +856,32 @@ uint32_t d_ext_cmake_build_path(
     }
 
     size_t      length = 0;
-    char* const text   = d_internal_slurp(_path, &length);
+    char* const text   = d_internal_slurp(_path,
+                                          &length);
 
     // a file that cannot be read is CMake still, with nothing in it
     if (!text)
     {
-        (void)d_node_set_attribute(_tree, _file, "lang", "cmake");
+        (void)d_node_set_attribute(_tree,
+                                   _file,
+                                   "lang",
+                                   "cmake");
 
         if (_out_stats)
         {
-            memset(_out_stats, 0, sizeof(*_out_stats));
+            memset(_out_stats,
+                   0,
+                   sizeof(*_out_stats));
         }
 
         return _file;
     }
 
-    const uint32_t file = d_ext_cmake_build(_tree, _file, text, length, _path,
+    const uint32_t file = d_ext_cmake_build(_tree,
+                                            _file,
+                                            text,
+                                            length,
+                                            _path,
                                             _out_stats);
 
     free(text);

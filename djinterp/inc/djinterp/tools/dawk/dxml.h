@@ -76,15 +76,15 @@ enum dj_xml_kind
 struct dj_xml_token
 {
     enum dj_xml_kind kind;
-    size_t          start;
-    size_t          end;
-    const char*     name;
-    size_t          name_length;
-    const char*     attributes;
-    size_t          attributes_length;
-    const char*     text;
-    size_t          text_length;
-    bool            cdata;
+    size_t           start;
+    size_t           end;
+    const char*      name;
+    size_t           name_length;
+    const char*      attributes;
+    size_t           attributes_length;
+    const char*      text;
+    size_t           text_length;
+    bool             cdata;
 };
 
 // 1.2    Scanner
@@ -110,12 +110,15 @@ struct dj_xml
 // d_xml_next yields the token at the cursor and moves past it; it returns
 // false at the end of the buffer and on malformed markup, which the token's
 // kind tells apart, and keeps returning it.
-void d_xml_begin(
+void
+d_xml_begin(
     struct dj_xml* _xml,
     const char*    _text,
     size_t         _length
 );
-bool d_xml_next(
+
+bool
+d_xml_next(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 );
@@ -125,11 +128,14 @@ bool d_xml_next(
 // d_xml_is compares an element's local name: `sld` matches <sld> and <p:sld>.
 // d_xml_attribute finds an attribute by its name as written, `r:id`
 // included, and gives its value raw, between the quotes, entities encoded.
-bool d_xml_is(
+bool
+d_xml_is(
     const struct dj_xml_token* _token,
     const char*                _local_name
 );
-bool d_xml_attribute(
+
+bool
+d_xml_attribute(
     const struct dj_xml_token* _token,
     const char*                _name,
     const char**               _out_value,
@@ -150,7 +156,8 @@ bool d_xml_attribute(
  *                      `_length` bytes.
  * @return the number of bytes written.
  */
-size_t d_xml_decode(
+size_t
+d_xml_decode(
     const char* _raw,
     size_t      _length,
     char*       _out

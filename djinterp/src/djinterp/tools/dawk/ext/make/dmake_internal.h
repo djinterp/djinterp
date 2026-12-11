@@ -52,8 +52,8 @@ TABLE OF CONTENTS
 struct dj_make_reader
 {
     struct dj_make*         make;
-    size_t                 statement_capacity;
-    size_t                 comment_capacity;
+    size_t                  statement_capacity;
+    size_t                  comment_capacity;
     struct dj_make_problem* problem;
 };
 
@@ -73,18 +73,23 @@ struct dj_make_reader
 // holds or D_MAKE_NONE; false when memory runs out, the reader then failed.
 //   d_make_reader_fail records why reading stopped, at a physical line, and
 // gives false.
-size_t d_make_reader_statement(
+size_t
+d_make_reader_statement(
     struct dj_make_reader*     _reader,
     enum dj_make_kind          _kind,
     const struct dj_make_line* _line
 );
-bool d_make_reader_comment(
+
+bool
+d_make_reader_comment(
     struct dj_make_reader* _reader,
     size_t                 _start,
     size_t                 _end,
     size_t                 _within
 );
-bool d_make_reader_fail(
+
+bool
+d_make_reader_fail(
     struct dj_make_reader* _reader,
     size_t                 _line,
     const char*            _message
@@ -92,7 +97,7 @@ bool d_make_reader_fail(
 
 // 2.2    Scanning
 //------------------------------------------------------------------------------
-// Each scans from `_at` to `_end`, within one logical line.
+// each scans from `_at` to `_end`, within one logical line.
 //   d_make_skip_blanks  past the blanks - space, tab, vertical tab, form
 //                       feed, CR, and a continuation's backslash and line
 //                       ending, which make reads as a space
@@ -102,36 +107,47 @@ bool d_make_reader_fail(
 //                       escapes - an even run of them before it - outside
 //                       every reference, or `_end`
 //   d_make_find_with    the same, `_escape` the escape: NMake's `^`
-size_t d_make_skip_blanks(
+size_t
+d_make_skip_blanks(
     const char* _text,
     size_t      _at,
     size_t      _end
 );
-size_t d_make_trim_end(
+
+size_t
+d_make_trim_end(
     const char* _text,
     size_t      _at,
     size_t      _end
 );
-size_t d_make_word_end(
+
+size_t
+d_make_word_end(
     const char* _text,
     size_t      _at,
     size_t      _end
 );
-size_t d_make_find(
+
+size_t
+d_make_find(
     const char* _text,
     size_t      _at,
     size_t      _end,
     const char* _stops
 );
-size_t d_make_find_with(
+
+size_t
+d_make_find_with(
     const char* _text,
     size_t      _at,
     size_t      _end,
     const char* _stops,
     char        _escape
 );
+
 // d_make_is_word reports whether `_start` to `_end` is a word.
-bool d_make_is_word(
+bool
+d_make_is_word(
     const char* _text,
     size_t      _start,
     size_t      _end,
@@ -140,18 +156,25 @@ bool d_make_is_word(
 
 // 2.3    Dialects
 //------------------------------------------------------------------------------
-// Each reads the lines of `_reader->make` into its statements and comments,
+// each reads the lines of `_reader->make` into its statements and comments,
 // as its make reads them; false, the reader failed, when reading stops.
-bool d_make_read_gnu(
+bool
+d_make_read_gnu(
     struct dj_make_reader* _reader
 );
-bool d_make_read_posix(
+
+bool
+d_make_read_posix(
     struct dj_make_reader* _reader
 );
-bool d_make_read_bsd(
+
+bool
+d_make_read_bsd(
     struct dj_make_reader* _reader
 );
-bool d_make_read_nmake(
+
+bool
+d_make_read_nmake(
     struct dj_make_reader* _reader
 );
 

@@ -40,7 +40,8 @@ static const char* const D_INTERNAL_SCAN_MESSAGES[] =
 d_internal_scan_code
   The scanner's code for what stopped the lexer.
 */
-static enum dj_awk_scan_diag
+static
+enum dj_awk_scan_diag
 d_internal_scan_code(
     enum dj_awk_lex_error _fault
 )
@@ -62,7 +63,8 @@ d_internal_scan_offset
 plus the column less one, columns being bytes. A position past the text's
 end is its end.
 */
-static size_t
+static
+size_t
 d_internal_scan_offset(
     const char* _text,
     size_t      _length,
@@ -93,7 +95,8 @@ d_internal_scan_offset(
 d_internal_scan_u32
   A size as a span's 32-bit field, the most it holds where it is larger.
 */
-static uint32_t
+static
+uint32_t
 d_internal_scan_u32(
     size_t _value
 )
@@ -106,7 +109,8 @@ d_internal_scan_report
   Reports a scan that failed to the sink: its span is the end's position
 plus _at's place.
 */
-static void
+static
+void
 d_internal_scan_report(
     struct dj_parse_diag_sink*     _diag,
     const struct dj_parse_span*    _at,
@@ -114,8 +118,8 @@ d_internal_scan_report(
     const char*                    _words
 )
 {
-    struct dj_parse_diag_report report;
-    struct dj_parse_span        base = { 0u, 0u, 0u, 1u, 1u };
+    struct dj_parse_diag_report report = {0};
+    struct dj_parse_span        base   = { 0u, 0u, 0u, 1u, 1u };
 
     if (_diag == NULL)
     {
@@ -158,7 +162,9 @@ d_internal_scan_report(
                                  : _end->column);
     }
 
-    (void)d_parse_diag_report(_diag, &report, 1u);
+    (void)d_parse_diag_report(_diag,
+                              &report,
+                              1u);
 
     return;
 }
@@ -170,7 +176,8 @@ at the text's end, the block UNCLOSED; at an error, UNCLOSED where the text
 ran out first and LEXICAL where it did not, or NO_MEMORY. Returns the
 lexer's own words, NULL at the text's end.
 */
-static const char*
+static
+const char*
 d_internal_scan_stopped(
     const struct dj_awk_lexer* _lexer,
     const char*                _text,
@@ -228,8 +235,8 @@ d_awk_scan_block(
 )
 {
     const char* const       text  = (_text != NULL) ? _text : "";
-    struct dj_awk_block_end end;
-    struct dj_awk_token     token;
+    struct dj_awk_block_end end   = {0};
+    struct dj_awk_token     token = {0};
     struct dj_awk_lexer*    lexer = NULL;
     const char*             words = NULL;
     size_t                  depth = 0u;
@@ -248,7 +255,9 @@ d_awk_scan_block(
     end.column  = 0u;
     end.message = NULL;
 
-    lexer = d_awk_lexer_new(text, _length, NULL);
+    lexer = d_awk_lexer_new(text,
+                            _length,
+                            NULL);
 
     if (lexer == NULL)
     {
@@ -260,7 +269,8 @@ d_awk_scan_block(
     }
     else
     {
-        while (d_awk_lexer_next(lexer, &token))
+        while (d_awk_lexer_next(lexer,
+                                &token))
         {
             if (token.kind == D_AWK_TOK_LBRACE)
             {
@@ -288,7 +298,10 @@ d_awk_scan_block(
         // the lexer stopped: at the text's end, or at an error
         if (end.status != D_AWK_BLOCK_CLOSED)
         {
-            words = d_internal_scan_stopped(lexer, text, _length, &end);
+            words = d_internal_scan_stopped(lexer,
+                                            text,
+                                            _length,
+                                            &end);
         }
     }
 

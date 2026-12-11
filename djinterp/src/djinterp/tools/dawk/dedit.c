@@ -28,13 +28,15 @@ static const size_t LINE_LIMIT = 80u;
 d_edit_trim_end
   Returns the length with trailing newline and carriage return removed.
 */
-size_t d_edit_trim_end(
+size_t
+d_edit_trim_end(
     char*  _text,
     size_t _length
 )
 {
-    while ( (_length > 0) &&
-            ((_text[_length - 1u] == '\n') || (_text[_length - 1u] == '\r')) )
+    while ( (_length > 0)                     &&
+            ( (_text[_length - 1u] == '\n') ||
+              (_text[_length - 1u] == '\r') ) )
     {
         --_length;
     }
@@ -52,14 +54,16 @@ own text: a `name` node's text is the file name, and indexing that at the
 name's column writes nonsense into the file.  Asking the file is the only
 answer that cannot drift from what is on disk.
 */
-bool d_edit_read_line(
+bool
+d_edit_read_line(
     const char* _path,
     uint32_t    _line,
     char*       _out,
     size_t      _out_size
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
@@ -68,14 +72,18 @@ bool d_edit_read_line(
 
     uint32_t at = 0;
 
-    while (fgets(_out, (int)_out_size, handle))
+    while (fgets(_out,
+                 (int)_out_size,
+                 handle))
     {
         ++at;
 
         if (at == _line)
         {
-            (void)d_edit_trim_end(_out, strlen(_out));
+            (void)d_edit_trim_end(_out,
+                                  strlen(_out));
             (void)fclose(handle);
+
             return true;
         }
     }
@@ -95,44 +103,56 @@ the right shape for a first fixer: a file is rewritten only when it has a
 defect, and the alternative is an edit-ordering problem that does not need
 solving yet.
 */
-bool d_edit_rewrite_line(
+bool
+d_edit_rewrite_line(
     const char* _path,
     uint32_t    _line,
     const char* _replacement
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
         return false;
     }
 
-    (void)fseek(handle, 0, SEEK_END);
+    (void)fseek(handle,
+                0,
+                SEEK_END);
 
     const long size = ftell(handle);
 
-    (void)fseek(handle, 0, SEEK_SET);
+    (void)fseek(handle,
+                0,
+                SEEK_SET);
 
     char* const source = malloc((size_t)size + 1u);
 
     if (!source)
     {
         (void)fclose(handle);
+
         return false;
     }
 
-    const size_t read = fread(source, 1u, (size_t)size, handle);
+    const size_t read = fread(source,
+                              1u,
+                              (size_t)size,
+                              handle);
 
     source[read] = '\0';
 
     (void)fclose(handle);
 
-    FILE* const out = fopen(_path, "wb");
+    FILE* const out = fopen(_path,
+                            "wb");
 
     if (!out)
     {
         free(source);
+
         return false;
     }
 
@@ -141,16 +161,17 @@ bool d_edit_rewrite_line(
 
     for (size_t which = 0; which <= read; ++which)
     {
-        const bool end_of_line = ((which == read) || (source[which] == '\n'));
+        const bool end_of_line = ( (which == read)         ||
+                                   (source[which] == '\n') );
 
         if (!end_of_line)
         {
             continue;
         }
 
-        size_t     length = which - start;
-        const bool carriage = ((length > 0)
-                            && (source[start + length - 1u] == '\r'));
+        size_t     length   = which - start;
+        const bool carriage = ( (length > 0)                          &&
+                                (source[start + length - 1u] == '\r') );
 
         // the terminator is reattached below, so it is not part of the line
         if (carriage)
@@ -160,24 +181,32 @@ bool d_edit_rewrite_line(
 
         if (at == _line)
         {
-            (void)fwrite(_replacement, 1u, strlen(_replacement), out);
+            (void)fwrite(_replacement,
+                         1u,
+                         strlen(_replacement),
+                         out);
         }
         else
         {
-            (void)fwrite(source + start, 1u, length, out);
+            (void)fwrite(source + start,
+                         1u,
+                         length,
+                         out);
         }
 
-        // Reproduce the terminator this line actually had.  A fixer that
+        // reproduce the terminator this line actually had.  A fixer that
         // normalises line endings it was never asked about changes lines no
         // sheet declared, which is how a repair becomes a defect.
         if (which < read)
         {
             if (carriage)
             {
-                (void)fputc('\r', out);
+                (void)fputc('\r',
+                            out);
             }
 
-            (void)fputc('\n', out);
+            (void)fputc('\n',
+                        out);
         }
 
         start = which + 1u;
@@ -198,14 +227,17 @@ a caller that edits by line number must re-measure afterwards - which the
 fixpoint driver already does, since it applies one repair per file per pass
 and rebuilds the tree from disk on the next.
 */
-bool d_edit_delete_line(
+bool
+d_edit_delete_line(
     const char* _path,
     uint32_t    _line
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
-    if ((!handle) || (_line == 0))
+    if ( (!handle)    ||
+         (_line == 0) )
     {
         if (handle)
         {
@@ -215,21 +247,29 @@ bool d_edit_delete_line(
         return false;
     }
 
-    (void)fseek(handle, 0, SEEK_END);
+    (void)fseek(handle,
+                0,
+                SEEK_END);
 
     const long size = ftell(handle);
 
-    (void)fseek(handle, 0, SEEK_SET);
+    (void)fseek(handle,
+                0,
+                SEEK_SET);
 
     char* const source = malloc((size_t)size + 1u);
 
     if (!source)
     {
         (void)fclose(handle);
+
         return false;
     }
 
-    const size_t read = fread(source, 1u, (size_t)size, handle);
+    const size_t read = fread(source,
+                              1u,
+                              (size_t)size,
+                              handle);
 
     (void)fclose(handle);
 
@@ -238,9 +278,11 @@ bool d_edit_delete_line(
     size_t   start = 0;
     uint32_t at    = 1;
 
-    while ((at < _line) && (start < read))
+    while ( (at < _line)   &&
+            (start < read) )
     {
-        while ((start < read) && (source[start] != '\n'))
+        while ( (start < read)          &&
+                (source[start] != '\n') )
         {
             ++start;
         }
@@ -249,15 +291,18 @@ bool d_edit_delete_line(
         ++at;
     }
 
-    if ((at != _line) || (start >= read))
+    if ( (at != _line)   ||
+         (start >= read) )
     {
         free(source);
+
         return false;
     }
 
     size_t end = start;
 
-    while ((end < read) && (source[end] != '\n'))
+    while ( (end < read)          &&
+            (source[end] != '\n') )
     {
         ++end;
     }
@@ -267,16 +312,24 @@ bool d_edit_delete_line(
         ++end;      // the terminator goes with the line
     }
 
-    FILE* const out = fopen(_path, "wb");
+    FILE* const out = fopen(_path,
+                            "wb");
 
     if (!out)
     {
         free(source);
+
         return false;
     }
 
-    (void)fwrite(source, 1u, start, out);
-    (void)fwrite(source + end, 1u, read - end, out);
+    (void)fwrite(source,
+                 1u,
+                 start,
+                 out);
+    (void)fwrite(source + end,
+                 1u,
+                 read - end,
+                 out);
     (void)fclose(out);
 
     free(source);
@@ -292,15 +345,19 @@ terminator is spelled as the file spells its own: as the line above ends, or,
 at the top, as the line it goes before ends, so an empty line put into a CRLF
 file is CRLF too.
 */
-bool d_edit_insert_line(
+bool
+d_edit_insert_line(
     const char* _path,
     uint32_t    _line,
     const char* _text
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
-    if ( (!handle) || (_line == 0) || (!_text) )
+    if ( (!handle)    ||
+         (_line == 0) ||
+         (!_text) )
     {
         if (handle)
         {
@@ -310,11 +367,15 @@ bool d_edit_insert_line(
         return false;
     }
 
-    (void)fseek(handle, 0, SEEK_END);
+    (void)fseek(handle,
+                0,
+                SEEK_END);
 
     const long size = ftell(handle);
 
-    (void)fseek(handle, 0, SEEK_SET);
+    (void)fseek(handle,
+                0,
+                SEEK_SET);
 
     char* const source = malloc((size_t)size + 1u);
 
@@ -325,7 +386,10 @@ bool d_edit_insert_line(
         return false;
     }
 
-    const size_t read = fread(source, 1u, (size_t)size, handle);
+    const size_t read = fread(source,
+                              1u,
+                              (size_t)size,
+                              handle);
 
     (void)fclose(handle);
 
@@ -333,9 +397,11 @@ bool d_edit_insert_line(
     uint32_t at    = 1;
 
     // find the first byte of line `_line`, or the end for an append
-    while ( (at < _line) && (start < read) )
+    while ( (at < _line)   &&
+            (start < read) )
     {
-        while ( (start < read) && (source[start] != '\n') )
+        while ( (start < read)          &&
+                (source[start] != '\n') )
         {
             ++start;
         }
@@ -344,14 +410,16 @@ bool d_edit_insert_line(
         ++at;
     }
 
-    if ( (at != _line) || (start > read) )
+    if ( (at != _line)  ||
+         (start > read) )
     {
         free(source);
 
         return false;
     }
 
-    FILE* const out = fopen(_path, "wb");
+    FILE* const out = fopen(_path,
+                            "wb");
 
     if (!out)
     {
@@ -363,24 +431,41 @@ bool d_edit_insert_line(
     // the line above's terminator, or the next line's when there is none
     size_t next = start;
 
-    while ( (next < read) && (source[next] != '\n') )
+    while ( (next < read)          &&
+            (source[next] != '\n') )
     {
         ++next;
     }
 
     const bool crlf = (start > 0u)
-                    ? ( (start >= 2u) && (source[start - 2u] == '\r') )
-                    : ( (next < read) && (next > 0u) &&
+                    ? ( (start >= 2u)                &&
+                        (source[start - 2u] == '\r') )
+                    : ( (next < read)               &&
+                        (next > 0u)                 &&
                         (source[next - 1u] == '\r') );
 
     const char* const eol    = crlf ? "\r\n" : "\n";
     const size_t      length = strlen(_text);
-    bool              ok     = (fwrite(source, 1u, start, out) == start);
+    bool              ok     = (fwrite(source,
+                                       1u,
+                                       start,
+                                       out) == start);
 
-    ok = ok && (fwrite(_text, 1u, length, out) == length);
-    ok = ok && (fputs(eol, out) != EOF);
-    ok = ok && (fwrite(source + start, 1u, read - start, out) == read - start);
-    ok = (fclose(out) == 0) && ok;
+    ok = ( (ok)                    &&
+           (fwrite(_text,
+                   1u,
+                   length,
+                   out) == length) );
+    ok = ( (ok)                &&
+           (fputs(eol,
+                  out) != EOF) );
+    ok = ( (ok)                          &&
+           (fwrite(source + start,
+                   1u,
+                   read - start,
+                   out) == read - start) );
+    ok = ( (fclose(out) == 0) &&
+           (ok) );
 
     free(source);
 
@@ -396,23 +481,29 @@ bool d_edit_insert_line(
  *         opened, measured or read.
  */
 static
-char* d_internal_edit_load(
+char*
+d_internal_edit_load(
     const char* _path,
     size_t*     _out_size
 )
 {
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
         return NULL;
     }
 
-    (void)fseek(handle, 0, SEEK_END);
+    (void)fseek(handle,
+                0,
+                SEEK_END);
 
     const long size = ftell(handle);
 
-    (void)fseek(handle, 0, SEEK_SET);
+    (void)fseek(handle,
+                0,
+                SEEK_SET);
 
     char* const source = (size >= 0) ? malloc((size_t)size + 1u) : NULL;
 
@@ -424,7 +515,10 @@ char* d_internal_edit_load(
         return NULL;
     }
 
-    *_out_size = fread(source, 1u, (size_t)size, handle);
+    *_out_size = fread(source,
+                       1u,
+                       (size_t)size,
+                       handle);
     (void)fclose(handle);
 
     return source;
@@ -443,7 +537,8 @@ char* d_internal_edit_load(
  * continuation byte adds none.
  */
 static
-bool d_internal_edit_line_may_shift(
+bool
+d_internal_edit_line_may_shift(
     const char* _line,
     size_t      _length,
     int         _delta
@@ -492,7 +587,8 @@ bool d_internal_edit_line_may_shift(
  * @return true when the file has that line, or ends just before it.
  */
 static
-bool d_internal_edit_line_start(
+bool
+d_internal_edit_line_start(
     const char* _source,
     size_t      _size,
     uint32_t    _line,
@@ -536,7 +632,8 @@ bool d_internal_edit_line_start(
  * spaces alone, or of nothing, is written unchanged.
  */
 static
-bool d_internal_edit_shift(
+bool
+d_internal_edit_shift(
     const char* _source,
     size_t      _size,
     uint32_t    _first,
@@ -558,12 +655,16 @@ bool d_internal_edit_shift(
     if ( (ok) &&
          (_out) )
     {
-        ok = (fwrite(_source, 1u, begin, _out) == begin);
+        ok = (fwrite(_source,
+                     1u,
+                     begin,
+                     _out) == begin);
     }
 
     at = begin;
 
-    for (uint32_t line = _first; (ok) && (line <= _last); ++line)
+    for (uint32_t line = _first; ( (ok)            &&
+                                   (line <= _last) ); ++line)
     {
         const size_t start = at;
 
@@ -574,7 +675,8 @@ bool d_internal_edit_shift(
             break;
         }
 
-        while ( (at < _size) && (_source[at] != '\n') )
+        while ( (at < _size)          &&
+                (_source[at] != '\n') )
         {
             ++at;
         }
@@ -604,9 +706,11 @@ bool d_internal_edit_shift(
         {
             const size_t skip = (_delta < 0) ? (size_t)(-(long)_delta) : 0u;
 
-            for (int pad = 0; (ok) && (pad < _delta); ++pad)
+            for (int pad = 0; ( (ok)           &&
+                                (pad < _delta) ); ++pad)
             {
-                ok = (fputc(' ', _out) != EOF);
+                ok = (fputc(' ',
+                            _out) != EOF);
             }
 
             ok = ( (ok) &&
@@ -618,7 +722,10 @@ bool d_internal_edit_shift(
         else if ( (ok) &&
                   (_out) )
         {
-            ok = (fwrite(_source + start, 1u, at - start, _out) ==
+            ok = (fwrite(_source + start,
+                         1u,
+                         at - start,
+                         _out) ==
                   (at - start));
         }
     }
@@ -627,7 +734,10 @@ bool d_internal_edit_shift(
     if ( (ok) &&
          (_out) )
     {
-        ok = (fwrite(_source + at, 1u, _size - at, _out) == (_size - at));
+        ok = (fwrite(_source + at,
+                     1u,
+                     _size - at,
+                     _out) == (_size - at));
     }
 
     return ok;
@@ -640,7 +750,8 @@ terminator in one walk, then writes the file once: what came before, the
 new text with each `\n` spelled as the run's first line ended, the run's own
 last terminator, and what came after.
 */
-bool d_edit_replace_lines(
+bool
+d_edit_replace_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,
@@ -652,7 +763,8 @@ bool d_edit_replace_lines(
                            (_text)            &&
                            (_first != 0u)     &&
                            (_last >= _first) )
-                       ? d_internal_edit_load(_path, &size)
+                       ? d_internal_edit_load(_path,
+                                              &size)
                        : NULL;
     size_t      begin  = 0u;
     size_t      end    = 0u;
@@ -676,13 +788,16 @@ bool d_edit_replace_lines(
     }
 
     // how the run's first line ends spells every new line break
-    const char* first_end = memchr(source + begin, '\n', size - begin);
+    const char* first_end = memchr(source + begin,
+                                   '\n',
+                                   size - begin);
     const bool  crlf      = ( (first_end)                &&
                               (first_end > source + begin) &&
                               (first_end[-1] == '\r') );
 
     // the last line's text ends at its terminator, which is kept
-    while ( (end < size) && (source[end] != '\n') )
+    while ( (end < size)          &&
+            (source[end] != '\n') )
     {
         ++end;
     }
@@ -694,28 +809,42 @@ bool d_edit_replace_lines(
         --end;
     }
 
-    FILE* const  out    = fopen(_path, "wb");
+    FILE* const  out    = fopen(_path,
+                                "wb");
     const size_t length = strlen(_text);
     bool         ok     = (out != NULL);
 
-    ok = ok && (fwrite(source, 1u, begin, out) == begin);
+    ok = ( (ok)                   &&
+           (fwrite(source,
+                   1u,
+                   begin,
+                   out) == begin) );
 
-    for (size_t at = 0u; (ok) && (at < length); ++at)
+    for (size_t at = 0u; ( (ok)          &&
+                           (at < length) ); ++at)
     {
         if ( (_text[at] == '\n') &&
              (crlf) )
         {
-            ok = (fputc('\r', out) != EOF);
+            ok = (fputc('\r',
+                        out) != EOF);
         }
 
-        ok = ok && (fputc(_text[at], out) != EOF);
+        ok = ( (ok)                &&
+               (fputc(_text[at],
+                      out) != EOF) );
     }
 
-    ok = ok && (fwrite(source + end, 1u, size - end, out) == (size - end));
+    ok = ( (ok)                          &&
+           (fwrite(source + end,
+                   1u,
+                   size - end,
+                   out) == (size - end)) );
 
     if (out)
     {
-        ok = (fclose(out) == 0) && ok;
+        ok = ( (fclose(out) == 0) &&
+               (ok) );
     }
 
     free(source);
@@ -728,7 +857,8 @@ d_edit_may_shift_lines
   The same walk as d_edit_shift_lines, with nothing written, so the answer
 cannot differ from what the move would do.
 */
-bool d_edit_may_shift_lines(
+bool
+d_edit_may_shift_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,
@@ -736,7 +866,8 @@ bool d_edit_may_shift_lines(
 )
 {
     size_t      size   = 0u;
-    char* const source = (_path) ? d_internal_edit_load(_path, &size) : NULL;
+    char* const source = (_path) ? d_internal_edit_load(_path,
+                                                        &size) : NULL;
 
     if (!source)
     {
@@ -760,7 +891,8 @@ d_edit_shift_lines
   Asks first, in memory, so that a refused move leaves the file as it was,
 then writes the whole file once.
 */
-bool d_edit_shift_lines(
+bool
+d_edit_shift_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,
@@ -768,7 +900,8 @@ bool d_edit_shift_lines(
 )
 {
     size_t      size   = 0u;
-    char* const source = (_path) ? d_internal_edit_load(_path, &size) : NULL;
+    char* const source = (_path) ? d_internal_edit_load(_path,
+                                                        &size) : NULL;
 
     if (!source)
     {
@@ -788,7 +921,8 @@ bool d_edit_shift_lines(
         return false;
     }
 
-    FILE* const out = fopen(_path, "wb");
+    FILE* const out = fopen(_path,
+                            "wb");
     bool        ok  = (out != NULL);
 
     if (ok)
@@ -799,7 +933,8 @@ bool d_edit_shift_lines(
                                    _last,
                                    _delta,
                                    out);
-        ok = (fclose(out) == 0) && ok;
+        ok = ( (fclose(out) == 0) &&
+               (ok) );
     }
 
     free(source);

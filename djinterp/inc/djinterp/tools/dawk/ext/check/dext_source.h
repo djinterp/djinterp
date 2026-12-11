@@ -44,9 +44,11 @@ TABLE OF CONTENTS
 // 1.1    Building
 //------------------------------------------------------------------------------
 // whether a path names C or C++ source or a header, by its extension
-bool d_ext_source_accepts(
+bool
+d_ext_source_accepts(
     const char* _path
 );
+
 /**
  * @brief Reports whether a file's text carries the generator marker.
  *
@@ -58,10 +60,12 @@ bool d_ext_source_accepts(
  * @param[in] _length  its length in bytes.
  * @return `true` if the marker is present, `false` otherwise.
  */
-bool d_ext_source_generated(
+bool
+d_ext_source_generated(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Reads a C or C++ file and builds its source tree beneath a file node.
  *
@@ -82,7 +86,8 @@ bool d_ext_source_generated(
  *         `D_DSS_NO_INDEX` when the file was not read, was generated, or is
  *         not C or C++.
  */
-uint32_t d_ext_source_build(
+uint32_t
+d_ext_source_build(
     struct dj_node_tree*        _tree,
     uint32_t                    _file,
     const char*                 _path,

@@ -62,13 +62,13 @@ struct dj_internal_binding
 //   the rules defined in it, by their index.
 struct dj_internal_env
 {
-    size_t                     parent;
+    size_t                      parent;
     struct dj_internal_binding* bindings;
-    size_t                     binding_count;
-    size_t                     binding_capacity;
-    size_t*                    rules;
-    size_t                     rule_count;
-    size_t                     rule_capacity;
+    size_t                      binding_count;
+    size_t                      binding_capacity;
+    size_t*                     rules;
+    size_t                      rule_count;
+    size_t                      rule_capacity;
 };
 
 // 1.2.3
@@ -109,16 +109,16 @@ struct dj_internal_list
 //   ninja counts them.
 struct dj_internal_edge
 {
-    size_t                 rule;
-    size_t                 env;
-    size_t                 pool;
-    size_t                 file;
-    size_t                 statement;
+    size_t                  rule;
+    size_t                  env;
+    size_t                  pool;
+    size_t                  file;
+    size_t                  statement;
     struct dj_internal_list outputs;
-    size_t                 implicit_outputs;
+    size_t                  implicit_outputs;
     struct dj_internal_list inputs;
-    size_t                 implicit;
-    size_t                 order_only;
+    size_t                  implicit;
+    size_t                  order_only;
     struct dj_internal_list validations;
     struct dj_internal_list sections[6];
 };
@@ -128,8 +128,8 @@ struct dj_internal_edge
 //   struct: a path of the build, and the edges about it.
 struct dj_internal_node
 {
-    char*                  path;
-    size_t                 in_edge;
+    char*                   path;
+    size_t                  in_edge;
     struct dj_internal_list out_edges;
     struct dj_internal_list validation_edges;
 };
@@ -139,9 +139,9 @@ struct dj_internal_node
 //   struct: a file read, its text and its records.
 struct dj_internal_file
 {
-    char*          path;
-    char*          text;
-    size_t         length;
+    char*           path;
+    char*           text;
+    size_t          length;
     struct dj_ninja records;
 };
 
@@ -151,38 +151,38 @@ struct dj_internal_file
 struct dj_ninja_graph
 {
     struct dj_internal_file* files;
-    size_t                  file_count;
-    size_t                  file_capacity;
+    size_t                   file_count;
+    size_t                   file_capacity;
     struct dj_internal_env*  envs;
-    size_t                  env_count;
-    size_t                  env_capacity;
+    size_t                   env_count;
+    size_t                   env_capacity;
     struct dj_internal_rule* rules;
-    size_t                  rule_count;
-    size_t                  rule_capacity;
+    size_t                   rule_count;
+    size_t                   rule_capacity;
     struct dj_internal_pool* pools;
-    size_t                  pool_count;
-    size_t                  pool_capacity;
+    size_t                   pool_count;
+    size_t                   pool_capacity;
     struct dj_internal_edge* edges;
-    size_t                  edge_count;
-    size_t                  edge_capacity;
+    size_t                   edge_count;
+    size_t                   edge_capacity;
     struct dj_internal_node* nodes;
-    size_t                  node_count;
-    size_t                  node_capacity;
-    size_t*                 table;
-    size_t                  table_size;
+    size_t                   node_count;
+    size_t                   node_capacity;
+    size_t*                  table;
+    size_t                   table_size;
     struct dj_internal_list  defaults;
     struct dj_internal_list  roots;
     struct dj_internal_list  top_rules;
-    char**                  warnings;
-    size_t                  warning_count;
-    size_t                  warning_capacity;
-    char*                   directory;
-    char                    version[32];
-    int                     major;
-    int                     minor;
-    bool                    win32;
-    bool                    failed;
-    char                    problem[768];
+    char**                   warnings;
+    size_t                   warning_count;
+    size_t                   warning_capacity;
+    char*                    directory;
+    char                     version[32];
+    int                      major;
+    int                      minor;
+    bool                     win32;
+    bool                     failed;
+    char                     problem[768];
 };
 
 // 1.2.10
@@ -193,14 +193,14 @@ struct dj_ninja_graph
 struct dj_internal_edge_env
 {
     const struct dj_ninja_graph* graph;
-    size_t                      edge;
-    bool                        escape;
-    bool                        recursive;
-    const char*                 stack[64];
-    size_t                      lengths[64];
-    size_t                      depth;
-    bool                        failed;
-    char                        problem[512];
+    size_t                       edge;
+    bool                         escape;
+    bool                         recursive;
+    const char*                  stack[64];
+    size_t                       lengths[64];
+    size_t                       depth;
+    bool                         failed;
+    char                         problem[512];
 };
 
 
@@ -214,7 +214,8 @@ d_internal_reserve
 memory runs out.
 */
 static
-bool d_internal_reserve(
+bool
+d_internal_reserve(
     struct dj_internal_buffer* _buffer,
     size_t                     _more
 )
@@ -239,7 +240,8 @@ bool d_internal_reserve(
         wanted *= 2u;
     }
 
-    char* const grown = realloc(_buffer->text, wanted);
+    char* const grown = realloc(_buffer->text,
+                                wanted);
 
     // memory that ran out fails the buffer
     if (!grown)
@@ -260,14 +262,16 @@ d_internal_add, d_internal_add_char
   Appends to a buffer.
 */
 static
-bool d_internal_add(
+bool
+d_internal_add(
     struct dj_internal_buffer* _buffer,
     const char*                _text,
     size_t                     _length
 )
 {
     // room for it
-    if (!d_internal_reserve(_buffer, _length))
+    if (!d_internal_reserve(_buffer,
+                            _length))
     {
         return false;
     }
@@ -275,7 +279,9 @@ bool d_internal_add(
     // the text, when there is any
     if (_length > 0u)
     {
-        memcpy(&_buffer->text[_buffer->length], _text, _length);
+        memcpy(&_buffer->text[_buffer->length],
+               _text,
+               _length);
     }
 
     _buffer->length                += _length;
@@ -285,12 +291,15 @@ bool d_internal_add(
 }
 
 static
-bool d_internal_add_char(
+bool
+d_internal_add_char(
     struct dj_internal_buffer* _buffer,
     char                       _c
 )
 {
-    return d_internal_add(_buffer, &_c, 1u);
+    return d_internal_add(_buffer,
+                          &_c,
+                          1u);
 }
 
 /*
@@ -299,7 +308,8 @@ d_internal_take
 the text freed, for one that failed.
 */
 static
-char* d_internal_take(
+char*
+d_internal_take(
     struct dj_internal_buffer* _buffer
 )
 {
@@ -313,7 +323,8 @@ char* d_internal_take(
 
     // an empty one, its terminator
     if ( (!_buffer->text) &&
-         (!d_internal_reserve(_buffer, 0u)) )
+         (!d_internal_reserve(_buffer,
+                              0u)) )
     {
         return NULL;
     }
@@ -328,7 +339,8 @@ d_internal_copy
   A string of its own.
 */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -338,7 +350,9 @@ char* d_internal_copy(
     // a copy that cannot be made is NULL
     if (copy)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
         copy[_length] = '\0';
     }
 
@@ -350,7 +364,8 @@ d_internal_push
   Adds an index to a list.
 */
 static
-bool d_internal_push(
+bool
+d_internal_push(
     struct dj_internal_list* _list,
     size_t                   _item
 )
@@ -383,7 +398,8 @@ d_internal_grow
   Room for one more record in an array that doubles as it fills.
 */
 static
-bool d_internal_grow(
+bool
+d_internal_grow(
     void**  _array,
     size_t* _capacity,
     size_t  _count,
@@ -397,7 +413,8 @@ bool d_internal_grow(
     }
 
     const size_t wanted = (*_capacity > 0u) ? (*_capacity * 2u) : 8u;
-    void* const  grown  = realloc(*_array, wanted * _size);
+    void* const  grown  = realloc(*_array,
+                                  wanted * _size);
 
     // memory that ran out
     if (!grown)
@@ -416,7 +433,8 @@ d_internal_same
   Whether two spans hold the same bytes.
 */
 static
-bool d_internal_same(
+bool
+d_internal_same(
     const char* _left,
     size_t      _left_length,
     const char* _right,
@@ -425,7 +443,9 @@ bool d_internal_same(
 {
     return ( (_left_length == _right_length) &&
              ( (_left_length == 0u) ||
-               (memcmp(_left, _right, _left_length) == 0) ) );
+               (memcmp(_left,
+                       _right,
+                       _left_length) == 0) ) );
 }
 
 
@@ -438,7 +458,8 @@ d_internal_fail
   Says why loading failed, and gives false; the first failure stands.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_ninja_graph* _graph,
     const char*            _message
 )
@@ -447,7 +468,9 @@ bool d_internal_fail(
     if (!_graph->failed)
     {
         _graph->failed = true;
-        (void)snprintf(_graph->problem, sizeof(_graph->problem), "%s",
+        (void)snprintf(_graph->problem,
+                       sizeof(_graph->problem),
+                       "%s",
                        _message);
     }
 
@@ -460,19 +483,25 @@ d_internal_fail_at
 the message.
 */
 static
-bool d_internal_fail_at(
+bool
+d_internal_fail_at(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _line,
     const char*            _message
 )
 {
-    char text[768];
+    char text[768] = {0};
 
-    (void)snprintf(text, sizeof(text), "%s:%zu: %s",
-                   _graph->files[_file].path, _line, _message);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%s:%zu: %s",
+                   _graph->files[_file].path,
+                   _line,
+                   _message);
 
-    return d_internal_fail(_graph, text);
+    return d_internal_fail(_graph,
+                           text);
 }
 
 /*
@@ -480,25 +509,31 @@ d_internal_warn
   Keeps a warning, as ninja would print it.
 */
 static
-bool d_internal_warn(
+bool
+d_internal_warn(
     struct dj_ninja_graph* _graph,
     const char*            _message
 )
 {
     // room for one more
-    if (!d_internal_grow((void**)&_graph->warnings, &_graph->warning_capacity,
-                         _graph->warning_count, sizeof(*_graph->warnings)))
+    if (!d_internal_grow((void**)&_graph->warnings,
+                         &_graph->warning_capacity,
+                         _graph->warning_count,
+                         sizeof(*_graph->warnings)))
     {
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     _graph->warnings[_graph->warning_count] =
-        d_internal_copy(_message, strlen(_message));
+        d_internal_copy(_message,
+                        strlen(_message));
 
     // a warning that cannot be kept
     if (!_graph->warnings[_graph->warning_count])
     {
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     _graph->warning_count++;
@@ -511,23 +546,29 @@ d_internal_new_env
   A scope within another, or at the top; D_NINJA_NONE when memory runs out.
 */
 static
-size_t d_internal_new_env(
+size_t
+d_internal_new_env(
     struct dj_ninja_graph* _graph,
     size_t                 _parent
 )
 {
     // room for one more
-    if (!d_internal_grow((void**)&_graph->envs, &_graph->env_capacity,
-                         _graph->env_count, sizeof(*_graph->envs)))
+    if (!d_internal_grow((void**)&_graph->envs,
+                         &_graph->env_capacity,
+                         _graph->env_count,
+                         sizeof(*_graph->envs)))
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
 
         return D_NINJA_NONE;
     }
 
     struct dj_internal_env* const env = &_graph->envs[_graph->env_count];
 
-    memset(env, 0, sizeof(*env));
+    memset(env,
+           0,
+           sizeof(*env));
     env->parent = _parent;
 
     return _graph->env_count++;
@@ -538,7 +579,8 @@ d_internal_find_binding
   A scope's own binding of a name, or NULL.
 */
 static
-const struct dj_internal_binding* d_internal_find_binding(
+const struct dj_internal_binding*
+d_internal_find_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _env,
     const char*                  _name,
@@ -552,7 +594,9 @@ const struct dj_internal_binding* d_internal_find_binding(
     {
         // the name's
         if (d_internal_same(env->bindings[at].name,
-                            strlen(env->bindings[at].name), _name, _length))
+                            strlen(env->bindings[at].name),
+                            _name,
+                            _length))
         {
             return &env->bindings[at];
         }
@@ -567,7 +611,8 @@ d_internal_bind
 taken.
 */
 static
-bool d_internal_bind(
+bool
+d_internal_bind(
     struct dj_ninja_graph* _graph,
     size_t                 _env,
     const char*            _name,
@@ -580,7 +625,8 @@ bool d_internal_bind(
     // a value that could not be made
     if (!_value)
     {
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     // a name bound already takes the new value
@@ -588,7 +634,9 @@ bool d_internal_bind(
     {
         // the name's
         if (d_internal_same(env->bindings[at].name,
-                            strlen(env->bindings[at].name), _name, _length))
+                            strlen(env->bindings[at].name),
+                            _name,
+                            _length))
         {
             free(env->bindings[at].value);
             env->bindings[at].value = _value;
@@ -597,17 +645,21 @@ bool d_internal_bind(
         }
     }
 
-    char* const name = d_internal_copy(_name, _length);
+    char* const name = d_internal_copy(_name,
+                                       _length);
 
     // room for one more, and its name
     if ( (!name) ||
-         (!d_internal_grow((void**)&env->bindings, &env->binding_capacity,
-                           env->binding_count, sizeof(*env->bindings))) )
+         (!d_internal_grow((void**)&env->bindings,
+                           &env->binding_capacity,
+                           env->binding_count,
+                           sizeof(*env->bindings))) )
     {
         free(name);
         free(_value);
 
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     env->bindings[env->binding_count].name  = name;
@@ -623,7 +675,8 @@ d_internal_lookup
 LookupVariable finds it; "" for none.
 */
 static
-const char* d_internal_lookup(
+const char*
+d_internal_lookup(
     const struct dj_ninja_graph* _graph,
     size_t                       _env,
     const char*                  _name,
@@ -636,7 +689,10 @@ const char* d_internal_lookup(
     while (env != D_NINJA_NONE)
     {
         const struct dj_internal_binding* const binding =
-            d_internal_find_binding(_graph, env, _name, _length);
+            d_internal_find_binding(_graph,
+                                    env,
+                                    _name,
+                                    _length);
 
         // the nearest binding
         if (binding)
@@ -655,7 +711,8 @@ d_internal_rule_in
   A rule a scope defines itself, by its name, or D_NINJA_NONE.
 */
 static
-size_t d_internal_rule_in(
+size_t
+d_internal_rule_in(
     const struct dj_ninja_graph* _graph,
     size_t                       _env,
     const char*                  _name,
@@ -670,7 +727,10 @@ size_t d_internal_rule_in(
         const char* const name = _graph->rules[env->rules[at]].name;
 
         // the name's
-        if (d_internal_same(name, strlen(name), _name, _length))
+        if (d_internal_same(name,
+                            strlen(name),
+                            _name,
+                            _length))
         {
             return env->rules[at];
         }
@@ -684,7 +744,8 @@ d_internal_find_rule
   A rule through a scope and those about it, as LookupRule finds it.
 */
 static
-size_t d_internal_find_rule(
+size_t
+d_internal_find_rule(
     const struct dj_ninja_graph* _graph,
     size_t                       _env,
     const char*                  _name,
@@ -696,7 +757,10 @@ size_t d_internal_find_rule(
     // each scope out to the top
     while (env != D_NINJA_NONE)
     {
-        const size_t rule = d_internal_rule_in(_graph, env, _name, _length);
+        const size_t rule = d_internal_rule_in(_graph,
+                                               env,
+                                               _name,
+                                               _length);
 
         // the nearest
         if (rule != D_NINJA_NONE)
@@ -715,7 +779,8 @@ d_internal_add_rule
   A rule defined in a scope.
 */
 static
-bool d_internal_add_rule(
+bool
+d_internal_add_rule(
     struct dj_ninja_graph* _graph,
     size_t                 _env,
     const char*            _name,
@@ -724,19 +789,25 @@ bool d_internal_add_rule(
     size_t                 _statement
 )
 {
-    struct dj_internal_env* const env  = &_graph->envs[_env];
-    char* const                  name = d_internal_copy(_name, _length);
+    struct dj_internal_env* const env = &_graph->envs[_env];
+    char* const                  name = d_internal_copy(_name,
+                                                        _length);
 
     // room for it, in the build and in its scope
     if ( (!name) ||
-         (!d_internal_grow((void**)&_graph->rules, &_graph->rule_capacity,
-                           _graph->rule_count, sizeof(*_graph->rules))) ||
-         (!d_internal_grow((void**)&env->rules, &env->rule_capacity,
-                           env->rule_count, sizeof(*env->rules))) )
+         (!d_internal_grow((void**)&_graph->rules,
+                           &_graph->rule_capacity,
+                           _graph->rule_count,
+                           sizeof(*_graph->rules))) ||
+         (!d_internal_grow((void**)&env->rules,
+                           &env->rule_capacity,
+                           env->rule_count,
+                           sizeof(*env->rules))) )
     {
         free(name);
 
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     struct dj_internal_rule* const rule = &_graph->rules[_graph->rule_count];
@@ -755,7 +826,8 @@ d_internal_find_pool
   A pool by its name, or D_NINJA_NONE.
 */
 static
-size_t d_internal_find_pool(
+size_t
+d_internal_find_pool(
     const struct dj_ninja_graph* _graph,
     const char*                  _name,
     size_t                       _length
@@ -766,7 +838,9 @@ size_t d_internal_find_pool(
     {
         // the name's
         if (d_internal_same(_graph->pools[at].name,
-                            strlen(_graph->pools[at].name), _name, _length))
+                            strlen(_graph->pools[at].name),
+                            _name,
+                            _length))
         {
             return at;
         }
@@ -780,23 +854,28 @@ d_internal_add_pool
   A pool of a depth.
 */
 static
-bool d_internal_add_pool(
+bool
+d_internal_add_pool(
     struct dj_ninja_graph* _graph,
     const char*            _name,
     size_t                 _length,
     int                    _depth
 )
 {
-    char* const name = d_internal_copy(_name, _length);
+    char* const name = d_internal_copy(_name,
+                                       _length);
 
     // room for it
     if ( (!name) ||
-         (!d_internal_grow((void**)&_graph->pools, &_graph->pool_capacity,
-                           _graph->pool_count, sizeof(*_graph->pools))) )
+         (!d_internal_grow((void**)&_graph->pools,
+                           &_graph->pool_capacity,
+                           _graph->pool_count,
+                           sizeof(*_graph->pools))) )
     {
         free(name);
 
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     _graph->pools[_graph->pool_count].name  = name;
@@ -816,7 +895,8 @@ d_internal_hash
   FNV-1a over a path's bytes.
 */
 static
-size_t d_internal_hash(
+size_t
+d_internal_hash(
     const char* _text,
     size_t      _length
 )
@@ -838,14 +918,16 @@ d_internal_slot
   Where a path stands in the table, or the empty slot it would take.
 */
 static
-size_t d_internal_slot(
+size_t
+d_internal_slot(
     const struct dj_ninja_graph* _graph,
     const char*                  _path,
     size_t                       _length
 )
 {
     const size_t mask = _graph->table_size - 1u;
-    size_t       slot = d_internal_hash(_path, _length) & mask;
+    size_t       slot = d_internal_hash(_path,
+                                        _length) & mask;
 
     // each slot from the path's, until its node or an empty one
     while (_graph->table[slot] != D_NINJA_NONE)
@@ -853,7 +935,10 @@ size_t d_internal_slot(
         const char* const path = _graph->nodes[_graph->table[slot]].path;
 
         // the path's own
-        if (d_internal_same(path, strlen(path), _path, _length))
+        if (d_internal_same(path,
+                            strlen(path),
+                            _path,
+                            _length))
         {
             return slot;
         }
@@ -869,7 +954,8 @@ d_internal_rehash
   A table twice the size, every node in it again.
 */
 static
-bool d_internal_rehash(
+bool
+d_internal_rehash(
     struct dj_ninja_graph* _graph
 )
 {
@@ -880,7 +966,8 @@ bool d_internal_rehash(
     // memory that ran out
     if (!table)
     {
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
     free(_graph->table);
@@ -898,7 +985,9 @@ bool d_internal_rehash(
     {
         const char* const path = _graph->nodes[at].path;
 
-        table[d_internal_slot(_graph, path, strlen(path))] = at;
+        table[d_internal_slot(_graph,
+                              path,
+                              strlen(path))] = at;
     }
 
     return true;
@@ -909,7 +998,8 @@ d_internal_lookup_node
   The node of a canonical path, or D_NINJA_NONE.
 */
 static
-size_t d_internal_lookup_node(
+size_t
+d_internal_lookup_node(
     const struct dj_ninja_graph* _graph,
     const char*                  _path,
     size_t                       _length
@@ -921,7 +1011,9 @@ size_t d_internal_lookup_node(
         return D_NINJA_NONE;
     }
 
-    return _graph->table[d_internal_slot(_graph, _path, _length)];
+    return _graph->table[d_internal_slot(_graph,
+                                         _path,
+                                         _length)];
 }
 
 /*
@@ -930,13 +1022,16 @@ d_internal_get_node
 it; D_NINJA_NONE when memory runs out.
 */
 static
-size_t d_internal_get_node(
+size_t
+d_internal_get_node(
     struct dj_ninja_graph* _graph,
     const char*            _path,
     size_t                 _length
 )
 {
-    const size_t found = d_internal_lookup_node(_graph, _path, _length);
+    const size_t found = d_internal_lookup_node(_graph,
+                                                _path,
+                                                _length);
 
     // a node already
     if (found != D_NINJA_NONE)
@@ -945,31 +1040,40 @@ size_t d_internal_get_node(
     }
 
     // a table with room to spare, and room for one more node
-    if ( ( ((_graph->node_count + 1u) * 2u) > _graph->table_size &&
-           (!d_internal_rehash(_graph)) ) ||
-         (!d_internal_grow((void**)&_graph->nodes, &_graph->node_capacity,
-                           _graph->node_count, sizeof(*_graph->nodes))) )
+    if ( ( (((_graph->node_count + 1u) * 2u) > _graph->table_size) &&
+           (!d_internal_rehash(_graph)) )           ||
+         (!d_internal_grow((void**)&_graph->nodes,
+                           &_graph->node_capacity,
+                           _graph->node_count,
+                           sizeof(*_graph->nodes))) )
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
 
         return D_NINJA_NONE;
     }
 
     struct dj_internal_node* const node = &_graph->nodes[_graph->node_count];
 
-    memset(node, 0, sizeof(*node));
-    node->path    = d_internal_copy(_path, _length);
+    memset(node,
+           0,
+           sizeof(*node));
+    node->path    = d_internal_copy(_path,
+                                    _length);
     node->in_edge = D_NINJA_NONE;
 
     // a path that cannot be kept
     if (!node->path)
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
 
         return D_NINJA_NONE;
     }
 
-    _graph->table[d_internal_slot(_graph, _path, _length)] =
+    _graph->table[d_internal_slot(_graph,
+                                  _path,
+                                  _length)] =
         _graph->node_count;
 
     return _graph->node_count++;
@@ -985,19 +1089,23 @@ d_internal_add_text_piece
   A text piece's text, decoded, appended.
 */
 static
-bool d_internal_add_text_piece(
+bool
+d_internal_add_text_piece(
     const struct dj_ninja*       _ninja,
     const struct dj_ninja_piece* _piece,
     struct dj_internal_buffer*   _out
 )
 {
     // room for the piece, which decoding never lengthens
-    if (!d_internal_reserve(_out, _piece->end - _piece->start))
+    if (!d_internal_reserve(_out,
+                            _piece->end - _piece->start))
     {
         return false;
     }
 
-    _out->length += d_ninja_text_of(_ninja, _piece, &_out->text[_out->length]);
+    _out->length += d_ninja_text_of(_ninja,
+                                    _piece,
+                                    &_out->text[_out->length]);
 
     return true;
 }
@@ -1008,7 +1116,8 @@ d_internal_evaluate
 BindingEnv; the caller frees it.
 */
 static
-char* d_internal_evaluate(
+char*
+d_internal_evaluate(
     const struct dj_ninja_graph* _graph,
     size_t                       _file,
     size_t                       _value,
@@ -1028,16 +1137,21 @@ char* d_internal_evaluate(
         // a table of the two kinds
         if (piece->kind == D_NINJA_TEXT)
         {
-            (void)d_internal_add_text_piece(ninja, piece, &out);
+            (void)d_internal_add_text_piece(ninja,
+                                            piece,
+                                            &out);
         }
         else
         {
             const char* const found =
-                d_internal_lookup(_graph, _env,
+                d_internal_lookup(_graph,
+                                  _env,
                                   &ninja->text[piece->name_start],
                                   piece->name_end - piece->name_start);
 
-            (void)d_internal_add(&out, found, strlen(found));
+            (void)d_internal_add(&out,
+                                 found,
+                                 strlen(found));
         }
     }
 
@@ -1050,7 +1164,8 @@ d_internal_rule_value
 statement: its file and value, or false for none.
 */
 static
-bool d_internal_rule_value(
+bool
+d_internal_rule_value(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule,
     const char*                  _name,
@@ -1059,7 +1174,7 @@ bool d_internal_rule_value(
 )
 {
     const struct dj_internal_rule* const rule  = &_graph->rules[_rule];
-    bool                                found = false;
+    bool                                 found = false;
 
     // phony binds nothing
     if (rule->phony)
@@ -1080,7 +1195,8 @@ bool d_internal_rule_value(
 
         // the name's
         if (d_internal_same(&ninja->text[binding->name_start],
-                            binding->name_end - binding->name_start, _name,
+                            binding->name_end - binding->name_start,
+                            _name,
                             _length))
         {
             *_out_value = binding->value;
@@ -1097,7 +1213,8 @@ d_internal_path_list
 shell-escaped when asked, as MakePathList writes them.
 */
 static
-bool d_internal_path_list(
+bool
+d_internal_path_list(
     const struct dj_internal_edge_env* _env,
     const struct dj_internal_list*     _list,
     size_t                             _from,
@@ -1117,22 +1234,30 @@ bool d_internal_path_list(
         // a separator between two
         if (at > _from)
         {
-            (void)d_internal_add_char(_out, _separator);
+            (void)d_internal_add_char(_out,
+                                      _separator);
         }
 
         // as it stands, or escaped
         if (!_env->escape)
         {
-            (void)d_internal_add(_out, path, length);
+            (void)d_internal_add(_out,
+                                 path,
+                                 length);
         }
         else
         {
             size_t      used    = 0;
-            char* const escaped = d_ninja_shell_escape(path, length,
-                                                       graph->win32, &used);
+            char* const escaped = d_ninja_shell_escape(path,
+                                                       length,
+                                                       graph->win32,
+                                                       &used);
 
-            (void)d_internal_add(_out, escaped, used);
-            _out->failed = (_out->failed) || (!escaped);
+            (void)d_internal_add(_out,
+                                 escaped,
+                                 used);
+            _out->failed = ( (_out->failed) ||
+                             (!escaped) );
             free(escaped);
         }
     }
@@ -1141,7 +1266,8 @@ bool d_internal_path_list(
 }
 
 static
-bool d_internal_edge_lookup(
+bool
+d_internal_edge_lookup(
     struct dj_internal_edge_env* _env,
     const char*                  _name,
     size_t                       _length,
@@ -1154,7 +1280,8 @@ d_internal_edge_evaluate
 up as EdgeEnv looks one up.
 */
 static
-bool d_internal_edge_evaluate(
+bool
+d_internal_edge_evaluate(
     struct dj_internal_edge_env* _env,
     size_t                       _file,
     size_t                       _value,
@@ -1166,7 +1293,8 @@ bool d_internal_edge_evaluate(
     const struct dj_ninja_value* const value = &ninja->values[_value];
 
     // each piece: text, or a variable looked up in the edge's sense
-    for (size_t at = 0; (!_env->failed) && (at < value->piece_count); ++at)
+    for (size_t at = 0; ( (!_env->failed)           &&
+                          (at < value->piece_count) ); ++at)
     {
         const struct dj_ninja_piece* const piece =
             &ninja->pieces[value->first_piece + at];
@@ -1174,7 +1302,9 @@ bool d_internal_edge_evaluate(
         // a table of the two kinds
         if (piece->kind == D_NINJA_TEXT)
         {
-            (void)d_internal_add_text_piece(ninja, piece, _out);
+            (void)d_internal_add_text_piece(ninja,
+                                            piece,
+                                            _out);
         }
         else
         {
@@ -1185,7 +1315,8 @@ bool d_internal_edge_evaluate(
         }
     }
 
-    return ( (!_env->failed) && (!_out->failed) );
+    return ( (!_env->failed) &&
+             (!_out->failed) );
 }
 
 /*
@@ -1194,7 +1325,8 @@ d_internal_cycle
 written as ninja writes one, and the evaluation fails.
 */
 static
-bool d_internal_cycle(
+bool
+d_internal_cycle(
     struct dj_internal_edge_env* _env,
     const char*                  _name,
     size_t                       _length
@@ -1206,7 +1338,9 @@ bool d_internal_cycle(
     for (size_t at = 0; at < _env->depth; ++at)
     {
         // the name's
-        if (d_internal_same(_env->stack[at], _env->lengths[at], _name,
+        if (d_internal_same(_env->stack[at],
+                            _env->lengths[at],
+                            _name,
                             _length))
         {
             from = at;
@@ -1220,23 +1354,30 @@ bool d_internal_cycle(
         return false;
     }
 
-    size_t used = (size_t)snprintf(_env->problem, sizeof(_env->problem),
+    size_t used = (size_t)snprintf(_env->problem,
+                                   sizeof(_env->problem),
                                    "cycle in rule variables: ");
 
     // each name from it, then the name again
-    for (size_t at = from; (at < _env->depth) && (used < sizeof(_env->problem));
+    for (size_t at = from; ( (at < _env->depth)             &&
+                             (used < sizeof(_env->problem)) );
          ++at)
     {
         used += (size_t)snprintf(&_env->problem[used],
-                                 sizeof(_env->problem) - used, "%.*s -> ",
-                                 (int)_env->lengths[at], _env->stack[at]);
+                                 sizeof(_env->problem) - used,
+                                 "%.*s -> ",
+                                 (int)_env->lengths[at],
+                                 _env->stack[at]);
     }
 
     // the name that closes it
     if (used < sizeof(_env->problem))
     {
-        (void)snprintf(&_env->problem[used], sizeof(_env->problem) - used,
-                       "%.*s", (int)_length, _name);
+        (void)snprintf(&_env->problem[used],
+                       sizeof(_env->problem) - used,
+                       "%.*s",
+                       (int)_length,
+                       _name);
     }
 
     _env->failed = true;
@@ -1251,7 +1392,8 @@ binding, else the rule's value evaluated in the edge's sense, else the
 scopes about it.
 */
 static
-bool d_internal_fallback(
+bool
+d_internal_fallback(
     struct dj_internal_edge_env* _env,
     const char*                  _name,
     size_t                       _length,
@@ -1263,26 +1405,37 @@ bool d_internal_fallback(
     const struct dj_ninja_graph* const  graph = _env->graph;
     const struct dj_internal_edge* const edge = &graph->edges[_env->edge];
     const struct dj_internal_binding* const own =
-        d_internal_find_binding(graph, edge->env, _name, _length);
+        d_internal_find_binding(graph,
+                                edge->env,
+                                _name,
+                                _length);
 
     // a table of where the value comes from: the scope, the rule, the
     // scopes about it
     if (own)
     {
-        return d_internal_add(_out, own->value, strlen(own->value));
+        return d_internal_add(_out,
+                              own->value,
+                              strlen(own->value));
     }
     else if (_has_value)
     {
-        return d_internal_edge_evaluate(_env, graph->rules[edge->rule].file,
-                                        _value, _out);
+        return d_internal_edge_evaluate(_env,
+                                        graph->rules[edge->rule].file,
+                                        _value,
+                                        _out);
     }
     else if (graph->envs[edge->env].parent != D_NINJA_NONE)
     {
         const char* const found =
-            d_internal_lookup(graph, graph->envs[edge->env].parent, _name,
+            d_internal_lookup(graph,
+                              graph->envs[edge->env].parent,
+                              _name,
                               _length);
 
-        return d_internal_add(_out, found, strlen(found));
+        return d_internal_add(_out,
+                              found,
+                              strlen(found));
     }
 
     return true;
@@ -1297,7 +1450,8 @@ with the fallback.
   Long as it is ninja's own order of lookups, each a step.
 */
 static
-bool d_internal_edge_lookup(
+bool
+d_internal_edge_lookup(
     struct dj_internal_edge_env* _env,
     const char*                  _name,
     size_t                       _length,
@@ -1306,44 +1460,67 @@ bool d_internal_edge_lookup(
 {
     const struct dj_ninja_graph* const   graph = _env->graph;
     const struct dj_internal_edge* const edge  = &graph->edges[_env->edge];
-    const size_t                        count = edge->inputs.count;
-    const size_t                        taken = edge->implicit +
-                                                edge->order_only;
-    const size_t                        plain = (count > taken)
-                                                    ? (count - taken) : 0u;
-    size_t                              value = 0;
+    const size_t                         count = edge->inputs.count;
+    const size_t                         taken = edge->implicit +
+                                                 edge->order_only;
+    const size_t                         plain = (count > taken)
+                                                     ? (count - taken) : 0u;
+    size_t                               value = 0;
 
     // a table of the names an edge's paths give
-    if ( (d_internal_same(_name, _length, "in", 2u)) ||
-         (d_internal_same(_name, _length, "in_newline", 10u)) )
+    if ( (d_internal_same(_name,
+                          _length,
+                          "in",
+                          2u)) ||
+         (d_internal_same(_name,
+                          _length,
+                          "in_newline",
+                          10u)) )
     {
-        return d_internal_path_list(_env, &edge->inputs, 0u, plain,
-                                    (_length == 2u) ? ' ' : '\n', _out);
+        return d_internal_path_list(_env,
+                                    &edge->inputs,
+                                    0u,
+                                    plain,
+                                    (_length == 2u) ? ' ' : '\n',
+                                    _out);
     }
-    else if (d_internal_same(_name, _length, "out", 3u))
+    else if (d_internal_same(_name,
+                             _length,
+                             "out",
+                             3u))
     {
-        return d_internal_path_list(_env, &edge->outputs, 0u,
+        return d_internal_path_list(_env,
+                                    &edge->outputs,
+                                    0u,
                                     edge->outputs.count -
                                         edge->implicit_outputs,
-                                    ' ', _out);
+                                    ' ',
+                                    _out);
     }
 
     // a name being evaluated already is a cycle
     if ( (_env->recursive) &&
-         (d_internal_cycle(_env, _name, _length)) )
+         (d_internal_cycle(_env,
+                           _name,
+                           _length)) )
     {
         return false;
     }
 
-    const bool has    = d_internal_rule_value(graph, edge->rule, _name,
-                                              _length, &value);
-    const bool record = (_env->recursive) && (has);
+    const bool has    = d_internal_rule_value(graph,
+                                              edge->rule,
+                                              _name,
+                                              _length,
+                                              &value);
+    const bool record = ( (_env->recursive) &&
+                          (has) );
 
     // a nesting too deep to keep is refused, as no cycle could be seen
     if ( (record) &&
          (_env->depth >= (sizeof(_env->stack) / sizeof(_env->stack[0]))) )
     {
-        (void)snprintf(_env->problem, sizeof(_env->problem),
+        (void)snprintf(_env->problem,
+                       sizeof(_env->problem),
                        "rule variables nested too deeply");
         _env->failed = true;
 
@@ -1360,7 +1537,11 @@ bool d_internal_edge_lookup(
 
     _env->recursive = true;
 
-    const bool ok = d_internal_fallback(_env, _name, _length, has, value,
+    const bool ok = d_internal_fallback(_env,
+                                        _name,
+                                        _length,
+                                        has,
+                                        value,
                                         _out);
 
     // and let go once it is
@@ -1378,7 +1559,8 @@ d_internal_edge_binding
 with the reason in `_problem`.
 */
 static
-char* d_internal_edge_binding(
+char*
+d_internal_edge_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge,
     const char*                  _name,
@@ -1387,19 +1569,26 @@ char* d_internal_edge_binding(
     size_t                       _capacity
 )
 {
-    struct dj_internal_edge_env env;
+    struct dj_internal_edge_env env = {0};
     struct dj_internal_buffer   out = { NULL, 0u, 0u, false };
 
-    memset(&env, 0, sizeof(env));
+    memset(&env,
+           0,
+           sizeof(env));
     env.graph  = _graph;
     env.edge   = _edge;
     env.escape = _escape;
 
     // the lookup, as GetBinding begins one
-    if (!d_internal_edge_lookup(&env, _name, strlen(_name), &out))
+    if (!d_internal_edge_lookup(&env,
+                                _name,
+                                strlen(_name),
+                                &out))
     {
         free(out.text);
-        (void)snprintf(_problem, _capacity, "%s",
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s",
                        (env.failed) ? env.problem : "out of memory");
 
         return NULL;
@@ -1419,13 +1608,15 @@ d_internal_parse_version
 the next.
 */
 static
-void d_internal_parse_version(
+void
+d_internal_parse_version(
     const char* _version,
     int*        _out_major,
     int*        _out_minor
 )
 {
-    const char* const dot = strchr(_version, '.');
+    const char* const dot = strchr(_version,
+                                   '.');
 
     *_out_major = atoi(_version);
     *_out_minor = (dot) ? atoi(&dot[1]) : 0;
@@ -1438,14 +1629,16 @@ d_internal_at_least
   Whether the ninja acted as is a version or later.
 */
 static
-bool d_internal_at_least(
+bool
+d_internal_at_least(
     const struct dj_ninja_graph* _graph,
     int                          _major,
     int                          _minor
 )
 {
-    return ( (_graph->major > _major) ||
-             ( (_graph->major == _major) && (_graph->minor >= _minor) ) );
+    return ( (_graph->major > _major)      ||
+             ( (_graph->major == _major) &&
+               (_graph->minor >= _minor) ) );
 }
 
 /*
@@ -1454,36 +1647,47 @@ d_internal_check_version
 refused; one written for an older major version is warned of.
 */
 static
-bool d_internal_check_version(
+bool
+d_internal_check_version(
     struct dj_ninja_graph* _graph,
     const char*            _required
 )
 {
-    int  major = 0;
-    int  minor = 0;
-    char message[384];
+    int  major        = 0;
+    int  minor        = 0;
+    char message[384] = {0};
 
-    d_internal_parse_version(_required, &major, &minor);
+    d_internal_parse_version(_required,
+                             &major,
+                             &minor);
 
     // a table of the three: older major, newer, and the same
     if (_graph->major > major)
     {
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "ninja executable version (%s) greater than build "
                        "file ninja_required_version (%s); versions may be "
-                       "incompatible.", _graph->version, _required);
+                       "incompatible.",
+                       _graph->version,
+                       _required);
 
-        return d_internal_warn(_graph, message);
+        return d_internal_warn(_graph,
+                               message);
     }
-    else if ( ( (_graph->major == major) && (_graph->minor < minor) ) ||
+    else if ( ( (_graph->major == major) &&
+                (_graph->minor < minor) ) ||
               (_graph->major < major) )
     {
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "ninja version (%s) incompatible with build file "
                        "ninja_required_version version (%s).",
-                       _graph->version, _required);
+                       _graph->version,
+                       _required);
 
-        return d_internal_fail(_graph, message);
+        return d_internal_fail(_graph,
+                               message);
     }
 
     return true;
@@ -1495,13 +1699,16 @@ d_internal_depth
 from_chars's, the whole text a number, from 1.14; -1 for one refused.
 */
 static
-int d_internal_depth(
+int
+d_internal_depth(
     const struct dj_ninja_graph* _graph,
     const char*                  _text
 )
 {
     // before 1.14, as atol reads it, narrowed to an int
-    if (!d_internal_at_least(_graph, 1, 14))
+    if (!d_internal_at_least(_graph,
+                             1,
+                             14))
     {
         return (int)atol(_text);
     }
@@ -1534,7 +1741,8 @@ int d_internal_depth(
 
     // the whole text, an int, and not below none: "-0" is none
     if ( (_text[at] != '\0') ||
-         ( (negative) && (depth != 0) ) ||
+         ( (negative)   &&
+           (depth != 0) )    ||
          (depth > INT_MAX) )
     {
         return -1;
@@ -1549,7 +1757,8 @@ int d_internal_depth(
 //==============================================================================
 
 static
-bool d_internal_load_file(
+bool
+d_internal_load_file(
     struct dj_ninja_graph* _graph,
     const char*            _path,
     char*                  _text,
@@ -1563,7 +1772,8 @@ d_internal_canonical
 that comes to nothing or memory that ran out.
 */
 static
-char* d_internal_canonical(
+char*
+d_internal_canonical(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _value,
@@ -1571,12 +1781,16 @@ char* d_internal_canonical(
     size_t                 _line
 )
 {
-    char* const path = d_internal_evaluate(_graph, _file, _value, _env);
+    char* const path = d_internal_evaluate(_graph,
+                                           _file,
+                                           _value,
+                                           _env);
 
     // memory that ran out
     if (!path)
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
 
         return NULL;
     }
@@ -1585,7 +1799,10 @@ char* d_internal_canonical(
     if (path[0] == '\0')
     {
         free(path);
-        (void)d_internal_fail_at(_graph, _file, _line, "empty path");
+        (void)d_internal_fail_at(_graph,
+                                 _file,
+                                 _line,
+                                 "empty path");
 
         return NULL;
     }
@@ -1596,11 +1813,15 @@ char* d_internal_canonical(
     // the canonical form
     if (out)
     {
-        (void)d_ninja_canonical(path, length, _graph->win32, out);
+        (void)d_ninja_canonical(path,
+                                length,
+                                _graph->win32,
+                                out);
     }
     else
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
     }
 
     free(path);
@@ -1613,7 +1834,8 @@ d_internal_variable
   A variable bound where it stands, a required version checked first.
 */
 static
-bool d_internal_variable(
+bool
+d_internal_variable(
     struct dj_ninja_graph*           _graph,
     size_t                           _file,
     const struct dj_ninja_statement* _statement,
@@ -1621,24 +1843,33 @@ bool d_internal_variable(
 )
 {
     const struct dj_ninja* const ninja = &_graph->files[_file].records;
-    const char* const           name  = &ninja->text[_statement->name_start];
-    const size_t                span  = _statement->name_end -
+    const char* const            name  = &ninja->text[_statement->name_start];
+    const size_t                 span  = _statement->name_end -
                                         _statement->name_start;
-    char* const                 value = d_internal_evaluate(_graph, _file,
-                                                            _statement->value,
-                                                            _env);
+    char* const                  value = d_internal_evaluate(_graph,
+                                                             _file,
+                                                             _statement->value,
+                                                             _env);
 
     // the version a build requires, before anything else
     if ( (value) &&
-         (d_internal_same(name, span, "ninja_required_version", 22u)) &&
-         (!d_internal_check_version(_graph, value)) )
+         (d_internal_same(name,
+                          span,
+                          "ninja_required_version",
+                          22u)) &&
+         (!d_internal_check_version(_graph,
+                                    value)) )
     {
         free(value);
 
         return false;
     }
 
-    return d_internal_bind(_graph, _env, name, span, value);
+    return d_internal_bind(_graph,
+                           _env,
+                           name,
+                           span,
+                           value);
 }
 
 /*
@@ -1646,36 +1877,49 @@ d_internal_rule
   A rule, defined once in its scope.
 */
 static
-bool d_internal_rule(
+bool
+d_internal_rule(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _index,
     size_t                 _env
 )
 {
-    const struct dj_ninja* const           ninja     =
+    const struct dj_ninja* const           ninja        =
         &_graph->files[_file].records;
-    const struct dj_ninja_statement* const statement =
+    const struct dj_ninja_statement* const statement    =
         &ninja->statements[_index];
-    const char* const                     name      =
+    const char* const                      name         =
         &ninja->text[statement->name_start];
-    const size_t                          span      = statement->name_end -
-                                                      statement->name_start;
-    char                                  message[256];
+    const size_t                           span         = statement->name_end -
+                                                       statement->name_start;
+    char                                   message[256] = {0};
 
     // a rule its scope has already
-    if (d_internal_rule_in(_graph, _env, name, span) != D_NINJA_NONE)
+    if (d_internal_rule_in(_graph,
+                           _env,
+                           name,
+                           span) != D_NINJA_NONE)
     {
-        (void)snprintf(message, sizeof(message), "duplicate rule '%.*s'",
-                       (int)span, name);
+        (void)snprintf(message,
+                       sizeof(message),
+                       "duplicate rule '%.*s'",
+                       (int)span,
+                       name);
 
-        return d_internal_fail_at(_graph, _file,
+        return d_internal_fail_at(_graph,
+                                  _file,
                                   d_ninja_line_of(ninja,
                                                   statement->header_end - 1u),
                                   message);
     }
 
-    return d_internal_add_rule(_graph, _env, name, span, _file, _index);
+    return d_internal_add_rule(_graph,
+                               _env,
+                               name,
+                               span,
+                               _file,
+                               _index);
 }
 
 /*
@@ -1683,27 +1927,34 @@ d_internal_pool
   A pool, defined once, its depth read from each binding as it comes.
 */
 static
-bool d_internal_pool(
+bool
+d_internal_pool(
     struct dj_ninja_graph*           _graph,
     size_t                           _file,
     const struct dj_ninja_statement* _statement,
     size_t                           _env
 )
 {
-    const struct dj_ninja* const ninja = &_graph->files[_file].records;
-    const char* const           name  = &ninja->text[_statement->name_start];
-    const size_t                span  = _statement->name_end -
-                                        _statement->name_start;
-    int                         depth = -1;
-    char                        message[256];
+    const struct dj_ninja* const ninja        = &_graph->files[_file].records;
+    const char* const            name         = &ninja->text[_statement->name_start];
+    const size_t                 span         = _statement->name_end -
+                                         _statement->name_start;
+    int                          depth        = -1;
+    char                         message[256] = {0};
 
     // a pool already
-    if (d_internal_find_pool(_graph, name, span) != D_NINJA_NONE)
+    if (d_internal_find_pool(_graph,
+                             name,
+                             span) != D_NINJA_NONE)
     {
-        (void)snprintf(message, sizeof(message), "duplicate pool '%.*s'",
-                       (int)span, name);
+        (void)snprintf(message,
+                       sizeof(message),
+                       "duplicate pool '%.*s'",
+                       (int)span,
+                       name);
 
-        return d_internal_fail_at(_graph, _file,
+        return d_internal_fail_at(_graph,
+                                  _file,
                                   d_ninja_line_of(ninja,
                                                   _statement->header_end - 1u),
                                   message);
@@ -1714,27 +1965,36 @@ bool d_internal_pool(
     {
         const struct dj_ninja_binding* const binding =
             &ninja->bindings[_statement->first_binding + at];
-        char* const text = d_internal_evaluate(_graph, _file, binding->value,
+        char* const text = d_internal_evaluate(_graph,
+                                               _file,
+                                               binding->value,
                                                _env);
 
         // a value that could not be made
         if (!text)
         {
-            return d_internal_fail(_graph, "out of memory");
+            return d_internal_fail(_graph,
+                                   "out of memory");
         }
 
-        depth = d_internal_depth(_graph, text);
+        depth = d_internal_depth(_graph,
+                                 text);
         free(text);
 
         // a depth refused, where ninja reads it
         if (depth < 0)
         {
-            return d_internal_fail_at(_graph, _file, binding->end_line,
+            return d_internal_fail_at(_graph,
+                                      _file,
+                                      binding->end_line,
                                       "invalid pool depth");
         }
     }
 
-    return d_internal_add_pool(_graph, name, span, depth);
+    return d_internal_add_pool(_graph,
+                               name,
+                               span,
+                               depth);
 }
 
 /*
@@ -1742,22 +2002,27 @@ d_internal_default
   Each target of a default, a node the build names already.
 */
 static
-bool d_internal_default(
+bool
+d_internal_default(
     struct dj_ninja_graph*           _graph,
     size_t                           _file,
     const struct dj_ninja_statement* _statement,
     size_t                           _env
 )
 {
-    const struct dj_ninja* const ninja = &_graph->files[_file].records;
-    char                        message[512];
+    const struct dj_ninja* const ninja        = &_graph->files[_file].records;
+    char                         message[512] = {0};
 
     // each target, as it is read
     for (size_t at = 0; at < _statement->path_count; ++at)
     {
         const size_t value = ninja->paths[_statement->first_path + at].value;
-        const size_t line  = d_ninja_line_of(ninja, ninja->values[value].end);
-        char* const  path  = d_internal_canonical(_graph, _file, value, _env,
+        const size_t line  = d_ninja_line_of(ninja,
+                                             ninja->values[value].end);
+        char* const  path  = d_internal_canonical(_graph,
+                                                  _file,
+                                                  value,
+                                                  _env,
                                                   line);
 
         // a path of nothing
@@ -1766,25 +2031,33 @@ bool d_internal_default(
             return false;
         }
 
-        const size_t node = d_internal_lookup_node(_graph, path,
+        const size_t node = d_internal_lookup_node(_graph,
+                                                   path,
                                                    strlen(path));
 
         // a target no build names
         if (node == D_NINJA_NONE)
         {
-            (void)snprintf(message, sizeof(message), "unknown target '%s'",
+            (void)snprintf(message,
+                           sizeof(message),
+                           "unknown target '%s'",
                            path);
             free(path);
 
-            return d_internal_fail_at(_graph, _file, line, message);
+            return d_internal_fail_at(_graph,
+                                      _file,
+                                      line,
+                                      message);
         }
 
         free(path);
 
         // the default kept
-        if (!d_internal_push(&_graph->defaults, node))
+        if (!d_internal_push(&_graph->defaults,
+                             node))
         {
-            return d_internal_fail(_graph, "out of memory");
+            return d_internal_fail(_graph,
+                                   "out of memory");
         }
     }
 
@@ -1797,7 +2070,8 @@ d_internal_read_file
 reason given as strerror gives it, when it cannot be read.
 */
 static
-char* d_internal_read_file(
+char*
+d_internal_read_file(
     const struct dj_ninja_graph* _graph,
     const char*                  _path,
     size_t*                      _out_length,
@@ -1820,10 +2094,15 @@ char* d_internal_read_file(
         return NULL;
     }
 
-    (void)snprintf(full, span, "%s%s%s", (relative) ? _graph->directory : "",
-                   (relative) ? "/" : "", _path);
+    (void)snprintf(full,
+                   span,
+                   "%s%s%s",
+                   (relative) ? _graph->directory : "",
+                   (relative) ? "/" : "",
+                   _path);
 
-    FILE* const file = (_path[0] != '\0') ? fopen(full, "rb") : NULL;
+    FILE* const file = (_path[0] != '\0') ? fopen(full,
+                                                  "rb") : NULL;
 
     *_out_why = strerror((_path[0] != '\0') ? errno : ENOENT);
     free(full);
@@ -1834,14 +2113,19 @@ char* d_internal_read_file(
         return NULL;
     }
 
-    struct dj_internal_buffer text = { NULL, 0u, 0u, false };
-    char                     block[8192];
-    size_t                   got  = 0;
+    struct dj_internal_buffer text        = { NULL, 0u, 0u, false };
+    char                      block[8192] = {0};
+    size_t                    got         = 0;
 
     // each block, to the end
-    while ( (got = fread(block, 1u, sizeof(block), file)) > 0u )
+    while ( (got = fread(block,
+                         1u,
+                         sizeof(block),
+                         file)) > 0u )
     {
-        (void)d_internal_add(&text, block, got);
+        (void)d_internal_add(&text,
+                             block,
+                             got);
     }
 
     const bool failed = (ferror(file) != 0);
@@ -1868,46 +2152,65 @@ d_internal_include
 own within it; a file that cannot be read is reported at the statement.
 */
 static
-bool d_internal_include(
+bool
+d_internal_include(
     struct dj_ninja_graph*           _graph,
     size_t                           _file,
     const struct dj_ninja_statement* _statement,
     size_t                           _env
 )
 {
-    const struct dj_ninja* const ninja = &_graph->files[_file].records;
-    const size_t                value = _statement->value;
-    const size_t                line  = d_ninja_line_of(ninja,
-                                                        ninja->values[value]
-                                                            .end);
-    char* const                 path  = d_internal_evaluate(_graph, _file,
-                                                            value, _env);
-    size_t                      length = 0;
-    const char*                 why    = NULL;
-    char                        message[640];
+    const struct dj_ninja* const ninja        = &_graph->files[_file].records;
+    const size_t                 value        = _statement->value;
+    const size_t                 line         = d_ninja_line_of(
+         ninja,
+         ninja->values[value]
+             .end);
+    char* const                  path         = d_internal_evaluate(_graph,
+                                                                    _file,
+                                                                    value,
+                                                                    _env);
+    size_t                       length       = 0;
+    const char*                  why          = NULL;
+    char                         message[640] = {0};
 
     // a path that could not be made
     if (!path)
     {
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
-    char* const text = d_internal_read_file(_graph, path, &length, &why);
+    char* const text = d_internal_read_file(_graph,
+                                            path,
+                                            &length,
+                                            &why);
 
     // a file that cannot be read is the including statement's to report
     if (!text)
     {
-        (void)snprintf(message, sizeof(message), "loading '%s': %s", path,
+        (void)snprintf(message,
+                       sizeof(message),
+                       "loading '%s': %s",
+                       path,
                        why);
         free(path);
 
-        return d_internal_fail_at(_graph, _file, line, message);
+        return d_internal_fail_at(_graph,
+                                  _file,
+                                  line,
+                                  message);
     }
 
     const size_t env = (_statement->kind == D_NINJA_SUBNINJA)
-                           ? d_internal_new_env(_graph, _env) : _env;
-    const bool   ok  = (env != D_NINJA_NONE) &&
-                       (d_internal_load_file(_graph, path, text, length, env));
+                           ? d_internal_new_env(_graph,
+                                                _env) : _env;
+    const bool   ok  = ( (env != D_NINJA_NONE)       &&
+                         (d_internal_load_file(_graph,
+                                               path,
+                                               text,
+                                               length,
+                                               env)) );
 
     free(path);
 
@@ -1922,7 +2225,8 @@ d_internal_new_edge
 each evaluated in the file's scope as ninja evaluates them.
 */
 static
-size_t d_internal_new_edge(
+size_t
+d_internal_new_edge(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _index,
@@ -1934,27 +2238,33 @@ size_t d_internal_new_edge(
         &_graph->files[_file].records;
     const struct dj_ninja_statement* const statement =
         &ninja->statements[_index];
-    size_t                                env       = _env;
+    size_t                                 env       = _env;
 
     // a scope of its own for a build with bindings
     if (statement->binding_count > 0u)
     {
-        env = d_internal_new_env(_graph, _env);
+        env = d_internal_new_env(_graph,
+                                 _env);
     }
 
     // each binding, evaluated in the file's scope
     for (size_t at = 0;
-         (env != D_NINJA_NONE) && (at < statement->binding_count);
+         ( (env != D_NINJA_NONE)           &&
+           (at < statement->binding_count) );
          ++at)
     {
         const struct dj_ninja_binding* const binding =
             &ninja->bindings[statement->first_binding + at];
 
         // the binding kept
-        if (!d_internal_bind(_graph, env, &ninja->text[binding->name_start],
+        if (!d_internal_bind(_graph,
+                             env,
+                             &ninja->text[binding->name_start],
                              binding->name_end - binding->name_start,
-                             d_internal_evaluate(_graph, _file,
-                                                 binding->value, _env)))
+                             d_internal_evaluate(_graph,
+                                                 _file,
+                                                 binding->value,
+                                                 _env)))
         {
             return D_NINJA_NONE;
         }
@@ -1962,17 +2272,22 @@ size_t d_internal_new_edge(
 
     // a scope, and room for the edge
     if ( (env == D_NINJA_NONE) ||
-         (!d_internal_grow((void**)&_graph->edges, &_graph->edge_capacity,
-                           _graph->edge_count, sizeof(*_graph->edges))) )
+         (!d_internal_grow((void**)&_graph->edges,
+                           &_graph->edge_capacity,
+                           _graph->edge_count,
+                           sizeof(*_graph->edges))) )
     {
-        (void)d_internal_fail(_graph, "out of memory");
+        (void)d_internal_fail(_graph,
+                              "out of memory");
 
         return D_NINJA_NONE;
     }
 
     struct dj_internal_edge* const edge = &_graph->edges[_graph->edge_count];
 
-    memset(edge, 0, sizeof(*edge));
+    memset(edge,
+           0,
+           sizeof(*edge));
     edge->rule      = _rule;
     edge->env       = env;
     edge->pool      = 0u;
@@ -1988,37 +2303,49 @@ d_internal_edge_pool
 ninja evaluates it, before the edge has a path.
 */
 static
-bool d_internal_edge_pool(
+bool
+d_internal_edge_pool(
     struct dj_ninja_graph* _graph,
     size_t                 _edge,
     size_t                 _line
 )
 {
-    char        why[512];
-    char        message[640];
-    char* const name = d_internal_edge_binding(_graph, _edge, "pool", true,
-                                               why, sizeof(why));
+    char        why[512]     = {0};
+    char        message[640] = {0};
+    char* const name         = d_internal_edge_binding(_graph,
+                                                       _edge,
+                                                       "pool",
+                                                       true,
+                                                       why,
+                                                       sizeof(why));
 
     // a cycle among the rule's bindings
     if (!name)
     {
-        return d_internal_fail(_graph, why);
+        return d_internal_fail(_graph,
+                               why);
     }
 
     // the default pool, or a pool defined
     if (name[0] != '\0')
     {
-        const size_t pool = d_internal_find_pool(_graph, name, strlen(name));
+        const size_t pool = d_internal_find_pool(_graph,
+                                                 name,
+                                                 strlen(name));
 
         // a pool not defined
         if (pool == D_NINJA_NONE)
         {
-            (void)snprintf(message, sizeof(message),
-                           "unknown pool name '%s'", name);
+            (void)snprintf(message,
+                           sizeof(message),
+                           "unknown pool name '%s'",
+                           name);
             free(name);
 
-            return d_internal_fail_at(_graph, _graph->edges[_edge].file,
-                                      _line, message);
+            return d_internal_fail_at(_graph,
+                                      _graph->edges[_edge].file,
+                                      _line,
+                                      message);
         }
 
         _graph->edges[_edge].pool = pool;
@@ -2036,19 +2363,20 @@ the edge's scope, made canonical and made a node: as an output, the edge
 its in-edge; as an input, a validation, the edge one of its out-edges.
   Long as it is a table of what a path is to the edge.
 */
-static bool
+static
+bool
 d_internal_edge_paths(
     struct dj_ninja_graph*           _graph,
-    size_t                          _edge,
+    size_t                           _edge,
     const struct dj_ninja_statement* _statement,
     enum dj_ninja_section            _first,
     enum dj_ninja_section            _last,
-    size_t                          _line
+    size_t                           _line
 )
 {
-    struct dj_internal_edge* const edge  = &_graph->edges[_edge];
-    const struct dj_ninja* const   ninja = &_graph->files[edge->file].records;
-    char                          message[640];
+    struct dj_internal_edge* const edge         = &_graph->edges[_edge];
+    const struct dj_ninja* const   ninja        = &_graph->files[edge->file].records;
+    char                           message[640] = {0};
 
     // each path of the sections, in order
     for (size_t at = 0; at < _statement->path_count; ++at)
@@ -2063,8 +2391,10 @@ d_internal_edge_paths(
             continue;
         }
 
-        char* const path = d_internal_canonical(_graph, edge->file,
-                                                written->value, edge->env,
+        char* const path = d_internal_canonical(_graph,
+                                                edge->file,
+                                                written->value,
+                                                edge->env,
                                                 _line);
 
         // a path of nothing
@@ -2073,7 +2403,9 @@ d_internal_edge_paths(
             return false;
         }
 
-        const size_t node = d_internal_get_node(_graph, path, strlen(path));
+        const size_t node = d_internal_get_node(_graph,
+                                                path,
+                                                strlen(path));
 
         // a node that could not be made
         if (node == D_NINJA_NONE)
@@ -2093,28 +2425,36 @@ d_internal_edge_paths(
             // an output another edge, or this one, makes already
             if (target->in_edge != D_NINJA_NONE)
             {
-                (void)snprintf(message, sizeof(message),
+                (void)snprintf(message,
+                               sizeof(message),
                                ( (target->in_edge == _edge) &&
-                                 (d_internal_at_least(_graph, 1, 12)) )
+                                 (d_internal_at_least(_graph,
+                                                      1,
+                                                      12)) )
                                    ? "%s is defined as an output multiple "
                                      "times"
                                    : "multiple rules generate %s",
                                path);
                 free(path);
 
-                return d_internal_fail_at(_graph, edge->file, _line,
+                return d_internal_fail_at(_graph,
+                                          edge->file,
+                                          _line,
                                           message);
             }
 
             target->in_edge         = _edge;
             edge->implicit_outputs += (written->section ==
                                        D_NINJA_IMPLICIT_OUTPUT) ? 1u : 0u;
-            (void)d_internal_push(&edge->outputs, node);
+            (void)d_internal_push(&edge->outputs,
+                                  node);
         }
         else if (written->section == D_NINJA_VALIDATION)
         {
-            (void)d_internal_push(&edge->validations, node);
-            (void)d_internal_push(&target->validation_edges, _edge);
+            (void)d_internal_push(&edge->validations,
+                                  node);
+            (void)d_internal_push(&target->validation_edges,
+                                  _edge);
         }
         else
         {
@@ -2122,8 +2462,10 @@ d_internal_edge_paths(
                                     ? 1u : 0u;
             edge->order_only += (written->section == D_NINJA_ORDER_ONLY)
                                     ? 1u : 0u;
-            (void)d_internal_push(&edge->inputs, node);
-            (void)d_internal_push(&target->out_edges, _edge);
+            (void)d_internal_push(&edge->inputs,
+                                  node);
+            (void)d_internal_push(&target->out_edges,
+                                  _edge);
         }
 
         free(path);
@@ -2140,13 +2482,14 @@ CMakes wrote them: the self-reference dropped, with ninja's warning; from
 were, as ninja leaves them.
 */
 static
-bool d_internal_phony_cycle(
+bool
+d_internal_phony_cycle(
     struct dj_ninja_graph* _graph,
     size_t                 _edge
 )
 {
-    struct dj_internal_edge* const edge = &_graph->edges[_edge];
-    char                          message[640];
+    struct dj_internal_edge* const edge         = &_graph->edges[_edge];
+    char                           message[640] = {0};
 
     // only the form old CMakes wrote: from 1.14, with no order-only input
     if ( (!_graph->rules[edge->rule].phony) ||
@@ -2154,7 +2497,9 @@ bool d_internal_phony_cycle(
          (edge->implicit_outputs != 0u) ||
          (edge->implicit != 0u) ||
          ( (edge->order_only != 0u) &&
-           (d_internal_at_least(_graph, 1, 14)) ) )
+           (d_internal_at_least(_graph,
+                                1,
+                                14)) ) )
     {
         return true;
     }
@@ -2184,7 +2529,10 @@ bool d_internal_phony_cycle(
 
     // from 1.14, the output's out-edge goes with it
     for (size_t at = 0, left = 0;
-         (d_internal_at_least(_graph, 1, 14)) && (at <= outs->count);
+         ( (d_internal_at_least(_graph,
+                                1,
+                                14)) &&
+           (at <= outs->count) );
          ++at)
     {
         // the list closed up, the edge left out
@@ -2198,11 +2546,14 @@ bool d_internal_phony_cycle(
         }
     }
 
-    (void)snprintf(message, sizeof(message),
+    (void)snprintf(message,
+                   sizeof(message),
                    "phony target '%s' names itself as an input; ignoring "
-                   "[-w phonycycle=warn]", _graph->nodes[output].path);
+                   "[-w phonycycle=warn]",
+                   _graph->nodes[output].path);
 
-    return d_internal_warn(_graph, message);
+    return d_internal_warn(_graph,
+                           message);
 }
 
 /*
@@ -2211,21 +2562,27 @@ d_internal_dyndep
 which must be among its inputs.
 */
 static
-bool d_internal_dyndep(
+bool
+d_internal_dyndep(
     struct dj_ninja_graph* _graph,
     size_t                 _edge,
     size_t                 _line
 )
 {
-    char        why[512];
-    char        message[640];
-    char* const path = d_internal_edge_binding(_graph, _edge, "dyndep",
-                                               false, why, sizeof(why));
+    char        why[512]     = {0};
+    char        message[640] = {0};
+    char* const path         = d_internal_edge_binding(_graph,
+                                                       _edge,
+                                                       "dyndep",
+                                                       false,
+                                                       why,
+                                                       sizeof(why));
 
     // a cycle among the rule's bindings
     if (!path)
     {
-        return d_internal_fail(_graph, why);
+        return d_internal_fail(_graph,
+                               why);
     }
 
     // none is none
@@ -2244,32 +2601,44 @@ bool d_internal_dyndep(
     {
         free(path);
 
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
-    (void)d_ninja_canonical(path, length, _graph->win32, canonical);
+    (void)d_ninja_canonical(path,
+                            length,
+                            _graph->win32,
+                            canonical);
     free(path);
 
-    const size_t                        node  =
-        d_internal_get_node(_graph, canonical, strlen(canonical));
+    const size_t                         node  =
+        d_internal_get_node(_graph,
+                            canonical,
+                            strlen(canonical));
     const struct dj_internal_edge* const edge  = &_graph->edges[_edge];
-    bool                                input = false;
+    bool                                 input = false;
 
     // among the inputs
     for (size_t at = 0; at < edge->inputs.count; ++at)
     {
-        input = (input) || (edge->inputs.items[at] == node);
+        input = ( (input)                          ||
+                  (edge->inputs.items[at] == node) );
     }
 
     // a dyndep the edge does not take
     if ( (node != D_NINJA_NONE) &&
          (!input) )
     {
-        (void)snprintf(message, sizeof(message), "dyndep '%s' is not an input",
+        (void)snprintf(message,
+                       sizeof(message),
+                       "dyndep '%s' is not an input",
                        canonical);
         free(canonical);
 
-        return d_internal_fail_at(_graph, edge->file, _line, message);
+        return d_internal_fail_at(_graph,
+                                  edge->file,
+                                  _line,
+                                  message);
     }
 
     free(canonical);
@@ -2283,49 +2652,73 @@ d_internal_build
 pool, its outputs, its inputs and validations, a phony cycle, its dyndep.
 */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _index,
     size_t                 _env
 )
 {
-    const struct dj_ninja* const           ninja     =
+    const struct dj_ninja* const           ninja        =
         &_graph->files[_file].records;
-    const struct dj_ninja_statement* const statement =
+    const struct dj_ninja_statement* const statement    =
         &ninja->statements[_index];
-    const char* const                     name      =
+    const char* const                      name         =
         &ninja->text[statement->name_start];
-    const size_t                          span      = statement->name_end -
-                                                      statement->name_start;
-    const size_t                          rule      =
-        d_internal_find_rule(_graph, _env, name, span);
-    const size_t                          line      = statement->next_line;
-    char                                  message[256];
+    const size_t                           span         = statement->name_end -
+                                                          statement->name_start;
+    const size_t                           rule         =
+        d_internal_find_rule(_graph,
+                             _env,
+                             name,
+                             span);
+    const size_t                           line         = statement->next_line;
+    char                                   message[256] = {0};
 
     // the rule, by its name, where ninja reads the name
     if (rule == D_NINJA_NONE)
     {
-        (void)snprintf(message, sizeof(message),
-                       "unknown build rule '%.*s'", (int)span, name);
+        (void)snprintf(message,
+                       sizeof(message),
+                       "unknown build rule '%.*s'",
+                       (int)span,
+                       name);
 
-        return d_internal_fail_at(_graph, _file,
+        return d_internal_fail_at(_graph,
+                                  _file,
                                   d_ninja_line_of(ninja,
                                                   statement->name_start),
                                   message);
     }
 
-    const size_t edge = d_internal_new_edge(_graph, _file, _index, rule,
+    const size_t edge = d_internal_new_edge(_graph,
+                                            _file,
+                                            _index,
+                                            rule,
                                             _env);
 
     return ( (edge != D_NINJA_NONE) &&
-             (d_internal_edge_pool(_graph, edge, line)) &&
-             (d_internal_edge_paths(_graph, edge, statement, D_NINJA_OUTPUT,
-                                    D_NINJA_IMPLICIT_OUTPUT, line)) &&
-             (d_internal_edge_paths(_graph, edge, statement, D_NINJA_INPUT,
-                                    D_NINJA_VALIDATION, line)) &&
-             (d_internal_phony_cycle(_graph, edge)) &&
-             (d_internal_dyndep(_graph, edge, line)) );
+             (d_internal_edge_pool(_graph,
+                                   edge,
+                                   line)) &&
+             (d_internal_edge_paths(_graph,
+                                    edge,
+                                    statement,
+                                    D_NINJA_OUTPUT,
+                                    D_NINJA_IMPLICIT_OUTPUT,
+                                    line)) &&
+             (d_internal_edge_paths(_graph,
+                                    edge,
+                                    statement,
+                                    D_NINJA_INPUT,
+                                    D_NINJA_VALIDATION,
+                                    line)) &&
+             (d_internal_phony_cycle(_graph,
+                                     edge)) &&
+             (d_internal_dyndep(_graph,
+                                edge,
+                                line)) );
 }
 
 /*
@@ -2333,7 +2726,8 @@ d_internal_statement
   One statement, by its kind.
 */
 static
-bool d_internal_statement(
+bool
+d_internal_statement(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _index,
@@ -2347,19 +2741,34 @@ bool d_internal_statement(
     switch (statement->kind)
     {
         case D_NINJA_VARIABLE:
-            return d_internal_variable(_graph, _file, statement, _env);
+            return d_internal_variable(_graph,
+                                       _file,
+                                       statement,
+                                       _env);
 
         case D_NINJA_RULE:
-            return d_internal_rule(_graph, _file, _index, _env);
+            return d_internal_rule(_graph,
+                                   _file,
+                                   _index,
+                                   _env);
 
         case D_NINJA_BUILD:
-            return d_internal_build(_graph, _file, _index, _env);
+            return d_internal_build(_graph,
+                                    _file,
+                                    _index,
+                                    _env);
 
         case D_NINJA_POOL:
-            return d_internal_pool(_graph, _file, statement, _env);
+            return d_internal_pool(_graph,
+                                   _file,
+                                   statement,
+                                   _env);
 
         case D_NINJA_DEFAULT:
-            return d_internal_default(_graph, _file, statement, _env);
+            return d_internal_default(_graph,
+                                      _file,
+                                      statement,
+                                      _env);
 
         case D_NINJA_INCLUDE:
         case D_NINJA_SUBNINJA:
@@ -2367,7 +2776,10 @@ bool d_internal_statement(
             break;
     }
 
-    return d_internal_include(_graph, _file, statement, _env);
+    return d_internal_include(_graph,
+                              _file,
+                              statement,
+                              _env);
 }
 
 /*
@@ -2378,54 +2790,70 @@ include's file, once read; a rule's or a pool's name, once its line ended,
 and a pool's depths as read.  True when nothing it holds is refused.
 */
 static
-bool d_internal_partial(
+bool
+d_internal_partial(
     struct dj_ninja_graph* _graph,
     size_t                 _file,
     size_t                 _env
 )
 {
-    struct dj_ninja* const           ninja     = &_graph->files[_file].records;
-    const size_t                    index     = ninja->statement_count;
-    const struct dj_ninja_statement* statement = &ninja->statements[index];
-    char                            message[256];
+    struct dj_ninja* const           ninja        = &_graph->files[_file].records;
+    const size_t                     index        = ninja->statement_count;
+    const struct dj_ninja_statement* statement    = &ninja->statements[index];
+    char                             message[256] = {0};
 
     // a table of what each kind does before it is whole
     if ( (statement->kind == D_NINJA_BUILD) &&
          (statement->name_end > statement->name_start) &&
-         (d_internal_find_rule(_graph, _env,
+         (d_internal_find_rule(_graph,
+                               _env,
                                &ninja->text[statement->name_start],
                                statement->name_end -
                                    statement->name_start) == D_NINJA_NONE) )
     {
-        (void)snprintf(message, sizeof(message),
+        (void)snprintf(message,
+                       sizeof(message),
                        "unknown build rule '%.*s'",
                        (int)(statement->name_end - statement->name_start),
                        &ninja->text[statement->name_start]);
 
-        return d_internal_fail_at(_graph, _file,
+        return d_internal_fail_at(_graph,
+                                  _file,
                                   d_ninja_line_of(ninja,
                                                   statement->name_start),
                                   message);
     }
     else if (statement->kind == D_NINJA_DEFAULT)
     {
-        return d_internal_default(_graph, _file, statement, _env);
+        return d_internal_default(_graph,
+                                  _file,
+                                  statement,
+                                  _env);
     }
     else if ( ( (statement->kind == D_NINJA_INCLUDE) ||
                 (statement->kind == D_NINJA_SUBNINJA) ) &&
               (statement->value != D_NINJA_NONE) )
     {
-        return d_internal_include(_graph, _file, statement, _env);
+        return d_internal_include(_graph,
+                                  _file,
+                                  statement,
+                                  _env);
     }
     else if ( (statement->kind == D_NINJA_RULE) &&
               (statement->header_end > 0u) )
     {
-        return d_internal_rule(_graph, _file, index, _env);
+        return d_internal_rule(_graph,
+                               _file,
+                               index,
+                               _env);
     }
     else if ( (statement->kind == D_NINJA_POOL) &&
               (statement->header_end > 0u) )
     {
-        return d_internal_pool(_graph, _file, statement, _env);
+        return d_internal_pool(_graph,
+                               _file,
+                               statement,
+                               _env);
     }
 
     return true;
@@ -2438,7 +2866,8 @@ kept, its text and path taken.  A refusal dninja made is reported once
 what came before it has been taken.
 */
 static
-bool d_internal_load_file(
+bool
+d_internal_load_file(
     struct dj_ninja_graph* _graph,
     const char*            _path,
     char*                  _text,
@@ -2446,27 +2875,35 @@ bool d_internal_load_file(
     size_t                 _env
 )
 {
-    char* const path = d_internal_copy(_path, strlen(_path));
+    char* const path = d_internal_copy(_path,
+                                       strlen(_path));
 
     // room for the file
     if ( (!path) ||
-         (!d_internal_grow((void**)&_graph->files, &_graph->file_capacity,
-                           _graph->file_count, sizeof(*_graph->files))) )
+         (!d_internal_grow((void**)&_graph->files,
+                           &_graph->file_capacity,
+                           _graph->file_count,
+                           sizeof(*_graph->files))) )
     {
         free(path);
         free(_text);
 
-        return d_internal_fail(_graph, "out of memory");
+        return d_internal_fail(_graph,
+                               "out of memory");
     }
 
-    const size_t                  index = _graph->file_count++;
+    const size_t                   index = _graph->file_count++;
     struct dj_internal_file* const file  = &_graph->files[index];
 
     file->path   = path;
     file->text   = _text;
     file->length = _length;
 
-    const bool read = d_ninja_read(&file->records, _text, _length, NULL, 0u);
+    const bool   read  = d_ninja_read(&file->records,
+                                      _text,
+                                      _length,
+                                      NULL,
+                                      0u);
     const size_t count = _graph->files[index].records.statement_count;
 
     // each statement read, in order; the arrays may move as files are
@@ -2474,7 +2911,10 @@ bool d_internal_load_file(
     for (size_t at = 0; at < count; ++at)
     {
         // one refused ends the loading
-        if (!d_internal_statement(_graph, index, at, _env))
+        if (!d_internal_statement(_graph,
+                                  index,
+                                  at,
+                                  _env))
         {
             return false;
         }
@@ -2488,18 +2928,25 @@ bool d_internal_load_file(
 
     // what came before the refusal, then the refusal, in the version's words
     if ( (_graph->files[index].records.partial) &&
-         (!d_internal_partial(_graph, index, _env)) )
+         (!d_internal_partial(_graph,
+                              index,
+                              _env)) )
     {
         return false;
     }
 
     const struct dj_ninja* const records = &_graph->files[index].records;
-    const bool                  newline =
-        (strstr(records->error, "using $^ escape") != NULL);
+    const bool                   newline =
+        (strstr(records->error,
+                "using $^ escape") != NULL);
 
-    return d_internal_fail_at(_graph, index, records->error_line,
+    return d_internal_fail_at(_graph,
+                              index,
+                              records->error_line,
                               ( (newline) &&
-                                (!d_internal_at_least(_graph, 1, 14)) )
+                                (!d_internal_at_least(_graph,
+                                                      1,
+                                                      14)) )
                                   ? "bad $-escape (literal $ must be written "
                                     "as $$)"
                                   : records->error);
@@ -2516,7 +2963,8 @@ d_internal_finish
 scope's rules in order.
 */
 static
-bool d_internal_finish(
+bool
+d_internal_finish(
     struct dj_ninja_graph* _graph
 )
 {
@@ -2532,9 +2980,11 @@ bool d_internal_finish(
 
             // a root, kept
             if ( (_graph->nodes[node].out_edges.count == 0u) &&
-                 (!d_internal_push(&_graph->roots, node)) )
+                 (!d_internal_push(&_graph->roots,
+                                   node)) )
             {
-                return d_internal_fail(_graph, "out of memory");
+                return d_internal_fail(_graph,
+                                       "out of memory");
             }
         }
     }
@@ -2550,9 +3000,11 @@ bool d_internal_finish(
         size_t       place = rules->count;
 
         // room for one more
-        if (!d_internal_push(rules, rule))
+        if (!d_internal_push(rules,
+                             rule))
         {
-            return d_internal_fail(_graph, "out of memory");
+            return d_internal_fail(_graph,
+                                   "out of memory");
         }
 
         // past each that sorts after it
@@ -2576,11 +3028,13 @@ d_internal_begin
 ninja defines.
 */
 static
-struct dj_ninja_graph* d_internal_begin(
+struct dj_ninja_graph*
+d_internal_begin(
     const struct dj_ninja_options* _options
 )
 {
-    struct dj_ninja_graph* const graph = calloc(1u, sizeof(*graph));
+    struct dj_ninja_graph* const graph = calloc(1u,
+                                                sizeof(*graph));
 
     // a build needs room of its own
     if (!graph)
@@ -2588,23 +3042,45 @@ struct dj_ninja_graph* d_internal_begin(
         return NULL;
     }
 
-    const char* const version = ( (_options) && (_options->version) )
+    const char* const version = ( (_options)          &&
+                                  (_options->version) )
                                     ? _options->version : D_NINJA_VERSION;
 
-    (void)snprintf(graph->version, sizeof(graph->version), "%s", version);
-    d_internal_parse_version(graph->version, &graph->major, &graph->minor);
-    graph->win32     = (_options) && (_options->win32);
-    graph->directory = ( (_options) && (_options->directory) )
+    (void)snprintf(graph->version,
+                   sizeof(graph->version),
+                   "%s",
+                   version);
+    d_internal_parse_version(graph->version,
+                             &graph->major,
+                             &graph->minor);
+    graph->win32     = ( (_options)        &&
+                         (_options->win32) );
+    graph->directory = ( (_options)            &&
+                         (_options->directory) )
                            ? d_internal_copy(_options->directory,
                                              strlen(_options->directory))
                            : NULL;
 
     // the top scope, phony in it, and the pools: "" and console
-    if ( ( (_options) && (_options->directory) && (!graph->directory) ) ||
-         (d_internal_new_env(graph, D_NINJA_NONE) == D_NINJA_NONE) ||
-         (!d_internal_add_rule(graph, 0u, "phony", 5u, D_NINJA_NONE, 0u)) ||
-         (!d_internal_add_pool(graph, "", 0u, 0)) ||
-         (!d_internal_add_pool(graph, "console", 7u, 1)) )
+    if ( ( (_options)            &&
+           (_options->directory) &&
+           (!graph->directory) )                            ||
+         (d_internal_new_env(graph,
+                             D_NINJA_NONE) == D_NINJA_NONE) ||
+         (!d_internal_add_rule(graph,
+                               0u,
+                               "phony",
+                               5u,
+                               D_NINJA_NONE,
+                               0u))                         ||
+         (!d_internal_add_pool(graph,
+                               "",
+                               0u,
+                               0))                          ||
+         (!d_internal_add_pool(graph,
+                               "console",
+                               7u,
+                               1)) )
     {
         d_ninja_graph_free(graph);
 
@@ -2619,7 +3095,8 @@ d_internal_loaded
   The build, once loaded whole, or NULL with ninja's reason.
 */
 static
-struct dj_ninja_graph* d_internal_loaded(
+struct dj_ninja_graph*
+d_internal_loaded(
     struct dj_ninja_graph* _graph,
     bool                   _ok,
     char*                  _problem,
@@ -2630,7 +3107,10 @@ struct dj_ninja_graph* d_internal_loaded(
     if ( (!_ok) ||
          (!d_internal_finish(_graph)) )
     {
-        (void)snprintf(_problem, _capacity, "%s", _graph->problem);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s",
+                       _graph->problem);
         d_ninja_graph_free(_graph);
 
         return NULL;
@@ -2639,7 +3119,8 @@ struct dj_ninja_graph* d_internal_loaded(
     return _graph;
 }
 
-struct dj_ninja_graph* d_ninja_load_text(
+struct dj_ninja_graph*
+d_ninja_load_text(
     const char*                    _path,
     const char*                    _text,
     size_t                         _length,
@@ -2649,9 +3130,9 @@ struct dj_ninja_graph* d_ninja_load_text(
 )
 {
     struct dj_ninja_graph* const graph = d_internal_begin(_options);
-    char* const                 text  = d_internal_copy((_text) ? _text : "",
-                                                        (_text) ? _length
-                                                                : 0u);
+    char* const                  text  = d_internal_copy((_text) ? _text : "",
+                                                         (_text) ? _length
+                                                                 : 0u);
 
     // a build, and its text
     if ( (!graph) ||
@@ -2659,7 +3140,9 @@ struct dj_ninja_graph* d_ninja_load_text(
     {
         d_ninja_graph_free(graph);
         free(text);
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
@@ -2670,10 +3153,12 @@ struct dj_ninja_graph* d_ninja_load_text(
                                                   text,
                                                   (_text) ? _length : 0u,
                                                   0u),
-                             _problem, _capacity);
+                             _problem,
+                             _capacity);
 }
 
-struct dj_ninja_graph* d_ninja_load(
+struct dj_ninja_graph*
+d_ninja_load(
     const char*                    _path,
     const struct dj_ninja_options* _options,
     char*                          _problem,
@@ -2681,35 +3166,48 @@ struct dj_ninja_graph* d_ninja_load(
 )
 {
     struct dj_ninja_graph* const graph  = d_internal_begin(_options);
-    size_t                      length = 0;
-    const char*                 why    = NULL;
+    size_t                       length = 0;
+    const char*                  why    = NULL;
 
     // a build, and a manifest named
     if ( (!graph) ||
          (!_path) )
     {
         d_ninja_graph_free(graph);
-        (void)snprintf(_problem, _capacity, "%s",
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s",
                        (graph) ? "no manifest is named" : "out of memory");
 
         return NULL;
     }
 
-    char* const text = d_internal_read_file(graph, _path, &length, &why);
+    char* const text = d_internal_read_file(graph,
+                                            _path,
+                                            &length,
+                                            &why);
 
     // a manifest that cannot be read, said as ninja says it
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "loading '%s': %s", _path, why);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "loading '%s': %s",
+                       _path,
+                       why);
         d_ninja_graph_free(graph);
 
         return NULL;
     }
 
     return d_internal_loaded(graph,
-                             d_internal_load_file(graph, _path, text, length,
+                             d_internal_load_file(graph,
+                                                  _path,
+                                                  text,
+                                                  length,
                                                   0u),
-                             _problem, _capacity);
+                             _problem,
+                             _capacity);
 }
 
 /*
@@ -2717,7 +3215,8 @@ d_ninja_graph_free
   Long as each of the build's arrays, and what each item of them owns, is
 freed in turn.
 */
-void d_ninja_graph_free(
+void
+d_ninja_graph_free(
     struct dj_ninja_graph* _graph
 )
 {
@@ -2805,23 +3304,27 @@ void d_ninja_graph_free(
 // 9.  QUERIES
 //==============================================================================
 
-size_t d_ninja_edge_count(
+size_t
+d_ninja_edge_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->edge_count : 0u;
 }
 
-const char* d_ninja_edge_rule(
+const char*
+d_ninja_edge_rule(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 )
 {
-    return ( (_graph) && (_edge < _graph->edge_count) )
+    return ( (_graph)                     &&
+             (_edge < _graph->edge_count) )
                ? _graph->rules[_graph->edges[_edge].rule].name : "";
 }
 
-bool d_ninja_edge_phony(
+bool
+d_ninja_edge_phony(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 )
@@ -2840,9 +3343,9 @@ and is_order_only count them; the outputs' two from their start.
 size_t
 d_ninja_edge_nodes(
     const struct dj_ninja_graph* _graph,
-    size_t                      _edge,
+    size_t                       _edge,
     enum dj_ninja_section        _section,
-    const size_t**              _out_nodes
+    const size_t**               _out_nodes
 )
 {
     // an edge the build has
@@ -2855,16 +3358,16 @@ d_ninja_edge_nodes(
     }
 
     const struct dj_internal_edge* const edge   = &_graph->edges[_edge];
-    const size_t                        count  = edge->inputs.count;
-    const size_t                        order  = (edge->order_only < count)
-                                                     ? edge->order_only
-                                                     : count;
-    const size_t                        hidden =
+    const size_t                         count  = edge->inputs.count;
+    const size_t                         order  = (edge->order_only < count)
+                                                      ? edge->order_only
+                                                      : count;
+    const size_t                         hidden =
         ((edge->implicit + order) < count) ? edge->implicit
                                            : (count - order);
-    const size_t                        plain  = count - order - hidden;
-    const size_t                        outs   = edge->outputs.count -
-                                                 edge->implicit_outputs;
+    const size_t                         plain  = count - order - hidden;
+    const size_t                         outs   = edge->outputs.count -
+                                                  edge->implicit_outputs;
 
     // a table of the sections
     switch (_section)
@@ -2913,25 +3416,30 @@ d_ninja_edge_nodes(
     return 0u;
 }
 
-const char* d_ninja_edge_pool(
+const char*
+d_ninja_edge_pool(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 )
 {
-    return ( (_graph) && (_edge < _graph->edge_count) )
+    return ( (_graph)                     &&
+             (_edge < _graph->edge_count) )
                ? _graph->pools[_graph->edges[_edge].pool].name : "";
 }
 
-const char* d_ninja_edge_file(
+const char*
+d_ninja_edge_file(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 )
 {
-    return ( (_graph) && (_edge < _graph->edge_count) )
+    return ( (_graph)                     &&
+             (_edge < _graph->edge_count) )
                ? _graph->files[_graph->edges[_edge].file].path : "";
 }
 
-size_t d_ninja_edge_line(
+size_t
+d_ninja_edge_line(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge
 )
@@ -2948,7 +3456,8 @@ size_t d_ninja_edge_line(
     return _graph->files[edge->file].records.statements[edge->statement].line;
 }
 
-char* d_ninja_edge_binding(
+char*
+d_ninja_edge_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _edge,
     const char*                  _name,
@@ -2962,41 +3471,53 @@ char* d_ninja_edge_binding(
          (!_name) ||
          (_edge >= _graph->edge_count) )
     {
-        (void)snprintf(_problem, _capacity, "no such edge");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no such edge");
 
         return NULL;
     }
 
-    return d_internal_edge_binding(_graph, _edge, _name, _escape, _problem,
+    return d_internal_edge_binding(_graph,
+                                   _edge,
+                                   _name,
+                                   _escape,
+                                   _problem,
                                    _capacity);
 }
 
-size_t d_ninja_node_count(
+size_t
+d_ninja_node_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->node_count : 0u;
 }
 
-const char* d_ninja_node_path(
+const char*
+d_ninja_node_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 )
 {
-    return ( (_graph) && (_node < _graph->node_count) )
+    return ( (_graph)                     &&
+             (_node < _graph->node_count) )
                ? _graph->nodes[_node].path : "";
 }
 
-size_t d_ninja_node_in_edge(
+size_t
+d_ninja_node_in_edge(
     const struct dj_ninja_graph* _graph,
     size_t                       _node
 )
 {
-    return ( (_graph) && (_node < _graph->node_count) )
+    return ( (_graph)                     &&
+             (_node < _graph->node_count) )
                ? _graph->nodes[_node].in_edge : D_NINJA_NONE;
 }
 
-size_t d_ninja_node_out_edges(
+size_t
+d_ninja_node_out_edges(
     const struct dj_ninja_graph* _graph,
     size_t                       _node,
     const size_t**               _out_edges
@@ -3016,7 +3537,8 @@ size_t d_ninja_node_out_edges(
     return _graph->nodes[_node].out_edges.count;
 }
 
-size_t d_ninja_node_validation_edges(
+size_t
+d_ninja_node_validation_edges(
     const struct dj_ninja_graph* _graph,
     size_t                       _node,
     const size_t**               _out_edges
@@ -3036,7 +3558,8 @@ size_t d_ninja_node_validation_edges(
     return _graph->nodes[_node].validation_edges.count;
 }
 
-size_t d_ninja_node_find(
+size_t
+d_ninja_node_find(
     const struct dj_ninja_graph* _graph,
     const char*                  _path,
     size_t                       _length
@@ -3058,16 +3581,21 @@ size_t d_ninja_node_find(
         return D_NINJA_NONE;
     }
 
-    const size_t span  = d_ninja_canonical(_path, _length, _graph->win32,
+    const size_t span  = d_ninja_canonical(_path,
+                                           _length,
+                                           _graph->win32,
                                            canonical);
-    const size_t found = d_internal_lookup_node(_graph, canonical, span);
+    const size_t found = d_internal_lookup_node(_graph,
+                                                canonical,
+                                                span);
 
     free(canonical);
 
     return found;
 }
 
-size_t d_ninja_defaults(
+size_t
+d_ninja_defaults(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
 )
@@ -3077,7 +3605,8 @@ size_t d_ninja_defaults(
     return (_graph) ? _graph->defaults.count : 0u;
 }
 
-size_t d_ninja_roots(
+size_t
+d_ninja_roots(
     const struct dj_ninja_graph* _graph,
     const size_t**               _out_nodes
 )
@@ -3087,23 +3616,27 @@ size_t d_ninja_roots(
     return (_graph) ? _graph->roots.count : 0u;
 }
 
-size_t d_ninja_rule_count(
+size_t
+d_ninja_rule_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->top_rules.count : 0u;
 }
 
-const char* d_ninja_rule_name(
+const char*
+d_ninja_rule_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule
 )
 {
-    return ( (_graph) && (_rule < _graph->top_rules.count) )
+    return ( (_graph)                          &&
+             (_rule < _graph->top_rules.count) )
                ? _graph->rules[_graph->top_rules.items[_rule]].name : "";
 }
 
-char* d_ninja_rule_binding(
+char*
+d_ninja_rule_binding(
     const struct dj_ninja_graph* _graph,
     size_t                       _rule,
     const char*                  _name
@@ -3115,8 +3648,11 @@ char* d_ninja_rule_binding(
     if ( (!_graph) ||
          (!_name) ||
          (_rule >= _graph->top_rules.count) ||
-         (!d_internal_rule_value(_graph, _graph->top_rules.items[_rule],
-                                 _name, strlen(_name), &value)) )
+         (!d_internal_rule_value(_graph,
+                                 _graph->top_rules.items[_rule],
+                                 _name,
+                                 strlen(_name),
+                                 &value)) )
     {
         return NULL;
     }
@@ -3126,84 +3662,102 @@ char* d_ninja_rule_binding(
     const struct dj_ninja* const         ninja =
         &_graph->files[rule->file].records;
     const struct dj_ninja_value* const   eval  = &ninja->values[value];
-    char* const                         out   =
+    char* const                          out   =
         malloc(((eval->end - eval->start) * 2u) + 1u);
 
     // the binding, unparsed
     if (out)
     {
-        (void)d_ninja_unparse(ninja, eval, out);
+        (void)d_ninja_unparse(ninja,
+                              eval,
+                              out);
     }
 
     return out;
 }
 
-size_t d_ninja_pool_count(
+size_t
+d_ninja_pool_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->pool_count : 0u;
 }
 
-const char* d_ninja_pool_name(
+const char*
+d_ninja_pool_name(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 )
 {
-    return ( (_graph) && (_pool < _graph->pool_count) )
+    return ( (_graph)                     &&
+             (_pool < _graph->pool_count) )
                ? _graph->pools[_pool].name : "";
 }
 
-int d_ninja_pool_depth(
+int
+d_ninja_pool_depth(
     const struct dj_ninja_graph* _graph,
     size_t                       _pool
 )
 {
-    return ( (_graph) && (_pool < _graph->pool_count) )
+    return ( (_graph)                     &&
+             (_pool < _graph->pool_count) )
                ? _graph->pools[_pool].depth : 0;
 }
 
-char* d_ninja_variable(
+char*
+d_ninja_variable(
     const struct dj_ninja_graph* _graph,
     const char*                  _name
 )
 {
-    const char* const value = ( (_graph) && (_name) )
-                                  ? d_internal_lookup(_graph, 0u, _name,
+    const char* const value = ( (_graph) &&
+                                (_name) )
+                                  ? d_internal_lookup(_graph,
+                                                      0u,
+                                                      _name,
                                                       strlen(_name))
                                   : "";
 
-    return d_internal_copy(value, strlen(value));
+    return d_internal_copy(value,
+                           strlen(value));
 }
 
-size_t d_ninja_file_count(
+size_t
+d_ninja_file_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->file_count : 0u;
 }
 
-const char* d_ninja_file_path(
+const char*
+d_ninja_file_path(
     const struct dj_ninja_graph* _graph,
     size_t                       _file
 )
 {
-    return ( (_graph) && (_file < _graph->file_count) )
+    return ( (_graph)                     &&
+             (_file < _graph->file_count) )
                ? _graph->files[_file].path : "";
 }
 
-size_t d_ninja_warning_count(
+size_t
+d_ninja_warning_count(
     const struct dj_ninja_graph* _graph
 )
 {
     return (_graph) ? _graph->warning_count : 0u;
 }
 
-const char* d_ninja_warning(
+const char*
+d_ninja_warning(
     const struct dj_ninja_graph* _graph,
     size_t                       _warning
 )
 {
-    return ( (_graph) && (_warning < _graph->warning_count) )
+    return ( (_graph)                           &&
+             (_warning < _graph->warning_count) )
                ? _graph->warnings[_warning] : "";
 }

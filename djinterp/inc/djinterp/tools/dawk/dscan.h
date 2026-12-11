@@ -56,12 +56,14 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  dj_awk_block_status
-    2.  dj_awk_scan_diag
-    3.  dj_awk_block_end
+    1.  Results
+         1.  dj_awk_block_status
+         2.  dj_awk_scan_diag
+         3.  dj_awk_block_end
 2.  OPERATIONS
     ----------
-    1.  d_awk_scan_block
+    1.  Scanning
+         1.  d_awk_scan_block
 */
 
 #ifndef DJINTERP_TOOLS_DAWK_DSCAN_H
@@ -74,15 +76,18 @@ TABLE OF CONTENTS
 #include "../../modules/parse/c/diagnostic.h"  // dj_parse_diag_sink, span
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
 
-// 1.1
+// 1.1    Results
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_awk_block_status
 //   enum: how a scan ended.
 enum dj_awk_block_status
@@ -93,7 +98,7 @@ enum dj_awk_block_status
     D_AWK_BLOCK_NO_MEMORY    // memory ran out
 };
 
-// 1.2
+// 1.1.2
 // dj_awk_scan_diag
 //   enum: the scanner's codes, in the domain D_PARSE_DIAG_DOMAIN_AWK. A
 // string, a regular expression, an escape or a byte may be UNCLOSED or
@@ -108,7 +113,7 @@ enum dj_awk_scan_diag
     D_AWK_SCAN_DIAG_MEMORY      // memory ran out
 };
 
-// 1.3
+// 1.1.3
 // dj_awk_block_end
 //   struct: where and how a scan ended. The position counts from the start
 // of the text scanned, the byte after the block's opening brace, with lines
@@ -129,7 +134,9 @@ struct dj_awk_block_end
 // 2.  OPERATIONS
 //==============================================================================
 
-// 2.1
+// 2.1    Scanning
+//------------------------------------------------------------------------------
+// 2.1.1
 // d_awk_scan_block
 //   function: finds the brace that closes an awk block.
 /**
@@ -160,14 +167,17 @@ struct dj_awk_block_end
  *         `_out` and the sink saying why, or, for no text with a length,
  *         with neither touched.
  */
-bool d_awk_scan_block(const char*                 _text,
-                      size_t                      _length,
-                      const struct dj_parse_span* _at,
-                      struct dj_parse_diag_sink*  _diag,
-                      struct dj_awk_block_end*    _out);
+bool
+d_awk_scan_block(
+    const char*                 _text,
+    size_t                      _length,
+    const struct dj_parse_span* _at,
+    struct dj_parse_diag_sink*  _diag,
+    struct dj_awk_block_end*    _out
+);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DSCAN_H

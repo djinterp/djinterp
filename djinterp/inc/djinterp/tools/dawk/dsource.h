@@ -58,14 +58,15 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The callback a source supplies, the callback that releases it, and the
+// the callback a source supplies, the callback that releases it, and the
 // descriptor an interpreter holds.
 
 // 1.1    Hook types
@@ -98,13 +99,13 @@ typedef void
 // silent reading is the one that hides a wiring bug.
 struct dj_awk_source
 {
-    void*                   user;         // opaque, passed to every callback
+    void*                    user;         // opaque, passed to every callback
     dj_awk_fn_next_record    next_record;  // yields the next record
     dj_awk_fn_release_source release;      // releases `user`; may be NULL
 };
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DSOURCE_H

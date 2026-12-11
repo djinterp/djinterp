@@ -101,15 +101,18 @@ enum dj_wiki_saved
  * @return the document, or `NULL` when the file cannot be read, its
  *         dialect is not known, or memory runs out.
  */
-struct dj_wiki_doc* d_wiki_doc_read(
+struct dj_wiki_doc*
+d_wiki_doc_read(
     const char*          _path,
     enum dj_wiki_dialect _dialect,
     char*                _problem,
     size_t               _capacity
 );
+
 // d_wiki_doc_make makes a document of a text, to be saved to `_path`;
 // the dialect, D_WIKI_OTHER, is the path's.
-struct dj_wiki_doc* d_wiki_doc_make(
+struct dj_wiki_doc*
+d_wiki_doc_make(
     const char*          _path,
     const char*          _text,
     size_t               _length,
@@ -117,36 +120,52 @@ struct dj_wiki_doc* d_wiki_doc_make(
     char*                _problem,
     size_t               _capacity
 );
-void d_wiki_doc_free(
+
+void
+d_wiki_doc_free(
     struct dj_wiki_doc* _doc
 );
-// What a document holds: its records, as of its last change; its path, its
+
+// what a document holds: its records, as of its last change; its path, its
 // dialect, how many changes it has taken, why the last change failed, and
 // its text. d_wiki_doc_changed says where the last change kept was: the
 // text before it from `start` to `old_end` is the text now from `start` to
 // `new_end`, and all else is as it was; false before any change.
-const struct dj_wiki* d_wiki_doc_records(
+const struct dj_wiki*
+d_wiki_doc_records(
     const struct dj_wiki_doc* _doc
 );
-const char* d_wiki_doc_path(
+
+const char*
+d_wiki_doc_path(
     const struct dj_wiki_doc* _doc
 );
-enum dj_wiki_dialect d_wiki_doc_dialect(
+
+enum dj_wiki_dialect
+d_wiki_doc_dialect(
     const struct dj_wiki_doc* _doc
 );
-size_t d_wiki_doc_changes(
+
+size_t
+d_wiki_doc_changes(
     const struct dj_wiki_doc* _doc
 );
-bool d_wiki_doc_changed(
+
+bool
+d_wiki_doc_changed(
     const struct dj_wiki_doc* _doc,
     size_t*                   _out_start,
     size_t*                   _out_old_end,
     size_t*                   _out_new_end
 );
-const char* d_wiki_doc_problem(
+
+const char*
+d_wiki_doc_problem(
     const struct dj_wiki_doc* _doc
 );
-const char* d_wiki_doc_text(
+
+const char*
+d_wiki_doc_text(
     const struct dj_wiki_doc* _doc,
     size_t*                   _out_length
 );
@@ -166,7 +185,8 @@ const char* d_wiki_doc_text(
  * @return `true` if the change was kept; `false` otherwise, with
  *         d_wiki_doc_problem saying why, and the page as it was.
  */
-bool d_wiki_doc_splice(
+bool
+d_wiki_doc_splice(
     struct dj_wiki_doc* _doc,
     size_t              _start,
     size_t              _end,
@@ -183,20 +203,23 @@ bool d_wiki_doc_splice(
 // shows its destination - <https://...>, a bare one - has no label to
 // set.  d_wiki_doc_unlink replaces a link with the text it shows; an image
 // or a category it removes.
-bool d_wiki_doc_set_link(
+bool
+d_wiki_doc_set_link(
     struct dj_wiki_doc* _doc,
     size_t              _link,
     const char*         _target,
     const char*         _label
 );
-bool d_wiki_doc_unlink(
+
+bool
+d_wiki_doc_unlink(
     struct dj_wiki_doc* _doc,
     size_t              _link
 );
 
 // 2.4    Sections
 //------------------------------------------------------------------------------
-// Sections are counted as the records count them, the lead 0:
+// sections are counted as the records count them, the lead 0:
 //   d_wiki_doc_set_body       a section's own text, past its heading to its
 //                             first subsection, which may hold no heading
 //   d_wiki_doc_set_section    all of a section, its heading and its
@@ -208,29 +231,38 @@ bool d_wiki_doc_unlink(
 //                             body only
 // A body or a section is written with a blank line before the heading that
 // follows it.
-bool d_wiki_doc_set_body(
+bool
+d_wiki_doc_set_body(
     struct dj_wiki_doc* _doc,
     size_t              _section,
     const char*         _text
 );
-bool d_wiki_doc_set_section(
+
+bool
+d_wiki_doc_set_section(
     struct dj_wiki_doc* _doc,
     size_t              _section,
     const char*         _text
 );
-bool d_wiki_doc_rename_section(
+
+bool
+d_wiki_doc_rename_section(
     struct dj_wiki_doc* _doc,
     size_t              _section,
     const char*         _title
 );
-bool d_wiki_doc_insert_section(
+
+bool
+d_wiki_doc_insert_section(
     struct dj_wiki_doc* _doc,
     size_t              _before,
     size_t              _level,
     const char*         _title,
     const char*         _body
 );
-bool d_wiki_doc_remove_section(
+
+bool
+d_wiki_doc_remove_section(
     struct dj_wiki_doc* _doc,
     size_t              _section
 );
@@ -242,18 +274,23 @@ bool d_wiki_doc_remove_section(
 // a section's own text, or of the page for D_WIKI_NONE;
 // d_wiki_doc_remove_region removes a region's markers, and its text unless
 // `_keep` says to keep it.
-bool d_wiki_doc_set_region(
+bool
+d_wiki_doc_set_region(
     struct dj_wiki_doc* _doc,
     const char*         _name,
     const char*         _text
 );
-bool d_wiki_doc_add_region(
+
+bool
+d_wiki_doc_add_region(
     struct dj_wiki_doc* _doc,
     const char*         _name,
     const char*         _text,
     size_t              _section
 );
-bool d_wiki_doc_remove_region(
+
+bool
+d_wiki_doc_remove_region(
     struct dj_wiki_doc* _doc,
     const char*         _name,
     bool                _keep
@@ -265,13 +302,16 @@ bool d_wiki_doc_remove_region(
 // it, as MediaWiki reads the last - keeping the space about a named one's
 // value, or adds it before the template's close, numbered when its key is
 // the next number; d_wiki_doc_remove_argument removes it, and its `|`.
-bool d_wiki_doc_set_argument(
+bool
+d_wiki_doc_set_argument(
     struct dj_wiki_doc* _doc,
     size_t              _template,
     const char*         _key,
     const char*         _value
 );
-bool d_wiki_doc_remove_argument(
+
+bool
+d_wiki_doc_remove_argument(
     struct dj_wiki_doc* _doc,
     size_t              _template,
     const char*         _key
@@ -288,7 +328,8 @@ bool d_wiki_doc_remove_argument(
  * @param[in]     _capacity  the size of `_problem`.
  * @return what saving did.
  */
-enum dj_wiki_saved d_wiki_doc_save(
+enum dj_wiki_saved
+d_wiki_doc_save(
     struct dj_wiki_doc* _doc,
     const char*         _path,
     char*               _problem,

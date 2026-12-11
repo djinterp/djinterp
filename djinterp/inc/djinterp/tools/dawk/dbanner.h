@@ -62,11 +62,13 @@ TABLE OF CONTENTS
 
 // 2.1    Construction
 //------------------------------------------------------------------------------
-uint32_t d_banner_build(
+uint32_t
+d_banner_build(
     struct dj_node_tree* _tree,
     const char*          _path,
     const char*          _root
 );
+
 /**
  * @brief Adds a file node carrying `path` (relative to `_root`), `name` and
  *        `top`, the top-level directory.
@@ -76,7 +78,8 @@ uint32_t d_banner_build(
  * @param[in]     _root  the root the walk began at.
  * @return the file node, or `D_DSS_NO_INDEX` when the tree refused it.
  */
-uint32_t d_banner_file(
+uint32_t
+d_banner_file(
     struct dj_node_tree* _tree,
     const char*          _path,
     const char*          _root

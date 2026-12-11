@@ -113,7 +113,7 @@ enum dj_cmake_role
 
 // 1.3    Records
 //------------------------------------------------------------------------------
-// Every record is a place in the buffer: `start` is its first byte and `end`
+// every record is a place in the buffer: `start` is its first byte and `end`
 // one past its last; `line` and `column` are where it starts, from 1, and
 // `end_line` is the line its last byte is on.
 
@@ -127,14 +127,14 @@ enum dj_cmake_role
 struct dj_cmake_argument
 {
     enum dj_cmake_argument_kind kind;
-    size_t                     start;
-    size_t                     end;
-    size_t                     line;
-    size_t                     column;
-    size_t                     end_line;
-    char                       paren;
-    bool                       legacy;
-    size_t                     equals;
+    size_t                      start;
+    size_t                      end;
+    size_t                      line;
+    size_t                      column;
+    size_t                      end_line;
+    char                        paren;
+    bool                        legacy;
+    size_t                      equals;
 };
 
 // 1.3.2
@@ -149,20 +149,20 @@ struct dj_cmake_argument
 //   partner is D_CMAKE_NONE.
 struct dj_cmake_command
 {
-    size_t             start;
-    size_t             name_length;
-    size_t             open;
-    size_t             end;
-    size_t             line;
-    size_t             column;
-    size_t             end_line;
-    size_t             first_argument;
-    size_t             argument_count;
-    size_t             depth;
+    size_t              start;
+    size_t              name_length;
+    size_t              open;
+    size_t              end;
+    size_t              line;
+    size_t              column;
+    size_t              end_line;
+    size_t              first_argument;
+    size_t              argument_count;
+    size_t              depth;
     enum dj_cmake_block block;
     enum dj_cmake_role  role;
-    size_t             partner;
-    bool               unpaired;
+    size_t              partner;
+    bool                unpaired;
 };
 
 // 1.3.3
@@ -192,18 +192,18 @@ struct dj_cmake_comment
 //   and the records hold what came before.
 struct dj_cmake
 {
-    const char*              text;
-    size_t                   length;
+    const char*               text;
+    size_t                    length;
     struct dj_cmake_command*  commands;
-    size_t                   command_count;
+    size_t                    command_count;
     struct dj_cmake_argument* arguments;
-    size_t                   argument_count;
+    size_t                    argument_count;
     struct dj_cmake_comment*  comments;
-    size_t                   comment_count;
-    size_t                   line_count;
-    bool                     crlf;
-    size_t                   error_line;
-    size_t                   error_column;
+    size_t                    comment_count;
+    size_t                    line_count;
+    bool                      crlf;
+    size_t                    error_line;
+    size_t                    error_column;
 };
 
 
@@ -233,21 +233,26 @@ struct dj_cmake
  * @param[in]  _capacity  the size of `_problem`.
  * @return `true` if the whole text was read; `false` otherwise.
  */
-bool d_cmake_read(
+bool
+d_cmake_read(
     struct dj_cmake* _out,
     const char*      _text,
     size_t           _length,
     char*            _problem,
     size_t           _capacity
 );
-void d_cmake_release(
+
+void
+d_cmake_release(
     struct dj_cmake* _cmake
 );
+
 // d_cmake_generated reports whether CMake wrote the text - an install
 // script, a CTest file, a cache - by the marker its first line carries, or
 // whether its first 4 KiB carry the tree's own `Auto-generated. Do not edit
 // by hand.`
-bool d_cmake_generated(
+bool
+d_cmake_generated(
     const char* _text,
     size_t      _length
 );
@@ -257,12 +262,15 @@ bool d_cmake_generated(
 // d_cmake_is compares a command's name without regard to case, as CMake
 // does.  d_cmake_block_name names a block as its opener is spelled, "if" to
 // "block", and "" for D_CMAKE_BLOCK_NONE.
-bool d_cmake_is(
+bool
+d_cmake_is(
     const struct dj_cmake*         _cmake,
     const struct dj_cmake_command* _command,
     const char*                    _name
 );
-const char* d_cmake_block_name(
+
+const char*
+d_cmake_block_name(
     enum dj_cmake_block _block
 );
 
@@ -287,17 +295,20 @@ const char* d_cmake_block_name(
  *                        argument's length in bytes and one more.
  * @return the value's length.
  */
-size_t d_cmake_value(
+size_t
+d_cmake_value(
     const struct dj_cmake*          _cmake,
     const struct dj_cmake_argument* _argument,
     char*                           _out
 );
+
 // d_cmake_passed writes what CMake makes the arguments it passes of an
 // argument: an unquoted one's text, its escapes decoded but `\;`, for
 // d_cmake_list_items to divide, empty items dropped; a quoted or a bracket
 // one's value, which CMake passes whole.  `_out` holds the argument's
 // length and one more; the length written is returned.
-size_t d_cmake_passed(
+size_t
+d_cmake_passed(
     const struct dj_cmake*          _cmake,
     const struct dj_cmake_argument* _argument,
     char*                           _out
@@ -323,7 +334,8 @@ size_t d_cmake_passed(
  *                           `NULL`.
  * @return how many items there are.
  */
-size_t d_cmake_list_items(
+size_t
+d_cmake_list_items(
     const char* _list,
     size_t      _length,
     bool        _keep_empty,
@@ -335,10 +347,12 @@ size_t d_cmake_list_items(
 //------------------------------------------------------------------------------
 // d_cmake_is_name reports whether a text is a command's name, a letter or
 // `_` and then letters, digits and `_`.
-bool d_cmake_is_name(
+bool
+d_cmake_is_name(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Writes a value as an argument that reads back as the value.
  *
@@ -356,16 +370,19 @@ bool d_cmake_is_name(
  * @return the text, terminated, or `NULL` when the value cannot be written
  *         so, or memory runs out.
  */
-char* d_cmake_write(
+char*
+d_cmake_write(
     const char*                 _value,
     size_t                      _length,
     enum dj_cmake_argument_kind _kind,
     size_t*                     _out_length
 );
+
 // d_cmake_write_any writes a value unquoted when it can be, and quoted
 // otherwise; the caller frees it, and it is `NULL` only when memory runs
 // out.
-char* d_cmake_write_any(
+char*
+d_cmake_write_any(
     const char* _value,
     size_t      _length,
     size_t*     _out_length

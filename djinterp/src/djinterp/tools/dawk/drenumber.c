@@ -65,7 +65,8 @@ d_internal_views_split
 ending in a line end has empty: joined with `_nl` they give the text back.
 */
 static
-bool d_internal_views_split(
+bool
+d_internal_views_split(
     const char*               _text,
     size_t                    _length,
     const char*               _nl,
@@ -77,7 +78,9 @@ bool d_internal_views_split(
 
     for (size_t at = 0u; at + width <= _length; ++at)
     {
-        count += (memcmp(_text + at, _nl, width) == 0) ? 1u : 0u;
+        count += (memcmp(_text + at,
+                         _nl,
+                         width) == 0) ? 1u : 0u;
     }
 
     _views->items = malloc(count * sizeof(struct dj_internal_view));
@@ -92,7 +95,9 @@ bool d_internal_views_split(
 
     for (size_t at = 0u; at + width <= _length; ++at)
     {
-        if (memcmp(_text + at, _nl, width) == 0)
+        if (memcmp(_text + at,
+                   _nl,
+                   width) == 0)
         {
             _views->items[_views->count].text     = _text + start;
             _views->items[_views->count].length   = at - start;
@@ -114,7 +119,8 @@ d_internal_lines_push
   Appends a copy of `_length` bytes as a line.
 */
 static
-bool d_internal_lines_push(
+bool
+d_internal_lines_push(
     struct dj_internal_lines* _lines,
     const char*               _text,
     size_t                    _length
@@ -123,7 +129,8 @@ bool d_internal_lines_push(
     if (_lines->count == _lines->capacity)
     {
         const size_t more  = (_lines->capacity) ? _lines->capacity * 2u : 64u;
-        char** const items = realloc(_lines->items, more * sizeof(char*));
+        char** const items = realloc(_lines->items,
+                                     more * sizeof(char*));
 
         if (!items)
         {
@@ -132,7 +139,8 @@ bool d_internal_lines_push(
 
         _lines->items = items;
 
-        size_t* const lengths = realloc(_lines->lengths, more * sizeof(size_t));
+        size_t* const lengths = realloc(_lines->lengths,
+                                        more * sizeof(size_t));
 
         if (!lengths)
         {
@@ -150,7 +158,9 @@ bool d_internal_lines_push(
         return false;
     }
 
-    memcpy(copy, _text, _length);
+    memcpy(copy,
+           _text,
+           _length);
     copy[_length] = '\0';
     _lines->items[_lines->count]   = copy;
     _lines->lengths[_lines->count] = _length;
@@ -164,17 +174,22 @@ d_internal_lines_printf
   Appends a line written as printf writes it.
 */
 static
-bool d_internal_lines_printf(
+bool
+d_internal_lines_printf(
     struct dj_internal_lines* _lines,
     const char*               _format,
     ...
 )
 {
     va_list args;
-    char    small[512];
+    char    small[512] = {0};
 
-    va_start(args, _format);
-    const int needed = vsnprintf(small, sizeof(small), _format, args);
+    va_start(args,
+             _format);
+    const int needed = vsnprintf(small,
+                                 sizeof(small),
+                                 _format,
+                                 args);
     va_end(args);
 
     if (needed < 0)
@@ -184,7 +199,9 @@ bool d_internal_lines_printf(
 
     if ((size_t)needed < sizeof(small))
     {
-        return d_internal_lines_push(_lines, small, (size_t)needed);
+        return d_internal_lines_push(_lines,
+                                     small,
+                                     (size_t)needed);
     }
 
     char* const large = malloc((size_t)needed + 1u);
@@ -194,11 +211,17 @@ bool d_internal_lines_printf(
         return false;
     }
 
-    va_start(args, _format);
-    (void)vsnprintf(large, (size_t)needed + 1u, _format, args);
+    va_start(args,
+             _format);
+    (void)vsnprintf(large,
+                    (size_t)needed + 1u,
+                    _format,
+                    args);
     va_end(args);
 
-    const bool pushed = d_internal_lines_push(_lines, large, (size_t)needed);
+    const bool pushed = d_internal_lines_push(_lines,
+                                              large,
+                                              (size_t)needed);
 
     free(large);
 
@@ -210,7 +233,8 @@ d_internal_lines_free
   Every line, and the arrays.
 */
 static
-void d_internal_lines_free(
+void
+d_internal_lines_free(
     struct dj_internal_lines* _lines
 )
 {
@@ -221,7 +245,9 @@ void d_internal_lines_free(
 
     free(_lines->items);
     free(_lines->lengths);
-    memset(_lines, 0, sizeof(*_lines));
+    memset(_lines,
+           0,
+           sizeof(*_lines));
 
     return;
 }
@@ -231,7 +257,8 @@ d_internal_lines_views
   Views of written lines, to be read as a text's are.
 */
 static
-bool d_internal_lines_views(
+bool
+d_internal_lines_views(
     const struct dj_internal_lines* _lines,
     struct dj_internal_views*       _views
 )
@@ -264,11 +291,13 @@ d_internal_space
   A blank or a tab.
 */
 static
-bool d_internal_space(
+bool
+d_internal_space(
     char _c
 )
 {
-    return ( (_c == ' ') || (_c == '\t') );
+    return ( (_c == ' ')  ||
+             (_c == '\t') );
 }
 
 /*
@@ -276,7 +305,8 @@ d_internal_blank
   Whether a line holds nothing but blanks.
 */
 static
-bool d_internal_blank(
+bool
+d_internal_blank(
     const struct dj_internal_view* _line
 )
 {
@@ -296,7 +326,8 @@ d_internal_trimmed
   Whether a line, its blanks at either end left out, is `_word`.
 */
 static
-bool d_internal_trimmed(
+bool
+d_internal_trimmed(
     const struct dj_internal_view* _line,
     const char*                    _word
 )
@@ -304,18 +335,22 @@ bool d_internal_trimmed(
     size_t start = 0u;
     size_t end   = _line->length;
 
-    while ( (start < end) && (d_internal_space(_line->text[start])) )
+    while ( (start < end)                          &&
+            (d_internal_space(_line->text[start])) )
     {
         ++start;
     }
 
-    while ( (end > start) && (d_internal_space(_line->text[end - 1u])) )
+    while ( (end > start)                             &&
+            (d_internal_space(_line->text[end - 1u])) )
     {
         --end;
     }
 
     return ( (end - start == strlen(_word)) &&
-             (memcmp(_line->text + start, _word, end - start) == 0) );
+             (memcmp(_line->text + start,
+                     _word,
+                     end - start) == 0) );
 }
 
 /*
@@ -325,7 +360,8 @@ d_internal_rule
 indentation goes to `_indent`.
 */
 static
-bool d_internal_rule(
+bool
+d_internal_rule(
     const struct dj_internal_view* _line,
     char                           _fill,
     size_t*                        _indent
@@ -336,7 +372,8 @@ bool d_internal_rule(
     size_t            at    = 0u;
     size_t            count = 0u;
 
-    while ( (at < n) && (d_internal_space(text[at])) )
+    while ( (at < n)                     &&
+            (d_internal_space(text[at])) )
     {
         ++at;
     }
@@ -345,27 +382,33 @@ bool d_internal_rule(
 
     if (_fill != '/')
     {
-        if ( (at + 2u > n) || (text[at] != '/') || (text[at + 1u] != '/') )
+        if ( (at + 2u > n)          ||
+             (text[at] != '/')      ||
+             (text[at + 1u] != '/') )
         {
             return false;
         }
 
         at += 2u;
-        at += ( (at < n) && (text[at] == ' ') ) ? 1u : 0u;
+        at += ( (at < n)          &&
+                (text[at] == ' ') ) ? 1u : 0u;
     }
 
-    while ( (at < n) && (text[at] == _fill) )
+    while ( (at < n)            &&
+            (text[at] == _fill) )
     {
         ++at;
         ++count;
     }
 
-    while ( (at < n) && (d_internal_space(text[at])) )
+    while ( (at < n)                     &&
+            (d_internal_space(text[at])) )
     {
         ++at;
     }
 
-    return ( (at == n) && (count >= ((_fill == '/') ? 3u : 1u)) );
+    return ( (at == n)                             &&
+             (count >= ((_fill == '/') ? 3u : 1u)) );
 }
 
 /*
@@ -373,13 +416,18 @@ d_internal_box_rule
   A rule a section's box is made of: of `=`, or of slashes.
 */
 static
-bool d_internal_box_rule(
+bool
+d_internal_box_rule(
     const struct dj_internal_view* _line,
     size_t*                        _indent
 )
 {
-    return ( (d_internal_rule(_line, '=', _indent)) ||
-             (d_internal_rule(_line, '/', _indent)) );
+    return ( (d_internal_rule(_line,
+                              '=',
+                              _indent)) ||
+             (d_internal_rule(_line,
+                              '/',
+                              _indent)) );
 }
 
 /*
@@ -387,13 +435,15 @@ d_internal_comment_line
   Whether a line, after its indentation, begins `//`.
 */
 static
-bool d_internal_comment_line(
+bool
+d_internal_comment_line(
     const struct dj_internal_view* _line
 )
 {
     size_t at = 0u;
 
-    while ( (at < _line->length) && (d_internal_space(_line->text[at])) )
+    while ( (at < _line->length)                &&
+            (d_internal_space(_line->text[at])) )
     {
         ++at;
     }
@@ -408,7 +458,8 @@ d_internal_roman_digit
   One Roman digit's value, in either case; 0 for anything else.
 */
 static
-unsigned d_internal_roman_digit(
+unsigned
+d_internal_roman_digit(
     char _c
 )
 {
@@ -432,7 +483,8 @@ one case; 0 otherwise. The value is read, then written again: a numeral that
 doesn't come back as it was (`IIII`, `VX`, `CMC`) is not one.
 */
 static
-unsigned d_internal_roman(
+unsigned
+d_internal_roman(
     const char* _text,
     size_t      _length
 )
@@ -443,11 +495,11 @@ unsigned d_internal_roman(
     static const unsigned    values[]  = { 1000u, 900u, 500u, 400u, 100u,
                                            90u, 50u, 40u, 10u, 9u, 5u, 4u,
                                            1u };
-    bool     upper = true;
-    bool     lower = true;
-    long     value = 0;
-    char     again[32];
-    size_t   used  = 0u;
+    bool                     upper     = true;
+    bool                     lower     = true;
+    long                     value     = 0;
+    char                     again[32] = {0};
+    size_t                   used      = 0u;
 
     for (size_t at = 0u; at < _length; ++at)
     {
@@ -456,8 +508,10 @@ unsigned d_internal_roman(
                                    ? d_internal_roman_digit(_text[at + 1u])
                                    : 0u;
 
-        upper = (upper) && (isupper((unsigned char)_text[at]));
-        lower = (lower) && (islower((unsigned char)_text[at]));
+        upper = ( (upper)                             &&
+                  (isupper((unsigned char)_text[at])) );
+        lower = ( (lower)                             &&
+                  (islower((unsigned char)_text[at])) );
 
         if (digit == 0u)
         {
@@ -467,8 +521,12 @@ unsigned d_internal_roman(
         value = (next > digit) ? value - (long)digit : value + (long)digit;
     }
 
-    if ( (_length == 0u) || (_length > 15u) || (value <= 0) ||
-         (value >= 4000) || ( (!upper) && (!lower) ) )
+    if ( (_length == 0u) ||
+         (_length > 15u) ||
+         (value <= 0)    ||
+         (value >= 4000) ||
+         ( (!upper) &&
+           (!lower) ) )
     {
         return 0u;
     }
@@ -508,7 +566,8 @@ d_internal_pad
 least, into `_buffer`.
 */
 static
-const char* d_internal_pad(
+const char*
+d_internal_pad(
     const char* _number,
     size_t      _width,
     char*       _buffer,
@@ -518,7 +577,12 @@ const char* d_internal_pad(
     const size_t length = strlen(_number);
     const size_t blanks = (length < _width) ? _width - length : 1u;
 
-    (void)snprintf(_buffer, _size, "%s%*s", _number, (int)blanks, "");
+    (void)snprintf(_buffer,
+                   _size,
+                   "%s%*s",
+                   _number,
+                   (int)blanks,
+                   "");
 
     return _buffer;
 }
@@ -584,7 +648,8 @@ perhaps a second part right after it (`I.b`), blanks, and the name, its
 blanks at the end left out. False when the text has no such marker.
 */
 static
-bool d_internal_heading(
+bool
+d_internal_heading(
     const char*  _text,
     size_t       _length,
     size_t*      _marker,
@@ -595,46 +660,56 @@ bool d_internal_heading(
 {
     size_t at = 0u;
 
-    while ( (at < _length) && (isalnum((unsigned char)_text[at])) )
+    while ( (at < _length)                      &&
+            (isalnum((unsigned char)_text[at])) )
     {
         ++at;
     }
 
-    const bool letters = (at > 0u) && (isalpha((unsigned char)_text[0]));
+    const bool letters = ( (at > 0u)                          &&
+                           (isalpha((unsigned char)_text[0])) );
     bool       same    = (at > 0u);
 
-    for (size_t k = 0u; (same) && (k < at); ++k)
+    for (size_t k = 0u; ( (same)   &&
+                          (k < at) ); ++k)
     {
         same = (letters) ? (isalpha((unsigned char)_text[k]) != 0)
                          : (isdigit((unsigned char)_text[k]) != 0);
     }
 
-    if ( (!same) || (at >= _length) || (_text[at] != '.') )
+    if ( (!same)            ||
+         (at >= _length)    ||
+         (_text[at] != '.') )
     {
         return false;
     }
 
     *_marker = at++;
-    *_second = ( (at < _length) && (!d_internal_space(_text[at])) );
+    *_second = ( (at < _length)                 &&
+                 (!d_internal_space(_text[at])) );
 
-    while ( (at < _length) && (!d_internal_space(_text[at])) )
+    while ( (at < _length)                 &&
+            (!d_internal_space(_text[at])) )
     {
         ++at;
     }
 
-    if ( (at >= _length) || (!d_internal_space(_text[at])) )
+    if ( (at >= _length)                ||
+         (!d_internal_space(_text[at])) )
     {
         return false;
     }
 
-    while ( (at < _length) && (d_internal_space(_text[at])) )
+    while ( (at < _length)                &&
+            (d_internal_space(_text[at])) )
     {
         ++at;
     }
 
     size_t end = _length;
 
-    while ( (end > at) && (d_internal_space(_text[end - 1u])) )
+    while ( (end > at)                          &&
+            (d_internal_space(_text[end - 1u])) )
     {
         --end;
     }
@@ -651,7 +726,8 @@ d_internal_box_text
 or after `//`, its blanks at either end left out.
 */
 static
-void d_internal_box_text(
+void
+d_internal_box_text(
     const struct dj_internal_view* _line,
     const char**                   _text,
     size_t*                        _length
@@ -660,40 +736,53 @@ void d_internal_box_text(
     const char* text = _line->text;
     size_t      n    = _line->length;
 
-    while ( (n > 0u) && (d_internal_space(*text)) )
+    while ( (n > 0u)                  &&
+            (d_internal_space(*text)) )
     {
         ++text;
         --n;
     }
 
-    while ( (n > 0u) && (d_internal_space(text[n - 1u])) )
+    while ( (n > 0u)                         &&
+            (d_internal_space(text[n - 1u])) )
     {
         --n;
     }
 
-    if ( (n >= 3u) && (memcmp(text, "///", 3u) == 0) )
+    if ( (n >= 3u)         &&
+         (memcmp(text,
+                 "///",
+                 3u) == 0) )
     {
         text += 3;
         n    -= 3u;
 
-        if ( (n >= 3u) && (memcmp(text + n - 3u, "///", 3u) == 0) )
+        if ( (n >= 3u)         &&
+             (memcmp(text + n - 3u,
+                     "///",
+                     3u) == 0) )
         {
             n -= 3u;
         }
     }
-    else if ( (n >= 2u) && (memcmp(text, "//", 2u) == 0) )
+    else if ( (n >= 2u)         &&
+              (memcmp(text,
+                      "//",
+                      2u) == 0) )
     {
         text += 2;
         n    -= 2u;
     }
 
-    while ( (n > 0u) && (d_internal_space(*text)) )
+    while ( (n > 0u)                  &&
+            (d_internal_space(*text)) )
     {
         ++text;
         --n;
     }
 
-    while ( (n > 0u) && (d_internal_space(text[n - 1u])) )
+    while ( (n > 0u)                         &&
+            (d_internal_space(text[n - 1u])) )
     {
         --n;
     }
@@ -709,14 +798,16 @@ d_internal_section_add
   Appends one; false when memory runs out.
 */
 static
-bool d_internal_section_add(
+bool
+d_internal_section_add(
     struct dj_internal_doc*           _doc,
     const struct dj_internal_section* _section
 )
 {
     const size_t size = sizeof(struct dj_internal_section);
     struct dj_internal_section* const grown =
-        realloc(_doc->sections, (_doc->section_count + 1u) * size);
+        realloc(_doc->sections,
+                (_doc->section_count + 1u) * size);
 
     if (!grown)
     {
@@ -735,7 +826,8 @@ d_internal_classify
 all; a numeral with a second part leaves the file whole.
 */
 static
-bool d_internal_classify(
+bool
+d_internal_classify(
     struct dj_internal_doc*        _doc,
     const struct dj_internal_view* _inside,
     struct dj_internal_section*    _section
@@ -746,11 +838,17 @@ bool d_internal_classify(
     size_t      marker = 0u;
     bool        second = false;
 
-    d_internal_box_text(_inside, &text, &length);
+    d_internal_box_text(_inside,
+                        &text,
+                        &length);
     _section->kind = D_INTERNAL_RENUMBER_UNTITLED;
 
-    if (!d_internal_heading(text, length, &marker, &second,
-                            &_section->name, &_section->name_length))
+    if (!d_internal_heading(text,
+                            length,
+                            &marker,
+                            &second,
+                            &_section->name,
+                            &_section->name_length))
     {
         return true;
     }
@@ -766,13 +864,17 @@ bool d_internal_classify(
     if (isdigit((unsigned char)text[0]))
     {
         _section->kind  = D_INTERNAL_RENUMBER_DECIMAL;
-        _section->value = (unsigned)strtoul(text, NULL, 10);
+        _section->value = (unsigned)strtoul(text,
+                                            NULL,
+                                            10);
     }
     else if ( (isupper((unsigned char)text[0])) &&
-              (d_internal_roman(text, marker) != 0u) )
+              (d_internal_roman(text,
+                                marker) != 0u) )
     {
         _section->kind  = D_INTERNAL_RENUMBER_ROMAN;
-        _section->value = d_internal_roman(text, marker);
+        _section->value = d_internal_roman(text,
+                                           marker);
     }
 
     return true;
@@ -784,7 +886,8 @@ d_internal_sections
 indented, or that holds more than one line, leaves the file whole.
 */
 static
-bool d_internal_sections(
+bool
+d_internal_sections(
     const struct dj_internal_views* _lines,
     struct dj_internal_doc*         _doc
 )
@@ -797,7 +900,8 @@ bool d_internal_sections(
         size_t other  = 0u;
         size_t end    = at + 1u;
 
-        if (!d_internal_box_rule(&_lines->items[at], &indent))
+        if (!d_internal_box_rule(&_lines->items[at],
+                                 &indent))
         {
             ++at;
 
@@ -805,14 +909,17 @@ bool d_internal_sections(
         }
 
         while ( (end < _lines->count) &&
-                (!d_internal_box_rule(&_lines->items[end], &other)) &&
+                (!d_internal_box_rule(&_lines->items[end],
+                                      &other)) &&
                 (d_internal_comment_line(&_lines->items[end])) )
         {
             ++end;
         }
 
-        if ( (end >= _lines->count) || (end == at + 1u) ||
-             (!d_internal_box_rule(&_lines->items[end], &other)) )
+        if ( (end >= _lines->count)         ||
+             (end == at + 1u)               ||
+             (!d_internal_box_rule(&_lines->items[end],
+                                   &other)) )
         {
             ++at;
 
@@ -834,14 +941,19 @@ bool d_internal_sections(
             return false;
         }
 
-        struct dj_internal_section section;
+        struct dj_internal_section section = {0};
 
-        memset(&section, 0, sizeof(section));
+        memset(&section,
+               0,
+               sizeof(section));
         section.start = at;
         section.end   = end;
 
-        if ( (!d_internal_classify(_doc, &_lines->items[at + 1u], &section)) ||
-             (!d_internal_section_add(_doc, &section)) )
+        if ( (!d_internal_classify(_doc,
+                                   &_lines->items[at + 1u],
+                                   &section)) ||
+             (!d_internal_section_add(_doc,
+                                      &section)) )
         {
             return false;
         }
@@ -859,7 +971,8 @@ period or of numbers with periods between (`1.1`), two blanks or more, and
 the name.
 */
 static
-bool d_internal_sub_line(
+bool
+d_internal_sub_line(
     const struct dj_internal_view* _line,
     struct dj_internal_sub*        _sub
 )
@@ -868,7 +981,9 @@ bool d_internal_sub_line(
     const size_t      n    = _line->length;
     size_t            at   = 3u;
 
-    if ( (n < 4u) || (text[0] != '/') || (text[1] != '/') ||
+    if ( (n < 4u)                     ||
+         (text[0] != '/')             ||
+         (text[1] != '/')             ||
          (!d_internal_space(text[2])) )
     {
         return false;
@@ -876,12 +991,14 @@ bool d_internal_sub_line(
 
     if (isalpha((unsigned char)text[at]))
     {
-        while ( (at < n) && (isalpha((unsigned char)text[at])) )
+        while ( (at < n)                           &&
+                (isalpha((unsigned char)text[at])) )
         {
             ++at;
         }
 
-        if ( (at >= n) || (text[at] != '.') )
+        if ( (at >= n)         ||
+             (text[at] != '.') )
         {
             return false;
         }
@@ -893,9 +1010,10 @@ bool d_internal_sub_line(
     {
         size_t dots = 0u;
 
-        while ( (at < n) &&
-                ( (isdigit((unsigned char)text[at])) ||
-                  ( (text[at] == '.') && (at + 1u < n) &&
+        while ( (at < n)                                        &&
+                ( (isdigit((unsigned char)text[at]))          ||
+                  ( (text[at] == '.')                       &&
+                    (at + 1u < n)                           &&
                     (isdigit((unsigned char)text[at + 1u])) &&
                     (isdigit((unsigned char)text[at - 1u])) ) ) )
         {
@@ -903,7 +1021,8 @@ bool d_internal_sub_line(
             ++at;
         }
 
-        if ( (dots == 0u) || (at == 3u) )
+        if ( (dots == 0u) ||
+             (at == 3u) )
         {
             return false;
         }
@@ -913,14 +1032,16 @@ bool d_internal_sub_line(
 
     const size_t gap = at;
 
-    while ( (at < n) && (d_internal_space(text[at])) )
+    while ( (at < n)                     &&
+            (d_internal_space(text[at])) )
     {
         ++at;
     }
 
     size_t end = n;
 
-    while ( (end > at) && (d_internal_space(text[end - 1u])) )
+    while ( (end > at)                         &&
+            (d_internal_space(text[end - 1u])) )
     {
         --end;
     }
@@ -929,7 +1050,8 @@ bool d_internal_sub_line(
     _sub->name        = text + at;
     _sub->name_length = end - at;
 
-    return ( (at - gap >= 2u) && (end > at) );
+    return ( (at - gap >= 2u) &&
+             (end > at) );
 }
 
 /*
@@ -937,7 +1059,8 @@ d_internal_subs
   Every subsection heading under each box, up to the next.
 */
 static
-bool d_internal_subs(
+bool
+d_internal_subs(
     const struct dj_internal_views* _lines,
     struct dj_internal_doc*         _doc
 )
@@ -950,12 +1073,15 @@ bool d_internal_subs(
 
         for (size_t k = _doc->sections[s].end + 1u; k < stop; ++k)
         {
-            struct dj_internal_sub sub;
+            struct dj_internal_sub sub    = {0};
             size_t                 indent = 0u;
 
-            memset(&sub, 0, sizeof(sub));
+            memset(&sub,
+                   0,
+                   sizeof(sub));
 
-            if (!d_internal_sub_line(&_lines->items[k], &sub))
+            if (!d_internal_sub_line(&_lines->items[k],
+                                     &sub))
             {
                 continue;
             }
@@ -963,12 +1089,14 @@ bool d_internal_subs(
             sub.line    = k;
             sub.section = s;
             sub.boxed   = ( (k > 0u) &&
-                            (d_internal_rule(&_lines->items[k - 1u], '-',
+                            (d_internal_rule(&_lines->items[k - 1u],
+                                             '-',
                                              &indent)) );
 
             const size_t size = sizeof(struct dj_internal_sub);
             struct dj_internal_sub* const grown =
-                realloc(_doc->subs, (_doc->sub_count + 1u) * size);
+                realloc(_doc->subs,
+                        (_doc->sub_count + 1u) * size);
 
             if (!grown)
             {
@@ -1000,7 +1128,8 @@ letters otherwise - a letter that is no numeral among them (`A`, `B`)
 makes `C` and `I` letters too.
 */
 static
-int d_internal_group_kind(
+int
+d_internal_group_kind(
     const char* const* _markers,
     const size_t*      _lengths,
     size_t             _count
@@ -1013,7 +1142,8 @@ int d_internal_group_kind(
 
     for (size_t at = 0u; at < _count; ++at)
     {
-        decimal = (decimal) && (isdigit((unsigned char)_markers[at][0]));
+        decimal = ( (decimal)                                 &&
+                    (isdigit((unsigned char)_markers[at][0])) );
     }
 
     if (decimal)
@@ -1023,12 +1153,16 @@ int d_internal_group_kind(
 
     for (size_t at = 0u; at < _count; ++at)
     {
-        const unsigned value = d_internal_roman(_markers[at], _lengths[at]);
+        const unsigned value = d_internal_roman(_markers[at],
+                                                _lengths[at]);
 
-        upper = (upper) && (isupper((unsigned char)_markers[at][0]));
-        lower = (lower) && (islower((unsigned char)_markers[at][0]));
+        upper = ( (upper)                                   &&
+                  (isupper((unsigned char)_markers[at][0])) );
+        lower = ( (lower)                                   &&
+                  (islower((unsigned char)_markers[at][0])) );
 
-        if ( (value == 0u) || (value <= last) )
+        if ( (value == 0u)   ||
+             (value <= last) )
         {
             return D_INTERNAL_GROUP_LETTERS;
         }
@@ -1036,7 +1170,9 @@ int d_internal_group_kind(
         last = value;
     }
 
-    return ( (_count > 0u) && ( (upper) || (lower) ) )
+    return ( (_count > 0u) &&
+             ( (upper) ||
+               (lower) ) )
                ? D_INTERNAL_GROUP_ROMAN
                : D_INTERNAL_GROUP_LETTERS;
 }
@@ -1047,12 +1183,13 @@ d_internal_sub_values
 counted in Roman; one of those in a box of rules leaves the file whole.
 */
 static
-bool d_internal_sub_values(
+bool
+d_internal_sub_values(
     struct dj_internal_doc* _doc
 )
 {
-    const char* markers[256];
-    size_t      lengths[256];
+    const char* markers[256] = {0};
+    size_t      lengths[256] = {0};
 
     for (size_t s = 0u; s < _doc->section_count; ++s)
     {
@@ -1064,18 +1201,22 @@ bool d_internal_sub_values(
             continue;
         }
 
-        for (size_t k = 0u; (k < _doc->sub_count) && (count < 256u); ++k)
+        for (size_t k = 0u; ( (k < _doc->sub_count) &&
+                              (count < 256u) ); ++k)
         {
             if (_doc->subs[k].section == s)
             {
                 markers[count]   = _doc->subs[k].marker;
                 lengths[count++] = _doc->subs[k].marker_length;
-                boxed            = (boxed) || (_doc->subs[k].boxed);
+                boxed            = ( (boxed)               ||
+                                     (_doc->subs[k].boxed) );
             }
         }
 
         if ( (count == 0u) ||
-             (d_internal_group_kind(markers, lengths, count) !=
+             (d_internal_group_kind(markers,
+                                    lengths,
+                                    count) !=
               D_INTERNAL_GROUP_ROMAN) )
         {
             continue;
@@ -1109,15 +1250,20 @@ d_internal_doc_read
 left whole, and with no `why` when memory runs out.
 */
 static
-bool d_internal_doc_read(
+bool
+d_internal_doc_read(
     const struct dj_internal_views* _lines,
     struct dj_internal_doc*         _doc
 )
 {
-    memset(_doc, 0, sizeof(*_doc));
+    memset(_doc,
+           0,
+           sizeof(*_doc));
 
-    return ( (d_internal_sections(_lines, _doc)) &&
-             (d_internal_subs(_lines, _doc)) &&
+    return ( (d_internal_sections(_lines,
+                                  _doc)) &&
+             (d_internal_subs(_lines,
+                              _doc)) &&
              (d_internal_sub_values(_doc)) );
 }
 
@@ -1126,7 +1272,8 @@ d_internal_doc_free
   What d_internal_doc_read made.
 */
 static
-void d_internal_doc_free(
+void
+d_internal_doc_free(
     struct dj_internal_doc* _doc
 )
 {
@@ -1149,7 +1296,8 @@ d_internal_toc_find
 rule, entries, and a line closing the comment. False when there is none.
 */
 static
-bool d_internal_toc_find(
+bool
+d_internal_toc_find(
     const struct dj_internal_views* _lines,
     size_t*                         _start,
     size_t*                         _end
@@ -1157,13 +1305,16 @@ bool d_internal_toc_find(
 {
     for (size_t at = 1u; at < _lines->count; ++at)
     {
-        if ( (d_internal_trimmed(&_lines->items[at], "TABLE OF CONTENTS")) &&
-             (d_internal_trimmed(&_lines->items[at - 1u], "/*")) )
+        if ( (d_internal_trimmed(&_lines->items[at],
+                                 "TABLE OF CONTENTS")) &&
+             (d_internal_trimmed(&_lines->items[at - 1u],
+                                 "/*")) )
         {
             size_t end = at + 2u;
 
             while ( (end < _lines->count) &&
-                    (!d_internal_trimmed(&_lines->items[end], "*/")) )
+                    (!d_internal_trimmed(&_lines->items[end],
+                                         "*/")) )
             {
                 ++end;
             }
@@ -1185,7 +1336,8 @@ for a section), a marker of letters or digits, a period, blanks, and the
 text. The marker's start and length, and the text's start, go out.
 */
 static
-bool d_internal_toc_entry(
+bool
+d_internal_toc_entry(
     const struct dj_internal_view* _line,
     size_t                         _from,
     size_t*                        _marker,
@@ -1197,14 +1349,16 @@ bool d_internal_toc_entry(
     const size_t      n  = _line->length;
     size_t            at = _from;
 
-    while ( (at < n) && (d_internal_space(t[at])) )
+    while ( (at < n)                  &&
+            (d_internal_space(t[at])) )
     {
         ++at;
     }
 
     *_marker = at;
 
-    const bool letters = (at < n) && (isalpha((unsigned char)t[at]));
+    const bool letters = ( (at < n)                        &&
+                           (isalpha((unsigned char)t[at])) );
 
     while ( (at < n) &&
             ( (letters) ? (isalpha((unsigned char)t[at]) != 0)
@@ -1215,21 +1369,25 @@ bool d_internal_toc_entry(
 
     *_marker_length = at - *_marker;
 
-    if ( (*_marker_length == 0u) || (at >= n) || (t[at] != '.') )
+    if ( (*_marker_length == 0u) ||
+         (at >= n)               ||
+         (t[at] != '.') )
     {
         return false;
     }
 
     const size_t gap = ++at;
 
-    while ( (at < n) && (d_internal_space(t[at])) )
+    while ( (at < n)                  &&
+            (d_internal_space(t[at])) )
     {
         ++at;
     }
 
     *_text = at;
 
-    return ( (at > gap) && (at < n) );
+    return ( (at > gap) &&
+             (at < n) );
 }
 
 /*
@@ -1238,7 +1396,8 @@ d_internal_toc_shifted
 leading blanks as there are taken away.
 */
 static
-bool d_internal_toc_shifted(
+bool
+d_internal_toc_shifted(
     struct dj_internal_lines*      _out,
     const struct dj_internal_view* _line,
     long                           _shift,
@@ -1247,7 +1406,8 @@ bool d_internal_toc_shifted(
 {
     size_t lead = 0u;
 
-    while ( (lead < _line->length) && (_line->text[lead] == ' ') )
+    while ( (lead < _line->length)     &&
+            (_line->text[lead] == ' ') )
     {
         ++lead;
     }
@@ -1256,15 +1416,20 @@ bool d_internal_toc_shifted(
     {
         *_indent_after = lead + (size_t)_shift;
 
-        return d_internal_lines_printf(_out, "%*s%.*s", (int)_shift, "",
-                                       (int)_line->length, _line->text);
+        return d_internal_lines_printf(_out,
+                                       "%*s%.*s",
+                                       (int)_shift,
+                                       "",
+                                       (int)_line->length,
+                                       _line->text);
     }
 
     const size_t take = ((size_t)(-_shift) < lead) ? (size_t)(-_shift) : lead;
 
     *_indent_after = lead - take;
 
-    return d_internal_lines_push(_out, _line->text + take,
+    return d_internal_lines_push(_out,
+                                 _line->text + take,
                                  _line->length - take);
 }
 
@@ -1278,7 +1443,8 @@ d_internal_name_agrees
 two blanks before whatever the table adds.
 */
 static
-bool d_internal_name_agrees(
+bool
+d_internal_name_agrees(
     const char*                       _text,
     size_t                            _length,
     const struct dj_internal_section* _section
@@ -1286,10 +1452,13 @@ bool d_internal_name_agrees(
 {
     const size_t n = _section->name_length;
 
-    return ( (_length >= n) &&
-             (memcmp(_text, _section->name, n) == 0) &&
-             ( (_length == n) ||
-               ( (_length >= n + 2u) && (_text[n] == ' ') &&
+    return ( (_length >= n)                 &&
+             (memcmp(_text,
+                     _section->name,
+                     n) == 0)               &&
+             ( (_length == n)             ||
+               ( (_length >= n + 2u)    &&
+                 (_text[n] == ' ')      &&
                  (_text[n + 1u] == ' ') ) ) );
 }
 
@@ -1299,26 +1468,33 @@ d_internal_toc_children
 the lines are `_rest`'s.
 */
 static
-int d_internal_toc_children(
+int
+d_internal_toc_children(
     const struct dj_internal_views* _lines,
     const size_t*                   _rest,
     size_t                          _count,
     size_t*                         _children
 )
 {
-    const char* markers[256];
-    size_t      lengths[256];
-    size_t      found = 0u;
+    const char* markers[256] = {0};
+    size_t      lengths[256] = {0};
+    size_t      found        = 0u;
 
-    for (size_t at = 0u; (at < _count) && (found < 256u); ++at)
+    for (size_t at = 0u; ( (at < _count)  &&
+                           (found < 256u) ); ++at)
     {
-        const struct dj_internal_view* const line = &_lines->items[_rest[at]];
-        size_t marker = 0u;
-        size_t length = 0u;
-        size_t text   = 0u;
+        const struct dj_internal_view* const line   = &_lines->items[_rest[at]];
+        size_t                               marker = 0u;
+        size_t                               length = 0u;
+        size_t                               text   = 0u;
 
-        if ( (line->length > 0u) && (line->text[0] == ' ') &&
-             (d_internal_toc_entry(line, 0u, &marker, &length, &text)) )
+        if ( (line->length > 0u)           &&
+             (line->text[0] == ' ')        &&
+             (d_internal_toc_entry(line,
+                                   0u,
+                                   &marker,
+                                   &length,
+                                   &text)) )
         {
             markers[found]   = line->text + marker;
             lengths[found++] = length;
@@ -1327,7 +1503,9 @@ int d_internal_toc_children(
 
     *_children = found;
 
-    return (found) ? d_internal_group_kind(markers, lengths, found)
+    return (found) ? d_internal_group_kind(markers,
+                                           lengths,
+                                           found)
                    : D_INTERNAL_GROUP_LETTERS;
 }
 
@@ -1337,28 +1515,41 @@ d_internal_toc_child
 indentation, its number padded to four columns, its text.
 */
 static
-bool d_internal_toc_child(
+bool
+d_internal_toc_child(
     struct dj_internal_lines*      _out,
     const struct dj_internal_view* _line,
     long                           _shift
 )
 {
-    size_t marker = 0u;
-    size_t length = 0u;
-    size_t text   = 0u;
-    char   number[16];
-    char   padded[24];
+    size_t marker     = 0u;
+    size_t length     = 0u;
+    size_t text       = 0u;
+    char   number[16] = {0};
+    char   padded[24] = {0};
 
-    (void)d_internal_toc_entry(_line, 0u, &marker, &length, &text);
+    (void)d_internal_toc_entry(_line,
+                               0u,
+                               &marker,
+                               &length,
+                               &text);
 
     const long indent = ((long)marker + _shift > 0) ? (long)marker + _shift
                                                     : 0;
 
-    (void)snprintf(number, sizeof(number), "%u.",
-                   d_internal_roman(_line->text + marker, length));
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%u.",
+                   d_internal_roman(_line->text + marker,
+                                    length));
 
-    return d_internal_lines_printf(_out, "%*s%s%.*s", (int)indent, "",
-                                   d_internal_pad(number, 4u, padded,
+    return d_internal_lines_printf(_out,
+                                   "%*s%s%.*s",
+                                   (int)indent,
+                                   "",
+                                   d_internal_pad(number,
+                                                  4u,
+                                                  padded,
                                                   sizeof(padded)),
                                    (int)(_line->length - text),
                                    _line->text + text);
@@ -1372,48 +1563,64 @@ name moved; Roman children laid out again, when the body counts that
 section's subsections in Roman too, as many.
 */
 static
-bool d_internal_toc_section(
-    const struct dj_internal_views*   _lines,
-    size_t                            _entry,
-    const size_t*                     _rest,
-    size_t                            _count,
-    const struct dj_internal_doc*     _doc,
-    size_t                            _s,
-    struct dj_internal_lines*         _out,
-    const char**                      _why
+bool
+d_internal_toc_section(
+    const struct dj_internal_views* _lines,
+    size_t                          _entry,
+    const size_t*                   _rest,
+    size_t                          _count,
+    const struct dj_internal_doc*   _doc,
+    size_t                          _s,
+    struct dj_internal_lines*       _out,
+    const char**                    _why
 )
 {
-    const struct dj_internal_view* const    line    = &_lines->items[_entry];
-    const struct dj_internal_section* const section = &_doc->sections[_s];
-    size_t   marker = 0u;
-    size_t   length = 0u;
-    size_t   text   = 0u;
-    size_t   subs   = 0u;
-    size_t   kids   = 0u;
-    char     number[16];
-    char     padded[24];
+    const struct dj_internal_view* const    line       = &_lines->items[_entry];
+    const struct dj_internal_section* const section    = &_doc->sections[_s];
+    size_t                                  marker     = 0u;
+    size_t                                  length     = 0u;
+    size_t                                  text       = 0u;
+    size_t                                  subs       = 0u;
+    size_t                                  kids       = 0u;
+    char                                    number[16] = {0};
+    char                                    padded[24] = {0};
 
-    (void)d_internal_toc_entry(line, 0u, &marker, &length, &text);
+    (void)d_internal_toc_entry(line,
+                               0u,
+                               &marker,
+                               &length,
+                               &text);
 
     const unsigned value =
         (isdigit((unsigned char)line->text[0]))
-            ? (unsigned)strtoul(line->text, NULL, 10)
-            : d_internal_roman(line->text, length);
+            ? (unsigned)strtoul(line->text,
+                                NULL,
+                                10)
+            : d_internal_roman(line->text,
+                               length);
 
     if ( (value != section->value) ||
-         (!d_internal_name_agrees(line->text + text, line->length - text,
+         (!d_internal_name_agrees(line->text + text,
+                                  line->length - text,
                                   section)) )
     {
-        (void)snprintf(d_internal_why, sizeof(d_internal_why),
+        (void)snprintf(d_internal_why,
+                       sizeof(d_internal_why),
                        "the table of contents has %.*s where the body has "
-                       "%.*s", (int)(line->length), line->text,
-                       (int)section->name_length, section->name);
+                       "%.*s",
+                       (int)(line->length),
+                       line->text,
+                       (int)section->name_length,
+                       section->name);
         *_why = d_internal_why;
 
         return false;
     }
 
-    const int kind = d_internal_toc_children(_lines, _rest, _count, &kids);
+    const int kind = d_internal_toc_children(_lines,
+                                             _rest,
+                                             _count,
+                                             &kids);
 
     for (size_t k = 0u; k < _doc->sub_count; ++k)
     {
@@ -1421,22 +1628,34 @@ bool d_internal_toc_section(
                   (_doc->subs[k].value != 0u) ) ? 1u : 0u;
     }
 
-    if ( (kind == D_INTERNAL_GROUP_ROMAN) && (kids != subs) )
+    if ( (kind == D_INTERNAL_GROUP_ROMAN) &&
+         (kids != subs) )
     {
-        (void)snprintf(d_internal_why, sizeof(d_internal_why),
+        (void)snprintf(d_internal_why,
+                       sizeof(d_internal_why),
                        "the table of contents and the body disagree under "
-                       "%.*s", (int)section->name_length, section->name);
+                       "%.*s",
+                       (int)section->name_length,
+                       section->name);
         *_why = d_internal_why;
 
         return false;
     }
 
-    (void)snprintf(number, sizeof(number), "%u.", value);
-    d_internal_pad(number, 4u, padded, sizeof(padded));
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%u.",
+                   value);
+    d_internal_pad(number,
+                   4u,
+                   padded,
+                   sizeof(padded));
 
     const long shift = (long)strlen(padded) - (long)text;
 
-    if (!d_internal_lines_printf(_out, "%s%.*s", padded,
+    if (!d_internal_lines_printf(_out,
+                                 "%s%.*s",
+                                 padded,
                                  (int)(line->length - text),
                                  line->text + text))
     {
@@ -1445,16 +1664,26 @@ bool d_internal_toc_section(
 
     for (size_t at = 0u; at < _count; ++at)
     {
-        const struct dj_internal_view* const under = &_lines->items[_rest[at]];
+        const struct dj_internal_view* const under  = &_lines->items[_rest[at]];
         size_t                               indent = 0u;
         size_t                               m      = 0u;
         size_t                               l      = 0u;
         size_t                               t      = 0u;
-        const bool child = ( (under->length > 0u) && (under->text[0] == ' ') &&
-                             (d_internal_toc_entry(under, 0u, &m, &l, &t)) );
-        const bool ok    = ( (child) && (kind == D_INTERNAL_GROUP_ROMAN) )
-                               ? d_internal_toc_child(_out, under, shift)
-                               : d_internal_toc_shifted(_out, under, shift,
+        const bool                           child  = ( (under->length > 0u) &&
+                                                        (under->text[0] == ' ') &&
+                                                        (d_internal_toc_entry(under,
+                                                                              0u,
+                                                                              &m,
+                                                                              &l,
+                                                                              &t)) );
+        const bool                           ok     = ( (child)                          &&
+                             (kind == D_INTERNAL_GROUP_ROMAN) )
+                               ? d_internal_toc_child(_out,
+                                                      under,
+                                                      shift)
+                               : d_internal_toc_shifted(_out,
+                                                        under,
+                                                        shift,
                                                         &indent);
 
         if (!ok)
@@ -1472,7 +1701,8 @@ d_internal_toc_convert
 `why` when it disagrees with the body, without when memory runs out.
 */
 static
-bool d_internal_toc_convert(
+bool
+d_internal_toc_convert(
     const struct dj_internal_views* _lines,
     size_t                          _start,
     size_t                          _end,
@@ -1481,13 +1711,15 @@ bool d_internal_toc_convert(
     const char**                    _why
 )
 {
-    size_t* const entries = malloc((_end - _start + 1u) * sizeof(size_t));
-    size_t* const rest    = malloc((_end - _start + 1u) * sizeof(size_t));
-    size_t        count   = 0u;
+    size_t* const entries  = malloc((_end - _start + 1u) * sizeof(size_t));
+    size_t* const rest     = malloc((_end - _start + 1u) * sizeof(size_t));
+    size_t        count    = 0u;
     size_t        numbered = 0u;
-    bool          ok      = ( (entries) && (rest) );
+    bool          ok       = ( (entries) &&
+                               (rest) );
 
-    for (size_t at = _start + 3u; (ok) && (at < _end); ++at)
+    for (size_t at = _start + 3u; ( (ok)        &&
+                                    (at < _end) ); ++at)
     {
         const struct dj_internal_view* const line = &_lines->items[at];
         size_t                               m    = 0u;
@@ -1500,7 +1732,11 @@ bool d_internal_toc_convert(
         }
 
         if ( (line->text[0] != ' ') &&
-             (d_internal_toc_entry(line, 0u, &m, &l, &t)) )
+             (d_internal_toc_entry(line,
+                                   0u,
+                                   &m,
+                                   &l,
+                                   &t)) )
         {
             entries[count++] = at;
         }
@@ -1517,22 +1753,29 @@ bool d_internal_toc_convert(
                         ? 1u : 0u;
     }
 
-    if ( (ok) && (count != numbered) )
+    if ( (ok)                &&
+         (count != numbered) )
     {
-        (void)snprintf(d_internal_why, sizeof(d_internal_why),
+        (void)snprintf(d_internal_why,
+                       sizeof(d_internal_why),
                        "the table of contents names %zu sections and the "
-                       "body has %zu", count, numbered);
+                       "body has %zu",
+                       count,
+                       numbered);
         *_why = d_internal_why;
         ok    = false;
     }
 
-    for (size_t at = _start; (ok) && (at < _start + 3u); ++at)
+    for (size_t at = _start; ( (ok)               &&
+                               (at < _start + 3u) ); ++at)
     {
-        ok = d_internal_lines_push(_out, _lines->items[at].text,
+        ok = d_internal_lines_push(_out,
+                                   _lines->items[at].text,
                                    _lines->items[at].length);
     }
 
-    for (size_t e = 0u, s = 0u; (ok) && (e < count); ++e, ++s)
+    for (size_t e = 0u, s = 0u; ( (ok)        &&
+                                  (e < count) ); ++e, ++s)
     {
         const size_t stop  = (e + 1u < count) ? entries[e + 1u] : _end;
         size_t       under = 0u;
@@ -1550,12 +1793,20 @@ bool d_internal_toc_convert(
             }
         }
 
-        ok = d_internal_toc_section(_lines, entries[e], rest, under, _doc, s,
-                                    _out, _why);
+        ok = d_internal_toc_section(_lines,
+                                    entries[e],
+                                    rest,
+                                    under,
+                                    _doc,
+                                    s,
+                                    _out,
+                                    _why);
     }
 
-    ok = (ok) && (d_internal_lines_push(_out, _lines->items[_end].text,
-                                        _lines->items[_end].length));
+    ok = ( (ok)                                                &&
+           (d_internal_lines_push(_out,
+                                  _lines->items[_end].text,
+                                  _lines->items[_end].length)) );
     free(entries);
     free(rest);
 
@@ -1567,11 +1818,13 @@ bool d_internal_toc_convert(
 // 5.  WRITING
 //==============================================================================
 
-// D_INTERNAL_RULE_EQUALS, D_INTERNAL_RULE_DASHES
-//   constant: the guide's rules, the full eighty columns.
+// D_INTERNAL_RULE_EQUALS
+//   constant: the guide's rule of equals signs, the full eighty columns.
 #define D_INTERNAL_RULE_EQUALS                                                \
     "//======================================="                               \
     "======================================="
+// D_INTERNAL_RULE_DASHES
+//   constant: the guide's rule of dashes, the full eighty columns.
 #define D_INTERNAL_RULE_DASHES                                                \
     "//---------------------------------------"                               \
     "---------------------------------------"
@@ -1581,23 +1834,34 @@ d_internal_write_section
   The guide's box for a numbered section.
 */
 static
-bool d_internal_write_section(
+bool
+d_internal_write_section(
     struct dj_internal_lines*         _out,
     const struct dj_internal_section* _section
 )
 {
-    char number[16];
-    char padded[24];
+    char number[16] = {0};
+    char padded[24] = {0};
 
-    (void)snprintf(number, sizeof(number), "%u.", _section->value);
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%u.",
+                   _section->value);
 
-    return ( (d_internal_lines_printf(_out, "%s", D_INTERNAL_RULE_EQUALS)) &&
-             (d_internal_lines_printf(_out, "// %s%.*s",
-                                      d_internal_pad(number, 4u, padded,
+    return ( (d_internal_lines_printf(_out,
+                                      "%s",
+                                      D_INTERNAL_RULE_EQUALS)) &&
+             (d_internal_lines_printf(_out,
+                                      "// %s%.*s",
+                                      d_internal_pad(number,
+                                                     4u,
+                                                     padded,
                                                      sizeof(padded)),
                                       (int)_section->name_length,
                                       _section->name)) &&
-             (d_internal_lines_printf(_out, "%s", D_INTERNAL_RULE_EQUALS)) );
+             (d_internal_lines_printf(_out,
+                                      "%s",
+                                      D_INTERNAL_RULE_EQUALS)) );
 }
 
 /*
@@ -1607,7 +1871,8 @@ the rule it had, and empty lines, are taken out: the guide has none between
 the rule and what follows. The line after what was taken out is returned.
 */
 static
-size_t d_internal_write_sub(
+size_t
+d_internal_write_sub(
     const struct dj_internal_views* _lines,
     const struct dj_internal_doc*   _doc,
     const struct dj_internal_sub*   _sub,
@@ -1615,21 +1880,32 @@ size_t d_internal_write_sub(
     bool*                           _ok
 )
 {
-    char   number[32];
-    char   padded[40];
-    size_t indent = 0u;
-    size_t next   = _sub->line + 1u;
+    char   number[32] = {0};
+    char   padded[40] = {0};
+    size_t indent     = 0u;
+    size_t next       = _sub->line + 1u;
 
-    (void)snprintf(number, sizeof(number), "%u.%u",
-                   _doc->sections[_sub->section].value, _sub->value);
-    *_ok = ( (d_internal_lines_printf(_out, "// %s%.*s",
-                                      d_internal_pad(number, 7u, padded,
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%u.%u",
+                   _doc->sections[_sub->section].value,
+                   _sub->value);
+    *_ok = ( (d_internal_lines_printf(_out,
+                                      "// %s%.*s",
+                                      d_internal_pad(number,
+                                                     7u,
+                                                     padded,
                                                      sizeof(padded)),
-                                      (int)_sub->name_length, _sub->name)) &&
-             (d_internal_lines_printf(_out, "%s", D_INTERNAL_RULE_DASHES)) );
+                                      (int)_sub->name_length,
+                                      _sub->name)) &&
+             (d_internal_lines_printf(_out,
+                                      "%s",
+                                      D_INTERNAL_RULE_DASHES)) );
 
     if ( (next < _lines->count) &&
-         (d_internal_rule(&_lines->items[next], '-', &indent)) )
+         (d_internal_rule(&_lines->items[next],
+                          '-',
+                          &indent)) )
     {
         ++next;
     }
@@ -1649,7 +1925,8 @@ d_internal_write_body
 the guide's, each Roman subsection numbered; the rest as it was.
 */
 static
-bool d_internal_write_body(
+bool
+d_internal_write_body(
     const struct dj_internal_views* _lines,
     const struct dj_internal_doc*   _doc,
     const struct dj_internal_lines* _toc,
@@ -1663,7 +1940,8 @@ bool d_internal_write_body(
     size_t k       = 0u;
     bool   ok      = true;
 
-    while ( (ok) && (k < _lines->count) )
+    while ( (ok)                &&
+            (k < _lines->count) )
     {
         while ( (section < _doc->section_count) &&
                 (_doc->sections[section].start < k) )
@@ -1671,16 +1949,20 @@ bool d_internal_write_body(
             ++section;
         }
 
-        while ( (sub < _doc->sub_count) && (_doc->subs[sub].line < k) )
+        while ( (sub < _doc->sub_count)    &&
+                (_doc->subs[sub].line < k) )
         {
             ++sub;
         }
 
-        if ( (_toc) && (k == _toc_start) )
+        if ( (_toc)            &&
+             (k == _toc_start) )
         {
-            for (size_t at = 0u; (ok) && (at < _toc->count); ++at)
+            for (size_t at = 0u; ( (ok)               &&
+                                   (at < _toc->count) ); ++at)
             {
-                ok = d_internal_lines_push(_out, _toc->items[at],
+                ok = d_internal_lines_push(_out,
+                                           _toc->items[at],
                                            _toc->lengths[at]);
             }
 
@@ -1691,18 +1973,24 @@ bool d_internal_write_body(
                   (_doc->sections[section].kind !=
                    D_INTERNAL_RENUMBER_UNTITLED) )
         {
-            ok = d_internal_write_section(_out, &_doc->sections[section]);
+            ok = d_internal_write_section(_out,
+                                          &_doc->sections[section]);
             k  = _doc->sections[section].end + 1u;
         }
-        else if ( (sub < _doc->sub_count) && (_doc->subs[sub].line == k) &&
+        else if ( (sub < _doc->sub_count)       &&
+                  (_doc->subs[sub].line == k)   &&
                   (_doc->subs[sub].value != 0u) )
         {
-            k = d_internal_write_sub(_lines, _doc, &_doc->subs[sub], _out,
+            k = d_internal_write_sub(_lines,
+                                     _doc,
+                                     &_doc->subs[sub],
+                                     _out,
                                      &ok);
         }
         else
         {
-            ok = d_internal_lines_push(_out, _lines->items[k].text,
+            ok = d_internal_lines_push(_out,
+                                       _lines->items[k].text,
                                        _lines->items[k].length);
             ++k;
         }
@@ -1722,7 +2010,8 @@ d_internal_item_line
 level (3 or 4) and its last number. False for anything else.
 */
 static
-bool d_internal_item_line(
+bool
+d_internal_item_line(
     const struct dj_internal_view* _line,
     unsigned*                      _level,
     unsigned*                      _ordinal
@@ -1734,15 +2023,19 @@ bool d_internal_item_line(
     unsigned          dots  = 0u;
     size_t            last  = 3u;
 
-    if ( (n < 4u) || (t[0] != '/') || (t[1] != '/') ||
-         (!d_internal_space(t[2])) || (!isdigit((unsigned char)t[3])) )
+    if ( (n < 4u)                        ||
+         (t[0] != '/')                   ||
+         (t[1] != '/')                   ||
+         (!d_internal_space(t[2]))       ||
+         (!isdigit((unsigned char)t[3])) )
     {
         return false;
     }
 
-    while ( (at < n) &&
-            ( (isdigit((unsigned char)t[at])) ||
-              ( (t[at] == '.') && (at + 1u < n) &&
+    while ( (at < n)                                     &&
+            ( (isdigit((unsigned char)t[at]))          ||
+              ( (t[at] == '.')                       &&
+                (at + 1u < n)                        &&
                 (isdigit((unsigned char)t[at + 1u])) ) ) )
     {
         if (t[at] == '.')
@@ -1754,15 +2047,20 @@ bool d_internal_item_line(
         ++at;
     }
 
-    while ( (at < n) && (d_internal_space(t[at])) )
+    while ( (at < n)                  &&
+            (d_internal_space(t[at])) )
     {
         ++at;
     }
 
     *_level   = dots + 1u;
-    *_ordinal = (unsigned)strtoul(t + last, NULL, 10);
+    *_ordinal = (unsigned)strtoul(t + last,
+                                  NULL,
+                                  10);
 
-    return ( (at == n) && (dots >= 2u) && (dots <= 3u) );
+    return ( (at == n)    &&
+             (dots >= 2u) &&
+             (dots <= 3u) );
 }
 
 /*
@@ -1770,7 +2068,8 @@ d_internal_dots
   How many periods a marker holds.
 */
 static
-size_t d_internal_dots(
+size_t
+d_internal_dots(
     const char* _marker,
     size_t      _length
 )
@@ -1792,7 +2091,8 @@ four columns in, its items (`// 1.1.1` with the name on the next line) nine,
 and theirs fourteen, each with its own last number.
 */
 static
-bool d_internal_write_entries(
+bool
+d_internal_write_entries(
     const struct dj_internal_views* _lines,
     size_t                          _from,
     size_t                          _stop,
@@ -1802,56 +2102,84 @@ bool d_internal_write_entries(
     static const int indents[5] = { 0, 0, 4, 9, 14 };
     bool             ok         = true;
 
-    for (size_t k = _from; (ok) && (k < _stop); ++k)
+    for (size_t k = _from; ( (ok)        &&
+                             (k < _stop) ); ++k)
     {
-        const struct dj_internal_view* const line = &_lines->items[k];
-        struct dj_internal_sub               sub;
-        unsigned                             level   = 0u;
-        unsigned                             ordinal = 0u;
-        char                                 number[16];
-        char                                 padded[24];
+        const struct dj_internal_view* const line       = &_lines->items[k];
+        struct dj_internal_sub               sub        = {0};
+        unsigned                             level      = 0u;
+        unsigned                             ordinal    = 0u;
+        char                                 number[16] = {0};
+        char                                 padded[24] = {0};
 
-        memset(&sub, 0, sizeof(sub));
+        memset(&sub,
+               0,
+               sizeof(sub));
 
-        if ( (d_internal_sub_line(line, &sub)) &&
+        if ( (d_internal_sub_line(line,
+                                  &sub)) &&
              (isdigit((unsigned char)sub.marker[0])) &&
-             (d_internal_dots(sub.marker, sub.marker_length) == 1u) )
+             (d_internal_dots(sub.marker,
+                              sub.marker_length) == 1u) )
         {
-            const char* const dot = memchr(sub.marker, '.', sub.marker_length);
+            const char* const dot = memchr(sub.marker,
+                                           '.',
+                                           sub.marker_length);
 
-            (void)snprintf(number, sizeof(number), "%u.",
-                           (unsigned)strtoul(dot + 1, NULL, 10));
-            ok = d_internal_lines_printf(_toc, "    %s%.*s",
-                                         d_internal_pad(number, 4u, padded,
+            (void)snprintf(number,
+                           sizeof(number),
+                           "%u.",
+                           (unsigned)strtoul(dot + 1,
+                                             NULL,
+                                             10));
+            ok = d_internal_lines_printf(_toc,
+                                         "    %s%.*s",
+                                         d_internal_pad(number,
+                                                        4u,
+                                                        padded,
                                                         sizeof(padded)),
-                                         (int)sub.name_length, sub.name);
+                                         (int)sub.name_length,
+                                         sub.name);
 
             continue;
         }
 
-        if ( (d_internal_item_line(line, &level, &ordinal)) &&
+        if ( (d_internal_item_line(line,
+                                   &level,
+                                   &ordinal)) &&
              (k + 1u < _stop) &&
              (_lines->items[k + 1u].length > 3u) &&
-             (memcmp(_lines->items[k + 1u].text, "// ", 3u) == 0) )
+             (memcmp(_lines->items[k + 1u].text,
+                     "// ",
+                     3u) == 0) )
         {
             const struct dj_internal_view* const name  = &_lines->items[k + 1u];
             size_t                               start = 3u;
             size_t                               end   = name->length;
 
-            while ( (start < end) && (d_internal_space(name->text[start])) )
+            while ( (start < end)                         &&
+                    (d_internal_space(name->text[start])) )
             {
                 ++start;
             }
 
-            while ( (end > start) && (d_internal_space(name->text[end - 1u])) )
+            while ( (end > start)                            &&
+                    (d_internal_space(name->text[end - 1u])) )
             {
                 --end;
             }
 
-            (void)snprintf(number, sizeof(number), "%u.", ordinal);
-            ok = d_internal_lines_printf(_toc, "%*s%s%.*s",
-                                         indents[level], "",
-                                         d_internal_pad(number, 4u, padded,
+            (void)snprintf(number,
+                           sizeof(number),
+                           "%u.",
+                           ordinal);
+            ok = d_internal_lines_printf(_toc,
+                                         "%*s%s%.*s",
+                                         indents[level],
+                                         "",
+                                         d_internal_pad(number,
+                                                        4u,
+                                                        padded,
                                                         sizeof(padded)),
                                          (int)(end - start),
                                          name->text + start);
@@ -1867,7 +2195,8 @@ d_internal_underline
 characters, a character of UTF-8 counted once however many bytes it takes.
 */
 static
-bool d_internal_underline(
+bool
+d_internal_underline(
     struct dj_internal_lines* _toc,
     const char*               _name,
     size_t                    _length
@@ -1887,10 +2216,16 @@ bool d_internal_underline(
         return false;
     }
 
-    memset(line, ' ', 4u);
-    memset(line + 4, '-', width);
+    memset(line,
+           ' ',
+           4u);
+    memset(line + 4,
+           '-',
+           width);
 
-    const bool pushed = d_internal_lines_push(_toc, line, width + 4u);
+    const bool pushed = d_internal_lines_push(_toc,
+                                              line,
+                                              width + 4u);
 
     free(line);
 
@@ -1903,38 +2238,54 @@ d_internal_write_toc
 its name, and its entries.
 */
 static
-bool d_internal_write_toc(
+bool
+d_internal_write_toc(
     const struct dj_internal_views* _lines,
     const struct dj_internal_doc*   _doc,
     struct dj_internal_lines*       _toc
 )
 {
-    bool ok = ( (d_internal_lines_printf(_toc, "/*")) &&
-                (d_internal_lines_printf(_toc, "TABLE OF CONTENTS")) &&
-                (d_internal_lines_printf(_toc, "=================")) );
+    bool ok = ( (d_internal_lines_printf(_toc,
+                                         "/*")) &&
+                (d_internal_lines_printf(_toc,
+                                         "TABLE OF CONTENTS")) &&
+                (d_internal_lines_printf(_toc,
+                                         "=================")) );
 
-    for (size_t s = 0u; (ok) && (s < _doc->section_count); ++s)
+    for (size_t s = 0u; ( (ok)                      &&
+                          (s < _doc->section_count) ); ++s)
     {
-        const struct dj_internal_section* const section = &_doc->sections[s];
-        const size_t stop = (s + 1u < _doc->section_count)
-                                ? _doc->sections[s + 1u].start
-                                : _lines->count;
-        char         number[16];
-        char         padded[24];
+        const struct dj_internal_section* const section    = &_doc->sections[s];
+        const size_t                            stop       = (s + 1u < _doc->section_count)
+                                   ? _doc->sections[s + 1u].start
+                                   : _lines->count;
+        char                                    number[16] = {0};
+        char                                    padded[24] = {0};
 
-        (void)snprintf(number, sizeof(number), "%u.", section->value);
-        ok = ( (d_internal_lines_printf(_toc, "%s%.*s",
-                                        d_internal_pad(number, 4u, padded,
+        (void)snprintf(number,
+                       sizeof(number),
+                       "%u.",
+                       section->value);
+        ok = ( (d_internal_lines_printf(_toc,
+                                        "%s%.*s",
+                                        d_internal_pad(number,
+                                                       4u,
+                                                       padded,
                                                        sizeof(padded)),
                                         (int)section->name_length,
                                         section->name)) &&
-               (d_internal_underline(_toc, section->name,
+               (d_internal_underline(_toc,
+                                     section->name,
                                      section->name_length)) &&
-               (d_internal_write_entries(_lines, section->end + 1u, stop,
+               (d_internal_write_entries(_lines,
+                                         section->end + 1u,
+                                         stop,
                                          _toc)) );
     }
 
-    return ( (ok) && (d_internal_lines_printf(_toc, "*/")) );
+    return ( (ok)                            &&
+             (d_internal_lines_printf(_toc,
+                                      "*/")) );
 }
 
 /*
@@ -1944,20 +2295,26 @@ line after it. False when the file doesn't begin with a comment, or the
 comment is not followed by an empty line.
 */
 static
-bool d_internal_after_first_comment(
+bool
+d_internal_after_first_comment(
     const struct dj_internal_lines* _lines,
     size_t*                         _at
 )
 {
     size_t k = 0u;
 
-    if ( (_lines->count == 0u) || (_lines->lengths[0] < 2u) ||
-         (memcmp(_lines->items[0], "/*", 2u) != 0) )
+    if ( (_lines->count == 0u)     ||
+         (_lines->lengths[0] < 2u) ||
+         (memcmp(_lines->items[0],
+                 "/*",
+                 2u) != 0) )
     {
         return false;
     }
 
-    while ( (k < _lines->count) && (!strstr(_lines->items[k], "*/")) )
+    while ( (k < _lines->count) &&
+            (!strstr(_lines->items[k],
+                     "*/")) )
     {
         ++k;
     }
@@ -1985,7 +2342,8 @@ left out of the table, and a number skipped would be a section the table
 can't name.
 */
 static
-bool d_internal_wants_toc(
+bool
+d_internal_wants_toc(
     const struct dj_internal_doc* _doc
 )
 {
@@ -2000,7 +2358,8 @@ bool d_internal_wants_toc(
                                            : 0u;
 
         if ( (_doc->sections[s].kind == D_INTERNAL_RENUMBER_UNTITLED) ||
-             ( (s > 0u) && (_doc->sections[s].value != previous + 1u) ) )
+             ( (s > 0u)                                   &&
+               (_doc->sections[s].value != previous + 1u) ) )
         {
             return false;
         }
@@ -2015,49 +2374,67 @@ d_internal_add_toc
 comment, with an empty line after it.
 */
 static
-bool d_internal_add_toc(
+bool
+d_internal_add_toc(
     struct dj_internal_lines* _out
 )
 {
     struct dj_internal_views written = { NULL, 0u };
-    struct dj_internal_doc   doc;
+    struct dj_internal_doc   doc     = {0};
     struct dj_internal_lines toc     = { NULL, NULL, 0u, 0u };
     struct dj_internal_lines whole   = { NULL, NULL, 0u, 0u };
     size_t                   at      = 0u;
-    bool                     ok      = d_internal_lines_views(_out, &written);
+    bool                     ok      = d_internal_lines_views(_out,
+                                                              &written);
 
-    memset(&doc, 0, sizeof(doc));
+    memset(&doc,
+           0,
+           sizeof(doc));
 
     if ( (!ok) ||
-         (!d_internal_after_first_comment(_out, &at)) ||
-         (!d_internal_doc_read(&written, &doc)) )
+         (!d_internal_after_first_comment(_out,
+                                          &at)) ||
+         (!d_internal_doc_read(&written,
+                               &doc)) )
     {
         // a reading that leaves the file whole now writes no table
-        ok = (ok) && ( (doc.why != NULL) ||
-                       (!d_internal_after_first_comment(_out, &at)) );
+        ok = ( (ok)                                       &&
+               ( (doc.why != NULL)                      ||
+                 (!d_internal_after_first_comment(_out,
+                                                  &at)) ) );
         d_internal_doc_free(&doc);
         free(written.items);
 
         return ok;
     }
 
-    ok = d_internal_write_toc(&written, &doc, &toc);
+    ok = d_internal_write_toc(&written,
+                              &doc,
+                              &toc);
 
-    for (size_t k = 0u; (ok) && (k < _out->count); ++k)
+    for (size_t k = 0u; ( (ok)              &&
+                          (k < _out->count) ); ++k)
     {
         if (k == at)
         {
-            for (size_t t = 0u; (ok) && (t < toc.count); ++t)
+            for (size_t t = 0u; ( (ok)            &&
+                                  (t < toc.count) ); ++t)
             {
-                ok = d_internal_lines_push(&whole, toc.items[t],
+                ok = d_internal_lines_push(&whole,
+                                           toc.items[t],
                                            toc.lengths[t]);
             }
 
-            ok = (ok) && (d_internal_lines_push(&whole, "", 0u));
+            ok = ( (ok)                        &&
+                   (d_internal_lines_push(&whole,
+                                          "",
+                                          0u)) );
         }
 
-        ok = (ok) && (d_internal_lines_push(&whole, _out->items[k],
-                                            _out->lengths[k]));
+        ok = ( (ok)                                      &&
+               (d_internal_lines_push(&whole,
+                                      _out->items[k],
+                                      _out->lengths[k])) );
     }
 
     d_internal_doc_free(&doc);
@@ -2087,7 +2464,8 @@ d_internal_join
   The lines joined with `_nl` into one allocation.
 */
 static
-char* d_internal_join(
+char*
+d_internal_join(
     const struct dj_internal_lines* _lines,
     const char*                     _nl,
     size_t*                         _length
@@ -2111,12 +2489,16 @@ char* d_internal_join(
 
     for (size_t at = 0u; at < _lines->count; ++at)
     {
-        memcpy(text + used, _lines->items[at], _lines->lengths[at]);
+        memcpy(text + used,
+               _lines->items[at],
+               _lines->lengths[at]);
         used += _lines->lengths[at];
 
         if (at + 1u < _lines->count)
         {
-            memcpy(text + used, _nl, width);
+            memcpy(text + used,
+                   _nl,
+                   width);
             used += width;
         }
     }
@@ -2133,7 +2515,8 @@ d_internal_convert
 `_doc->why` when the file is left whole, without when memory runs out.
 */
 static
-bool d_internal_convert(
+bool
+d_internal_convert(
     const struct dj_internal_views* _lines,
     bool                            _header,
     struct dj_internal_doc*         _doc,
@@ -2146,19 +2529,32 @@ bool d_internal_convert(
     const bool               has_toc   = d_internal_toc_find(_lines,
                                                              &toc_start,
                                                              &toc_end);
-    bool                     ok        = d_internal_doc_read(_lines, _doc);
+    bool                     ok        = d_internal_doc_read(_lines,
+                                                             _doc);
 
-    if ( (ok) && (has_toc) )
+    if ( (ok)      &&
+         (has_toc) )
     {
-        ok = d_internal_toc_convert(_lines, toc_start, toc_end, _doc, &toc,
+        ok = d_internal_toc_convert(_lines,
+                                    toc_start,
+                                    toc_end,
+                                    _doc,
+                                    &toc,
                                     &_doc->why);
     }
 
-    ok = (ok) && (d_internal_write_body(_lines, _doc,
-                                        (has_toc) ? &toc : NULL,
-                                        toc_start, toc_end, _out));
+    ok = ( (ok)                          &&
+           (d_internal_write_body(_lines,
+                                  _doc,
+                                  (has_toc) ? &toc : NULL,
+                                  toc_start,
+                                  toc_end,
+                                  _out)) );
 
-    if ( (ok) && (!has_toc) && (_header) && (d_internal_wants_toc(_doc)) )
+    if ( (ok)                         &&
+         (!has_toc)                   &&
+         (_header)                    &&
+         (d_internal_wants_toc(_doc)) )
     {
         ok = d_internal_add_toc(_out);
     }
@@ -2173,14 +2569,16 @@ d_internal_crlf
   Whether a text has a `\r\n` anywhere.
 */
 static
-bool d_internal_crlf(
+bool
+d_internal_crlf(
     const char* _text,
     size_t      _length
 )
 {
     for (size_t at = 0u; at + 1u < _length; ++at)
     {
-        if ( (_text[at] == '\r') && (_text[at + 1u] == '\n') )
+        if ( (_text[at] == '\r')      &&
+             (_text[at + 1u] == '\n') )
         {
             return true;
         }
@@ -2204,20 +2602,29 @@ d_renumber_text(
     const char** _why
 )
 {
-    const char* const        nl    = (d_internal_crlf(_text, _length))
+    const char* const        nl    = (d_internal_crlf(_text,
+                                                      _length))
                                          ? "\r\n" : "\n";
     struct dj_internal_views lines = { NULL, 0u };
     struct dj_internal_lines out   = { NULL, NULL, 0u, 0u };
-    struct dj_internal_doc   doc;
-    bool                     ok    = d_internal_views_split(_text, _length,
-                                                            nl, &lines);
+    struct dj_internal_doc   doc   = {0};
+    bool                     ok    = d_internal_views_split(_text,
+                                                            _length,
+                                                            nl,
+                                                            &lines);
 
-    memset(&doc, 0, sizeof(doc));
+    memset(&doc,
+           0,
+           sizeof(doc));
     *_out        = NULL;
     *_length_out = 0u;
     *_why        = NULL;
 
-    if ( (ok) && (!d_internal_convert(&lines, _header, &doc, &out)) )
+    if ( (ok)                        &&
+         (!d_internal_convert(&lines,
+                              _header,
+                              &doc,
+                              &out)) )
     {
         *_why = doc.why;
         ok    = (doc.why != NULL);
@@ -2225,12 +2632,17 @@ d_renumber_text(
     else if (ok)
     {
         size_t      length = 0u;
-        char* const joined = d_internal_join(&out, nl, &length);
+        char* const joined = d_internal_join(&out,
+                                             nl,
+                                             &length);
 
         ok = (joined != NULL);
 
-        if ( (joined) &&
-             ( (length != _length) || (memcmp(joined, _text, length) != 0) ) )
+        if ( (joined)                  &&
+             ( (length != _length)   ||
+               (memcmp(joined,
+                       _text,
+                       length) != 0) ) )
         {
             *_out        = joined;
             *_length_out = length;
@@ -2268,12 +2680,14 @@ d_internal_by_name
   qsort's order for names: as strcmp has them.
 */
 static
-int d_internal_by_name(
+int
+d_internal_by_name(
     const void* _a,
     const void* _b
 )
 {
-    return strcmp(*(const char* const*)_a, *(const char* const*)_b);
+    return strcmp(*(const char* const*)_a,
+                  *(const char* const*)_b);
 }
 
 /*
@@ -2282,15 +2696,23 @@ d_internal_header
 into.
 */
 static
-bool d_internal_header(
+bool
+d_internal_header(
     const char* _path
 )
 {
-    const char* const dot = strrchr(_path, '.');
+    const char* const dot = strrchr(_path,
+                                    '.');
 
-    return ( (dot) &&
-             ( (strcmp(dot, ".h") == 0) || (strcmp(dot, ".hpp") == 0) ||
-               (strcmp(dot, ".hh") == 0) || (strcmp(dot, ".hxx") == 0) ) );
+    return ( (dot)                     &&
+             ( (strcmp(dot,
+                       ".h") == 0)   ||
+               (strcmp(dot,
+                       ".hpp") == 0) ||
+               (strcmp(dot,
+                       ".hh") == 0)  ||
+               (strcmp(dot,
+                       ".hxx") == 0) ) );
 }
 
 /*
@@ -2298,12 +2720,14 @@ d_internal_slurp
   The whole file, with a terminator after it, or NULL.
 */
 static
-char* d_internal_slurp(
+char*
+d_internal_slurp(
     const char* _path,
     size_t*     _length
 )
 {
-    FILE* const in = d_file_open_stream(_path, "rb");
+    FILE* const in = d_file_open_stream(_path,
+                                        "rb");
 
     if (!in)
     {
@@ -2318,7 +2742,8 @@ char* d_internal_slurp(
     {
         if (used == capacity)
         {
-            char* const grown = realloc(text, capacity * 2u + 1u);
+            char* const grown = realloc(text,
+                                        capacity * 2u + 1u);
 
             if (!grown)
             {
@@ -2332,7 +2757,10 @@ char* d_internal_slurp(
             capacity *= 2u;
         }
 
-        const size_t got = fread(text + used, 1u, capacity - used, in);
+        const size_t got = fread(text + used,
+                                 1u,
+                                 capacity - used,
+                                 in);
 
         used += got;
 
@@ -2359,65 +2787,88 @@ d_internal_renumber_file
 said of it when it was converted or left whole.
 */
 static
-void d_internal_renumber_file(
+void
+d_internal_renumber_file(
     struct dj_internal_walk* _walk,
     const char*              _path
 )
 {
     size_t      length    = 0u;
-    char* const text      = d_internal_slurp(_path, &length);
+    char* const text      = d_internal_slurp(_path,
+                                             &length);
     char*       converted = NULL;
     size_t      written   = 0u;
     const char* why       = NULL;
 
     if (!text)
     {
-        (void)fprintf(_walk->report, "%s: cannot read\n", _path);
+        (void)fprintf(_walk->report,
+                      "%s: cannot read\n",
+                      _path);
         _walk->ok = false;
 
         return;
     }
 
-    if (d_ext_source_generated(text, length))
+    if (d_ext_source_generated(text,
+                               length))
     {
         free(text);
 
         return;
     }
 
-    if (!d_renumber_text(text, length, d_internal_header(_path),
-                         &converted, &written, &why))
+    if (!d_renumber_text(text,
+                         length,
+                         d_internal_header(_path),
+                         &converted,
+                         &written,
+                         &why))
     {
-        (void)fprintf(_walk->report, "%s: out of memory\n", _path);
+        (void)fprintf(_walk->report,
+                      "%s: out of memory\n",
+                      _path);
         _walk->ok = false;
     }
     else if (why)
     {
-        _walk->ok = (_walk->ok) &&
-                    (d_internal_lines_printf(&_walk->said,
-                                             "left whole: %s: %s", _path,
-                                             why));
+        _walk->ok = ( (_walk->ok)                    &&
+                      (d_internal_lines_printf(&_walk->said,
+                                               "left whole: %s: %s",
+                                               _path,
+                                               why)) );
     }
     else if (converted)
     {
-        FILE* const out = d_file_open_stream(_path, "wb");
+        FILE* const out = d_file_open_stream(_path,
+                                             "wb");
 
-        if ( (!out) || (fwrite(converted, 1u, written, out) != written) )
+        if ( (!out)                   ||
+             (fwrite(converted,
+                     1u,
+                     written,
+                     out) != written) )
         {
-            (void)fprintf(_walk->report, "%s: cannot write\n", _path);
+            (void)fprintf(_walk->report,
+                          "%s: cannot write\n",
+                          _path);
             _walk->ok = false;
         }
 
-        if ( (out) && (d_file_close_stream(out) != 0) )
+        if ( (out)                           &&
+             (d_file_close_stream(out) != 0) )
         {
-            (void)fprintf(_walk->report, "%s: cannot write\n", _path);
+            (void)fprintf(_walk->report,
+                          "%s: cannot write\n",
+                          _path);
             _walk->ok = false;
         }
 
         ++_walk->converted;
-        _walk->ok = (_walk->ok) &&
-                    (d_internal_lines_printf(&_walk->said, "converted: %s",
-                                             _path));
+        _walk->ok = ( (_walk->ok)                      &&
+                      (d_internal_lines_printf(&_walk->said,
+                                               "converted: %s",
+                                               _path)) );
     }
 
     free(converted);
@@ -2431,7 +2882,8 @@ d_internal_renumber_directory
   Every C and C++ file under a directory, its names in order.
 */
 static
-void d_internal_renumber_directory(
+void
+d_internal_renumber_directory(
     struct dj_internal_walk* _walk,
     const char*              _directory
 )
@@ -2439,14 +2891,19 @@ void d_internal_renumber_directory(
     char** names = NULL;
     size_t count = 0u;
 
-    if (!d_fs_names(_directory, &names, &count))
+    if (!d_fs_names(_directory,
+                    &names,
+                    &count))
     {
         return;
     }
 
     if (count > 1u)
     {
-        qsort(names, count, sizeof(char*), d_internal_by_name);
+        qsort(names,
+              count,
+              sizeof(char*),
+              d_internal_by_name);
     }
 
     for (size_t at = 0u; at < count; ++at)
@@ -2461,21 +2918,28 @@ void d_internal_renumber_directory(
             break;
         }
 
-        (void)snprintf(path, length, "%s/%s", _directory, names[at]);
+        (void)snprintf(path,
+                       length,
+                       "%s/%s",
+                       _directory,
+                       names[at]);
 
         if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY)
         {
-            d_internal_renumber_directory(_walk, path);
+            d_internal_renumber_directory(_walk,
+                                          path);
         }
         else if (d_ext_source_accepts(path))
         {
-            d_internal_renumber_file(_walk, path);
+            d_internal_renumber_file(_walk,
+                                     path);
         }
 
         free(path);
     }
 
-    d_fs_names_free(names, count);
+    d_fs_names_free(names,
+                    count);
 
     return;
 }
@@ -2491,10 +2955,12 @@ d_renumber_tree(
     FILE*       _report
 )
 {
-    struct dj_internal_walk walk;
+    struct dj_internal_walk walk    = {0};
     const char* const       tops[2] = { "inc", "src" };
 
-    memset(&walk, 0, sizeof(walk));
+    memset(&walk,
+           0,
+           sizeof(walk));
     walk.report = _report;
     walk.ok     = true;
 
@@ -2510,22 +2976,31 @@ d_renumber_tree(
             break;
         }
 
-        (void)snprintf(path, length, "%s/%s", _base, tops[t]);
+        (void)snprintf(path,
+                       length,
+                       "%s/%s",
+                       _base,
+                       tops[t]);
 
         if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY)
         {
-            d_internal_renumber_directory(&walk, path);
+            d_internal_renumber_directory(&walk,
+                                          path);
         }
 
         free(path);
     }
 
-    (void)fprintf(_out, "converted: %zu file%s\n", walk.converted,
+    (void)fprintf(_out,
+                  "converted: %zu file%s\n",
+                  walk.converted,
                   (walk.converted == 1u) ? "" : "s");
 
     for (size_t at = 0u; at < walk.said.count; ++at)
     {
-        (void)fprintf(_out, "    %s\n", walk.said.items[at]);
+        (void)fprintf(_out,
+                      "    %s\n",
+                      walk.said.items[at]);
     }
 
     d_internal_lines_free(&walk.said);

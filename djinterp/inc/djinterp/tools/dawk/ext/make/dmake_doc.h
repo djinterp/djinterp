@@ -119,11 +119,13 @@ enum dj_make_part
  * @return the document, or `NULL` when the file cannot be read, does not
  *         read as its make reads one, or memory runs out.
  */
-struct dj_make_doc* d_make_doc_read(
+struct dj_make_doc*
+d_make_doc_read(
     const char*             _path,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 );
+
 /**
  * @brief Makes a document of a text, to be saved to a path.
  *
@@ -136,40 +138,55 @@ struct dj_make_doc* d_make_doc_read(
  * @return the document, or `NULL` when the text does not read as its make
  *         reads one, or memory runs out.
  */
-struct dj_make_doc* d_make_doc_make(
+struct dj_make_doc*
+d_make_doc_make(
     const char*             _path,
     const char*             _text,
     size_t                  _length,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 );
-void d_make_doc_free(
+
+void
+d_make_doc_free(
     struct dj_make_doc* _doc
 );
-// What a document holds: its records, as of its last change; its path, how
+
+// what a document holds: its records, as of its last change; its path, how
 // many changes it has taken, why the last change failed, and its text.
 // d_make_doc_changed says where the last change kept was: the text before
 // it from `start` to `old_end` is the text now from `start` to `new_end`,
 // and all else is as it was; false before any change.
-const struct dj_make* d_make_doc_records(
+const struct dj_make*
+d_make_doc_records(
     const struct dj_make_doc* _doc
 );
-const char* d_make_doc_path(
+
+const char*
+d_make_doc_path(
     const struct dj_make_doc* _doc
 );
-size_t d_make_doc_changes(
+
+size_t
+d_make_doc_changes(
     const struct dj_make_doc* _doc
 );
-bool d_make_doc_changed(
+
+bool
+d_make_doc_changed(
     const struct dj_make_doc* _doc,
     size_t*                   _out_start,
     size_t*                   _out_old_end,
     size_t*                   _out_new_end
 );
-const char* d_make_doc_problem(
+
+const char*
+d_make_doc_problem(
     const struct dj_make_doc* _doc
 );
-const char* d_make_doc_text(
+
+const char*
+d_make_doc_text(
     const struct dj_make_doc* _doc,
     size_t*                   _out_length
 );
@@ -189,7 +206,8 @@ const char* d_make_doc_text(
  * @return `true` if the change was kept; `false` otherwise, with
  *         d_make_doc_problem saying why, and the file as it was.
  */
-bool d_make_doc_splice(
+bool
+d_make_doc_splice(
     struct dj_make_doc* _doc,
     size_t              _start,
     size_t              _end,
@@ -207,7 +225,8 @@ bool d_make_doc_splice(
 // d_make_doc_problem saying why: a part the statement has not, an operator
 // its make does not read, text that would read as more or other than the
 // part.
-bool d_make_doc_set(
+bool
+d_make_doc_set(
     struct dj_make_doc* _doc,
     size_t              _statement,
     enum dj_make_part   _part,
@@ -227,21 +246,26 @@ bool d_make_doc_set(
 //                           the `|` with the last order-only one
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why: a rule left with no target is refused.
-bool d_make_doc_set_word(
+bool
+d_make_doc_set_word(
     struct dj_make_doc* _doc,
     size_t              _statement,
     enum dj_make_part   _part,
     size_t              _word,
     const char*         _text
 );
-bool d_make_doc_insert_word(
+
+bool
+d_make_doc_insert_word(
     struct dj_make_doc* _doc,
     size_t              _statement,
     enum dj_make_part   _part,
     size_t              _place,
     const char*         _text
 );
-bool d_make_doc_remove_word(
+
+bool
+d_make_doc_remove_word(
     struct dj_make_doc* _doc,
     size_t              _statement,
     enum dj_make_part   _part,
@@ -258,13 +282,16 @@ bool d_make_doc_remove_word(
 //   d_make_doc_remove_command  recipe line `_statement` goes, with its line
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why. A command's text is set with d_make_doc_set.
-bool d_make_doc_add_command(
+bool
+d_make_doc_add_command(
     struct dj_make_doc* _doc,
     size_t              _rule,
     size_t              _place,
     const char*         _text
 );
-bool d_make_doc_remove_command(
+
+bool
+d_make_doc_remove_command(
     struct dj_make_doc* _doc,
     size_t              _statement
 );
@@ -282,17 +309,22 @@ bool d_make_doc_remove_command(
 //                                 lines and the comments among them
 // Each gives `true` if the change was kept, and `false` otherwise,
 // d_make_doc_problem saying why.
-bool d_make_doc_insert_statements(
+bool
+d_make_doc_insert_statements(
     struct dj_make_doc* _doc,
     size_t              _before,
     const char*         _text
 );
-bool d_make_doc_set_statement(
+
+bool
+d_make_doc_set_statement(
     struct dj_make_doc* _doc,
     size_t              _statement,
     const char*         _text
 );
-bool d_make_doc_remove_statements(
+
+bool
+d_make_doc_remove_statements(
     struct dj_make_doc* _doc,
     size_t              _first,
     size_t              _last
@@ -309,7 +341,8 @@ bool d_make_doc_remove_statements(
  *                          `NULL`.
  * @return what saving did.
  */
-enum dj_make_saved d_make_doc_save(
+enum dj_make_saved
+d_make_doc_save(
     struct dj_make_doc*     _doc,
     const char*             _path,
     struct dj_make_problem* _problem

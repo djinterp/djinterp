@@ -44,17 +44,17 @@
 //   change failed.
 struct dj_make_doc
 {
-    char*               path;
+    char*                path;
     enum dj_make_dialect dialect;
-    char*               text;
-    size_t              length;
+    char*                text;
+    size_t               length;
     struct dj_make       records;
-    size_t              changes;
-    bool                changed;
-    size_t              start;
-    size_t              old_end;
-    size_t              new_end;
-    char                problem[320];
+    size_t               changes;
+    bool                 changed;
+    size_t               start;
+    size_t               old_end;
+    size_t               new_end;
+    char                 problem[320];
 };
 
 // 1.1.2
@@ -65,17 +65,17 @@ struct dj_make_doc
 //   first wholly after in the old and in the new.
 struct dj_internal_candidate
 {
-    char*         text;
-    size_t        length;
+    char*          text;
+    size_t         length;
     struct dj_make records;
-    size_t        start;
-    size_t        old_end;
-    size_t        new_end;
-    ptrdiff_t     shift;
-    ptrdiff_t     lines;
-    size_t        before;
-    size_t        old_after;
-    size_t        new_after;
+    size_t         start;
+    size_t         old_end;
+    size_t         new_end;
+    ptrdiff_t      shift;
+    ptrdiff_t      lines;
+    size_t         before;
+    size_t         old_after;
+    size_t         new_after;
 };
 
 // 1.1.3
@@ -86,11 +86,11 @@ struct dj_internal_candidate
 struct dj_internal_words
 {
     enum dj_make_part   part;
-    size_t             word;
-    int                how;
-    const char*        written;
+    size_t              word;
+    int                 how;
+    const char*         written;
     struct dj_make_span splice;
-    char               text[1024];
+    char                text[1024];
 };
 
 // 1.1.4
@@ -117,7 +117,8 @@ struct dj_internal_words
  * @return the copy, or `NULL` when memory runs out.
  */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -133,7 +134,9 @@ char* d_internal_copy(
     // the bytes, if any
     if (_length > 0u)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
     }
 
     copy[_length] = '\0';
@@ -148,7 +151,8 @@ char* d_internal_copy(
  * @param[in]  _why      what to write.
  */
 static
-void d_internal_tell(
+void
+d_internal_tell(
     struct dj_make_problem* _problem,
     const char*             _why
 )
@@ -156,7 +160,10 @@ void d_internal_tell(
     // a problem asked for
     if (_problem)
     {
-        (void)snprintf(_problem->text, sizeof(_problem->text), "%s", _why);
+        (void)snprintf(_problem->text,
+                       sizeof(_problem->text),
+                       "%s",
+                       _why);
     }
 
     return;
@@ -172,16 +179,18 @@ void d_internal_tell(
  * @param[out] _problem  receives why it does not read; may be `NULL`.
  * @return the document, or `NULL`.
  */
-static struct dj_make_doc*
+static
+struct dj_make_doc*
 d_internal_new(
-    const char*            _path,
-    char*                  _text,
-    size_t                 _length,
+    const char*             _path,
+    char*                   _text,
+    size_t                  _length,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 )
 {
-    struct dj_make_doc* const doc = calloc(1u, sizeof(*doc));
+    struct dj_make_doc* const doc = calloc(1u,
+                                           sizeof(*doc));
     char* const              path = d_internal_copy(_path ? _path : "",
                                                     _path ? strlen(_path) : 0u);
 
@@ -192,7 +201,8 @@ d_internal_new(
         free(doc);
         free(path);
         free(_text);
-        d_internal_tell(_problem, "out of memory");
+        d_internal_tell(_problem,
+                        "out of memory");
 
         return NULL;
     }
@@ -203,7 +213,10 @@ d_internal_new(
     doc->length  = _length;
 
     // the records, or why there are none
-    if (!d_make_read(&doc->records, doc->text, doc->length, _dialect,
+    if (!d_make_read(&doc->records,
+                     doc->text,
+                     doc->length,
+                     _dialect,
                      _problem))
     {
         d_make_doc_free(doc);
@@ -220,13 +233,14 @@ d_make_doc_read
 */
 struct dj_make_doc*
 d_make_doc_read(
-    const char*            _path,
+    const char*             _path,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 )
 {
     size_t      length = 0;
-    char* const text   = (_path) ? d_text_read(_path, &length) : NULL;
+    char* const text   = (_path) ? d_text_read(_path,
+                                               &length) : NULL;
 
     // a file that cannot be read
     if (!text)
@@ -243,7 +257,11 @@ d_make_doc_read(
         return NULL;
     }
 
-    return d_internal_new(_path, text, length, _dialect, _problem);
+    return d_internal_new(_path,
+                          text,
+                          length,
+                          _dialect,
+                          _problem);
 }
 
 /*
@@ -252,9 +270,9 @@ d_make_doc_make
 */
 struct dj_make_doc*
 d_make_doc_make(
-    const char*            _path,
-    const char*            _text,
-    size_t                 _length,
+    const char*             _path,
+    const char*             _text,
+    size_t                  _length,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 )
@@ -265,12 +283,16 @@ d_make_doc_make(
     // memory that ran out
     if (!text)
     {
-        d_internal_tell(_problem, "out of memory");
+        d_internal_tell(_problem,
+                        "out of memory");
 
         return NULL;
     }
 
-    return d_internal_new(_path, text, _text ? _length : 0u, _dialect,
+    return d_internal_new(_path,
+                          text,
+                          _text ? _length : 0u,
+                          _dialect,
                           _problem);
 }
 
@@ -278,7 +300,8 @@ d_make_doc_make(
 d_make_doc_free
   The records first, as they borrow the text.
 */
-void d_make_doc_free(
+void
+d_make_doc_free(
     struct dj_make_doc* _doc
 )
 {
@@ -300,7 +323,8 @@ void d_make_doc_free(
 d_make_doc_records
   The records as of the last change kept.
 */
-const struct dj_make* d_make_doc_records(
+const struct dj_make*
+d_make_doc_records(
     const struct dj_make_doc* _doc
 )
 {
@@ -311,7 +335,8 @@ const struct dj_make* d_make_doc_records(
 d_make_doc_path
   The path it was read from or made for.
 */
-const char* d_make_doc_path(
+const char*
+d_make_doc_path(
     const struct dj_make_doc* _doc
 )
 {
@@ -322,7 +347,8 @@ const char* d_make_doc_path(
 d_make_doc_changes
   A count of the changes kept.
 */
-size_t d_make_doc_changes(
+size_t
+d_make_doc_changes(
     const struct dj_make_doc* _doc
 )
 {
@@ -333,7 +359,8 @@ size_t d_make_doc_changes(
 d_make_doc_changed
   Where the last change kept fell, as d_internal_commit recorded it.
 */
-bool d_make_doc_changed(
+bool
+d_make_doc_changed(
     const struct dj_make_doc* _doc,
     size_t*                   _out_start,
     size_t*                   _out_old_end,
@@ -358,7 +385,8 @@ bool d_make_doc_changed(
 d_make_doc_problem
   Why the last change failed, "" when it did not.
 */
-const char* d_make_doc_problem(
+const char*
+d_make_doc_problem(
     const struct dj_make_doc* _doc
 )
 {
@@ -369,7 +397,8 @@ const char* d_make_doc_problem(
 d_make_doc_text
   The text, as of the last change kept.
 */
-const char* d_make_doc_text(
+const char*
+d_make_doc_text(
     const struct dj_make_doc* _doc,
     size_t*                   _out_length
 )
@@ -396,12 +425,16 @@ const char* d_make_doc_text(
  * @return `false`.
  */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_make_doc* _doc,
     const char*         _why
 )
 {
-    (void)snprintf(_doc->problem, sizeof(_doc->problem), "%s", _why);
+    (void)snprintf(_doc->problem,
+                   sizeof(_doc->problem),
+                   "%s",
+                   _why);
 
     return false;
 }
@@ -414,7 +447,8 @@ bool d_internal_fail(
  * @return the place moved.
  */
 static
-size_t d_internal_moved(
+size_t
+d_internal_moved(
     size_t    _at,
     ptrdiff_t _shift
 )
@@ -430,7 +464,8 @@ size_t d_internal_moved(
  * @param[out] _out        receives its D_INTERNAL_SPANS parts.
  */
 static
-void d_internal_spans(
+void
+d_internal_spans(
     const struct dj_make_statement* _statement,
     struct dj_make_span*            _out
 )
@@ -457,7 +492,8 @@ void d_internal_spans(
  * @param[in] _part  the part.
  * @return its index.
  */
-static size_t
+static
+size_t
 d_internal_part_index(
     enum dj_make_part _part
 )
@@ -478,7 +514,8 @@ d_internal_part_index(
  * @return `true` if the new index is where the old one must be.
  */
 static
-bool d_internal_mapped(
+bool
+d_internal_mapped(
     const struct dj_internal_candidate* _candidate,
     size_t                              _old,
     size_t                              _new
@@ -517,7 +554,8 @@ bool d_internal_mapped(
  *         change's to judge.
  */
 static
-bool d_internal_same_span(
+bool
+d_internal_same_span(
     struct dj_make_span                 _a,
     struct dj_make_span                 _b,
     const struct dj_internal_candidate* _candidate,
@@ -528,9 +566,11 @@ bool d_internal_same_span(
     if ( (_whole) ||
          (_a.start >= _candidate->old_end) )
     {
-        return ( (d_internal_moved(_a.start, _candidate->shift) ==
+        return ( (d_internal_moved(_a.start,
+                                   _candidate->shift) ==
                   _b.start) &&
-                 (d_internal_moved(_a.end, _candidate->shift) == _b.end) );
+                 (d_internal_moved(_a.end,
+                                   _candidate->shift) == _b.end) );
     }
     else if (_a.end <= _candidate->start)
     {
@@ -557,7 +597,8 @@ bool d_internal_same_span(
  * stands, the part the change names left out.
  */
 static
-bool d_internal_same_statement(
+bool
+d_internal_same_statement(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _left,
@@ -565,18 +606,18 @@ bool d_internal_same_statement(
     size_t                              _skip
 )
 {
-    const struct dj_make_statement* const a     =
+    const struct dj_make_statement* const a                   =
         &_doc->records.statements[_left];
-    const struct dj_make_statement* const b     =
+    const struct dj_make_statement* const b                   =
         &_candidate->records.statements[_right];
-    const bool                           whole = (_left >=
+    const bool                            whole               = (_left >=
                                                   _candidate->old_after);
-    const ptrdiff_t                      shift = (a->start >=
+    const ptrdiff_t                       shift               = (a->start >=
                                                   _candidate->old_end)
                                                      ? _candidate->lines
                                                      : 0;
-    struct dj_make_span                   x[D_INTERNAL_SPANS];
-    struct dj_make_span                   y[D_INTERNAL_SPANS];
+    struct dj_make_span                   x[D_INTERNAL_SPANS] = {0};
+    struct dj_make_span                   y[D_INTERNAL_SPANS] = {0};
 
     const bool                           apart = ( (whole) ||
                                                    (a->end <=
@@ -586,10 +627,14 @@ bool d_internal_same_statement(
     if ( (a->kind != b->kind) ||
          (a->depth != b->depth) ||
          (a->orphan != b->orphan) ||
-         (d_internal_moved(a->line, shift) != b->line) ||
+         (d_internal_moved(a->line,
+                           shift) != b->line) ||
          ( (apart) &&
-           (d_internal_moved(a->end_line, shift) != b->end_line) ) ||
-         (!d_internal_mapped(_candidate, a->next_branch, b->next_branch)) )
+           (d_internal_moved(a->end_line,
+                             shift) != b->end_line) ) ||
+         (!d_internal_mapped(_candidate,
+                             a->next_branch,
+                             b->next_branch)) )
     {
         return false;
     }
@@ -598,20 +643,28 @@ bool d_internal_same_statement(
     const struct dj_make_span outer_b = { b->start, b->end };
 
     // its place
-    if (!d_internal_same_span(outer_a, outer_b, _candidate, whole))
+    if (!d_internal_same_span(outer_a,
+                              outer_b,
+                              _candidate,
+                              whole))
     {
         return false;
     }
 
-    d_internal_spans(a, x);
-    d_internal_spans(b, y);
+    d_internal_spans(a,
+                     x);
+    d_internal_spans(b,
+                     y);
 
     // each part but the change's
     for (size_t part = 0; part < D_INTERNAL_SPANS; part++)
     {
         // a part out of place
         if ( (part != _skip) &&
-             (!d_internal_same_span(x[part], y[part], _candidate, whole)) )
+             (!d_internal_same_span(x[part],
+                                    y[part],
+                                    _candidate,
+                                    whole)) )
         {
             return false;
         }
@@ -636,14 +689,15 @@ bool d_internal_same_statement(
  * start, which the new holds where the splice is, is the change's.
  */
 static
-bool d_internal_place(
+bool
+d_internal_place(
     const struct dj_make_doc*     _doc,
     struct dj_internal_candidate* _candidate
 )
 {
     const struct dj_make* const old   = &_doc->records;
     const struct dj_make* const fresh = &_candidate->records;
-    size_t                     left  = 0;
+    size_t                      left  = 0;
 
     // those wholly before the splice, in the old
     while ( (left < old->statement_count) &&
@@ -681,7 +735,8 @@ bool d_internal_place(
  * @return `true` if all are as they were.
  */
 static
-bool d_internal_outside_statements(
+bool
+d_internal_outside_statements(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
@@ -703,7 +758,10 @@ bool d_internal_outside_statements(
                                     _candidate->before);
 
         // the same, where it was or moved
-        if (!d_internal_same_statement(_doc, _candidate, left, right,
+        if (!d_internal_same_statement(_doc,
+                                       _candidate,
+                                       left,
+                                       right,
                                        D_INTERNAL_SPANS))
         {
             *_out_line = _doc->records.statements[left].line;
@@ -729,7 +787,8 @@ bool d_internal_outside_statements(
  * each a short loop.
  */
 static
-bool d_internal_outside_comments(
+bool
+d_internal_outside_comments(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
@@ -737,9 +796,9 @@ bool d_internal_outside_comments(
 {
     const struct dj_make* const old       = &_doc->records;
     const struct dj_make* const fresh     = &_candidate->records;
-    size_t                     left      = 0;
-    size_t                     old_after = 0;
-    size_t                     new_after = 0;
+    size_t                      left      = 0;
+    size_t                      old_after = 0;
+    size_t                      new_after = 0;
 
     // those before, in the old, which the new must hold as they were
     while ( (left < old->comment_count) &&
@@ -783,20 +842,25 @@ bool d_internal_outside_comments(
             continue;
         }
 
-        const bool                         after = (at >= old_after);
+        const bool                          after = (at >= old_after);
         const struct dj_make_comment* const a     = &old->comments[at];
         const struct dj_make_comment* const b     =
             &fresh->comments[(after) ? (at - old_after + new_after) : at];
-        const ptrdiff_t                    shift = (after) ? _candidate->shift
-                                                           : 0;
-        const ptrdiff_t                    lines = (after) ? _candidate->lines
-                                                           : 0;
+        const ptrdiff_t                     shift = (after) ? _candidate->shift
+                                                            : 0;
+        const ptrdiff_t                     lines = (after) ? _candidate->lines
+                                                            : 0;
 
         // the same place and line, and its statement
-        if ( (d_internal_moved(a->start, shift) != b->start) ||
-             (d_internal_moved(a->end, shift) != b->end) ||
-             (d_internal_moved(a->line, lines) != b->line) ||
-             (!d_internal_mapped(_candidate, a->within, b->within)) )
+        if ( (d_internal_moved(a->start,
+                               shift) != b->start) ||
+             (d_internal_moved(a->end,
+                               shift) != b->end) ||
+             (d_internal_moved(a->line,
+                               lines) != b->line) ||
+             (!d_internal_mapped(_candidate,
+                                 a->within,
+                                 b->within)) )
         {
             *_out_line = a->line;
 
@@ -820,7 +884,8 @@ bool d_internal_outside_comments(
  * @return how many.
  */
 static
-ptrdiff_t d_internal_count_lines(
+ptrdiff_t
+d_internal_count_lines(
     const char* _text,
     size_t      _length
 )
@@ -842,13 +907,16 @@ ptrdiff_t d_internal_count_lines(
  * @param[in,out] _candidate  the candidate, left empty.
  */
 static
-void d_internal_discard(
+void
+d_internal_discard(
     struct dj_internal_candidate* _candidate
 )
 {
     d_make_release(&_candidate->records);
     free(_candidate->text);
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return;
 }
@@ -868,7 +936,8 @@ void d_internal_discard(
  * already after a CR gets one.
  */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_make_doc*           _doc,
     size_t                        _start,
     size_t                        _end,
@@ -881,7 +950,8 @@ bool d_internal_build(
     size_t       added  = 0;
 
     // the CRs a CR LF file adds to the text
-    for (size_t at = 0; (crlf) && (at < length); at++)
+    for (size_t at = 0; ( (crlf)        &&
+                          (at < length) ); at++)
     {
         added += ( (_text[at] == '\n') &&
                    ( (at == 0u) ||
@@ -895,12 +965,15 @@ bool d_internal_build(
     // memory that ran out
     if (!out)
     {
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
     size_t at = _start;
 
-    memcpy(out, _doc->text, _start);
+    memcpy(out,
+           _doc->text,
+           _start);
 
     // the text, its line endings the file's
     for (size_t index = 0; index < length; index++)
@@ -917,7 +990,9 @@ bool d_internal_build(
         out[at++] = _text[index];
     }
 
-    memcpy(out + at, _doc->text + _end, _doc->length - _end);
+    memcpy(out + at,
+           _doc->text + _end,
+           _doc->length - _end);
     at += _doc->length - _end;
     out[at] = '\0';
 
@@ -927,7 +1002,8 @@ bool d_internal_build(
     _candidate->old_end = _end;
     _candidate->new_end = _start + written;
     _candidate->shift   = (ptrdiff_t)written - (ptrdiff_t)(_end - _start);
-    _candidate->lines   = d_internal_count_lines(out + _start, written) -
+    _candidate->lines   = d_internal_count_lines(out + _start,
+                                                 written) -
                           d_internal_count_lines(_doc->text + _start,
                                                  _end - _start);
 
@@ -951,7 +1027,8 @@ bool d_internal_build(
  * the text built, the text read, and the records outside compared.
  */
 static
-bool d_internal_try(
+bool
+d_internal_try(
     struct dj_make_doc*           _doc,
     size_t                        _start,
     size_t                        _end,
@@ -959,21 +1036,28 @@ bool d_internal_try(
     struct dj_internal_candidate* _candidate
 )
 {
-    struct dj_make_problem why;
-    size_t                line = 0;
+    struct dj_make_problem why  = {0};
+    size_t                 line = 0;
 
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
     _doc->problem[0] = '\0';
 
     // a splice within the file
     if ( (_start > _end) ||
          (_end > _doc->length) )
     {
-        return d_internal_fail(_doc, "the change is not within the file");
+        return d_internal_fail(_doc,
+                               "the change is not within the file");
     }
 
     // the candidate's text
-    if (!d_internal_build(_doc, _start, _end, _text, _candidate))
+    if (!d_internal_build(_doc,
+                          _start,
+                          _end,
+                          _text,
+                          _candidate))
     {
         return false;
     }
@@ -985,7 +1069,8 @@ bool d_internal_try(
                      _doc->dialect,
                      &why))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would leave the file unreadable: %s",
                        why.text);
         d_internal_discard(_candidate);
@@ -994,10 +1079,14 @@ bool d_internal_try(
     }
 
     // the statements outside the splice as they were
-    if ( (!d_internal_place(_doc, _candidate)) ||
-         (!d_internal_outside_statements(_doc, _candidate, &line)) )
+    if ( (!d_internal_place(_doc,
+                            _candidate)) ||
+         (!d_internal_outside_statements(_doc,
+                                         _candidate,
+                                         &line)) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the statement at line %lu, "
                        "outside it",
                        (unsigned long)((line > 0u) ? line : 1u));
@@ -1007,9 +1096,12 @@ bool d_internal_try(
     }
 
     // and the comments
-    if (!d_internal_outside_comments(_doc, _candidate, &line))
+    if (!d_internal_outside_comments(_doc,
+                                     _candidate,
+                                     &line))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the comment at line %lu, "
                        "outside it",
                        (unsigned long)line);
@@ -1029,7 +1121,8 @@ bool d_internal_try(
  * @return `true`.
  */
 static
-bool d_internal_commit(
+bool
+d_internal_commit(
     struct dj_make_doc*           _doc,
     struct dj_internal_candidate* _candidate
 )
@@ -1046,7 +1139,9 @@ bool d_internal_commit(
     _doc->new_end    = _candidate->new_end;
     _doc->problem[0] = '\0';
     _doc->changes++;
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return true;
 }
@@ -1061,7 +1156,8 @@ bool d_internal_commit(
  * @return `false`.
  */
 static
-bool d_internal_refuse(
+bool
+d_internal_refuse(
     struct dj_make_doc*           _doc,
     struct dj_internal_candidate* _candidate,
     const char*                   _why
@@ -1069,14 +1165,16 @@ bool d_internal_refuse(
 {
     d_internal_discard(_candidate);
 
-    return d_internal_fail(_doc, _why);
+    return d_internal_fail(_doc,
+                           _why);
 }
 
 /*
 d_make_doc_splice
   A splice is tried as any change is; nothing more is asked of it.
 */
-bool d_make_doc_splice(
+bool
+d_make_doc_splice(
     struct dj_make_doc* _doc,
     size_t              _start,
     size_t              _end,
@@ -1084,7 +1182,7 @@ bool d_make_doc_splice(
     size_t              _length
 )
 {
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
     if (!_doc)
@@ -1101,15 +1199,21 @@ bool d_make_doc_splice(
     {
         free(text);
 
-        return d_internal_fail(_doc, (text) ? "the text holds a NUL byte"
-                                            : "out of memory");
+        return d_internal_fail(_doc,
+                               (text) ? "the text holds a NUL byte"
+                                      : "out of memory");
     }
 
-    const bool kept = d_internal_try(_doc, _start, _end, text, &candidate);
+    const bool kept = d_internal_try(_doc,
+                                     _start,
+                                     _end,
+                                     text,
+                                     &candidate);
 
     free(text);
 
-    return (kept) ? d_internal_commit(_doc, &candidate) : false;
+    return (kept) ? d_internal_commit(_doc,
+                                      &candidate) : false;
 }
 
 
@@ -1125,7 +1229,8 @@ bool d_make_doc_splice(
  * @return the statement, or `NULL`, the document's problem saying why.
  */
 static
-const struct dj_make_statement* d_internal_statement(
+const struct dj_make_statement*
+d_internal_statement(
     struct dj_make_doc* _doc,
     size_t              _statement
 )
@@ -1133,7 +1238,8 @@ const struct dj_make_statement* d_internal_statement(
     // one the file has
     if (_statement >= _doc->records.statement_count)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the file has no statement %lu",
                        (unsigned long)(_statement + 1u));
 
@@ -1150,7 +1256,8 @@ const struct dj_make_statement* d_internal_statement(
  * @param[in] _part       the part.
  * @return `true` if it has the part.
  */
-static bool
+static
+bool
 d_internal_has_part(
     const struct dj_make_statement* _statement,
     enum dj_make_part               _part
@@ -1199,7 +1306,8 @@ d_internal_has_part(
  * @return `true` if so.
  */
 static
-bool d_internal_one_for_one(
+bool
+d_internal_one_for_one(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _statement
@@ -1222,15 +1330,17 @@ bool d_internal_one_for_one(
  * @return `true` if the part is the splice's new text, exactly.
  */
 static
-bool d_internal_holds_change(
+bool
+d_internal_holds_change(
     const struct dj_internal_candidate* _candidate,
     size_t                              _statement,
     size_t                              _index
 )
 {
-    struct dj_make_span spans[D_INTERNAL_SPANS];
+    struct dj_make_span spans[D_INTERNAL_SPANS] = {0};
 
-    d_internal_spans(&_candidate->records.statements[_statement], spans);
+    d_internal_spans(&_candidate->records.statements[_statement],
+                     spans);
 
     return ( (spans[_index].start == _candidate->start) &&
              (spans[_index].end == _candidate->new_end) );
@@ -1248,9 +1358,9 @@ each a few lines.
 bool
 d_make_doc_set(
     struct dj_make_doc* _doc,
-    size_t             _statement,
+    size_t              _statement,
     enum dj_make_part   _part,
-    const char*        _text
+    const char*         _text
 )
 {
     // parameter validation first
@@ -1258,46 +1368,54 @@ d_make_doc_set(
          (!_text) ||
          ((size_t)_part > (size_t)D_MAKE_PART_ORDER_ONLY) )
     {
-        return (_doc) ? d_internal_fail(_doc, "no such part") : false;
+        return (_doc) ? d_internal_fail(_doc,
+                                        "no such part") : false;
     }
 
     const struct dj_make_statement* const statement =
-        d_internal_statement(_doc, _statement);
+        d_internal_statement(_doc,
+                             _statement);
 
     // a statement the file has, with the part
     if ( (!statement) ||
-         (!d_internal_has_part(statement, _part)) )
+         (!d_internal_has_part(statement,
+                               _part)) )
     {
-        return (statement) ? d_internal_fail(_doc, "the statement has no "
-                                                   "such part")
+        return (statement) ? d_internal_fail(_doc,
+                                             "the statement has no "
+                                             "such part")
                            : false;
     }
 
-    struct dj_make_span spans[D_INTERNAL_SPANS];
-    const size_t       index  = d_internal_part_index(_part);
-    const size_t       length = strlen(_text);
-    const bool         ended  = ( (_part != D_MAKE_PART_BODY) ||
-                                  (length == 0u) ||
-                                  (_text[length - 1u] == '\n') );
-    char* const        text   = malloc(length + 2u);
+    struct dj_make_span spans[D_INTERNAL_SPANS] = {0};
+    const size_t        index                   = d_internal_part_index(_part);
+    const size_t        length                  = strlen(_text);
+    const bool          ended                   = ( (_part != D_MAKE_PART_BODY) ||
+                                                    (length == 0u) ||
+                                                    (_text[length - 1u] == '\n') );
+    char* const         text                    = malloc(length + 2u);
 
     // memory that ran out
     if (!text)
     {
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
-    memcpy(text, _text, length);
+    memcpy(text,
+           _text,
+           length);
     text[length]                     = '\n';
     text[length + (ended ? 0u : 1u)] = '\0';
-    d_internal_spans(statement, spans);
+    d_internal_spans(statement,
+                     spans);
 
-    struct dj_internal_candidate candidate;
-    const bool                  tried = d_internal_try(_doc,
-                                                       spans[index].start,
-                                                       spans[index].end,
-                                                       text,
-                                                       &candidate);
+    struct dj_internal_candidate candidate = {0};
+    const bool                   tried     = d_internal_try(_doc,
+                                                            spans[index].start,
+                                                            spans[index].end,
+                                                            text,
+                                                            &candidate);
 
     free(text);
 
@@ -1308,16 +1426,26 @@ d_make_doc_set(
     }
 
     // one statement for one, the part the text, the rest as it was
-    if ( (!d_internal_one_for_one(_doc, &candidate, _statement)) ||
-         (!d_internal_holds_change(&candidate, _statement, index)) ||
-         (!d_internal_same_statement(_doc, &candidate, _statement,
-                                     _statement, index)) )
+    if ( (!d_internal_one_for_one(_doc,
+                                  &candidate,
+                                  _statement)) ||
+         (!d_internal_holds_change(&candidate,
+                                   _statement,
+                                   index)) ||
+         (!d_internal_same_statement(_doc,
+                                     &candidate,
+                                     _statement,
+                                     _statement,
+                                     index)) )
     {
-        return d_internal_refuse(_doc, &candidate, "the change does not read "
-                                                   "back as asked");
+        return d_internal_refuse(_doc,
+                                 &candidate,
+                                 "the change does not read "
+                                 "back as asked");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 
@@ -1336,16 +1464,18 @@ d_make_doc_set(
  * @return `true` if the statement is a rule with the part; `false`
  *         otherwise, the document's problem saying why.
  */
-static bool
+static
+bool
 d_internal_word_part(
     struct dj_make_doc*  _doc,
-    size_t              _statement,
+    size_t               _statement,
     enum dj_make_part    _part,
     struct dj_make_span* _out
 )
 {
     const struct dj_make_statement* const statement =
-        d_internal_statement(_doc, _statement);
+        d_internal_statement(_doc,
+                             _statement);
 
     // a statement the file has
     if (!statement)
@@ -1356,7 +1486,8 @@ d_internal_word_part(
     // a rule
     if (statement->kind != D_MAKE_RULE)
     {
-        return d_internal_fail(_doc, "the statement is no rule");
+        return d_internal_fail(_doc,
+                               "the statement is no rule");
     }
 
     // a table of the parts that are words
@@ -1374,7 +1505,8 @@ d_internal_word_part(
     }
     else
     {
-        return d_internal_fail(_doc, "the part is no list of words");
+        return d_internal_fail(_doc,
+                               "the part is no list of words");
     }
 
     return true;
@@ -1387,15 +1519,17 @@ d_internal_word_part(
  * @param[in] _part       the part.
  * @return its place.
  */
-static struct dj_make_span
+static
+struct dj_make_span
 d_internal_part_of(
     const struct dj_make_statement* _statement,
     enum dj_make_part               _part
 )
 {
-    struct dj_make_span spans[D_INTERNAL_SPANS];
+    struct dj_make_span spans[D_INTERNAL_SPANS] = {0};
 
-    d_internal_spans(_statement, spans);
+    d_internal_spans(_statement,
+                     spans);
 
     return spans[d_internal_part_index(_part)];
 }
@@ -1414,16 +1548,17 @@ d_internal_part_of(
  * Long as the two lists of words are read, then walked side by side.
  */
 static
-bool d_internal_words_back(
+bool
+d_internal_words_back(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _statement,
     const struct dj_internal_words*     _change
 )
 {
-    struct dj_make_span old_words[D_INTERNAL_WORDS];
-    struct dj_make_span new_words[D_INTERNAL_WORDS];
-    const size_t       old_count = d_make_words(
+    struct dj_make_span old_words[D_INTERNAL_WORDS] = {0};
+    struct dj_make_span new_words[D_INTERNAL_WORDS] = {0};
+    const size_t        old_count                   = d_make_words(
                                        &_doc->records,
                                        d_internal_part_of(
                                            &_doc->records
@@ -1431,7 +1566,7 @@ bool d_internal_words_back(
                                            _change->part),
                                        old_words,
                                        D_INTERNAL_WORDS);
-    const size_t       new_count = d_make_words(
+    const size_t        new_count                   = d_make_words(
                                        &_candidate->records,
                                        d_internal_part_of(
                                            &_candidate->records
@@ -1439,7 +1574,7 @@ bool d_internal_words_back(
                                            _change->part),
                                        new_words,
                                        D_INTERNAL_WORDS);
-    const size_t       length    = strlen(_change->written);
+    const size_t        length                      = strlen(_change->written);
 
     // as many words as asked, all of them seen
     if ( ((long)new_count != (long)old_count + _change->how) ||
@@ -1453,21 +1588,22 @@ bool d_internal_words_back(
     for (size_t at = 0; at < new_count; at++)
     {
         const struct dj_make_span word = new_words[at];
-        const size_t             size = word.end - word.start;
-        const bool               own  = ( (_change->how >= 0) &&
-                                          (at == _change->word) );
-        const size_t             from = ( (_change->how > 0) &&
-                                          (at > _change->word) )
-                                            ? (at - 1u)
-                                            : ( ( (_change->how < 0) &&
-                                                  (at >= _change->word) )
-                                                    ? (at + 1u)
-                                                    : at );
+        const size_t              size = word.end - word.start;
+        const bool                own  = ( (_change->how >= 0) &&
+                                           (at == _change->word) );
+        const size_t              from = ( (_change->how > 0) &&
+                                           (at > _change->word) )
+                                             ? (at - 1u)
+                                             : ( ( (_change->how < 0) &&
+                                                   (at >= _change->word) )
+                                                     ? (at + 1u)
+                                                     : at );
 
         // a table of the two: the word written, or the old word
         if ( (own) &&
              ( (size != length) ||
-               (memcmp(_candidate->text + word.start, _change->written,
+               (memcmp(_candidate->text + word.start,
+                       _change->written,
                        size) != 0) ) )
         {
             return false;
@@ -1495,33 +1631,47 @@ bool d_internal_words_back(
  * @return `true` if the change was kept.
  */
 static
-bool d_internal_word_change(
+bool
+d_internal_word_change(
     struct dj_make_doc*             _doc,
     size_t                          _statement,
     const struct dj_internal_words* _change
 )
 {
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // refused outside the change
-    if (!d_internal_try(_doc, _change->splice.start, _change->splice.end,
-                        _change->text, &candidate))
+    if (!d_internal_try(_doc,
+                        _change->splice.start,
+                        _change->splice.end,
+                        _change->text,
+                        &candidate))
     {
         return false;
     }
 
     // one rule for one, its words as asked, the rest as it was
-    if ( (!d_internal_one_for_one(_doc, &candidate, _statement)) ||
-         (!d_internal_words_back(_doc, &candidate, _statement, _change)) ||
-         (!d_internal_same_statement(_doc, &candidate, _statement,
+    if ( (!d_internal_one_for_one(_doc,
+                                  &candidate,
+                                  _statement)) ||
+         (!d_internal_words_back(_doc,
+                                 &candidate,
+                                 _statement,
+                                 _change)) ||
+         (!d_internal_same_statement(_doc,
+                                     &candidate,
+                                     _statement,
                                      _statement,
                                      d_internal_part_index(_change->part))) )
     {
-        return d_internal_refuse(_doc, &candidate, "the change does not read "
-                                                   "back as asked");
+        return d_internal_refuse(_doc,
+                                 &candidate,
+                                 "the change does not read "
+                                 "back as asked");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 /*
@@ -1531,25 +1681,30 @@ d_make_doc_set_word
 bool
 d_make_doc_set_word(
     struct dj_make_doc* _doc,
-    size_t             _statement,
+    size_t              _statement,
     enum dj_make_part   _part,
-    size_t             _word,
-    const char*        _text
+    size_t              _word,
+    const char*         _text
 )
 {
-    struct dj_make_span      part;
-    struct dj_make_span      words[D_INTERNAL_WORDS];
-    struct dj_internal_words change;
+    struct dj_make_span      part                    = {0};
+    struct dj_make_span      words[D_INTERNAL_WORDS] = {0};
+    struct dj_internal_words change                  = {0};
 
     // parameter validation first
     if ( (!_doc) ||
          (!_text) ||
-         (!d_internal_word_part(_doc, _statement, _part, &part)) )
+         (!d_internal_word_part(_doc,
+                                _statement,
+                                _part,
+                                &part)) )
     {
         return false;
     }
 
-    const size_t count = d_make_words(&_doc->records, part, words,
+    const size_t count = d_make_words(&_doc->records,
+                                      part,
+                                      words,
                                       D_INTERNAL_WORDS);
 
     // a word the part has, and a text that fits
@@ -1557,7 +1712,8 @@ d_make_doc_set_word(
          (_word >= D_INTERNAL_WORDS) ||
          (strlen(_text) >= sizeof(change.text)) )
     {
-        return d_internal_fail(_doc, "the part has no such word");
+        return d_internal_fail(_doc,
+                               "the part has no such word");
     }
 
     change.part    = _part;
@@ -1565,9 +1721,14 @@ d_make_doc_set_word(
     change.how     = 0;
     change.written = _text;
     change.splice  = words[_word];
-    (void)snprintf(change.text, sizeof(change.text), "%s", _text);
+    (void)snprintf(change.text,
+                   sizeof(change.text),
+                   "%s",
+                   _text);
 
-    return d_internal_word_change(_doc, _statement, &change);
+    return d_internal_word_change(_doc,
+                                  _statement,
+                                  &change);
 }
 
 /**
@@ -1577,7 +1738,8 @@ d_make_doc_set_word(
  * @return `true` for a space or a tab.
  */
 static
-bool d_internal_is_space(
+bool
+d_internal_is_space(
     char _byte
 )
 {
@@ -1603,7 +1765,8 @@ bool d_internal_is_space(
  * order-only word, its `|` written before it.
  */
 static
-bool d_internal_word_place(
+bool
+d_internal_word_place(
     struct dj_make_doc*             _doc,
     const struct dj_make_statement* _rule,
     const struct dj_make_span*      _words,
@@ -1621,18 +1784,25 @@ bool d_internal_word_place(
     if (_change->word < _count)
     {
         where = _words[_change->word].start;
-        (void)snprintf(_change->text, room, "%s ", word);
+        (void)snprintf(_change->text,
+                       room,
+                       "%s ",
+                       word);
     }
     else if (_count > 0u)
     {
         where = _words[_count - 1u].end;
-        (void)snprintf(_change->text, room, " %s", word);
+        (void)snprintf(_change->text,
+                       room,
+                       " %s",
+                       word);
     }
     else if ( (_change->part == D_MAKE_PART_ORDER_ONLY) &&
               (_doc->dialect != D_MAKE_GNU) )
     {
-        return d_internal_fail(_doc, "only GNU make reads order-only "
-                                     "prerequisites");
+        return d_internal_fail(_doc,
+                               "only GNU make reads order-only "
+                               "prerequisites");
     }
     else
     {
@@ -1650,8 +1820,13 @@ bool d_internal_word_place(
                                (!d_internal_is_space(file[at])) );
 
         where = at;
-        (void)snprintf(_change->text, room, "%s%s%s%s", blank ? "" : " ",
-                       order ? "| " : "", word, more ? " " : "");
+        (void)snprintf(_change->text,
+                       room,
+                       "%s%s%s%s",
+                       blank ? "" : " ",
+                       order ? "| " : "",
+                       word,
+                       more ? " " : "");
     }
 
     _change->splice.start = where;
@@ -1668,25 +1843,30 @@ the place d_internal_word_place finds.
 bool
 d_make_doc_insert_word(
     struct dj_make_doc* _doc,
-    size_t             _statement,
+    size_t              _statement,
     enum dj_make_part   _part,
-    size_t             _place,
-    const char*        _text
+    size_t              _place,
+    const char*         _text
 )
 {
-    struct dj_make_span      part;
-    struct dj_make_span      words[D_INTERNAL_WORDS];
-    struct dj_internal_words change;
+    struct dj_make_span      part                    = {0};
+    struct dj_make_span      words[D_INTERNAL_WORDS] = {0};
+    struct dj_internal_words change                  = {0};
 
     // parameter validation first
     if ( (!_doc) ||
          (!_text) ||
-         (!d_internal_word_part(_doc, _statement, _part, &part)) )
+         (!d_internal_word_part(_doc,
+                                _statement,
+                                _part,
+                                &part)) )
     {
         return false;
     }
 
-    const size_t count = d_make_words(&_doc->records, part, words,
+    const size_t count = d_make_words(&_doc->records,
+                                      part,
+                                      words,
                                       D_INTERNAL_WORDS);
 
     // a place the part has, and a word that fits
@@ -1694,7 +1874,8 @@ d_make_doc_insert_word(
          (count >= D_INTERNAL_WORDS) ||
          (strlen(_text) + 4u >= sizeof(change.text)) )
     {
-        return d_internal_fail(_doc, "the part has no such place");
+        return d_internal_fail(_doc,
+                               "the part has no such place");
     }
 
     change.part    = _part;
@@ -1712,7 +1893,9 @@ d_make_doc_insert_word(
         return false;
     }
 
-    return d_internal_word_change(_doc, _statement, &change);
+    return d_internal_word_change(_doc,
+                                  _statement,
+                                  &change);
 }
 
 /*
@@ -1724,40 +1907,45 @@ only prerequisite the blanks before it.
 bool
 d_make_doc_remove_word(
     struct dj_make_doc* _doc,
-    size_t             _statement,
+    size_t              _statement,
     enum dj_make_part   _part,
-    size_t             _word
+    size_t              _word
 )
 {
-    struct dj_make_span      part;
-    struct dj_make_span      words[D_INTERNAL_WORDS];
-    struct dj_internal_words change;
+    struct dj_make_span      part                    = {0};
+    struct dj_make_span      words[D_INTERNAL_WORDS] = {0};
+    struct dj_internal_words change                  = {0};
 
     // parameter validation first
     if ( (!_doc) ||
-         (!d_internal_word_part(_doc, _statement, _part, &part)) )
+         (!d_internal_word_part(_doc,
+                                _statement,
+                                _part,
+                                &part)) )
     {
         return false;
     }
 
     const struct dj_make_statement* const rule  =
         &_doc->records.statements[_statement];
-    const size_t                         count = d_make_words(
-                                                     &_doc->records,
-                                                     part,
-                                                     words,
-                                                     D_INTERNAL_WORDS);
+    const size_t                          count = d_make_words(
+                                                      &_doc->records,
+                                                      part,
+                                                      words,
+                                                      D_INTERNAL_WORDS);
 
     // a table of the refusals: a word the part has not, the last target
     if ( (_word >= count) ||
          (_word >= D_INTERNAL_WORDS) )
     {
-        return d_internal_fail(_doc, "the part has no such word");
+        return d_internal_fail(_doc,
+                               "the part has no such word");
     }
     else if ( (_part == D_MAKE_PART_TARGETS) &&
               (count == 1u) )
     {
-        return d_internal_fail(_doc, "a rule keeps one target at least");
+        return d_internal_fail(_doc,
+                               "a rule keeps one target at least");
     }
 
     change.part     = _part;
@@ -1783,11 +1971,14 @@ d_make_doc_remove_word(
     }
     else
     {
-        change.splice.start = d_make_trim_end(_doc->text, rule->start,
+        change.splice.start = d_make_trim_end(_doc->text,
+                                              rule->start,
                                               change.splice.start);
     }
 
-    return d_internal_word_change(_doc, _statement, &change);
+    return d_internal_word_change(_doc,
+                                  _statement,
+                                  &change);
 }
 
 
@@ -1803,7 +1994,8 @@ d_make_doc_remove_word(
  * @return how many.
  */
 static
-size_t d_internal_commands(
+size_t
+d_internal_commands(
     const struct dj_make_doc* _doc,
     size_t                    _rule
 )
@@ -1831,7 +2023,8 @@ kept when one recipe line more stands under the rule, at the place asked,
 its command the text.
   Long as the place, the prefix, the text and the check, each a few lines.
 */
-bool d_make_doc_add_command(
+bool
+d_make_doc_add_command(
     struct dj_make_doc* _doc,
     size_t              _rule,
     size_t              _place,
@@ -1846,49 +2039,55 @@ bool d_make_doc_add_command(
     }
 
     const struct dj_make_statement* const rule =
-        d_internal_statement(_doc, _rule);
+        d_internal_statement(_doc,
+                             _rule);
 
     // a rule the file has
     if ( (!rule) ||
          (rule->kind != D_MAKE_RULE) )
     {
-        return (rule) ? d_internal_fail(_doc, "the statement is no rule")
+        return (rule) ? d_internal_fail(_doc,
+                                        "the statement is no rule")
                       : false;
     }
 
-    const size_t count = d_internal_commands(_doc, _rule);
+    const size_t count = d_internal_commands(_doc,
+                                             _rule);
 
     // a place the rule has
     if (_place > count)
     {
-        return d_internal_fail(_doc, "the rule has no such place");
+        return d_internal_fail(_doc,
+                               "the rule has no such place");
     }
 
-    const struct dj_make_statement* const first =
+    const struct dj_make_statement* const first  =
         (count > 0u) ? &_doc->records.statements[_rule + 1u] : NULL;
-    const size_t                         where =
+    const size_t                          where  =
         (_place < count) ? _doc->records.statements[_rule + 1u + _place].start
         : (count > 0u)   ? _doc->records.statements[_rule + count].end
                          : rule->end;
-    const bool                           blanks =
+    const bool                            blanks =
         ( (_doc->dialect == D_MAKE_NMAKE) ||
           (_doc->dialect == D_MAKE_BSD) );
-    const size_t                         lead  =
+    const size_t                          lead   =
         (!first)   ? 0u
-        : (blanks) ? (d_make_skip_blanks(_doc->text, first->start,
+        : (blanks) ? (d_make_skip_blanks(_doc->text,
+                                         first->start,
                                          first->end) - first->start)
                    : 1u;
-    const bool                           needs = ( (where == _doc->length) &&
-                                                   (where > 0u) &&
-                                                   (_doc->text[where - 1u] !=
-                                                    '\n') );
-    const size_t                         length = strlen(_text);
-    char* const                          text  = malloc(length + lead + 4u);
+    const bool                            needs  = ( (where == _doc->length) &&
+                                                     (where > 0u) &&
+                                                     (_doc->text[where - 1u] !=
+                                                      '\n') );
+    const size_t                          length = strlen(_text);
+    char* const                           text   = malloc(length + lead + 4u);
 
     // memory that ran out
     if (!text)
     {
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
     size_t at = 0;
@@ -1899,7 +2098,9 @@ bool d_make_doc_add_command(
     // the prefix, the first command's or a tab
     if (first)
     {
-        memcpy(text + at, _doc->text + first->start, lead);
+        memcpy(text + at,
+               _doc->text + first->start,
+               lead);
         at += lead;
     }
     else
@@ -1907,15 +2108,20 @@ bool d_make_doc_add_command(
         text[at++] = '\t';
     }
 
-    memcpy(text + at, _text, length);
+    memcpy(text + at,
+           _text,
+           length);
     at += length;
     text[at++] = '\n';
     text[at]   = '\0';
 
-    struct dj_internal_candidate candidate;
-    const size_t                index = _rule + 1u + _place;
-    const bool                  tried = d_internal_try(_doc, where, where,
-                                                       text, &candidate);
+    struct dj_internal_candidate candidate = {0};
+    const size_t                 index     = _rule + 1u + _place;
+    const bool                   tried     = d_internal_try(_doc,
+                                                            where,
+                                                            where,
+                                                            text,
+                                                            &candidate);
 
     free(text);
 
@@ -1938,13 +2144,18 @@ bool d_make_doc_add_command(
          (added->kind != D_MAKE_RECIPE) ||
          (added->orphan) ||
          (added->text.end - added->text.start != length) ||
-         (memcmp(candidate.text + added->text.start, _text, length) != 0) )
+         (memcmp(candidate.text + added->text.start,
+                 _text,
+                 length) != 0) )
     {
-        return d_internal_refuse(_doc, &candidate, "the change does not read "
-                                                   "back as asked");
+        return d_internal_refuse(_doc,
+                                 &candidate,
+                                 "the change does not read "
+                                 "back as asked");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 /*
@@ -1952,7 +2163,8 @@ d_make_doc_remove_command
   The recipe line goes with its line; the candidate is kept when it alone
 went.
 */
-bool d_make_doc_remove_command(
+bool
+d_make_doc_remove_command(
     struct dj_make_doc* _doc,
     size_t              _statement
 )
@@ -1964,21 +2176,27 @@ bool d_make_doc_remove_command(
     }
 
     const struct dj_make_statement* const command =
-        d_internal_statement(_doc, _statement);
+        d_internal_statement(_doc,
+                             _statement);
 
     // a recipe line the file has
     if ( (!command) ||
          (command->kind != D_MAKE_RECIPE) )
     {
-        return (command) ? d_internal_fail(_doc, "the statement is no "
-                                                 "command")
+        return (command) ? d_internal_fail(_doc,
+                                           "the statement is no "
+                                           "command")
                          : false;
     }
 
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // refused outside the change
-    if (!d_internal_try(_doc, command->start, command->end, "", &candidate))
+    if (!d_internal_try(_doc,
+                        command->start,
+                        command->end,
+                        "",
+                        &candidate))
     {
         return false;
     }
@@ -1988,11 +2206,14 @@ bool d_make_doc_remove_command(
          (candidate.old_after != _statement + 1u) ||
          (candidate.new_after != _statement) )
     {
-        return d_internal_refuse(_doc, &candidate, "the change does not read "
-                                                   "back as asked");
+        return d_internal_refuse(_doc,
+                                 &candidate,
+                                 "the change does not read "
+                                 "back as asked");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 
@@ -2011,7 +2232,8 @@ bool d_make_doc_remove_command(
  * @return the text, or `NULL` when memory runs out.
  */
 static
-char* d_internal_lines_text(
+char*
+d_internal_lines_text(
     const struct dj_make_doc* _doc,
     size_t                    _where,
     const char*               _text
@@ -2035,7 +2257,9 @@ char* d_internal_lines_text(
 
     text[at] = '\n';
     at      += before ? 1u : 0u;
-    memcpy(text + at, _text, length);
+    memcpy(text + at,
+           _text,
+           length);
     at      += length;
     text[at] = '\n';
     at      += after ? 1u : 0u;
@@ -2058,24 +2282,29 @@ char* d_internal_lines_text(
  * place as any statement that line makes in its context.
  */
 static
-bool d_internal_as_alone(
+bool
+d_internal_as_alone(
     const struct dj_make_doc*           _doc,
     const struct dj_internal_candidate* _candidate,
     const char*                         _text
 )
 {
-    struct dj_make      alone;
-    const size_t       length = strlen(_text);
-    const size_t       offset = _candidate->start;
-    bool               same   = d_make_read(&alone, _text, length,
-                                            _doc->dialect, NULL);
+    struct dj_make alone  = {0};
+    const size_t   length = strlen(_text);
+    const size_t   offset = _candidate->start;
+    bool           same   = d_make_read(&alone,
+                                        _text,
+                                        length,
+                                        _doc->dialect,
+                                        NULL);
 
     same = ( (same) &&
              (alone.statement_count ==
               _candidate->new_after - _candidate->before) );
 
     // each statement written, against its reading alone
-    for (size_t at = 0; (same) && (at < alone.statement_count); at++)
+    for (size_t at = 0; ( (same)                       &&
+                          (at < alone.statement_count) ); at++)
     {
         const struct dj_make_statement* const a = &alone.statements[at];
         const struct dj_make_statement* const b =
@@ -2101,7 +2330,8 @@ bool d_internal_as_alone(
  * @return the place.
  */
 static
-size_t d_internal_lead(
+size_t
+d_internal_lead(
     const struct dj_make_doc* _doc,
     size_t                    _before
 )
@@ -2124,8 +2354,8 @@ size_t d_internal_lead(
     {
         const struct dj_make_comment* const comment =
             &records->comments[index - 1u];
-        const size_t                       gap     = at - comment->end;
-        size_t                             line    = comment->start;
+        const size_t                        gap     = at - comment->end;
+        size_t                              line    = comment->start;
 
         // a comment past the place
         if (comment->end > at)
@@ -2143,7 +2373,9 @@ size_t d_internal_lead(
         // a comment alone on the line just above, or the lead ends
         if ( (comment->within != D_MAKE_NONE) ||
              (line < floor) ||
-             (d_make_skip_blanks(_doc->text, line, comment->start) !=
+             (d_make_skip_blanks(_doc->text,
+                                 line,
+                                 comment->start) !=
               comment->start) ||
              (!( ( (gap == 1u) &&
                    (_doc->text[comment->end] == '\n') ) ||
@@ -2172,7 +2404,8 @@ size_t d_internal_lead(
  * @return `true` if the change was kept.
  */
 static
-bool d_internal_statements_change(
+bool
+d_internal_statements_change(
     struct dj_make_doc* _doc,
     struct dj_make_span _splice,
     const char*         _text,
@@ -2180,39 +2413,45 @@ bool d_internal_statements_change(
     size_t              _count
 )
 {
-    char* const text = d_internal_lines_text(_doc, _splice.start, _text);
+    char* const text = d_internal_lines_text(_doc,
+                                             _splice.start,
+                                             _text);
 
     // memory that ran out
     if (!text)
     {
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
-    struct dj_internal_candidate candidate;
-    const bool                  tried = d_internal_try(_doc,
-                                                       _splice.start,
-                                                       _splice.end,
-                                                       text,
-                                                       &candidate);
-    const bool                  read  = ( (tried) &&
-                                          (candidate.before == _first) &&
-                                          (candidate.old_after ==
-                                           _first + _count) &&
-                                          (d_internal_as_alone(_doc,
-                                                               &candidate,
-                                                               text)) );
+    struct dj_internal_candidate candidate = {0};
+    const bool                   tried     = d_internal_try(_doc,
+                                                            _splice.start,
+                                                            _splice.end,
+                                                            text,
+                                                            &candidate);
+    const bool                   read      = ( (tried)                      &&
+                                               (candidate.before == _first) &&
+                                               (candidate.old_after ==
+                                                _first + _count)            &&
+                                               (d_internal_as_alone(_doc,
+                                                                    &candidate,
+                                                                    text)) );
 
     free(text);
 
     // refused outside the change, or not reading as written
     if (!read)
     {
-        return (tried) ? d_internal_refuse(_doc, &candidate, "the change does "
-                                           "not read back as asked")
+        return (tried) ? d_internal_refuse(_doc,
+                                           &candidate,
+                                           "the change does "
+                         "not read back as asked")
                        : false;
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 /*
@@ -2220,7 +2459,8 @@ d_make_doc_insert_statements
   The text goes above the comment lines that lead into the statement, so a
 statement and its comment stay together.
 */
-bool d_make_doc_insert_statements(
+bool
+d_make_doc_insert_statements(
     struct dj_make_doc* _doc,
     size_t              _before,
     const char*         _text
@@ -2231,14 +2471,20 @@ bool d_make_doc_insert_statements(
          (!_text) ||
          (_before > _doc->records.statement_count) )
     {
-        return (_doc) ? d_internal_fail(_doc, "the file has no such place")
+        return (_doc) ? d_internal_fail(_doc,
+                                        "the file has no such place")
                       : false;
     }
 
-    const size_t             where  = d_internal_lead(_doc, _before);
+    const size_t              where  = d_internal_lead(_doc,
+                                                       _before);
     const struct dj_make_span splice = { where, where };
 
-    return d_internal_statements_change(_doc, splice, _text, _before, 0u);
+    return d_internal_statements_change(_doc,
+                                        splice,
+                                        _text,
+                                        _before,
+                                        0u);
 }
 
 /*
@@ -2246,7 +2492,8 @@ d_make_doc_set_statement
   The statement's whole lines are spliced; the text must read as one
 statement of the old one's kind.
 */
-bool d_make_doc_set_statement(
+bool
+d_make_doc_set_statement(
     struct dj_make_doc* _doc,
     size_t              _statement,
     const char*         _text
@@ -2260,7 +2507,8 @@ bool d_make_doc_set_statement(
     }
 
     const struct dj_make_statement* const statement =
-        d_internal_statement(_doc, _statement);
+        d_internal_statement(_doc,
+                             _statement);
 
     // a statement the file has
     if (!statement)
@@ -2270,25 +2518,32 @@ bool d_make_doc_set_statement(
 
     const enum dj_make_kind   kind   = statement->kind;
     const struct dj_make_span splice = { statement->start, statement->end };
-    struct dj_make            alone;
-    const bool               one    = ( (d_make_read(&alone, _text,
-                                                     strlen(_text),
-                                                     _doc->dialect, NULL)) &&
-                                        (alone.statement_count == 1u) &&
-                                        ( (alone.statements[0].kind ==
-                                           kind) ||
-                                          (alone.statements[0].orphan) ) );
+    struct dj_make            alone  = {0};
+    const bool                one    = ( (d_make_read(&alone,
+                                                      _text,
+                                                      strlen(_text),
+                                                      _doc->dialect,
+                                                      NULL))              &&
+                                         (alone.statement_count == 1u)    &&
+                                         ( (alone.statements[0].kind ==
+                                            kind)                       ||
+                                           (alone.statements[0].orphan) ) );
 
     d_make_release(&alone);
 
     // one statement of its kind
     if (!one)
     {
-        return d_internal_fail(_doc, "the text is not one statement of the "
-                                     "kind");
+        return d_internal_fail(_doc,
+                               "the text is not one statement of the "
+                               "kind");
     }
 
-    return d_internal_statements_change(_doc, splice, _text, _statement, 1u);
+    return d_internal_statements_change(_doc,
+                                        splice,
+                                        _text,
+                                        _statement,
+                                        1u);
 }
 
 /*
@@ -2296,7 +2551,8 @@ d_make_doc_remove_statements
   The statements' whole lines go, and the comments among them; the
 candidate is kept when they alone went.
 */
-bool d_make_doc_remove_statements(
+bool
+d_make_doc_remove_statements(
     struct dj_make_doc* _doc,
     size_t              _first,
     size_t              _last
@@ -2307,12 +2563,13 @@ bool d_make_doc_remove_statements(
          (_first > _last) ||
          (_last >= _doc->records.statement_count) )
     {
-        return (_doc) ? d_internal_fail(_doc, "the file has no such "
-                                              "statements")
+        return (_doc) ? d_internal_fail(_doc,
+                                        "the file has no such "
+                                        "statements")
                       : false;
     }
 
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // refused outside the change
     if (!d_internal_try(_doc,
@@ -2329,11 +2586,14 @@ bool d_make_doc_remove_statements(
          (candidate.old_after != _last + 1u) ||
          (candidate.new_after != _first) )
     {
-        return d_internal_refuse(_doc, &candidate, "the change does not read "
-                                                   "back as asked");
+        return d_internal_refuse(_doc,
+                                 &candidate,
+                                 "the change does not read "
+                                 "back as asked");
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 
@@ -2349,16 +2609,17 @@ as it is, its time untouched.
 enum dj_make_saved
 d_make_doc_save(
     struct dj_make_doc*     _doc,
-    const char*            _path,
+    const char*             _path,
     struct dj_make_problem* _problem
 )
 {
-    char why[256];
+    char why[256] = {0};
 
     // parameter validation first
     if (!_doc)
     {
-        d_internal_tell(_problem, "no file to save");
+        d_internal_tell(_problem,
+                        "no file to save");
 
         return D_MAKE_SAVE_FAILED;
     }
@@ -2369,16 +2630,20 @@ d_make_doc_save(
     // somewhere to write it
     if (path[0] == '\0')
     {
-        d_internal_tell(_problem, "the file has no path to save to");
+        d_internal_tell(_problem,
+                        "the file has no path to save to");
 
         return D_MAKE_SAVE_FAILED;
     }
 
     size_t      length = 0;
-    char* const there  = d_text_read(path, &length);
+    char* const there  = d_text_read(path,
+                                     &length);
     const bool  same   = ( (there) &&
                            (length == _doc->length) &&
-                           (memcmp(there, _doc->text, length) == 0) );
+                           (memcmp(there,
+                                   _doc->text,
+                                   length) == 0) );
 
     free(there);
 
@@ -2391,17 +2656,25 @@ d_make_doc_save(
     // the directories it goes in
     if (!d_fs_make_parent(path))
     {
-        (void)snprintf(why, sizeof(why), "cannot make the directories of %s",
+        (void)snprintf(why,
+                       sizeof(why),
+                       "cannot make the directories of %s",
                        path);
-        d_internal_tell(_problem, why);
+        d_internal_tell(_problem,
+                        why);
 
         return D_MAKE_SAVE_FAILED;
     }
 
     // the file, beside its target and renamed over it
-    if (!d_text_write(path, _doc->text, _doc->length, why, sizeof(why)))
+    if (!d_text_write(path,
+                      _doc->text,
+                      _doc->length,
+                      why,
+                      sizeof(why)))
     {
-        d_internal_tell(_problem, why);
+        d_internal_tell(_problem,
+                        why);
 
         return D_MAKE_SAVE_FAILED;
     }

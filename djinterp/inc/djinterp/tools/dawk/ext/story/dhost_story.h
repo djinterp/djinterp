@@ -163,7 +163,7 @@ struct dj_host_story;
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-// Every operation that can fail writes why into a caller's buffer of
+// every operation that can fail writes why into a caller's buffer of
 // `_capacity` bytes, which may be NULL when the reason is not wanted.
 
 // 2.1    Building, for drivers
@@ -172,24 +172,30 @@ struct dj_host_story;
 // it holds in the slide's own order; a media file named twice is one file
 // used twice.  Both return D_STORY_NONE when memory runs out, and `open`
 // then fails.
-size_t d_story_add_slide(
+size_t
+d_story_add_slide(
     struct dj_story* _story,
     const char*      _name,
     size_t           _scene,
     size_t           _number
 );
-size_t d_story_add_media(
+
+size_t
+d_story_add_media(
     struct dj_story* _story,
     size_t           _slide,
     const char*      _media
 );
+
 // d_story_note records something a reader of the result should know that is
 // not a failure - an order inferred, a checksum not found - for
 // story_notes() to give the program; notes accumulate, one per line.
-bool d_story_note(
+bool
+d_story_note(
     struct dj_story* _story,
     const char*      _note
 );
+
 // A slide's layers are added after its media, its base layer first, each
 // with its timeline's length in milliseconds (-1 when the format does not
 // say), and each layer's sounds after it: the media it plays, one the slide
@@ -198,13 +204,16 @@ bool d_story_note(
 // and sounds are given here from 0, in the order they were added.  The
 // setters are for a driver that changed a length, or replaced a sound's
 // audio with a file of another name.
-size_t d_story_add_layer(
+size_t
+d_story_add_layer(
     struct dj_story* _story,
     size_t           _slide,
     const char*      _name,
     long             _length
 );
-size_t d_story_add_sound(
+
+size_t
+d_story_add_sound(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -214,20 +223,26 @@ size_t d_story_add_sound(
     long             _start,
     long             _length
 );
-bool d_story_set_layer_length(
+
+bool
+d_story_set_layer_length(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
     long             _length
 );
-bool d_story_set_sound_length(
+
+bool
+d_story_set_sound_length(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
     size_t           _sound,
     long             _length
 );
-bool d_story_set_sound_label(
+
+bool
+d_story_set_sound_label(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -249,21 +264,25 @@ bool d_story_set_sound_label(
  * @return the story, or `NULL` when no driver claims the file or the one that
  *         does cannot read it.
  */
-struct dj_story* d_story_open(
+struct dj_story*
+d_story_open(
     const char*                          _path,
     const struct dj_story_driver* const* _drivers,
     size_t                               _count,
     char*                                _problem,
     size_t                               _capacity
 );
+
 /**
  * @brief Releases a story, discarding unsaved changes.
  *
  * @param[in] _story  the story; may be `NULL`.
  */
-void d_story_free(
+void
+d_story_free(
     struct dj_story* _story
 );
+
 /**
  * @brief Writes the story, with every change, to another file.
  *
@@ -273,45 +292,61 @@ void d_story_free(
  * @param[in]     _capacity  the size of `_problem`.
  * @return `true` if it was written; `false` otherwise.
  */
-bool d_story_save(
+bool
+d_story_save(
     struct dj_story* _story,
     const char*      _path,
     char*            _problem,
     size_t           _capacity
 );
-size_t d_story_changes(
+
+size_t
+d_story_changes(
     const struct dj_story* _story
 );
-const char* d_story_driver_name(
+
+const char*
+d_story_driver_name(
     const struct dj_story* _story
 );
-const char* d_story_notes(
+
+const char*
+d_story_notes(
     const struct dj_story* _story
 );
 
 // 2.3    Slides
 //------------------------------------------------------------------------------
-// Slides are numbered from 1 in story order.  d_story_resolve reads a key as
+// slides are numbered from 1 in story order.  d_story_resolve reads a key as
 // a slide: digits are the slide that many into the story, so "08" is the
 // eighth; "S.N" is slide N of scene S, as Storyline shows it; anything else is
 // the first slide of that name.  It gives 0 for a key that names no slide, and
 // each accessor gives "" or 0 for a slide that is not there.
-size_t d_story_slide_count(
+size_t
+d_story_slide_count(
     const struct dj_story* _story
 );
-size_t d_story_resolve(
+
+size_t
+d_story_resolve(
     const struct dj_story* _story,
     const char*            _key
 );
-const char* d_story_slide_name(
+
+const char*
+d_story_slide_name(
     const struct dj_story* _story,
     size_t                 _slide
 );
-size_t d_story_slide_scene(
+
+size_t
+d_story_slide_scene(
     const struct dj_story* _story,
     size_t                 _slide
 );
-size_t d_story_slide_number(
+
+size_t
+d_story_slide_number(
     const struct dj_story* _story,
     size_t                 _slide
 );
@@ -319,15 +354,19 @@ size_t d_story_slide_number(
 // 2.4    Media
 //------------------------------------------------------------------------------
 // A slide's audio is numbered from 1 in the slide's order.
-size_t d_story_audio_count(
+size_t
+d_story_audio_count(
     const struct dj_story* _story,
     size_t                 _slide
 );
-const char* d_story_audio_name(
+
+const char*
+d_story_audio_name(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _audio
 );
+
 /**
  * @brief Replaces one audio file of a slide with the bytes of another file.
  *
@@ -343,7 +382,8 @@ const char* d_story_audio_name(
  * @return D_STORY_REPLACED; D_STORY_ABSENT when the slide or the audio is not
  *         there; D_STORY_FAILED otherwise.
  */
-enum dj_story_result d_story_replace_audio(
+enum dj_story_result
+d_story_replace_audio(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _audio,
@@ -365,60 +405,80 @@ enum dj_story_result d_story_replace_audio(
 // name "Bonnes pratiques" bonnes-pratiques.  It gives D_STORY_NONE for a key
 // that names no layer, and each accessor gives "" or -1 for a layer or a
 // sound that is not there.
-size_t d_story_layer_count(
+size_t
+d_story_layer_count(
     const struct dj_story* _story,
     size_t                 _slide
 );
-const char* d_story_layer_name(
+
+const char*
+d_story_layer_name(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 );
-long d_story_layer_length(
+
+long
+d_story_layer_length(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 );
-size_t d_story_resolve_layer(
+
+size_t
+d_story_resolve_layer(
     const struct dj_story* _story,
     size_t                 _slide,
     const char*            _key
 );
-size_t d_story_sound_count(
+
+size_t
+d_story_sound_count(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer
 );
-const char* d_story_sound_label(
+
+const char*
+d_story_sound_label(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
     size_t                 _sound
 );
-const char* d_story_sound_media(
+
+const char*
+d_story_sound_media(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
     size_t                 _sound
 );
-const char* d_story_sound_captions(
+
+const char*
+d_story_sound_captions(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
     size_t                 _sound
 );
-long d_story_sound_start(
+
+long
+d_story_sound_start(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
     size_t                 _sound
 );
-long d_story_sound_length(
+
+long
+d_story_sound_length(
     const struct dj_story* _story,
     size_t                 _slide,
     size_t                 _layer,
     size_t                 _sound
 );
+
 /**
  * @brief Gives a sound another file's audio: the media it plays replaced,
  *        as d_story_replace_audio replaces it.
@@ -426,7 +486,8 @@ long d_story_sound_length(
  * @return D_STORY_REPLACED; D_STORY_ABSENT when the slide, the layer or the
  *         sound is not there; D_STORY_FAILED otherwise.
  */
-enum dj_story_result d_story_replace_sound(
+enum dj_story_result
+d_story_replace_sound(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -435,6 +496,7 @@ enum dj_story_result d_story_replace_sound(
     char*            _problem,
     size_t           _capacity
 );
+
 /**
  * @brief Adds a file's audio to a slide's layer, as a new sound.
  *
@@ -453,7 +515,8 @@ enum dj_story_result d_story_replace_sound(
  * @return D_STORY_REPLACED when it was added; D_STORY_ABSENT when the slide
  *         or the layer is not there; D_STORY_FAILED otherwise.
  */
-enum dj_story_result d_story_add_audio(
+enum dj_story_result
+d_story_add_audio(
     struct dj_story* _story,
     size_t           _slide,
     size_t           _layer,
@@ -487,7 +550,8 @@ enum dj_story_result d_story_add_audio(
  * @return `true` when the expression compiled, matched or not; `false`
  *         otherwise.
  */
-bool d_story_match(
+bool
+d_story_match(
     const char* _expression,
     const char* _path,
     size_t      _group,
@@ -502,15 +566,22 @@ bool d_story_match(
 // d_host_story_install adds the story_* functions to an interpreter, which
 // then calls into the extension until it is freed; the extension outlives the
 // interpreter.  Drivers are borrowed, and asked in the order they were added.
-struct dj_host_story* d_host_story_new(void);
-void d_host_story_free(
+struct dj_host_story*
+d_host_story_new(void);
+
+void
+d_host_story_free(
     struct dj_host_story* _host
 );
-bool d_host_story_add_driver(
+
+bool
+d_host_story_add_driver(
     struct dj_host_story*         _host,
     const struct dj_story_driver* _driver
 );
-bool d_host_story_install(
+
+bool
+d_host_story_install(
     struct dj_host_story* _host,
     struct dj_awk_interp* _interp
 );

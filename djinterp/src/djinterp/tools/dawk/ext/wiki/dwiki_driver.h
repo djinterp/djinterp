@@ -110,54 +110,74 @@ struct dj_wiki_driver
 // 2.1    The drivers
 //------------------------------------------------------------------------------
 // d_wiki_driver_of is a dialect's driver, NULL for one with none.
-const struct dj_wiki_driver* d_wiki_driver_of(
+const struct dj_wiki_driver*
+d_wiki_driver_of(
     enum dj_wiki_dialect _dialect
 );
-const struct dj_wiki_driver* d_wiki_markdown_driver(void);
-const struct dj_wiki_driver* d_wiki_mediawiki_driver(void);
+
+const struct dj_wiki_driver*
+d_wiki_markdown_driver(void);
+
+const struct dj_wiki_driver*
+d_wiki_mediawiki_driver(void);
 
 // 2.2    Records
 //------------------------------------------------------------------------------
-// Each adds a record and gives its index, or D_WIKI_NONE when memory runs
+// each adds a record and gives its index, or D_WIKI_NONE when memory runs
 // out.  d_wiki_add_block begins a block of a kind at an offset, its other
 // fields D_WIKI_NONE or 0, its segments those added after it;
 // d_wiki_add_segment adds a line to the last block's content.  A link, a
 // template or an argument is copied, and its text taken.
-size_t d_wiki_add_block(
+size_t
+d_wiki_add_block(
     struct dj_wiki*         _wiki,
     enum dj_wiki_block_kind _kind,
     size_t                  _start
 );
-bool d_wiki_add_segment(
+
+bool
+d_wiki_add_segment(
     struct dj_wiki* _wiki,
     size_t          _start,
     size_t          _end,
     size_t          _pad
 );
-size_t d_wiki_add_heading(
+
+size_t
+d_wiki_add_heading(
     struct dj_wiki*               _wiki,
     const struct dj_wiki_heading* _heading
 );
-size_t d_wiki_add_link(
+
+size_t
+d_wiki_add_link(
     struct dj_wiki*            _wiki,
     const struct dj_wiki_link* _link
 );
-size_t d_wiki_add_template(
+
+size_t
+d_wiki_add_template(
     struct dj_wiki*                _wiki,
     const struct dj_wiki_template* _template
 );
-size_t d_wiki_add_argument(
+
+size_t
+d_wiki_add_argument(
     struct dj_wiki*                _wiki,
     const struct dj_wiki_argument* _argument
 );
+
 // d_wiki_add_problem keeps what a reader would want to know, at an offset.
-bool d_wiki_add_problem(
+bool
+d_wiki_add_problem(
     struct dj_wiki* _wiki,
     size_t          _offset,
     const char*     _what
 );
+
 // d_wiki_new_link is a link of a form with nothing written, at a place.
-void d_wiki_new_link(
+void
+d_wiki_new_link(
     struct dj_wiki_link* _link,
     enum dj_wiki_form    _form,
     size_t               _start,
@@ -169,59 +189,80 @@ void d_wiki_new_link(
 // d_wiki_utf8 reads the character at `_text`, of `_length` bytes left,
 // giving how many bytes it takes; a byte that begins no character is read
 // as U+FFFD, one byte long.  d_wiki_add_utf8 writes a character.
-uint32_t d_wiki_utf8(
+uint32_t
+d_wiki_utf8(
     const char* _text,
     size_t      _length,
     size_t*     _out_bytes
 );
-bool d_wiki_add_utf8(
+
+bool
+d_wiki_add_utf8(
     struct dj_wiki_buffer* _out,
     uint32_t               _character
 );
+
 // d_wiki_entity reads a character reference at `_text` - &name;, &#nn;,
 // &#xhh; - writing what it stands for, and gives its length, or 0 for
 // text that is not one.
-size_t d_wiki_entity(
+size_t
+d_wiki_entity(
     const char*            _text,
     size_t                 _length,
     struct dj_wiki_buffer* _out
 );
+
 // d_wiki_emoji writes the emoji GitHub names `_name` - "bulb" is U+1F4A1
 // - and says whether there is one.
-bool d_wiki_emoji(
+bool
+d_wiki_emoji(
     const char*            _name,
     size_t                 _length,
     struct dj_wiki_buffer* _out
 );
+
 // d_wiki_is_punctuation, d_wiki_is_space and d_wiki_is_word classify a
 // character as Unicode does: punctuation and symbols; space separators,
 // tab, line feed, form feed and carriage return; a word's letters, marks,
 // digits and connectors.  d_wiki_lower is its simple lower case.
-bool d_wiki_is_punctuation(
+bool
+d_wiki_is_punctuation(
     uint32_t _character
 );
-bool d_wiki_is_space(
+
+bool
+d_wiki_is_space(
     uint32_t _character
 );
-bool d_wiki_is_word(
+
+bool
+d_wiki_is_word(
     uint32_t _character
 );
-uint32_t d_wiki_lower(
+
+uint32_t
+d_wiki_lower(
     uint32_t _character
 );
+
 // d_wiki_has_scheme is whether a destination begins with a URL's scheme,
 // `https:`, `mailto:`; d_wiki_is_image whether a path names an image by
 // its extension.
-bool d_wiki_has_scheme(
+bool
+d_wiki_has_scheme(
     const char* _target
 );
-bool d_wiki_is_image(
+
+bool
+d_wiki_is_image(
     const char* _path,
     size_t      _length
 );
+
 // d_wiki_normalize_label writes a label as Markdown compares labels: its
 // runs of space one space, none at either end, in lower case.
-bool d_wiki_normalize_label(
+bool
+d_wiki_normalize_label(
     struct dj_wiki_buffer* _out,
     const char*            _label,
     size_t                 _length

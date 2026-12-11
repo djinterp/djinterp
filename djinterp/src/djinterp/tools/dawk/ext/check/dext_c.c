@@ -17,15 +17,16 @@
 #include <string.h>   // strlen, strrchr, strcmp
 
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"
-#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
+#include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_dialect, d_lex_c_default_level
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
 
 
 /*
 d_ext_c_accepts
   Reports whether a path names C source by its extension.
 */
-bool d_ext_c_accepts(
+bool
+d_ext_c_accepts(
     const char* _path
 )
 {
@@ -41,7 +42,8 @@ bool d_ext_c_accepts(
         return false;
     }
 
-    const char* const dot = strrchr(_path, '.');
+    const char* const dot = strrchr(_path,
+                                    '.');
 
     // a path with no extension is claimed by nothing
     if (!dot)
@@ -51,7 +53,8 @@ bool d_ext_c_accepts(
 
     for (size_t at = 0u; at < (sizeof(claimed) / sizeof(claimed[0])); ++at)
     {
-        if (strcmp(dot, claimed[at]) == 0)
+        if (strcmp(dot,
+                   claimed[at]) == 0)
         {
             return true;
         }
@@ -64,7 +67,8 @@ bool d_ext_c_accepts(
 d_ext_c_build
   Builds the node tree for C source.
 */
-uint32_t d_ext_c_build(
+uint32_t
+d_ext_c_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     unsigned                          _level,

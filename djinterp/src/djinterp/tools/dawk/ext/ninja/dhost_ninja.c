@@ -41,12 +41,12 @@
 struct dj_host_ninja
 {
     struct dj_ninja_doc**   files;
-    size_t                 file_count;
-    size_t                 file_capacity;
+    size_t                  file_count;
+    size_t                  file_capacity;
     struct dj_ninja_graph** graphs;
-    size_t                 graph_count;
-    size_t                 graph_capacity;
-    char                   error[768];
+    size_t                  graph_count;
+    size_t                  graph_capacity;
+    char                    error[768];
 };
 
 // 1.1.2
@@ -72,15 +72,19 @@ d_internal_text, d_internal_index
 or not a number, is 0.
 */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
 static
-size_t d_internal_index(
+size_t
+d_internal_index(
     struct dj_awk_value* _value
 )
 {
@@ -100,18 +104,23 @@ d_internal_copy_arg
   An argument's text, copied, as the next argument's may be read over it.
 */
 static
-char* d_internal_copy_arg(
+char*
+d_internal_copy_arg(
     struct dj_awk_value* _value
 )
 {
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(_value, NULL, &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                NULL,
+                                                &length);
     char* const       copy   = malloc(length + 1u);
 
     // a copy that cannot be made is NULL
     if (copy)
     {
-        memcpy(copy, text, length);
+        memcpy(copy,
+               text,
+               length);
         copy[length] = '\0';
     }
 
@@ -124,7 +133,8 @@ d_internal_fail
 why.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     const char*           _why
@@ -133,15 +143,21 @@ bool d_internal_fail(
     // a reason already given stays; another is copied
     if (_why != _host->error)
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "%s",
-                       ( (_why) && (_why[0] != '\0') ) ? _why : "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s",
+                       ( (_why)            &&
+                         (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "failed");
     }
 
-    d_awk_value_set_number(_out, -1.0);
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
@@ -152,7 +168,8 @@ d_internal_clear
 that ninja_error() is "" after a call that did not fail.
 */
 static
-void d_internal_clear(
+void
+d_internal_clear(
     void* _user
 )
 {
@@ -169,32 +186,39 @@ d_internal_set_text, d_internal_set_input, d_internal_set_number
 like one, as a field does; or a number.
 */
 static
-bool d_internal_set_text(
+bool
+d_internal_set_text(
     struct dj_awk_value* _out,
     const char*          _text
 )
 {
-    return d_awk_value_set_string(_out, (_text) ? _text : "",
+    return d_awk_value_set_string(_out,
+                                  (_text) ? _text : "",
                                   (_text) ? strlen(_text) : 0u);
 }
 
 static
-bool d_internal_set_input(
+bool
+d_internal_set_input(
     struct dj_awk_value* _out,
     const char*          _text,
     size_t               _length
 )
 {
-    return d_awk_value_set_input(_out, _text, _length);
+    return d_awk_value_set_input(_out,
+                                 _text,
+                                 _length);
 }
 
 static
-bool d_internal_set_number(
+bool
+d_internal_set_number(
     struct dj_awk_value* _out,
     double               _number
 )
 {
-    d_awk_value_set_number(_out, _number);
+    d_awk_value_set_number(_out,
+                           _number);
 
     return true;
 }
@@ -204,7 +228,8 @@ d_internal_set_owned
   Gives a text made for the caller, and frees it; -1 for one not made.
 */
 static
-bool d_internal_set_owned(
+bool
+d_internal_set_owned(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     char*                 _text,
@@ -214,10 +239,14 @@ bool d_internal_set_owned(
     // a text that could not be made
     if (!_text)
     {
-        return d_internal_fail(_host, _out, _why);
+        return d_internal_fail(_host,
+                               _out,
+                               _why);
     }
 
-    const bool set = d_internal_set_input(_out, _text, strlen(_text));
+    const bool set = d_internal_set_input(_out,
+                                          _text,
+                                          strlen(_text));
 
     free(_text);
 
@@ -229,7 +258,8 @@ d_internal_field
   A field's place among a table of names; `_count` for none.
 */
 static
-size_t d_internal_field(
+size_t
+d_internal_field(
     const char*        _field,
     const char* const* _names,
     size_t             _count
@@ -239,7 +269,8 @@ size_t d_internal_field(
     for (size_t at = 0u; at < _count; ++at)
     {
         // the field's
-        if (strcmp(_field, _names[at]) == 0)
+        if (strcmp(_field,
+                   _names[at]) == 0)
         {
             return at;
         }
@@ -253,16 +284,21 @@ d_internal_unknown_field
   Gives "" for a field not known, ninja_error() saying so.
 */
 static
-bool d_internal_unknown_field(
+bool
+d_internal_unknown_field(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     const char*           _field
 )
 {
-    (void)snprintf(_host->error, sizeof(_host->error), "no field %s",
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "no field %s",
                    _field);
 
-    return d_awk_value_set_string(_out, "", 0u);
+    return d_awk_value_set_string(_out,
+                                  "",
+                                  0u);
 }
 
 /*
@@ -271,7 +307,8 @@ d_internal_add_line
 first.
 */
 static
-void d_internal_add_line(
+void
+d_internal_add_line(
     struct dj_internal_lines* _lines,
     const char*               _text,
     size_t                    _length
@@ -296,7 +333,8 @@ void d_internal_add_line(
             wanted *= 2u;
         }
 
-        char* const grown = realloc(_lines->text, wanted);
+        char* const grown = realloc(_lines->text,
+                                    wanted);
 
         // memory that ran out fails the list
         if (!grown)
@@ -316,7 +354,9 @@ void d_internal_add_line(
         _lines->text[_lines->length++] = '\n';
     }
 
-    memcpy(&_lines->text[_lines->length], _text, _length);
+    memcpy(&_lines->text[_lines->length],
+           _text,
+           _length);
     _lines->length               += _length;
     _lines->text[_lines->length]  = '\0';
     _lines->count++;
@@ -329,7 +369,8 @@ d_internal_give_lines
   Gives the lines joined, and frees them.
 */
 static
-bool d_internal_give_lines(
+bool
+d_internal_give_lines(
     struct dj_host_ninja*     _host,
     struct dj_awk_value*      _out,
     struct dj_internal_lines* _lines
@@ -340,7 +381,9 @@ bool d_internal_give_lines(
     {
         free(_lines->text);
 
-        return d_internal_fail(_host, _out, "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               "out of memory");
     }
 
     const bool set = d_awk_value_set_string(_out,
@@ -358,7 +401,8 @@ d_internal_section
   A section by its name, or -1 for a name none has.
 */
 static
-int d_internal_section(
+int
+d_internal_section(
     const char* _name
 )
 {
@@ -367,8 +411,10 @@ int d_internal_section(
         "output", "implicit_output", "input", "implicit", "order_only",
         "validation", "target", "file"
     };
-    const size_t             count = sizeof(names) / sizeof(names[0]);
-    const size_t             found = d_internal_field(_name, names, count);
+    const size_t             count   = sizeof(names) / sizeof(names[0]);
+    const size_t             found   = d_internal_field(_name,
+                                                        names,
+                                                        count);
 
     return (found < count) ? (int)found : -1;
 }
@@ -383,7 +429,8 @@ d_internal_file
   The file a handle names, or NULL, ninja_error() saying why.
 */
 static
-struct dj_ninja_doc* d_internal_file(
+struct dj_ninja_doc*
+d_internal_file(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _handle
 )
@@ -395,8 +442,10 @@ struct dj_ninja_doc* d_internal_file(
          (handle > _host->file_count) ||
          (!_host->files[handle - 1u]) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "no file has the handle %s", d_internal_text(_handle));
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "no file has the handle %s",
+                       d_internal_text(_handle));
 
         return NULL;
     }
@@ -409,7 +458,8 @@ d_internal_add_file
   Keeps a file, and gives its handle.
 */
 static
-bool d_internal_add_file(
+bool
+d_internal_add_file(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     struct dj_ninja_doc*  _doc
@@ -418,17 +468,19 @@ bool d_internal_add_file(
     // room for one more
     if (_host->file_count >= _host->file_capacity)
     {
-        const size_t         wanted = (_host->file_capacity > 0u)
-                                          ? (_host->file_capacity * 2u) : 8u;
+        const size_t          wanted = (_host->file_capacity > 0u)
+                                           ? (_host->file_capacity * 2u) : 8u;
         struct dj_ninja_doc** grown  = realloc(_host->files,
-                                              wanted * sizeof(*grown));
+                                               wanted * sizeof(*grown));
 
         // a file that cannot be kept is freed, and the handle not given
         if (!grown)
         {
             d_ninja_doc_free(_doc);
 
-            return d_internal_fail(_host, _out, "out of memory");
+            return d_internal_fail(_host,
+                                   _out,
+                                   "out of memory");
         }
 
         _host->files         = grown;
@@ -437,14 +489,16 @@ bool d_internal_add_file(
 
     _host->files[_host->file_count++] = _doc;
 
-    return d_internal_set_number(_out, (double)_host->file_count);
+    return d_internal_set_number(_out,
+                                 (double)_host->file_count);
 }
 
 /*
 ninja_open(path), ninja_new(path[, text])
 */
 static
-bool d_internal_ninja_open(
+bool
+d_internal_ninja_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -455,27 +509,33 @@ bool d_internal_ninja_open(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    char                        why[512] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     struct dj_ninja_doc* const doc = d_ninja_doc_read(d_internal_text(_args[0]),
-                                                     why, sizeof(why));
+                                                      why,
+                                                      sizeof(why));
 
     // why it did not read
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_add_file(host, _out, doc);
+    return d_internal_add_file(host,
+                               _out,
+                               doc);
 }
 
 static
-bool d_internal_ninja_new(
+bool
+d_internal_ninja_new(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -486,9 +546,9 @@ bool d_internal_ninja_new(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    char* const                path = d_internal_copy_arg(_args[0]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    char* const                 path     = d_internal_copy_arg(_args[0]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -496,33 +556,44 @@ bool d_internal_ninja_new(
     // a path that could not be copied
     if (!path)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    size_t                    length = 0;
-    const char* const         text   = (_count > 1u)
-                                           ? d_awk_value_text(_args[1], NULL,
-                                                              &length)
-                                           : "";
-    struct dj_ninja_doc* const doc    = d_ninja_doc_make(path, text, length,
-                                                        why, sizeof(why));
+    size_t                     length = 0;
+    const char* const          text   = (_count > 1u)
+                                            ? d_awk_value_text(_args[1],
+                                                               NULL,
+                                                               &length)
+                                            : "";
+    struct dj_ninja_doc* const doc    = d_ninja_doc_make(path,
+                                                         text,
+                                                         length,
+                                                         why,
+                                                         sizeof(why));
 
     free(path);
 
     // why it could not be made
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_add_file(host, _out, doc);
+    return d_internal_add_file(host,
+                               _out,
+                               doc);
 }
 
 /*
 ninja_save(f[, path]), ninja_close(f), ninja_error()
 */
 static
-bool d_internal_ninja_save(
+bool
+d_internal_ninja_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -533,9 +604,10 @@ bool d_internal_ninja_save(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    struct dj_ninja_doc* const  doc  = d_internal_file(host, _args[0]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_doc* const  doc      = d_internal_file(host,
+                                                           _args[0]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -543,20 +615,25 @@ bool d_internal_ninja_save(
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const enum dj_ninja_saved saved = d_ninja_doc_save(
-                                         doc,
-                                         (_count > 1u)
-                                             ? d_internal_text(_args[1])
-                                             : NULL,
-                                         why, sizeof(why));
+        doc,
+        (_count > 1u)
+            ? d_internal_text(_args[1])
+            : NULL,
+        why,
+        sizeof(why));
 
     // why it could not be written
     if (saved == D_NINJA_SAVE_FAILED)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
     return d_internal_set_number(_out,
@@ -564,7 +641,8 @@ bool d_internal_ninja_save(
 }
 
 static
-bool d_internal_ninja_close(
+bool
+d_internal_ninja_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -576,7 +654,7 @@ bool d_internal_ninja_close(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const host   = _user;
-    const size_t               handle = d_internal_index(_args[0]);
+    const size_t                handle = d_internal_index(_args[0]);
 
     (void)_count;
     (void)_problem;
@@ -587,17 +665,20 @@ bool d_internal_ninja_close(
          (handle > host->file_count) ||
          (!host->files[handle - 1u]) )
     {
-        return d_internal_set_number(_out, 0.0);
+        return d_internal_set_number(_out,
+                                     0.0);
     }
 
     d_ninja_doc_free(host->files[handle - 1u]);
     host->files[handle - 1u] = NULL;
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
 static
-bool d_internal_ninja_error(
+bool
+d_internal_ninja_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -613,7 +694,8 @@ bool d_internal_ninja_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_set_text(_out, host->error);
+    return d_internal_set_text(_out,
+                               host->error);
 }
 
 /*
@@ -622,7 +704,8 @@ d_internal_file_fact
 statements, 4 its comments.
 */
 static
-bool d_internal_file_fact(
+bool
+d_internal_file_fact(
     void*                _user,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _out,
@@ -630,26 +713,33 @@ bool d_internal_file_fact(
 )
 {
     struct dj_host_ninja* const      host = _user;
-    const struct dj_ninja_doc* const doc  = d_internal_file(host, _handle);
+    const struct dj_ninja_doc* const doc  = d_internal_file(host,
+                                                            _handle);
 
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    size_t                      length  = 0;
-    const char* const           text    = d_ninja_doc_text(doc, &length);
+    size_t                       length  = 0;
+    const char* const            text    = d_ninja_doc_text(doc,
+                                                            &length);
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
 
     // a table of the facts
     switch (_fact)
     {
         case 0:
-            return d_internal_set_text(_out, d_ninja_doc_path(doc));
+            return d_internal_set_text(_out,
+                                       d_ninja_doc_path(doc));
 
         case 1:
-            return d_awk_value_set_string(_out, text, length);
+            return d_awk_value_set_string(_out,
+                                          text,
+                                          length);
 
         case 2:
             return d_internal_set_number(_out,
@@ -663,7 +753,8 @@ bool d_internal_file_fact(
             break;
     }
 
-    return d_internal_set_number(_out, (double)records->comment_count);
+    return d_internal_set_number(_out,
+                                 (double)records->comment_count);
 }
 
 /*
@@ -671,7 +762,8 @@ ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
 ninja_comments(f)
 */
 static
-bool d_internal_ninja_path(
+bool
+d_internal_ninja_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -686,11 +778,15 @@ bool d_internal_ninja_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 0);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                0);
 }
 
 static
-bool d_internal_ninja_text(
+bool
+d_internal_ninja_text(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -705,11 +801,15 @@ bool d_internal_ninja_text(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 1);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                1);
 }
 
 static
-bool d_internal_ninja_changes(
+bool
+d_internal_ninja_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -724,11 +824,15 @@ bool d_internal_ninja_changes(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 2);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                2);
 }
 
 static
-bool d_internal_ninja_statements(
+bool
+d_internal_ninja_statements(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -743,11 +847,15 @@ bool d_internal_ninja_statements(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 3);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                3);
 }
 
 static
-bool d_internal_ninja_comments(
+bool
+d_internal_ninja_comments(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -762,7 +870,10 @@ bool d_internal_ninja_comments(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 4);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                4);
 }
 
 
@@ -776,14 +887,16 @@ d_internal_statement_at
 ninja_error() saying why.
 */
 static
-const struct dj_ninja_statement* d_internal_statement_at(
+const struct dj_ninja_statement*
+d_internal_statement_at(
     struct dj_host_ninja*   _host,
     struct dj_awk_value*    _handle,
     struct dj_awk_value*    _index,
     const struct dj_ninja** _out_records
 )
 {
-    const struct dj_ninja_doc* const doc = d_internal_file(_host, _handle);
+    const struct dj_ninja_doc* const doc = d_internal_file(_host,
+                                                           _handle);
 
     // a handle to no file
     if (!doc)
@@ -792,13 +905,14 @@ const struct dj_ninja_statement* d_internal_statement_at(
     }
 
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
-    const size_t                n       = d_internal_index(_index);
+    const size_t                 n       = d_internal_index(_index);
 
     // a statement the file has
     if ( (n == 0u) ||
          (n > records->statement_count) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
                        "the file has no statement %s",
                        d_internal_text(_index));
 
@@ -815,7 +929,8 @@ d_internal_unparsed
   A value unparsed, for the caller to free; "" for none.
 */
 static
-char* d_internal_unparsed(
+char*
+d_internal_unparsed(
     const struct dj_ninja* _ninja,
     size_t                 _value
 )
@@ -823,7 +938,8 @@ char* d_internal_unparsed(
     // no value is ""
     if (_value == D_NINJA_NONE)
     {
-        return calloc(1u, 1u);
+        return calloc(1u,
+                      1u);
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
@@ -832,7 +948,9 @@ char* d_internal_unparsed(
     // the value, unparsed
     if (out)
     {
-        (void)d_ninja_unparse(_ninja, value, out);
+        (void)d_ninja_unparse(_ninja,
+                              value,
+                              out);
     }
 
     return out;
@@ -843,7 +961,8 @@ d_internal_set_written
   Gives a value as written.
 */
 static
-bool d_internal_set_written(
+bool
+d_internal_set_written(
     struct dj_awk_value*   _out,
     const struct dj_ninja* _ninja,
     size_t                 _value
@@ -852,12 +971,15 @@ bool d_internal_set_written(
     // no value is ""
     if (_value == D_NINJA_NONE)
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
 
-    return d_internal_set_input(_out, &_ninja->text[value->start],
+    return d_internal_set_input(_out,
+                                &_ninja->text[value->start],
                                 value->end - value->start);
 }
 
@@ -867,7 +989,8 @@ d_internal_statement_field
   Long as it is a table of the fields, each a line or two.
 */
 static
-bool d_internal_statement_field(
+bool
+d_internal_statement_field(
     struct dj_host_ninja*            _host,
     const struct dj_ninja*           _ninja,
     const struct dj_ninja_statement* _statement,
@@ -880,10 +1003,12 @@ bool d_internal_statement_field(
         "kind", "name", "value", "value_text", "text", "line", "end_line",
         "paths", "bindings"
     };
-    const size_t             count = sizeof(fields) / sizeof(fields[0]);
+    const size_t             count    = sizeof(fields) / sizeof(fields[0]);
 
     // a table of the fields
-    switch (d_internal_field(_field, fields, count))
+    switch (d_internal_field(_field,
+                             fields,
+                             count))
     {
         case 0:
             return d_internal_set_text(_out,
@@ -896,13 +1021,16 @@ bool d_internal_statement_field(
                                             _statement->name_start);
 
         case 2:
-            return d_internal_set_owned(_host, _out,
+            return d_internal_set_owned(_host,
+                                        _out,
                                         d_internal_unparsed(_ninja,
                                                             _statement->value),
                                         "out of memory");
 
         case 3:
-            return d_internal_set_written(_out, _ninja, _statement->value);
+            return d_internal_set_written(_out,
+                                          _ninja,
+                                          _statement->value);
 
         case 4:
             return d_awk_value_set_string(_out,
@@ -911,10 +1039,12 @@ bool d_internal_statement_field(
                                               _statement->start);
 
         case 5:
-            return d_internal_set_number(_out, (double)_statement->line);
+            return d_internal_set_number(_out,
+                                         (double)_statement->line);
 
         case 6:
-            return d_internal_set_number(_out, (double)_statement->end_line);
+            return d_internal_set_number(_out,
+                                         (double)_statement->end_line);
 
         case 7:
             return d_internal_set_number(_out,
@@ -928,14 +1058,17 @@ bool d_internal_statement_field(
             break;
     }
 
-    return d_internal_unknown_field(_host, _out, _field);
+    return d_internal_unknown_field(_host,
+                                    _out,
+                                    _field);
 }
 
 /*
 ninja_statement(f, n, field)
 */
 static
-bool d_internal_ninja_statement(
+bool
+d_internal_ninja_statement(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -948,24 +1081,34 @@ bool d_internal_ninja_statement(
 
     struct dj_host_ninja* const host    = _user;
     const struct dj_ninja*      records = NULL;
-    char* const                field   = d_internal_copy_arg(_args[2]);
+    char* const                 field   = d_internal_copy_arg(_args[2]);
 
     (void)_count;
 
     // the field's name, copied
     if (!field)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const bool                            ok        =
-        (statement) ? d_internal_statement_field(host, records, statement,
-                                                 field, _out)
-                    : d_internal_fail(host, _out, host->error);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const bool                             ok        =
+        (statement) ? d_internal_statement_field(host,
+                                                 records,
+                                                 statement,
+                                                 field,
+                                                 _out)
+                    : d_internal_fail(host,
+                                      _out,
+                                      host->error);
 
     free(field);
 
@@ -978,7 +1121,8 @@ d_internal_names
 build's outputs, an include's or a subninja's file, a default's targets.
 */
 static
-bool d_internal_names(
+bool
+d_internal_names(
     const struct dj_ninja*           _ninja,
     const struct dj_ninja_statement* _statement,
     const char*                      _name
@@ -994,7 +1138,8 @@ bool d_internal_names(
         {
             return ( ((_statement->name_end - _statement->name_start) ==
                       span) &&
-                     (memcmp(&_ninja->text[_statement->name_start], _name,
+                     (memcmp(&_ninja->text[_statement->name_start],
+                             _name,
                              span) == 0) );
         }
     }
@@ -1002,7 +1147,8 @@ bool d_internal_names(
     bool found = false;
 
     // each path that names it
-    for (size_t at = 0; (!found) && (at < _statement->path_count); ++at)
+    for (size_t at = 0; ( (!found)                      &&
+                          (at < _statement->path_count) ); ++at)
     {
         const struct dj_ninja_path* const path =
             &_ninja->paths[_statement->first_path + at];
@@ -1010,11 +1156,13 @@ bool d_internal_names(
                            (path->section != D_NINJA_IMPLICIT) &&
                            (path->section != D_NINJA_ORDER_ONLY) &&
                            (path->section != D_NINJA_VALIDATION)
-                               ? d_internal_unparsed(_ninja, path->value)
+                               ? d_internal_unparsed(_ninja,
+                                                     path->value)
                                : NULL;
 
         found = ( (text) &&
-                  (strcmp(text, _name) == 0) );
+                  (strcmp(text,
+                          _name) == 0) );
         free(text);
     }
 
@@ -1025,7 +1173,8 @@ bool d_internal_names(
 ninja_find(f, kind[, name[, after]])
 */
 static
-bool d_internal_ninja_find(
+bool
+d_internal_ninja_find(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1037,9 +1186,10 @@ bool d_internal_ninja_find(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const      host = _user;
-    const struct dj_ninja_doc* const doc  = d_internal_file(host, _args[0]);
-    char* const                     kind = d_internal_copy_arg(_args[1]);
-    char* const                     name = (_count > 2u)
+    const struct dj_ninja_doc* const doc  = d_internal_file(host,
+                                                            _args[0]);
+    char* const                      kind = d_internal_copy_arg(_args[1]);
+    char* const                      name = (_count > 2u)
                                                ? d_internal_copy_arg(_args[2])
                                                : NULL;
 
@@ -1047,35 +1197,43 @@ bool d_internal_ninja_find(
     (void)_capacity;
 
     // a file, and the names copied
-    if ( (!doc) ||
-         (!kind) ||
-         ( (_count > 2u) && (!name) ) )
+    if ( (!doc)      ||
+         (!kind)     ||
+         ( (_count > 2u) &&
+           (!name) ) )
     {
         free(kind);
         free(name);
 
-        return d_internal_fail(host, _out, (doc) ? "out of memory"
-                                                 : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : host->error);
     }
 
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
-    const size_t                after   = (_count > 3u)
-                                              ? d_internal_index(_args[3])
-                                              : 0u;
-    size_t                      found   = 0;
+    const size_t                 after   = (_count > 3u)
+                                               ? d_internal_index(_args[3])
+                                               : 0u;
+    size_t                       found   = 0;
 
     // the first after the place, of the kind and the name
     for (size_t at = after;
-         (found == 0u) && (at < records->statement_count);
+         ( (found == 0u)                   &&
+           (at < records->statement_count) );
          ++at)
     {
         const struct dj_ninja_statement* const statement =
             &records->statements[at];
 
         // the kind's, and the name's when one is given
-        if ( (strcmp(d_ninja_kind_name(statement->kind), kind) == 0) &&
-             ( (!name) || (name[0] == '\0') ||
-               (d_internal_names(records, statement, name)) ) )
+        if ( (strcmp(d_ninja_kind_name(statement->kind),
+                     kind) == 0)          &&
+             ( (!name)                  ||
+               (name[0] == '\0')        ||
+               (d_internal_names(records,
+                                 statement,
+                                 name)) ) )
         {
             found = at + 1u;
         }
@@ -1084,7 +1242,8 @@ bool d_internal_ninja_find(
     free(kind);
     free(name);
 
-    return d_internal_set_number(_out, (double)found);
+    return d_internal_set_number(_out,
+                                 (double)found);
 }
 
 
@@ -1096,7 +1255,8 @@ bool d_internal_ninja_find(
 ninja_paths(f, n[, section])
 */
 static
-bool d_internal_ninja_paths(
+bool
+d_internal_ninja_paths(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1114,12 +1274,17 @@ bool d_internal_ninja_paths(
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has
     if (!statement)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const int section = (_count > 2u)
@@ -1130,10 +1295,14 @@ bool d_internal_ninja_paths(
     // a section named that none is
     if (section == -1)
     {
-        (void)snprintf(host->error, sizeof(host->error), "no section %s",
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "no section %s",
                        d_internal_text(_args[2]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // each path of the section, or every path
@@ -1144,7 +1313,8 @@ bool d_internal_ninja_paths(
                     section) ) ? 1u : 0u;
     }
 
-    return d_internal_set_number(_out, (double)count);
+    return d_internal_set_number(_out,
+                                 (double)count);
 }
 
 /*
@@ -1152,7 +1322,8 @@ ninja_path_at(f, n, k[, field])
   Long as it is a table of the fields, each a line or two.
 */
 static
-bool d_internal_ninja_path_at(
+bool
+d_internal_ninja_path_at(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1163,19 +1334,22 @@ bool d_internal_ninja_path_at(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] = { "text", "value", "section", "line" };
-    struct dj_host_ninja* const host    = _user;
-    const struct dj_ninja*      records = NULL;
-    char* const                field   = (_count > 3u)
-                                             ? d_internal_copy_arg(_args[3])
-                                             : NULL;
+    static const char* const    fields[] = { "text", "value", "section", "line" };
+    struct dj_host_ninja* const host     = _user;
+    const struct dj_ninja*      records  = NULL;
+    char* const                 field    = (_count > 3u)
+                                               ? d_internal_copy_arg(_args[3])
+                                               : NULL;
 
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const size_t                          k         =
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const size_t                           k         =
         d_internal_index(_args[2]);
 
     // a path the statement has
@@ -1185,26 +1359,31 @@ bool d_internal_ninja_path_at(
     {
         free(field);
 
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (statement) ? "the statement has no such path"
                                            : host->error);
     }
 
-    const struct dj_ninja_path* const path =
+    const struct dj_ninja_path* const path  =
         &records->paths[statement->first_path + k - 1u];
-    const size_t which = d_internal_field((field) ? field : "text", fields,
-                                          4u);
-    bool         ok    = false;
+    const size_t                      which = d_internal_field((field) ? field : "text",
+                                                               fields,
+                                                               4u);
+    bool                              ok    = false;
 
     // a table of the fields
     switch (which)
     {
         case 0:
-            ok = d_internal_set_written(_out, records, path->value);
+            ok = d_internal_set_written(_out,
+                                        records,
+                                        path->value);
             break;
 
         case 1:
-            ok = d_internal_set_owned(host, _out,
+            ok = d_internal_set_owned(host,
+                                      _out,
                                       d_internal_unparsed(records,
                                                           path->value),
                                       "out of memory");
@@ -1224,7 +1403,9 @@ bool d_internal_ninja_path_at(
             break;
 
         default:
-            ok = d_internal_unknown_field(host, _out, field);
+            ok = d_internal_unknown_field(host,
+                                          _out,
+                                          field);
             break;
     }
 
@@ -1237,7 +1418,8 @@ bool d_internal_ninja_path_at(
 ninja_bindings(f, n)
 */
 static
-bool d_internal_ninja_bindings(
+bool
+d_internal_ninja_bindings(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1256,15 +1438,21 @@ bool d_internal_ninja_bindings(
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has
     if (!statement)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)statement->binding_count);
+    return d_internal_set_number(_out,
+                                 (double)statement->binding_count);
 }
 
 /*
@@ -1272,7 +1460,8 @@ ninja_binding(f, n, k[, field])
   Long as it is a table of the fields, each a line or two.
 */
 static
-bool d_internal_ninja_binding(
+bool
+d_internal_ninja_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1283,19 +1472,22 @@ bool d_internal_ninja_binding(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] = { "name", "text", "value", "line" };
-    struct dj_host_ninja* const host    = _user;
-    const struct dj_ninja*      records = NULL;
-    char* const                field   = (_count > 3u)
-                                             ? d_internal_copy_arg(_args[3])
-                                             : NULL;
+    static const char* const    fields[] = { "name", "text", "value", "line" };
+    struct dj_host_ninja* const host     = _user;
+    const struct dj_ninja*      records  = NULL;
+    char* const                 field    = (_count > 3u)
+                                               ? d_internal_copy_arg(_args[3])
+                                               : NULL;
 
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const size_t                          k         =
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const size_t                           k         =
         d_internal_index(_args[2]);
 
     // a binding the statement has
@@ -1305,7 +1497,8 @@ bool d_internal_ninja_binding(
     {
         free(field);
 
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (statement) ? "the statement has no such "
                                              "binding"
                                            : host->error);
@@ -1313,10 +1506,12 @@ bool d_internal_ninja_binding(
 
     const struct dj_ninja_binding* const binding =
         &records->bindings[statement->first_binding + k - 1u];
-    bool                                ok      = false;
+    bool                                 ok      = false;
 
     // a table of the fields
-    switch (d_internal_field((field) ? field : "name", fields, 4u))
+    switch (d_internal_field((field) ? field : "name",
+                             fields,
+                             4u))
     {
         case 0:
             ok = d_internal_set_input(_out,
@@ -1326,22 +1521,28 @@ bool d_internal_ninja_binding(
             break;
 
         case 1:
-            ok = d_internal_set_written(_out, records, binding->value);
+            ok = d_internal_set_written(_out,
+                                        records,
+                                        binding->value);
             break;
 
         case 2:
-            ok = d_internal_set_owned(host, _out,
+            ok = d_internal_set_owned(host,
+                                      _out,
                                       d_internal_unparsed(records,
                                                           binding->value),
                                       "out of memory");
             break;
 
         case 3:
-            ok = d_internal_set_number(_out, (double)binding->line);
+            ok = d_internal_set_number(_out,
+                                       (double)binding->line);
             break;
 
         default:
-            ok = d_internal_unknown_field(host, _out, field);
+            ok = d_internal_unknown_field(host,
+                                          _out,
+                                          field);
             break;
     }
 
@@ -1354,7 +1555,8 @@ bool d_internal_ninja_binding(
 ninja_find_binding(f, n, name)
 */
 static
-bool d_internal_ninja_find_binding(
+bool
+d_internal_ninja_find_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1367,14 +1569,17 @@ bool d_internal_ninja_find_binding(
 
     struct dj_host_ninja* const host    = _user;
     const struct dj_ninja*      records = NULL;
-    char* const                name    = d_internal_copy_arg(_args[2]);
+    char* const                 name    = d_internal_copy_arg(_args[2]);
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has, and the name copied
     if ( (!statement) ||
@@ -1382,8 +1587,10 @@ bool d_internal_ninja_find_binding(
     {
         free(name);
 
-        return d_internal_fail(host, _out, (statement) ? "out of memory"
-                                                       : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (statement) ? "out of memory"
+                                           : host->error);
     }
 
     const size_t span  = strlen(name);
@@ -1397,7 +1604,9 @@ bool d_internal_ninja_find_binding(
 
         // the name's
         if ( ((binding->name_end - binding->name_start) == span) &&
-             (memcmp(&records->text[binding->name_start], name, span) == 0) )
+             (memcmp(&records->text[binding->name_start],
+                     name,
+                     span) == 0) )
         {
             found = at + 1u;
         }
@@ -1405,7 +1614,8 @@ bool d_internal_ninja_find_binding(
 
     free(name);
 
-    return d_internal_set_number(_out, (double)found);
+    return d_internal_set_number(_out,
+                                 (double)found);
 }
 
 
@@ -1417,7 +1627,8 @@ bool d_internal_ninja_find_binding(
 ninja_comment(f, i, field)
 */
 static
-bool d_internal_ninja_comment(
+bool
+d_internal_ninja_comment(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1428,13 +1639,14 @@ bool d_internal_ninja_comment(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const         fields[] =
     {
         "text", "body", "line", "statement"
     };
-    struct dj_host_ninja* const      host  = _user;
-    const struct dj_ninja_doc* const doc   = d_internal_file(host, _args[0]);
-    const size_t                    index = d_internal_index(_args[1]);
+    struct dj_host_ninja* const      host     = _user;
+    const struct dj_ninja_doc* const doc      = d_internal_file(host,
+                                                                _args[0]);
+    const size_t                     index    = d_internal_index(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -1445,7 +1657,8 @@ bool d_internal_ninja_comment(
          (index == 0u) ||
          (index > d_ninja_doc_records(doc)->comment_count) )
     {
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (doc) ? "the file has no such comment"
                                      : host->error);
     }
@@ -1453,10 +1666,12 @@ bool d_internal_ninja_comment(
     const struct dj_ninja* const         records = d_ninja_doc_records(doc);
     const struct dj_ninja_comment* const comment =
         &records->comments[index - 1u];
-    const char* const                   field   = d_internal_text(_args[2]);
+    const char* const                    field   = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 4u))
+    switch (d_internal_field(field,
+                             fields,
+                             4u))
     {
         case 0:
             return d_awk_value_set_string(_out,
@@ -1469,7 +1684,8 @@ bool d_internal_ninja_comment(
                                           comment->end - comment->start - 1u);
 
         case 2:
-            return d_internal_set_number(_out, (double)comment->line);
+            return d_internal_set_number(_out,
+                                         (double)comment->line);
 
         case 3:
             return d_internal_set_number(_out,
@@ -1481,7 +1697,9 @@ bool d_internal_ninja_comment(
             break;
     }
 
-    return d_internal_unknown_field(host, _out, field);
+    return d_internal_unknown_field(host,
+                                    _out,
+                                    field);
 }
 
 
@@ -1511,7 +1729,8 @@ d_internal_less_one
 past any the file has.
 */
 static
-size_t d_internal_less_one(
+size_t
+d_internal_less_one(
     struct dj_awk_value* _value
 )
 {
@@ -1525,7 +1744,8 @@ d_internal_insert_path
   A path inserted as the kth of its named section.
 */
 static
-bool d_internal_insert_path(
+bool
+d_internal_insert_path(
     struct dj_ninja_doc*  _doc,
     struct dj_awk_value** _args,
     const char*           _text
@@ -1539,9 +1759,11 @@ bool d_internal_insert_path(
         return false;
     }
 
-    return d_ninja_doc_insert_path(_doc, d_internal_less_one(_args[1]),
+    return d_ninja_doc_insert_path(_doc,
+                                   d_internal_less_one(_args[1]),
                                    (enum dj_ninja_section)section,
-                                   d_internal_less_one(_args[3]), _text);
+                                   d_internal_less_one(_args[3]),
+                                   _text);
 }
 
 /*
@@ -1550,14 +1772,15 @@ d_internal_edit_doc
 are the copies of the arguments the change takes.
   Long as it is a table of the changes, each a call.
 */
-static bool
+static
+bool
 d_internal_edit_doc(
     struct dj_ninja_doc*  _doc,
     enum dj_internal_edit _edit,
     struct dj_awk_value** _args,
-    size_t               _count,
-    const char*          _name,
-    const char*          _text
+    size_t                _count,
+    const char*           _name,
+    const char*           _text
 )
 {
     const size_t n = d_internal_less_one(_args[1]);
@@ -1566,40 +1789,59 @@ d_internal_edit_doc(
     switch (_edit)
     {
         case D_INTERNAL_SET_VALUE:
-            return d_ninja_doc_set_value(_doc, n, _text);
+            return d_ninja_doc_set_value(_doc,
+                                         n,
+                                         _text);
 
         case D_INTERNAL_SET_NAME:
-            return d_ninja_doc_set_name(_doc, n, _text);
+            return d_ninja_doc_set_name(_doc,
+                                        n,
+                                        _text);
 
         case D_INTERNAL_SET_BINDING:
-            return d_ninja_doc_set_binding(_doc, n, _name, _text);
+            return d_ninja_doc_set_binding(_doc,
+                                           n,
+                                           _name,
+                                           _text);
 
         case D_INTERNAL_REMOVE_BINDING:
-            return d_ninja_doc_remove_binding(_doc, n, _name);
+            return d_ninja_doc_remove_binding(_doc,
+                                              n,
+                                              _name);
 
         case D_INTERNAL_SET_PATH:
-            return d_ninja_doc_set_path(_doc, n, d_internal_less_one(_args[2]),
+            return d_ninja_doc_set_path(_doc,
+                                        n,
+                                        d_internal_less_one(_args[2]),
                                         _text);
 
         case D_INTERNAL_INSERT_PATH:
-            return d_internal_insert_path(_doc, _args, _text);
+            return d_internal_insert_path(_doc,
+                                          _args,
+                                          _text);
 
         case D_INTERNAL_REMOVE_PATH:
-            return d_ninja_doc_remove_path(_doc, n,
+            return d_ninja_doc_remove_path(_doc,
+                                           n,
                                            d_internal_less_one(_args[2]));
 
         case D_INTERNAL_INSERT:
-            return d_ninja_doc_insert_statements(_doc, n, _text);
+            return d_ninja_doc_insert_statements(_doc,
+                                                 n,
+                                                 _text);
 
         case D_INTERNAL_REPLACE:
-            return d_ninja_doc_set_statement(_doc, n, _text);
+            return d_ninja_doc_set_statement(_doc,
+                                             n,
+                                             _text);
 
         case D_INTERNAL_REMOVE:
         default:
             break;
     }
 
-    return d_ninja_doc_remove_statements(_doc, n,
+    return d_ninja_doc_remove_statements(_doc,
+                                         n,
                                          (_count > 2u)
                                              ? d_internal_less_one(_args[2])
                                              : n);
@@ -1609,11 +1851,12 @@ d_internal_edit_doc(
 d_internal_edit_arguments
   Which arguments hold a change's name and its text: 0 for none.
 */
-static void
+static
+void
 d_internal_edit_arguments(
     enum dj_internal_edit _edit,
-    size_t*              _out_name,
-    size_t*              _out_text
+    size_t*               _out_name,
+    size_t*               _out_text
 )
 {
     static const size_t names[] = { 0u, 0u, 2u, 2u, 0u, 0u, 0u, 0u, 0u, 0u };
@@ -1629,39 +1872,48 @@ d_internal_edit_arguments(
 d_internal_edit
   A change, by what it is, to the file the first argument names.
 */
-static bool
+static
+bool
 d_internal_edit(
-    void*                _user,
+    void*                 _user,
     struct dj_awk_value** _args,
-    size_t               _count,
+    size_t                _count,
     struct dj_awk_value*  _out,
     enum dj_internal_edit _edit
 )
 {
     struct dj_host_ninja* const host = _user;
-    struct dj_ninja_doc* const  doc  = d_internal_file(host, _args[0]);
-    size_t                     name = 0;
-    size_t                     text = 0;
+    struct dj_ninja_doc* const  doc  = d_internal_file(host,
+                                                       _args[0]);
+    size_t                      name = 0;
+    size_t                      text = 0;
 
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // a path's section by a name it has
     if ( (_edit == D_INTERNAL_INSERT_PATH) &&
          (d_internal_section(d_internal_text(_args[2])) < 0) )
     {
-        (void)snprintf(host->error, sizeof(host->error),
+        (void)snprintf(host->error,
+                       sizeof(host->error),
                        "no section %s: output, implicit_output, input, "
                        "implicit, order_only, validation or target",
                        d_internal_text(_args[2]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    d_internal_edit_arguments(_edit, &name, &text);
+    d_internal_edit_arguments(_edit,
+                              &name,
+                              &text);
 
     char* const named   = (name > 0u) ? d_internal_copy_arg(_args[name])
                                       : NULL;
@@ -1669,16 +1921,23 @@ d_internal_edit(
                                       : NULL;
 
     // the arguments copied
-    if ( ( (name > 0u) && (!named) ) ||
-         ( (text > 0u) && (!written) ) )
+    if ( ( (name > 0u) &&
+           (!named) )   ||
+         ( (text > 0u) &&
+           (!written) ) )
     {
         free(named);
         free(written);
 
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    const bool ok = d_internal_edit_doc(doc, _edit, _args, _count,
+    const bool ok = d_internal_edit_doc(doc,
+                                        _edit,
+                                        _args,
+                                        _count,
                                         (named) ? named : "",
                                         (written) ? written : "");
 
@@ -1688,10 +1947,13 @@ d_internal_edit(
     // refused: the document says why
     if (!ok)
     {
-        return d_internal_fail(host, _out, d_ninja_doc_problem(doc));
+        return d_internal_fail(host,
+                               _out,
+                               d_ninja_doc_problem(doc));
     }
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
 /*
@@ -1700,7 +1962,8 @@ ninja_set_path, ninja_insert_path, ninja_remove_path, ninja_insert,
 ninja_replace, ninja_remove
 */
 static
-bool d_internal_ninja_set_value(
+bool
+d_internal_ninja_set_value(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1714,11 +1977,16 @@ bool d_internal_ninja_set_value(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_VALUE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_VALUE);
 }
 
 static
-bool d_internal_ninja_set_name(
+bool
+d_internal_ninja_set_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1732,11 +2000,16 @@ bool d_internal_ninja_set_name(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_NAME);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_NAME);
 }
 
 static
-bool d_internal_ninja_set_binding(
+bool
+d_internal_ninja_set_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1750,12 +2023,16 @@ bool d_internal_ninja_set_binding(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_SET_BINDING);
 }
 
 static
-bool d_internal_ninja_remove_binding(
+bool
+d_internal_ninja_remove_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1769,12 +2046,16 @@ bool d_internal_ninja_remove_binding(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_REMOVE_BINDING);
 }
 
 static
-bool d_internal_ninja_set_path(
+bool
+d_internal_ninja_set_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1788,11 +2069,16 @@ bool d_internal_ninja_set_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_PATH);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_PATH);
 }
 
 static
-bool d_internal_ninja_insert_path(
+bool
+d_internal_ninja_insert_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1806,12 +2092,16 @@ bool d_internal_ninja_insert_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_INSERT_PATH);
 }
 
 static
-bool d_internal_ninja_remove_path(
+bool
+d_internal_ninja_remove_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1825,12 +2115,16 @@ bool d_internal_ninja_remove_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_REMOVE_PATH);
 }
 
 static
-bool d_internal_ninja_insert(
+bool
+d_internal_ninja_insert(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1844,11 +2138,16 @@ bool d_internal_ninja_insert(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_INSERT);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_INSERT);
 }
 
 static
-bool d_internal_ninja_replace(
+bool
+d_internal_ninja_replace(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1862,11 +2161,16 @@ bool d_internal_ninja_replace(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_REPLACE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_REPLACE);
 }
 
 static
-bool d_internal_ninja_remove(
+bool
+d_internal_ninja_remove(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1880,7 +2184,11 @@ bool d_internal_ninja_remove(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_REMOVE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_REMOVE);
 }
 
 
@@ -1892,7 +2200,8 @@ bool d_internal_ninja_remove(
 ninja_escape(text[, how])
 */
 static
-bool d_internal_ninja_escape(
+bool
+d_internal_ninja_escape(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1903,12 +2212,12 @@ bool d_internal_ninja_escape(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    size_t                     length = 0;
-    char* const                text   = d_internal_copy_arg(_args[0]);
-    const char* const          how    = (_count > 1u)
-                                            ? d_internal_text(_args[1])
-                                            : "path";
+    struct dj_host_ninja* const host   = _user;
+    size_t                      length = 0;
+    char* const                 text   = d_internal_copy_arg(_args[0]);
+    const char* const           how    = (_count > 1u)
+                                             ? d_internal_text(_args[1])
+                                             : "path";
 
     (void)_problem;
     (void)_capacity;
@@ -1916,12 +2225,19 @@ bool d_internal_ninja_escape(
     // the text copied
     if (!text)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    const bool  path    = (strcmp(how, "path") == 0);
-    const bool  newline = (strcmp(how, "newline") == 0);
-    char* const escaped = d_ninja_escape(text, strlen(text), path, newline,
+    const bool  path    = (strcmp(how,
+                                  "path") == 0);
+    const bool  newline = (strcmp(how,
+                                  "newline") == 0);
+    char* const escaped = d_ninja_escape(text,
+                                         strlen(text),
+                                         path,
+                                         newline,
                                          &length);
 
     free(text);
@@ -1929,14 +2245,17 @@ bool d_internal_ninja_escape(
     // a text ninja has no way to write so
     if (!escaped)
     {
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (path) ? "a path cannot hold a `|`, a newline, "
                                         "a CR or a NUL"
                                       : "a value cannot hold a CR or a NUL, "
                                         "nor a newline unless written `$^`");
     }
 
-    const bool set = d_awk_value_set_string(_out, escaped, length);
+    const bool set = d_awk_value_set_string(_out,
+                                            escaped,
+                                            length);
 
     free(escaped);
 
@@ -1947,7 +2266,8 @@ bool d_internal_ninja_escape(
 ninja_canonical(path[, win32]), ninja_shell_escape(path[, win32])
 */
 static
-bool d_internal_ninja_canonical(
+bool
+d_internal_ninja_canonical(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1959,10 +2279,12 @@ bool d_internal_ninja_canonical(
     d_internal_clear(_user);
 
     size_t            length = 0;
-    const char* const path   = d_awk_value_text(_args[0], NULL, &length);
+    const char* const path   = d_awk_value_text(_args[0],
+                                                NULL,
+                                                &length);
     char* const       out    = malloc(length + 3u);
-    const bool        win32  = (_count > 1u) &&
-                               (d_awk_value_number(_args[1]) != 0.0);
+    const bool        win32  = ( (_count > 1u)                         &&
+                                 (d_awk_value_number(_args[1]) != 0.0) );
 
     (void)_problem;
     (void)_capacity;
@@ -1970,11 +2292,18 @@ bool d_internal_ninja_canonical(
     // room for the path
     if (!out)
     {
-        return d_internal_fail(_user, _out, "out of memory");
+        return d_internal_fail(_user,
+                               _out,
+                               "out of memory");
     }
 
-    const size_t span = d_ninja_canonical(path, length, win32, out);
-    const bool   set  = d_awk_value_set_string(_out, out, span);
+    const size_t span = d_ninja_canonical(path,
+                                          length,
+                                          win32,
+                                          out);
+    const bool   set  = d_awk_value_set_string(_out,
+                                               out,
+                                               span);
 
     free(out);
 
@@ -1982,7 +2311,8 @@ bool d_internal_ninja_canonical(
 }
 
 static
-bool d_internal_ninja_shell_escape(
+bool
+d_internal_ninja_shell_escape(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1994,11 +2324,15 @@ bool d_internal_ninja_shell_escape(
     d_internal_clear(_user);
 
     size_t            length = 0;
-    const char* const path   = d_awk_value_text(_args[0], NULL, &length);
-    const bool        win32  = (_count > 1u) &&
-                               (d_awk_value_number(_args[1]) != 0.0);
+    const char* const path   = d_awk_value_text(_args[0],
+                                                NULL,
+                                                &length);
+    const bool        win32  = ( (_count > 1u)                         &&
+                                 (d_awk_value_number(_args[1]) != 0.0) );
     size_t            span   = 0;
-    char* const       out    = d_ninja_shell_escape(path, length, win32,
+    char* const       out    = d_ninja_shell_escape(path,
+                                                    length,
+                                                    win32,
                                                     &span);
 
     (void)_problem;
@@ -2007,10 +2341,14 @@ bool d_internal_ninja_shell_escape(
     // room for the path
     if (!out)
     {
-        return d_internal_fail(_user, _out, "out of memory");
+        return d_internal_fail(_user,
+                               _out,
+                               "out of memory");
     }
 
-    const bool set = d_awk_value_set_string(_out, out, span);
+    const bool set = d_awk_value_set_string(_out,
+                                            out,
+                                            span);
 
     free(out);
 
@@ -2027,7 +2365,8 @@ d_internal_graph
   The build a handle names, or NULL, ninja_error() saying why.
 */
 static
-struct dj_ninja_graph* d_internal_graph(
+struct dj_ninja_graph*
+d_internal_graph(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _handle
 )
@@ -2039,8 +2378,10 @@ struct dj_ninja_graph* d_internal_graph(
          (handle > _host->graph_count) ||
          (!_host->graphs[handle - 1u]) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "no build has the handle %s", d_internal_text(_handle));
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "no build has the handle %s",
+                       d_internal_text(_handle));
 
         return NULL;
     }
@@ -2052,7 +2393,8 @@ struct dj_ninja_graph* d_internal_graph(
 ninja_load(path[, directory[, version]])
 */
 static
-bool d_internal_ninja_load(
+bool
+d_internal_ninja_load(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2064,28 +2406,33 @@ bool d_internal_ninja_load(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const host      = _user;
-    char* const                path      = d_internal_copy_arg(_args[0]);
-    char* const                directory = (_count > 1u)
-                                               ? d_internal_copy_arg(_args[1])
-                                               : NULL;
-    char* const                version   = (_count > 2u)
-                                               ? d_internal_copy_arg(_args[2])
-                                               : NULL;
-    char                       why[768];
+    char* const                 path      = d_internal_copy_arg(_args[0]);
+    char* const                 directory = (_count > 1u)
+                                                ? d_internal_copy_arg(_args[1])
+                                                : NULL;
+    char* const                 version   = (_count > 2u)
+                                                ? d_internal_copy_arg(_args[2])
+                                                : NULL;
+    char                        why[768]  = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    struct dj_ninja_options options;
+    struct dj_ninja_options options = {0};
 
-    options.directory = ( (directory) && (directory[0] != '\0') ) ? directory
+    options.directory = ( (directory)            &&
+                          (directory[0] != '\0') ) ? directory
                                                                   : NULL;
-    options.version   = ( (version) && (version[0] != '\0') ) ? version
+    options.version   = ( (version)            &&
+                          (version[0] != '\0') ) ? version
                                                               : NULL;
     options.win32     = false;
 
     struct dj_ninja_graph* const graph =
-        (path) ? d_ninja_load(path, &options, why, sizeof(why)) : NULL;
+        (path) ? d_ninja_load(path,
+                              &options,
+                              why,
+                              sizeof(why)) : NULL;
 
     free(path);
     free(directory);
@@ -2094,24 +2441,28 @@ bool d_internal_ninja_load(
     // why it would not load
     if (!graph)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
     // room for one more
     if (host->graph_count >= host->graph_capacity)
     {
-        const size_t           wanted = (host->graph_capacity > 0u)
-                                            ? (host->graph_capacity * 2u)
-                                            : 4u;
+        const size_t            wanted = (host->graph_capacity > 0u)
+                                             ? (host->graph_capacity * 2u)
+                                             : 4u;
         struct dj_ninja_graph** grown  = realloc(host->graphs,
-                                                wanted * sizeof(*grown));
+                                                 wanted * sizeof(*grown));
 
         // a build that cannot be kept is let go
         if (!grown)
         {
             d_ninja_graph_free(graph);
 
-            return d_internal_fail(host, _out, "out of memory");
+            return d_internal_fail(host,
+                                   _out,
+                                   "out of memory");
         }
 
         host->graphs         = grown;
@@ -2120,14 +2471,16 @@ bool d_internal_ninja_load(
 
     host->graphs[host->graph_count++] = graph;
 
-    return d_internal_set_number(_out, (double)host->graph_count);
+    return d_internal_set_number(_out,
+                                 (double)host->graph_count);
 }
 
 /*
 ninja_unload(g)
 */
 static
-bool d_internal_ninja_unload(
+bool
+d_internal_ninja_unload(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2139,7 +2492,7 @@ bool d_internal_ninja_unload(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const host   = _user;
-    const size_t               handle = d_internal_index(_args[0]);
+    const size_t                handle = d_internal_index(_args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2150,13 +2503,15 @@ bool d_internal_ninja_unload(
          (handle > host->graph_count) ||
          (!host->graphs[handle - 1u]) )
     {
-        return d_internal_set_number(_out, 0.0);
+        return d_internal_set_number(_out,
+                                     0.0);
     }
 
     d_ninja_graph_free(host->graphs[handle - 1u]);
     host->graphs[handle - 1u] = NULL;
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
 /*
@@ -2164,7 +2519,8 @@ d_internal_node_lines
   Nodes' paths, a line each.
 */
 static
-bool d_internal_node_lines(
+bool
+d_internal_node_lines(
     struct dj_host_ninja*        _host,
     const struct dj_ninja_graph* _graph,
     const size_t*                _nodes,
@@ -2177,12 +2533,17 @@ bool d_internal_node_lines(
     // each node's path
     for (size_t at = 0; at < _count; ++at)
     {
-        const char* const path = d_ninja_node_path(_graph, _nodes[at]);
+        const char* const path = d_ninja_node_path(_graph,
+                                                   _nodes[at]);
 
-        d_internal_add_line(&lines, path, strlen(path));
+        d_internal_add_line(&lines,
+                            path,
+                            strlen(path));
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
 /*
@@ -2190,7 +2551,8 @@ d_internal_number_lines
   Indices, each one more, a line each.
 */
 static
-bool d_internal_number_lines(
+bool
+d_internal_number_lines(
     struct dj_host_ninja* _host,
     const size_t*         _items,
     size_t                _count,
@@ -2202,21 +2564,28 @@ bool d_internal_number_lines(
     // each index, from 1
     for (size_t at = 0; at < _count; ++at)
     {
-        char         number[32];
-        const size_t length = (size_t)snprintf(number, sizeof(number), "%zu",
-                                               _items[at] + 1u);
+        char         number[32] = {0};
+        const size_t length     = (size_t)snprintf(number,
+                                                   sizeof(number),
+                                                   "%zu",
+                                                   _items[at] + 1u);
 
-        d_internal_add_line(&lines, number, length);
+        d_internal_add_line(&lines,
+                            number,
+                            length);
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
 /*
 ninja_edges(g), ninja_nodes(g)
 */
 static
-bool d_internal_ninja_edges(
+bool
+d_internal_ninja_edges(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2229,7 +2598,7 @@ bool d_internal_ninja_edges(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2238,14 +2607,18 @@ bool d_internal_ninja_edges(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)d_ninja_edge_count(graph));
+    return d_internal_set_number(_out,
+                                 (double)d_ninja_edge_count(graph));
 }
 
 static
-bool d_internal_ninja_nodes(
+bool
+d_internal_ninja_nodes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2258,7 +2631,7 @@ bool d_internal_ninja_nodes(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2267,10 +2640,13 @@ bool d_internal_ninja_nodes(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)d_ninja_node_count(graph));
+    return d_internal_set_number(_out,
+                                 (double)d_ninja_node_count(graph));
 }
 
 /*
@@ -2279,15 +2655,17 @@ d_internal_edge_at
 ninja_error() saying why.
 */
 static
-size_t d_internal_edge_at(
+size_t
+d_internal_edge_at(
     struct dj_host_ninja*   _host,
     struct dj_awk_value*    _handle,
     struct dj_awk_value*    _index,
     struct dj_ninja_graph** _out_graph
 )
 {
-    struct dj_ninja_graph* const graph = d_internal_graph(_host, _handle);
-    const size_t                e     = d_internal_index(_index);
+    struct dj_ninja_graph* const graph = d_internal_graph(_host,
+                                                          _handle);
+    const size_t                 e     = d_internal_index(_index);
 
     // a build loaded, and an edge it has
     if ( (!graph) ||
@@ -2297,7 +2675,8 @@ size_t d_internal_edge_at(
         // an edge not there says so
         if (graph)
         {
-            (void)snprintf(_host->error, sizeof(_host->error),
+            (void)snprintf(_host->error,
+                           sizeof(_host->error),
                            "the build has no edge %s",
                            d_internal_text(_index));
         }
@@ -2315,7 +2694,8 @@ ninja_edge(g, e, field)
   Long as it is a table of the fields, each a line or two.
 */
 static
-bool d_internal_ninja_edge(
+bool
+d_internal_ninja_edge(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2326,20 +2706,23 @@ bool d_internal_ninja_edge(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const    fields[] =
     {
         "outputs", "implicit_outputs", "inputs", "implicit", "order_only",
         "validations", "rule", "phony", "pool", "file", "line"
     };
-    struct dj_host_ninja* const host  = _user;
-    struct dj_ninja_graph*      graph = NULL;
-    char* const                field = d_internal_copy_arg(_args[2]);
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_graph*      graph    = NULL;
+    char* const                 field    = d_internal_copy_arg(_args[2]);
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    const size_t edge = d_internal_edge_at(host, _args[0], _args[1], &graph);
+    const size_t edge = d_internal_edge_at(host,
+                                           _args[0],
+                                           _args[1],
+                                           &graph);
 
     // an edge the build has, and the field copied
     if ( (edge == D_NINJA_NONE) ||
@@ -2347,49 +2730,68 @@ bool d_internal_ninja_edge(
     {
         free(field);
 
-        return d_internal_fail(host, _out, (field) ? host->error
-                                                   : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (field) ? host->error
+                                       : "out of memory");
     }
 
-    const size_t which = d_internal_field(field, fields, 11u);
+    const size_t which = d_internal_field(field,
+                                          fields,
+                                          11u);
     bool         ok    = false;
 
     // a table of the fields: the six sections, then the rest
     if (which < 6u)
     {
         const size_t* nodes = NULL;
-        const size_t  count = d_ninja_edge_nodes(graph, edge,
+        const size_t  count = d_ninja_edge_nodes(graph,
+                                                 edge,
                                                  (enum dj_ninja_section)which,
                                                  &nodes);
 
-        ok = d_internal_node_lines(host, graph, nodes, count, _out);
+        ok = d_internal_node_lines(host,
+                                   graph,
+                                   nodes,
+                                   count,
+                                   _out);
     }
     else if (which == 6u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_rule(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_rule(graph,
+                                                   edge));
     }
     else if (which == 7u)
     {
         ok = d_internal_set_number(_out,
-                                   (d_ninja_edge_phony(graph, edge)) ? 1.0
+                                   (d_ninja_edge_phony(graph,
+                                                       edge)) ? 1.0
                                                                      : 0.0);
     }
     else if (which == 8u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_pool(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_pool(graph,
+                                                   edge));
     }
     else if (which == 9u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_file(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_file(graph,
+                                                   edge));
     }
     else if (which == 10u)
     {
         ok = d_internal_set_number(_out,
-                                   (double)d_ninja_edge_line(graph, edge));
+                                   (double)d_ninja_edge_line(graph,
+                                                             edge));
     }
     else
     {
-        ok = d_internal_unknown_field(host, _out, field);
+        ok = d_internal_unknown_field(host,
+                                      _out,
+                                      field);
     }
 
     free(field);
@@ -2401,7 +2803,8 @@ bool d_internal_ninja_edge(
 ninja_edge_var(g, e, name[, raw])
 */
 static
-bool d_internal_ninja_edge_var(
+bool
+d_internal_ninja_edge_var(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2412,17 +2815,20 @@ bool d_internal_ninja_edge_var(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host  = _user;
-    struct dj_ninja_graph*      graph = NULL;
-    char* const                name  = d_internal_copy_arg(_args[2]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_graph*      graph    = NULL;
+    char* const                 name     = d_internal_copy_arg(_args[2]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    const size_t edge = d_internal_edge_at(host, _args[0], _args[1], &graph);
-    const bool   raw  = (_count > 3u) &&
-                        (d_awk_value_number(_args[3]) != 0.0);
+    const size_t edge = d_internal_edge_at(host,
+                                           _args[0],
+                                           _args[1],
+                                           &graph);
+    const bool   raw  = ( (_count > 3u)                         &&
+                          (d_awk_value_number(_args[3]) != 0.0) );
 
     // an edge the build has, and the name copied
     if ( (edge == D_NINJA_NONE) ||
@@ -2430,23 +2836,33 @@ bool d_internal_ninja_edge_var(
     {
         free(name);
 
-        return d_internal_fail(host, _out, (name) ? host->error
-                                                  : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (name) ? host->error
+                                      : "out of memory");
     }
 
-    char* const value = d_ninja_edge_binding(graph, edge, name, !raw, why,
+    char* const value = d_ninja_edge_binding(graph,
+                                             edge,
+                                             name,
+                                             !raw,
+                                             why,
                                              sizeof(why));
 
     free(name);
 
-    return d_internal_set_owned(host, _out, value, why);
+    return d_internal_set_owned(host,
+                                _out,
+                                value,
+                                why);
 }
 
 /*
 ninja_node(g, n, field)
 */
 static
-bool d_internal_ninja_node(
+bool
+d_internal_ninja_node(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2457,14 +2873,14 @@ bool d_internal_ninja_node(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const           fields[] =
     {
         "path", "in_edge", "out_edges", "validation_edges"
     };
-    struct dj_host_ninja* const        host  = _user;
-    const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
-    const size_t                      n     = d_internal_index(_args[1]);
+    struct dj_host_ninja* const        host     = _user;
+    const struct dj_ninja_graph* const graph    = d_internal_graph(host,
+                                                                   _args[0]);
+    const size_t                       n        = d_internal_index(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -2475,7 +2891,8 @@ bool d_internal_ninja_node(
          (n == 0u) ||
          (n > d_ninja_node_count(graph)) )
     {
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (graph) ? "the build has no such node"
                                        : host->error);
     }
@@ -2485,15 +2902,19 @@ bool d_internal_ninja_node(
     size_t            count = 0;
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 4u))
+    switch (d_internal_field(field,
+                             fields,
+                             4u))
     {
         case 0:
-            return d_internal_set_text(_out, d_ninja_node_path(graph,
-                                                               n - 1u));
+            return d_internal_set_text(_out,
+                                       d_ninja_node_path(graph,
+                                                         n - 1u));
 
         case 1:
         {
-            const size_t edge = d_ninja_node_in_edge(graph, n - 1u);
+            const size_t edge = d_ninja_node_in_edge(graph,
+                                                     n - 1u);
 
             return d_internal_set_number(_out,
                                          (edge == D_NINJA_NONE)
@@ -2501,27 +2922,40 @@ bool d_internal_ninja_node(
         }
 
         case 2:
-            count = d_ninja_node_out_edges(graph, n - 1u, &edges);
+            count = d_ninja_node_out_edges(graph,
+                                           n - 1u,
+                                           &edges);
 
-            return d_internal_number_lines(host, edges, count, _out);
+            return d_internal_number_lines(host,
+                                           edges,
+                                           count,
+                                           _out);
 
         case 3:
-            count = d_ninja_node_validation_edges(graph, n - 1u, &edges);
+            count = d_ninja_node_validation_edges(graph,
+                                                  n - 1u,
+                                                  &edges);
 
-            return d_internal_number_lines(host, edges, count, _out);
+            return d_internal_number_lines(host,
+                                           edges,
+                                           count,
+                                           _out);
 
         default:
             break;
     }
 
-    return d_internal_unknown_field(host, _out, field);
+    return d_internal_unknown_field(host,
+                                    _out,
+                                    field);
 }
 
 /*
 ninja_find_node(g, path)
 */
 static
-bool d_internal_ninja_find_node(
+bool
+d_internal_ninja_find_node(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2534,8 +2968,8 @@ bool d_internal_ninja_find_node(
 
     struct dj_host_ninja* const        host   = _user;
     const struct dj_ninja_graph* const graph  = d_internal_graph(host,
-                                                                _args[0]);
-    size_t                            length = 0;
+                                                                 _args[0]);
+    size_t                             length = 0;
 
     (void)_count;
     (void)_problem;
@@ -2544,11 +2978,17 @@ bool d_internal_ninja_find_node(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    const char* const path = d_awk_value_text(_args[1], NULL, &length);
-    const size_t      node = d_ninja_node_find(graph, path, length);
+    const char* const path = d_awk_value_text(_args[1],
+                                              NULL,
+                                              &length);
+    const size_t      node = d_ninja_node_find(graph,
+                                               path,
+                                               length);
 
     return d_internal_set_number(_out,
                                  (node == D_NINJA_NONE) ? 0.0
@@ -2562,7 +3002,8 @@ rules, 3 its pools, 4 its files, 5 its warnings.
   Long as it is a table of the lists.
 */
 static
-bool d_internal_build_list(
+bool
+d_internal_build_list(
     void*                _user,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _out,
@@ -2571,23 +3012,31 @@ bool d_internal_build_list(
 {
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _handle);
+                                                                _handle);
     struct dj_internal_lines           lines = { NULL, 0u, 0u, 0u, false };
-    const size_t*                     nodes = NULL;
+    const size_t*                      nodes = NULL;
 
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // a table of the lists: two of nodes, four of names
     if (_list < 2)
     {
-        const size_t count = (_list == 0) ? d_ninja_defaults(graph, &nodes)
-                                          : d_ninja_roots(graph, &nodes);
+        const size_t count = (_list == 0) ? d_ninja_defaults(graph,
+                                                             &nodes)
+                                          : d_ninja_roots(graph,
+                                                          &nodes);
 
-        return d_internal_node_lines(host, graph, nodes, count, _out);
+        return d_internal_node_lines(host,
+                                     graph,
+                                     nodes,
+                                     count,
+                                     _out);
     }
 
     const size_t count = (_list == 2) ? d_ninja_rule_count(graph)
@@ -2598,19 +3047,27 @@ bool d_internal_build_list(
     // each name
     for (size_t at = 0; at < count; ++at)
     {
-        const char* const name = (_list == 2) ? d_ninja_rule_name(graph, at)
-                               : (_list == 3) ? d_ninja_pool_name(graph, at)
-                               : (_list == 4) ? d_ninja_file_path(graph, at)
-                               :                d_ninja_warning(graph, at);
+        const char* const name = (_list == 2) ? d_ninja_rule_name(graph,
+                                                                  at)
+                               : (_list == 3) ? d_ninja_pool_name(graph,
+                                                                  at)
+                               : (_list == 4) ? d_ninja_file_path(graph,
+                                                                  at)
+                               :                d_ninja_warning(graph,
+                                                                at);
 
         // the default pool, which has no name, is not listed
         if (name[0] != '\0')
         {
-            d_internal_add_line(&lines, name, strlen(name));
+            d_internal_add_line(&lines,
+                                name,
+                                strlen(name));
         }
     }
 
-    return d_internal_give_lines(host, _out, &lines);
+    return d_internal_give_lines(host,
+                                 _out,
+                                 &lines);
 }
 
 /*
@@ -2618,7 +3075,8 @@ ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
 ninja_files(g), ninja_warnings(g)
 */
 static
-bool d_internal_ninja_defaults(
+bool
+d_internal_ninja_defaults(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2633,11 +3091,15 @@ bool d_internal_ninja_defaults(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 0);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 0);
 }
 
 static
-bool d_internal_ninja_roots(
+bool
+d_internal_ninja_roots(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2652,11 +3114,15 @@ bool d_internal_ninja_roots(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 1);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 1);
 }
 
 static
-bool d_internal_ninja_rules(
+bool
+d_internal_ninja_rules(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2671,11 +3137,15 @@ bool d_internal_ninja_rules(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 2);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 2);
 }
 
 static
-bool d_internal_ninja_pools(
+bool
+d_internal_ninja_pools(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2690,11 +3160,15 @@ bool d_internal_ninja_pools(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 3);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 3);
 }
 
 static
-bool d_internal_ninja_files(
+bool
+d_internal_ninja_files(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2709,11 +3183,15 @@ bool d_internal_ninja_files(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 4);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 4);
 }
 
 static
-bool d_internal_ninja_warnings(
+bool
+d_internal_ninja_warnings(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2728,7 +3206,10 @@ bool d_internal_ninja_warnings(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 5);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 5);
 }
 
 /*
@@ -2736,7 +3217,8 @@ d_internal_rule_named
   The rule of a name among a build's, or D_NINJA_NONE.
 */
 static
-size_t d_internal_rule_named(
+size_t
+d_internal_rule_named(
     const struct dj_ninja_graph* _graph,
     const char*                  _name
 )
@@ -2745,7 +3227,9 @@ size_t d_internal_rule_named(
     for (size_t at = 0; at < d_ninja_rule_count(_graph); ++at)
     {
         // the one of the name
-        if (strcmp(d_ninja_rule_name(_graph, at), _name) == 0)
+        if (strcmp(d_ninja_rule_name(_graph,
+                                     at),
+                   _name) == 0)
         {
             return at;
         }
@@ -2760,7 +3244,8 @@ d_internal_rule_names
 rule may bind.
 */
 static
-bool d_internal_rule_names(
+bool
+d_internal_rule_names(
     struct dj_host_ninja*        _host,
     const struct dj_ninja_graph* _graph,
     size_t                       _rule,
@@ -2772,30 +3257,37 @@ bool d_internal_rule_names(
         "command", "depfile", "dyndep", "description", "deps", "generator",
         "pool", "restat", "rspfile", "rspfile_content", "msvc_deps_prefix"
     };
-    struct dj_internal_lines  lines = { NULL, 0u, 0u, 0u, false };
+    struct dj_internal_lines lines   = { NULL, 0u, 0u, 0u, false };
 
     // each name a rule may bind, listed where it binds it
     for (size_t at = 0; at < (sizeof(names) / sizeof(names[0])); ++at)
     {
-        char* const value = d_ninja_rule_binding(_graph, _rule, names[at]);
+        char* const value = d_ninja_rule_binding(_graph,
+                                                 _rule,
+                                                 names[at]);
 
         // a binding the rule has
         if (value)
         {
-            d_internal_add_line(&lines, names[at], strlen(names[at]));
+            d_internal_add_line(&lines,
+                                names[at],
+                                strlen(names[at]));
         }
 
         free(value);
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
 /*
 ninja_rule(g, name[, binding])
 */
 static
-bool d_internal_ninja_rule(
+bool
+d_internal_ninja_rule(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2808,7 +3300,7 @@ bool d_internal_ninja_rule(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_problem;
     (void)_capacity;
@@ -2816,7 +3308,9 @@ bool d_internal_ninja_rule(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const size_t rule = d_internal_rule_named(graph,
@@ -2825,38 +3319,55 @@ bool d_internal_ninja_rule(
     // a rule the build has
     if (rule == D_NINJA_NONE)
     {
-        (void)snprintf(host->error, sizeof(host->error),
-                       "the build has no rule %s", d_internal_text(_args[1]));
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "the build has no rule %s",
+                       d_internal_text(_args[1]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // with no binding named, the names it binds
     if (_count < 3u)
     {
-        return d_internal_rule_names(host, graph, rule, _out);
+        return d_internal_rule_names(host,
+                                     graph,
+                                     rule,
+                                     _out);
     }
 
     const char* const binding = d_internal_text(_args[2]);
-    char* const       value   = d_ninja_rule_binding(graph, rule, binding);
+    char* const       value   = d_ninja_rule_binding(graph,
+                                                     rule,
+                                                     binding);
 
     // a binding the rule has not
     if (!value)
     {
-        (void)snprintf(host->error, sizeof(host->error),
-                       "the rule binds no %s", binding);
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "the rule binds no %s",
+                       binding);
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_owned(host, _out, value, "out of memory");
+    return d_internal_set_owned(host,
+                                _out,
+                                value,
+                                "out of memory");
 }
 
 /*
 ninja_pool(g, name), ninja_variable(g, name)
 */
 static
-bool d_internal_ninja_pool(
+bool
+d_internal_ninja_pool(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2869,7 +3380,7 @@ bool d_internal_ninja_pool(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2878,7 +3389,9 @@ bool d_internal_ninja_pool(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const char* const name  = d_internal_text(_args[1]);
@@ -2887,15 +3400,20 @@ bool d_internal_ninja_pool(
     // the pool of the name
     for (size_t at = 0; at < d_ninja_pool_count(graph); ++at)
     {
-        depth = (strcmp(d_ninja_pool_name(graph, at), name) == 0)
-                    ? d_ninja_pool_depth(graph, at) : depth;
+        depth = (strcmp(d_ninja_pool_name(graph,
+                                          at),
+                        name) == 0)
+                    ? d_ninja_pool_depth(graph,
+                                         at) : depth;
     }
 
-    return d_internal_set_number(_out, (double)depth);
+    return d_internal_set_number(_out,
+                                 (double)depth);
 }
 
 static
-bool d_internal_ninja_variable(
+bool
+d_internal_ninja_variable(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2908,7 +3426,7 @@ bool d_internal_ninja_variable(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2917,10 +3435,13 @@ bool d_internal_ninja_variable(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_owned(host, _out,
+    return d_internal_set_owned(host,
+                                _out,
                                 d_ninja_variable(graph,
                                                  d_internal_text(_args[1])),
                                 "out of memory");
@@ -2936,7 +3457,8 @@ d_internal_functions
   The extension's host functions, as a program calls them.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(
+const struct dj_awk_host_function*
+d_internal_functions(
     size_t* _out_count
 )
 {
@@ -2997,12 +3519,15 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-struct dj_host_ninja* d_host_ninja_new(void)
+struct dj_host_ninja*
+d_host_ninja_new(void)
 {
-    return calloc(1u, sizeof(struct dj_host_ninja));
+    return calloc(1u,
+                  sizeof(struct dj_host_ninja));
 }
 
-void d_host_ninja_free(
+void
+d_host_ninja_free(
     struct dj_host_ninja* _host
 )
 {
@@ -3031,12 +3556,13 @@ void d_host_ninja_free(
     return;
 }
 
-bool d_host_ninja_install(
+bool
+d_host_ninja_install(
     struct dj_host_ninja* _host,
     struct dj_awk_interp* _interp
 )
 {
-    size_t                                  count     = 0;
+    size_t                                   count     = 0;
     const struct dj_awk_host_function* const functions =
         d_internal_functions(&count);
 
@@ -3047,5 +3573,8 @@ bool d_host_ninja_install(
         return false;
     }
 
-    return d_awk_interp_add_functions(_interp, functions, count, _host);
+    return d_awk_interp_add_functions(_interp,
+                                      functions,
+                                      count,
+                                      _host);
 }

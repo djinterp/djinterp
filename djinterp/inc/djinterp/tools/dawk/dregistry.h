@@ -48,7 +48,8 @@ TABLE OF CONTENTS
 
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
-bool d_registry_evaluate(
+bool
+d_registry_evaluate(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -58,7 +59,8 @@ bool d_registry_evaluate(
 
 // 1.2    Derivation
 //------------------------------------------------------------------------------
-bool d_registry_derive(
+bool
+d_registry_derive(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -66,14 +68,17 @@ bool d_registry_derive(
     char*                            _out,
     size_t                           _out_size
 );
-double d_registry_number(
+
+double
+d_registry_number(
     const struct dj_dss_sheet*       _sheet,
     const struct dj_dss_declaration* _declaration
 );
 
 // 1.3    Repair
 //------------------------------------------------------------------------------
-bool d_registry_repair(
+bool
+d_registry_repair(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _property,

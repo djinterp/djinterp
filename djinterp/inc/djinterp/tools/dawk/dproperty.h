@@ -38,9 +38,9 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 #include <stdint.h>   // uint32_t
 // djinterp
-#include "./dnode.h"  // dj_node_tree
+#include "./dnode.h"    // dj_node_tree
 #include "./dschema.h"  // dj_schema
-#include "./dss.h"    // dj_dss_sheet, dj_dss_declaration
+#include "./dss.h"      // dj_dss_sheet, dj_dss_declaration
 
 
 //==============================================================================
@@ -49,7 +49,8 @@ TABLE OF CONTENTS
 
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
-bool d_property_evaluate(
+bool
+d_property_evaluate(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -59,7 +60,8 @@ bool d_property_evaluate(
 
 // 1.2    Derivation
 //------------------------------------------------------------------------------
-bool d_property_derive(
+bool
+d_property_derive(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -67,7 +69,9 @@ bool d_property_derive(
     char*                            _out,
     size_t                           _out_size
 );
-bool d_property_format_extract(
+
+bool
+d_property_format_extract(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -75,14 +79,17 @@ bool d_property_format_extract(
     char*                            _out,
     size_t                           _out_size
 );
-double d_property_number(
+
+double
+d_property_number(
     const struct dj_dss_sheet*       _sheet,
     const struct dj_dss_declaration* _declaration
 );
 
 // 1.3    Repair
 //------------------------------------------------------------------------------
-bool d_property_repair(
+bool
+d_property_repair(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _property,
@@ -98,6 +105,7 @@ bool d_property_repair(
 #define D_PROPERTY_TEXT_MAX 512
 
 // the linter's properties, as a registry the engine validates sheets against
-const struct dj_schema* d_property_schema(void);
+const struct dj_schema*
+d_property_schema(void);
 
 #endif  // DJINTERP_TOOLS_DAWK_DPROPERTY_H

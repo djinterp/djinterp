@@ -44,11 +44,14 @@ TABLE OF CONTENTS
 
 // 1.1    Reading
 //------------------------------------------------------------------------------
-size_t d_edit_trim_end(
+size_t
+d_edit_trim_end(
     char*  _text,
     size_t _length
 );
-bool d_edit_read_line(
+
+bool
+d_edit_read_line(
     const char* _path,
     uint32_t    _line,
     char*       _out,
@@ -57,16 +60,21 @@ bool d_edit_read_line(
 
 // 1.2    Writing
 //------------------------------------------------------------------------------
-bool d_edit_rewrite_line(
+bool
+d_edit_rewrite_line(
     const char* _path,
     uint32_t    _line,
     const char* _replacement
 );
-bool d_edit_delete_line(
+
+bool
+d_edit_delete_line(
     const char* _path,
     uint32_t    _line
 );
-bool d_edit_insert_line(
+
+bool
+d_edit_insert_line(
     const char* _path,
     uint32_t    _line,
     const char* _text
@@ -86,7 +94,8 @@ bool d_edit_insert_line(
  * @post Each new line ends as `_first` did, LF or CRLF, and the last as
  *       `_last` did, so no line ending changes that was not asked about.
  */
-bool d_edit_replace_lines(
+bool
+d_edit_replace_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,
@@ -108,12 +117,14 @@ bool d_edit_replace_lines(
  *         False otherwise, or when the file cannot be read or has fewer
  *         lines.
  */
-bool d_edit_may_shift_lines(
+bool
+d_edit_may_shift_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,
     int         _delta
 );
+
 /**
  * @brief Moves lines `_first` to `_last` of a file `_delta` columns, whole
  *        or not at all.
@@ -127,7 +138,8 @@ bool d_edit_may_shift_lines(
  *         false when it cannot be written.
  * @post An empty line stays empty, and every line keeps its terminator.
  */
-bool d_edit_shift_lines(
+bool
+d_edit_shift_lines(
     const char* _path,
     uint32_t    _first,
     uint32_t    _last,

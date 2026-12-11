@@ -150,11 +150,16 @@ struct dj_host_ninja;
 //                                   the names it binds, one to a line
 //   ninja_pool(g, name)             its depth; -1 for none
 //   ninja_variable(g, name)         the top scope's
-struct dj_host_ninja* d_host_ninja_new(void);
-void d_host_ninja_free(
+struct dj_host_ninja*
+d_host_ninja_new(void);
+
+void
+d_host_ninja_free(
     struct dj_host_ninja* _host
 );
-bool d_host_ninja_install(
+
+bool
+d_host_ninja_install(
     struct dj_host_ninja* _host,
     struct dj_awk_interp* _interp
 );

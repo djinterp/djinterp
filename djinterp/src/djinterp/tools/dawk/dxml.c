@@ -23,7 +23,8 @@ d_internal_is_space
   XML's white space: space, tab, carriage return and line feed.
 */
 static
-bool d_internal_is_space(
+bool
+d_internal_is_space(
     char _byte
 )
 {
@@ -38,7 +39,8 @@ d_internal_find
   Finds the first occurrence of `_needle` at or after `_from`.
 */
 static
-size_t d_internal_find(
+size_t
+d_internal_find(
     const struct dj_xml* _xml,
     size_t               _from,
     const char*          _needle
@@ -49,7 +51,9 @@ size_t d_internal_find(
     for (size_t at = _from; (at + span) <= _xml->length; ++at)
     {
         // the first match is the one wanted
-        if (memcmp(&_xml->text[at], _needle, span) == 0)
+        if (memcmp(&_xml->text[at],
+                   _needle,
+                   span) == 0)
         {
             return at;
         }
@@ -63,7 +67,8 @@ d_internal_fail
   Marks the scan as failed at the cursor, for good.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 )
@@ -82,12 +87,13 @@ d_internal_markup
 section: the markup that begins `<!` or `<?`.
 */
 static
-bool d_internal_markup(
+bool
+d_internal_markup(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 )
 {
-    const char* const at = &_xml->text[_xml->at];
+    const char* const at   = &_xml->text[_xml->at];
     const size_t      left = _xml->length - _xml->at;
 
     const char* close  = ">";
@@ -96,13 +102,17 @@ bool d_internal_markup(
 
     // each kind of markup ends with its own delimiter
     if ( (left >= 4u) &&
-         (memcmp(at, "<!--", 4u) == 0) )
+         (memcmp(at,
+                 "<!--",
+                 4u) == 0) )
     {
         close = "-->";
         skip  = 4u;
     }
     else if ( (left >= 9u) &&
-              (memcmp(at, "<![CDATA[", 9u) == 0) )
+              (memcmp(at,
+                      "<![CDATA[",
+                      9u) == 0) )
     {
         close = "]]>";
         skip  = 9u;
@@ -114,12 +124,15 @@ bool d_internal_markup(
         skip  = 2u;
     }
 
-    const size_t end = d_internal_find(_xml, _xml->at + skip, close);
+    const size_t end = d_internal_find(_xml,
+                                       _xml->at + skip,
+                                       close);
 
     // markup that never closes is not well formed
     if (end >= _xml->length)
     {
-        return d_internal_fail(_xml, _out);
+        return d_internal_fail(_xml,
+                               _out);
     }
 
     _out->kind  = cdata ? D_XML_TEXT : D_XML_OTHER;
@@ -144,15 +157,16 @@ d_internal_tag
   Reads a start, end or empty-element tag.
 */
 static
-bool d_internal_tag(
+bool
+d_internal_tag(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 )
 {
-    const bool closing = ( ((_xml->at + 1u) < _xml->length) &&
-                           (_xml->text[_xml->at + 1u] == '/') );
-    size_t     at      = _xml->at + (closing ? 2u : 1u);
-    const size_t name  = at;
+    const bool   closing = ( ((_xml->at + 1u) < _xml->length) &&
+                             (_xml->text[_xml->at + 1u] == '/') );
+    size_t       at      = _xml->at + (closing ? 2u : 1u);
+    const size_t name    = at;
 
     // the name runs to white space, `/` or `>`
     while ( (at < _xml->length)                      &&
@@ -166,7 +180,8 @@ bool d_internal_tag(
     // a tag with no name is not well formed
     if (at == name)
     {
-        return d_internal_fail(_xml, _out);
+        return d_internal_fail(_xml,
+                               _out);
     }
 
     const size_t attributes = at;
@@ -198,7 +213,8 @@ bool d_internal_tag(
     // a tag that never closes is not well formed
     if (at >= _xml->length)
     {
-        return d_internal_fail(_xml, _out);
+        return d_internal_fail(_xml,
+                               _out);
     }
 
     const bool empty = ( (!closing) &&
@@ -224,7 +240,8 @@ bool d_internal_tag(
 d_xml_begin
   The buffer is borrowed, and must stay as it is while it is scanned.
 */
-void d_xml_begin(
+void
+d_xml_begin(
     struct dj_xml* _xml,
     const char*    _text,
     size_t         _length
@@ -242,12 +259,15 @@ d_xml_next
   A scan that failed stays failed: the cursor is put past the end, where
 every call reports D_XML_ERROR rather than D_XML_END.
 */
-bool d_xml_next(
+bool
+d_xml_next(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 )
 {
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // a failed scan keeps saying so
     if (_xml->at > _xml->length)
@@ -270,7 +290,9 @@ bool d_xml_next(
     // text runs to the next `<`
     if (_xml->text[_xml->at] != '<')
     {
-        const size_t end = d_internal_find(_xml, _xml->at, "<");
+        const size_t end = d_internal_find(_xml,
+                                           _xml->at,
+                                           "<");
 
         _out->kind        = D_XML_TEXT;
         _out->start       = _xml->at;
@@ -285,21 +307,25 @@ bool d_xml_next(
     // a `<` at the very end opens nothing
     if ((_xml->at + 1u) >= _xml->length)
     {
-        return d_internal_fail(_xml, _out);
+        return d_internal_fail(_xml,
+                               _out);
     }
 
     const char next = _xml->text[_xml->at + 1u];
 
     return ( (next == '!') ||
-             (next == '?') ) ? d_internal_markup(_xml, _out)
-                             : d_internal_tag(_xml, _out);
+             (next == '?') ) ? d_internal_markup(_xml,
+                                                 _out)
+                             : d_internal_tag(_xml,
+                                              _out);
 }
 
 /*
 d_xml_is
   The local name is what follows the last `:` of the name, or all of it.
 */
-bool d_xml_is(
+bool
+d_xml_is(
     const struct dj_xml_token* _token,
     const char*                _local_name
 )
@@ -325,7 +351,9 @@ bool d_xml_is(
     const size_t span = strlen(_local_name);
 
     return ( ((_token->name_length - local) == span) &&
-             (memcmp(&_token->name[local], _local_name, span) == 0) );
+             (memcmp(&_token->name[local],
+                     _local_name,
+                     span) == 0) );
 }
 
 /*
@@ -333,7 +361,8 @@ d_xml_attribute
   Walks the attributes as name, `=`, quoted value; an attribute without a
 quoted value ends the walk, since the rest cannot be read reliably.
 */
-bool d_xml_attribute(
+bool
+d_xml_attribute(
     const struct dj_xml_token* _token,
     const char*                _name,
     const char**               _out_value,
@@ -398,8 +427,9 @@ bool d_xml_attribute(
         }
 
         // the value must be quoted
-        if ( (at >= length)                          ||
-             ( (text[at] != '"') && (text[at] != '\'') ) )
+        if ( (at >= length)         ||
+             ( (text[at] != '"')  &&
+               (text[at] != '\'') ) )
         {
             return false;
         }
@@ -422,7 +452,9 @@ bool d_xml_attribute(
 
         // the attribute wanted is reported where it is
         if ( ((name_end - name) == span) &&
-             (memcmp(&text[name], _name, span) == 0) )
+             (memcmp(&text[name],
+                     _name,
+                     span) == 0) )
         {
             *_out_value  = &text[value];
             *_out_length = at - value;
@@ -442,7 +474,8 @@ d_internal_utf8
 character has is written as nothing.
 */
 static
-size_t d_internal_utf8(
+size_t
+d_internal_utf8(
     unsigned long _code,
     char*         _out
 )
@@ -501,7 +534,8 @@ d_internal_reference
 raw bytes it took, or 0 when it is no reference this decoder knows.
 */
 static
-size_t d_internal_reference(
+size_t
+d_internal_reference(
     const char* _raw,
     size_t      _length,
     char*       _out,
@@ -528,7 +562,9 @@ size_t d_internal_reference(
 
         // a predefined entity is its one byte
         if ( (span <= _length) &&
-             (memcmp(_raw, named[at].name, span) == 0) )
+             (memcmp(_raw,
+                     named[at].name,
+                     span) == 0) )
         {
             _out[0]      = named[at].byte;
             *_out_written = 1u;
@@ -544,7 +580,8 @@ size_t d_internal_reference(
         return 0u;
     }
 
-    const bool    hex   = ( (_raw[2] == 'x') || (_raw[2] == 'X') );
+    const bool    hex   = ( (_raw[2] == 'x') ||
+                            (_raw[2] == 'X') );
     size_t        at    = hex ? 3u : 2u;
     unsigned long code  = 0;
     const size_t  first = at;
@@ -558,15 +595,20 @@ size_t d_internal_reference(
         int        value = -1;
 
         // a digit of the reference's base, or the reference is no reference
-        if ( (digit >= '0') && (digit <= '9') )
+        if ( (digit >= '0') &&
+             (digit <= '9') )
         {
             value = digit - '0';
         }
-        else if ( (hex) && (digit >= 'a') && (digit <= 'f') )
+        else if ( (hex)          &&
+                  (digit >= 'a') &&
+                  (digit <= 'f') )
         {
             value = digit - 'a' + 10;
         }
-        else if ( (hex) && (digit >= 'A') && (digit <= 'F') )
+        else if ( (hex)          &&
+                  (digit >= 'A') &&
+                  (digit <= 'F') )
         {
             value = digit - 'A' + 10;
         }
@@ -588,7 +630,8 @@ size_t d_internal_reference(
         return 0u;
     }
 
-    *_out_written = d_internal_utf8(code, _out);
+    *_out_written = d_internal_utf8(code,
+                                    _out);
 
     // a reference to no character - a surrogate, a value past Unicode - is
     // no reference, and is copied as it stands
@@ -605,7 +648,8 @@ d_xml_decode
   A reference is at least four bytes and its character at most four, so the
 output never runs ahead of the input.
 */
-size_t d_xml_decode(
+size_t
+d_xml_decode(
     const char* _raw,
     size_t      _length,
     char*       _out

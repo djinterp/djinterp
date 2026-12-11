@@ -59,7 +59,7 @@ TABLE OF CONTENTS
          7.  dj_git_status_options
          8.  dj_git_status_entry
          9.  dj_git_status
-        10.  dj_git_ignore_match
+         10. dj_git_ignore_match
 2.  OPERATIONS
     ----------
     1.  Repositories
@@ -155,8 +155,8 @@ struct dj_git_oid
 struct dj_git_oids
 {
     struct dj_git_oid* items;
-    size_t            count;
-    size_t            capacity;
+    size_t             count;
+    size_t             capacity;
 };
 
 // 1.3.3
@@ -166,8 +166,8 @@ struct dj_git_oids
 struct dj_git_object
 {
     enum dj_git_object_type type;
-    uint8_t*               data;
-    size_t                 size;
+    uint8_t*                data;
+    size_t                  size;
 };
 
 // 1.3.4
@@ -197,13 +197,13 @@ struct dj_git_commit
 {
     struct dj_git_oid    tree;
     struct dj_git_oid*   parents;
-    size_t              parent_count;
+    size_t               parent_count;
     struct dj_git_person author;
     struct dj_git_person committer;
-    const char*         encoding;
-    size_t              encoding_length;
-    const char*         message;
-    size_t              message_length;
+    const char*          encoding;
+    size_t               encoding_length;
+    const char*          message;
+    size_t               message_length;
 };
 
 // 1.3.6
@@ -214,12 +214,12 @@ struct dj_git_tag
 {
     struct dj_git_oid       object;
     enum dj_git_object_type type;
-    const char*            name;
-    size_t                 name_length;
-    bool                   has_tagger;
+    const char*             name;
+    size_t                  name_length;
+    bool                    has_tagger;
     struct dj_git_person    tagger;
-    const char*            message;
-    size_t                 message_length;
+    const char*             message;
+    size_t                  message_length;
 };
 
 // 1.3.7
@@ -229,9 +229,9 @@ struct dj_git_tag
 //   its object.
 struct dj_git_tree_entry
 {
-    uint32_t         mode;
-    const char*      name;
-    size_t           name_length;
+    uint32_t          mode;
+    const char*       name;
+    size_t            name_length;
     struct dj_git_oid oid;
 };
 
@@ -250,12 +250,12 @@ struct dj_git_repo;
 //   in, its line from 1, its scope, and whether it was included.
 struct dj_git_setting
 {
-    const char*      key;
-    const char*      value;
-    const char*      file;
-    size_t           line;
+    const char*       key;
+    const char*       value;
+    const char*       file;
+    size_t            line;
     enum dj_git_scope scope;
-    bool             included;
+    bool              included;
 };
 
 // 1.4.3
@@ -266,12 +266,12 @@ struct dj_git_setting
 //   the tag gives.
 struct dj_git_ref
 {
-    char*            name;
+    char*             name;
     struct dj_git_oid oid;
-    bool             resolved;
-    char*            target;
+    bool              resolved;
+    char*             target;
     struct dj_git_oid peeled;
-    bool             has_peeled;
+    bool              has_peeled;
 };
 
 // 1.4.4
@@ -280,8 +280,8 @@ struct dj_git_ref
 struct dj_git_refs
 {
     struct dj_git_ref* items;
-    size_t            count;
-    size_t            capacity;
+    size_t             count;
+    size_t             capacity;
 };
 
 // 1.4.5
@@ -291,23 +291,23 @@ struct dj_git_refs
 //   git keeps of its file.
 struct dj_git_index_entry
 {
-    const char*      path;
-    size_t           path_length;
-    uint32_t         mode;
+    const char*       path;
+    size_t            path_length;
+    uint32_t          mode;
     struct dj_git_oid oid;
-    unsigned         stage;
-    bool             assume_valid;
-    bool             skip_worktree;
-    bool             intent_to_add;
-    uint32_t         ctime;
-    uint32_t         ctime_nanoseconds;
-    uint32_t         mtime;
-    uint32_t         mtime_nanoseconds;
-    uint32_t         dev;
-    uint32_t         ino;
-    uint32_t         uid;
-    uint32_t         gid;
-    uint32_t         size;
+    unsigned          stage;
+    bool              assume_valid;
+    bool              skip_worktree;
+    bool              intent_to_add;
+    uint32_t          ctime;
+    uint32_t          ctime_nanoseconds;
+    uint32_t          mtime;
+    uint32_t          mtime_nanoseconds;
+    uint32_t          dev;
+    uint32_t          ino;
+    uint32_t          uid;
+    uint32_t          gid;
+    uint32_t          size;
 };
 
 // 1.4.6
@@ -331,7 +331,7 @@ struct dj_git_log_options
 struct dj_git_status_options
 {
     enum dj_git_untracked untracked;
-    bool                 ignored;
+    bool                  ignored;
 };
 
 // 1.4.8
@@ -353,8 +353,8 @@ struct dj_git_status_entry
 struct dj_git_status
 {
     struct dj_git_status_entry* items;
-    size_t                     count;
-    size_t                     capacity;
+    size_t                      count;
+    size_t                      capacity;
 };
 
 // 1.4.10
@@ -396,31 +396,44 @@ struct dj_git_ignore_match
  *         this does not read, its configuration cannot be read, or memory
  *         ran out.
  */
-struct dj_git_repo* d_git_repo_open(
+struct dj_git_repo*
+d_git_repo_open(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
-void d_git_repo_free(
+
+void
+d_git_repo_free(
     struct dj_git_repo* _repo
 );
+
 // the repository's directory, its common directory - a linked work
 // tree's main repository's, else the same - its work tree, NULL for a
 // bare one, the length of its names in bytes, and why the last thing
 // asked of it failed, "" when nothing has.
-const char* d_git_repo_git_dir(
+const char*
+d_git_repo_git_dir(
     const struct dj_git_repo* _repo
 );
-const char* d_git_repo_common_dir(
+
+const char*
+d_git_repo_common_dir(
     const struct dj_git_repo* _repo
 );
-const char* d_git_repo_work_tree(
+
+const char*
+d_git_repo_work_tree(
     const struct dj_git_repo* _repo
 );
-size_t d_git_repo_hash_size(
+
+size_t
+d_git_repo_hash_size(
     const struct dj_git_repo* _repo
 );
-const char* d_git_repo_problem(
+
+const char*
+d_git_repo_problem(
     const struct dj_git_repo* _repo
 );
 
@@ -434,19 +447,26 @@ const char* d_git_repo_problem(
 // first for D_GIT_REPO_NONE - of a key, in any case git takes;
 // d_git_repo_config the value git config key gives, the last setting's,
 // and whether there is one: a name alone has the value NULL, and is set.
-size_t d_git_repo_settings(
+size_t
+d_git_repo_settings(
     const struct dj_git_repo* _repo
 );
-const struct dj_git_setting* d_git_repo_setting(
+
+const struct dj_git_setting*
+d_git_repo_setting(
     const struct dj_git_repo* _repo,
     size_t                    _index
 );
-size_t d_git_repo_find_setting(
+
+size_t
+d_git_repo_find_setting(
     const struct dj_git_repo* _repo,
     const char*               _key,
     size_t                    _after
 );
-const char* d_git_repo_config(
+
+const char*
+d_git_repo_config(
     const struct dj_git_repo* _repo,
     const char*               _key,
     bool*                     _out_set
@@ -457,31 +477,40 @@ const char* d_git_repo_config(
 // d_git_repo_hex writes a name in hex, terminated, into at least
 // 2 * D_GIT_OID_MOST + 1 bytes; d_git_repo_parse_hex reads a name of the
 // repository's length in hex, in either case, false for anything else.
-void d_git_repo_hex(
+void
+d_git_repo_hex(
     const struct dj_git_repo* _repo,
     const struct dj_git_oid*  _oid,
     char*                     _out
 );
-bool d_git_repo_parse_hex(
+
+bool
+d_git_repo_parse_hex(
     const struct dj_git_repo* _repo,
     const char*               _hex,
     struct dj_git_oid*        _out
 );
-bool d_git_repo_same_oid(
+
+bool
+d_git_repo_same_oid(
     const struct dj_git_repo* _repo,
     const struct dj_git_oid*  _left,
     const struct dj_git_oid*  _right
 );
+
 // d_git_repo_abbreviate writes the shortest prefix of a name, of at least
 // `_least` hex digits - core.abbrev's, 7, for 0 - that names no other
 // object, as git rev-parse --short does.
-bool d_git_repo_abbreviate(
+bool
+d_git_repo_abbreviate(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _oid,
     size_t                   _least,
     char*                    _out
 );
-void d_git_oids_release(
+
+void
+d_git_oids_release(
     struct dj_git_oids* _oids
 );
 
@@ -499,36 +528,48 @@ void d_git_oids_release(
  *         when there is no such object, it is damaged, or memory ran out,
  *         d_git_repo_problem saying which.
  */
-bool d_git_repo_read(
+bool
+d_git_repo_read(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _oid,
     struct dj_git_object*    _out
 );
-void d_git_object_release(
+
+void
+d_git_object_release(
     struct dj_git_object* _object
 );
+
 // d_git_repo_has is whether the repository holds an object;
 // d_git_repo_hash_object the name git would give content of a type, as
 // git hash-object does, writing nothing.
-bool d_git_repo_has(
+bool
+d_git_repo_has(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _oid
 );
-void d_git_repo_hash_object(
+
+void
+d_git_repo_hash_object(
     const struct dj_git_repo* _repo,
     enum dj_git_object_type   _type,
     const void*               _data,
     size_t                    _size,
     struct dj_git_oid*        _out
 );
+
 // d_git_object_type_name is a type's name, "commit", "tree", "blob" or
 // "tag", and d_git_object_type_named the type of a name.
-const char* d_git_object_type_name(
+const char*
+d_git_object_type_name(
     enum dj_git_object_type _type
 );
-enum dj_git_object_type d_git_object_type_named(
+
+enum dj_git_object_type
+d_git_object_type_named(
     const char* _name
 );
+
 /**
  * @brief Parses a commit's content.
  *
@@ -538,25 +579,32 @@ enum dj_git_object_type d_git_object_type_named(
  *                      d_git_commit_release, whatever is returned.
  * @return `true` if it is a commit git would read; `false` otherwise.
  */
-bool d_git_repo_parse_commit(
+bool
+d_git_repo_parse_commit(
     const struct dj_git_repo*   _repo,
     const struct dj_git_object* _object,
     struct dj_git_commit*       _out
 );
-void d_git_commit_release(
+
+void
+d_git_commit_release(
     struct dj_git_commit* _commit
 );
+
 // d_git_repo_parse_tag parses an annotated tag's content, borrowing from
 // it; false for one git would not read.
-bool d_git_repo_parse_tag(
+bool
+d_git_repo_parse_tag(
     const struct dj_git_repo*   _repo,
     const struct dj_git_object* _object,
     struct dj_git_tag*          _out
 );
+
 // d_git_repo_tree_next reads a tree's entry at `*_at`, from 0, and moves
 // `*_at` past it, borrowing from the tree; false at its end, or for an
 // entry git would not read.
-bool d_git_repo_tree_next(
+bool
+d_git_repo_tree_next(
     const struct dj_git_repo*   _repo,
     const struct dj_git_object* _tree,
     size_t*                     _at,
@@ -572,24 +620,31 @@ bool d_git_repo_tree_next(
 // d_git_repo_refs gives every ref whose name begins with a prefix - ""
 // for all under refs/ - loose and packed, ordered by name; release it
 // with d_git_refs_release, whatever is returned.
-bool d_git_repo_resolve(
+bool
+d_git_repo_resolve(
     struct dj_git_repo* _repo,
     const char*         _name,
     struct dj_git_oid*  _out,
     char**              _out_target
 );
-bool d_git_repo_refs(
+
+bool
+d_git_repo_refs(
     struct dj_git_repo* _repo,
     const char*         _prefix,
     struct dj_git_refs* _out
 );
-void d_git_refs_release(
+
+void
+d_git_refs_release(
     struct dj_git_refs* _refs
 );
+
 // d_git_repo_symbolic gives the ref a symbolic ref names, not followed -
 // HEAD's branch, even one with no commit yet - allocated; NULL for a ref
 // that is not symbolic.
-char* d_git_repo_symbolic(
+char*
+d_git_repo_symbolic(
     struct dj_git_repo* _repo,
     const char*         _name
 );
@@ -616,7 +671,8 @@ char* d_git_repo_symbolic(
  * @return `true` if the revision names an object; `false` otherwise,
  *         d_git_repo_problem saying why.
  */
-bool d_git_repo_rev(
+bool
+d_git_repo_rev(
     struct dj_git_repo* _repo,
     const char*         _name,
     struct dj_git_oid*  _out
@@ -641,14 +697,17 @@ bool d_git_repo_rev(
  * @return `true` if the walk finished; `false` when a revision names no
  *         commit, a commit cannot be read, or memory ran out.
  */
-bool d_git_repo_log(
+bool
+d_git_repo_log(
     struct dj_git_repo*              _repo,
     const struct dj_git_log_options* _options,
     struct dj_git_oids*              _out
 );
+
 // d_git_repo_merge_base gives the best common ancestors of two commits,
 // as git merge-base --all does; false when either is not a commit.
-bool d_git_repo_merge_base(
+bool
+d_git_repo_merge_base(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _left,
     const struct dj_git_oid* _right,
@@ -661,14 +720,19 @@ bool d_git_repo_merge_base(
 // first time it is asked, D_GIT_REPO_NONE when it cannot be - and
 // d_git_repo_index_entry one of them, from 0, ordered by path then stage.
 // d_git_repo_index_find is the entry of a path at a stage.
-size_t d_git_repo_index_count(
+size_t
+d_git_repo_index_count(
     struct dj_git_repo* _repo
 );
-const struct dj_git_index_entry* d_git_repo_index_entry(
+
+const struct dj_git_index_entry*
+d_git_repo_index_entry(
     struct dj_git_repo* _repo,
     size_t              _index
 );
-size_t d_git_repo_index_find(
+
+size_t
+d_git_repo_index_find(
     struct dj_git_repo* _repo,
     const char*         _path,
     unsigned            _stage
@@ -688,16 +752,20 @@ size_t d_git_repo_index_find(
 // .gitattributes is the work tree's - the index's when it is missing
 // there, or is a link - or, for GIT_ATTR_SOURCE, attr.tree or a bare
 // repository's HEAD, that tree's, as git 2.43 reads them.
-bool d_git_repo_ignored(
+bool
+d_git_repo_ignored(
     struct dj_git_repo*         _repo,
     const char*                 _path,
     struct dj_git_ignore_match* _out
 );
-bool d_git_repo_attributes(
+
+bool
+d_git_repo_attributes(
     struct dj_git_repo*        _repo,
     const char*                _path,
     struct dj_git_text_values* _out
 );
+
 /**
  * @brief Gives the work tree's status, as git status --porcelain
  *        --no-renames gives it.
@@ -709,12 +777,15 @@ bool d_git_repo_attributes(
  * @return `true` if status was read; `false` for a bare repository, an
  *         index or tree that cannot be read, or memory that ran out.
  */
-bool d_git_repo_status(
+bool
+d_git_repo_status(
     struct dj_git_repo*                 _repo,
     const struct dj_git_status_options* _options,
     struct dj_git_status*               _out
 );
-void d_git_status_release(
+
+void
+d_git_status_release(
     struct dj_git_status* _status
 );
 

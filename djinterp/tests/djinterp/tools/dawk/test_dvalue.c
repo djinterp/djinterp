@@ -33,7 +33,8 @@ Return:
   none.
 */
 static
-void d_tests_report(
+void
+d_tests_report(
     bool        _passed,
     const char* _label
 )
@@ -44,7 +45,8 @@ void d_tests_report(
     if (!_passed)
     {
         g_failed++;
-        printf("  FAIL  %s\n", _label);
+        printf("  FAIL  %s\n",
+               _label);
     }
 
     return;
@@ -60,7 +62,8 @@ d_tests_numeric_strings
   - the empty string and blanks alone are not numeric
 */
 static
-void d_tests_numeric_strings(void)
+void
+d_tests_numeric_strings(void)
 {
     printf("numeric strings\n");
 
@@ -99,7 +102,7 @@ void d_tests_numeric_strings(void)
                                                 strlen(cases[at].text),
                                                 &value);
 
-        char label[96];
+        char label[96] = {0};
 
         snprintf(label,
                  sizeof(label),
@@ -108,16 +111,20 @@ void d_tests_numeric_strings(void)
                  cases[at].numeric ? "true" : "false");
 
         d_tests_report( (result == cases[at].numeric) &&
-                        ((!result) || (value == cases[at].value)),
+                        ( (!result)                  ||
+                          (value == cases[at].value) ),
                         label );
     }
 
     // arithmetic takes the longest prefix, so "3abc" is three
-    d_tests_report((d_awk_text_to_number("3abc", 4) == 3.0),
+    d_tests_report((d_awk_text_to_number("3abc",
+                                         4) == 3.0),
                    "text_to_number(\"3abc\") == 3");
-    d_tests_report((d_awk_text_to_number("abc", 3) == 0.0),
+    d_tests_report((d_awk_text_to_number("abc",
+                                         3) == 0.0),
                    "text_to_number(\"abc\") == 0");
-    d_tests_report((d_awk_text_to_number("0x10", 4) == 0.0),
+    d_tests_report((d_awk_text_to_number("0x10",
+                                         4) == 0.0),
                    "text_to_number(\"0x10\") == 0, not 16");
 
     return;
@@ -132,40 +139,69 @@ d_tests_conversion
   - the exceptional values have fixed spellings
 */
 static
-void d_tests_conversion(void)
+void
+d_tests_conversion(void)
 {
     printf("number rendering\n");
 
-    char buffer[64];
+    char buffer[64] = {0};
 
-    (void)d_awk_number_to_text(17.0, "%.2f", buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "17") == 0),
+    (void)d_awk_number_to_text(17.0,
+                               "%.2f",
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "17") == 0),
                    "integral ignores CONVFMT: 17.0 -> \"17\"");
 
-    (void)d_awk_number_to_text(-3.0, "%.6g", buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "-3") == 0), "integral negative -> \"-3\"");
+    (void)d_awk_number_to_text(-3.0,
+                               "%.6g",
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "-3") == 0),
+                   "integral negative -> \"-3\"");
 
-    (void)d_awk_number_to_text(0.5, "%.2f", buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "0.50") == 0),
+    (void)d_awk_number_to_text(0.5,
+                               "%.2f",
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "0.50") == 0),
                    "fractional honours format: 0.5 -> \"0.50\"");
 
-    (void)d_awk_number_to_text(1.0 / 3.0, NULL, buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "0.333333") == 0),
+    (void)d_awk_number_to_text(1.0 / 3.0,
+                               NULL,
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "0.333333") == 0),
                    "default CONVFMT is %.6g");
 
     // an integral value renders in full well past 2^53, as awk does
-    (void)d_awk_number_to_text(1e17, NULL, buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "100000000000000000") == 0),
+    (void)d_awk_number_to_text(1e17,
+                               NULL,
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "100000000000000000") == 0),
                    "1e17 renders in full, not as 1e+17");
 
-    (void)d_awk_number_to_text(9007199254740993.0, NULL, buffer,
+    (void)d_awk_number_to_text(9007199254740993.0,
+                               NULL,
+                               buffer,
                                sizeof(buffer));
-    d_tests_report((strcmp(buffer, "9007199254740992") == 0),
+    d_tests_report((strcmp(buffer,
+                           "9007199254740992") == 0),
                    "past 2^53 the double's own value is rendered");
 
     // a value beyond long long falls back to the format rather than trapping
-    (void)d_awk_number_to_text(1e300, NULL, buffer, sizeof(buffer));
-    d_tests_report((strcmp(buffer, "1e+300") == 0),
+    (void)d_awk_number_to_text(1e300,
+                               NULL,
+                               buffer,
+                               sizeof(buffer));
+    d_tests_report((strcmp(buffer,
+                           "1e+300") == 0),
                    "beyond long long, the format applies");
 
     return;
@@ -183,7 +219,8 @@ d_tests_comparison_matrix
     compares numerically
 */
 static
-void d_tests_comparison_matrix(void)
+void
+d_tests_comparison_matrix(void)
 {
     printf("comparison matrix\n");
 
@@ -198,15 +235,30 @@ void d_tests_comparison_matrix(void)
     struct dj_awk_value* snum9  = d_awk_value_new();
     struct dj_awk_value* sinp   = d_awk_value_new();
 
-    d_awk_value_set_number(num10, 10.0);
-    d_awk_value_set_number(num9, 9.0);
-    d_awk_value_set_number(num0, 0.0);
-    (void)d_awk_value_set_string(str10, "10", 2);
-    (void)d_awk_value_set_string(str9, "9", 1);
-    (void)d_awk_value_set_string(strmt, "", 0);
-    (void)d_awk_value_set_input(snum10, "10", 2);
-    (void)d_awk_value_set_input(snum9, "9", 1);
-    (void)d_awk_value_set_input(sinp, "abc", 3);
+    d_awk_value_set_number(num10,
+                           10.0);
+    d_awk_value_set_number(num9,
+                           9.0);
+    d_awk_value_set_number(num0,
+                           0.0);
+    (void)d_awk_value_set_string(str10,
+                                 "10",
+                                 2);
+    (void)d_awk_value_set_string(str9,
+                                 "9",
+                                 1);
+    (void)d_awk_value_set_string(strmt,
+                                 "",
+                                 0);
+    (void)d_awk_value_set_input(snum10,
+                                "10",
+                                2);
+    (void)d_awk_value_set_input(snum9,
+                                "9",
+                                1);
+    (void)d_awk_value_set_input(sinp,
+                                "abc",
+                                3);
 
     d_tests_report((d_awk_value_tag_of(snum10) == D_AWK_VAL_STRNUM),
                    "input \"10\" tags as STRNUM");
@@ -236,7 +288,7 @@ void d_tests_comparison_matrix(void)
     values[7] = snum10;
     values[8] = snum9;
 
-    // Expected orderings, row by row: -1, 0 or 1 for left against right.
+    // expected orderings, row by row: -1, 0 or 1 for left against right.
     // The cells that matter are the numbers against the string constants. A
     // number against a STRING is a TEXT comparison, so 10 against "9" orders
     // BELOW ("10" < "9" byte by byte) while 9 against "10" orders ABOVE; both
@@ -268,7 +320,7 @@ void d_tests_comparison_matrix(void)
                                                    NULL);
             const int sign   = (result < 0) ? -1 : ((result > 0) ? 1 : 0);
 
-            char label[96];
+            char label[96] = {0};
 
             snprintf(label,
                      sizeof(label),
@@ -278,7 +330,8 @@ void d_tests_comparison_matrix(void)
                      expected[left][right],
                      sign);
 
-            d_tests_report((sign == expected[left][right]), label);
+            d_tests_report((sign == expected[left][right]),
+                           label);
         }
     }
 
@@ -305,7 +358,8 @@ d_tests_truth
   - a non-empty non-numeric string is true
 */
 static
-void d_tests_truth(void)
+void
+d_tests_truth(void)
 {
     printf("truth\n");
 
@@ -314,14 +368,24 @@ void d_tests_truth(void)
     struct dj_awk_value* blank  = d_awk_value_new();
     struct dj_awk_value* uninit = d_awk_value_new();
 
-    (void)d_awk_value_set_input(field, "0", 1);
-    (void)d_awk_value_set_string(text, "0", 1);
-    (void)d_awk_value_set_string(blank, "", 0);
+    (void)d_awk_value_set_input(field,
+                                "0",
+                                1);
+    (void)d_awk_value_set_string(text,
+                                 "0",
+                                 1);
+    (void)d_awk_value_set_string(blank,
+                                 "",
+                                 0);
 
-    d_tests_report((!d_awk_value_is_true(field)), "field \"0\" is false");
-    d_tests_report((d_awk_value_is_true(text)), "constant \"0\" is true");
-    d_tests_report((!d_awk_value_is_true(blank)), "\"\" is false");
-    d_tests_report((!d_awk_value_is_true(uninit)), "uninitialised is false");
+    d_tests_report((!d_awk_value_is_true(field)),
+                   "field \"0\" is false");
+    d_tests_report((d_awk_value_is_true(text)),
+                   "constant \"0\" is true");
+    d_tests_report((!d_awk_value_is_true(blank)),
+                   "\"\" is false");
+    d_tests_report((!d_awk_value_is_true(uninit)),
+                   "uninitialised is false");
 
     d_awk_value_free(field);
     d_awk_value_free(text);
@@ -332,7 +396,8 @@ void d_tests_truth(void)
 }
 
 static
-const char* d_tests_node_text(
+const char*
+d_tests_node_text(
     void*   _object,
     void*   _user,
     size_t* _out_length
@@ -356,23 +421,34 @@ d_tests_extern
     expression behaves alike over a flat record and over a tree node
 */
 static
-void d_tests_extern(void)
+void
+d_tests_extern(void)
 {
     printf("extern values\n");
 
     struct dj_awk_value* node   = d_awk_value_new();
     struct dj_awk_value* number = d_awk_value_new();
-    char                body[] = "10";
+    char                 body[] = "10";
 
-    d_awk_value_set_extern(node, body, d_tests_node_text, NULL);
-    d_awk_value_set_number(number, 10.0);
+    d_awk_value_set_extern(node,
+                           body,
+                           d_tests_node_text,
+                           NULL);
+    d_awk_value_set_number(number,
+                           10.0);
 
     size_t length = 0;
 
-    d_tests_report((strcmp(d_awk_value_text(node, NULL, &length), "10") == 0),
+    d_tests_report((strcmp(d_awk_value_text(node,
+                                            NULL,
+                                            &length),
+                           "10") == 0),
                    "extern renders as its callback's text");
-    d_tests_report((length == 2u), "extern reports its length");
-    d_tests_report((d_awk_value_compare(node, number, NULL) == 0),
+    d_tests_report((length == 2u),
+                   "extern reports its length");
+    d_tests_report((d_awk_value_compare(node,
+                                        number,
+                                        NULL) == 0),
                    "extern \"10\" compares equal to the number 10");
     d_tests_report((d_awk_value_number(node) == 10.0),
                    "extern \"10\" converts to 10");
@@ -393,51 +469,74 @@ d_tests_arrays
   - a subscript joins its parts with SUBSEP
 */
 static
-void d_tests_arrays(void)
+void
+d_tests_arrays(void)
 {
     printf("associative arrays\n");
 
     struct dj_awk_array* array = d_awk_array_new();
 
-    d_tests_report((d_awk_array_find(array, "a", 1) == NULL),
+    d_tests_report((d_awk_array_find(array,
+                                     "a",
+                                     1) == NULL),
                    "find does not create");
     d_tests_report((d_awk_array_count(array) == 0),
                    "find left the array empty");
 
-    struct dj_awk_value* cell = d_awk_array_lookup(array, "a", 1);
+    struct dj_awk_value* cell = d_awk_array_lookup(array,
+                                                   "a",
+                                                   1);
 
-    d_tests_report((cell != NULL), "lookup creates");
-    d_tests_report((d_awk_array_count(array) == 1), "lookup grew the array");
+    d_tests_report((cell != NULL),
+                   "lookup creates");
+    d_tests_report((d_awk_array_count(array) == 1),
+                   "lookup grew the array");
     d_tests_report((d_awk_value_tag_of(cell) == D_AWK_VAL_UNINIT),
                    "a created element is uninitialised");
-    d_tests_report((d_awk_array_find(array, "a", 1) == cell),
+    d_tests_report((d_awk_array_find(array,
+                                     "a",
+                                     1) == cell),
                    "find now locates it");
 
     // enough elements to force at least one rehash
     for (int at = 0; at < 64; ++at)
     {
-        char key[16];
-        const int written = snprintf(key, sizeof(key), "k%d", at);
+        char      key[16] = {0};
+        const int written = snprintf(key,
+                                     sizeof(key),
+                                     "k%d",
+                                     at);
 
         struct dj_awk_value* slot = d_awk_array_lookup(array,
-                                                      key,
-                                                      (size_t)written);
+                                                       key,
+                                                       (size_t)written);
 
-        d_awk_value_set_number(slot, (double)at);
+        d_awk_value_set_number(slot,
+                               (double)at);
     }
 
     d_tests_report((d_awk_array_count(array) == 65u),
                    "65 elements after growth");
 
-    struct dj_awk_value* probe = d_awk_array_find(array, "k40", 3);
+    struct dj_awk_value* probe = d_awk_array_find(array,
+                                                  "k40",
+                                                  3);
 
-    d_tests_report(((probe) && (d_awk_value_number(probe) == 40.0)),
+    d_tests_report(( (probe)                             &&
+                     (d_awk_value_number(probe) == 40.0) ),
                    "values survive rehashing");
 
-    d_tests_report((d_awk_array_delete(array, "k40", 3)), "delete reports hit");
-    d_tests_report((!d_awk_array_delete(array, "k40", 3)),
+    d_tests_report((d_awk_array_delete(array,
+                                       "k40",
+                                       3)),
+                   "delete reports hit");
+    d_tests_report((!d_awk_array_delete(array,
+                                        "k40",
+                                        3)),
                    "a second delete reports miss");
-    d_tests_report((d_awk_array_find(array, "k40", 3) == NULL),
+    d_tests_report((d_awk_array_find(array,
+                                     "k40",
+                                     3) == NULL),
                    "the deleted element is gone");
     d_tests_report((d_awk_array_count(array) == 64u),
                    "the count follows the deletion");
@@ -445,20 +544,26 @@ void d_tests_arrays(void)
     size_t cursor  = 0;
     size_t visited = 0;
 
-    while (d_awk_array_next(array, &cursor, NULL, NULL, NULL))
+    while (d_awk_array_next(array,
+                            &cursor,
+                            NULL,
+                            NULL,
+                            NULL))
     {
         visited++;
     }
 
-    d_tests_report((visited == 64u), "the walk reaches every live element");
+    d_tests_report((visited == 64u),
+                   "the walk reaches every live element");
 
     d_awk_array_clear(array);
-    d_tests_report((d_awk_array_count(array) == 0), "clear empties the array");
+    d_tests_report((d_awk_array_count(array) == 0),
+                   "clear empties the array");
 
     d_awk_array_free(array);
 
     // a joined subscript is the parts separated by SUBSEP
-    char               key[32];
+    char               key[32]   = {0};
     const char* const  parts[]   = { "a", "b", "c" };
     const size_t       lengths[] = { 1u, 1u, 1u };
     const size_t       needed    = d_awk_subscript_join(key,
@@ -468,8 +573,11 @@ void d_tests_arrays(void)
                                                         3u,
                                                         NULL);
 
-    d_tests_report((needed == 5u), "a three-part subscript needs five bytes");
-    d_tests_report((memcmp(key, "a\034b\034c", 5) == 0),
+    d_tests_report((needed == 5u),
+                   "a three-part subscript needs five bytes");
+    d_tests_report((memcmp(key,
+                           "a\034b\034c",
+                           5) == 0),
                    "the parts are joined with SUBSEP");
 
     return;
@@ -484,7 +592,8 @@ Parameter(s):
 Return:
   Zero when every check passed, and one otherwise.
 */
-int main(void)
+int
+main(void)
 {
     d_tests_numeric_strings();
     d_tests_conversion();
@@ -493,7 +602,9 @@ int main(void)
     d_tests_extern();
     d_tests_arrays();
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

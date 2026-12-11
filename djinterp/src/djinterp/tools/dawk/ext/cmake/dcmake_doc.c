@@ -44,15 +44,15 @@
 //   where the last was, and why the last failed.
 struct dj_cmake_doc
 {
-    char*          path;
-    char*          text;
-    size_t         length;
+    char*           path;
+    char*           text;
+    size_t          length;
     struct dj_cmake records;
-    size_t         changes;
-    size_t         start;
-    size_t         old_end;
-    size_t         new_end;
-    char           problem[512];
+    size_t          changes;
+    size_t          start;
+    size_t          old_end;
+    size_t          new_end;
+    char            problem[512];
 };
 
 // 1.1.2
@@ -63,17 +63,17 @@ struct dj_cmake_doc
 //   `old_after` and the new's from `new_after` whole after it.
 struct dj_internal_candidate
 {
-    char*          text;
-    size_t         length;
+    char*           text;
+    size_t          length;
     struct dj_cmake records;
-    size_t         start;
-    size_t         old_end;
-    size_t         new_end;
-    size_t         before;
-    size_t         old_after;
-    size_t         new_after;
-    ptrdiff_t      shift;
-    ptrdiff_t      lines;
+    size_t          start;
+    size_t          old_end;
+    size_t          new_end;
+    size_t          before;
+    size_t          old_after;
+    size_t          new_after;
+    ptrdiff_t       shift;
+    ptrdiff_t       lines;
 };
 
 // 1.1.3
@@ -103,7 +103,8 @@ d_internal_add, d_internal_add_char
   Appends to a buffer, which remembers a failure and takes nothing more.
 */
 static
-bool d_internal_add(
+bool
+d_internal_add(
     struct dj_internal_buffer* _buffer,
     const char*                _text,
     size_t                     _length
@@ -126,7 +127,8 @@ bool d_internal_add(
             wanted *= 2u;
         }
 
-        char* const grown = realloc(_buffer->text, wanted);
+        char* const grown = realloc(_buffer->text,
+                                    wanted);
 
         // memory that ran out fails the buffer
         if (!grown)
@@ -143,7 +145,9 @@ bool d_internal_add(
     // the text, when there is any
     if (_length > 0u)
     {
-        memcpy(&_buffer->text[_buffer->length], _text, _length);
+        memcpy(&_buffer->text[_buffer->length],
+               _text,
+               _length);
     }
 
     _buffer->length                += _length;
@@ -153,21 +157,27 @@ bool d_internal_add(
 }
 
 static
-bool d_internal_add_char(
+bool
+d_internal_add_char(
     struct dj_internal_buffer* _buffer,
     char                       _c
 )
 {
-    return d_internal_add(_buffer, &_c, 1u);
+    return d_internal_add(_buffer,
+                          &_c,
+                          1u);
 }
 
 static
-void d_internal_buffer_free(
+void
+d_internal_buffer_free(
     struct dj_internal_buffer* _buffer
 )
 {
     free(_buffer->text);
-    memset(_buffer, 0, sizeof(*_buffer));
+    memset(_buffer,
+           0,
+           sizeof(*_buffer));
 
     return;
 }
@@ -177,7 +187,8 @@ d_internal_copy
   A string of its own.
 */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -187,7 +198,9 @@ char* d_internal_copy(
     // a copy that cannot be made is NULL
     if (copy)
     {
-        memcpy(copy, _text, _length);
+        memcpy(copy,
+               _text,
+               _length);
         copy[_length] = '\0';
     }
 
@@ -205,7 +218,8 @@ d_internal_new
 not read as CMake.
 */
 static
-struct dj_cmake_doc* d_internal_new(
+struct dj_cmake_doc*
+d_internal_new(
     const char* _path,
     char*       _text,
     size_t      _length,
@@ -213,9 +227,11 @@ struct dj_cmake_doc* d_internal_new(
     size_t      _capacity
 )
 {
-    struct dj_cmake_doc* const doc  = calloc(1u, sizeof(*doc));
-    char* const               path = d_internal_copy(_path, strlen(_path));
-    char                      why[256];
+    struct dj_cmake_doc* const doc      = calloc(1u,
+                                                 sizeof(*doc));
+    char* const                path     = d_internal_copy(_path,
+                                                          strlen(_path));
+    char                       why[256] = {0};
 
     // a document needs room of its own
     if ( (!doc) ||
@@ -224,7 +240,9 @@ struct dj_cmake_doc* d_internal_new(
         free(doc);
         free(path);
         free(_text);
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
@@ -234,10 +252,17 @@ struct dj_cmake_doc* d_internal_new(
     doc->length = _length;
 
     // a text CMake would refuse is no document
-    if (!d_cmake_read(&doc->records, doc->text, doc->length, why,
+    if (!d_cmake_read(&doc->records,
+                      doc->text,
+                      doc->length,
+                      why,
                       sizeof(why)))
     {
-        (void)snprintf(_problem, _capacity, "%s: %s", path, why);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "%s: %s",
+                       path,
+                       why);
         d_cmake_doc_free(doc);
 
         return NULL;
@@ -246,7 +271,8 @@ struct dj_cmake_doc* d_internal_new(
     return doc;
 }
 
-struct dj_cmake_doc* d_cmake_doc_read(
+struct dj_cmake_doc*
+d_cmake_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
@@ -257,25 +283,36 @@ struct dj_cmake_doc* d_cmake_doc_read(
     // parameter validation first
     if (!_path)
     {
-        (void)snprintf(_problem, _capacity, "no file is named");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no file is named");
 
         return NULL;
     }
 
-    char* const text = d_text_read(_path, &length);
+    char* const text = d_text_read(_path,
+                                   &length);
 
     // a file that cannot be read has no document
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "cannot read: %s", _path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot read: %s",
+                       _path);
 
         return NULL;
     }
 
-    return d_internal_new(_path, text, length, _problem, _capacity);
+    return d_internal_new(_path,
+                          text,
+                          length,
+                          _problem,
+                          _capacity);
 }
 
-struct dj_cmake_doc* d_cmake_doc_make(
+struct dj_cmake_doc*
+d_cmake_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
@@ -285,21 +322,28 @@ struct dj_cmake_doc* d_cmake_doc_make(
 {
     const char* const text = (_text) ? _text : "";
     const size_t      span = (_text) ? _length : 0u;
-    char* const       copy = d_internal_copy(text, span);
+    char* const       copy = d_internal_copy(text,
+                                             span);
 
     // a text needs room of its own
     if (!copy)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
 
-    return d_internal_new((_path) ? _path : "", copy, span, _problem,
+    return d_internal_new((_path) ? _path : "",
+                          copy,
+                          span,
+                          _problem,
                           _capacity);
 }
 
-void d_cmake_doc_free(
+void
+d_cmake_doc_free(
     struct dj_cmake_doc* _doc
 )
 {
@@ -317,28 +361,32 @@ void d_cmake_doc_free(
     return;
 }
 
-const struct dj_cmake* d_cmake_doc_records(
+const struct dj_cmake*
+d_cmake_doc_records(
     const struct dj_cmake_doc* _doc
 )
 {
     return (_doc) ? &_doc->records : NULL;
 }
 
-const char* d_cmake_doc_path(
+const char*
+d_cmake_doc_path(
     const struct dj_cmake_doc* _doc
 )
 {
     return (_doc) ? _doc->path : "";
 }
 
-size_t d_cmake_doc_changes(
+size_t
+d_cmake_doc_changes(
     const struct dj_cmake_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
 
-bool d_cmake_doc_changed(
+bool
+d_cmake_doc_changed(
     const struct dj_cmake_doc* _doc,
     size_t*                    _out_start,
     size_t*                    _out_old_end,
@@ -373,14 +421,16 @@ bool d_cmake_doc_changed(
     return true;
 }
 
-const char* d_cmake_doc_problem(
+const char*
+d_cmake_doc_problem(
     const struct dj_cmake_doc* _doc
 )
 {
     return (_doc) ? _doc->problem : "";
 }
 
-const char* d_cmake_doc_text(
+const char*
+d_cmake_doc_text(
     const struct dj_cmake_doc* _doc,
     size_t*                    _out_length
 )
@@ -399,12 +449,16 @@ d_internal_fail
   Says why a change failed, and gives false.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_cmake_doc* _doc,
     const char*          _why
 )
 {
-    (void)snprintf(_doc->problem, sizeof(_doc->problem), "%s", _why);
+    (void)snprintf(_doc->problem,
+                   sizeof(_doc->problem),
+                   "%s",
+                   _why);
 
     return false;
 }
@@ -420,7 +474,8 @@ d_internal_moved, d_internal_moved_line
 after the splice.
 */
 static
-size_t d_internal_moved(
+size_t
+d_internal_moved(
     size_t    _at,
     ptrdiff_t _shift
 )
@@ -435,7 +490,8 @@ before the splice, moved after it, and among those it cut the same only
 when the new has as many of them; D_INTERNAL_BETWEEN otherwise.
 */
 static
-size_t d_internal_mapped(
+size_t
+d_internal_mapped(
     const struct dj_internal_candidate* _candidate,
     size_t                              _index
 )
@@ -465,13 +521,15 @@ d_internal_same_index
 -- is the one the new hold.
 */
 static
-bool d_internal_same_index(
+bool
+d_internal_same_index(
     const struct dj_internal_candidate* _candidate,
     size_t                              _old,
     size_t                              _new
 )
 {
-    const size_t mapped = d_internal_mapped(_candidate, _old);
+    const size_t mapped = d_internal_mapped(_candidate,
+                                            _old);
 
     // one among those cut, when they are not as many, is any of them
     if (mapped == D_INTERNAL_BETWEEN)
@@ -489,7 +547,8 @@ d_internal_same_argument
   Whether an argument of the old records is one of the new, moved.
 */
 static
-bool d_internal_same_argument(
+bool
+d_internal_same_argument(
     const struct dj_cmake_argument* _a,
     const struct dj_cmake_argument* _b,
     ptrdiff_t                       _shift,
@@ -497,10 +556,14 @@ bool d_internal_same_argument(
 )
 {
     return ( (_a->kind == _b->kind)                             &&
-             (d_internal_moved(_a->start, _shift) == _b->start) &&
-             (d_internal_moved(_a->end, _shift) == _b->end)     &&
-             (d_internal_moved(_a->line, _lines) == _b->line)   &&
-             (d_internal_moved(_a->end_line, _lines) ==
+             (d_internal_moved(_a->start,
+                               _shift) == _b->start) &&
+             (d_internal_moved(_a->end,
+                               _shift) == _b->end)     &&
+             (d_internal_moved(_a->line,
+                               _lines) == _b->line)   &&
+             (d_internal_moved(_a->end_line,
+                               _lines) ==
                   _b->end_line)                                 &&
              (_a->paren == _b->paren)                           &&
              (_a->legacy == _b->legacy)                         &&
@@ -513,7 +576,8 @@ d_internal_same_command
 is, its arguments, and the part it takes in its block.
 */
 static
-bool d_internal_same_command(
+bool
+d_internal_same_command(
     const struct dj_cmake_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _left,
@@ -528,18 +592,25 @@ bool d_internal_same_command(
     const ptrdiff_t lines = (_after) ? _candidate->lines : 0;
 
     // the command itself
-    if ( (d_internal_moved(a->start, shift) != b->start)              ||
+    if ( (d_internal_moved(a->start,
+                           shift) != b->start)              ||
          (a->name_length != b->name_length)                           ||
-         (d_internal_moved(a->open, shift) != b->open)                ||
-         (d_internal_moved(a->end, shift) != b->end)                  ||
-         (d_internal_moved(a->line, lines) != b->line)                ||
-         (d_internal_moved(a->end_line, lines) != b->end_line)        ||
+         (d_internal_moved(a->open,
+                           shift) != b->open)                ||
+         (d_internal_moved(a->end,
+                           shift) != b->end)                  ||
+         (d_internal_moved(a->line,
+                           lines) != b->line)                ||
+         (d_internal_moved(a->end_line,
+                           lines) != b->end_line)        ||
          (a->argument_count != b->argument_count)                     ||
          (a->depth != b->depth)                                       ||
          (a->block != b->block)                                       ||
          (a->role != b->role)                                         ||
          (a->unpaired != b->unpaired)                                 ||
-         (!d_internal_same_index(_candidate, a->partner, b->partner)) )
+         (!d_internal_same_index(_candidate,
+                                 a->partner,
+                                 b->partner)) )
     {
         return false;
     }
@@ -549,9 +620,10 @@ bool d_internal_same_command(
     {
         // moved as the command is
         if (!d_internal_same_argument(
-                 &_doc->records.arguments[a->first_argument + at],
-                 &_candidate->records.arguments[b->first_argument + at],
-                 shift, lines))
+            &_doc->records.arguments[a->first_argument + at],
+            &_candidate->records.arguments[b->first_argument + at],
+            shift,
+            lines))
         {
             return false;
         }
@@ -565,7 +637,8 @@ d_internal_same_comment
   Whether a comment of the old records is one of the new, moved.
 */
 static
-bool d_internal_same_comment(
+bool
+d_internal_same_comment(
     const struct dj_cmake_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _left,
@@ -579,13 +652,19 @@ bool d_internal_same_comment(
     const ptrdiff_t shift = (_after) ? _candidate->shift : 0;
     const ptrdiff_t lines = (_after) ? _candidate->lines : 0;
 
-    return ( (d_internal_moved(a->start, shift) == b->start)           &&
-             (d_internal_moved(a->end, shift) == b->end)               &&
-             (d_internal_moved(a->line, lines) == b->line)             &&
-             (d_internal_moved(a->end_line, lines) == b->end_line)     &&
+    return ( (d_internal_moved(a->start,
+                               shift) == b->start)           &&
+             (d_internal_moved(a->end,
+                               shift) == b->end)               &&
+             (d_internal_moved(a->line,
+                               lines) == b->line)             &&
+             (d_internal_moved(a->end_line,
+                               lines) == b->end_line)     &&
              (a->bracket == b->bracket)                                &&
              (a->trailing == b->trailing)                              &&
-             (d_internal_same_index(_candidate, a->within, b->within)) );
+             (d_internal_same_index(_candidate,
+                                    a->within,
+                                    b->within)) );
 }
 
 /*
@@ -594,15 +673,16 @@ d_internal_place_commands
 do not lie whole before it, or after it, in both.
 */
 static
-bool d_internal_place_commands(
+bool
+d_internal_place_commands(
     const struct dj_cmake_doc*    _doc,
     struct dj_internal_candidate* _candidate
 )
 {
     const struct dj_cmake* const old   = &_doc->records;
     const struct dj_cmake* const fresh = &_candidate->records;
-    size_t                      left  = 0;
-    size_t                      right = 0;
+    size_t                       left  = 0;
+    size_t                       right = 0;
 
     // those wholly before the splice, in each
     while ( (left < old->command_count) &&
@@ -650,7 +730,8 @@ d_internal_outside_commands
 line of the first that is not.
 */
 static
-bool d_internal_outside_commands(
+bool
+d_internal_outside_commands(
     const struct dj_cmake_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
@@ -663,7 +744,11 @@ bool d_internal_outside_commands(
     {
         // the same, where it was
         if ( (at >= _candidate->records.command_count) ||
-             (!d_internal_same_command(_doc, _candidate, at, at, false)) )
+             (!d_internal_same_command(_doc,
+                                       _candidate,
+                                       at,
+                                       at,
+                                       false)) )
         {
             *_out_line = _doc->records.commands[at].line;
 
@@ -675,9 +760,11 @@ bool d_internal_outside_commands(
     for (size_t at = 0; at < after; ++at)
     {
         // the same, moved
-        if (!d_internal_same_command(_doc, _candidate,
+        if (!d_internal_same_command(_doc,
+                                     _candidate,
                                      _candidate->old_after + at,
-                                     _candidate->new_after + at, true))
+                                     _candidate->new_after + at,
+                                     true))
         {
             *_out_line =
                 _doc->records.commands[_candidate->old_after + at].line;
@@ -695,7 +782,8 @@ d_internal_comment_place
 cut by it.
 */
 static
-int d_internal_comment_place(
+int
+d_internal_comment_place(
     const struct dj_cmake_comment* _comment,
     size_t                         _start,
     size_t                         _end
@@ -723,7 +811,8 @@ those after a suffix, as the comments are in the text's order.
 each a loop.
 */
 static
-bool d_internal_outside_comments(
+bool
+d_internal_outside_comments(
     const struct dj_cmake_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t*                             _out_line
@@ -731,8 +820,8 @@ bool d_internal_outside_comments(
 {
     const struct dj_cmake* const old   = &_doc->records;
     const struct dj_cmake* const fresh = &_candidate->records;
-    size_t                      left  = 0;
-    size_t                      right = 0;
+    size_t                       left  = 0;
+    size_t                       right = 0;
 
     // those before, pair by pair
     while ( (left < old->comment_count) &&
@@ -742,7 +831,10 @@ bool d_internal_outside_comments(
     {
         // one the new does not hold where it was
         if ( (right >= fresh->comment_count) ||
-             (!d_internal_same_comment(_doc, _candidate, left, right,
+             (!d_internal_same_comment(_doc,
+                                       _candidate,
+                                       left,
+                                       right,
                                        false)) )
         {
             *_out_line = old->comments[left].line;
@@ -801,7 +893,10 @@ bool d_internal_outside_comments(
     for (; old_first < old->comment_count; ++old_first, ++new_first)
     {
         // the same, moved
-        if (!d_internal_same_comment(_doc, _candidate, old_first, new_first,
+        if (!d_internal_same_comment(_doc,
+                                     _candidate,
+                                     old_first,
+                                     new_first,
                                      true))
         {
             *_out_line = old->comments[old_first].line;
@@ -823,7 +918,8 @@ d_internal_with_endings
   Text with each lone line feed written as the file ends its lines.
 */
 static
-bool d_internal_with_endings(
+bool
+d_internal_with_endings(
     const struct dj_cmake_doc* _doc,
     const char*                _text,
     size_t                     _length,
@@ -834,17 +930,22 @@ bool d_internal_with_endings(
     for (size_t at = 0; at < _length; ++at)
     {
         // a lone line feed, in a CR LF file, gets its CR
-        if ( (_doc->records.crlf) &&
-             (_text[at] == '\n')  &&
-             ( (at == 0u) || (_text[at - 1u] != '\r') ) )
+        if ( (_doc->records.crlf)         &&
+             (_text[at] == '\n')          &&
+             ( (at == 0u)               ||
+               (_text[at - 1u] != '\r') ) )
         {
-            (void)d_internal_add_char(_out, '\r');
+            (void)d_internal_add_char(_out,
+                                      '\r');
         }
 
-        (void)d_internal_add_char(_out, _text[at]);
+        (void)d_internal_add_char(_out,
+                                  _text[at]);
     }
 
-    (void)d_internal_add(_out, "", 0u);
+    (void)d_internal_add(_out,
+                         "",
+                         0u);
 
     return !_out->failed;
 }
@@ -854,7 +955,8 @@ d_internal_count_lines
   How many line feeds a span holds.
 */
 static
-ptrdiff_t d_internal_count_lines(
+ptrdiff_t
+d_internal_count_lines(
     const char* _text,
     size_t      _length
 )
@@ -871,13 +973,16 @@ ptrdiff_t d_internal_count_lines(
 }
 
 static
-void d_internal_discard(
+void
+d_internal_discard(
     struct dj_internal_candidate* _candidate
 )
 {
     d_cmake_release(&_candidate->records);
     free(_candidate->text);
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return;
 }
@@ -888,7 +993,8 @@ d_internal_build
 the file's endings, and the file after.
 */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_cmake_doc*          _doc,
     size_t                        _start,
     size_t                        _end,
@@ -900,11 +1006,15 @@ bool d_internal_build(
     struct dj_internal_buffer insert = { NULL, 0u, 0u, false };
 
     // the text, its line endings the file's
-    if (!d_internal_with_endings(_doc, _text, _length, &insert))
+    if (!d_internal_with_endings(_doc,
+                                 _text,
+                                 _length,
+                                 &insert))
     {
         d_internal_buffer_free(&insert);
 
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
     _out->length  = _start + insert.length + (_doc->length - _end);
@@ -913,7 +1023,8 @@ bool d_internal_build(
     _out->old_end = _end;
     _out->new_end = _start + insert.length;
     _out->shift   = (ptrdiff_t)_out->new_end - (ptrdiff_t)_end;
-    _out->lines   = d_internal_count_lines(insert.text, insert.length) -
+    _out->lines   = d_internal_count_lines(insert.text,
+                                           insert.length) -
                     d_internal_count_lines(&_doc->text[_start],
                                            _end - _start);
 
@@ -922,18 +1033,24 @@ bool d_internal_build(
     {
         d_internal_buffer_free(&insert);
 
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
-    memcpy(_out->text, _doc->text, _start);
+    memcpy(_out->text,
+           _doc->text,
+           _start);
 
     // the new text, when there is any
     if (insert.length > 0u)
     {
-        memcpy(&_out->text[_start], insert.text, insert.length);
+        memcpy(&_out->text[_start],
+               insert.text,
+               insert.length);
     }
 
-    memcpy(&_out->text[_out->new_end], &_doc->text[_end],
+    memcpy(&_out->text[_out->new_end],
+           &_doc->text[_end],
            _doc->length - _end);
     _out->text[_out->length] = '\0';
     d_internal_buffer_free(&insert);
@@ -946,7 +1063,8 @@ d_internal_unpaired
   How many commands of a reading are unpaired.
 */
 static
-size_t d_internal_unpaired(
+size_t
+d_internal_unpaired(
     const struct dj_cmake* _cmake
 )
 {
@@ -968,7 +1086,8 @@ reads as it did, and it leaves no block unpaired that was not.
   Long as each of the checks a candidate passes is a step.
 */
 static
-bool d_internal_try(
+bool
+d_internal_try(
     struct dj_cmake_doc*          _doc,
     size_t                        _start,
     size_t                        _end,
@@ -977,29 +1096,41 @@ bool d_internal_try(
     struct dj_internal_candidate* _out
 )
 {
-    char   why[256];
-    size_t line = 0;
+    char   why[256] = {0};
+    size_t line     = 0;
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // the splice within the text
     if ( (_start > _end) ||
          (_end > _doc->length) )
     {
-        return d_internal_fail(_doc, "the change is not within the file");
+        return d_internal_fail(_doc,
+                               "the change is not within the file");
     }
 
     // the new text
-    if (!d_internal_build(_doc, _start, _end, _text, _length, _out))
+    if (!d_internal_build(_doc,
+                          _start,
+                          _end,
+                          _text,
+                          _length,
+                          _out))
     {
         return false;
     }
 
     // the new text read, or the change refused
-    if (!d_cmake_read(&_out->records, _out->text, _out->length, why,
+    if (!d_cmake_read(&_out->records,
+                      _out->text,
+                      _out->length,
+                      why,
                       sizeof(why)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would leave the file unreadable: %s",
                        why);
         d_internal_discard(_out);
@@ -1008,10 +1139,14 @@ bool d_internal_try(
     }
 
     // the commands outside the splice as they were
-    if ( (!d_internal_place_commands(_doc, _out)) ||
-         (!d_internal_outside_commands(_doc, _out, &line)) )
+    if ( (!d_internal_place_commands(_doc,
+                                     _out)) ||
+         (!d_internal_outside_commands(_doc,
+                                       _out,
+                                       &line)) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the command at line %zu, "
                        "outside it",
                        (line > 0u) ? line : _doc->records.line_count);
@@ -1021,11 +1156,15 @@ bool d_internal_try(
     }
 
     // and the comments
-    if (!d_internal_outside_comments(_doc, _out, &line))
+    if (!d_internal_outside_comments(_doc,
+                                     _out,
+                                     &line))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would change the comment at line %zu, "
-                       "outside it", line);
+                       "outside it",
+                       line);
         d_internal_discard(_out);
 
         return false;
@@ -1037,8 +1176,9 @@ bool d_internal_try(
     {
         d_internal_discard(_out);
 
-        return d_internal_fail(_doc, "the change would leave a block "
-                                     "unpaired");
+        return d_internal_fail(_doc,
+                               "the change would leave a block "
+                               "unpaired");
     }
 
     return true;
@@ -1049,7 +1189,8 @@ d_internal_commit
   Keeps a candidate: the file is its text and records now.
 */
 static
-bool d_internal_commit(
+bool
+d_internal_commit(
     struct dj_cmake_doc*          _doc,
     struct dj_internal_candidate* _candidate
 )
@@ -1064,12 +1205,15 @@ bool d_internal_commit(
     _doc->new_end    = _candidate->new_end;
     _doc->changes   += 1u;
     _doc->problem[0] = '\0';
-    memset(_candidate, 0, sizeof(*_candidate));
+    memset(_candidate,
+           0,
+           sizeof(*_candidate));
 
     return true;
 }
 
-bool d_cmake_doc_splice(
+bool
+d_cmake_doc_splice(
     struct dj_cmake_doc* _doc,
     size_t               _start,
     size_t               _end,
@@ -1077,23 +1221,29 @@ bool d_cmake_doc_splice(
     size_t               _length
 )
 {
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // parameter validation first
-    if ( (!_doc) ||
-         ( (!_text) && (_length > 0u) ) )
+    if ( (!_doc)            ||
+         ( (!_text)       &&
+           (_length > 0u) ) )
     {
         return false;
     }
 
     // the splice tried, and refused if anything outside it changes
-    if (!d_internal_try(_doc, _start, _end, (_text) ? _text : "", _length,
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        (_text) ? _text : "",
+                        _length,
                         &candidate))
     {
         return false;
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 
@@ -1108,7 +1258,8 @@ d_internal_command, d_internal_argument
   Command `_n`, and argument `_k` of it, both from 0; NULL for none.
 */
 static
-const struct dj_cmake_command* d_internal_command(
+const struct dj_cmake_command*
+d_internal_command(
     const struct dj_cmake* _cmake,
     size_t                 _n
 )
@@ -1117,14 +1268,16 @@ const struct dj_cmake_command* d_internal_command(
 }
 
 static
-const struct dj_cmake_argument* d_internal_argument(
+const struct dj_cmake_argument*
+d_internal_argument(
     const struct dj_cmake* _cmake,
     size_t                 _n,
     size_t                 _k
 )
 {
     const struct dj_cmake_command* const command =
-        d_internal_command(_cmake, _n);
+        d_internal_command(_cmake,
+                           _n);
 
     // an argument the command does not have is none
     if ( (!command) ||
@@ -1141,7 +1294,8 @@ d_internal_line_start
   The offset of the first byte of the line holding `_at`.
 */
 static
-size_t d_internal_line_start(
+size_t
+d_internal_line_start(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1163,7 +1317,8 @@ d_internal_is_blank
   Whether a byte is a blank: a space or a tab.
 */
 static
-bool d_internal_is_blank(
+bool
+d_internal_is_blank(
     char _c
 )
 {
@@ -1176,7 +1331,8 @@ d_internal_blank_between
   Whether only blanks stand from `_from` to `_to`.
 */
 static
-bool d_internal_blank_between(
+bool
+d_internal_blank_between(
     const struct dj_cmake_doc* _doc,
     size_t                     _from,
     size_t                     _to
@@ -1200,12 +1356,15 @@ d_internal_starts_line
   Whether nothing but blanks stands before a place on its line.
 */
 static
-bool d_internal_starts_line(
+bool
+d_internal_starts_line(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
 {
-    return d_internal_blank_between(_doc, d_internal_line_start(_doc, _at),
+    return d_internal_blank_between(_doc,
+                                    d_internal_line_start(_doc,
+                                                          _at),
                                     _at);
 }
 
@@ -1214,7 +1373,8 @@ d_internal_skip_blanks
   The first place from `_at` that holds no blank.
 */
 static
-size_t d_internal_skip_blanks(
+size_t
+d_internal_skip_blanks(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1236,7 +1396,8 @@ d_internal_at_line_end
   Whether a place is the end of its line: a line ending, or the file's end.
 */
 static
-bool d_internal_at_line_end(
+bool
+d_internal_at_line_end(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1253,7 +1414,8 @@ d_internal_past_line_end
   Past the line ending at a place, when one is there.
 */
 static
-size_t d_internal_past_line_end(
+size_t
+d_internal_past_line_end(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1284,7 +1446,8 @@ d_internal_comment_after
 none.
 */
 static
-size_t d_internal_comment_after(
+size_t
+d_internal_comment_after(
     const struct dj_cmake_doc* _doc,
     size_t                     _n,
     size_t                     _line,
@@ -1317,7 +1480,8 @@ d_internal_separates
 a line ending, or a parenthesis.
 */
 static
-bool d_internal_separates(
+bool
+d_internal_separates(
     char _byte
 )
 {
@@ -1336,7 +1500,8 @@ running into it otherwise, or after it, running into the byte after; a
 comment's `#` after it ends an unquoted argument on its own.
 */
 static
-bool d_internal_space_before(
+bool
+d_internal_space_before(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1346,7 +1511,8 @@ bool d_internal_space_before(
 }
 
 static
-bool d_internal_space_after(
+bool
+d_internal_space_after(
     const struct dj_cmake_doc* _doc,
     size_t                     _at
 )
@@ -1362,7 +1528,8 @@ d_internal_one_argument
 read as the sole argument of a command.
 */
 static
-bool d_internal_one_argument(
+bool
+d_internal_one_argument(
     struct dj_cmake_doc* _doc,
     const char*          _text
 )
@@ -1374,18 +1541,26 @@ bool d_internal_one_argument(
     // the text, wrapped as `x(...)`
     if (wrapped)
     {
-        struct dj_cmake cmake;
+        struct dj_cmake cmake = {0};
 
         // released whether or not it is read: an empty text is not
-        memset(&cmake, 0, sizeof(cmake));
+        memset(&cmake,
+               0,
+               sizeof(cmake));
         wrapped[0] = 'x';
         wrapped[1] = '(';
-        memcpy(&wrapped[2], _text, span);
+        memcpy(&wrapped[2],
+               _text,
+               span);
         wrapped[span + 2u] = ')';
         wrapped[span + 3u] = '\0';
 
         one = ( (span > 0u)                                          &&
-                (d_cmake_read(&cmake, wrapped, span + 3u, NULL, 0u)) &&
+                (d_cmake_read(&cmake,
+                              wrapped,
+                              span + 3u,
+                              NULL,
+                              0u)) &&
                 (cmake.command_count == 1u)                          &&
                 (cmake.argument_count == 1u)                         &&
                 (cmake.comment_count == 0u)                          &&
@@ -1399,8 +1574,10 @@ bool d_internal_one_argument(
     // the refusal names the text, so the program's author can find it
     if (!one)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not one argument: %s", _text);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not one argument: %s",
+                       _text);
     }
 
     return one;
@@ -1413,20 +1590,26 @@ there and is no nested parenthesis, which pairs with another.  NULL, the
 document saying why, otherwise.
 */
 static
-const struct dj_cmake_argument* d_internal_changeable(
+const struct dj_cmake_argument*
+d_internal_changeable(
     struct dj_cmake_doc* _doc,
     size_t               _n,
     size_t               _k
 )
 {
     const struct dj_cmake_argument* const argument =
-        d_internal_argument(&_doc->records, _n, _k);
+        d_internal_argument(&_doc->records,
+                            _n,
+                            _k);
 
     // an argument the command does not have
     if (!argument)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "command %zu has no argument %zu", _n + 1u, _k + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "command %zu has no argument %zu",
+                       _n + 1u,
+                       _k + 1u);
 
         return NULL;
     }
@@ -1434,9 +1617,12 @@ const struct dj_cmake_argument* d_internal_changeable(
     // a parenthesis, changed or taken alone, would leave its pair unpaired
     if (argument->paren != '\0')
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "argument %zu of command %zu is a parenthesis, which "
-                       "cannot be changed alone", _k + 1u, _n + 1u);
+                       "cannot be changed alone",
+                       _k + 1u,
+                       _n + 1u);
 
         return NULL;
     }
@@ -1460,7 +1646,8 @@ d_internal_same_text
   Whether two spans of two texts hold the same bytes.
 */
 static
-bool d_internal_same_text(
+bool
+d_internal_same_text(
     const char* _left,
     size_t      _left_length,
     const char* _right,
@@ -1469,7 +1656,9 @@ bool d_internal_same_text(
 {
     return ( (_left_length == _right_length) &&
              ( (_left_length == 0u) ||
-               (memcmp(_left, _right, _left_length) == 0) ) );
+               (memcmp(_left,
+                       _right,
+                       _left_length) == 0) ) );
 }
 
 /*
@@ -1480,12 +1669,13 @@ was, and the one at `_slot` - set or inserted - the text asked for, with
 the file's endings.
   Long as each argument is matched with the one it was, by what was done.
 */
-static bool
+static
+bool
 d_internal_arguments_read_back(
     struct dj_cmake_doc*                _doc,
     const struct dj_internal_candidate* _candidate,
-    size_t                             _n,
-    size_t                             _slot,
+    size_t                              _n,
+    size_t                              _slot,
     enum dj_internal_reread             _what,
     const struct dj_internal_buffer*    _text
 )
@@ -1493,7 +1683,7 @@ d_internal_arguments_read_back(
     const struct dj_cmake* const         old   = &_doc->records;
     const struct dj_cmake* const         fresh = &_candidate->records;
     const struct dj_cmake_command* const a     = &old->commands[_n];
-    const size_t                        count =
+    const size_t                         count =
         (_what == D_INTERNAL_INSERTED) ? (a->argument_count + 1u)
       : (_what == D_INTERNAL_REMOVED)  ? (a->argument_count - 1u)
       :                                  a->argument_count;
@@ -1503,20 +1693,24 @@ d_internal_arguments_read_back(
          (_candidate->old_after != (_n + 1u))      ||
          (_candidate->new_after != (_n + 1u)) )
     {
-        return d_internal_fail(_doc, "the change would cut another command");
+        return d_internal_fail(_doc,
+                               "the change would cut another command");
     }
 
     const struct dj_cmake_command* const b = &fresh->commands[_n];
 
     // the command as it was, but for its arguments
-    if ( (!d_internal_same_text(&old->text[a->start], a->name_length,
-                                &fresh->text[b->start], b->name_length)) ||
+    if ( (!d_internal_same_text(&old->text[a->start],
+                                a->name_length,
+                                &fresh->text[b->start],
+                                b->name_length)) ||
          (a->block != b->block)                                          ||
          (a->role != b->role)                                            ||
          (b->argument_count != count) )
     {
-        return d_internal_fail(_doc, "the change does not read back as one "
-                                     "argument changed");
+        return d_internal_fail(_doc,
+                               "the change does not read back as one "
+                               "argument changed");
     }
 
     // each argument now, matched with what it was
@@ -1531,19 +1725,23 @@ d_internal_arguments_read_back(
         {
             // its text, and nothing more
             if (!d_internal_same_text(&fresh->text[y->start],
-                                      y->end - y->start, _text->text,
+                                      y->end - y->start,
+                                      _text->text,
                                       _text->length))
             {
-                return d_internal_fail(_doc, "the argument does not read "
-                                             "back as given");
+                return d_internal_fail(_doc,
+                                       "the argument does not read "
+                                       "back as given");
             }
 
             continue;
         }
 
         const size_t from =
-            ( (_what == D_INTERNAL_INSERTED) && (k > _slot) ) ? (k - 1u)
-          : ( (_what == D_INTERNAL_REMOVED) && (k >= _slot) ) ? (k + 1u)
+            ( (_what == D_INTERNAL_INSERTED) &&
+              (k > _slot) ) ? (k - 1u)
+          : ( (_what == D_INTERNAL_REMOVED) &&
+              (k >= _slot) ) ? (k + 1u)
           :                                                     k;
         const struct dj_cmake_argument* const x =
             &old->arguments[a->first_argument + from];
@@ -1551,12 +1749,14 @@ d_internal_arguments_read_back(
         // the rest, as they were
         if ( (x->kind != y->kind)   ||
              (x->paren != y->paren) ||
-             (!d_internal_same_text(&old->text[x->start], x->end - x->start,
+             (!d_internal_same_text(&old->text[x->start],
+                                    x->end - x->start,
                                     &fresh->text[y->start],
                                     y->end - y->start)) )
         {
-            return d_internal_fail(_doc, "the change would change another "
-                                         "argument");
+            return d_internal_fail(_doc,
+                                   "the change would change another "
+                                   "argument");
         }
     }
 
@@ -1568,31 +1768,40 @@ d_internal_argument_change
   Tries a splice that changes command `_n`'s arguments, and keeps it if it
 reads back as it was to.
 */
-static bool
+static
+bool
 d_internal_argument_change(
     struct dj_cmake_doc*    _doc,
-    size_t                 _n,
-    size_t                 _slot,
+    size_t                  _n,
+    size_t                  _slot,
     enum dj_internal_reread _what,
-    const char*            _argument,
-    size_t                 _start,
-    size_t                 _end,
-    const char*            _splice
+    const char*             _argument,
+    size_t                  _start,
+    size_t                  _end,
+    const char*             _splice
 )
 {
     struct dj_internal_buffer    text      = { NULL, 0u, 0u, false };
-    struct dj_internal_candidate candidate;
+    struct dj_internal_candidate candidate = {0};
 
     // the argument as the file will hold it, its endings the file's
-    if (!d_internal_with_endings(_doc, _argument, strlen(_argument), &text))
+    if (!d_internal_with_endings(_doc,
+                                 _argument,
+                                 strlen(_argument),
+                                 &text))
     {
         d_internal_buffer_free(&text);
 
-        return d_internal_fail(_doc, "out of memory");
+        return d_internal_fail(_doc,
+                               "out of memory");
     }
 
     // the splice, and the command read back
-    if (!d_internal_try(_doc, _start, _end, _splice, strlen(_splice),
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        _splice,
+                        strlen(_splice),
                         &candidate))
     {
         d_internal_buffer_free(&text);
@@ -1601,7 +1810,11 @@ d_internal_argument_change(
     }
 
     // kept only if the command reads back as asked
-    if (!d_internal_arguments_read_back(_doc, &candidate, _n, _slot, _what,
+    if (!d_internal_arguments_read_back(_doc,
+                                        &candidate,
+                                        _n,
+                                        _slot,
+                                        _what,
                                         &text))
     {
         d_internal_discard(&candidate);
@@ -1612,12 +1825,14 @@ d_internal_argument_change(
 
     d_internal_buffer_free(&text);
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 // 6.3    Changes
 //------------------------------------------------------------------------------
-bool d_cmake_doc_set_argument(
+bool
+d_cmake_doc_set_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument,
@@ -1634,41 +1849,54 @@ bool d_cmake_doc_set_argument(
     }
 
     const struct dj_cmake_argument* const argument =
-        d_internal_changeable(_doc, _command, _argument);
+        d_internal_changeable(_doc,
+                              _command,
+                              _argument);
 
     // the argument, changeable, and the text one argument
     if ( (!argument) ||
-         (!d_internal_one_argument(_doc, _text)) )
+         (!d_internal_one_argument(_doc,
+                                   _text)) )
     {
         return false;
     }
 
     // set apart from a neighbour written against it, so the new text cannot
     // run into it
-    if (d_internal_space_before(_doc, argument->start))
+    if (d_internal_space_before(_doc,
+                                argument->start))
     {
-        (void)d_internal_add_char(&splice, ' ');
+        (void)d_internal_add_char(&splice,
+                                  ' ');
     }
 
-    (void)d_internal_add(&splice, _text, strlen(_text));
+    (void)d_internal_add(&splice,
+                         _text,
+                         strlen(_text));
 
     // and the one after
-    if (d_internal_space_after(_doc, argument->end))
+    if (d_internal_space_after(_doc,
+                               argument->end))
     {
-        (void)d_internal_add_char(&splice, ' ');
+        (void)d_internal_add_char(&splice,
+                                  ' ');
     }
 
-    const bool kept = (!splice.failed)                                     &&
-                      (d_internal_argument_change(_doc, _command, _argument,
-                                                  D_INTERNAL_SET, _text,
-                                                  argument->start,
-                                                  argument->end,
-                                                  splice.text));
+    const bool kept = ( (!splice.failed)                          &&
+                        (d_internal_argument_change(_doc,
+                                                    _command,
+                                                    _argument,
+                                                    D_INTERNAL_SET,
+                                                    _text,
+                                                    argument->start,
+                                                    argument->end,
+                                                    splice.text)) );
 
     // memory that ran out says so
     if (splice.failed)
     {
-        (void)d_internal_fail(_doc, "out of memory");
+        (void)d_internal_fail(_doc,
+                              "out of memory");
     }
 
     d_internal_buffer_free(&splice);
@@ -1683,7 +1911,8 @@ ending and the neighbour's indentation, when the neighbour stands on a line
 of its own, or a space.
 */
 static
-void d_internal_separator(
+void
+d_internal_separator(
     const struct dj_cmake_doc*      _doc,
     const struct dj_cmake_argument* _near,
     bool                            _own_line,
@@ -1693,15 +1922,20 @@ void d_internal_separator(
     // a line of its own, indented as its neighbour
     if (_own_line)
     {
-        const size_t line = d_internal_line_start(_doc, _near->start);
+        const size_t line = d_internal_line_start(_doc,
+                                                  _near->start);
 
-        (void)d_internal_add_char(_out, '\n');
-        (void)d_internal_add(_out, &_doc->text[line], _near->start - line);
+        (void)d_internal_add_char(_out,
+                                  '\n');
+        (void)d_internal_add(_out,
+                             &_doc->text[line],
+                             _near->start - line);
 
         return;
     }
 
-    (void)d_internal_add_char(_out, ' ');
+    (void)d_internal_add_char(_out,
+                              ' ');
 
     return;
 }
@@ -1714,7 +1948,8 @@ when nothing more of the command follows it there, past the comment ending
 that line.
 */
 static
-size_t d_internal_insert_place(
+size_t
+d_internal_insert_place(
     const struct dj_cmake_doc* _doc,
     size_t                     _n,
     size_t                     _k,
@@ -1723,14 +1958,19 @@ size_t d_internal_insert_place(
 )
 {
     const struct dj_cmake_argument* const near =
-        d_internal_argument(&_doc->records, _n, _k);
+        d_internal_argument(&_doc->records,
+                            _n,
+                            _k);
     const struct dj_cmake_argument* const next =
-        d_internal_argument(&_doc->records, _n, _k + 1u);
-    const bool                           own  =
-        (d_internal_starts_line(_doc, near->start)) &&
-        ( (!_after) ||
-          (!next)   ||
-          (next->line != near->end_line) );
+        d_internal_argument(&_doc->records,
+                            _n,
+                            _k + 1u);
+    const bool                            own  =
+        ( (d_internal_starts_line(_doc,
+                                  near->start)) &&
+          ( (!_after)                      ||
+            (!next)                        ||
+            (next->line != near->end_line) ) );
 
     *_out_own_line = own;
 
@@ -1742,7 +1982,10 @@ size_t d_internal_insert_place(
     }
     else if (own)
     {
-        return d_internal_comment_after(_doc, _n, near->end_line, near->end);
+        return d_internal_comment_after(_doc,
+                                        _n,
+                                        near->end_line,
+                                        near->end);
     }
 
     return near->end;
@@ -1756,7 +1999,8 @@ space apart otherwise; into an empty list as it stands.
   Long as the text and its separator are put in either order, by which side
 of the neighbour it goes.
 */
-bool d_cmake_doc_insert_argument(
+bool
+d_cmake_doc_insert_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument,
@@ -1774,30 +2018,37 @@ bool d_cmake_doc_insert_argument(
     }
 
     const struct dj_cmake_command* const command =
-        d_internal_command(&_doc->records, _command);
+        d_internal_command(&_doc->records,
+                           _command);
     const size_t count = (command) ? command->argument_count : 0u;
 
     // a place the command has: beside an argument, or past the last
-    if ( (!command) ||
+    if ( (!command)          ||
          (_argument > count) ||
-         ( (_argument == count) && (_after) ) )
+         ( (_argument == count) &&
+           (_after) ) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "command %zu has no argument %zu", _command + 1u,
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "command %zu has no argument %zu",
+                       _command + 1u,
                        _argument + 1u);
 
         return false;
     }
 
     // the text one argument
-    if (!d_internal_one_argument(_doc, _text))
+    if (!d_internal_one_argument(_doc,
+                                 _text))
     {
         return false;
     }
 
-    const bool   append = ( (_argument == count) && (count > 0u) );
+    const bool   append = ( (_argument == count) &&
+                            (count > 0u) );
     const size_t near   = (append) ? (count - 1u) : _argument;
-    const bool   after  = (_after) || (append);
+    const bool   after  = ( (_after) ||
+                            (append) );
     const size_t slot   = (after) ? (near + 1u) : near;
     bool         own    = false;
     size_t       at     = command->open + 1u;
@@ -1806,48 +2057,74 @@ bool d_cmake_doc_insert_argument(
     if (count > 0u)
     {
         const struct dj_cmake_argument* const beside =
-            d_internal_argument(&_doc->records, _command, near);
+            d_internal_argument(&_doc->records,
+                                _command,
+                                near);
 
-        at = d_internal_insert_place(_doc, _command, near, after, &own);
+        at = d_internal_insert_place(_doc,
+                                     _command,
+                                     near,
+                                     after,
+                                     &own);
 
         // after it: what separates them, then the text
         if (after)
         {
-            d_internal_separator(_doc, beside, own, &splice);
+            d_internal_separator(_doc,
+                                 beside,
+                                 own,
+                                 &splice);
         }
         else if ( (!own) &&
-                  (d_internal_space_before(_doc, at)) )
+                  (d_internal_space_before(_doc,
+                                           at)) )
         {
-            (void)d_internal_add_char(&splice, ' ');
+            (void)d_internal_add_char(&splice,
+                                      ' ');
         }
 
-        (void)d_internal_add(&splice, _text, strlen(_text));
+        (void)d_internal_add(&splice,
+                             _text,
+                             strlen(_text));
 
         // before it: the text, then what separates them
         if (!after)
         {
-            d_internal_separator(_doc, beside, own, &splice);
+            d_internal_separator(_doc,
+                                 beside,
+                                 own,
+                                 &splice);
         }
         else if ( (!own) &&
-                  (d_internal_space_after(_doc, at)) )
+                  (d_internal_space_after(_doc,
+                                          at)) )
         {
-            (void)d_internal_add_char(&splice, ' ');
+            (void)d_internal_add_char(&splice,
+                                      ' ');
         }
     }
     else
     {
-        (void)d_internal_add(&splice, _text, strlen(_text));
+        (void)d_internal_add(&splice,
+                             _text,
+                             strlen(_text));
     }
 
-    const bool kept = (!splice.failed) &&
-                      (d_internal_argument_change(_doc, _command, slot,
-                                                  D_INTERNAL_INSERTED, _text,
-                                                  at, at, splice.text));
+    const bool kept = ( (!splice.failed)                          &&
+                        (d_internal_argument_change(_doc,
+                                                    _command,
+                                                    slot,
+                                                    D_INTERNAL_INSERTED,
+                                                    _text,
+                                                    at,
+                                                    at,
+                                                    splice.text)) );
 
     // memory that ran out says so
     if (splice.failed)
     {
-        (void)d_internal_fail(_doc, "out of memory");
+        (void)d_internal_fail(_doc,
+                              "out of memory");
     }
 
     d_internal_buffer_free(&splice);
@@ -1863,18 +2140,19 @@ came before it: the end of the argument before, or the `(`; `_from` when a
 comment stands between, which the `)` must not follow.
 */
 static
-size_t d_internal_closes_up(
+size_t
+d_internal_closes_up(
     const struct dj_cmake_doc*      _doc,
     size_t                          _n,
     const struct dj_cmake_argument* _argument,
     size_t                          _after
 )
 {
-    const struct dj_cmake_command* const command = &_doc->records.commands[_n];
-    const struct dj_cmake_argument* const first  =
+    const struct dj_cmake_command* const  command = &_doc->records.commands[_n];
+    const struct dj_cmake_argument* const first   =
         &_doc->records.arguments[command->first_argument];
-    const size_t from = (_argument > first) ? _argument[-1].end
-                                            : (command->open + 1u);
+    const size_t                          from    = (_argument > first) ? _argument[-1].end
+                                                                        : (command->open + 1u);
 
     // only the command's own `)` after it
     if ( (_after != (command->end - 1u)) ||
@@ -1909,7 +2187,8 @@ it apart from the argument before it on its line, or after it when nothing
 comes before, but never the last blank between it and a `(`.
 */
 static
-void d_internal_removal(
+void
+d_internal_removal(
     const struct dj_cmake_doc*      _doc,
     size_t                          _n,
     const struct dj_cmake_argument* _argument,
@@ -1917,15 +2196,20 @@ void d_internal_removal(
     size_t*                         _out_end
 )
 {
-    const size_t line_start = d_internal_line_start(_doc, _argument->start);
-    const bool   first      = d_internal_starts_line(_doc, _argument->start);
+    const size_t line_start = d_internal_line_start(_doc,
+                                                    _argument->start);
+    const bool   first      = d_internal_starts_line(_doc,
+                                                     _argument->start);
     const size_t after      = d_internal_skip_blanks(
                                   _doc,
-                                  d_internal_comment_after(_doc, _n,
+                                  d_internal_comment_after(_doc,
+                                                           _n,
                                                            _argument->end_line,
                                                            _argument->end));
-    const size_t closing    = (first) ? d_internal_closes_up(_doc, _n,
-                                                             _argument, after)
+    const size_t closing    = (first) ? d_internal_closes_up(_doc,
+                                                             _n,
+                                                             _argument,
+                                                             after)
                                       : _argument->start;
     size_t       start      = _argument->start;
     size_t       end        = _argument->end;
@@ -1933,10 +2217,12 @@ void d_internal_removal(
     // a table of the four layouts: alone on its line, before the `)` on
     // it, after another on it, first on a line it shares
     if ( (first) &&
-         (d_internal_at_line_end(_doc, after)) )
+         (d_internal_at_line_end(_doc,
+                                 after)) )
     {
         start = line_start;
-        end   = d_internal_past_line_end(_doc, after);
+        end   = d_internal_past_line_end(_doc,
+                                         after);
     }
     else if (closing != _argument->start)
     {
@@ -1956,12 +2242,14 @@ void d_internal_removal(
         if (_doc->text[start - 1u] == '(')
         {
             start = _argument->start;
-            end   = d_internal_skip_blanks(_doc, end);
+            end   = d_internal_skip_blanks(_doc,
+                                           end);
         }
     }
     else
     {
-        end = d_internal_skip_blanks(_doc, end);
+        end = d_internal_skip_blanks(_doc,
+                                     end);
     }
 
     *_out_start = start;
@@ -1970,7 +2258,8 @@ void d_internal_removal(
     return;
 }
 
-bool d_cmake_doc_remove_argument(
+bool
+d_cmake_doc_remove_argument(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     size_t               _argument
@@ -1986,7 +2275,9 @@ bool d_cmake_doc_remove_argument(
     }
 
     const struct dj_cmake_argument* const argument =
-        d_internal_changeable(_doc, _command, _argument);
+        d_internal_changeable(_doc,
+                              _command,
+                              _argument);
 
     // the argument, changeable
     if (!argument)
@@ -1994,14 +2285,25 @@ bool d_cmake_doc_remove_argument(
         return false;
     }
 
-    d_internal_removal(_doc, _command, argument, &start, &end);
+    d_internal_removal(_doc,
+                       _command,
+                       argument,
+                       &start,
+                       &end);
 
     // what stood either side must not run together where it goes
-    const bool apart = (d_internal_space_before(_doc, start)) &&
-                       (d_internal_space_after(_doc, end));
+    const bool apart = ( (d_internal_space_before(_doc,
+                                                  start)) &&
+                         (d_internal_space_after(_doc,
+                                                 end)) );
 
-    return d_internal_argument_change(_doc, _command, _argument,
-                                      D_INTERNAL_REMOVED, "", start, end,
+    return d_internal_argument_change(_doc,
+                                      _command,
+                                      _argument,
+                                      D_INTERNAL_REMOVED,
+                                      "",
+                                      start,
+                                      end,
                                       (apart) ? " " : "");
 }
 
@@ -2017,17 +2319,20 @@ d_internal_indentation
   The blanks a command's line begins with: where it starts and how long.
 */
 static
-size_t d_internal_indentation(
+size_t
+d_internal_indentation(
     const struct dj_cmake_doc*     _doc,
     const struct dj_cmake_command* _command,
     size_t*                        _out_start
 )
 {
-    const size_t line = d_internal_line_start(_doc, _command->start);
+    const size_t line = d_internal_line_start(_doc,
+                                              _command->start);
 
     *_out_start = line;
 
-    return d_internal_skip_blanks(_doc, line) - line;
+    return d_internal_skip_blanks(_doc,
+                                  line) - line;
 }
 
 /*
@@ -2036,7 +2341,8 @@ d_internal_opens
 commands after it.
 */
 static
-bool d_internal_opens(
+bool
+d_internal_opens(
     const struct dj_cmake_command* _command
 )
 {
@@ -2051,7 +2357,8 @@ d_internal_unit
 block stands past its opener by; four spaces when the file has none.
 */
 static
-void d_internal_unit(
+void
+d_internal_unit(
     const struct dj_cmake_doc* _doc,
     const char**               _out_text,
     size_t*                    _out_length
@@ -2067,8 +2374,8 @@ void d_internal_unit(
     {
         const struct dj_cmake_command* const outer = &cmake->commands[at - 1u];
         const struct dj_cmake_command* const inner = &cmake->commands[at];
-        size_t                              from  = 0;
-        size_t                              to    = 0;
+        size_t                               from  = 0;
+        size_t                               to    = 0;
 
         // one a block deeper than the opener before it
         if ( (!d_internal_opens(outer)) ||
@@ -2077,12 +2384,18 @@ void d_internal_unit(
             continue;
         }
 
-        const size_t a = d_internal_indentation(_doc, outer, &from);
-        const size_t b = d_internal_indentation(_doc, inner, &to);
+        const size_t a = d_internal_indentation(_doc,
+                                                outer,
+                                                &from);
+        const size_t b = d_internal_indentation(_doc,
+                                                inner,
+                                                &to);
 
         // indented past it, beginning as it does
         if ( (b > a) &&
-             (memcmp(&_doc->text[from], &_doc->text[to], a) == 0) )
+             (memcmp(&_doc->text[from],
+                     &_doc->text[to],
+                     a) == 0) )
         {
             *_out_text   = &_doc->text[to + a];
             *_out_length = b - a;
@@ -2102,7 +2415,8 @@ an empty block its opener's and a step more.
   Long as each of the neighbours a slot may take its indentation from is
 looked at in turn.
 */
-size_t d_cmake_doc_indent(
+size_t
+d_cmake_doc_indent(
     const struct dj_cmake_doc* _doc,
     size_t                     _before,
     char*                      _out,
@@ -2122,13 +2436,13 @@ size_t d_cmake_doc_indent(
     }
 
     const struct dj_cmake* const         cmake = &_doc->records;
-    const size_t                        at    =
+    const size_t                         at    =
         (_before < cmake->command_count) ? _before : cmake->command_count;
     const struct dj_cmake_command* const prior =
         (at > 0u) ? &cmake->commands[at - 1u] : NULL;
     const struct dj_cmake_command* const next  =
         (at < cmake->command_count) ? &cmake->commands[at] : NULL;
-    const size_t                        depth =
+    const size_t                         depth =
         (prior) ? (prior->depth + (d_internal_opens(prior) ? 1u : 0u)) : 0u;
 
     // a table of the neighbours: one before at the slot's depth, one after
@@ -2136,7 +2450,9 @@ size_t d_cmake_doc_indent(
     if ( (prior) &&
          (prior->depth == depth) )
     {
-        length = d_internal_indentation(_doc, prior, &from);
+        length = d_internal_indentation(_doc,
+                                        prior,
+                                        &from);
         text   = &_doc->text[from];
     }
     else if ( (next) &&
@@ -2144,22 +2460,32 @@ size_t d_cmake_doc_indent(
               (next->role != D_CMAKE_ROLE_CLOSE) &&
               (next->role != D_CMAKE_ROLE_BRANCH) )
     {
-        length = d_internal_indentation(_doc, next, &from);
+        length = d_internal_indentation(_doc,
+                                        next,
+                                        &from);
         text   = &_doc->text[from];
     }
     else if (prior)
     {
-        const char* unit   = NULL;
-        size_t      step   = 0;
-        const size_t outer = d_internal_indentation(_doc, prior, &from);
+        const char*  unit  = NULL;
+        size_t       step  = 0;
+        const size_t outer = d_internal_indentation(_doc,
+                                                    prior,
+                                                    &from);
 
-        d_internal_unit(_doc, &unit, &step);
+        d_internal_unit(_doc,
+                        &unit,
+                        &step);
 
         // the opener's, then a step, as far as there is room
         if ((outer + step) < _capacity)
         {
-            memcpy(_out, &_doc->text[from], outer);
-            memcpy(&_out[outer], unit, step);
+            memcpy(_out,
+                   &_doc->text[from],
+                   outer);
+            memcpy(&_out[outer],
+                   unit,
+                   step);
             _out[outer + step] = '\0';
 
             return outer + step;
@@ -2167,7 +2493,9 @@ size_t d_cmake_doc_indent(
     }
 
     length = (length < _capacity) ? length : (_capacity - 1u);
-    memcpy(_out, text, length);
+    memcpy(_out,
+           text,
+           length);
     _out[length] = '\0';
 
     return length;
@@ -2180,15 +2508,16 @@ a line of its own directly above it, and above that, with no blank line
 between; the command's own line when there is none.
 */
 static
-size_t d_internal_lead(
+size_t
+d_internal_lead(
     const struct dj_cmake_doc*     _doc,
     const struct dj_cmake_command* _command
 )
 {
     const struct dj_cmake* const cmake = &_doc->records;
-    size_t                      top   = _command->line;
-    size_t                      start = d_internal_line_start(_doc,
-                                                              _command->start);
+    size_t                       top   = _command->line;
+    size_t                       start = d_internal_line_start(_doc,
+                                                               _command->start);
 
     // the comments before the command, from the nearest up
     for (size_t at = cmake->comment_count; at > 0u; --at)
@@ -2205,7 +2534,8 @@ size_t d_internal_lead(
         if ( (comment->within != D_CMAKE_NONE)                           ||
              (comment->trailing)                                         ||
              ((comment->end_line + 1u) != top)                           ||
-             (!d_internal_starts_line(_doc, comment->start))             ||
+             (!d_internal_starts_line(_doc,
+                                      comment->start))             ||
              (!d_internal_at_line_end(_doc,
                                       d_internal_skip_blanks(_doc,
                                                              comment->end))) )
@@ -2214,7 +2544,8 @@ size_t d_internal_lead(
         }
 
         top   = comment->line;
-        start = d_internal_line_start(_doc, comment->start);
+        start = d_internal_line_start(_doc,
+                                      comment->start);
     }
 
     return start;
@@ -2228,7 +2559,8 @@ d_internal_same_values
 and value, of a command of another.
 */
 static
-bool d_internal_same_values(
+bool
+d_internal_same_values(
     const struct dj_cmake*         _left,
     const struct dj_cmake_command* _a,
     const struct dj_cmake*         _right,
@@ -2236,8 +2568,10 @@ bool d_internal_same_values(
 )
 {
     // the name and the count
-    if ( (!d_internal_same_text(&_left->text[_a->start], _a->name_length,
-                                &_right->text[_b->start], _b->name_length)) ||
+    if ( (!d_internal_same_text(&_left->text[_a->start],
+                                _a->name_length,
+                                &_right->text[_b->start],
+                                _b->name_length)) ||
          (_a->argument_count != _b->argument_count) )
     {
         return false;
@@ -2246,21 +2580,30 @@ bool d_internal_same_values(
     // each argument, by its kind and its value
     for (size_t at = 0; at < _a->argument_count; ++at)
     {
-        const struct dj_cmake_argument* const x =
+        const struct dj_cmake_argument* const x     =
             &_left->arguments[_a->first_argument + at];
-        const struct dj_cmake_argument* const y =
+        const struct dj_cmake_argument* const y     =
             &_right->arguments[_b->first_argument + at];
-        char* const one   = malloc((x->end - x->start) + 1u);
-        char* const other = malloc((y->end - y->start) + 1u);
-        bool        same  = ( (one) && (other) && (x->kind == y->kind) );
+        char* const                           one   = malloc((x->end - x->start) + 1u);
+        char* const                           other = malloc((y->end - y->start) + 1u);
+        bool                                  same  = ( (one)                &&
+                                                        (other)              &&
+                                                        (x->kind == y->kind) );
 
         // the values, compared
         if (same)
         {
-            const size_t a = d_cmake_value(_left, x, one);
-            const size_t b = d_cmake_value(_right, y, other);
+            const size_t a = d_cmake_value(_left,
+                                           x,
+                                           one);
+            const size_t b = d_cmake_value(_right,
+                                           y,
+                                           other);
 
-            same = d_internal_same_text(one, a, other, b);
+            same = d_internal_same_text(one,
+                                        a,
+                                        other,
+                                        b);
         }
 
         free(one);
@@ -2282,19 +2625,26 @@ d_internal_read_commands
 does not read, or holds no command.
 */
 static
-bool d_internal_read_commands(
+bool
+d_internal_read_commands(
     struct dj_cmake_doc* _doc,
     const char*          _text,
     struct dj_cmake*     _out
 )
 {
-    char why[256];
+    char why[256] = {0};
 
     // the text read as a file of its own
-    if (!d_cmake_read(_out, _text, strlen(_text), why, sizeof(why)))
+    if (!d_cmake_read(_out,
+                      _text,
+                      strlen(_text),
+                      why,
+                      sizeof(why)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not commands: %s", why);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not commands: %s",
+                       why);
         d_cmake_release(_out);
 
         return false;
@@ -2305,7 +2655,8 @@ bool d_internal_read_commands(
     {
         d_cmake_release(_out);
 
-        return d_internal_fail(_doc, "not commands: the text has none");
+        return d_internal_fail(_doc,
+                               "not commands: the text has none");
     }
 
     return true;
@@ -2318,7 +2669,8 @@ one does not read as written, or one replaced takes another part in its
 block than it took; NULL when they fit.
 */
 static
-const char* d_internal_misfit(
+const char*
+d_internal_misfit(
     const struct dj_cmake_doc*          _doc,
     const struct dj_internal_candidate* _candidate,
     size_t                              _first,
@@ -2335,7 +2687,9 @@ const char* d_internal_misfit(
             &_candidate->records.commands[_first + at];
 
         // a table of the misfits: read otherwise, or another part
-        if (!d_internal_same_values(&_candidate->records, b, _written,
+        if (!d_internal_same_values(&_candidate->records,
+                                    b,
+                                    _written,
                                     &_written->commands[at]))
         {
             return "the change does not read back as given";
@@ -2367,7 +2721,8 @@ and keeps it if the new commands there are `_written`'s and fit; a command
 replaced, `_same_role`, keeps the part it took in its block.
 */
 static
-bool d_internal_command_change(
+bool
+d_internal_command_change(
     struct dj_cmake_doc*   _doc,
     size_t                 _first,
     size_t                 _cut,
@@ -2379,12 +2734,17 @@ bool d_internal_command_change(
     size_t                 _length
 )
 {
-    struct dj_internal_candidate candidate;
-    const size_t                made = (_written) ? _written->command_count
+    struct dj_internal_candidate candidate = {0};
+    const size_t                 made      = (_written) ? _written->command_count
                                                   : 0u;
 
     // the splice
-    if (!d_internal_try(_doc, _start, _end, _splice, _length, &candidate))
+    if (!d_internal_try(_doc,
+                        _start,
+                        _end,
+                        _splice,
+                        _length,
+                        &candidate))
     {
         return false;
     }
@@ -2399,7 +2759,10 @@ bool d_internal_command_change(
     // and the commands made fit where they stand
     if (!why)
     {
-        why = d_internal_misfit(_doc, &candidate, _first, _written,
+        why = d_internal_misfit(_doc,
+                                &candidate,
+                                _first,
+                                _written,
                                 _same_role);
     }
 
@@ -2408,15 +2771,18 @@ bool d_internal_command_change(
     {
         d_internal_discard(&candidate);
 
-        return d_internal_fail(_doc, why);
+        return d_internal_fail(_doc,
+                               why);
     }
 
-    return d_internal_commit(_doc, &candidate);
+    return d_internal_commit(_doc,
+                             &candidate);
 }
 
 // 7.3    Changes
 //------------------------------------------------------------------------------
-bool d_cmake_doc_set_name(
+bool
+d_cmake_doc_set_name(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     const char*          _name
@@ -2430,50 +2796,68 @@ bool d_cmake_doc_set_name(
     }
 
     const struct dj_cmake_command* const command =
-        d_internal_command(&_doc->records, _command);
+        d_internal_command(&_doc->records,
+                           _command);
 
     // a command the file has
     if (!command)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no command %zu", _command + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no command %zu",
+                       _command + 1u);
 
         return false;
     }
 
     // a name
-    if (!d_cmake_is_name(_name, strlen(_name)))
+    if (!d_cmake_is_name(_name,
+                         strlen(_name)))
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not a command's name: %s", _name);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not a command's name: %s",
+                       _name);
 
         return false;
     }
 
     // the command as it will read, to compare with
-    const size_t             tail    = command->end - command->open;
-    const size_t             span    = strlen(_name);
+    const size_t              tail    = command->end - command->open;
+    const size_t              span    = strlen(_name);
     struct dj_internal_buffer written = { NULL, 0u, 0u, false };
-    struct dj_cmake           cmake;
+    struct dj_cmake           cmake   = {0};
 
-    (void)d_internal_add(&written, _name, span);
-    (void)d_internal_add(&written, &_doc->text[command->open], tail);
+    (void)d_internal_add(&written,
+                         _name,
+                         span);
+    (void)d_internal_add(&written,
+                         &_doc->text[command->open],
+                         tail);
 
     // read alone, as the command written
     if ( (written.failed) ||
-         (!d_internal_read_commands(_doc, written.text, &cmake)) )
+         (!d_internal_read_commands(_doc,
+                                    written.text,
+                                    &cmake)) )
     {
         d_internal_buffer_free(&written);
 
-        return (written.failed) ? d_internal_fail(_doc, "out of memory")
+        return (written.failed) ? d_internal_fail(_doc,
+                                                  "out of memory")
                                 : false;
     }
 
-    const bool kept = d_internal_command_change(_doc, _command, 1u, &cmake,
-                                                true, command->start,
+    const bool kept = d_internal_command_change(_doc,
+                                                _command,
+                                                1u,
+                                                &cmake,
+                                                true,
+                                                command->start,
                                                 command->start +
                                                     command->name_length,
-                                                _name, span);
+                                                _name,
+                                                span);
 
     d_cmake_release(&cmake);
     d_internal_buffer_free(&written);
@@ -2481,13 +2865,14 @@ bool d_cmake_doc_set_name(
     return kept;
 }
 
-bool d_cmake_doc_set_command(
+bool
+d_cmake_doc_set_command(
     struct dj_cmake_doc* _doc,
     size_t               _command,
     const char*          _text
 )
 {
-    struct dj_cmake cmake;
+    struct dj_cmake cmake = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -2497,19 +2882,24 @@ bool d_cmake_doc_set_command(
     }
 
     const struct dj_cmake_command* const command =
-        d_internal_command(&_doc->records, _command);
+        d_internal_command(&_doc->records,
+                           _command);
 
     // a command the file has
     if (!command)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no command %zu", _command + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no command %zu",
+                       _command + 1u);
 
         return false;
     }
 
     // the text, read alone
-    if (!d_internal_read_commands(_doc, _text, &cmake))
+    if (!d_internal_read_commands(_doc,
+                                  _text,
+                                  &cmake))
     {
         return false;
     }
@@ -2520,7 +2910,8 @@ bool d_cmake_doc_set_command(
                           (cmake.commands[0].end == span) );
 
     // no comment outside the command's own parentheses
-    for (size_t at = 0; (one) && (at < cmake.comment_count); ++at)
+    for (size_t at = 0; ( (one)                      &&
+                          (at < cmake.comment_count) ); ++at)
     {
         one = (cmake.comments[at].within == 0u);
     }
@@ -2529,15 +2920,23 @@ bool d_cmake_doc_set_command(
     if (!one)
     {
         d_cmake_release(&cmake);
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not one command: %s", _text);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not one command: %s",
+                       _text);
 
         return false;
     }
 
-    const bool kept = d_internal_command_change(_doc, _command, 1u, &cmake,
-                                                true, command->start,
-                                                command->end, _text, span);
+    const bool kept = d_internal_command_change(_doc,
+                                                _command,
+                                                1u,
+                                                &cmake,
+                                                true,
+                                                command->start,
+                                                command->end,
+                                                _text,
+                                                span);
 
     d_cmake_release(&cmake);
 
@@ -2550,7 +2949,8 @@ d_internal_inside
 comments that spans lines, where an indentation would change it.
 */
 static
-bool d_internal_inside(
+bool
+d_internal_inside(
     const struct dj_cmake* _cmake,
     size_t                 _at
 )
@@ -2587,7 +2987,8 @@ be indented and hold something: the indentation the text has of its own,
 which the file's takes the place of.
 */
 static
-size_t d_internal_margin(
+size_t
+d_internal_margin(
     const struct dj_cmake* _cmake,
     const char*            _text,
     size_t                 _length
@@ -2616,13 +3017,16 @@ size_t d_internal_margin(
 
         // a line that holds something, outside an argument
         if ( (held) &&
-             (!d_internal_inside(_cmake, line)) &&
+             (!d_internal_inside(_cmake,
+                                 line)) &&
              (blanks < margin) )
         {
             margin = blanks;
         }
 
-        const char* const feed = memchr(&_text[line], '\n', _length - line);
+        const char* const feed = memchr(&_text[line],
+                                        '\n',
+                                        _length - line);
 
         line = (feed) ? (size_t)(feed - _text) + 1u : _length;
     }
@@ -2638,7 +3042,8 @@ after the last, and one before the first when the file's last line has
 none.
 */
 static
-bool d_internal_lay_out(
+bool
+d_internal_lay_out(
     const struct dj_cmake*     _cmake,
     const char*                _text,
     const char*                _indent,
@@ -2647,21 +3052,27 @@ bool d_internal_lay_out(
 )
 {
     const size_t length = strlen(_text);
-    const size_t margin = d_internal_margin(_cmake, _text, length);
+    const size_t margin = d_internal_margin(_cmake,
+                                            _text,
+                                            length);
     size_t       line   = 0;
 
     // a line ending for a last line that has none
     if (_ending_first)
     {
-        (void)d_internal_add_char(_out, '\n');
+        (void)d_internal_add_char(_out,
+                                  '\n');
     }
 
     // each line, to the last that holds anything
     while (line < length)
     {
-        const char* const feed = memchr(&_text[line], '\n', length - line);
-        const size_t      end  = (feed) ? (size_t)(feed - _text) : length;
-        const bool        outside = !d_internal_inside(_cmake, line);
+        const char* const feed    = memchr(&_text[line],
+                                           '\n',
+                                           length - line);
+        const size_t      end     = (feed) ? (size_t)(feed - _text) : length;
+        const bool        outside = !d_internal_inside(_cmake,
+                                                       line);
         size_t            from    = line;
 
         // a line outside an argument: its margin off, the file's on, but
@@ -2674,12 +3085,17 @@ bool d_internal_lay_out(
             if ( (from < end) &&
                  (_text[from] != '\r') )
             {
-                (void)d_internal_add(_out, _indent, strlen(_indent));
+                (void)d_internal_add(_out,
+                                     _indent,
+                                     strlen(_indent));
             }
         }
 
-        (void)d_internal_add(_out, &_text[from], end - from);
-        (void)d_internal_add_char(_out, '\n');
+        (void)d_internal_add(_out,
+                             &_text[from],
+                             end - from);
+        (void)d_internal_add_char(_out,
+                                  '\n');
         line = end + 1u;
     }
 
@@ -2693,15 +3109,16 @@ lines inside an argument are left as they are; the place, the indentation
 and the line endings are then the file's.
   Long as the place is one of three, each found here.
 */
-bool d_cmake_doc_insert_commands(
+bool
+d_cmake_doc_insert_commands(
     struct dj_cmake_doc* _doc,
     size_t               _before,
     const char*          _text
 )
 {
-    struct dj_cmake           cmake;
-    struct dj_internal_buffer splice = { NULL, 0u, 0u, false };
-    char                     indent[256];
+    struct dj_cmake           cmake       = {0};
+    struct dj_internal_buffer splice      = { NULL, 0u, 0u, false };
+    char                      indent[256] = {0};
 
     // parameter validation first
     if ( (!_doc) ||
@@ -2715,14 +3132,18 @@ bool d_cmake_doc_insert_commands(
     // a place the file has: before a command, or after the last
     if (_before > count)
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no command %zu", _before + 1u);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no command %zu",
+                       _before + 1u);
 
         return false;
     }
 
     // the text, read alone
-    if (!d_internal_read_commands(_doc, _text, &cmake))
+    if (!d_internal_read_commands(_doc,
+                                  _text,
+                                  &cmake))
     {
         return false;
     }
@@ -2733,13 +3154,14 @@ bool d_cmake_doc_insert_commands(
     // command's line, or at the end of a file with none
     if (_before < count)
     {
-        at = d_internal_lead(_doc, &_doc->records.commands[_before]);
+        at = d_internal_lead(_doc,
+                             &_doc->records.commands[_before]);
     }
     else if (count > 0u)
     {
-        const struct dj_cmake_command* const last =
+        const struct dj_cmake_command* const last  =
             &_doc->records.commands[count - 1u];
-        const size_t                        after =
+        const size_t                         after =
             d_internal_skip_blanks(_doc,
                                    d_internal_comment_after(_doc,
                                                             D_CMAKE_NONE,
@@ -2747,25 +3169,41 @@ bool d_cmake_doc_insert_commands(
                                                             last->end));
 
         // past the line's ending; after the command, when more stands there
-        at = (d_internal_at_line_end(_doc, after))
-                 ? d_internal_past_line_end(_doc, after)
+        at = (d_internal_at_line_end(_doc,
+                                     after))
+                 ? d_internal_past_line_end(_doc,
+                                            after)
                  : last->end;
     }
 
-    (void)d_cmake_doc_indent(_doc, _before, indent, sizeof(indent));
+    (void)d_cmake_doc_indent(_doc,
+                             _before,
+                             indent,
+                             sizeof(indent));
 
-    const bool ending = ( (at > 0u) && (_doc->text[at - 1u] != '\n') );
-    const bool laid   = d_internal_lay_out(&cmake, _text, indent, ending,
+    const bool ending = ( (at > 0u)                     &&
+                          (_doc->text[at - 1u] != '\n') );
+    const bool laid   = d_internal_lay_out(&cmake,
+                                           _text,
+                                           indent,
+                                           ending,
                                            &splice);
-    const bool kept   = (laid) &&
-                        (d_internal_command_change(_doc, _before, 0u, &cmake,
-                                                   false, at, at, splice.text,
-                                                   splice.length));
+    const bool kept   = ( (laid)                                     &&
+                          (d_internal_command_change(_doc,
+                                                     _before,
+                                                     0u,
+                                                     &cmake,
+                                                     false,
+                                                     at,
+                                                     at,
+                                                     splice.text,
+                                                     splice.length)) );
 
     // memory that ran out says so
     if (!laid)
     {
-        (void)d_internal_fail(_doc, "out of memory");
+        (void)d_internal_fail(_doc,
+                              "out of memory");
     }
 
     d_cmake_release(&cmake);
@@ -2774,7 +3212,8 @@ bool d_cmake_doc_insert_commands(
     return kept;
 }
 
-bool d_cmake_doc_remove_commands(
+bool
+d_cmake_doc_remove_commands(
     struct dj_cmake_doc* _doc,
     size_t               _first,
     size_t               _last
@@ -2790,8 +3229,10 @@ bool d_cmake_doc_remove_commands(
     if ( (_first > _last) ||
          (_last >= _doc->records.command_count) )
     {
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "the file has no commands %zu to %zu", _first + 1u,
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "the file has no commands %zu to %zu",
+                       _first + 1u,
                        _last + 1u);
 
         return false;
@@ -2801,21 +3242,33 @@ bool d_cmake_doc_remove_commands(
         &_doc->records.commands[_first];
     const struct dj_cmake_command* const last  =
         &_doc->records.commands[_last];
-    const size_t                        after =
+    const size_t                         after =
         d_internal_skip_blanks(_doc,
-                               d_internal_comment_after(_doc, D_CMAKE_NONE,
+                               d_internal_comment_after(_doc,
+                                                        D_CMAKE_NONE,
                                                         last->end_line,
                                                         last->end));
-    const bool                          alone =
-        (d_internal_starts_line(_doc, first->start)) &&
-        (d_internal_at_line_end(_doc, after));
-    const size_t                        start =
-        (alone) ? d_internal_line_start(_doc, first->start) : first->start;
-    const size_t                        end   =
-        (alone) ? d_internal_past_line_end(_doc, after) : last->end;
+    const bool                           alone =
+        ( (d_internal_starts_line(_doc,
+                                  first->start)) &&
+          (d_internal_at_line_end(_doc,
+                                  after)) );
+    const size_t                         start =
+        (alone) ? d_internal_line_start(_doc,
+                                        first->start) : first->start;
+    const size_t                         end   =
+        (alone) ? d_internal_past_line_end(_doc,
+                                           after) : last->end;
 
-    return d_internal_command_change(_doc, _first, (_last - _first) + 1u,
-                                     NULL, false, start, end, "", 0u);
+    return d_internal_command_change(_doc,
+                                     _first,
+                                     (_last - _first) + 1u,
+                                     NULL,
+                                     false,
+                                     start,
+                                     end,
+                                     "",
+                                     0u);
 }
 
 
@@ -2826,9 +3279,9 @@ bool d_cmake_doc_remove_commands(
 enum dj_cmake_saved
 d_cmake_doc_save(
     struct dj_cmake_doc* _doc,
-    const char*         _path,
-    char*               _problem,
-    size_t              _capacity
+    const char*          _path,
+    char*                _problem,
+    size_t               _capacity
 )
 {
     size_t length = 0;
@@ -2836,27 +3289,35 @@ d_cmake_doc_save(
     // parameter validation first
     if (!_doc)
     {
-        (void)snprintf(_problem, _capacity, "no file to save");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no file to save");
 
         return D_CMAKE_SAVE_FAILED;
     }
 
-    const char* const path = ( (_path) && (_path[0] != '\0') ) ? _path
+    const char* const path = ( (_path)            &&
+                               (_path[0] != '\0') ) ? _path
                                                                : _doc->path;
 
     // somewhere to write it
     if (path[0] == '\0')
     {
-        (void)snprintf(_problem, _capacity, "the file has no path to save "
-                                            "to");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "the file has no path to save "
+                       "to");
 
         return D_CMAKE_SAVE_FAILED;
     }
 
-    char* const there = d_text_read(path, &length);
-    const bool  same  = (there) &&
-                        (d_internal_same_text(there, length, _doc->text,
-                                              _doc->length));
+    char* const there = d_text_read(path,
+                                    &length);
+    const bool  same  = ( (there)                              &&
+                          (d_internal_same_text(there,
+                                                length,
+                                                _doc->text,
+                                                _doc->length)) );
 
     free(there);
 
@@ -2869,12 +3330,18 @@ d_cmake_doc_save(
     // the directories it goes in
     if (!d_fs_make_parent(path))
     {
-        (void)snprintf(_problem, _capacity,
-                       "cannot make the directories of %s", path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot make the directories of %s",
+                       path);
 
         return D_CMAKE_SAVE_FAILED;
     }
 
-    return (d_text_write(path, _doc->text, _doc->length, _problem, _capacity))
+    return (d_text_write(path,
+                         _doc->text,
+                         _doc->length,
+                         _problem,
+                         _capacity))
                ? D_CMAKE_SAVE_WRITTEN : D_CMAKE_SAVE_FAILED;
 }

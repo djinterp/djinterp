@@ -69,7 +69,7 @@ enum dj_audit_kind
 // line on disk is what catches a node whose geometry has gone stale.
 struct dj_audit_claim
 {
-    enum dj_audit_kind  kind;
+    enum dj_audit_kind kind;
     size_t             head;      // 0-based start of the run
     size_t             run;       // its length on the line before
     const char*        expect;    // what the run should read; NULL to skip
@@ -87,7 +87,8 @@ struct dj_audit_claim
 
 // 2.1    Verification
 //------------------------------------------------------------------------------
-bool d_audit_verify(
+bool
+d_audit_verify(
     const char*                  _before,
     const char*                  _after,
     const struct dj_audit_claim* _claim,

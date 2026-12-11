@@ -26,19 +26,19 @@
 struct dj_internal_reader
 {
     struct dj_cmake* cmake;
-    const char*     text;
-    size_t          length;
-    size_t          at;
-    size_t          line;
-    size_t          line_start;
-    size_t          command_line;
-    size_t          last_line;
-    size_t          command_capacity;
-    size_t          argument_capacity;
-    size_t          comment_capacity;
-    char*           problem;
-    size_t          capacity;
-    bool            failed;
+    const char*      text;
+    size_t           length;
+    size_t           at;
+    size_t           line;
+    size_t           line_start;
+    size_t           command_line;
+    size_t           last_line;
+    size_t           command_capacity;
+    size_t           argument_capacity;
+    size_t           comment_capacity;
+    char*            problem;
+    size_t           capacity;
+    bool             failed;
 };
 
 /*
@@ -46,7 +46,8 @@ d_internal_fail
   Records where reading stopped and why; the first failure is the one kept.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_internal_reader* _reader,
     size_t                     _line,
     size_t                     _column,
@@ -64,9 +65,11 @@ bool d_internal_fail(
         if ( (_reader->problem) &&
              (_reader->capacity > 0u) )
         {
-            (void)snprintf(_reader->problem, _reader->capacity,
+            (void)snprintf(_reader->problem,
+                           _reader->capacity,
                            "line %lu, column %lu: %s",
-                           (unsigned long)_line, (unsigned long)_column,
+                           (unsigned long)_line,
+                           (unsigned long)_column,
                            _why);
         }
     }
@@ -79,13 +82,16 @@ d_internal_fail_here
   A failure at the reader's place.
 */
 static
-bool d_internal_fail_here(
+bool
+d_internal_fail_here(
     struct dj_internal_reader* _reader,
     const char*                _why
 )
 {
-    return d_internal_fail(_reader, _reader->line,
-                           (_reader->at - _reader->line_start) + 1u, _why);
+    return d_internal_fail(_reader,
+                           _reader->line,
+                           (_reader->at - _reader->line_start) + 1u,
+                           _why);
 }
 
 /*
@@ -93,7 +99,8 @@ d_internal_grow
   Makes room for one more record in an array of `_size`-byte records.
 */
 static
-bool d_internal_grow(
+bool
+d_internal_grow(
     void**  _array,
     size_t* _capacity,
     size_t  _count,
@@ -107,7 +114,8 @@ bool d_internal_grow(
     }
 
     const size_t wanted = (*_capacity == 0u) ? 16u : (*_capacity * 2u);
-    void* const  grown  = realloc(*_array, wanted * _size);
+    void* const  grown  = realloc(*_array,
+                                  wanted * _size);
 
     // the records so far stay where they were when memory runs out
     if (!grown)
@@ -126,7 +134,8 @@ d_internal_newline_length
   The length of the line ending at `_at`: 1 for LF, 2 for CR LF, 0 for none.
 */
 static
-size_t d_internal_newline_length(
+size_t
+d_internal_newline_length(
     const struct dj_internal_reader* _reader,
     size_t                           _at
 )
@@ -154,11 +163,13 @@ d_internal_take_newline
   Moves past the line ending at the reader's place, if there is one.
 */
 static
-bool d_internal_take_newline(
+bool
+d_internal_take_newline(
     struct dj_internal_reader* _reader
 )
 {
-    const size_t span = d_internal_newline_length(_reader, _reader->at);
+    const size_t span = d_internal_newline_length(_reader,
+                                                  _reader->at);
 
     // nothing ends here
     if (span == 0u)
@@ -184,7 +195,8 @@ d_internal_is_space
   Space between elements: a blank, a tab, or a CR that ends no line.
 */
 static
-bool d_internal_is_space(
+bool
+d_internal_is_space(
     const struct dj_internal_reader* _reader,
     size_t                           _at
 )
@@ -194,7 +206,8 @@ bool d_internal_is_space(
     return ( (byte == ' ')  ||
              (byte == '\t') ||
              ( (byte == '\r') &&
-               (d_internal_newline_length(_reader, _at) == 0u) ) );
+               (d_internal_newline_length(_reader,
+                                          _at) == 0u) ) );
 }
 
 /*
@@ -202,13 +215,15 @@ d_internal_skip_space
   Moves past blanks and tabs, never past a line ending.
 */
 static
-void d_internal_skip_space(
+void
+d_internal_skip_space(
     struct dj_internal_reader* _reader
 )
 {
     // past every blank and lone CR
     while ( (_reader->at < _reader->length) &&
-            (d_internal_is_space(_reader, _reader->at)) )
+            (d_internal_is_space(_reader,
+                                 _reader->at)) )
     {
         _reader->at++;
     }
@@ -222,7 +237,8 @@ d_internal_bracket_open
 no bracket opens there.
 */
 static
-long d_internal_bracket_open(
+long
+d_internal_bracket_open(
     const struct dj_internal_reader* _reader,
     size_t                           _at
 )
@@ -261,7 +277,8 @@ number of `=` and `]`, counting the lines it spans.  The opening's length is
 the element holding it begins.
 */
 static
-bool d_internal_bracket_body(
+bool
+d_internal_bracket_body(
     struct dj_internal_reader* _reader,
     size_t                     _equals,
     size_t                     _line,
@@ -307,7 +324,10 @@ bool d_internal_bracket_body(
         _reader->at++;
     }
 
-    return d_internal_fail(_reader, _line, _column, _what);
+    return d_internal_fail(_reader,
+                           _line,
+                           _column,
+                           _what);
 }
 
 /*
@@ -316,18 +336,19 @@ d_internal_comment
 directly after it, a line comment to the end of the line otherwise.
 */
 static
-bool d_internal_comment(
+bool
+d_internal_comment(
     struct dj_internal_reader* _reader,
     size_t                     _within,
     bool                       _trailing
 )
 {
     struct dj_cmake* const cmake  = _reader->cmake;
-    const size_t          start  = _reader->at;
-    const size_t          line   = _reader->line;
-    const size_t          column = (start - _reader->line_start) + 1u;
-    const long            equals = d_internal_bracket_open(_reader,
-                                                           start + 1u);
+    const size_t           start  = _reader->at;
+    const size_t           line   = _reader->line;
+    const size_t           column = (start - _reader->line_start) + 1u;
+    const long             equals = d_internal_bracket_open(_reader,
+                                                            start + 1u);
 
     // a bracket comment runs to its closing bracket, across lines
     if (equals >= 0)
@@ -335,7 +356,10 @@ bool d_internal_comment(
         _reader->at++;
 
         // the body, up to its own closing
-        if (!d_internal_bracket_body(_reader, (size_t)equals, line, column,
+        if (!d_internal_bracket_body(_reader,
+                                     (size_t)equals,
+                                     line,
+                                     column,
                                      "the bracket comment is never closed"))
         {
             return false;
@@ -345,7 +369,8 @@ bool d_internal_comment(
     {
         // a line comment runs to the line's end, which it leaves
         while ( (_reader->at < _reader->length) &&
-                (d_internal_newline_length(_reader, _reader->at) == 0u) )
+                (d_internal_newline_length(_reader,
+                                           _reader->at) == 0u) )
         {
             _reader->at++;
         }
@@ -353,10 +378,12 @@ bool d_internal_comment(
 
     // the comment is recorded once it is whole
     if (!d_internal_grow((void**)&cmake->comments,
-                         &_reader->comment_capacity, cmake->comment_count,
+                         &_reader->comment_capacity,
+                         cmake->comment_count,
                          sizeof(*cmake->comments)))
     {
-        return d_internal_fail_here(_reader, "out of memory");
+        return d_internal_fail_here(_reader,
+                                    "out of memory");
     }
 
     struct dj_cmake_comment* const comment =
@@ -380,26 +407,29 @@ bool d_internal_comment(
 d_internal_add_argument
   Records the argument from `_start` to the reader's place.
 */
-static bool
+static
+bool
 d_internal_add_argument(
     struct dj_internal_reader*  _reader,
     enum dj_cmake_argument_kind _kind,
-    size_t                     _start,
-    size_t                     _line,
-    size_t                     _column,
-    char                       _paren,
-    bool                       _legacy,
-    size_t                     _equals
+    size_t                      _start,
+    size_t                      _line,
+    size_t                      _column,
+    char                        _paren,
+    bool                        _legacy,
+    size_t                      _equals
 )
 {
     struct dj_cmake* const cmake = _reader->cmake;
 
     // the argument is recorded once it is whole
     if (!d_internal_grow((void**)&cmake->arguments,
-                         &_reader->argument_capacity, cmake->argument_count,
+                         &_reader->argument_capacity,
+                         cmake->argument_count,
                          sizeof(*cmake->arguments)))
     {
-        return d_internal_fail_here(_reader, "out of memory");
+        return d_internal_fail_here(_reader,
+                                    "out of memory");
     }
 
     struct dj_cmake_argument* const argument =
@@ -426,7 +456,8 @@ d_internal_quoted
 to the next `"` no backslash escapes.
 */
 static
-bool d_internal_quoted(
+bool
+d_internal_quoted(
     struct dj_internal_reader* _reader
 )
 {
@@ -461,8 +492,14 @@ bool d_internal_quoted(
         {
             _reader->at++;
 
-            return d_internal_add_argument(_reader, D_CMAKE_QUOTED, start,
-                                           line, column, '\0', false, 0u);
+            return d_internal_add_argument(_reader,
+                                           D_CMAKE_QUOTED,
+                                           start,
+                                           line,
+                                           column,
+                                           '\0',
+                                           false,
+                                           0u);
         }
 
         // a line ending inside the quotes is the file's
@@ -472,7 +509,9 @@ bool d_internal_quoted(
         }
     }
 
-    return d_internal_fail(_reader, line, column,
+    return d_internal_fail(_reader,
+                           line,
+                           column,
                            "the quoted argument is never closed");
 }
 
@@ -482,15 +521,18 @@ d_internal_ends_unquoted
 a parenthesis, or a comment's `#`.
 */
 static
-bool d_internal_ends_unquoted(
+bool
+d_internal_ends_unquoted(
     const struct dj_internal_reader* _reader,
     size_t                           _at
 )
 {
     const char byte = _reader->text[_at];
 
-    return ( (d_internal_is_space(_reader, _at))              ||
-             (d_internal_newline_length(_reader, _at) != 0u)  ||
+    return ( (d_internal_is_space(_reader,
+                                  _at))              ||
+             (d_internal_newline_length(_reader,
+                                        _at) != 0u)  ||
              (byte == '(')                                    ||
              (byte == ')')                                    ||
              (byte == '#') );
@@ -504,7 +546,8 @@ one, `-Da="b c"`, keeps its quotes and may hold space, and a make variable,
   Long as the scanner is one loop, each byte that matters handled in turn.
 */
 static
-bool d_internal_unquoted(
+bool
+d_internal_unquoted(
     struct dj_internal_reader* _reader
 )
 {
@@ -515,7 +558,8 @@ bool d_internal_unquoted(
 
     // each byte until what ends an unquoted argument
     while ( (_reader->at < _reader->length) &&
-            (!d_internal_ends_unquoted(_reader, _reader->at)) )
+            (!d_internal_ends_unquoted(_reader,
+                                       _reader->at)) )
     {
         const char byte = _reader->text[_reader->at];
 
@@ -565,7 +609,8 @@ bool d_internal_unquoted(
             if ( (_reader->at >= _reader->length) ||
                  (_reader->text[_reader->at] != '"') )
             {
-                return d_internal_fail(_reader, line,
+                return d_internal_fail(_reader,
+                                       line,
                                        (opened - _reader->line_start) + 1u,
                                        "a quoted run in an unquoted "
                                        "argument is never closed");
@@ -609,8 +654,14 @@ bool d_internal_unquoted(
         _reader->at++;
     }
 
-    return d_internal_add_argument(_reader, D_CMAKE_UNQUOTED, start, line,
-                                   column, '\0', legacy, 0u);
+    return d_internal_add_argument(_reader,
+                                   D_CMAKE_UNQUOTED,
+                                   start,
+                                   line,
+                                   column,
+                                   '\0',
+                                   legacy,
+                                   0u);
 }
 
 /*
@@ -618,12 +669,15 @@ d_internal_is_name_start
   Whether a byte begins a command's name.
 */
 static
-bool d_internal_is_name_start(
+bool
+d_internal_is_name_start(
     char _byte
 )
 {
-    return ( ( (_byte >= 'A') && (_byte <= 'Z') ) ||
-             ( (_byte >= 'a') && (_byte <= 'z') ) ||
+    return ( ( (_byte >= 'A') &&
+               (_byte <= 'Z') ) ||
+             ( (_byte >= 'a') &&
+               (_byte <= 'z') ) ||
              (_byte == '_') );
 }
 
@@ -635,14 +689,15 @@ comments among them.
 opens with, and a command refused is taken back whole.
 */
 static
-bool d_internal_command(
+bool
+d_internal_command(
     struct dj_internal_reader* _reader
 )
 {
     struct dj_cmake* const cmake  = _reader->cmake;
-    const size_t          start  = _reader->at;
-    const size_t          line   = _reader->line;
-    const size_t          column = (start - _reader->line_start) + 1u;
+    const size_t           start  = _reader->at;
+    const size_t           line   = _reader->line;
+    const size_t           column = (start - _reader->line_start) + 1u;
 
     // the name is letters, digits and underscores
     while ( (_reader->at < _reader->length)                         &&
@@ -667,15 +722,19 @@ bool d_internal_command(
 
     // room for one more command
     if (!d_internal_grow((void**)&cmake->commands,
-                         &_reader->command_capacity, cmake->command_count,
+                         &_reader->command_capacity,
+                         cmake->command_count,
                          sizeof(*cmake->commands)))
     {
-        return d_internal_fail_here(_reader, "out of memory");
+        return d_internal_fail_here(_reader,
+                                    "out of memory");
     }
 
     const size_t which = cmake->command_count++;
 
-    memset(&cmake->commands[which], 0, sizeof(cmake->commands[which]));
+    memset(&cmake->commands[which],
+           0,
+           sizeof(cmake->commands[which]));
     cmake->commands[which].start          = start;
     cmake->commands[which].name_length    = name_end - start;
     cmake->commands[which].open           = _reader->at;
@@ -705,7 +764,9 @@ bool d_internal_command(
         // the file must not end inside the argument list
         if (_reader->at >= _reader->length)
         {
-            ok = d_internal_fail(_reader, line, column,
+            ok = d_internal_fail(_reader,
+                                 line,
+                                 column,
                                  "the command's `(` is never closed");
             break;
         }
@@ -715,7 +776,8 @@ bool d_internal_command(
         // a comment among the arguments belongs to the command
         if (byte == '#')
         {
-            ok = d_internal_comment(_reader, which,
+            ok = d_internal_comment(_reader,
+                                    which,
                                     (_reader->last_line == _reader->line));
 
             // a comment that could not be read ends the list
@@ -746,27 +808,41 @@ bool d_internal_command(
 
             nesting = (byte == '(') ? (nesting + 1u) : (nesting - 1u);
             _reader->at++;
-            ok = d_internal_add_argument(_reader, D_CMAKE_UNQUOTED, paren_at,
-                                         arg_line, arg_column, byte, false,
+            ok = d_internal_add_argument(_reader,
+                                         D_CMAKE_UNQUOTED,
+                                         paren_at,
+                                         arg_line,
+                                         arg_column,
+                                         byte,
+                                         false,
                                          0u);
         }
         else if (byte == '"')
         {
             ok = d_internal_quoted(_reader);
         }
-        else if (d_internal_bracket_open(_reader, _reader->at) >= 0)
+        else if (d_internal_bracket_open(_reader,
+                                         _reader->at) >= 0)
         {
             const size_t bracket_at = _reader->at;
             const size_t equals     =
-                (size_t)d_internal_bracket_open(_reader, _reader->at);
+                (size_t)d_internal_bracket_open(_reader,
+                                                _reader->at);
 
-            ok = ( (d_internal_bracket_body(_reader, equals, arg_line,
+            ok = ( (d_internal_bracket_body(_reader,
+                                            equals,
+                                            arg_line,
                                             arg_column,
                                             "the bracket argument is never "
                                             "closed")) &&
-                   (d_internal_add_argument(_reader, D_CMAKE_BRACKET,
-                                            bracket_at, arg_line, arg_column,
-                                            '\0', false, equals)) );
+                   (d_internal_add_argument(_reader,
+                                            D_CMAKE_BRACKET,
+                                            bracket_at,
+                                            arg_line,
+                                            arg_column,
+                                            '\0',
+                                            false,
+                                            equals)) );
         }
         else
         {
@@ -815,7 +891,8 @@ d_internal_classify
   The block a command's name opens, branches or closes, if any.
 */
 static
-void d_internal_classify(
+void
+d_internal_classify(
     const struct dj_cmake*   _cmake,
     struct dj_cmake_command* _command
 )
@@ -824,7 +901,7 @@ void d_internal_classify(
     //   struct: one name that takes part in a block, and the part it takes.
     struct dj_internal_block_name
     {
-        const char*        name;
+        const char*         name;
         enum dj_cmake_block block;
         enum dj_cmake_role  role;
     };
@@ -851,7 +928,9 @@ void d_internal_classify(
     for (size_t at = 0; at < (sizeof(names) / sizeof(names[0])); ++at)
     {
         // the first name that matches is the command's part
-        if (d_cmake_is(_cmake, _command, names[at].name))
+        if (d_cmake_is(_cmake,
+                       _command,
+                       names[at].name))
         {
             _command->block = names[at].block;
             _command->role  = names[at].role;
@@ -872,7 +951,8 @@ a closer with no such block is unpaired, as is a branch outside an if.
 takes.
 */
 static
-bool d_internal_pair(
+bool
+d_internal_pair(
     struct dj_cmake* _cmake
 )
 {
@@ -891,7 +971,8 @@ bool d_internal_pair(
     {
         struct dj_cmake_command* const command = &_cmake->commands[at];
 
-        d_internal_classify(_cmake, command);
+        d_internal_classify(_cmake,
+                            command);
         command->depth = depth;
 
         // an opener holds what follows it, until its closer
@@ -965,7 +1046,8 @@ space and comments.
   Long as the reader is set up, run over the file, and its counts settled,
 each a step.
 */
-bool d_cmake_read(
+bool
+d_cmake_read(
     struct dj_cmake* _out,
     const char*      _text,
     size_t           _length,
@@ -979,7 +1061,9 @@ bool d_cmake_read(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->text   = (_text) ? _text : "";
     _out->length = (_text) ? _length : 0u;
 
@@ -990,9 +1074,11 @@ bool d_cmake_read(
         _problem[0] = '\0';
     }
 
-    struct dj_internal_reader reader;
+    struct dj_internal_reader reader = {0};
 
-    memset(&reader, 0, sizeof(reader));
+    memset(&reader,
+           0,
+           sizeof(reader));
     reader.cmake    = _out;
     reader.text     = _out->text;
     reader.length   = _out->length;
@@ -1028,14 +1114,15 @@ bool d_cmake_read(
         }
 
         const char byte          = reader.text[reader.at];
-        const bool after_command = (_out->command_count > 0u) &&
-                                   (reader.command_line == reader.line);
+        const bool after_command = ( (_out->command_count > 0u)           &&
+                                     (reader.command_line == reader.line) );
 
         // a comment, wherever on its line it stands
         if (byte == '#')
         {
             // a comment that could not be read ends the file
-            if (!d_internal_comment(&reader, D_CMAKE_NONE,
+            if (!d_internal_comment(&reader,
+                                    D_CMAKE_NONE,
                                     (reader.last_line == reader.line)))
             {
                 break;
@@ -1076,7 +1163,8 @@ bool d_cmake_read(
     // an out-of-memory failure in pairing is still a failure
     if (!d_internal_pair(_out))
     {
-        (void)d_internal_fail_here(&reader, "out of memory");
+        (void)d_internal_fail_here(&reader,
+                                   "out of memory");
     }
 
     return !reader.failed;
@@ -1086,7 +1174,8 @@ bool d_cmake_read(
 d_cmake_release
   Frees the arrays; the text was never the reader's.
 */
-void d_cmake_release(
+void
+d_cmake_release(
     struct dj_cmake* _cmake
 )
 {
@@ -1099,7 +1188,9 @@ void d_cmake_release(
     free(_cmake->commands);
     free(_cmake->arguments);
     free(_cmake->comments);
-    memset(_cmake, 0, sizeof(*_cmake));
+    memset(_cmake,
+           0,
+           sizeof(*_cmake));
 
     return;
 }
@@ -1109,7 +1200,8 @@ d_cmake_generated
   CMake's own files say so on their first line; the tree's generators say so
 anywhere near the top.
 */
-bool d_cmake_generated(
+bool
+d_cmake_generated(
     const char* _text,
     size_t      _length
 )
@@ -1138,7 +1230,9 @@ bool d_cmake_generated(
 
         // CMake's marker opens the file
         if ( (_length >= span) &&
-             (memcmp(_text, firsts[at], span) == 0) )
+             (memcmp(_text,
+                     firsts[at],
+                     span) == 0) )
         {
             return true;
         }
@@ -1151,7 +1245,9 @@ bool d_cmake_generated(
     for (size_t at = 0; (at + span) <= window; ++at)
     {
         // the tree's marker may stand anywhere near the top
-        if (memcmp(&_text[at], marker, span) == 0)
+        if (memcmp(&_text[at],
+                   marker,
+                   span) == 0)
         {
             return true;
         }
@@ -1164,7 +1260,8 @@ bool d_cmake_generated(
 d_cmake_is
   ASCII case folding, which is all a CMake name can hold.
 */
-bool d_cmake_is(
+bool
+d_cmake_is(
     const struct dj_cmake*         _cmake,
     const struct dj_cmake_command* _command,
     const char*                    _name
@@ -1192,9 +1289,11 @@ bool d_cmake_is(
         char left  = _cmake->text[_command->start + at];
         char right = _name[at];
 
-        left  = ( (left >= 'A') && (left <= 'Z') )
+        left  = ( (left >= 'A') &&
+                  (left <= 'Z') )
               ? (char)(left - 'A' + 'a') : left;
-        right = ( (right >= 'A') && (right <= 'Z') )
+        right = ( (right >= 'A') &&
+                  (right <= 'Z') )
               ? (char)(right - 'A' + 'a') : right;
 
         // one letter apart is apart
@@ -1240,7 +1339,8 @@ says so, for the list division that reads it later.
   Long as it is a table of the escapes, each a line or two.
 */
 static
-size_t d_internal_unescape(
+size_t
+d_internal_unescape(
     const char* _raw,
     size_t      _length,
     bool        _quoted,
@@ -1286,9 +1386,12 @@ size_t d_internal_unescape(
             continue;
         }
 
-        const bool alnum = ( ( (next >= 'A') && (next <= 'Z') ) ||
-                             ( (next >= 'a') && (next <= 'z') ) ||
-                             ( (next >= '0') && (next <= '9') ) );
+        const bool alnum = ( ( (next >= 'A') &&
+                               (next <= 'Z') ) ||
+                             ( (next >= 'a') &&
+                               (next <= 'z') ) ||
+                             ( (next >= '0') &&
+                               (next <= '9') ) );
 
         // the three encoded characters; `\;`, which a quoted argument keeps
         // and an unquoted one reads as the `;` it keeps from dividing it;
@@ -1334,7 +1437,8 @@ d_cmake_value
   The argument as CMake reads it, before expansion.
   Long as each of the three kinds is read here.
 */
-size_t d_cmake_value(
+size_t
+d_cmake_value(
     const struct dj_cmake*          _cmake,
     const struct dj_cmake_argument* _argument,
     char*                           _out
@@ -1390,13 +1494,20 @@ size_t d_cmake_value(
     }
     else if (_argument->kind == D_CMAKE_QUOTED)
     {
-        used = (length >= 2u) ? d_internal_unescape(&raw[1], length - 2u,
-                                                    true, false, _out)
+        used = (length >= 2u) ? d_internal_unescape(&raw[1],
+                                                    length - 2u,
+                                                    true,
+                                                    false,
+                                                    _out)
                               : 0u;
     }
     else
     {
-        used = d_internal_unescape(raw, length, false, false, _out);
+        used = d_internal_unescape(raw,
+                                   length,
+                                   false,
+                                   false,
+                                   _out);
     }
 
     _out[used] = '\0';
@@ -1408,7 +1519,8 @@ size_t d_cmake_value(
 d_cmake_passed
   An unquoted argument's text, decoded but for `\;`; any other's value.
 */
-size_t d_cmake_passed(
+size_t
+d_cmake_passed(
     const struct dj_cmake*          _cmake,
     const struct dj_cmake_argument* _argument,
     char*                           _out
@@ -1425,12 +1537,16 @@ size_t d_cmake_passed(
     // a quoted or a bracket argument is passed whole, as its value
     if (_argument->kind != D_CMAKE_UNQUOTED)
     {
-        return d_cmake_value(_cmake, _argument, _out);
+        return d_cmake_value(_cmake,
+                             _argument,
+                             _out);
     }
 
     const size_t used = d_internal_unescape(&_cmake->text[_argument->start],
                                             _argument->end - _argument->start,
-                                            false, true, _out);
+                                            false,
+                                            true,
+                                            _out);
 
     _out[used] = '\0';
 
@@ -1445,7 +1561,8 @@ so a `]` before any `[` leaves the count below none and divides nothing
 more.  A list with no `;` is one item as it stands, its backslashes and all.
   Long as the four bytes that matter are each handled in the one loop.
 */
-size_t d_cmake_list_items(
+size_t
+d_cmake_list_items(
     const char* _list,
     size_t      _length,
     bool        _keep_empty,
@@ -1474,7 +1591,9 @@ size_t d_cmake_list_items(
     }
 
     // a `;` anywhere is what makes the text more than one item
-    divided = (memchr(_list, ';', _length) != NULL);
+    divided = (memchr(_list,
+                      ';',
+                      _length) != NULL);
 
     // each byte, by what it does to the list
     for (size_t at = 0; at < _length; ++at)
@@ -1542,7 +1661,8 @@ size_t d_cmake_list_items(
 d_cmake_is_name
   `[A-Za-z_][A-Za-z0-9_]*`, as cmake-language(7) gives an identifier.
 */
-bool d_cmake_is_name(
+bool
+d_cmake_is_name(
     const char* _text,
     size_t      _length
 )
@@ -1558,14 +1678,18 @@ bool d_cmake_is_name(
     for (size_t at = 0; at < _length; ++at)
     {
         const char c     = _text[at];
-        const bool alpha = ( ( (c >= 'A') && (c <= 'Z') ) ||
-                             ( (c >= 'a') && (c <= 'z') ) ||
+        const bool alpha = ( ( (c >= 'A') &&
+                               (c <= 'Z') ) ||
+                             ( (c >= 'a') &&
+                               (c <= 'z') ) ||
                              (c == '_') );
-        const bool digit = ( (c >= '0') && (c <= '9') );
+        const bool digit = ( (c >= '0') &&
+                             (c <= '9') );
 
         // a letter or `_` anywhere, a digit past the first
-        if ( (!alpha) &&
-             ( (!digit) || (at == 0u) ) )
+        if ( (!alpha)       &&
+             ( (!digit)   ||
+               (at == 0u) ) )
         {
             return false;
         }
@@ -1581,7 +1705,8 @@ one that ends, escapes or quotes, not `;`, which would divide it, and not a
 control character.
 */
 static
-bool d_internal_plain(
+bool
+d_internal_plain(
     char _c
 )
 {
@@ -1603,7 +1728,8 @@ d_internal_fence
 and `]` stands in its value.
 */
 static
-size_t d_internal_fence(
+size_t
+d_internal_fence(
     const char* _value,
     size_t      _length
 )
@@ -1616,7 +1742,8 @@ size_t d_internal_fence(
         bool found = false;
 
         // a closing of this many `=` anywhere in the value
-        for (size_t at = 0; (!found) && ((at + equals + 1u) < _length); ++at)
+        for (size_t at = 0; ( (!found)                       &&
+                              ((at + equals + 1u) < _length) ); ++at)
         {
             size_t run = 0;
 
@@ -1651,10 +1778,10 @@ be is refused rather than written another way.
 */
 char*
 d_cmake_write(
-    const char*                _value,
-    size_t                     _length,
+    const char*                 _value,
+    size_t                      _length,
     enum dj_cmake_argument_kind _kind,
-    size_t*                    _out_length
+    size_t*                     _out_length
 )
 {
     const char* const value = (_value) ? _value : "";
@@ -1672,7 +1799,8 @@ d_cmake_write(
                        (value[0] != '=') );
 
         // each byte, plain
-        for (size_t at = 0; (plain) && (at < span); ++at)
+        for (size_t at = 0; ( (plain)     &&
+                              (at < span) ); ++at)
         {
             plain = d_internal_plain(value[at]);
         }
@@ -1682,7 +1810,9 @@ d_cmake_write(
         // the value as it stands
         if (out)
         {
-            memcpy(out, value, span);
+            memcpy(out,
+                   value,
+                   span);
             used = span;
         }
     }
@@ -1723,13 +1853,15 @@ d_cmake_write(
     }
     else
     {
-        const size_t equals = d_internal_fence(value, span);
+        const size_t equals = d_internal_fence(value,
+                                               span);
         const bool   lead   = ( (span > 0u) &&
                                 (value[0] == '\n') );
         bool         crlf   = false;
 
         // a CR LF in the value would read back as LF
-        for (size_t at = 0; (!crlf) && ((at + 1u) < span); ++at)
+        for (size_t at = 0; ( (!crlf)            &&
+                              ((at + 1u) < span) ); ++at)
         {
             crlf = ( (value[at] == '\r') &&
                      (value[at + 1u] == '\n') );
@@ -1742,7 +1874,9 @@ d_cmake_write(
         if (out)
         {
             out[used++] = '[';
-            memset(&out[used], '=', equals);
+            memset(&out[used],
+                   '=',
+                   equals);
             used        += equals;
             out[used++] = '[';
 
@@ -1752,10 +1886,14 @@ d_cmake_write(
                 out[used++] = '\n';
             }
 
-            memcpy(&out[used], value, span);
+            memcpy(&out[used],
+                   value,
+                   span);
             used        += span;
             out[used++] = ']';
-            memset(&out[used], '=', equals);
+            memset(&out[used],
+                   '=',
+                   equals);
             used        += equals;
             out[used++] = ']';
         }
@@ -1780,16 +1918,21 @@ d_cmake_write(
 d_cmake_write_any
   Unquoted when the value can be, quoted otherwise.
 */
-char* d_cmake_write_any(
+char*
+d_cmake_write_any(
     const char* _value,
     size_t      _length,
     size_t*     _out_length
 )
 {
-    char* const plain = d_cmake_write(_value, _length, D_CMAKE_UNQUOTED,
+    char* const plain = d_cmake_write(_value,
+                                      _length,
+                                      D_CMAKE_UNQUOTED,
                                       _out_length);
 
     return (plain) ? plain
-                   : d_cmake_write(_value, _length, D_CMAKE_QUOTED,
+                   : d_cmake_write(_value,
+                                   _length,
+                                   D_CMAKE_QUOTED,
                                    _out_length);
 }

@@ -26,8 +26,8 @@
 #include <stdlib.h>  // malloc, realloc, free, qsort
 #include <string.h>  // memcpy, memset, strcmp, strlen, strchr, strrchr
 // djinterp
-#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"               // dj_awk_host_function
-#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"      // d_msvs_guid
+#include "../../../../../../inc/djinterp/tools/dawk/dhost.h"  // dj_awk_host_function
+#include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // d_msvs_guid
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // dj_msvs_doc
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
@@ -56,9 +56,9 @@
 struct dj_host_sln
 {
     struct dj_msvs_doc** solutions;
-    size_t              count;
-    size_t              capacity;
-    char                error[512];
+    size_t               count;
+    size_t               capacity;
+    char                 error[512];
 };
 
 // 1.1.2
@@ -81,15 +81,19 @@ d_internal_text, d_internal_number
 is 0, which names nothing.
 */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
 static
-size_t d_internal_number(
+size_t
+d_internal_number(
     struct dj_awk_value* _value
 )
 {
@@ -109,13 +113,17 @@ d_internal_copy_arg
   An argument's text into a buffer of the caller's, cut to fit.
 */
 static
-void d_internal_copy_arg(
+void
+d_internal_copy_arg(
     struct dj_awk_value* _value,
     char*                _out,
     size_t               _capacity
 )
 {
-    (void)snprintf(_out, _capacity, "%s", d_internal_text(_value));
+    (void)snprintf(_out,
+                   _capacity,
+                   "%s",
+                   d_internal_text(_value));
 
     return;
 }
@@ -126,15 +134,20 @@ d_internal_fail
 why.
 */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_host_sln*  _host,
     struct dj_awk_value* _out,
     const char*          _why
 )
 {
-    (void)snprintf(_host->error, sizeof(_host->error), "%s",
-                   ( (_why) && (_why[0] != '\0') ) ? _why : "failed");
-    d_awk_value_set_number(_out, -1.0);
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "%s",
+                   ( (_why)            &&
+                     (_why[0] != '\0') ) ? _why : "failed");
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
@@ -144,7 +157,8 @@ d_internal_solution
   The solution a number names, or NULL.
 */
 static
-struct dj_msvs_doc* d_internal_solution(
+struct dj_msvs_doc*
+d_internal_solution(
     const struct dj_host_sln* _host,
     struct dj_awk_value*      _value
 )
@@ -168,7 +182,8 @@ it: `\` or `/` between its names, with or without one at either end; ""
 for the top.
 */
 static
-void d_internal_folder_of(
+void
+d_internal_folder_of(
     const char* _folder,
     char*       _out,
     size_t      _capacity
@@ -223,7 +238,8 @@ d_internal_project_at
   The index of the project with a path, or D_MSVS_NONE.
 */
 static
-size_t d_internal_project_at(
+size_t
+d_internal_project_at(
     const struct dj_msvs* _records,
     const char*           _path
 )
@@ -232,7 +248,8 @@ size_t d_internal_project_at(
     for (size_t at = 0; at < _records->project_count; ++at)
     {
         // paths compare as Visual Studio compares them
-        if (d_msvs_compare_paths(_records->projects[at].path, _path) == 0)
+        if (d_msvs_compare_paths(_records->projects[at].path,
+                                 _path) == 0)
         {
             return at;
         }
@@ -247,7 +264,8 @@ d_internal_folder_at
 D_MSVS_NONE.
 */
 static
-size_t d_internal_folder_at(
+size_t
+d_internal_folder_at(
     const struct dj_msvs* _records,
     const char*           _folder
 )
@@ -256,7 +274,8 @@ size_t d_internal_folder_at(
     for (size_t at = 0; at < _records->folder_count; ++at)
     {
         // folders compare as paths do
-        if (d_msvs_compare_paths(_records->folders[at].path, _folder) == 0)
+        if (d_msvs_compare_paths(_records->folders[at].path,
+                                 _folder) == 0)
         {
             return at;
         }
@@ -270,13 +289,17 @@ d_internal_upper
   A GUID as a .sln writes one: upper case, in braces.
 */
 static
-void d_internal_upper(
+void
+d_internal_upper(
     const char* _guid,
     char*       _out,
     size_t      _capacity
 )
 {
-    (void)snprintf(_out, _capacity, "{%s}", _guid);
+    (void)snprintf(_out,
+                   _capacity,
+                   "{%s}",
+                   _guid);
 
     // the letters raised, the digits and dashes as they are
     for (char* at = _out; *at != '\0'; ++at)
@@ -297,7 +320,8 @@ d_internal_eol
   The line ending the solution uses.
 */
 static
-const char* d_internal_eol(
+const char*
+d_internal_eol(
     const struct dj_msvs_doc* _doc
 )
 {
@@ -309,7 +333,8 @@ d_internal_line_start, d_internal_line_end
   Where the line holding a byte begins, and where the next begins.
 */
 static
-size_t d_internal_line_start(
+size_t
+d_internal_line_start(
     const struct dj_msvs* _records,
     size_t                _at
 )
@@ -327,7 +352,8 @@ size_t d_internal_line_start(
 }
 
 static
-size_t d_internal_line_end(
+size_t
+d_internal_line_end(
     const struct dj_msvs* _records,
     size_t                _at
 )
@@ -349,7 +375,8 @@ d_internal_trimmed
   A line's bytes from `_start` to `_end`, without the space around them.
 */
 static
-void d_internal_trimmed(
+void
+d_internal_trimmed(
     const struct dj_msvs* _records,
     size_t                _start,
     size_t                _end,
@@ -388,7 +415,8 @@ d_internal_left_is
 case: a GUID, or a configuration.
 */
 static
-bool d_internal_left_is(
+bool
+d_internal_left_is(
     const struct dj_msvs* _records,
     size_t                _line,
     size_t                _end,
@@ -398,9 +426,15 @@ bool d_internal_left_is(
     size_t from = 0;
     size_t to   = 0;
 
-    d_internal_trimmed(_records, _line, _end, &from, &to);
+    d_internal_trimmed(_records,
+                       _line,
+                       _end,
+                       &from,
+                       &to);
 
-    const char* const equals = memchr(&_records->text[from], '=', to - from);
+    const char* const equals = memchr(&_records->text[from],
+                                      '=',
+                                      to - from);
 
     // a line with no `=` has no left side
     if (!equals)
@@ -418,14 +452,17 @@ bool d_internal_left_is(
         left_end--;
     }
 
-    char   left[D_INTERNAL_PATH];
-    size_t span = left_end - from;
+    char   left[D_INTERNAL_PATH] = {0};
+    size_t span                  = left_end - from;
 
     span = (span < sizeof(left)) ? span : (sizeof(left) - 1u);
-    memcpy(left, &_records->text[from], span);
+    memcpy(left,
+           &_records->text[from],
+           span);
     left[span] = '\0';
 
-    return (d_msvs_compare_paths(left, _left) == 0);
+    return (d_msvs_compare_paths(left,
+                                 _left) == 0);
 }
 
 /*
@@ -433,7 +470,8 @@ d_internal_type_of
   The project type a .sln names a project by, from its file's ending.
 */
 static
-const char* d_internal_type_of(
+const char*
+d_internal_type_of(
     const char* _path
 )
 {
@@ -476,17 +514,20 @@ d_internal_is_cpp
   Whether a project is one that names x86 Win32: a C++ project's.
 */
 static
-bool d_internal_is_cpp(
+bool
+d_internal_is_cpp(
     const char* _path
 )
 {
     const size_t length = strlen(_path);
 
     return ( ( (length > 8u) &&
-               (d_msvs_compare_paths(&_path[length - 8u], ".vcxproj")
+               (d_msvs_compare_paths(&_path[length - 8u],
+                                     ".vcxproj")
                 == 0) ) ||
              ( (length > 9u) &&
-               (d_msvs_compare_paths(&_path[length - 9u], ".vcxitems")
+               (d_msvs_compare_paths(&_path[length - 9u],
+                                     ".vcxitems")
                 == 0) ) );
 }
 
@@ -497,7 +538,8 @@ file's ProjectGuid, read from beside the solution; else one made from its
 path.  Lower case, without braces.
 */
 static
-void d_internal_project_id(
+void
+d_internal_project_id(
     const struct dj_msvs_doc* _doc,
     const char*               _path,
     const char*               _asked,
@@ -509,32 +551,44 @@ void d_internal_project_id(
          (_asked[0] != '\0') )
     {
         const size_t length = strlen(_asked);
-        const bool   braced = (length > 2u) && (_asked[0] == '{') &&
-                              (_asked[length - 1u] == '}');
+        const bool   braced = ( (length > 2u)                &&
+                                (_asked[0] == '{')           &&
+                                (_asked[length - 1u] == '}') );
 
-        (void)snprintf(_out, 37u, "%.*s", (int)(braced ? (length - 2u)
-                                                       : length),
+        (void)snprintf(_out,
+                       37u,
+                       "%.*s",
+                       (int)(braced ? (length - 2u)
+                                    : length),
                        braced ? (_asked + 1) : _asked);
 
         for (char* at = _out; *at != '\0'; ++at)
         {
-            *at = ( (*at >= 'A') && (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
+            *at = ( (*at >= 'A') &&
+                    (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
                                                    : *at;
         }
 
         return;
     }
 
-    const char* const solution = d_msvs_doc_path(_doc);
-    const char* const slash    = strrchr(solution, '/');
-    const char* const back     = strrchr(solution, '\\');
-    const char* const parts    = ( (slash) && ( (!back) || (slash > back) ) )
+    const char* const solution              = d_msvs_doc_path(_doc);
+    const char* const slash                 = strrchr(solution,
+                                                      '/');
+    const char* const back                  = strrchr(solution,
+                                                      '\\');
+    const char* const parts                 = ( (slash)            &&
+                                   ( (!back)        ||
+                                     (slash > back) ) )
                                ? slash : back;
-    char              file[D_INTERNAL_PATH];
+    char              file[D_INTERNAL_PATH] = {0};
 
-    (void)snprintf(file, sizeof(file), "%.*s%s",
+    (void)snprintf(file,
+                   sizeof(file),
+                   "%.*s%s",
                    (int)((parts) ? (size_t)(parts - solution + 1) : 0u),
-                   solution, _path);
+                   solution,
+                   _path);
 
     // the solution's separators, as the system takes them
     for (char* at = file; *at != '\0'; ++at)
@@ -543,25 +597,34 @@ void d_internal_project_id(
     }
 
     size_t      length = 0;
-    char* const text   = d_text_read(file, &length);
+    char* const text   = d_text_read(file,
+                                     &length);
     bool        found  = false;
 
     // the project's own GUID, when its file can be read
     if (text)
     {
-        struct dj_msvs records;
+        struct dj_msvs records = {0};
 
         // the project's own GUID, from the first ProjectGuid it has
-        if (d_msvs_read(&records, text, length, D_MSVS_PROJECT, NULL, 0u))
+        if (d_msvs_read(&records,
+                        text,
+                        length,
+                        D_MSVS_PROJECT,
+                        NULL,
+                        0u))
         {
-            for (size_t at = 0; (!found) && (at < records.element_count);
+            for (size_t at = 0; ( (!found)                     &&
+                                  (at < records.element_count) );
                  ++at)
             {
                 const struct dj_msvs_element* const element =
                     &records.elements[at];
-                char guid[64];
+                char guid[64] = {0};
 
-                if ( (!d_msvs_is(&records, element, "ProjectGuid")) ||
+                if ( (!d_msvs_is(&records,
+                                 element,
+                                 "ProjectGuid")) ||
                      (element->child_count > 0u) ||
                      ((element->content_end - element->content_start)
                       >= sizeof(guid)) )
@@ -569,8 +632,13 @@ void d_internal_project_id(
                     continue;
                 }
 
-                (void)d_msvs_text(&records, element, guid);
-                d_internal_project_id(_doc, _path, guid, _out);
+                (void)d_msvs_text(&records,
+                                  element,
+                                  guid);
+                d_internal_project_id(_doc,
+                                      _path,
+                                      guid,
+                                      _out);
                 found = (strlen(_out) == 36u);
             }
         }
@@ -582,19 +650,25 @@ void d_internal_project_id(
     // else one made from its path, the same each time
     if (!found)
     {
-        char seed[D_INTERNAL_PATH + 16u];
+        char seed[D_INTERNAL_PATH + 16u] = {0};
 
-        (void)snprintf(seed, sizeof(seed), "project:%s", _path);
+        (void)snprintf(seed,
+                       sizeof(seed),
+                       "project:%s",
+                       _path);
 
         // lower case, `/` between the parts, so one path makes one id
         for (char* at = seed; *at != '\0'; ++at)
         {
             *at = (*at == '\\') ? '/'
-                : ( (*at >= 'A') && (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
+                : ( (*at >= 'A') &&
+                    (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
                 : *at;
         }
 
-        d_msvs_guid(seed, strlen(seed), _out);
+        d_msvs_guid(seed,
+                    strlen(seed),
+                    _out);
     }
 
     return;
@@ -605,7 +679,8 @@ d_internal_stem
   A path's file name without its extension.
 */
 static
-void d_internal_stem(
+void
+d_internal_stem(
     const char* _path,
     char*       _out,
     size_t      _capacity
@@ -624,10 +699,14 @@ void d_internal_stem(
         }
     }
 
-    const char* const dot = strrchr(name, '.');
+    const char* const dot = strrchr(name,
+                                    '.');
 
-    (void)snprintf(_out, _capacity, "%.*s",
-                   (int)( (dot && (dot > name)) ? (size_t)(dot - name)
+    (void)snprintf(_out,
+                   _capacity,
+                   "%.*s",
+                   (int)( ( (dot)        &&
+                            (dot > name) ) ? (size_t)(dot - name)
                                                 : strlen(name) ),
                    name);
 
@@ -639,13 +718,18 @@ d_internal_splice_text
   Splices a terminated text in at an offset.
 */
 static
-bool d_internal_splice_text(
+bool
+d_internal_splice_text(
     struct dj_msvs_doc* _doc,
     size_t              _at,
     const char*         _text
 )
 {
-    return d_msvs_doc_splice(_doc, _at, _at, _text, strlen(_text));
+    return d_msvs_doc_splice(_doc,
+                             _at,
+                             _at,
+                             _text,
+                             strlen(_text));
 }
 
 
@@ -661,7 +745,8 @@ element: before the first such child whose attribute sorts after
 named `_after_none` - what such children stand before - or last.
 */
 static
-size_t d_internal_slnx_place(
+size_t
+d_internal_slnx_place(
     const struct dj_msvs* _records,
     size_t                _parent,
     const char*           _name,
@@ -682,28 +767,39 @@ size_t d_internal_slnx_place(
         // what children of the name stand before, when there are none
         if ( (ahead == D_MSVS_NONE) &&
              (_after_none) &&
-             (d_msvs_is(_records, element, _after_none)) )
+             (d_msvs_is(_records,
+                        element,
+                        _after_none)) )
         {
             ahead = at;
         }
 
-        if (!d_msvs_is(_records, element, _name))
+        if (!d_msvs_is(_records,
+                       element,
+                       _name))
         {
             continue;
         }
 
-        size_t start  = 0;
-        size_t length = 0;
-        char   value[D_INTERNAL_PATH];
+        size_t start                  = 0;
+        size_t length                 = 0;
+        char   value[D_INTERNAL_PATH] = {0};
 
         // a child without the attribute, or too long to order, is passed
-        if ( (d_msvs_attribute(_records, element, _attribute, &start,
+        if ( (d_msvs_attribute(_records,
+                               element,
+                               _attribute,
+                               &start,
                                &length)) &&
              (length < sizeof(value)) )
         {
-            (void)d_msvs_value(_records, start, length, value);
+            (void)d_msvs_value(_records,
+                               start,
+                               length,
+                               value);
 
-            if (d_msvs_compare_paths(value, _value) > 0)
+            if (d_msvs_compare_paths(value,
+                                     _value) > 0)
             {
                 return at;
             }
@@ -722,7 +818,8 @@ d_internal_slnx_named
 D_MSVS_NONE.
 */
 static
-size_t d_internal_slnx_named(
+size_t
+d_internal_slnx_named(
     const struct dj_msvs* _records,
     size_t                _parent,
     const char*           _name,
@@ -734,19 +831,28 @@ size_t d_internal_slnx_named(
     for (size_t at = _records->elements[_parent].first_child;
          at != D_MSVS_NONE; at = _records->elements[at].next_sibling)
     {
-        size_t start  = 0;
-        size_t length = 0;
-        char   value[D_INTERNAL_PATH];
+        size_t start                  = 0;
+        size_t length                 = 0;
+        char   value[D_INTERNAL_PATH] = {0};
 
         // a child of the name, the attribute the value
-        if ( (d_msvs_is(_records, &_records->elements[at], _name)) &&
-             (d_msvs_attribute(_records, &_records->elements[at], _attribute,
-                               &start, &length)) &&
+        if ( (d_msvs_is(_records,
+                        &_records->elements[at],
+                        _name)) &&
+             (d_msvs_attribute(_records,
+                               &_records->elements[at],
+                               _attribute,
+                               &start,
+                               &length)) &&
              (length < sizeof(value)) )
         {
-            (void)d_msvs_value(_records, start, length, value);
+            (void)d_msvs_value(_records,
+                               start,
+                               length,
+                               value);
 
-            if (d_msvs_compare_paths(value, _value) == 0)
+            if (d_msvs_compare_paths(value,
+                                     _value) == 0)
             {
                 return at;
             }
@@ -763,14 +869,15 @@ folders, ahead of the projects at the top.  The folder's element, or
 D_MSVS_NONE.
 */
 static
-size_t d_internal_slnx_add_folder(
+size_t
+d_internal_slnx_add_folder(
     struct dj_msvs_doc* _doc,
     const char*         _folder
 )
 {
-    const size_t length = strlen(_folder);
-    size_t       folder = D_MSVS_NONE;
-    char         level[D_INTERNAL_PATH];
+    const size_t length                 = strlen(_folder);
+    size_t       folder                 = D_MSVS_NONE;
+    char         level[D_INTERNAL_PATH] = {0};
 
     // the folder and each folder holding it, outermost first
     for (size_t end = 1u; end < length; ++end)
@@ -781,12 +888,19 @@ size_t d_internal_slnx_add_folder(
             continue;
         }
 
-        (void)snprintf(level, sizeof(level), "%.*s", (int)(end + 1u),
+        (void)snprintf(level,
+                       sizeof(level),
+                       "%.*s",
+                       (int)(end + 1u),
                        _folder);
 
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
 
-        folder = d_internal_slnx_named(records, 0u, "Folder", "Name", level);
+        folder = d_internal_slnx_named(records,
+                                       0u,
+                                       "Folder",
+                                       "Name",
+                                       level);
 
         // a folder there already is the one
         if (folder != D_MSVS_NONE)
@@ -794,13 +908,17 @@ size_t d_internal_slnx_add_folder(
             continue;
         }
 
-        const char* const               name[] = { "Name", level };
+        const char* const                name[] = { "Name", level };
         const struct dj_msvs_new_element made   = { "Folder", NULL, name, 1u };
 
-        folder = d_msvs_doc_insert(_doc, 0u,
-                                   d_internal_slnx_place(records, 0u,
-                                                         "Folder", "Name",
-                                                         level, "Project"),
+        folder = d_msvs_doc_insert(_doc,
+                                   0u,
+                                   d_internal_slnx_place(records,
+                                                         0u,
+                                                         "Folder",
+                                                         "Name",
+                                                         level,
+                                                         "Project"),
                                    &made);
 
         // a folder that cannot be made holds nothing
@@ -818,7 +936,8 @@ d_internal_slnx_add_project
   A <Project> in order beneath its folder, or the solution.
 */
 static
-bool d_internal_slnx_add_project(
+bool
+d_internal_slnx_add_project(
     struct dj_msvs_doc* _doc,
     const char*         _path,
     const char*         _folder,
@@ -826,7 +945,8 @@ bool d_internal_slnx_add_project(
 )
 {
     const size_t parent = (_folder[0] != '\0')
-                        ? d_internal_slnx_add_folder(_doc, _folder) : 0u;
+                        ? d_internal_slnx_add_folder(_doc,
+                                                     _folder) : 0u;
 
     // a folder that cannot be made holds nothing
     if (parent == D_MSVS_NONE)
@@ -837,13 +957,18 @@ bool d_internal_slnx_add_project(
     const char* const pairs[] = { "Path", _path, "Id", _id };
     const struct dj_msvs_new_element made =
     {
-        "Project", NULL, pairs, ( (_id) && (_id[0] != '\0') ) ? 2u : 1u
+        "Project", NULL, pairs, ( (_id)            &&
+                                  (_id[0] != '\0') ) ? 2u : 1u
     };
     const struct dj_msvs* const records = d_msvs_doc_records(_doc);
 
-    return (d_msvs_doc_insert(_doc, parent,
-                              d_internal_slnx_place(records, parent,
-                                                    "Project", "Path", _path,
+    return (d_msvs_doc_insert(_doc,
+                              parent,
+                              d_internal_slnx_place(records,
+                                                    parent,
+                                                    "Project",
+                                                    "Path",
+                                                    _path,
                                                     NULL),
                               &made) != D_MSVS_NONE);
 }
@@ -853,7 +978,8 @@ d_internal_slnx_remove_dependencies
   Removes every <BuildDependency> on a project, beneath any project.
 */
 static
-bool d_internal_slnx_remove_dependencies(
+bool
+d_internal_slnx_remove_dependencies(
     struct dj_msvs_doc* _doc,
     const char*         _path,
     size_t              _within
@@ -865,11 +991,11 @@ bool d_internal_slnx_remove_dependencies(
     for (;;)
     {
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-        size_t                     found   = D_MSVS_NONE;
+        size_t                      found   = D_MSVS_NONE;
 
         // the first, within the one project or any
-        for (size_t at = 0; (found == D_MSVS_NONE) &&
-                            (at < records->project_count); ++at)
+        for (size_t at = 0; ( (found == D_MSVS_NONE)        &&
+                              (at < records->project_count) ); ++at)
         {
             const size_t project = records->projects[at].element;
 
@@ -877,8 +1003,10 @@ bool d_internal_slnx_remove_dependencies(
             if ( (_within == D_MSVS_NONE) ||
                  (_within == at) )
             {
-                found = d_internal_slnx_named(records, project,
-                                              "BuildDependency", "Project",
+                found = d_internal_slnx_named(records,
+                                              project,
+                                              "BuildDependency",
+                                              "Project",
                                               _path);
             }
         }
@@ -889,7 +1017,8 @@ bool d_internal_slnx_remove_dependencies(
             break;
         }
 
-        ok = d_msvs_doc_remove(_doc, found);
+        ok = d_msvs_doc_remove(_doc,
+                               found);
 
         if (!ok)
         {
@@ -908,13 +1037,15 @@ explicit, so that one named does not take their place.  D_MSVS_NONE when
 it cannot be made.
 */
 static
-size_t d_internal_slnx_configurations(
+size_t
+d_internal_slnx_configurations(
     struct dj_msvs_doc* _doc
 )
 {
     const struct dj_msvs* records = d_msvs_doc_records(_doc);
-    size_t               held    = d_msvs_child(records, 0u,
-                                                "Configurations");
+    const size_t          held    = d_msvs_child(records,
+                                                 0u,
+                                                 "Configurations");
 
     // made, first
     if (held == D_MSVS_NONE)
@@ -922,29 +1053,38 @@ size_t d_internal_slnx_configurations(
         const struct dj_msvs_new_element made = { "Configurations", NULL,
                                                  NULL, 0u };
 
-        return d_msvs_doc_insert(_doc, 0u, records->elements[0].first_child,
+        return d_msvs_doc_insert(_doc,
+                                 0u,
+                                 records->elements[0].first_child,
                                  &made);
     }
 
     // platforms alone build Debug and Release, which are written out
-    if ( (d_msvs_child(records, held, "BuildType") == D_MSVS_NONE) &&
-         (d_msvs_child(records, held, "Platform") != D_MSVS_NONE) )
+    if ( (d_msvs_child(records,
+                       held,
+                       "BuildType") == D_MSVS_NONE) &&
+         (d_msvs_child(records,
+                       held,
+                       "Platform") != D_MSVS_NONE) )
     {
-        static const char* const debug[]   = { "Name", "Debug" };
-        static const char* const release[] = { "Name", "Release" };
-        const struct dj_msvs_new_element types[] =
+        static const char* const         debug[]   = { "Name", "Debug" };
+        static const char* const         release[] = { "Name", "Release" };
+        const struct dj_msvs_new_element types[]   =
         {
             { "BuildType", NULL, debug,   1u },
             { "BuildType", NULL, release, 1u }
         };
 
-        // Debug, then Release, before the first platform
+        // debug, then Release, before the first platform
         for (size_t at = 0; at < 2u; ++at)
         {
             records = d_msvs_doc_records(_doc);
 
-            if (d_msvs_doc_insert(_doc, held,
-                                  d_msvs_child(records, held, "Platform"),
+            if (d_msvs_doc_insert(_doc,
+                                  held,
+                                  d_msvs_child(records,
+                                               held,
+                                               "Platform"),
                                   &types[at]) == D_MSVS_NONE)
             {
                 return D_MSVS_NONE;
@@ -960,7 +1100,8 @@ d_internal_slnx_add_config
   A <BuildType> and a <Platform>, each unless named already.
 */
 static
-bool d_internal_slnx_add_config(
+bool
+d_internal_slnx_add_config(
     struct dj_msvs_doc* _doc,
     const char*         _type,
     const char*         _platform
@@ -983,7 +1124,10 @@ bool d_internal_slnx_add_config(
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
 
         // one named already needs nothing
-        if (d_internal_slnx_named(records, held, names[which], "Name",
+        if (d_internal_slnx_named(records,
+                                  held,
+                                  names[which],
+                                  "Name",
                                   values[which]) != D_MSVS_NONE)
         {
             continue;
@@ -995,21 +1139,28 @@ bool d_internal_slnx_add_config(
         for (size_t at = records->elements[held].first_child;
              at != D_MSVS_NONE; at = records->elements[at].next_sibling)
         {
-            if (d_msvs_is(records, &records->elements[at], names[which]))
+            if (d_msvs_is(records,
+                          &records->elements[at],
+                          names[which]))
             {
                 last = at;
             }
         }
 
-        const char* const               pair[] = { "Name", values[which] };
+        const char* const                pair[] = { "Name", values[which] };
         const struct dj_msvs_new_element made   = { names[which], NULL, pair,
                                                    1u };
-        const size_t before =
+        const size_t                     before =
             (last != D_MSVS_NONE) ? records->elements[last].next_sibling
-            : (which == 0u)       ? d_msvs_child(records, held, "Platform")
+            : (which == 0u)       ? d_msvs_child(records,
+                                                 held,
+                                                 "Platform")
             :                       D_MSVS_NONE;
 
-        if (d_msvs_doc_insert(_doc, held, before, &made) == D_MSVS_NONE)
+        if (d_msvs_doc_insert(_doc,
+                              held,
+                              before,
+                              &made) == D_MSVS_NONE)
         {
             return false;
         }
@@ -1028,7 +1179,8 @@ d_internal_sln_section
   The index of a global section by its name, or D_MSVS_NONE.
 */
 static
-size_t d_internal_sln_section(
+size_t
+d_internal_sln_section(
     const struct dj_msvs* _records,
     const char*           _name
 )
@@ -1036,7 +1188,8 @@ size_t d_internal_sln_section(
     // the section of that name
     for (size_t at = 0; at < _records->section_count; ++at)
     {
-        if (strcmp(_records->sections[at].name, _name) == 0)
+        if (strcmp(_records->sections[at].name,
+                   _name) == 0)
         {
             return at;
         }
@@ -1050,13 +1203,14 @@ d_internal_sln_global
   Global ... EndGlobal, made at the end of a .sln that has none.
 */
 static
-bool d_internal_sln_global(
+bool
+d_internal_sln_global(
     struct dj_msvs_doc* _doc
 )
 {
-    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    const char* const          eol     = d_internal_eol(_doc);
-    char                       text[64];
+    const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
+    const char* const           eol      = d_internal_eol(_doc);
+    char                        text[64] = {0};
 
     // a Global there already is the one
     if (records->global_start != D_MSVS_NONE)
@@ -1064,13 +1218,19 @@ bool d_internal_sln_global(
         return true;
     }
 
-    const bool ended = (records->length > 0u) &&
-                       (records->text[records->length - 1u] == '\n');
+    const bool ended = ( (records->length > 0u)                        &&
+                         (records->text[records->length - 1u] == '\n') );
 
-    (void)snprintf(text, sizeof(text), "%sGlobal%sEndGlobal%s",
-                   (ended) ? "" : eol, eol, eol);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%sGlobal%sEndGlobal%s",
+                   (ended) ? "" : eol,
+                   eol,
+                   eol);
 
-    return d_internal_splice_text(_doc, records->length, text);
+    return d_internal_splice_text(_doc,
+                                  records->length,
+                                  text);
 }
 
 /*
@@ -1080,7 +1240,8 @@ SolutionConfigurationPlatforms first; ProjectConfigurationPlatforms after
 it; NestedProjects before ExtensibilityGlobals, or last.
 */
 static
-size_t d_internal_sln_ensure(
+size_t
+d_internal_sln_ensure(
     struct dj_msvs_doc* _doc,
     const char*         _name
 )
@@ -1092,7 +1253,8 @@ size_t d_internal_sln_ensure(
     }
 
     const struct dj_msvs* records = d_msvs_doc_records(_doc);
-    const size_t         held    = d_internal_sln_section(records, _name);
+    const size_t          held    = d_internal_sln_section(records,
+                                                           _name);
 
     // a section there already is the one
     if (held != D_MSVS_NONE)
@@ -1105,17 +1267,20 @@ size_t d_internal_sln_ensure(
     const bool   project  = (strcmp(_name,
                                     "ProjectConfigurationPlatforms") == 0);
     const size_t configs  = d_internal_sln_section(
-                                records, "SolutionConfigurationPlatforms");
+        records,
+        "SolutionConfigurationPlatforms");
     const size_t extended = d_internal_sln_section(records,
                                                    "ExtensibilityGlobals");
     size_t       at       = records->global_close;
 
     // the configurations first, the projects' after the solution's, and
     // any other before ExtensibilityGlobals, or last
-    if ( (solution) ||
-         ( (project) && (configs == D_MSVS_NONE) ) )
+    if ( (solution)                   ||
+         ( (project)                &&
+           (configs == D_MSVS_NONE) ) )
     {
-        at = d_internal_line_end(records, records->global_start);
+        at = d_internal_line_end(records,
+                                 records->global_start);
     }
     else if (project)
     {
@@ -1126,20 +1291,27 @@ size_t d_internal_sln_ensure(
         at = records->sections[extended].start;
     }
 
-    const char* const eol = d_internal_eol(_doc);
-    char              text[256];
+    const char* const eol       = d_internal_eol(_doc);
+    char              text[256] = {0};
 
-    (void)snprintf(text, sizeof(text),
-                   "\tGlobalSection(%s) = %s%s\tEndGlobalSection%s", _name,
-                   (project) ? "postSolution" : "preSolution", eol, eol);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "\tGlobalSection(%s) = %s%s\tEndGlobalSection%s",
+                   _name,
+                   (project) ? "postSolution" : "preSolution",
+                   eol,
+                   eol);
 
     // a section that cannot be made takes no line
-    if (!d_internal_splice_text(_doc, at, text))
+    if (!d_internal_splice_text(_doc,
+                                at,
+                                text))
     {
         return D_MSVS_NONE;
     }
 
-    return d_internal_sln_section(d_msvs_doc_records(_doc), _name);
+    return d_internal_sln_section(d_msvs_doc_records(_doc),
+                                  _name);
 }
 
 /*
@@ -1147,13 +1319,15 @@ d_internal_sln_add_line
   A line, indented twice, at the end of a global section.
 */
 static
-bool d_internal_sln_add_line(
+bool
+d_internal_sln_add_line(
     struct dj_msvs_doc* _doc,
     const char*         _section,
     const char*         _line
 )
 {
-    const size_t section = d_internal_sln_ensure(_doc, _section);
+    const size_t section = d_internal_sln_ensure(_doc,
+                                                 _section);
 
     // the section must be there to take the line
     if (section == D_MSVS_NONE)
@@ -1161,13 +1335,17 @@ bool d_internal_sln_add_line(
         return false;
     }
 
-    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    char                       text[D_INTERNAL_PATH + 16u];
+    const struct dj_msvs* const records                     = d_msvs_doc_records(_doc);
+    char                        text[D_INTERNAL_PATH + 16u] = {0};
 
-    (void)snprintf(text, sizeof(text), "\t\t%s%s", _line,
+    (void)snprintf(text,
+                   sizeof(text),
+                   "\t\t%s%s",
+                   _line,
                    d_internal_eol(_doc));
 
-    return d_internal_splice_text(_doc, records->sections[section].close,
+    return d_internal_splice_text(_doc,
+                                  records->sections[section].close,
                                   text);
 }
 
@@ -1177,7 +1355,8 @@ d_internal_sln_project_lines
 Global.
 */
 static
-bool d_internal_sln_project_lines(
+bool
+d_internal_sln_project_lines(
     struct dj_msvs_doc* _doc,
     const char*         _type,
     const char*         _name,
@@ -1191,19 +1370,31 @@ bool d_internal_sln_project_lines(
         return false;
     }
 
-    const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-    const char* const          eol     = d_internal_eol(_doc);
-    char                       type[48];
-    char                       id[48];
-    char                       text[(3u * D_INTERNAL_PATH) + 128u];
+    const struct dj_msvs* const records                             = d_msvs_doc_records(_doc);
+    const char* const           eol                                 = d_internal_eol(_doc);
+    char                        type[48]                            = {0};
+    char                        id[48]                              = {0};
+    char                        text[(3u * D_INTERNAL_PATH) + 128u] = {0};
 
-    d_internal_upper(_type, type, sizeof(type));
-    d_internal_upper(_id, id, sizeof(id));
-    (void)snprintf(text, sizeof(text),
+    d_internal_upper(_type,
+                     type,
+                     sizeof(type));
+    d_internal_upper(_id,
+                     id,
+                     sizeof(id));
+    (void)snprintf(text,
+                   sizeof(text),
                    "Project(\"%s\") = \"%s\", \"%s\", \"%s\"%sEndProject%s",
-                   type, _name, _path, id, eol, eol);
+                   type,
+                   _name,
+                   _path,
+                   id,
+                   eol,
+                   eol);
 
-    return d_internal_splice_text(_doc, records->global_start, text);
+    return d_internal_splice_text(_doc,
+                                  records->global_start,
+                                  text);
 }
 
 /*
@@ -1211,21 +1402,32 @@ d_internal_sln_nest
   Nests one thing in a folder: a line of NestedProjects.
 */
 static
-bool d_internal_sln_nest(
+bool
+d_internal_sln_nest(
     struct dj_msvs_doc* _doc,
     const char*         _child,
     const char*         _parent
 )
 {
-    char child[48];
-    char parent[48];
-    char line[128];
+    char child[48]  = {0};
+    char parent[48] = {0};
+    char line[128]  = {0};
 
-    d_internal_upper(_child, child, sizeof(child));
-    d_internal_upper(_parent, parent, sizeof(parent));
-    (void)snprintf(line, sizeof(line), "%s = %s", child, parent);
+    d_internal_upper(_child,
+                     child,
+                     sizeof(child));
+    d_internal_upper(_parent,
+                     parent,
+                     sizeof(parent));
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%s = %s",
+                   child,
+                   parent);
 
-    return d_internal_sln_add_line(_doc, "NestedProjects", line);
+    return d_internal_sln_add_line(_doc,
+                                   "NestedProjects",
+                                   line);
 }
 
 /*
@@ -1234,15 +1436,16 @@ d_internal_sln_add_folder
 one before; the folder's id, lower case, to `_out`, or "" for the top.
 */
 static
-bool d_internal_sln_add_folder(
+bool
+d_internal_sln_add_folder(
     struct dj_msvs_doc* _doc,
     const char*         _folder,
     char*               _out
 )
 {
-    const size_t length = strlen(_folder);
-    char         parent[37] = "";
-    char         level[D_INTERNAL_PATH];
+    const size_t length                 = strlen(_folder);
+    char         parent[37]             = "";
+    char         level[D_INTERNAL_PATH] = {0};
 
     _out[0] = '\0';
 
@@ -1255,51 +1458,78 @@ bool d_internal_sln_add_folder(
             continue;
         }
 
-        (void)snprintf(level, sizeof(level), "%.*s", (int)(end + 1u),
+        (void)snprintf(level,
+                       sizeof(level),
+                       "%.*s",
+                       (int)(end + 1u),
                        _folder);
 
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
-        const size_t               held    = d_internal_folder_at(records,
-                                                                  level);
+        const size_t                held    = d_internal_folder_at(records,
+                                                                   level);
 
         // a folder there already is the one
         if (held != D_MSVS_NONE)
         {
-            (void)snprintf(_out, 37u, "%s", records->folders[held].id);
-            (void)snprintf(parent, sizeof(parent), "%s", _out);
+            (void)snprintf(_out,
+                           37u,
+                           "%s",
+                           records->folders[held].id);
+            (void)snprintf(parent,
+                           sizeof(parent),
+                           "%s",
+                           _out);
             continue;
         }
 
-        char seed[D_INTERNAL_PATH + 16u];
-        char name[D_INTERNAL_PATH];
+        char seed[D_INTERNAL_PATH + 16u] = {0};
+        char name[D_INTERNAL_PATH]       = {0};
 
-        (void)snprintf(seed, sizeof(seed), "folder:%s", level);
+        (void)snprintf(seed,
+                       sizeof(seed),
+                       "folder:%s",
+                       level);
 
         // lower case, so one folder makes one id
         for (char* at = seed; *at != '\0'; ++at)
         {
-            *at = ( (*at >= 'A') && (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
+            *at = ( (*at >= 'A') &&
+                    (*at <= 'Z') ) ? (char)(*at - 'A' + 'a')
                                                    : *at;
         }
 
-        d_msvs_guid(seed, strlen(seed), _out);
+        d_msvs_guid(seed,
+                    strlen(seed),
+                    _out);
 
         // the folder's own name is the last of the path's
         level[strlen(level) - 1u] = '\0';
 
-        const char* const own = strrchr(level, '/');
+        const char* const own = strrchr(level,
+                                        '/');
 
-        (void)snprintf(name, sizeof(name), "%s", (own) ? (own + 1) : level);
+        (void)snprintf(name,
+                       sizeof(name),
+                       "%s",
+                       (own) ? (own + 1) : level);
 
-        if ( (!d_internal_sln_project_lines(_doc, D_INTERNAL_FOLDER_TYPE,
-                                            name, name, _out)) ||
+        if ( (!d_internal_sln_project_lines(_doc,
+                                            D_INTERNAL_FOLDER_TYPE,
+                                            name,
+                                            name,
+                                            _out)) ||
              ( (parent[0] != '\0') &&
-               (!d_internal_sln_nest(_doc, _out, parent)) ) )
+               (!d_internal_sln_nest(_doc,
+                                     _out,
+                                     parent)) ) )
         {
             return false;
         }
 
-        (void)snprintf(parent, sizeof(parent), "%s", _out);
+        (void)snprintf(parent,
+                       sizeof(parent),
+                       "%s",
+                       _out);
     }
 
     return true;
@@ -1311,13 +1541,15 @@ d_internal_sln_platform
 x86, and the solution's own otherwise.
 */
 static
-const char* d_internal_sln_platform(
+const char*
+d_internal_sln_platform(
     const char* _path,
     const char* _platform
 )
 {
     return ( (d_internal_is_cpp(_path)) &&
-             (d_msvs_compare_paths(_platform, "x86") == 0) ) ? "Win32"
+             (d_msvs_compare_paths(_platform,
+                                   "x86") == 0) ) ? "Win32"
                                                              : _platform;
 }
 
@@ -1327,17 +1559,19 @@ d_internal_sln_build_lines
 ProjectConfigurationPlatforms: what it builds, and that it builds.
 */
 static
-bool d_internal_sln_build_lines(
+bool
+d_internal_sln_build_lines(
     struct dj_msvs_doc* _doc,
     const char*         _id,
     const char*         _path,
     const char*         _config
 )
 {
-    const char* const bar = strchr(_config, '|');
-    char              id[48];
-    char              type[D_INTERNAL_PATH];
-    char              line[(3u * D_INTERNAL_PATH) + 64u];
+    const char* const bar                                = strchr(_config,
+                                                                  '|');
+    char              id[48]                             = {0};
+    char              type[D_INTERNAL_PATH]              = {0};
+    char              line[(3u * D_INTERNAL_PATH) + 64u] = {0};
 
     // a configuration names a platform
     if (!bar)
@@ -1345,25 +1579,44 @@ bool d_internal_sln_build_lines(
         return false;
     }
 
-    d_internal_upper(_id, id, sizeof(id));
-    (void)snprintf(type, sizeof(type), "%.*s", (int)(bar - _config),
+    d_internal_upper(_id,
+                     id,
+                     sizeof(id));
+    (void)snprintf(type,
+                   sizeof(type),
+                   "%.*s",
+                   (int)(bar - _config),
                    _config);
 
-    const char* const platform = d_internal_sln_platform(_path, bar + 1);
+    const char* const platform = d_internal_sln_platform(_path,
+                                                         bar + 1);
 
-    (void)snprintf(line, sizeof(line), "%s.%s.ActiveCfg = %s|%s", id,
-                   _config, type, platform);
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%s.%s.ActiveCfg = %s|%s",
+                   id,
+                   _config,
+                   type,
+                   platform);
 
     // the line saying what the project builds, then the one that it builds
-    if (!d_internal_sln_add_line(_doc, "ProjectConfigurationPlatforms", line))
+    if (!d_internal_sln_add_line(_doc,
+                                 "ProjectConfigurationPlatforms",
+                                 line))
     {
         return false;
     }
 
-    (void)snprintf(line, sizeof(line), "%s.%s.Build.0 = %s|%s", id, _config,
-                   type, platform);
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%s.%s.Build.0 = %s|%s",
+                   id,
+                   _config,
+                   type,
+                   platform);
 
-    return d_internal_sln_add_line(_doc, "ProjectConfigurationPlatforms",
+    return d_internal_sln_add_line(_doc,
+                                   "ProjectConfigurationPlatforms",
                                    line);
 }
 
@@ -1372,30 +1625,41 @@ d_internal_lines_add_project
   A project's lines, its configurations', and its nesting.
 */
 static
-bool d_internal_lines_add_project(
+bool
+d_internal_lines_add_project(
     struct dj_msvs_doc* _doc,
     const char*         _path,
     const char*         _folder,
     const char*         _id
 )
 {
-    char folder[37] = "";
-    char id[37];
-    char name[D_INTERNAL_PATH];
+    char folder[37]            = "";
+    char id[37]                = {0};
+    char name[D_INTERNAL_PATH] = {0};
 
-    d_internal_project_id(_doc, _path, _id, id);
-    d_internal_stem(_path, name, sizeof(name));
+    d_internal_project_id(_doc,
+                          _path,
+                          _id,
+                          id);
+    d_internal_stem(_path,
+                    name,
+                    sizeof(name));
 
     // its folder first, then its lines
     if ( (_folder[0] != '\0') &&
-         (!d_internal_sln_add_folder(_doc, _folder, folder)) )
+         (!d_internal_sln_add_folder(_doc,
+                                     _folder,
+                                     folder)) )
     {
         return false;
     }
 
     // the project's lines, then its configurations and its nesting
-    if (!d_internal_sln_project_lines(_doc, d_internal_type_of(_path), name,
-                                      _path, id))
+    if (!d_internal_sln_project_lines(_doc,
+                                      d_internal_type_of(_path),
+                                      name,
+                                      _path,
+                                      id))
     {
         return false;
     }
@@ -1404,19 +1668,26 @@ bool d_internal_lines_add_project(
     for (size_t at = 0; at < d_msvs_doc_records(_doc)->configuration_count;
          ++at)
     {
-        char config[D_INTERNAL_PATH];
+        char config[D_INTERNAL_PATH] = {0};
 
-        (void)snprintf(config, sizeof(config), "%s",
+        (void)snprintf(config,
+                       sizeof(config),
+                       "%s",
                        d_msvs_doc_records(_doc)->configurations[at]);
 
-        if (!d_internal_sln_build_lines(_doc, id, _path, config))
+        if (!d_internal_sln_build_lines(_doc,
+                                        id,
+                                        _path,
+                                        config))
         {
             return false;
         }
     }
 
     return ( (folder[0] == '\0') ||
-             (d_internal_sln_nest(_doc, id, folder)) );
+             (d_internal_sln_nest(_doc,
+                                  id,
+                                  folder)) );
 }
 
 /*
@@ -1424,7 +1695,8 @@ d_internal_compare_spans
   Spans by where they start, the last first.
 */
 static
-int d_internal_compare_spans(
+int
+d_internal_compare_spans(
     const void* _left,
     const void* _right
 )
@@ -1443,7 +1715,8 @@ d_internal_sln_remove_spans
 its turn comes.
 */
 static
-bool d_internal_sln_remove_spans(
+bool
+d_internal_sln_remove_spans(
     struct dj_msvs_doc*      _doc,
     struct dj_internal_span* _spans,
     size_t                   _count
@@ -1455,12 +1728,18 @@ bool d_internal_sln_remove_spans(
         return true;
     }
 
-    qsort(_spans, _count, sizeof(*_spans), d_internal_compare_spans);
+    qsort(_spans,
+          _count,
+          sizeof(*_spans),
+          d_internal_compare_spans);
 
     // the last first, so each offset is still good when its turn comes
     for (size_t at = 0; at < _count; ++at)
     {
-        if (!d_msvs_doc_splice(_doc, _spans[at].start, _spans[at].end, "",
+        if (!d_msvs_doc_splice(_doc,
+                               _spans[at].start,
+                               _spans[at].end,
+                               "",
                                0u))
         {
             return false;
@@ -1478,7 +1757,8 @@ prefix, that begins with `_left` and a `.`: a project's configurations.
 Gives how many spans there are then.
 */
 static
-size_t d_internal_sln_pick(
+size_t
+d_internal_sln_pick(
     const struct dj_msvs*    _records,
     size_t                   _start,
     size_t                   _close,
@@ -1492,23 +1772,35 @@ size_t d_internal_sln_pick(
     size_t count = _count;
 
     // each line of the span
-    for (size_t line = _start; (line < _close) && (count < _capacity);
-         line = d_internal_line_end(_records, line))
+    for (size_t line = _start; ( (line < _close)     &&
+                                 (count < _capacity) );
+         line = d_internal_line_end(_records,
+                                    line))
     {
-        const size_t end    = d_internal_line_end(_records, line);
+        const size_t end    = d_internal_line_end(_records,
+                                                  line);
         size_t       from   = 0;
         size_t       to     = 0;
         const size_t length = strlen(_left);
 
-        d_internal_trimmed(_records, line, end, &from, &to);
+        d_internal_trimmed(_records,
+                           line,
+                           end,
+                           &from,
+                           &to);
 
         // its left side the text, or, for a prefix, its start
         const bool picked =
             (_prefix)
             ? ( ((to - from) > length) &&
                 (_records->text[from + length] == '.') &&
-                (memcmp(&_records->text[from], _left, length) == 0) )
-            : (d_internal_left_is(_records, line, end, _left));
+                (memcmp(&_records->text[from],
+                        _left,
+                        length) == 0) )
+            : (d_internal_left_is(_records,
+                                  line,
+                                  end,
+                                  _left));
 
         if (picked)
         {
@@ -1527,7 +1819,8 @@ d_internal_lines_tidy
 project's ProjectDependencies with no line, and NestedProjects with none.
 */
 static
-bool d_internal_lines_tidy(
+bool
+d_internal_lines_tidy(
     struct dj_msvs_doc* _doc
 )
 {
@@ -1536,19 +1829,21 @@ bool d_internal_lines_tidy(
     {
         const struct dj_msvs* const records = d_msvs_doc_records(_doc);
         struct dj_internal_span     span    = { 0u, 0u };
-        const size_t               nests   = d_internal_sln_section(
-                                                 records, "NestedProjects");
+        const size_t                nests   = d_internal_sln_section(
+            records,
+            "NestedProjects");
 
         // a section of dependencies with no line left in it
-        for (size_t at = 0; (span.end == 0u) &&
-                            (at < records->project_count); ++at)
+        for (size_t at = 0; ( (span.end == 0u)              &&
+                              (at < records->project_count) ); ++at)
         {
             const struct dj_msvs_project* const project =
                 &records->projects[at];
 
             // a section of dependencies with none left in it
             if ( (project->depends != D_MSVS_NONE) &&
-                 (d_internal_line_end(records, project->depends)
+                 (d_internal_line_end(records,
+                                      project->depends)
                   == project->depends_close) )
             {
                 span.start = project->depends;
@@ -1572,7 +1867,11 @@ bool d_internal_lines_tidy(
             return true;
         }
 
-        if (!d_msvs_doc_splice(_doc, span.start, span.end, "", 0u))
+        if (!d_msvs_doc_splice(_doc,
+                               span.start,
+                               span.end,
+                               "",
+                               0u))
         {
             return false;
         }
@@ -1585,15 +1884,16 @@ d_internal_lines_remove_project
 dependency on it.
 */
 static
-bool d_internal_lines_remove_project(
+bool
+d_internal_lines_remove_project(
     struct dj_msvs_doc* _doc,
     size_t              _project
 )
 {
     const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
-    const size_t               capacity = (records->length / 2u) + 2u;
+    const size_t                capacity = (records->length / 2u) + 2u;
     struct dj_internal_span*    spans    = malloc(capacity * sizeof(*spans));
-    char                       id[48];
+    char                        id[48]   = {0};
 
     // the spans need room of their own
     if (!spans)
@@ -1601,31 +1901,45 @@ bool d_internal_lines_remove_project(
         return false;
     }
 
-    d_internal_upper(records->projects[_project].id, id, sizeof(id));
+    d_internal_upper(records->projects[_project].id,
+                     id,
+                     sizeof(id));
     spans[0].start = records->projects[_project].start;
     spans[0].end   = records->projects[_project].end;
 
     size_t       count   = 1u;
     const size_t configs = d_internal_sln_section(
-                               records, "ProjectConfigurationPlatforms");
-    const size_t nests   = d_internal_sln_section(records, "NestedProjects");
+        records,
+        "ProjectConfigurationPlatforms");
+    const size_t nests   = d_internal_sln_section(records,
+                                                  "NestedProjects");
 
     // its configurations, and its nesting
     if (configs != D_MSVS_NONE)
     {
-        count = d_internal_sln_pick(records, records->sections[configs]
-                                                 .content,
-                                    records->sections[configs].close, id,
-                                    true, spans, count, capacity);
+        count = d_internal_sln_pick(records,
+                                    records->sections[configs]
+                                        .content,
+                                    records->sections[configs].close,
+                                    id,
+                                    true,
+                                    spans,
+                                    count,
+                                    capacity);
     }
 
     // its nesting in a folder
     if (nests != D_MSVS_NONE)
     {
-        count = d_internal_sln_pick(records, records->sections[nests]
-                                                 .content,
-                                    records->sections[nests].close, id,
-                                    false, spans, count, capacity);
+        count = d_internal_sln_pick(records,
+                                    records->sections[nests]
+                                        .content,
+                                    records->sections[nests].close,
+                                    id,
+                                    false,
+                                    spans,
+                                    count,
+                                    capacity);
     }
 
     // and every project's dependency on it
@@ -1639,14 +1953,21 @@ bool d_internal_lines_remove_project(
         {
             count = d_internal_sln_pick(records,
                                         d_internal_line_end(
-                                            records, project->depends),
-                                        project->depends_close, id, false,
-                                        spans, count, capacity);
+                                            records,
+                                            project->depends),
+                                        project->depends_close,
+                                        id,
+                                        false,
+                                        spans,
+                                        count,
+                                        capacity);
         }
     }
 
-    const bool ok = (d_internal_sln_remove_spans(_doc, spans, count)) &&
-                    (d_internal_lines_tidy(_doc));
+    const bool ok = ( (d_internal_sln_remove_spans(_doc,
+                                                   spans,
+                                                   count)) &&
+                      (d_internal_lines_tidy(_doc)) );
 
     free(spans);
 
@@ -1659,43 +1980,62 @@ d_internal_sln_add_dependency
 EndProject when it has none.
 */
 static
-bool d_internal_sln_add_dependency(
+bool
+d_internal_sln_add_dependency(
     struct dj_msvs_doc* _doc,
     size_t              _project,
     size_t              _on
 )
 {
-    const struct dj_msvs* const         records = d_msvs_doc_records(_doc);
-    const struct dj_msvs_project* const project =
+    const struct dj_msvs* const         records   = d_msvs_doc_records(_doc);
+    const struct dj_msvs_project* const project   =
         &records->projects[_project];
-    const char* const                  eol     = d_internal_eol(_doc);
-    char                               on[48];
-    char                               text[256];
+    const char* const                   eol       = d_internal_eol(_doc);
+    char                                on[48]    = {0};
+    char                                text[256] = {0};
 
-    d_internal_upper(records->projects[_on].id, on, sizeof(on));
+    d_internal_upper(records->projects[_on].id,
+                     on,
+                     sizeof(on));
 
     // a section there takes the line, unless it has it
     if (project->depends != D_MSVS_NONE)
     {
-        struct dj_internal_span span;
+        struct dj_internal_span span = {0};
 
         if (d_internal_sln_pick(records,
                                 d_internal_line_end(records,
                                                     project->depends),
-                                project->depends_close, on, false, &span, 0u,
+                                project->depends_close,
+                                on,
+                                false,
+                                &span,
+                                0u,
                                 1u) > 0u)
         {
             return true;
         }
 
-        (void)snprintf(text, sizeof(text), "\t\t%s = %s%s", on, on, eol);
+        (void)snprintf(text,
+                       sizeof(text),
+                       "\t\t%s = %s%s",
+                       on,
+                       on,
+                       eol);
 
-        return d_internal_splice_text(_doc, project->depends_close, text);
+        return d_internal_splice_text(_doc,
+                                      project->depends_close,
+                                      text);
     }
 
-    (void)snprintf(text, sizeof(text),
+    (void)snprintf(text,
+                   sizeof(text),
                    "\tProjectSection(ProjectDependencies) = postProject%s"
-                   "\t\t%s = %s%s\tEndProjectSection%s", eol, on, on, eol,
+                   "\t\t%s = %s%s\tEndProjectSection%s",
+                   eol,
+                   on,
+                   on,
+                   eol,
                    eol);
 
     return d_internal_splice_text(_doc,
@@ -1710,7 +2050,8 @@ d_internal_sln_config_of
 "}." and the `.` after its `|`, into `_out`; false for a line naming none.
 */
 static
-bool d_internal_sln_config_of(
+bool
+d_internal_sln_config_of(
     const struct dj_msvs* _records,
     size_t                _line,
     size_t                _end,
@@ -1721,11 +2062,17 @@ bool d_internal_sln_config_of(
     size_t from = 0;
     size_t to   = 0;
 
-    d_internal_trimmed(_records, _line, _end, &from, &to);
+    d_internal_trimmed(_records,
+                       _line,
+                       _end,
+                       &from,
+                       &to);
 
     const char* const text  = &_records->text[from];
     const size_t      span  = to - from;
-    const char* const close = memchr(text, '}', span);
+    const char* const close = memchr(text,
+                                     '}',
+                                     span);
 
     // {GUID}.Configuration|Platform.Kind = ...
     if ( (!close) ||
@@ -1736,9 +2083,11 @@ bool d_internal_sln_config_of(
     }
 
     const char* const begin = close + 2;
-    const char* const bar   = memchr(begin, '|',
+    const char* const bar   = memchr(begin,
+                                     '|',
                                      span - (size_t)(begin - text));
-    const char* const dot   = (bar) ? memchr(bar, '.',
+    const char* const dot   = (bar) ? memchr(bar,
+                                             '.',
                                              span - (size_t)(bar - text))
                                     : NULL;
 
@@ -1747,7 +2096,11 @@ bool d_internal_sln_config_of(
         return false;
     }
 
-    (void)snprintf(_out, _capacity, "%.*s", (int)(dot - begin), begin);
+    (void)snprintf(_out,
+                   _capacity,
+                   "%.*s",
+                   (int)(dot - begin),
+                   begin);
 
     return true;
 }
@@ -1758,20 +2111,23 @@ d_internal_sln_remove_config
 every project's.  How many of the solution's went to `_removed`.
 */
 static
-bool d_internal_sln_remove_config(
+bool
+d_internal_sln_remove_config(
     struct dj_msvs_doc* _doc,
     const char*         _pattern,
     size_t*             _removed
 )
 {
     const struct dj_msvs* const records  = d_msvs_doc_records(_doc);
-    const size_t               capacity = (records->length / 2u) + 2u;
+    const size_t                capacity = (records->length / 2u) + 2u;
     struct dj_internal_span*    spans    = malloc(capacity * sizeof(*spans));
-    size_t                     count    = 0;
-    const size_t               solution = d_internal_sln_section(
-                                   records, "SolutionConfigurationPlatforms");
-    const size_t               projects = d_internal_sln_section(
-                                   records, "ProjectConfigurationPlatforms");
+    size_t                      count    = 0;
+    const size_t                solution = d_internal_sln_section(
+         records,
+         "SolutionConfigurationPlatforms");
+    const size_t                projects = d_internal_sln_section(
+         records,
+         "ProjectConfigurationPlatforms");
 
     // the spans need room of their own
     if (!spans)
@@ -1780,17 +2136,21 @@ bool d_internal_sln_remove_config(
     }
 
     // each of the solution's configurations the pattern matches
-    for (size_t at = 0; (solution != D_MSVS_NONE) &&
-                        (at < records->configuration_count); ++at)
+    for (size_t at = 0; ( (solution != D_MSVS_NONE)           &&
+                          (at < records->configuration_count) ); ++at)
     {
         // each of the solution's configurations the pattern matches
-        if (d_msvs_config_matches(_pattern, records->configurations[at]))
+        if (d_msvs_config_matches(_pattern,
+                                  records->configurations[at]))
         {
             count = d_internal_sln_pick(records,
                                         records->sections[solution].content,
                                         records->sections[solution].close,
-                                        records->configurations[at], false,
-                                        spans, count, capacity);
+                                        records->configurations[at],
+                                        false,
+                                        spans,
+                                        count,
+                                        capacity);
         }
     }
 
@@ -1798,17 +2158,24 @@ bool d_internal_sln_remove_config(
 
     for (size_t line = (projects != D_MSVS_NONE)
                      ? records->sections[projects].content : 0u;
-         (projects != D_MSVS_NONE) &&
-         (line < records->sections[projects].close) && (count < capacity);
-         line = d_internal_line_end(records, line))
+         ( (projects != D_MSVS_NONE)                  &&
+           (line < records->sections[projects].close) &&
+           (count < capacity) );
+         line = d_internal_line_end(records,
+                                    line))
     {
-        const size_t end = d_internal_line_end(records, line);
-        char         config[D_INTERNAL_PATH];
+        const size_t end                     = d_internal_line_end(records,
+                                                                   line);
+        char         config[D_INTERNAL_PATH] = {0};
 
         // each project's line for a configuration the pattern matches
-        if ( (d_internal_sln_config_of(records, line, end, config,
+        if ( (d_internal_sln_config_of(records,
+                                       line,
+                                       end,
+                                       config,
                                        sizeof(config))) &&
-             (d_msvs_config_matches(_pattern, config)) )
+             (d_msvs_config_matches(_pattern,
+                                    config)) )
         {
             spans[count].start = line;
             spans[count].end   = end;
@@ -1816,7 +2183,9 @@ bool d_internal_sln_remove_config(
         }
     }
 
-    const bool ok = d_internal_sln_remove_spans(_doc, spans, count);
+    const bool ok = d_internal_sln_remove_spans(_doc,
+                                                spans,
+                                                count);
 
     free(spans);
 
@@ -1833,7 +2202,8 @@ d_internal_take
   Makes a document a solution open, and gives its number.
 */
 static
-bool d_internal_take(
+bool
+d_internal_take(
     struct dj_host_sln*  _host,
     struct dj_msvs_doc*  _doc,
     struct dj_awk_value* _out
@@ -1844,9 +2214,11 @@ bool d_internal_take(
     {
         d_msvs_doc_free(_doc);
 
-        return d_internal_fail(_host, _out, "not a solution: an MSBuild "
-                                            "file is the vcxproj "
-                                            "extension's");
+        return d_internal_fail(_host,
+                               _out,
+                               "not a solution: an MSBuild "
+                               "file is the vcxproj "
+                               "extension's");
     }
 
     // the list of solutions grows to hold one more
@@ -1855,13 +2227,16 @@ bool d_internal_take(
         const size_t wanted = (_host->capacity == 0u)
                             ? 8u : (_host->capacity * 2u);
         struct dj_msvs_doc** const grown =
-            realloc(_host->solutions, wanted * sizeof(*grown));
+            realloc(_host->solutions,
+                    wanted * sizeof(*grown));
 
         if (!grown)
         {
             d_msvs_doc_free(_doc);
 
-            return d_internal_fail(_host, _out, "out of memory");
+            return d_internal_fail(_host,
+                                   _out,
+                                   "out of memory");
         }
 
         _host->solutions = grown;
@@ -1869,7 +2244,8 @@ bool d_internal_take(
     }
 
     _host->solutions[_host->count++] = _doc;
-    d_awk_value_set_number(_out, (double)_host->count);
+    d_awk_value_set_number(_out,
+                           (double)_host->count);
 
     return true;
 }
@@ -1879,7 +2255,8 @@ sln_open(path)
   The solution's number, or -1.
 */
 static
-bool d_internal_sln_open(
+bool
+d_internal_sln_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1888,22 +2265,27 @@ bool d_internal_sln_open(
     size_t                _capacity
 )
 {
-    char why[384];
+    char why[384] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     struct dj_msvs_doc* const doc = d_msvs_doc_read(d_internal_text(_args[0]),
-                                                   why, sizeof(why));
+                                                    why,
+                                                    sizeof(why));
 
     // a file that cannot be read, or does not read whole, is not opened
     if (!doc)
     {
-        return d_internal_fail(_user, _out, why);
+        return d_internal_fail(_user,
+                               _out,
+                               why);
     }
 
-    return d_internal_take(_user, doc, _out);
+    return d_internal_take(_user,
+                           doc,
+                           _out);
 }
 
 /*
@@ -1911,7 +2293,8 @@ sln_new(path)
   A .slnx with no projects, or a .sln as Visual Studio 2022 begins one.
 */
 static
-bool d_internal_sln_new(
+bool
+d_internal_sln_new(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1920,43 +2303,57 @@ bool d_internal_sln_new(
     size_t                _capacity
 )
 {
-    char       path[D_INTERNAL_PATH];
-    char       why[384];
-    char       text[1024];
-    char       seed[D_INTERNAL_PATH + 16u];
-    char       guid[37];
-    char       upper[48];
+    char       path[D_INTERNAL_PATH]       = {0};
+    char       why[384]                    = {0};
+    char       text[1024]                  = {0};
+    char       seed[D_INTERNAL_PATH + 16u] = {0};
+    char       guid[37]                    = {0};
+    char       upper[48]                   = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    d_internal_copy_arg(_args[0], path, sizeof(path));
+    d_internal_copy_arg(_args[0],
+                        path,
+                        sizeof(path));
 
     const size_t length = strlen(path);
-    const bool   xml    = (length > 5u) &&
-                          (d_msvs_compare_paths(&path[length - 5u],
-                                                ".slnx") == 0);
+    const bool   xml    = ( (length > 5u)                        &&
+                            (d_msvs_compare_paths(&path[length - 5u],
+                                                  ".slnx") == 0) );
 
     // only a solution's name makes a solution
     if (d_msvs_kind_of(path) != D_MSVS_SOLUTION)
     {
-        return d_internal_fail(_user, _out, "not a solution's name: "
-                                            "a .sln or a .slnx");
+        return d_internal_fail(_user,
+                               _out,
+                               "not a solution's name: "
+                               "a .sln or a .slnx");
     }
 
-    (void)snprintf(seed, sizeof(seed), "solution:%s", path);
-    d_msvs_guid(seed, strlen(seed), guid);
-    d_internal_upper(guid, upper, sizeof(upper));
+    (void)snprintf(seed,
+                   sizeof(seed),
+                   "solution:%s",
+                   path);
+    d_msvs_guid(seed,
+                strlen(seed),
+                guid);
+    d_internal_upper(guid,
+                     upper,
+                     sizeof(upper));
 
     // a .slnx is its root; a .sln, its header and Global's four sections
     if (xml)
     {
-        (void)snprintf(text, sizeof(text), "<Solution>\r\n</Solution>\r\n");
+        (void)snprintf(text,
+                       sizeof(text),
+                       "<Solution>\r\n</Solution>\r\n");
     }
     else
     {
-        (void)snprintf(text, sizeof(text),
+        (void)snprintf(text,
+                       sizeof(text),
                        "\xEF\xBB\xBF\r\n"
                        "Microsoft Visual Studio Solution File, Format "
                        "Version 12.00\r\n"
@@ -1977,18 +2374,26 @@ bool d_internal_sln_new(
                        "postSolution\r\n"
                        "\t\tSolutionGuid = %s\r\n"
                        "\tEndGlobalSection\r\n"
-                       "EndGlobal\r\n", upper);
+                       "EndGlobal\r\n",
+                       upper);
     }
 
-    struct dj_msvs_doc* const doc = d_msvs_doc_make(path, text, strlen(text),
-                                                   why, sizeof(why));
+    struct dj_msvs_doc* const doc = d_msvs_doc_make(path,
+                                                    text,
+                                                    strlen(text),
+                                                    why,
+                                                    sizeof(why));
 
     if (!doc)
     {
-        return d_internal_fail(_user, _out, why);
+        return d_internal_fail(_user,
+                               _out,
+                               why);
     }
 
-    return d_internal_take(_user, doc, _out);
+    return d_internal_take(_user,
+                           doc,
+                           _out);
 }
 
 /*
@@ -1996,7 +2401,8 @@ sln_save(s[, path])
   1 written, 2 the file held it already, or -1.
 */
 static
-bool d_internal_sln_save(
+bool
+d_internal_sln_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2005,7 +2411,8 @@ bool d_internal_sln_save(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
+    struct dj_msvs_doc* const doc = d_internal_solution(_user,
+                                                        _args[0]);
 
     (void)_problem;
     (void)_capacity;
@@ -2013,19 +2420,25 @@ bool d_internal_sln_save(
     // a number naming nothing saves nothing
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
     const enum dj_msvs_saved saved =
-        d_msvs_doc_save(doc, (_count > 1u) ? d_internal_text(_args[1])
-                                           : NULL);
+        d_msvs_doc_save(doc,
+                        (_count > 1u) ? d_internal_text(_args[1])
+                                      : NULL);
 
     if (saved == D_MSVS_SAVE_FAILED)
     {
-        return d_internal_fail(_user, _out, d_msvs_doc_problem(doc));
+        return d_internal_fail(_user,
+                               _out,
+                               d_msvs_doc_problem(doc));
     }
 
-    d_awk_value_set_number(_out, (saved == D_MSVS_SAVE_WRITTEN) ? 1.0 : 2.0);
+    d_awk_value_set_number(_out,
+                           (saved == D_MSVS_SAVE_WRITTEN) ? 1.0 : 2.0);
 
     return true;
 }
@@ -2035,7 +2448,8 @@ sln_close(s)
   1, or 0 for a number naming nothing.
 */
 static
-bool d_internal_sln_close(
+bool
+d_internal_sln_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2045,7 +2459,8 @@ bool d_internal_sln_close(
 )
 {
     struct dj_host_sln* const host = _user;
-    struct dj_msvs_doc* const doc  = d_internal_solution(host, _args[0]);
+    struct dj_msvs_doc* const doc  = d_internal_solution(host,
+                                                         _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2058,7 +2473,8 @@ bool d_internal_sln_close(
         host->solutions[d_internal_number(_args[0]) - 1u] = NULL;
     }
 
-    d_awk_value_set_number(_out, (doc) ? 1.0 : 0.0);
+    d_awk_value_set_number(_out,
+                           (doc) ? 1.0 : 0.0);
 
     return true;
 }
@@ -2068,7 +2484,8 @@ sln_error(), sln_path(s), sln_form(s), sln_changes(s)
   The last failure, and what a solution is.
 */
 static
-bool d_internal_sln_error(
+bool
+d_internal_sln_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2084,11 +2501,14 @@ bool d_internal_sln_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, host->error, strlen(host->error));
+    return d_awk_value_set_string(_out,
+                                  host->error,
+                                  strlen(host->error));
 }
 
 static
-bool d_internal_sln_path(
+bool
+d_internal_sln_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2097,7 +2517,7 @@ bool d_internal_sln_path(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const doc  = d_internal_solution(_user,
+    const struct dj_msvs_doc* const doc = d_internal_solution(_user,
                                                               _args[0]);
     const char* const              path = (doc) ? d_msvs_doc_path(doc) : "";
 
@@ -2105,11 +2525,14 @@ bool d_internal_sln_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, path, strlen(path));
+    return d_awk_value_set_string(_out,
+                                  path,
+                                  strlen(path));
 }
 
 static
-bool d_internal_sln_form(
+bool
+d_internal_sln_form(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2118,7 +2541,7 @@ bool d_internal_sln_form(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const doc  = d_internal_solution(_user,
+    const struct dj_msvs_doc* const doc = d_internal_solution(_user,
                                                               _args[0]);
     const char* const              form =
         (!doc)                         ? ""
@@ -2129,11 +2552,14 @@ bool d_internal_sln_form(
     (void)_problem;
     (void)_capacity;
 
-    return d_awk_value_set_string(_out, form, strlen(form));
+    return d_awk_value_set_string(_out,
+                                  form,
+                                  strlen(form));
 }
 
 static
-bool d_internal_sln_changes(
+bool
+d_internal_sln_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2143,7 +2569,7 @@ bool d_internal_sln_changes(
 )
 {
     const struct dj_msvs_doc* const doc = d_internal_solution(_user,
-                                                             _args[0]);
+                                                              _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2165,14 +2591,16 @@ sln_projects(s), sln_folders(s), sln_configs(s)
   How many of each the solution has.
 */
 static
-bool d_internal_sln_count(
+bool
+d_internal_sln_count(
     struct dj_host_sln*  _host,
     struct dj_awk_value* _value,
     struct dj_awk_value* _out,
     int                  _which
 )
 {
-    const struct dj_msvs_doc* const doc = d_internal_solution(_host, _value);
+    const struct dj_msvs_doc* const doc = d_internal_solution(_host,
+                                                              _value);
     const struct dj_msvs* const     records =
         (doc) ? d_msvs_doc_records(doc) : NULL;
     const size_t count = (!records)     ? 0u
@@ -2180,13 +2608,15 @@ bool d_internal_sln_count(
                        : (_which == 1)  ? records->folder_count
                        :                  records->configuration_count;
 
-    d_awk_value_set_number(_out, (double)count);
+    d_awk_value_set_number(_out,
+                           (double)count);
 
     return true;
 }
 
 static
-bool d_internal_sln_projects(
+bool
+d_internal_sln_projects(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2199,11 +2629,15 @@ bool d_internal_sln_projects(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_sln_count(_user, _args[0], _out, 0);
+    return d_internal_sln_count(_user,
+                                _args[0],
+                                _out,
+                                0);
 }
 
 static
-bool d_internal_sln_folders(
+bool
+d_internal_sln_folders(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2216,11 +2650,15 @@ bool d_internal_sln_folders(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_sln_count(_user, _args[0], _out, 1);
+    return d_internal_sln_count(_user,
+                                _args[0],
+                                _out,
+                                1);
 }
 
 static
-bool d_internal_sln_configs(
+bool
+d_internal_sln_configs(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2233,7 +2671,10 @@ bool d_internal_sln_configs(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_sln_count(_user, _args[0], _out, 2);
+    return d_internal_sln_count(_user,
+                                _args[0],
+                                _out,
+                                2);
 }
 
 /*
@@ -2241,7 +2682,8 @@ d_internal_project_of
   Project `_value`, from 1, of a solution, or NULL.
 */
 static
-const struct dj_msvs_project* d_internal_project_of(
+const struct dj_msvs_project*
+d_internal_project_of(
     const struct dj_msvs_doc* _doc,
     struct dj_awk_value*      _value
 )
@@ -2264,7 +2706,8 @@ sln_project(s, i, field)
   name, path, type, id, folder or line; "" for anything else.
 */
 static
-bool d_internal_sln_project(
+bool
+d_internal_sln_project(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2273,40 +2716,55 @@ bool d_internal_sln_project(
     size_t                _capacity
 )
 {
-    const struct dj_msvs_doc* const     doc     = d_internal_solution(
-                                                     _user, _args[0]);
-    const struct dj_msvs_project* const project = d_internal_project_of(
-                                                     doc, _args[1]);
-    char                               field[16];
+    const struct dj_msvs_doc* const     doc       = d_internal_solution(
+         _user,
+         _args[0]);
+    const struct dj_msvs_project* const project   = d_internal_project_of(
+         doc,
+         _args[1]);
+    char                                field[16] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    d_internal_copy_arg(_args[2], field, sizeof(field));
+    d_internal_copy_arg(_args[2],
+                        field,
+                        sizeof(field));
 
     // a project not there has no fields
     if (!project)
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     // the line is a number; every other field a string
-    if (strcmp(field, "line") == 0)
+    if (strcmp(field,
+               "line") == 0)
     {
-        d_awk_value_set_number(_out, (double)project->line);
+        d_awk_value_set_number(_out,
+                               (double)project->line);
 
         return true;
     }
 
-    const char* const value = (strcmp(field, "name") == 0)   ? project->name
-                            : (strcmp(field, "path") == 0)   ? project->path
-                            : (strcmp(field, "type") == 0)   ? project->type
-                            : (strcmp(field, "id") == 0)     ? project->id
-                            : (strcmp(field, "folder") == 0) ? project->folder
+    const char* const value = (strcmp(field,
+                                      "name") == 0)   ? project->name
+                            : (strcmp(field,
+                                      "path") == 0)   ? project->path
+                            : (strcmp(field,
+                                      "type") == 0)   ? project->type
+                            : (strcmp(field,
+                                      "id") == 0)     ? project->id
+                            : (strcmp(field,
+                                      "folder") == 0) ? project->folder
                             :                                  "";
 
-    return d_awk_value_set_string(_out, value, strlen(value));
+    return d_awk_value_set_string(_out,
+                                  value,
+                                  strlen(value));
 }
 
 /*
@@ -2314,7 +2772,8 @@ sln_find(s, path)
   The project's number, or 0.
 */
 static
-bool d_internal_sln_find(
+bool
+d_internal_sln_find(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2324,17 +2783,19 @@ bool d_internal_sln_find(
 )
 {
     const struct dj_msvs_doc* const doc = d_internal_solution(_user,
-                                                             _args[0]);
-    const size_t at = (doc) ? d_internal_project_at(d_msvs_doc_records(doc),
-                                                    d_internal_text(_args[1]))
+                                                              _args[0]);
+    const size_t                    at  = (doc) ? d_internal_project_at(
+        d_msvs_doc_records(doc),
+        d_internal_text(_args[1]))
                             : D_MSVS_NONE;
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    d_awk_value_set_number(_out, (at == D_MSVS_NONE) ? 0.0
-                                                     : (double)(at + 1u));
+    d_awk_value_set_number(_out,
+                           (at == D_MSVS_NONE) ? 0.0
+                                               : (double)(at + 1u));
 
     return true;
 }
@@ -2344,7 +2805,8 @@ sln_dependencies(s, i), sln_dependency(s, i, k)
   How many projects project i builds after, and the path of the k-th.
 */
 static
-bool d_internal_sln_dependencies(
+bool
+d_internal_sln_dependencies(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2354,7 +2816,8 @@ bool d_internal_sln_dependencies(
 )
 {
     const struct dj_msvs_project* const project =
-        d_internal_project_of(d_internal_solution(_user, _args[0]),
+        d_internal_project_of(d_internal_solution(_user,
+                                                  _args[0]),
                               _args[1]);
 
     (void)_count;
@@ -2369,7 +2832,8 @@ bool d_internal_sln_dependencies(
 }
 
 static
-bool d_internal_sln_dependency(
+bool
+d_internal_sln_dependency(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2379,10 +2843,12 @@ bool d_internal_sln_dependency(
 )
 {
     const struct dj_msvs_doc* const     doc     = d_internal_solution(
-                                                     _user, _args[0]);
+        _user,
+        _args[0]);
     const struct dj_msvs_project* const project = d_internal_project_of(
-                                                     doc, _args[1]);
-    const size_t                       which   = d_internal_number(_args[2]);
+        doc,
+        _args[1]);
+    const size_t                        which   = d_internal_number(_args[2]);
 
     (void)_count;
     (void)_problem;
@@ -2393,13 +2859,17 @@ bool d_internal_sln_dependency(
          (which == 0u) ||
          (which > project->dependency_count) )
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const char* const path = d_msvs_doc_records(doc)->dependencies[
                                  project->first_dependency + which - 1u];
 
-    return d_awk_value_set_string(_out, path, strlen(path));
+    return d_awk_value_set_string(_out,
+                                  path,
+                                  strlen(path));
 }
 
 /*
@@ -2407,7 +2877,8 @@ sln_folder(s, i), sln_config(s, i)
   A folder's path, and a configuration.
 */
 static
-bool d_internal_sln_folder(
+bool
+d_internal_sln_folder(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2417,8 +2888,8 @@ bool d_internal_sln_folder(
 )
 {
     const struct dj_msvs_doc* const doc   = d_internal_solution(_user,
-                                                               _args[0]);
-    const size_t                   which = d_internal_number(_args[1]);
+                                                                _args[0]);
+    const size_t                    which = d_internal_number(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -2429,17 +2900,22 @@ bool d_internal_sln_folder(
          (which == 0u) ||
          (which > d_msvs_doc_records(doc)->folder_count) )
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const char* const path = d_msvs_doc_records(doc)->folders[which - 1u]
                                  .path;
 
-    return d_awk_value_set_string(_out, path, strlen(path));
+    return d_awk_value_set_string(_out,
+                                  path,
+                                  strlen(path));
 }
 
 static
-bool d_internal_sln_config(
+bool
+d_internal_sln_config(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2449,8 +2925,8 @@ bool d_internal_sln_config(
 )
 {
     const struct dj_msvs_doc* const doc   = d_internal_solution(_user,
-                                                               _args[0]);
-    const size_t                   which = d_internal_number(_args[1]);
+                                                                _args[0]);
+    const size_t                    which = d_internal_number(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -2461,13 +2937,17 @@ bool d_internal_sln_config(
          (which == 0u) ||
          (which > d_msvs_doc_records(doc)->configuration_count) )
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const char* const config =
         d_msvs_doc_records(doc)->configurations[which - 1u];
 
-    return d_awk_value_set_string(_out, config, strlen(config));
+    return d_awk_value_set_string(_out,
+                                  config,
+                                  strlen(config));
 }
 
 
@@ -2480,7 +2960,8 @@ d_internal_changed
   1 for a change kept, or -1 with the document's reason.
 */
 static
-bool d_internal_changed(
+bool
+d_internal_changed(
     struct dj_host_sln*       _host,
     struct dj_awk_value*      _out,
     const struct dj_msvs_doc* _doc,
@@ -2490,10 +2971,13 @@ bool d_internal_changed(
     // a change refused says why
     if (!_kept)
     {
-        return d_internal_fail(_host, _out, d_msvs_doc_problem(_doc));
+        return d_internal_fail(_host,
+                               _out,
+                               d_msvs_doc_problem(_doc));
     }
 
-    d_awk_value_set_number(_out, 1.0);
+    d_awk_value_set_number(_out,
+                           1.0);
 
     return true;
 }
@@ -2503,7 +2987,8 @@ sln_add_project(s, path[, folder[, id]])
   The project's number, or -1; one listed already is its own number.
 */
 static
-bool d_internal_sln_add_project(
+bool
+d_internal_sln_add_project(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2512,10 +2997,12 @@ bool d_internal_sln_add_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
-    char                     path[D_INTERNAL_PATH];
-    char                     folder[D_INTERNAL_PATH];
-    char                     id[64] = "";
+    struct dj_msvs_doc* const doc                     = d_internal_solution(
+         _user,
+         _args[0]);
+    char                      path[D_INTERNAL_PATH]   = {0};
+    char                      folder[D_INTERNAL_PATH] = {0};
+    char                      id[64]                  = "";
 
     (void)_problem;
     (void)_capacity;
@@ -2523,44 +3010,64 @@ bool d_internal_sln_add_project(
     // a number naming nothing takes no project
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
-    d_internal_copy_arg(_args[1], path, sizeof(path));
+    d_internal_copy_arg(_args[1],
+                        path,
+                        sizeof(path));
     d_internal_folder_of((_count > 2u) ? d_internal_text(_args[2]) : "",
-                         folder, sizeof(folder));
+                         folder,
+                         sizeof(folder));
 
     // an id asked for is the project's
     if (_count > 3u)
     {
-        d_internal_copy_arg(_args[3], id, sizeof(id));
+        d_internal_copy_arg(_args[3],
+                            id,
+                            sizeof(id));
     }
 
     // a project is named by its path
     if (path[0] == '\0')
     {
-        return d_internal_fail(_user, _out, "a project needs a path");
+        return d_internal_fail(_user,
+                               _out,
+                               "a project needs a path");
     }
 
-    size_t at = d_internal_project_at(d_msvs_doc_records(doc), path);
+    size_t at = d_internal_project_at(d_msvs_doc_records(doc),
+                                      path);
 
     // a project listed already is the project
     if (at == D_MSVS_NONE)
     {
         const bool kept = (d_msvs_doc_records(doc)->xml)
-                        ? d_internal_slnx_add_project(doc, path, folder, id)
-                        : d_internal_lines_add_project(doc, path, folder, id);
+                        ? d_internal_slnx_add_project(doc,
+                                                      path,
+                                                      folder,
+                                                      id)
+                        : d_internal_lines_add_project(doc,
+                                                       path,
+                                                       folder,
+                                                       id);
 
         if (!kept)
         {
-            return d_internal_fail(_user, _out, d_msvs_doc_problem(doc));
+            return d_internal_fail(_user,
+                                   _out,
+                                   d_msvs_doc_problem(doc));
         }
 
-        at = d_internal_project_at(d_msvs_doc_records(doc), path);
+        at = d_internal_project_at(d_msvs_doc_records(doc),
+                                   path);
     }
 
-    d_awk_value_set_number(_out, (at == D_MSVS_NONE) ? -1.0
-                                                     : (double)(at + 1u));
+    d_awk_value_set_number(_out,
+                           (at == D_MSVS_NONE) ? -1.0
+                                               : (double)(at + 1u));
 
     return true;
 }
@@ -2570,7 +3077,8 @@ sln_remove_project(s, path)
   1, 0 for none, or -1.
 */
 static
-bool d_internal_sln_remove_project(
+bool
+d_internal_sln_remove_project(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2579,8 +3087,10 @@ bool d_internal_sln_remove_project(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
-    char                     path[D_INTERNAL_PATH];
+    struct dj_msvs_doc* const doc                   = d_internal_solution(
+         _user,
+         _args[0]);
+    char                      path[D_INTERNAL_PATH] = {0};
 
     (void)_count;
     (void)_problem;
@@ -2588,18 +3098,24 @@ bool d_internal_sln_remove_project(
 
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
-    d_internal_copy_arg(_args[1], path, sizeof(path));
+    d_internal_copy_arg(_args[1],
+                        path,
+                        sizeof(path));
 
     const struct dj_msvs* const records = d_msvs_doc_records(doc);
-    const size_t               at      = d_internal_project_at(records, path);
+    const size_t                at      = d_internal_project_at(records,
+                                                                path);
 
     // a project not listed is not removed, and that is no failure
     if (at == D_MSVS_NONE)
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
@@ -2607,16 +3123,23 @@ bool d_internal_sln_remove_project(
     // a .slnx loses the element; a .sln, its lines and every line naming it
     if (records->xml)
     {
-        return d_internal_changed(_user, _out, doc,
+        return d_internal_changed(_user,
+                                  _out,
+                                  doc,
                                   (d_msvs_doc_remove(doc,
                                                      records->projects[at]
                                                          .element)) &&
                                   (d_internal_slnx_remove_dependencies(
-                                       doc, path, D_MSVS_NONE)));
+                                      doc,
+                                      path,
+                                      D_MSVS_NONE)));
     }
 
-    return d_internal_changed(_user, _out, doc,
-                              d_internal_lines_remove_project(doc, at));
+    return d_internal_changed(_user,
+                              _out,
+                              doc,
+                              d_internal_lines_remove_project(doc,
+                                                              at));
 }
 
 /*
@@ -2624,7 +3147,8 @@ sln_add_folder(s, folder)
   The folder, and each holding it.
 */
 static
-bool d_internal_sln_add_folder_fn(
+bool
+d_internal_sln_add_folder_fn(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2633,9 +3157,11 @@ bool d_internal_sln_add_folder_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
-    char                     folder[D_INTERNAL_PATH];
-    char                     id[37];
+    struct dj_msvs_doc* const doc                     = d_internal_solution(
+         _user,
+         _args[0]);
+    char                      folder[D_INTERNAL_PATH] = {0};
+    char                      id[37]                  = {0};
 
     (void)_count;
     (void)_problem;
@@ -2643,24 +3169,34 @@ bool d_internal_sln_add_folder_fn(
 
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
-    d_internal_folder_of(d_internal_text(_args[1]), folder, sizeof(folder));
+    d_internal_folder_of(d_internal_text(_args[1]),
+                         folder,
+                         sizeof(folder));
 
     // the top is there already
     if (folder[0] == '\0')
     {
-        d_awk_value_set_number(_out, 1.0);
+        d_awk_value_set_number(_out,
+                               1.0);
 
         return true;
     }
 
-    return d_internal_changed(_user, _out, doc,
+    return d_internal_changed(_user,
+                              _out,
+                              doc,
                               (d_msvs_doc_records(doc)->xml)
-                              ? (d_internal_slnx_add_folder(doc, folder)
+                              ? (d_internal_slnx_add_folder(doc,
+                                                            folder)
                                  != D_MSVS_NONE)
-                              : d_internal_sln_add_folder(doc, folder, id));
+                              : d_internal_sln_add_folder(doc,
+                                                          folder,
+                                                          id));
 }
 
 /*
@@ -2669,7 +3205,8 @@ d_internal_both
 given when either is not.
 */
 static
-bool d_internal_both(
+bool
+d_internal_both(
     struct dj_host_sln*   _host,
     struct dj_awk_value** _args,
     struct dj_awk_value*  _out,
@@ -2678,27 +3215,38 @@ bool d_internal_both(
     size_t*               _on
 )
 {
-    char path[D_INTERNAL_PATH];
-    char on[D_INTERNAL_PATH];
+    char path[D_INTERNAL_PATH] = {0};
+    char on[D_INTERNAL_PATH]   = {0};
 
-    *_doc = d_internal_solution(_host, _args[0]);
+    *_doc = d_internal_solution(_host,
+                                _args[0]);
 
     // the solution, and both projects in it
     if (!*_doc)
     {
-        return !d_internal_fail(_host, _out, "no such solution");
+        return !d_internal_fail(_host,
+                                _out,
+                                "no such solution");
     }
 
-    d_internal_copy_arg(_args[1], path, sizeof(path));
-    d_internal_copy_arg(_args[2], on, sizeof(on));
-    *_project = d_internal_project_at(d_msvs_doc_records(*_doc), path);
-    *_on      = d_internal_project_at(d_msvs_doc_records(*_doc), on);
+    d_internal_copy_arg(_args[1],
+                        path,
+                        sizeof(path));
+    d_internal_copy_arg(_args[2],
+                        on,
+                        sizeof(on));
+    *_project = d_internal_project_at(d_msvs_doc_records(*_doc),
+                                      path);
+    *_on      = d_internal_project_at(d_msvs_doc_records(*_doc),
+                                      on);
 
     if ( (*_project == D_MSVS_NONE) ||
          (*_on == D_MSVS_NONE) )
     {
-        return !d_internal_fail(_host, _out, "a dependency joins two "
-                                             "projects the solution lists");
+        return !d_internal_fail(_host,
+                                _out,
+                                "a dependency joins two "
+                                "projects the solution lists");
     }
 
     return true;
@@ -2709,7 +3257,8 @@ sln_add_dependency(s, path, on)
   1, or -1.
 */
 static
-bool d_internal_sln_add_dependency_fn(
+bool
+d_internal_sln_add_dependency_fn(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2719,15 +3268,20 @@ bool d_internal_sln_add_dependency_fn(
 )
 {
     struct dj_msvs_doc* doc     = NULL;
-    size_t             project = 0;
-    size_t             on      = 0;
+    size_t              project = 0;
+    size_t              on      = 0;
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // both must be listed
-    if (!d_internal_both(_user, _args, _out, &doc, &project, &on))
+    if (!d_internal_both(_user,
+                         _args,
+                         _out,
+                         &doc,
+                         &project,
+                         &on))
     {
         return true;
     }
@@ -2737,32 +3291,46 @@ bool d_internal_sln_add_dependency_fn(
     // a .sln's dependency is a line; a .slnx's an element
     if (!records->xml)
     {
-        return d_internal_changed(_user, _out, doc,
-                                  d_internal_sln_add_dependency(doc, project,
+        return d_internal_changed(_user,
+                                  _out,
+                                  doc,
+                                  d_internal_sln_add_dependency(doc,
+                                                                project,
                                                                 on));
     }
 
-    char path[D_INTERNAL_PATH];
+    char path[D_INTERNAL_PATH] = {0};
 
-    (void)snprintf(path, sizeof(path), "%s", records->projects[on].path);
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s",
+                   records->projects[on].path);
 
     const size_t element = records->projects[project].element;
 
     // a dependency there already needs nothing
-    if (d_internal_slnx_named(records, element, "BuildDependency", "Project",
+    if (d_internal_slnx_named(records,
+                              element,
+                              "BuildDependency",
+                              "Project",
                               path) != D_MSVS_NONE)
     {
-        d_awk_value_set_number(_out, 1.0);
+        d_awk_value_set_number(_out,
+                               1.0);
 
         return true;
     }
 
-    const char* const               pair[] = { "Project", path };
+    const char* const                pair[] = { "Project", path };
     const struct dj_msvs_new_element made   = { "BuildDependency", NULL, pair,
                                                1u };
 
-    return d_internal_changed(_user, _out, doc,
-                              d_msvs_doc_insert(doc, element, D_MSVS_NONE,
+    return d_internal_changed(_user,
+                              _out,
+                              doc,
+                              d_msvs_doc_insert(doc,
+                                                element,
+                                                D_MSVS_NONE,
                                                 &made) != D_MSVS_NONE);
 }
 
@@ -2771,7 +3339,8 @@ sln_remove_dependency(s, path, on)
   1, 0 for none, or -1.
 */
 static
-bool d_internal_sln_remove_dependency_fn(
+bool
+d_internal_sln_remove_dependency_fn(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2781,51 +3350,72 @@ bool d_internal_sln_remove_dependency_fn(
 )
 {
     struct dj_msvs_doc* doc     = NULL;
-    size_t             project = 0;
-    size_t             on      = 0;
+    size_t              project = 0;
+    size_t              on      = 0;
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     // both must be listed
-    if (!d_internal_both(_user, _args, _out, &doc, &project, &on))
+    if (!d_internal_both(_user,
+                         _args,
+                         _out,
+                         &doc,
+                         &project,
+                         &on))
     {
         return true;
     }
 
-    const struct dj_msvs* const         records = d_msvs_doc_records(doc);
-    const struct dj_msvs_project* const holder  = &records->projects[project];
-    const size_t                       before  = holder->dependency_count;
-    char                               path[D_INTERNAL_PATH];
-    bool                               kept    = true;
+    const struct dj_msvs* const         records               = d_msvs_doc_records(doc);
+    const struct dj_msvs_project* const holder                = &records->projects[project];
+    const size_t                        before                = holder->dependency_count;
+    char                                path[D_INTERNAL_PATH] = {0};
+    bool                                kept                  = true;
 
-    (void)snprintf(path, sizeof(path), "%s", records->projects[on].path);
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s",
+                   records->projects[on].path);
 
     if (records->xml)
     {
-        kept = d_internal_slnx_remove_dependencies(doc, path, project);
+        kept = d_internal_slnx_remove_dependencies(doc,
+                                                   path,
+                                                   project);
     }
     else if (holder->depends != D_MSVS_NONE)
     {
-        struct dj_internal_span spans[64];
-        char                   id[48];
+        struct dj_internal_span spans[64] = {0};
+        char                    id[48]    = {0};
 
-        d_internal_upper(records->projects[on].id, id, sizeof(id));
+        d_internal_upper(records->projects[on].id,
+                         id,
+                         sizeof(id));
 
         const size_t count =
             d_internal_sln_pick(records,
-                                d_internal_line_end(records, holder->depends),
-                                holder->depends_close, id, false, spans, 0u,
+                                d_internal_line_end(records,
+                                                    holder->depends),
+                                holder->depends_close,
+                                id,
+                                false,
+                                spans,
+                                0u,
                                 64u);
 
-        kept = (d_internal_sln_remove_spans(doc, spans, count)) &&
-               (d_internal_lines_tidy(doc));
+        kept = ( (d_internal_sln_remove_spans(doc,
+                                              spans,
+                                              count)) &&
+                 (d_internal_lines_tidy(doc)) );
     }
 
     if (!kept)
     {
-        return d_internal_fail(_user, _out, d_msvs_doc_problem(doc));
+        return d_internal_fail(_user,
+                               _out,
+                               d_msvs_doc_problem(doc));
     }
 
     d_awk_value_set_number(_out,
@@ -2840,7 +3430,8 @@ sln_add_config(s, config)
   A configuration, for the solution and every project.
 */
 static
-bool d_internal_sln_add_config_fn(
+bool
+d_internal_sln_add_config_fn(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2849,8 +3440,10 @@ bool d_internal_sln_add_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
-    char                     config[D_INTERNAL_PATH];
+    struct dj_msvs_doc* const doc                     = d_internal_solution(
+         _user,
+         _args[0]);
+    char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;
     (void)_problem;
@@ -2858,21 +3451,29 @@ bool d_internal_sln_add_config_fn(
 
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
-    d_internal_copy_arg(_args[1], config, sizeof(config));
+    d_internal_copy_arg(_args[1],
+                        config,
+                        sizeof(config));
 
-    char* const bar = strchr(config, '|');
+    char* const bar = strchr(config,
+                             '|');
 
     // a configuration whole: a build type and a platform
     if ( (!bar) ||
          (bar == config) ||
          (bar[1] == '\0') ||
-         (strchr(config, '*')) )
+         (strchr(config,
+                 '*')) )
     {
-        return d_internal_fail(_user, _out, "a configuration is "
-                                            "\"Debug|x64\"");
+        return d_internal_fail(_user,
+                               _out,
+                               "a configuration is "
+                               "\"Debug|x64\"");
     }
 
     const struct dj_msvs* const records = d_msvs_doc_records(doc);
@@ -2881,9 +3482,11 @@ bool d_internal_sln_add_config_fn(
     for (size_t at = 0; at < records->configuration_count; ++at)
     {
         // one built already needs nothing
-        if (d_msvs_compare_paths(records->configurations[at], config) == 0)
+        if (d_msvs_compare_paths(records->configurations[at],
+                                 config) == 0)
         {
-            d_awk_value_set_number(_out, 1.0);
+            d_awk_value_set_number(_out,
+                                   1.0);
 
             return true;
         }
@@ -2893,35 +3496,53 @@ bool d_internal_sln_add_config_fn(
 
     if (records->xml)
     {
-        return d_internal_changed(_user, _out, doc,
-                                  d_internal_slnx_add_config(doc, config,
+        return d_internal_changed(_user,
+                                  _out,
+                                  doc,
+                                  d_internal_slnx_add_config(doc,
+                                                             config,
                                                              bar + 1));
     }
 
     *bar = '|';
 
-    char line[(2u * D_INTERNAL_PATH) + 8u];
-    bool kept = true;
+    char line[(2u * D_INTERNAL_PATH) + 8u] = {0};
+    bool kept                              = true;
 
-    (void)snprintf(line, sizeof(line), "%s = %s", config, config);
-    kept = d_internal_sln_add_line(doc, "SolutionConfigurationPlatforms",
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%s = %s",
+                   config,
+                   config);
+    kept = d_internal_sln_add_line(doc,
+                                   "SolutionConfigurationPlatforms",
                                    line);
 
     // every project builds the configuration, its two lines each
-    for (size_t at = 0; (kept) &&
-                        (at < d_msvs_doc_records(doc)->project_count); ++at)
+    for (size_t at = 0; ( (kept)                                        &&
+                          (at < d_msvs_doc_records(doc)->project_count) ); ++at)
     {
-        char id[37];
-        char path[D_INTERNAL_PATH];
+        char id[37]                = {0};
+        char path[D_INTERNAL_PATH] = {0};
 
-        (void)snprintf(id, sizeof(id), "%s",
+        (void)snprintf(id,
+                       sizeof(id),
+                       "%s",
                        d_msvs_doc_records(doc)->projects[at].id);
-        (void)snprintf(path, sizeof(path), "%s",
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s",
                        d_msvs_doc_records(doc)->projects[at].path);
-        kept = d_internal_sln_build_lines(doc, id, path, config);
+        kept = d_internal_sln_build_lines(doc,
+                                          id,
+                                          path,
+                                          config);
     }
 
-    return d_internal_changed(_user, _out, doc, kept);
+    return d_internal_changed(_user,
+                              _out,
+                              doc,
+                              kept);
 }
 
 /*
@@ -2929,7 +3550,8 @@ sln_remove_config(s, config)
   1, 0 for none, or -1.
 */
 static
-bool d_internal_sln_remove_config_fn(
+bool
+d_internal_sln_remove_config_fn(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2938,8 +3560,10 @@ bool d_internal_sln_remove_config_fn(
     size_t                _capacity
 )
 {
-    struct dj_msvs_doc* const doc = d_internal_solution(_user, _args[0]);
-    char                     config[D_INTERNAL_PATH];
+    struct dj_msvs_doc* const doc                     = d_internal_solution(
+         _user,
+         _args[0]);
+    char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;
     (void)_problem;
@@ -2947,19 +3571,26 @@ bool d_internal_sln_remove_config_fn(
 
     if (!doc)
     {
-        return d_internal_fail(_user, _out, "no such solution");
+        return d_internal_fail(_user,
+                               _out,
+                               "no such solution");
     }
 
-    d_internal_copy_arg(_args[1], config, sizeof(config));
+    d_internal_copy_arg(_args[1],
+                        config,
+                        sizeof(config));
 
-    char* const bar = strchr(config, '|');
+    char* const bar = strchr(config,
+                             '|');
 
     // a configuration names a platform, or every one
     if (!bar)
     {
-        return d_internal_fail(_user, _out, "a configuration is "
-                                            "\"Debug|x64\", \"Debug|*\" or "
-                                            "\"*|x64\"");
+        return d_internal_fail(_user,
+                               _out,
+                               "a configuration is "
+                               "\"Debug|x64\", \"Debug|*\" or "
+                               "\"*|x64\"");
     }
 
     // a .sln's lines go; a .slnx's build type or platform
@@ -2967,50 +3598,65 @@ bool d_internal_sln_remove_config_fn(
     {
         size_t removed = 0;
 
-        if (!d_internal_sln_remove_config(doc, config, &removed))
+        if (!d_internal_sln_remove_config(doc,
+                                          config,
+                                          &removed))
         {
-            return d_internal_fail(_user, _out, d_msvs_doc_problem(doc));
+            return d_internal_fail(_user,
+                                   _out,
+                                   d_msvs_doc_problem(doc));
         }
 
-        d_awk_value_set_number(_out, (removed > 0u) ? 1.0 : 0.0);
+        d_awk_value_set_number(_out,
+                               (removed > 0u) ? 1.0 : 0.0);
 
         return true;
     }
 
-    const bool type = (strcmp(bar + 1, "*") == 0);
-    const bool all  = (bar == &config[1]) && (config[0] == '*');
+    const bool type = (strcmp(bar + 1,
+                              "*") == 0);
+    const bool all  = ( (bar == &config[1]) &&
+                        (config[0] == '*') );
 
     // a build type, or a platform, but not both, nor one whole configuration
     if (type == all)
     {
-        return d_internal_fail(_user, _out, "a .slnx builds every build "
-                                            "type on every platform: "
-                                            "remove \"Debug|*\" or "
-                                            "\"*|x64\"");
+        return d_internal_fail(_user,
+                               _out,
+                               "a .slnx builds every build "
+                               "type on every platform: "
+                               "remove \"Debug|*\" or "
+                               "\"*|x64\"");
     }
 
     *bar = '\0';
 
-    const size_t held = d_internal_slnx_configurations(doc);
+    const size_t held  = d_internal_slnx_configurations(doc);
     size_t       named = D_MSVS_NONE;
 
     if (held != D_MSVS_NONE)
     {
-        named = d_internal_slnx_named(d_msvs_doc_records(doc), held,
+        named = d_internal_slnx_named(d_msvs_doc_records(doc),
+                                      held,
                                       (type) ? "BuildType" : "Platform",
-                                      "Name", (type) ? config : (bar + 1));
+                                      "Name",
+                                      (type) ? config : (bar + 1));
     }
 
     // a build type or platform not named is not removed
     if (named == D_MSVS_NONE)
     {
-        d_awk_value_set_number(_out, 0.0);
+        d_awk_value_set_number(_out,
+                               0.0);
 
         return true;
     }
 
-    return d_internal_changed(_user, _out, doc,
-                              d_msvs_doc_remove(doc, named));
+    return d_internal_changed(_user,
+                              _out,
+                              doc,
+                              d_msvs_doc_remove(doc,
+                                                named));
 }
 
 
@@ -3027,7 +3673,8 @@ d_internal_functions
   The extension's host functions, as a program calls them.
 */
 static
-const struct dj_awk_host_function* d_internal_functions(void)
+const struct dj_awk_host_function*
+d_internal_functions(void)
 {
     static const struct dj_awk_host_function functions[
         D_INTERNAL_SLN_FUNCTIONS] =
@@ -3068,14 +3715,17 @@ const struct dj_awk_host_function* d_internal_functions(void)
 d_host_sln_new
   An extension with no solution open.
 */
-struct dj_host_sln* d_host_sln_new(void)
+struct dj_host_sln*
+d_host_sln_new(void)
 {
     struct dj_host_sln* const host = malloc(sizeof(*host));
 
     // an extension that cannot be made is NULL
     if (host)
     {
-        memset(host, 0, sizeof(*host));
+        memset(host,
+               0,
+               sizeof(*host));
     }
 
     return host;
@@ -3085,7 +3735,8 @@ struct dj_host_sln* d_host_sln_new(void)
 d_host_sln_free
   Closes every solution open, dropping unsaved changes.
 */
-void d_host_sln_free(
+void
+d_host_sln_free(
     struct dj_host_sln* _host
 )
 {
@@ -3110,7 +3761,8 @@ void d_host_sln_free(
 d_host_sln_install
   The functions are added with the extension as their user pointer.
 */
-bool d_host_sln_install(
+bool
+d_host_sln_install(
     struct dj_host_sln*   _host,
     struct dj_awk_interp* _interp
 )
@@ -3122,6 +3774,8 @@ bool d_host_sln_install(
         return false;
     }
 
-    return d_awk_interp_add_functions(_interp, d_internal_functions(),
-                                      D_INTERNAL_SLN_FUNCTIONS, _host);
+    return d_awk_interp_add_functions(_interp,
+                                      d_internal_functions(),
+                                      D_INTERNAL_SLN_FUNCTIONS,
+                                      _host);
 }

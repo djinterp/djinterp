@@ -23,7 +23,12 @@ TABLE OF CONTENTS
 1.  TYPES
     -----
     1.  Callbacks
+         1.  dj_schema_evaluate_fn
+         2.  dj_schema_check_fn
     2.  Records
+         1.  dj_schema_property
+         2.  dj_schema
+         3.  dj_schema_binding
 2.  OPERATIONS
     ----------
     1.  Validation
@@ -76,8 +81,8 @@ struct dj_schema_property
     const char*           name;
     bool                  inherited;
     const char*           initial;    // NULL: no initial value
-    dj_schema_check_fn     check;      // NULL: any value
-    dj_schema_evaluate_fn  evaluate;
+    dj_schema_check_fn    check;      // NULL: any value
+    dj_schema_evaluate_fn evaluate;
     const void*           host;
 };
 
@@ -86,7 +91,7 @@ struct dj_schema_property
 //   struct: a host's properties.
 struct dj_schema
 {
-    const struct dj_schema_property*  properties;
+    const struct dj_schema_property* properties;
     size_t                           count;
 };
 
@@ -102,10 +107,12 @@ struct dj_schema_binding;
 
 // 2.1    Validation
 //------------------------------------------------------------------------------
-const struct dj_schema_property* d_schema_find(
+const struct dj_schema_property*
+d_schema_find(
     const struct dj_schema* _schema,
     const char*             _name
 );
+
 /**
  * @brief Refuses a sheet whose rules name a property the schema lacks or give
  *        one a value its check refuses.
@@ -119,7 +126,8 @@ const struct dj_schema_property* d_schema_find(
  * @param[out] _out_why   receives the refusal; may be `NULL`.
  * @return `true` if every rule declaration is known and valid.
  */
-bool d_schema_validate(
+bool
+d_schema_validate(
     const struct dj_schema*    _schema,
     const struct dj_dss_sheet* _sheet,
     uint32_t*                  _out_line,
@@ -136,18 +144,24 @@ bool d_schema_validate(
  * @param[in,out] _symbols  the table the sheet and trees share.
  * @return the binding, or `NULL` if allocation failed.
  */
-struct dj_schema_binding* d_schema_bind(
+struct dj_schema_binding*
+d_schema_bind(
     const struct dj_schema* _schema,
-    struct dj_text_intern* _symbols
+    struct dj_text_intern*  _symbols
 );
-void d_schema_binding_free(
+
+void
+d_schema_binding_free(
     struct dj_schema_binding* _binding
 );
+
 // the entry for a property symbol, or NULL
-const struct dj_schema_property* d_schema_lookup(
+const struct dj_schema_property*
+d_schema_lookup(
     const struct dj_schema_binding* _binding,
     uint32_t                        _symbol
 );
+
 /**
  * @brief Evaluates a declaration through its property's registered callback.
  *
@@ -159,7 +173,8 @@ const struct dj_schema_property* d_schema_lookup(
  * @param[out] _out_evaluated  false when nothing was evaluated.
  * @return whether the declaration holds; meaningful only when evaluated.
  */
-bool d_schema_evaluate(
+bool
+d_schema_evaluate(
     const struct dj_schema_binding*  _binding,
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,

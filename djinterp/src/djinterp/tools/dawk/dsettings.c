@@ -31,9 +31,9 @@
 //   struct: one registered setting and its current value.
 struct dj_internal_entry
 {
-    const struct dj_setting_def*  def;
+    const struct dj_setting_def* def;
     char                         value[D_SETTINGS_VALUE_MAX];
-    enum dj_setting_source        source;
+    enum dj_setting_source       source;
 };
 
 // d_internal_key
@@ -46,17 +46,18 @@ struct dj_internal_key
 
 struct dj_settings
 {
-    struct dj_internal_entry*  entries;
+    struct dj_internal_entry* entries;
     size_t                    entry_count;
     size_t                    entry_capacity;
 
-    struct dj_internal_key*    keys;
-    size_t                    key_count;
-    size_t                    key_capacity;
+    struct dj_internal_key* keys;
+    size_t                  key_count;
+    size_t                  key_capacity;
 };
 
 static
-int d_internal_key_compare(
+int
+d_internal_key_compare(
     const void* _left,
     const void* _right
 )
@@ -71,7 +72,8 @@ d_internal_find
 the entry count when the name is not registered.
 */
 static
-size_t d_internal_find(
+size_t
+d_internal_find(
     const struct dj_settings* _settings,
     const char*               _name
 )
@@ -82,7 +84,8 @@ size_t d_internal_find(
     while (low < high)
     {
         const size_t middle = low + ((high - low) / 2u);
-        const int    order  = strcmp(_settings->keys[middle].key, _name);
+        const int    order  = strcmp(_settings->keys[middle].key,
+                                     _name);
 
         if (order == 0)
         {
@@ -108,7 +111,8 @@ d_internal_distance
 reported as four, since only close names are worth suggesting.
 */
 static
-size_t d_internal_distance(
+size_t
+d_internal_distance(
     const char* _a,
     const char* _b
 )
@@ -116,12 +120,13 @@ size_t d_internal_distance(
     const size_t n = strlen(_a);
     const size_t m = strlen(_b);
 
-    if ((n > 63u) || (m > 63u))
+    if ( (n > 63u) ||
+         (m > 63u) )
     {
         return 4u;
     }
 
-    size_t row[64];
+    size_t row[64] = {0};
 
     for (size_t j = 0; j <= m; ++j)
     {
@@ -164,7 +169,8 @@ d_internal_validate
   Checks a value against its definition and writes the canonical text.
 */
 static
-bool d_internal_validate(
+bool
+d_internal_validate(
     const struct dj_setting_def* _def,
     const char*                  _value,
     char*                        _out,
@@ -174,8 +180,11 @@ bool d_internal_validate(
 {
     if (strlen(_value) >= D_SETTINGS_VALUE_MAX)
     {
-        (void)snprintf(_error, _error_size, "value for '%s' is too long",
+        (void)snprintf(_error,
+                       _error_size,
+                       "value for '%s' is too long",
                        _def->name);
+
         return false;
     }
 
@@ -186,21 +195,34 @@ bool d_internal_validate(
 
         for (size_t at = 0; at < 4u; ++at)
         {
-            if (strcmp(_value, yes[at]) == 0)
+            if (strcmp(_value,
+                       yes[at]) == 0)
             {
-                (void)memcpy(_out, "true", 5u);
+                (void)memcpy(_out,
+                             "true",
+                             5u);
+
                 return true;
             }
 
-            if (strcmp(_value, no[at]) == 0)
+            if (strcmp(_value,
+                       no[at]) == 0)
             {
-                (void)memcpy(_out, "false", 6u);
+                (void)memcpy(_out,
+                             "false",
+                             6u);
+
                 return true;
             }
         }
 
-        (void)snprintf(_error, _error_size, "'%s' is a flag; '%s' is not "
-                       "true or false", _def->name, _value);
+        (void)snprintf(_error,
+                       _error_size,
+                       "'%s' is a flag; '%s' is not "
+  "true or false",
+                       _def->name,
+                       _value);
+
         return false;
     }
 
@@ -208,66 +230,102 @@ bool d_internal_validate(
     {
         char* end = NULL;
 
-        const long number = strtol(_value, &end, 10);
+        const long number = strtol(_value,
+                                   &end,
+                                   10);
 
-        if ((end == _value) || (*end != '\0') ||
-            (number < _def->minimum) || (number > _def->maximum))
+        if ( (end == _value)          ||
+             (*end != '\0')           ||
+             (number < _def->minimum) ||
+             (number > _def->maximum) )
         {
-            (void)snprintf(_error, _error_size, "'%s' takes an integer from "
-                           "%ld to %ld, not '%s'", _def->name, _def->minimum,
-                           _def->maximum, _value);
+            (void)snprintf(_error,
+                           _error_size,
+                           "'%s' takes an integer from "
+      "%ld to %ld, not '%s'",
+                           _def->name,
+                           _def->minimum,
+                           _def->maximum,
+                           _value);
+
             return false;
         }
 
-        (void)snprintf(_out, D_SETTINGS_VALUE_MAX, "%ld", number);
+        (void)snprintf(_out,
+                       D_SETTINGS_VALUE_MAX,
+                       "%ld",
+                       number);
+
         return true;
     }
 
-    for (size_t at = 0; (_def->choices) && (_def->choices[at]); ++at)
+    for (size_t at = 0; ( (_def->choices)     &&
+                          (_def->choices[at]) ); ++at)
     {
-        if (strcmp(_value, _def->choices[at]) == 0)
+        if (strcmp(_value,
+                   _def->choices[at]) == 0)
         {
-            (void)memcpy(_out, _value, strlen(_value) + 1u);
+            (void)memcpy(_out,
+                         _value,
+                         strlen(_value) + 1u);
+
             return true;
         }
     }
 
     // a ruled-but-unbuilt value is refused by name, never silently ignored
-    for (size_t at = 0; (_def->unbuilt) && (_def->unbuilt[at]); ++at)
+    for (size_t at = 0; ( (_def->unbuilt)     &&
+                          (_def->unbuilt[at]) ); ++at)
     {
-        if (strcmp(_value, _def->unbuilt[at]) == 0)
+        if (strcmp(_value,
+                   _def->unbuilt[at]) == 0)
         {
-            (void)snprintf(_error, _error_size, "'%s=%s' is ruled but not yet "
-                           "built", _def->name, _value);
+            (void)snprintf(_error,
+                           _error_size,
+                           "'%s=%s' is ruled but not yet "
+      "built",
+                           _def->name,
+                           _value);
+
             return false;
         }
     }
 
-    size_t used = (size_t)snprintf(_error, _error_size, "'%s' must be one of",
+    size_t used = (size_t)snprintf(_error,
+                                   _error_size,
+                                   "'%s' must be one of",
                                    _def->name);
 
-    for (size_t at = 0; (_def->choices) && (_def->choices[at]) &&
-                        (used < _error_size); ++at)
+    for (size_t at = 0; ( (_def->choices)      &&
+                          (_def->choices[at])  &&
+                          (used < _error_size) ); ++at)
     {
-        used += (size_t)snprintf(_error + used, _error_size - used, " %s",
+        used += (size_t)snprintf(_error + used,
+                                 _error_size - used,
+                                 " %s",
                                  _def->choices[at]);
     }
 
     if (used < _error_size)
     {
-        (void)snprintf(_error + used, _error_size - used, ", not '%s'",
+        (void)snprintf(_error + used,
+                       _error_size - used,
+                       ", not '%s'",
                        _value);
     }
 
     return false;
 }
 
-struct dj_settings* d_settings_new(void)
+struct dj_settings*
+d_settings_new(void)
 {
-    return calloc(1u, sizeof(struct dj_settings));
+    return calloc(1u,
+                  sizeof(struct dj_settings));
 }
 
-void d_settings_free(
+void
+d_settings_free(
     struct dj_settings* _settings
 )
 {
@@ -285,7 +343,8 @@ void d_settings_free(
 d_internal_add_key
 */
 static
-bool d_internal_add_key(
+bool
+d_internal_add_key(
     struct dj_settings* _settings,
     const char*         _key,
     size_t              _entry
@@ -298,7 +357,8 @@ bool d_internal_add_key(
                            : (_settings->key_capacity * 2u);
 
         struct dj_internal_key* const keys =
-            realloc(_settings->keys, grown * sizeof(struct dj_internal_key));
+            realloc(_settings->keys,
+                    grown * sizeof(struct dj_internal_key));
 
         if (!keys)
         {
@@ -323,13 +383,16 @@ d_settings_register
 is refused: two components claiming one setting would each believe they
 control it.
 */
-bool d_settings_register(
+bool
+d_settings_register(
     struct dj_settings*          _settings,
     const struct dj_setting_def* _defs,
     size_t                       _count
 )
 {
-    if ((!_settings) || ((!_defs) && (_count > 0)))
+    if ( (!_settings)     ||
+         ( (!_defs)     &&
+           (_count > 0) ) )
     {
         return false;
     }
@@ -338,10 +401,12 @@ bool d_settings_register(
     {
         const struct dj_setting_def* const def = &_defs[at];
 
-        if ( (d_internal_find(_settings, def->name) != _settings->entry_count)
+        if ( (d_internal_find(_settings,
+                              def->name) != _settings->entry_count)
              ||
              ((def->alias) &&
-              (d_internal_find(_settings, def->alias)
+              (d_internal_find(_settings,
+                               def->alias)
                != _settings->entry_count)) )
         {
             return false;
@@ -369,13 +434,16 @@ bool d_settings_register(
         struct dj_internal_entry* const entry =
             &_settings->entries[_settings->entry_count];
 
-        char error[160];
+        char error[160] = {0};
 
         entry->def    = def;
         entry->source = D_SETTING_DEFAULT;
 
         // a default that fails its own definition is a registration bug
-        if (!d_internal_validate(def, def->fallback, entry->value, error,
+        if (!d_internal_validate(def,
+                                 def->fallback,
+                                 entry->value,
+                                 error,
                                  sizeof(error)))
         {
             return false;
@@ -385,15 +453,21 @@ bool d_settings_register(
 
         ++_settings->entry_count;
 
-        if ( (!d_internal_add_key(_settings, def->name, index)) ||
-             ((def->alias) && (!d_internal_add_key(_settings, def->alias,
-                                                   index))) )
+        if ( (!d_internal_add_key(_settings,
+                                  def->name,
+                                  index))     ||
+             ( (def->alias)                 &&
+               (!d_internal_add_key(_settings,
+                                    def->alias,
+                                    index)) ) )
         {
             return false;
         }
 
-        qsort(_settings->keys, _settings->key_count,
-              sizeof(struct dj_internal_key), d_internal_key_compare);
+        qsort(_settings->keys,
+              _settings->key_count,
+              sizeof(struct dj_internal_key),
+              d_internal_key_compare);
     }
 
     return true;
@@ -402,19 +476,22 @@ bool d_settings_register(
 bool
 d_settings_set(
     struct dj_settings*    _settings,
-    const char*           _name,
-    const char*           _value,
+    const char*            _name,
+    const char*            _value,
     enum dj_setting_source _source,
-    char*                 _error,
-    size_t                _error_size
+    char*                  _error,
+    size_t                 _error_size
 )
 {
-    if ((!_settings) || (!_name) || (!_value))
+    if ( (!_settings) ||
+         (!_name)     ||
+         (!_value) )
     {
         return false;
     }
 
-    const size_t at = d_internal_find(_settings, _name);
+    const size_t at = d_internal_find(_settings,
+                                      _name);
 
     if (at == _settings->entry_count)
     {
@@ -424,7 +501,8 @@ d_settings_set(
         for (size_t key = 0; key < _settings->key_count; ++key)
         {
             const size_t distance =
-                d_internal_distance(_name, _settings->keys[key].key);
+                d_internal_distance(_name,
+                                    _settings->keys[key].key);
 
             if (distance < best)
             {
@@ -435,12 +513,18 @@ d_settings_set(
 
         if (nearest)
         {
-            (void)snprintf(_error, _error_size, "unknown setting '%s'; did "
-                           "you mean '%s'?", _name, nearest);
+            (void)snprintf(_error,
+                           _error_size,
+                           "unknown setting '%s'; did "
+      "you mean '%s'?",
+                           _name,
+                           nearest);
         }
         else
         {
-            (void)snprintf(_error, _error_size, "unknown setting '%s'",
+            (void)snprintf(_error,
+                           _error_size,
+                           "unknown setting '%s'",
                            _name);
         }
 
@@ -449,9 +533,12 @@ d_settings_set(
 
     struct dj_internal_entry* const entry = &_settings->entries[at];
 
-    char canonical[D_SETTINGS_VALUE_MAX];
+    char canonical[D_SETTINGS_VALUE_MAX] = {0};
 
-    if (!d_internal_validate(entry->def, _value, canonical, _error,
+    if (!d_internal_validate(entry->def,
+                             _value,
+                             canonical,
+                             _error,
                              _error_size))
     {
         return false;
@@ -460,7 +547,9 @@ d_settings_set(
     // a value yields only to a source of equal or higher standing
     if (_source >= entry->source)
     {
-        (void)memcpy(entry->value, canonical, strlen(canonical) + 1u);
+        (void)memcpy(entry->value,
+                     canonical,
+                     strlen(canonical) + 1u);
         entry->source = _source;
     }
 
@@ -475,13 +564,14 @@ supplies them.  The first bad pair stops the list and is reported.
 bool
 d_settings_apply(
     struct dj_settings*    _settings,
-    const char*           _list,
+    const char*            _list,
     enum dj_setting_source _source,
-    char*                 _error,
-    size_t                _error_size
+    char*                  _error,
+    size_t                 _error_size
 )
 {
-    if ((!_settings) || (!_list))
+    if ( (!_settings) ||
+         (!_list) )
     {
         return true;
     }
@@ -490,7 +580,8 @@ d_settings_apply(
 
     while (*at)
     {
-        while ((*at == ',') || (*at == ' '))
+        while ( (*at == ',') ||
+                (*at == ' ') )
         {
             ++at;
         }
@@ -502,37 +593,51 @@ d_settings_apply(
 
         const char* end = at;
 
-        while ((*end) && (*end != ','))
+        while ( (*end)        &&
+                (*end != ',') )
         {
             ++end;
         }
 
-        char pair[2u * D_SETTINGS_VALUE_MAX];
+        char pair[2u * D_SETTINGS_VALUE_MAX] = {0};
 
         const size_t length = (size_t)(end - at);
 
         if (length >= sizeof(pair))
         {
-            (void)snprintf(_error, _error_size, "setting too long");
+            (void)snprintf(_error,
+                           _error_size,
+                           "setting too long");
+
             return false;
         }
 
-        (void)memcpy(pair, at, length);
+        (void)memcpy(pair,
+                     at,
+                     length);
 
         pair[length] = '\0';
 
-        char* const equals = strchr(pair, '=');
+        char* const equals = strchr(pair,
+                                    '=');
 
         if (!equals)
         {
-            (void)snprintf(_error, _error_size, "'%s' is not name=value",
+            (void)snprintf(_error,
+                           _error_size,
+                           "'%s' is not name=value",
                            pair);
+
             return false;
         }
 
         *equals = '\0';
 
-        if (!d_settings_set(_settings, pair, equals + 1, _source, _error,
+        if (!d_settings_set(_settings,
+                            pair,
+                            equals + 1,
+                            _source,
+                            _error,
                             _error_size))
         {
             return false;
@@ -544,91 +649,123 @@ d_settings_apply(
     return true;
 }
 
-const char* d_settings_text(
+const char*
+d_settings_text(
     const struct dj_settings* _settings,
     const char*               _name
 )
 {
-    const size_t at = _settings ? d_internal_find(_settings, _name) : 0u;
+    const size_t at = _settings ? d_internal_find(_settings,
+                                                  _name) : 0u;
 
-    return ((_settings) && (at < _settings->entry_count))
+    return ( (_settings)                   &&
+             (at < _settings->entry_count) )
            ? _settings->entries[at].value : NULL;
 }
 
-long d_settings_int(
+long
+d_settings_int(
     const struct dj_settings* _settings,
     const char*               _name
 )
 {
-    const char* const text = d_settings_text(_settings, _name);
+    const char* const text = d_settings_text(_settings,
+                                             _name);
 
-    return text ? strtol(text, NULL, 10) : 0L;
+    return text ? strtol(text,
+                         NULL,
+                         10) : 0L;
 }
 
-bool d_settings_bool(
+bool
+d_settings_bool(
     const struct dj_settings* _settings,
     const char*               _name
 )
 {
-    const char* const text = d_settings_text(_settings, _name);
+    const char* const text = d_settings_text(_settings,
+                                             _name);
 
-    return ((text) && (strcmp(text, "true") == 0));
+    return ( (text)                &&
+             (strcmp(text,
+                     "true") == 0) );
 }
 
-bool d_settings_is(
+bool
+d_settings_is(
     const struct dj_settings* _settings,
     const char*               _name,
     const char*               _word
 )
 {
-    const char* const text = d_settings_text(_settings, _name);
+    const char* const text = d_settings_text(_settings,
+                                             _name);
 
-    return ((text) && (_word) && (strcmp(text, _word) == 0));
+    return ( (text)               &&
+             (_word)              &&
+             (strcmp(text,
+                     _word) == 0) );
 }
 
 enum dj_setting_source
-d_settings_source(const struct dj_settings* _settings, const char* _name)
+d_settings_source(
+    const struct dj_settings* _settings,
+    const char*               _name
+)
 {
-    const size_t at = _settings ? d_internal_find(_settings, _name) : 0u;
+    const size_t at = _settings ? d_internal_find(_settings,
+                                                  _name) : 0u;
 
-    return ((_settings) && (at < _settings->entry_count))
+    return ( (_settings)                   &&
+             (at < _settings->entry_count) )
            ? _settings->entries[at].source : D_SETTING_DEFAULT;
 }
 
-size_t d_settings_count(
+size_t
+d_settings_count(
     const struct dj_settings* _settings
 )
 {
     return _settings ? _settings->entry_count : 0u;
 }
 
-const struct dj_setting_def* d_settings_def_at(
+const struct dj_setting_def*
+d_settings_def_at(
     const struct dj_settings* _settings,
     size_t                    _at
 )
 {
-    return ((_settings) && (_at < _settings->entry_count))
+    return ( (_settings)                    &&
+             (_at < _settings->entry_count) )
            ? _settings->entries[_at].def : NULL;
 }
 
-const char* d_settings_value_at(
+const char*
+d_settings_value_at(
     const struct dj_settings* _settings,
     size_t                    _at
 )
 {
-    return ((_settings) && (_at < _settings->entry_count))
+    return ( (_settings)                    &&
+             (_at < _settings->entry_count) )
            ? _settings->entries[_at].value : NULL;
 }
 
 enum dj_setting_source
-d_settings_source_at(const struct dj_settings* _settings, size_t _at)
+d_settings_source_at(
+    const struct dj_settings* _settings,
+    size_t                    _at
+)
 {
-    return ((_settings) && (_at < _settings->entry_count))
+    return ( (_settings)                    &&
+             (_at < _settings->entry_count) )
            ? _settings->entries[_at].source : D_SETTING_DEFAULT;
 }
 
 const char*
-d_settings_source_name(enum dj_setting_source _source)
+d_settings_source_name(
+    enum dj_setting_source _source
+)
 {
     static const char* const names[] =
     {
@@ -647,7 +784,8 @@ d_settings_take_option
 badly, with the reason in `_error`.  Both dawk and dcheck parse settings
 through this, so the two commands cannot drift apart.
 */
-int d_settings_take_option(
+int
+d_settings_take_option(
     struct dj_settings* _settings,
     int                 _argc,
     char**              _argv,
@@ -658,8 +796,12 @@ int d_settings_take_option(
 {
     const char* const argument = _argv[*_at];
 
-    if ( (strncmp(argument, "--", 2u) != 0) || (argument[2] == '\0') ||
-         (strcmp(argument, "--settings") == 0) )
+    if ( (strncmp(argument,
+                  "--",
+                  2u) != 0)          ||
+         (argument[2] == '\0')       ||
+         (strcmp(argument,
+                 "--settings") == 0) )
     {
         return 0;
     }
@@ -667,24 +809,31 @@ int d_settings_take_option(
     const char* body  = argument + 2;
     const char* value = "true";
 
-    if (strcmp(argument, "--set") == 0)
+    if (strcmp(argument,
+               "--set") == 0)
     {
         if ((*_at + 1) >= _argc)
         {
-            (void)snprintf(_error, _error_size, "--set needs name=value");
+            (void)snprintf(_error,
+                           _error_size,
+                           "--set needs name=value");
+
             return -1;
         }
 
         body = _argv[++(*_at)];
     }
 
-    const char* const equals = strchr(body, '=');
+    const char* const equals = strchr(body,
+                                      '=');
 
     if (equals)
     {
         value = equals + 1;
     }
-    else if (strncmp(body, "no-", 3u) == 0)
+    else if (strncmp(body,
+                     "no-",
+                     3u) == 0)
     {
         body += 3;
         value = "false";
@@ -692,20 +841,29 @@ int d_settings_take_option(
 
     const size_t length = equals ? (size_t)(equals - body) : strlen(body);
 
-    char name[D_SETTINGS_VALUE_MAX];
+    char name[D_SETTINGS_VALUE_MAX] = {0};
 
     if (length >= sizeof(name))
     {
-        (void)snprintf(_error, _error_size, "option too long");
+        (void)snprintf(_error,
+                       _error_size,
+                       "option too long");
+
         return -1;
     }
 
-    (void)memcpy(name, body, length);
+    (void)memcpy(name,
+                 body,
+                 length);
 
     name[length] = '\0';
 
-    return d_settings_set(_settings, name, value, D_SETTING_COMMAND_LINE,
-                          _error, _error_size) ? 1 : -1;
+    return d_settings_set(_settings,
+                          name,
+                          value,
+                          D_SETTING_COMMAND_LINE,
+                          _error,
+                          _error_size) ? 1 : -1;
 }
 
 /*
@@ -713,7 +871,8 @@ d_settings_describe
   Writes every registered setting: its value and where it came from, what it
 does, what it accepts, and any older name it answers to.
 */
-void d_settings_describe(
+void
+d_settings_describe(
     const struct dj_settings* _settings,
     FILE*                     _out
 )
@@ -721,45 +880,66 @@ void d_settings_describe(
     for (size_t at = 0; at < d_settings_count(_settings); ++at)
     {
         const struct dj_setting_def* const def = d_settings_def_at(_settings,
-                                                                  at);
+                                                                   at);
 
-        (void)fprintf(_out, "  %-20s = %-10s (%s)\n", def->name,
-                      d_settings_value_at(_settings, at),
+        (void)fprintf(_out,
+                      "  %-20s = %-10s (%s)\n",
+                      def->name,
+                      d_settings_value_at(_settings,
+                                          at),
                       d_settings_source_name(d_settings_source_at(_settings,
                                                                   at)));
-        (void)fprintf(_out, "  %-20s   %s\n", "", def->summary);
+        (void)fprintf(_out,
+                      "  %-20s   %s\n",
+                      "",
+                      def->summary);
 
         if (def->kind == D_SETTING_BOOL)
         {
-            (void)fprintf(_out, "  %-20s   accepts: true | false\n", "");
+            (void)fprintf(_out,
+                          "  %-20s   accepts: true | false\n",
+                          "");
         }
         else if (def->kind == D_SETTING_INT)
         {
-            (void)fprintf(_out, "  %-20s   accepts: %ld to %ld\n", "",
-                          def->minimum, def->maximum);
+            (void)fprintf(_out,
+                          "  %-20s   accepts: %ld to %ld\n",
+                          "",
+                          def->minimum,
+                          def->maximum);
         }
         else
         {
-            (void)fprintf(_out, "  %-20s   accepts:", "");
+            (void)fprintf(_out,
+                          "  %-20s   accepts:",
+                          "");
 
             for (size_t c = 0; def->choices[c]; ++c)
             {
-                (void)fprintf(_out, "%s %s", (c > 0) ? " |" : "",
+                (void)fprintf(_out,
+                              "%s %s",
+                              (c > 0) ? " |" : "",
                               def->choices[c]);
             }
 
-            for (size_t u = 0; (def->unbuilt) && (def->unbuilt[u]); ++u)
+            for (size_t u = 0; ( (def->unbuilt)    &&
+                                 (def->unbuilt[u]) ); ++u)
             {
-                (void)fprintf(_out, "  (%s: ruled, not built)",
+                (void)fprintf(_out,
+                              "  (%s: ruled, not built)",
                               def->unbuilt[u]);
             }
 
-            (void)fprintf(_out, "\n");
+            (void)fprintf(_out,
+                          "\n");
         }
 
         if (def->alias)
         {
-            (void)fprintf(_out, "  %-20s   also: %s\n", "", def->alias);
+            (void)fprintf(_out,
+                          "  %-20s   also: %s\n",
+                          "",
+                          def->alias);
         }
     }
 

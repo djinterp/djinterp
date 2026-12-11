@@ -115,7 +115,7 @@ enum dj_make_kind
 
 // 1.3    Records
 //------------------------------------------------------------------------------
-// Every record is a place in the buffer: `start` is its first byte and `end`
+// every record is a place in the buffer: `start` is its first byte and `end`
 // one past its last; `line` is the line it starts on, from 1.
 
 // 1.3.1
@@ -143,12 +143,12 @@ struct dj_make_line
 //   is CR LF.
 struct dj_make_lines
 {
-    const char*         text;
-    size_t              length;
+    const char*          text;
+    size_t               length;
     enum dj_make_dialect dialect;
     struct dj_make_line* lines;
-    size_t              count;
-    bool                crlf;
+    size_t               count;
+    bool                 crlf;
 };
 
 // 1.3.3
@@ -196,10 +196,10 @@ struct dj_make_span
 struct dj_make_statement
 {
     enum dj_make_kind   kind;
-    size_t             start;
-    size_t             end;
-    size_t             line;
-    size_t             end_line;
+    size_t              start;
+    size_t              end;
+    size_t              line;
+    size_t              end_line;
     struct dj_make_span modifiers;
     struct dj_make_span word;
     struct dj_make_span targets;
@@ -211,9 +211,9 @@ struct dj_make_statement
     struct dj_make_span order_only;
     struct dj_make_span recipe;
     struct dj_make_span body;
-    size_t             depth;
-    size_t             next_branch;
-    bool               orphan;
+    size_t              depth;
+    size_t              next_branch;
+    bool                orphan;
 };
 
 // 1.3.5
@@ -238,16 +238,16 @@ struct dj_make_comment
 //   was read before.
 struct dj_make
 {
-    const char*              text;
-    size_t                   length;
+    const char*               text;
+    size_t                    length;
     enum dj_make_dialect      dialect;
     struct dj_make_lines      lines;
     struct dj_make_statement* statements;
-    size_t                   statement_count;
+    size_t                    statement_count;
     struct dj_make_comment*   comments;
-    size_t                   comment_count;
-    size_t                   error_line;
-    char                     error[192];
+    size_t                    comment_count;
+    size_t                    error_line;
+    char                      error[192];
 };
 
 // 1.3.7
@@ -275,14 +275,19 @@ struct dj_make_problem
 // or a call of one of its functions, `$(call ...`, GNU. A file with none of
 // these is GNU's when an assignment by `:=` or a pattern rule suggests it,
 // as POSIX mode refuses both, and POSIX's otherwise.
-const char* d_make_dialect_name(
+const char*
+d_make_dialect_name(
     enum dj_make_dialect _dialect
 );
-bool d_make_dialect_of(
+
+bool
+d_make_dialect_of(
     const char*           _name,
     enum dj_make_dialect* _out
 );
-enum dj_make_dialect d_make_guess(
+
+enum dj_make_dialect
+d_make_guess(
     const char* _text,
     size_t      _length
 );
@@ -300,18 +305,23 @@ enum dj_make_dialect d_make_guess(
  * @param[in]  _dialect  the make whose joining of lines is followed.
  * @return `true` if the lines were read; `false` when memory runs out.
  */
-bool d_make_lines_read(
+bool
+d_make_lines_read(
     struct dj_make_lines* _out,
     const char*           _text,
     size_t                _length,
     enum dj_make_dialect  _dialect
 );
-void d_make_lines_release(
+
+void
+d_make_lines_release(
     struct dj_make_lines* _lines
 );
+
 // d_make_continues reports whether a physical line, from `_start` to
 // `_end`, its ending no part of it, continues on the next in a make.
-bool d_make_continues(
+bool
+d_make_continues(
     const char*          _text,
     size_t               _start,
     size_t               _end,
@@ -335,18 +345,23 @@ bool d_make_continues(
  *                        may be `NULL`.
  * @return `true` if the whole text was read; `false` otherwise.
  */
-bool d_make_read(
+bool
+d_make_read(
     struct dj_make*         _out,
     const char*             _text,
     size_t                  _length,
     enum dj_make_dialect    _dialect,
     struct dj_make_problem* _problem
 );
-void d_make_release(
+
+void
+d_make_release(
     struct dj_make* _make
 );
+
 // d_make_line_of gives the physical line, from 1, that holds a place.
-size_t d_make_line_of(
+size_t
+d_make_line_of(
     const struct dj_make* _make,
     size_t                _at
 );
@@ -359,19 +374,24 @@ size_t d_make_line_of(
 // the `$` at `_at`, as make finds its end: `$(` and `${` closed by the
 // bracket that matches, brackets of the same kind counted and others not,
 // or the line's end, `_end`, for one never closed; `$x` and `$$` two bytes.
-const char* d_make_kind_name(
+const char*
+d_make_kind_name(
     enum dj_make_kind _kind
 );
-size_t d_make_reference_end(
+
+size_t
+d_make_reference_end(
     const char* _text,
     size_t      _at,
     size_t      _end
 );
+
 // d_make_words gives the words of a part, as make splits a list of
 // targets or prerequisites: at blanks, a continuation among them, outside
 // every reference, so `$(a b)` is one word; up to `_room` words' places go
 // to `_out`, which may be `NULL`, and how many there are is returned.
-size_t d_make_words(
+size_t
+d_make_words(
     const struct dj_make* _make,
     struct dj_make_span   _span,
     struct dj_make_span*  _out,

@@ -30,7 +30,8 @@ d_internal_is_blank
   A line of nothing but spaces, tabs and its own terminator.
 */
 static
-bool d_internal_is_blank(
+bool
+d_internal_is_blank(
     const char* _text
 )
 {
@@ -54,7 +55,8 @@ d_internal_attribute
 such attribute.
 */
 static
-const char* d_internal_attribute(
+const char*
+d_internal_attribute(
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
     const char*                _name
@@ -63,12 +65,16 @@ const char* d_internal_attribute(
     for (uint32_t which = 0u; which < _node->attribute_count; ++which)
     {
         const struct dj_node_attribute* const attribute =
-            d_node_attribute_at(_tree, _node->first_attribute + which);
+            d_node_attribute_at(_tree,
+                                _node->first_attribute + which);
 
         if ( (attribute) &&
-             (strcmp(d_node_name(_tree, attribute->name), _name) == 0) )
+             (strcmp(d_node_name(_tree,
+                                 attribute->name),
+                     _name) == 0) )
         {
-            return d_node_text(_tree, attribute->value);
+            return d_node_text(_tree,
+                               attribute->value);
         }
     }
 
@@ -81,7 +87,8 @@ d_internal_refused
 and counts it.
 */
 static
-void d_internal_refused(
+void
+d_internal_refused(
     size_t*     _refused,
     const char* _path,
     uint32_t    _line,
@@ -106,7 +113,8 @@ d_internal_order
 is the order of dj_repair_kind.
 */
 static
-int d_internal_order(
+int
+d_internal_order(
     const void* _a,
     const void* _b
 )
@@ -129,7 +137,8 @@ d_internal_opens_line
 is, whether the node noted there is still there and is first on its line.
 */
 static
-bool d_internal_opens_line(
+bool
+d_internal_opens_line(
     const char* _path,
     uint32_t    _line,
     uint32_t    _column
@@ -138,7 +147,10 @@ bool d_internal_opens_line(
     char   text[D_BANNER_LINE_MAX] = "";
     size_t first                   = 0u;
 
-    if (!d_edit_read_line(_path, _line, text, sizeof(text)))
+    if (!d_edit_read_line(_path,
+                          _line,
+                          text,
+                          sizeof(text)))
     {
         return false;
     }
@@ -162,7 +174,8 @@ is of the line just above, which is where the next empty one sits once the
 one before it is gone.
 */
 static
-size_t d_internal_apply_blanks(
+size_t
+d_internal_apply_blanks(
     const char*                  _path,
     const struct dj_repair_edit* _edit
 )
@@ -172,14 +185,18 @@ size_t d_internal_apply_blanks(
     uint32_t have                    = 0u;
     size_t   done                    = 0u;
 
-    if (!d_internal_opens_line(_path, line, _edit->column))
+    if (!d_internal_opens_line(_path,
+                               line,
+                               _edit->column))
     {
         return 0u;
     }
 
     // the empty lines already above it
     while ( (line > (have + 1u))                                         &&
-            (d_edit_read_line(_path, line - have - 1u, text,
+            (d_edit_read_line(_path,
+                              line - have - 1u,
+                              text,
                               sizeof(text)))                             &&
             (d_internal_is_blank(text)) )
     {
@@ -189,7 +206,9 @@ size_t d_internal_apply_blanks(
     // too few: empty lines go in at the line itself
     for (; have < _edit->count; ++have)
     {
-        if (!d_edit_insert_line(_path, line, ""))
+        if (!d_edit_insert_line(_path,
+                                line,
+                                ""))
         {
             return done;
         }
@@ -201,9 +220,13 @@ size_t d_internal_apply_blanks(
     // too many: the one just above comes out, read again first
     for (; have > _edit->count; --have)
     {
-        if ( (!d_edit_read_line(_path, line - 1u, text, sizeof(text))) ||
+        if ( (!d_edit_read_line(_path,
+                                line - 1u,
+                                text,
+                                sizeof(text))) ||
              (!d_internal_is_blank(text))                              ||
-             (!d_edit_delete_line(_path, line - 1u)) )
+             (!d_edit_delete_line(_path,
+                                  line - 1u)) )
         {
             return done;
         }
@@ -223,7 +246,8 @@ that one carries a summary. 0 when neither does, and the comment goes two
 spaces after the line's text.
 */
 static
-size_t d_internal_summary_column(
+size_t
+d_internal_summary_column(
     const char* _path,
     uint32_t    _line
 )
@@ -231,14 +255,20 @@ size_t d_internal_summary_column(
     for (uint32_t which = 0u; which < 2u; ++which)
     {
         char              near[D_BANNER_LINE_MAX] = "";
-        const uint32_t    line = (which == 0u) ? (_line - 1u) : (_line + 1u);
-        const bool        read = ( (line > 0u) &&
-                                   (d_edit_read_line(_path, line, near,
-                                                     sizeof(near))) );
-        const char* const note = read ? strstr(near, "//") : NULL;
+        const uint32_t    line                    = (which == 0u) ? (_line - 1u) : (_line + 1u);
+        const bool        read                    = ( (line > 0u) &&
+                                                      (d_edit_read_line(_path,
+                                                                        line,
+                                                                        near,
+                                                                        sizeof(near))) );
+        const char* const note                    = read ? strstr(near,
+                                                                  "//") : NULL;
 
         // an include, with a summary after it
-        if ( (note) && (strncmp(near, "#include", 8u) == 0) )
+        if ( (note)             &&
+             (strncmp(near,
+                      "#include",
+                      8u) == 0) )
         {
             return (size_t)(note - near);
         }
@@ -259,7 +289,8 @@ measures. The audit is asked as well as the check here, since it is the
 gate every repair of dcheck's passes.
 */
 static
-size_t d_internal_apply_comment(
+size_t
+d_internal_apply_comment(
     const char* _path,
     uint32_t    _line,
     const char* _words,
@@ -267,18 +298,23 @@ size_t d_internal_apply_comment(
     size_t*     _refused
 )
 {
-    char                 before[D_BANNER_LINE_MAX] = "";
-    char                 after[D_BANNER_LINE_MAX]  = "";
+    char                  before[D_BANNER_LINE_MAX] = "";
+    char                  after[D_BANNER_LINE_MAX]  = "";
     struct dj_audit_claim claim                     = { 0 };
-    const char*          why                       = NULL;
+    const char*           why                       = NULL;
 
-    if (!d_edit_read_line(_path, _line, before, sizeof(before)))
+    if (!d_edit_read_line(_path,
+                          _line,
+                          before,
+                          sizeof(before)))
     {
         return 0u;
     }
 
-    const size_t length = d_edit_trim_end(before, strlen(before));
-    const size_t column = d_internal_summary_column(_path, _line);
+    const size_t length = d_edit_trim_end(before,
+                                          strlen(before));
+    const size_t column = d_internal_summary_column(_path,
+                                                    _line);
     const size_t gap    = (column >= (length + 2u)) ? (column - length) : 2u;
 
     before[length] = '\0';
@@ -286,9 +322,13 @@ size_t d_internal_apply_comment(
     const size_t wanted = length + gap + 3u + strlen(_words);
 
     // a comment already, or no room for one within the line's 80 characters
-    if ( (strstr(before, "//") != NULL)                           ||
-         (strstr(before, "/*") != NULL)                           ||
-         ((!_unmeasured) && (length <= 80u) && (wanted > 80u))    ||
+    if ( (strstr(before,
+                 "//") != NULL)           ||
+         (strstr(before,
+                 "/*") != NULL)           ||
+         ( (!_unmeasured)  &&
+           (length <= 80u) &&
+           (wanted > 80u) )               ||
          ((wanted + 1u) >= sizeof(after)) )
     {
         return 0u;
@@ -296,10 +336,16 @@ size_t d_internal_apply_comment(
 
     // the length was checked above; the count is checked again here, so that
     // a line cut short can never be written
-    const int written = snprintf(after, sizeof(after), "%s%*s// %s", before,
-                                 (int)gap, "", _words);
+    const int written = snprintf(after,
+                                 sizeof(after),
+                                 "%s%*s// %s",
+                                 before,
+                                 (int)gap,
+                                 "",
+                                 _words);
 
-    if ( (written < 0) || ((size_t)written >= sizeof(after)) )
+    if ( (written < 0)                      ||
+         ((size_t)written >= sizeof(after)) )
     {
         return 0u;
     }
@@ -312,6 +358,7 @@ size_t d_internal_apply_comment(
     {
         after[length - 1u] = '#';
     }
+
 #endif
 
     claim.kind  = D_AUDIT_INSERT;
@@ -319,19 +366,29 @@ size_t d_internal_apply_comment(
     claim.value = after + length;
 
 #ifndef D_AUDIT_DISABLED
-    if (!d_audit_verify(before, after, &claim, &why))
+    if (!d_audit_verify(before,
+                        after,
+                        &claim,
+                        &why))
     {
-        d_internal_refused(_refused, _path, _line, "trailing-comment", why);
+        d_internal_refused(_refused,
+                           _path,
+                           _line,
+                           "trailing-comment",
+                           why);
 
         return 0u;
     }
+
 #else
     (void)claim;
     (void)why;
     (void)_refused;
 #endif
 
-    return d_edit_rewrite_line(_path, _line, after) ? 1u : 0u;
+    return d_edit_rewrite_line(_path,
+                               _line,
+                               after) ? 1u : 0u;
 }
 
 // D_INTERNAL_REGION_MAX
@@ -383,7 +440,8 @@ the run is too long, a line cannot be read, or the brackets are not where
 the edit says.
 */
 static
-bool d_internal_read_region(
+bool
+d_internal_read_region(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     const char*                  _pair,
@@ -403,13 +461,16 @@ bool d_internal_read_region(
     {
         char line[D_BANNER_LINE_MAX] = "";
 
-        if (!d_edit_read_line(_path, _edit->line + which, line,
+        if (!d_edit_read_line(_path,
+                              _edit->line + which,
+                              line,
                               sizeof(line)))
         {
             return false;
         }
 
-        const size_t length = d_edit_trim_end(line, strlen(line));
+        const size_t length = d_edit_trim_end(line,
+                                              strlen(line));
 
         if ((used + length + 2u) >= sizeof(_out->text))
         {
@@ -417,7 +478,9 @@ bool d_internal_read_region(
         }
 
         _out->begins[which] = used;
-        memcpy(_out->text + used, line, length);
+        memcpy(_out->text + used,
+               line,
+               length);
         used += length;
         _out->text[used] = '\n';
         ++used;
@@ -442,7 +505,8 @@ spaces nor line feeds, in the same order: what a repair of layout must
 leave as it found.
 */
 static
-bool d_internal_same_run(
+bool
+d_internal_same_run(
     const char* _a,
     const char* _b
 )
@@ -452,17 +516,20 @@ bool d_internal_same_run(
 
     for (;;)
     {
-        while ( (_a[at_a] == ' ') || (_a[at_a] == '\n') )
+        while ( (_a[at_a] == ' ')  ||
+                (_a[at_a] == '\n') )
         {
             ++at_a;
         }
 
-        while ( (_b[at_b] == ' ') || (_b[at_b] == '\n') )
+        while ( (_b[at_b] == ' ')  ||
+                (_b[at_b] == '\n') )
         {
             ++at_b;
         }
 
-        if ( (_a[at_a] != _b[at_b]) || (_a[at_a] == '\0') )
+        if ( (_a[at_a] != _b[at_b]) ||
+             (_a[at_a] == '\0') )
         {
             break;
         }
@@ -471,7 +538,8 @@ bool d_internal_same_run(
         ++at_b;
     }
 
-    return ( (_a[at_a] == '\0') && (_b[at_b] == '\0') );
+    return ( (_a[at_a] == '\0') &&
+             (_b[at_b] == '\0') );
 }
 
 /*
@@ -482,7 +550,8 @@ text becomes one: a parameter's own spacing was for the column it stood in,
 which it is leaving.
 */
 static
-bool d_internal_put(
+bool
+d_internal_put(
     struct dj_internal_writer* _out,
     const char*                _text,
     size_t                     _length,
@@ -494,7 +563,10 @@ bool d_internal_put(
         const char next = _text ? _text[at] : ' ';
 
         // one space where the text had several
-        if ( (_words) && (_text) && (next == ' ') && (at > 0u) &&
+        if ( (_words)                &&
+             (_text)                 &&
+             (next == ' ')           &&
+             (at > 0u)               &&
              (_text[at - 1u] == ' ') )
         {
             continue;
@@ -525,7 +597,8 @@ out as nothing else in the tree is. The `}` must stand `_indent` spaces in,
 where the moving brace is going, or the head is written as it stands.
 */
 static
-bool d_internal_put_head(
+bool
+d_internal_put_head(
     struct dj_internal_writer* _out,
     const char*                _head,
     size_t                     _length,
@@ -534,33 +607,53 @@ bool d_internal_put_head(
 {
     size_t brace = 0u;
 
-    while ( (brace < _length) && (_head[brace] == ' ') )
+    while ( (brace < _length)     &&
+            (_head[brace] == ' ') )
     {
         ++brace;
     }
 
     size_t word = brace + 1u;
 
-    while ( (word < _length) && (_head[word] == ' ') )
+    while ( (word < _length)     &&
+            (_head[word] == ' ') )
     {
         ++word;
     }
 
     // `}`, then `else` as a whole word
-    if ( (brace != _indent)                               ||
-         (brace >= _length)                               ||
-         (_head[brace] != '}')                            ||
-         ((word + 4u) > _length)                          ||
-         (memcmp(_head + word, "else", 4u) != 0)          ||
-         ( ((word + 4u) < _length) && (_head[word + 4u] != ' ') ) )
+    if ( (brace != _indent)            ||
+         (brace >= _length)            ||
+         (_head[brace] != '}')         ||
+         ((word + 4u) > _length)       ||
+         (memcmp(_head + word,
+                 "else",
+                 4u) != 0)             ||
+         ( ((word + 4u) < _length)   &&
+           (_head[word + 4u] != ' ') ) )
     {
-        return d_internal_put(_out, _head, _length, false);
+        return d_internal_put(_out,
+                              _head,
+                              _length,
+                              false);
     }
 
-    return ( (d_internal_put(_out, _head, brace + 1u, false))        &&
-             (d_internal_put(_out, "\n", 1u, false))                 &&
-             (d_internal_put(_out, NULL, _indent, false))            &&
-             (d_internal_put(_out, _head + word, _length - word, false)) );
+    return ( (d_internal_put(_out,
+                             _head,
+                             brace + 1u,
+                             false))        &&
+             (d_internal_put(_out,
+                             "\n",
+                             1u,
+                             false))                 &&
+             (d_internal_put(_out,
+                             NULL,
+                             _indent,
+                             false))            &&
+             (d_internal_put(_out,
+                             _head + word,
+                             _length - word,
+                             false)) );
 }
 
 /*
@@ -571,21 +664,26 @@ after it, something before it - or the edit is dropped for the next pass to
 measure again. What is written is checked first.
 */
 static
-size_t d_internal_apply_split(
+size_t
+d_internal_apply_split(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     size_t*                      _refused
 )
 {
-    char                     before[D_BANNER_LINE_MAX] = "";
+    char                      before[D_BANNER_LINE_MAX] = "";
     struct dj_internal_writer fresh                     = { "", 0u };
 
-    if (!d_edit_read_line(_path, _edit->line, before, sizeof(before)))
+    if (!d_edit_read_line(_path,
+                          _edit->line,
+                          before,
+                          sizeof(before)))
     {
         return 0u;
     }
 
-    const size_t length = d_edit_trim_end(before, strlen(before));
+    const size_t length = d_edit_trim_end(before,
+                                          strlen(before));
 
     before[length] = '\0';
 
@@ -599,30 +697,50 @@ size_t d_internal_apply_split(
 
     size_t kept = _edit->column - 1u;
 
-    while ( (kept > 0u) && (before[kept - 1u] == ' ') )
+    while ( (kept > 0u)                &&
+            (before[kept - 1u] == ' ') )
     {
         --kept;
     }
 
     // nothing before it: it opens its line already
     if ( (kept == 0u)                                                  ||
-         (!d_internal_put_head(&fresh, before, kept, _edit->indent))   ||
-         (!d_internal_put(&fresh, "\n", 1u, false))                    ||
-         (!d_internal_put(&fresh, NULL, _edit->indent, false))         ||
-         (!d_internal_put(&fresh, "{", 1u, false)) )
+         (!d_internal_put_head(&fresh,
+                               before,
+                               kept,
+                               _edit->indent))   ||
+         (!d_internal_put(&fresh,
+                          "\n",
+                          1u,
+                          false))                    ||
+         (!d_internal_put(&fresh,
+                          NULL,
+                          _edit->indent,
+                          false))         ||
+         (!d_internal_put(&fresh,
+                          "{",
+                          1u,
+                          false)) )
     {
         return 0u;
     }
 
-    if (!d_internal_same_run(before, fresh.text))
+    if (!d_internal_same_run(before,
+                             fresh.text))
     {
-        d_internal_refused(_refused, _path, _edit->line, "own-line",
+        d_internal_refused(_refused,
+                           _path,
+                           _edit->line,
+                           "own-line",
                            "the line's text would not survive");
 
         return 0u;
     }
 
-    return d_edit_replace_lines(_path, _edit->line, _edit->line, fresh.text)
+    return d_edit_replace_lines(_path,
+                                _edit->line,
+                                _edit->line,
+                                fresh.text)
            ? 1u
            : 0u;
 }
@@ -632,7 +750,8 @@ d_internal_offset
   Where a line and column of the file fall in a region's text.
 */
 static
-size_t d_internal_offset(
+size_t
+d_internal_offset(
     const struct dj_internal_region* _region,
     const struct dj_repair_edit*     _edit,
     uint32_t                         _line,
@@ -650,7 +769,8 @@ space around it left off. Fails when the parameter runs over a line's end,
 since joining its lines is more than moving it.
 */
 static
-bool d_internal_part(
+bool
+d_internal_part(
     const struct dj_internal_region* _region,
     const struct dj_repair_edit*     _edit,
     uint32_t                         _which,
@@ -659,27 +779,34 @@ bool d_internal_part(
 {
     const char* const text  = _region->text;
     const bool        last  = ((_which + 1u) == _edit->parts);
-    const size_t      start = d_internal_offset(_region, _edit,
+    const size_t      start = d_internal_offset(_region,
+                                                _edit,
                                                 _edit->part_line[_which],
                                                 _edit->part_column[_which]);
     size_t            end   = last
         ? _region->close
-        : d_internal_offset(_region, _edit, _edit->part_line[_which + 1u],
+        : d_internal_offset(_region,
+                            _edit,
+                            _edit->part_line[_which + 1u],
                             _edit->part_column[_which + 1u]);
 
-    while ( (end > start) &&
-            ( (text[end - 1u] == ' ') || (text[end - 1u] == '\n') ) )
+    while ( (end > start)                &&
+            ( (text[end - 1u] == ' ')  ||
+              (text[end - 1u] == '\n') ) )
     {
         --end;
     }
 
     // every parameter but the last ends in its comma, which is put back
     // when the line is written
-    if ( (!last) && (end > start) && (text[end - 1u] == ',') )
+    if ( (!last)                 &&
+         (end > start)           &&
+         (text[end - 1u] == ',') )
     {
         --end;
 
-        while ( (end > start) && (text[end - 1u] == ' ') )
+        while ( (end > start)           &&
+                (text[end - 1u] == ' ') )
         {
             --end;
         }
@@ -693,7 +820,9 @@ bool d_internal_part(
     _out->length[_which] = (end > start) ? (end - start) : 0u;
 
     return ( (end > start) &&
-             (memchr(text + start, '\n', end - start) == NULL) );
+             (memchr(text + start,
+                     '\n',
+                     end - start) == NULL) );
 }
 
 /*
@@ -703,7 +832,8 @@ type and inside its own text. Names go in one column only when every
 parameter has one to split at; the column is a space past the longest type.
 */
 static
-bool d_internal_measure(
+bool
+d_internal_measure(
     const struct dj_internal_region* _region,
     const struct dj_repair_edit*     _edit,
     struct dj_internal_parts*        _out
@@ -714,14 +844,19 @@ bool d_internal_measure(
 
     for (uint32_t which = 0u; which < _edit->parts; ++which)
     {
-        if (!d_internal_part(_region, _edit, which, _out))
+        if (!d_internal_part(_region,
+                             _edit,
+                             which,
+                             _out))
         {
             return false;
         }
 
         const size_t start = _out->start[which];
         const size_t name  = (_edit->name_line[which] != 0u)
-            ? d_internal_offset(_region, _edit, _edit->name_line[which],
+            ? d_internal_offset(_region,
+                                _edit,
+                                _edit->name_line[which],
                                 _edit->name_column[which])
             : 0u;
         size_t       type  = ( (name > start) &&
@@ -730,9 +865,11 @@ bool d_internal_measure(
                            : 0u;
 
         _out->name[which] = type;
-        _out->named       = ( (_out->named) && (type > 0u) );
+        _out->named       = ( (_out->named) &&
+                              (type > 0u) );
 
-        while ( (type > 0u) && (_region->text[start + type - 1u] == ' ') )
+        while ( (type > 0u)                               &&
+                (_region->text[start + type - 1u] == ' ') )
         {
             --type;
         }
@@ -749,7 +886,8 @@ d_internal_put_part
 function: its type, then its name in the names' column when they have one.
 */
 static
-bool d_internal_put_part(
+bool
+d_internal_put_part(
     const struct dj_internal_region* _region,
     const struct dj_internal_parts*  _parts,
     uint32_t                         _which,
@@ -761,24 +899,39 @@ bool d_internal_put_part(
     size_t            type = _parts->named ? _parts->name[_which]
                                            : _parts->length[_which];
 
-    while ( (_parts->named) && (type > 0u) && (text[type - 1u] == ' ') )
+    while ( (_parts->named)          &&
+            (type > 0u)              &&
+            (text[type - 1u] == ' ') )
     {
         --type;
     }
 
     const size_t column = _out->used + 1u + _indent + _parts->widest + 1u;
 
-    if ( (!d_internal_put(_out, "\n", 1u, false))     ||
-         (!d_internal_put(_out, NULL, _indent, false)) ||
-         (!d_internal_put(_out, text, type, true)) )
+    if ( (!d_internal_put(_out,
+                          "\n",
+                          1u,
+                          false))     ||
+         (!d_internal_put(_out,
+                          NULL,
+                          _indent,
+                          false)) ||
+         (!d_internal_put(_out,
+                          text,
+                          type,
+                          true)) )
     {
         return false;
     }
 
     // the name's column: the longest type, and a space
     return ( (!_parts->named) ||
-             ( (d_internal_put(_out, NULL, column - _out->used, false)) &&
-               (d_internal_put(_out, text + _parts->name[_which],
+             ( (d_internal_put(_out,
+                               NULL,
+                               column - _out->used,
+                               false)) &&
+               (d_internal_put(_out,
+                               text + _parts->name[_which],
                                _parts->length[_which] - _parts->name[_which],
                                true)) ) );
 }
@@ -791,7 +944,8 @@ it. A parameter with no name to split at - a function pointer, whose name
 is inside its own brackets - leaves every name a space from its type.
 */
 static
-bool d_internal_lay_out(
+bool
+d_internal_lay_out(
     const struct dj_internal_region* _region,
     const struct dj_repair_edit*     _edit,
     struct dj_internal_writer*       _out
@@ -799,26 +953,44 @@ bool d_internal_lay_out(
 {
     struct dj_internal_parts parts = { { 0 }, { 0 }, { 0 }, 0u, true };
 
-    if ( (!d_internal_measure(_region, _edit, &parts)) ||
-         (!d_internal_put(_out, _region->text, _region->open + 1u, false)) )
+    if ( (!d_internal_measure(_region,
+                              _edit,
+                              &parts)) ||
+         (!d_internal_put(_out,
+                          _region->text,
+                          _region->open + 1u,
+                          false)) )
     {
         return false;
     }
 
     for (uint32_t which = 0u; which < _edit->parts; ++which)
     {
-        if ( (!d_internal_put_part(_region, &parts, which,
-                                   _edit->indent + 4u, _out))    ||
+        if ( (!d_internal_put_part(_region,
+                                   &parts,
+                                   which,
+                                   _edit->indent + 4u,
+                                   _out))    ||
              ( ((which + 1u) < _edit->parts) &&
-               (!d_internal_put(_out, ",", 1u, false)) ) )
+               (!d_internal_put(_out,
+                                ",",
+                                1u,
+                                false)) ) )
         {
             return false;
         }
     }
 
-    return ( (d_internal_put(_out, "\n", 1u, false))            &&
-             (d_internal_put(_out, NULL, _edit->indent, false)) &&
-             (d_internal_put(_out, _region->text + _region->close,
+    return ( (d_internal_put(_out,
+                             "\n",
+                             1u,
+                             false))            &&
+             (d_internal_put(_out,
+                             NULL,
+                             _edit->indent,
+                             false)) &&
+             (d_internal_put(_out,
+                             _region->text + _region->close,
                              strlen(_region->text + _region->close),
                              false)) );
 }
@@ -832,7 +1004,8 @@ comment is beside or what a quote holds. What is written is checked first:
 the same characters, in the same order, but for spaces and line ends.
 */
 static
-size_t d_internal_apply_layout(
+size_t
+d_internal_apply_layout(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     size_t*                      _refused
@@ -841,45 +1014,64 @@ size_t d_internal_apply_layout(
     struct dj_internal_region region = { "", { 0 }, 0u, 0u };
     struct dj_internal_writer fresh  = { "", 0u };
 
-    if ( (!d_internal_opens_line(_path, _edit->owner_line,
+    if ( (!d_internal_opens_line(_path,
+                                 _edit->owner_line,
                                  _edit->indent + 1u))        ||
-         (!d_internal_read_region(_path, _edit, "()", &region)) ||
-         (strstr(region.text, "//") != NULL)                 ||
-         (strstr(region.text, "/*") != NULL)                 ||
-         (strchr(region.text, '#') != NULL)                  ||
-         (strchr(region.text, '"') != NULL)                  ||
-         (strchr(region.text, '\'') != NULL) )
+         (!d_internal_read_region(_path,
+                                  _edit,
+                                  "()",
+                                  &region)) ||
+         (strstr(region.text,
+                 "//") != NULL)                 ||
+         (strstr(region.text,
+                 "/*") != NULL)                 ||
+         (strchr(region.text,
+                 '#') != NULL)                  ||
+         (strchr(region.text,
+                 '"') != NULL)                  ||
+         (strchr(region.text,
+                 '\'') != NULL) )
     {
         return 0u;
     }
 
-    const size_t first = d_internal_offset(&region, _edit,
+    const size_t first = d_internal_offset(&region,
+                                           _edit,
                                            _edit->part_line[0],
                                            _edit->part_column[0]);
 
     // nothing but space between the `(` and the first parameter
     for (size_t at = region.open + 1u; at < first; ++at)
     {
-        if ( (region.text[at] != ' ') && (region.text[at] != '\n') )
+        if ( (region.text[at] != ' ')  &&
+             (region.text[at] != '\n') )
         {
             return 0u;
         }
     }
 
-    if (!d_internal_lay_out(&region, _edit, &fresh))
+    if (!d_internal_lay_out(&region,
+                            _edit,
+                            &fresh))
     {
         return 0u;
     }
 
-    if (!d_internal_same_run(region.text, fresh.text))
+    if (!d_internal_same_run(region.text,
+                             fresh.text))
     {
-        d_internal_refused(_refused, _path, _edit->line, "one-per-line",
+        d_internal_refused(_refused,
+                           _path,
+                           _edit->line,
+                           "one-per-line",
                            "the list's text would not survive");
 
         return 0u;
     }
 
-    return d_edit_replace_lines(_path, _edit->line, _edit->close_line,
+    return d_edit_replace_lines(_path,
+                                _edit->line,
+                                _edit->close_line,
                                 fresh.text)
            ? 1u
            : 0u;
@@ -894,7 +1086,8 @@ line of text is the brace rule's to move first - and there must be nothing
 between the two but space.
 */
 static
-size_t d_internal_apply_join(
+size_t
+d_internal_apply_join(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     size_t*                      _refused
@@ -903,36 +1096,53 @@ size_t d_internal_apply_join(
     struct dj_internal_region region = { "", { 0 }, 0u, 0u };
     struct dj_internal_writer fresh  = { "", 0u };
 
-    if ( (!d_internal_opens_line(_path, _edit->line, _edit->column)) ||
-         (!d_internal_read_region(_path, _edit, "{}", &region)) )
+    if ( (!d_internal_opens_line(_path,
+                                 _edit->line,
+                                 _edit->column)) ||
+         (!d_internal_read_region(_path,
+                                  _edit,
+                                  "{}",
+                                  &region)) )
     {
         return 0u;
     }
 
     for (size_t at = region.open + 1u; at < region.close; ++at)
     {
-        if ( (region.text[at] != ' ') && (region.text[at] != '\n') )
+        if ( (region.text[at] != ' ')  &&
+             (region.text[at] != '\n') )
         {
             return 0u;
         }
     }
 
-    if ( (!d_internal_put(&fresh, region.text, region.open + 1u, false)) ||
-         (!d_internal_put(&fresh, region.text + region.close,
-                          strlen(region.text + region.close), false)) )
+    if ( (!d_internal_put(&fresh,
+                          region.text,
+                          region.open + 1u,
+                          false)) ||
+         (!d_internal_put(&fresh,
+                          region.text + region.close,
+                          strlen(region.text + region.close),
+                          false)) )
     {
         return 0u;
     }
 
-    if (!d_internal_same_run(region.text, fresh.text))
+    if (!d_internal_same_run(region.text,
+                             fresh.text))
     {
-        d_internal_refused(_refused, _path, _edit->line, "join",
+        d_internal_refused(_refused,
+                           _path,
+                           _edit->line,
+                           "join",
                            "the braces' text would not survive");
 
         return 0u;
     }
 
-    return d_edit_replace_lines(_path, _edit->line, _edit->close_line,
+    return d_edit_replace_lines(_path,
+                                _edit->line,
+                                _edit->close_line,
                                 fresh.text)
            ? 1u
            : 0u;
@@ -945,7 +1155,8 @@ in from the braces: from where it begins to where the next does, or to the
 closing brace, with the space after it left off.
 */
 static
-bool d_internal_put_held(
+bool
+d_internal_put_held(
     const struct dj_internal_region* _region,
     const struct dj_repair_edit*     _edit,
     struct dj_internal_writer*       _out
@@ -958,15 +1169,25 @@ bool d_internal_put_held(
                            ? (_edit->part_column[which + 1u] - 1u)
                            : _region->close;
 
-        while ( (end > start) && (_region->text[end - 1u] == ' ') )
+        while ( (end > start)                    &&
+                (_region->text[end - 1u] == ' ') )
         {
             --end;
         }
 
-        if ( (end <= start) || (start <= _region->open)                 ||
-             (!d_internal_put(_out, "\n", 1u, false))                   ||
-             (!d_internal_put(_out, NULL, _edit->indent + 4u, false))   ||
-             (!d_internal_put(_out, _region->text + start, end - start,
+        if ( (end <= start)           ||
+             (start <= _region->open) ||
+             (!d_internal_put(_out,
+                              "\n",
+                              1u,
+                              false)) ||
+             (!d_internal_put(_out,
+                              NULL,
+                              _edit->indent + 4u,
+                              false)) ||
+             (!d_internal_put(_out,
+                              _region->text + start,
+                              end - start,
                               false)) )
         {
             return false;
@@ -987,7 +1208,8 @@ comment is left, and so is one followed by another body on the same line,
 as `} else { ... }` is: each is more than this moves.
 */
 static
-size_t d_internal_apply_expand(
+size_t
+d_internal_apply_expand(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     size_t*                      _refused
@@ -997,46 +1219,81 @@ size_t d_internal_apply_expand(
     struct dj_internal_writer fresh  = { "", 0u };
 
     if ( (_edit->close_line != _edit->line)                       ||
-         (!d_internal_read_region(_path, _edit, "{}", &region))   ||
-         (strstr(region.text + region.open, "//") != NULL)        ||
-         (strstr(region.text + region.open, "/*") != NULL)        ||
-         (strpbrk(region.text + region.close + 1u, "{}") != NULL) )
+         (!d_internal_read_region(_path,
+                                  _edit,
+                                  "{}",
+                                  &region))   ||
+         (strstr(region.text + region.open,
+                 "//") != NULL)        ||
+         (strstr(region.text + region.open,
+                 "/*") != NULL)        ||
+         (strpbrk(region.text + region.close + 1u,
+                  "{}") != NULL) )
     {
         return 0u;
     }
 
     size_t head = region.open;
 
-    while ( (head > 0u) && (region.text[head - 1u] == ' ') )
+    while ( (head > 0u)                     &&
+            (region.text[head - 1u] == ' ') )
     {
         --head;
     }
 
     // something before the brace, or it opens its line already
     if ( (head == 0u)                                                  ||
-         (!d_internal_put_head(&fresh, region.text, head,
+         (!d_internal_put_head(&fresh,
+                               region.text,
+                               head,
                                _edit->indent))                         ||
-         (!d_internal_put(&fresh, "\n", 1u, false))                    ||
-         (!d_internal_put(&fresh, NULL, _edit->indent, false))         ||
-         (!d_internal_put(&fresh, "{", 1u, false))                     ||
-         (!d_internal_put_held(&region, _edit, &fresh))                ||
-         (!d_internal_put(&fresh, "\n", 1u, false))                    ||
-         (!d_internal_put(&fresh, NULL, _edit->indent, false))         ||
-         (!d_internal_put(&fresh, region.text + region.close,
-                          strlen(region.text + region.close), false)) )
+         (!d_internal_put(&fresh,
+                          "\n",
+                          1u,
+                          false))                    ||
+         (!d_internal_put(&fresh,
+                          NULL,
+                          _edit->indent,
+                          false))         ||
+         (!d_internal_put(&fresh,
+                          "{",
+                          1u,
+                          false))                     ||
+         (!d_internal_put_held(&region,
+                               _edit,
+                               &fresh))                ||
+         (!d_internal_put(&fresh,
+                          "\n",
+                          1u,
+                          false))                    ||
+         (!d_internal_put(&fresh,
+                          NULL,
+                          _edit->indent,
+                          false))         ||
+         (!d_internal_put(&fresh,
+                          region.text + region.close,
+                          strlen(region.text + region.close),
+                          false)) )
     {
         return 0u;
     }
 
-    if (!d_internal_same_run(region.text, fresh.text))
+    if (!d_internal_same_run(region.text,
+                             fresh.text))
     {
-        d_internal_refused(_refused, _path, _edit->line, "own-line",
+        d_internal_refused(_refused,
+                           _path,
+                           _edit->line,
+                           "own-line",
                            "the body's text would not survive");
 
         return 0u;
     }
 
-    return d_edit_replace_lines(_path, _edit->line, _edit->line, fresh.text)
+    return d_edit_replace_lines(_path,
+                                _edit->line,
+                                _edit->line,
+                                fresh.text)
            ? 1u
            : 0u;
 }
@@ -1046,7 +1303,8 @@ d_internal_number_of
   A node's numeric attribute by name, or 0 when it has none.
 */
 static
-uint32_t d_internal_number_of(
+uint32_t
+d_internal_number_of(
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
     const char*                _name
@@ -1055,10 +1313,14 @@ uint32_t d_internal_number_of(
     for (uint32_t which = 0u; which < _node->attribute_count; ++which)
     {
         const struct dj_node_attribute* const attribute =
-            d_node_attribute_at(_tree, _node->first_attribute + which);
+            d_node_attribute_at(_tree,
+                                _node->first_attribute + which);
 
-        if ( (attribute) && (attribute->numeric) &&
-             (strcmp(d_node_name(_tree, attribute->name), _name) == 0) )
+        if ( (attribute)          &&
+             (attribute->numeric) &&
+             (strcmp(d_node_name(_tree,
+                                 attribute->name),
+                     _name) == 0) )
         {
             return (uint32_t)attribute->number;
         }
@@ -1073,27 +1335,34 @@ d_internal_is
 that attribute.
 */
 static
-bool d_internal_is(
+bool
+d_internal_is(
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
     const char*                _type,
     const char*                _carrying
 )
 {
-    if (strcmp(d_node_name(_tree, _node->type), _type) != 0)
+    if (strcmp(d_node_name(_tree,
+                           _node->type),
+               _type) != 0)
     {
         return false;
     }
 
     for (uint32_t which = 0u;
-         (_carrying) && (which < _node->attribute_count);
+         ( (_carrying)                      &&
+           (which < _node->attribute_count) );
          ++which)
     {
         const struct dj_node_attribute* const attribute =
-            d_node_attribute_at(_tree, _node->first_attribute + which);
+            d_node_attribute_at(_tree,
+                                _node->first_attribute + which);
 
         if ( (attribute) &&
-             (strcmp(d_node_name(_tree, attribute->name), _carrying) == 0) )
+             (strcmp(d_node_name(_tree,
+                                 attribute->name),
+                     _carrying) == 0) )
         {
             return true;
         }
@@ -1109,7 +1378,8 @@ its declared name stands when the name is the parameter's own child - a
 function pointer's is a level further in, and is left unrecorded.
 */
 static
-void d_internal_note_part(
+void
+d_internal_note_part(
     struct dj_node_tree*   _tree,
     const struct dj_node*  _part,
     struct dj_repair_edit* _out
@@ -1124,14 +1394,18 @@ void d_internal_note_part(
 
     for (uint32_t at = _part->first_child; at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const child = d_node_at(_tree, at);
+        const struct dj_node* const child = d_node_at(_tree,
+                                                      at);
 
         if (!child)
         {
             break;
         }
 
-        if (d_internal_is(_tree, child, "identifier", "declarator"))
+        if (d_internal_is(_tree,
+                          child,
+                          "identifier",
+                          "declarator"))
         {
             _out->name_line[which]   = child->line;
             _out->name_column[which] = child->start_column;
@@ -1151,7 +1425,8 @@ d_internal_note_parts
 edit can carry.
 */
 static
-void d_internal_note_parts(
+void
+d_internal_note_parts(
     struct dj_node_tree*   _tree,
     const struct dj_node*  _group,
     struct dj_repair_edit* _out
@@ -1159,7 +1434,8 @@ void d_internal_note_parts(
 {
     for (uint32_t at = _group->first_child; at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const part = d_node_at(_tree, at);
+        const struct dj_node* const part = d_node_at(_tree,
+                                                     at);
 
         if (!part)
         {
@@ -1168,10 +1444,15 @@ void d_internal_note_parts(
 
         at = part->next_sibling;
 
-        if ( (d_internal_is(_tree, part, "param", NULL)) &&
+        if ( (d_internal_is(_tree,
+                            part,
+                            "param",
+                            NULL)) &&
              (_out->parts < D_REPAIR_PARAM_MAX) )
         {
-            d_internal_note_part(_tree, part, _out);
+            d_internal_note_part(_tree,
+                                 part,
+                                 _out);
         }
     }
 
@@ -1188,15 +1469,21 @@ gives: its column is what the list is laid out from, and a wrong one would
 only be copied into the lines written.
 */
 static
-bool d_internal_layout_from(
+bool
+d_internal_layout_from(
     struct dj_node_tree*   _tree,
     const struct dj_node*  _node,
     struct dj_repair_edit* _out
 )
 {
-    const uint32_t level = d_internal_number_of(_tree, _node, "level");
+    const uint32_t level = d_internal_number_of(_tree,
+                                                _node,
+                                                "level");
 
-    if ( (!d_internal_is(_tree, _node, "fn-def", "line-start")) ||
+    if ( (!d_internal_is(_tree,
+                         _node,
+                         "fn-def",
+                         "line-start")) ||
          (_node->start_column != ((level * 4u) + 1u)) )
     {
         return false;
@@ -1204,7 +1491,8 @@ bool d_internal_layout_from(
 
     for (uint32_t at = _node->first_child; at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const group = d_node_at(_tree, at);
+        const struct dj_node* const group = d_node_at(_tree,
+                                                      at);
 
         if (!group)
         {
@@ -1214,9 +1502,14 @@ bool d_internal_layout_from(
         at          = group->next_sibling;
         _out->parts = 0u;
 
-        if (d_internal_is(_tree, group, "group", "close-line"))
+        if (d_internal_is(_tree,
+                          group,
+                          "group",
+                          "close-line"))
         {
-            d_internal_note_parts(_tree, group, _out);
+            d_internal_note_parts(_tree,
+                                  group,
+                                  _out);
         }
 
         if (_out->parts >= 2u)
@@ -1224,9 +1517,11 @@ bool d_internal_layout_from(
             _out->kind         = D_REPAIR_LAYOUT;
             _out->line         = group->line;
             _out->column       = group->start_column;
-            _out->close_line   = d_internal_number_of(_tree, group,
+            _out->close_line   = d_internal_number_of(_tree,
+                                                      group,
                                                       "close-line");
-            _out->close_column = d_internal_number_of(_tree, group,
+            _out->close_column = d_internal_number_of(_tree,
+                                                      group,
                                                       "close-column");
             _out->indent       = _node->start_column - 1u;
             _out->owner_line   = _node->line;
@@ -1243,7 +1538,8 @@ d_internal_stated
   The rule's own `repair` declaration, or NULL when it states none.
 */
 static
-const struct dj_dss_declaration* d_internal_stated(
+const struct dj_dss_declaration*
+d_internal_stated(
     const struct dj_dss_sheet* _sheet,
     const struct dj_dss_rule*  _rule
 )
@@ -1251,9 +1547,12 @@ const struct dj_dss_declaration* d_internal_stated(
     for (uint32_t which = 0u; which < _rule->declaration_count; ++which)
     {
         const struct dj_dss_declaration* const declaration =
-            d_dss_declaration_at(_sheet, _rule->first_declaration + which);
+            d_dss_declaration_at(_sheet,
+                                 _rule->first_declaration + which);
 
-        if (strcmp(d_dss_text(_sheet, declaration->property), "repair") == 0)
+        if (strcmp(d_dss_text(_sheet,
+                              declaration->property),
+                   "repair") == 0)
         {
             return declaration;
         }
@@ -1269,7 +1568,8 @@ name is the node's attribute that holds them. NULL when there are none, or
 more than an edit can carry.
 */
 static
-const char* d_internal_words(
+const char*
+d_internal_words(
     const struct dj_dss_sheet* _sheet,
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
@@ -1278,12 +1578,17 @@ const char* d_internal_words(
 {
     const char* const words =
         (_what->kind == D_DSS_VALUE_STRING)
-        ? d_dss_text(_sheet, _what->text)
+        ? d_dss_text(_sheet,
+                     _what->text)
         : (_what->kind == D_DSS_VALUE_IDENT)
-        ? d_internal_attribute(_tree, _node, d_dss_text(_sheet, _what->text))
+        ? d_internal_attribute(_tree,
+                               _node,
+                               d_dss_text(_sheet,
+                                          _what->text))
         : NULL;
 
-    if ( (!words) || (words[0] == '\0') ||
+    if ( (!words)                             ||
+         (words[0] == '\0')                   ||
          (strlen(words) >= D_REPAIR_TEXT_MAX) )
     {
         return NULL;
@@ -1301,17 +1606,25 @@ the brace's; when it stands after a case label on the label's line, it goes
 under the label. Any other is left.
 */
 static
-bool d_internal_owner_indent(
+bool
+d_internal_owner_indent(
     struct dj_node_tree*  _tree,
     const struct dj_node* _node,
     uint32_t*             _out_indent
 )
 {
-    const struct dj_node* const owner = d_node_at(_tree, _node->parent);
+    const struct dj_node* const owner = d_node_at(_tree,
+                                                  _node->parent);
 
-    if ( (!owner) || (owner->line == 0u) || (owner->start_column == 0u) ||
-         (strcmp(d_node_name(_tree, owner->type), "group") == 0)        ||
-         (strcmp(d_node_name(_tree, owner->type), "file") == 0) )
+    if ( (!owner)                    ||
+         (owner->line == 0u)         ||
+         (owner->start_column == 0u) ||
+         (strcmp(d_node_name(_tree,
+                             owner->type),
+                 "group") == 0)      ||
+         (strcmp(d_node_name(_tree,
+                             owner->type),
+                 "file") == 0) )
     {
         return false;
     }
@@ -1325,16 +1638,19 @@ bool d_internal_owner_indent(
         return true;
     }
 
-    const struct dj_node* const around = d_node_at(_tree, owner->parent);
+    const struct dj_node* const around = d_node_at(_tree,
+                                                   owner->parent);
     const struct dj_node*       before = NULL;
 
     // what stands just before the block, among its siblings
     for (uint32_t at = around ? around->first_child : D_DSS_NO_INDEX;
          at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const sibling = d_node_at(_tree, at);
+        const struct dj_node* const sibling = d_node_at(_tree,
+                                                        at);
 
-        if ( (!sibling) || (sibling == owner) )
+        if ( (!sibling)         ||
+             (sibling == owner) )
         {
             break;
         }
@@ -1343,8 +1659,11 @@ bool d_internal_owner_indent(
         at     = sibling->next_sibling;
     }
 
-    if ( (!before) || (before->line != _node->line) ||
-         (strcmp(d_node_name(_tree, before->type), "label") != 0) )
+    if ( (!before)                     ||
+         (before->line != _node->line) ||
+         (strcmp(d_node_name(_tree,
+                             before->type),
+                 "label") != 0) )
     {
         return false;
     }
@@ -1361,18 +1680,25 @@ is on a later line is moved; one whose partner is on its own line has what
 is between them noted, to be laid out under it.
 */
 static
-bool d_internal_brace_from(
+bool
+d_internal_brace_from(
     struct dj_node_tree*   _tree,
     const struct dj_node*  _node,
     struct dj_repair_edit* _out
 )
 {
     _out->kind         = D_REPAIR_SPLIT;
-    _out->close_line   = d_internal_number_of(_tree, _node, "close-line");
-    _out->close_column = d_internal_number_of(_tree, _node, "close-column");
+    _out->close_line   = d_internal_number_of(_tree,
+                                              _node,
+                                              "close-line");
+    _out->close_column = d_internal_number_of(_tree,
+                                              _node,
+                                              "close-column");
     _out->parts        = 0u;
 
-    if (!d_internal_owner_indent(_tree, _node, &_out->indent))
+    if (!d_internal_owner_indent(_tree,
+                                 _node,
+                                 &_out->indent))
     {
         return false;
     }
@@ -1386,9 +1712,11 @@ bool d_internal_brace_from(
 
     for (uint32_t at = _node->first_child; at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const part = d_node_at(_tree, at);
+        const struct dj_node* const part = d_node_at(_tree,
+                                                     at);
 
-        if ( (!part) || (part->line != _node->line) ||
+        if ( (!part)                             ||
+             (part->line != _node->line)         ||
              (_out->parts == D_REPAIR_PARAM_MAX) )
         {
             return false;
@@ -1409,7 +1737,8 @@ d_internal_third_is
 may follow a `trailing-comment`'s words.
 */
 static
-bool d_internal_third_is(
+bool
+d_internal_third_is(
     const struct dj_dss_sheet*       _sheet,
     const struct dj_dss_declaration* _stated,
     const char*                      _word
@@ -1417,12 +1746,15 @@ bool d_internal_third_is(
 {
     const struct dj_dss_value* const third =
         (_stated->value_count > 2u)
-        ? d_dss_value_at(_sheet, _stated->first_value + 2u)
+        ? d_dss_value_at(_sheet,
+                         _stated->first_value + 2u)
         : NULL;
 
     return ( (third)                            &&
              (third->kind == D_DSS_VALUE_IDENT) &&
-             (strcmp(d_dss_text(_sheet, third->text), _word) == 0) );
+             (strcmp(d_dss_text(_sheet,
+                                third->text),
+                     _word) == 0) );
 }
 
 /*
@@ -1431,7 +1763,8 @@ d_internal_comment_from
 the declaration or from the node. Nothing is noted when there are none.
 */
 static
-bool d_internal_comment_from(
+bool
+d_internal_comment_from(
     const struct dj_dss_sheet* _sheet,
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
@@ -1439,7 +1772,10 @@ bool d_internal_comment_from(
     struct dj_repair_edit*     _out
 )
 {
-    const char* const words = d_internal_words(_sheet, _tree, _node, _what);
+    const char* const words = d_internal_words(_sheet,
+                                               _tree,
+                                               _node,
+                                               _what);
 
     if (!words)
     {
@@ -1447,7 +1783,9 @@ bool d_internal_comment_from(
     }
 
     _out->kind = D_REPAIR_COMMENT;
-    memcpy(_out->text, words, strlen(words) + 1u);
+    memcpy(_out->text,
+           words,
+           strlen(words) + 1u);
 
     return true;
 }
@@ -1459,15 +1797,20 @@ where the tree says its partner does. Nothing is noted for a pair already
 on one line.
 */
 static
-bool d_internal_join_from(
+bool
+d_internal_join_from(
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
     struct dj_repair_edit*     _out
 )
 {
     _out->kind         = D_REPAIR_JOIN;
-    _out->close_line   = d_internal_number_of(_tree, _node, "close-line");
-    _out->close_column = d_internal_number_of(_tree, _node, "close-column");
+    _out->close_line   = d_internal_number_of(_tree,
+                                              _node,
+                                              "close-line");
+    _out->close_column = d_internal_number_of(_tree,
+                                              _node,
+                                              "close-column");
 
     return (_out->close_line > _node->line);
 }
@@ -1481,7 +1824,8 @@ where the brace goes; a compound statement standing by itself has no such
 owner and is left.
 */
 static
-bool d_internal_edit_from(
+bool
+d_internal_edit_from(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     const struct dj_node*            _node,
@@ -1490,20 +1834,25 @@ bool d_internal_edit_from(
 )
 {
     const struct dj_dss_value* const how  =
-        d_dss_value_at(_sheet, _stated->first_value);
+        d_dss_value_at(_sheet,
+                       _stated->first_value);
     const struct dj_dss_value* const what =
         (_stated->value_count > 1u)
-        ? d_dss_value_at(_sheet, _stated->first_value + 1u)
+        ? d_dss_value_at(_sheet,
+                         _stated->first_value + 1u)
         : NULL;
-    const char* const               word =
-        ( (how) && (how->kind == D_DSS_VALUE_IDENT) )
-        ? d_dss_text(_sheet, how->text)
+    const char* const                word =
+        ( (how)                            &&
+          (how->kind == D_DSS_VALUE_IDENT) )
+        ? d_dss_text(_sheet,
+                     how->text)
         : "";
 
     _out->line   = _node->line;
     _out->column = _node->start_column;
 
-    if ( (strcmp(word, "blank-before") == 0) &&
+    if ( (strcmp(word,
+                 "blank-before") == 0) &&
          (what)                              &&
          (what->kind == D_DSS_VALUE_NUMBER) )
     {
@@ -1514,30 +1863,47 @@ bool d_internal_edit_from(
     }
 
     // `unmeasured` after the words: the line may pass the limit by them
-    if ( (strcmp(word, "trailing-comment") == 0) && (what) )
+    if ( (strcmp(word,
+                 "trailing-comment") == 0) &&
+         (what) )
     {
-        _out->count = d_internal_third_is(_sheet, _stated, "unmeasured")
+        _out->count = d_internal_third_is(_sheet,
+                                          _stated,
+                                          "unmeasured")
                     ? 1u
                     : 0u;
 
-        return d_internal_comment_from(_sheet, _tree, _node, what, _out);
+        return d_internal_comment_from(_sheet,
+                                       _tree,
+                                       _node,
+                                       what,
+                                       _out);
     }
 
     // a function's parameters, one to a line
-    if (strcmp(word, "one-per-line") == 0)
+    if (strcmp(word,
+               "one-per-line") == 0)
     {
-        return d_internal_layout_from(_tree, _node, _out);
+        return d_internal_layout_from(_tree,
+                                      _node,
+                                      _out);
     }
 
     // an empty pair of braces, on one
-    if (strcmp(word, "join") == 0)
+    if (strcmp(word,
+               "join") == 0)
     {
-        return d_internal_join_from(_tree, _node, _out);
+        return d_internal_join_from(_tree,
+                                    _node,
+                                    _out);
     }
 
     // a brace goes under its owner, and a body on its line under it
-    return ( (strcmp(word, "own-line") == 0) &&
-             (d_internal_brace_from(_tree, _node, _out)) );
+    return ( (strcmp(word,
+                     "own-line") == 0) &&
+             (d_internal_brace_from(_tree,
+                                    _node,
+                                    _out)) );
 }
 
 /*
@@ -1547,22 +1913,28 @@ block comment counted to the line that closes it. 0 for a node that is no
 such comment.
 */
 static
-uint32_t d_internal_comment_lines(
+uint32_t
+d_internal_comment_lines(
     const struct dj_node_tree* _tree,
     const struct dj_node*      _node,
     uint32_t                   _column
 )
 {
-    if ( (!d_internal_is(_tree, _node, "comment", "line-start")) ||
+    if ( (!d_internal_is(_tree,
+                         _node,
+                         "comment",
+                         "line-start")) ||
          (_node->start_column != _column) )
     {
         return 0u;
     }
 
-    const char* const text = d_node_text(_tree, _node->text);
+    const char* const text = d_node_text(_tree,
+                                         _node->text);
     uint32_t          last = _node->line;
 
-    for (size_t at = 0u; (text) && (text[at] != '\0'); ++at)
+    for (size_t at = 0u; ( (text)             &&
+                           (text[at] != '\0') ); ++at)
     {
         last += (text[at] == '\n') ? 1u : 0u;
     }
@@ -1581,26 +1953,31 @@ another column than what it speaks of, and no rule would say so: a comment
 has no level.
 */
 static
-uint32_t d_internal_comments_above(
+uint32_t
+d_internal_comments_above(
     struct dj_node_tree*  _tree,
     const struct dj_node* _node
 )
 {
-    const struct dj_node* const around = d_node_at(_tree, _node->parent);
-    uint32_t                   first  = 0u;
+    const struct dj_node* const around = d_node_at(_tree,
+                                                   _node->parent);
+    uint32_t                    first  = 0u;
 
     for (uint32_t at = around ? around->first_child : D_DSS_NO_INDEX;
          at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const sibling = d_node_at(_tree, at);
+        const struct dj_node* const sibling = d_node_at(_tree,
+                                                        at);
 
-        if ( (!sibling) || (sibling == _node) )
+        if ( (!sibling)         ||
+             (sibling == _node) )
         {
             break;
         }
 
         // the run begins at its first comment, and anything else ends it
-        if (d_internal_comment_lines(_tree, sibling,
+        if (d_internal_comment_lines(_tree,
+                                     sibling,
                                      _node->start_column) == 0u)
         {
             first = 0u;
@@ -1625,7 +2002,8 @@ follows: they close what the item began. When what follows them is in the
 item's column they are that one's, and move when it does.
 */
 static
-uint32_t d_internal_comments_below(
+uint32_t
+d_internal_comments_below(
     struct dj_node_tree*  _tree,
     const struct dj_node* _node,
     uint32_t              _last
@@ -1635,14 +2013,16 @@ uint32_t d_internal_comments_below(
 
     for (uint32_t at = _node->next_sibling; at != D_DSS_NO_INDEX; )
     {
-        const struct dj_node* const sibling = d_node_at(_tree, at);
+        const struct dj_node* const sibling = d_node_at(_tree,
+                                                        at);
 
         if (!sibling)
         {
             break;
         }
 
-        const uint32_t ends = d_internal_comment_lines(_tree, sibling,
+        const uint32_t ends = d_internal_comment_lines(_tree,
+                                                       sibling,
                                                        _node->start_column);
 
         // what follows the comments: in the item's column, they are its
@@ -1678,7 +2058,8 @@ for a person:
     there to line up with something.
 */
 static
-bool d_internal_shift_from(
+bool
+d_internal_shift_from(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     const struct dj_node*      _node,
@@ -1689,21 +2070,26 @@ bool d_internal_shift_from(
     for (uint32_t which = 0u; which < _rule->declaration_count; ++which)
     {
         const struct dj_dss_declaration* const declaration =
-            d_dss_declaration_at(_sheet, _rule->first_declaration + which);
+            d_dss_declaration_at(_sheet,
+                                 _rule->first_declaration + which);
         const struct dj_dss_value* const       column      =
             (declaration->value_count > 0u)
-            ? d_dss_value_at(_sheet, declaration->first_value)
+            ? d_dss_value_at(_sheet,
+                             declaration->first_value)
             : NULL;
 
         if ( (!column)                                             ||
              (column->kind != D_DSS_VALUE_NUMBER)                  ||
-             (strcmp(d_dss_text(_sheet, declaration->property),
+             (strcmp(d_dss_text(_sheet,
+                                declaration->property),
                      "start-column") != 0) )
         {
             continue;
         }
 
-        const uint32_t last = d_internal_number_of(_tree, _node, "end-line");
+        const uint32_t last = d_internal_number_of(_tree,
+                                                   _node,
+                                                   "end-line");
 
         _out->kind       = D_REPAIR_SHIFT;
         _out->line       = _node->line;
@@ -1711,12 +2097,17 @@ bool d_internal_shift_from(
         _out->close_line = (last > _node->line) ? last : _node->line;
         _out->delta      = (int)column->number - (int)_node->start_column;
         _out->group      = _node->parent;
-        _out->open_line  = d_internal_comments_above(_tree, _node);
-        _out->close_line = d_internal_comments_below(_tree, _node,
+        _out->open_line  = d_internal_comments_above(_tree,
+                                                     _node);
+        _out->close_line = d_internal_comments_below(_tree,
+                                                     _node,
                                                      _out->close_line);
 
         return ( (last != 0u)                                        &&
-                 (!d_internal_is(_tree, _node, "param", NULL))       &&
+                 (!d_internal_is(_tree,
+                                 _node,
+                                 "param",
+                                 NULL))       &&
                  (_out->delta != 0)                                  &&
                  ((_out->delta % 4) == 0) );
     }
@@ -1745,7 +2136,8 @@ stay with it, and the next pass measures it again. `_moves` has room for
 one move an edit; how many it was given is returned.
 */
 static
-size_t d_internal_gather_moves(
+size_t
+d_internal_gather_moves(
     const struct dj_repair_plan* _plan,
     const char*                  _path,
     struct dj_internal_move*     _moves
@@ -1759,7 +2151,8 @@ size_t d_internal_gather_moves(
     {
         const struct dj_repair_edit* const edit = &_plan->edits[at - 1u];
 
-        if ( (edit->kind != D_REPAIR_SHIFT) || (edit->line <= covered) )
+        if ( (edit->kind != D_REPAIR_SHIFT) ||
+             (edit->line <= covered) )
         {
             continue;
         }
@@ -1773,8 +2166,12 @@ size_t d_internal_gather_moves(
         move->group = edit->group;
         move->delta = edit->delta;
         move->may   =
-            ( (d_internal_opens_line(_path, edit->line, edit->column))  &&
-              (d_edit_may_shift_lines(_path, move->first, move->last,
+            ( (d_internal_opens_line(_path,
+                                     edit->line,
+                                     edit->column))  &&
+              (d_edit_may_shift_lines(_path,
+                                      move->first,
+                                      move->last,
                                       move->delta)) );
         ++count;
     }
@@ -1793,21 +2190,24 @@ as far are left with it, so that what stood in one column still does: a
 room to follow.
 */
 static
-size_t d_internal_apply_shifts(
+size_t
+d_internal_apply_shifts(
     const struct dj_repair_plan* _plan,
     const char*                  _path
 )
 {
     struct dj_internal_move* const moves =
         malloc(_plan->count * sizeof(*moves));
-    size_t                        done  = 0u;
+    size_t                         done  = 0u;
 
     if (!moves)
     {
         return 0u;
     }
 
-    const size_t count = d_internal_gather_moves(_plan, _path, moves);
+    const size_t count = d_internal_gather_moves(_plan,
+                                                 _path,
+                                                 moves);
 
     for (size_t at = 0u; at < count; ++at)
     {
@@ -1815,7 +2215,8 @@ size_t d_internal_apply_shifts(
 
         // one that may not move holds back its siblings that were to move
         // as far
-        for (size_t other = 0u; (!held) && (other < count); ++other)
+        for (size_t other = 0u; ( (!held)         &&
+                                  (other < count) ); ++other)
         {
             held = ( (!moves[other].may)                        &&
                      (moves[other].group == moves[at].group)    &&
@@ -1823,7 +2224,9 @@ size_t d_internal_apply_shifts(
         }
 
         if ( (!held) &&
-             (d_edit_shift_lines(_path, moves[at].first, moves[at].last,
+             (d_edit_shift_lines(_path,
+                                 moves[at].first,
+                                 moves[at].last,
                                  moves[at].delta)) )
         {
             ++done;
@@ -1839,7 +2242,8 @@ size_t d_internal_apply_shifts(
 d_repair_plan_init
   Empty, with no storage yet.
 */
-void d_repair_plan_init(
+void
+d_repair_plan_init(
     struct dj_repair_plan* _plan
 )
 {
@@ -1854,7 +2258,8 @@ void d_repair_plan_init(
 d_repair_plan_clear
   Forgets the edits and keeps the storage for the next file.
 */
-void d_repair_plan_clear(
+void
+d_repair_plan_clear(
     struct dj_repair_plan* _plan
 )
 {
@@ -1867,7 +2272,8 @@ void d_repair_plan_clear(
 d_repair_plan_free
   Releases the storage; the plan is empty again and may be reused.
 */
-void d_repair_plan_free(
+void
+d_repair_plan_free(
     struct dj_repair_plan* _plan
 )
 {
@@ -1881,15 +2287,17 @@ void d_repair_plan_free(
 d_repair_stated
   The rule's own `repair` declaration is there and says something.
 */
-bool d_repair_stated(
+bool
+d_repair_stated(
     const struct dj_dss_sheet* _sheet,
     const struct dj_dss_rule*  _rule
 )
 {
     const struct dj_dss_declaration* const stated = d_internal_stated(_sheet,
-                                                                     _rule);
+                                                                      _rule);
 
-    return ( (stated != NULL) && (stated->value_count > 0u) );
+    return ( (stated != NULL)           &&
+             (stated->value_count > 0u) );
 }
 
 /*
@@ -1897,7 +2305,8 @@ d_repair_plan_note
   Finds the rule's `repair`, has it turned into an edit, and keeps the edit,
 growing the plan's storage by doubling when it is full.
 */
-bool d_repair_plan_note(
+bool
+d_repair_plan_note(
     struct dj_repair_plan*     _plan,
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
@@ -1905,30 +2314,44 @@ bool d_repair_plan_note(
     const struct dj_dss_rule*  _rule
 )
 {
-    const struct dj_node* const            node   = d_node_at(_tree, _node);
+    const struct dj_node* const            node   = d_node_at(_tree,
+                                                              _node);
     const struct dj_dss_declaration* const stated = d_internal_stated(_sheet,
-                                                                     _rule);
+                                                                      _rule);
     struct dj_repair_edit                  edit   = { 0 };
 
-    if ( (!node) || (node->line == 0u) || (!stated) ||
+    if ( (!node)                     ||
+         (node->line == 0u)          ||
+         (!stated)                   ||
          (stated->value_count == 0u) )
     {
         return false;
     }
 
     const struct dj_dss_value* const how = d_dss_value_at(_sheet,
-                                                         stated->first_value);
+                                                          stated->first_value);
 
     // a shift is told by the rule's own column; the rest by their words
-    if ( (how) && (how->kind == D_DSS_VALUE_IDENT) &&
-         (strcmp(d_dss_text(_sheet, how->text), "shift") == 0) )
+    if ( (how)                            &&
+         (how->kind == D_DSS_VALUE_IDENT) &&
+         (strcmp(d_dss_text(_sheet,
+                            how->text),
+                 "shift") == 0) )
     {
-        if (!d_internal_shift_from(_sheet, _tree, node, _rule, &edit))
+        if (!d_internal_shift_from(_sheet,
+                                   _tree,
+                                   node,
+                                   _rule,
+                                   &edit))
         {
             return false;
         }
     }
-    else if (!d_internal_edit_from(_sheet, _tree, node, stated, &edit))
+    else if (!d_internal_edit_from(_sheet,
+                                   _tree,
+                                   node,
+                                   stated,
+                                   &edit))
     {
         return false;
     }
@@ -1936,11 +2359,12 @@ bool d_repair_plan_note(
     // room for one more
     if (_plan->count == _plan->capacity)
     {
-        const size_t                capacity = (_plan->capacity == 0u)
-                                             ? 64u
-                                             : (_plan->capacity * 2u);
+        const size_t                 capacity = (_plan->capacity == 0u)
+                                              ? 64u
+                                              : (_plan->capacity * 2u);
         struct dj_repair_edit* const grown    =
-            realloc(_plan->edits, capacity * sizeof(*grown));
+            realloc(_plan->edits,
+                    capacity * sizeof(*grown));
 
         if (!grown)
         {
@@ -1963,7 +2387,8 @@ d_internal_apply_one
 lines it changed.
 */
 static
-size_t d_internal_apply_one(
+size_t
+d_internal_apply_one(
     const char*                  _path,
     const struct dj_repair_edit* _edit,
     size_t*                      _refused
@@ -1971,31 +2396,43 @@ size_t d_internal_apply_one(
 {
     if (_edit->kind == D_REPAIR_BLANKS)
     {
-        return d_internal_apply_blanks(_path, _edit);
+        return d_internal_apply_blanks(_path,
+                                       _edit);
     }
 
     if (_edit->kind == D_REPAIR_LAYOUT)
     {
-        return d_internal_apply_layout(_path, _edit, _refused);
+        return d_internal_apply_layout(_path,
+                                       _edit,
+                                       _refused);
     }
 
     if (_edit->kind == D_REPAIR_JOIN)
     {
-        return d_internal_apply_join(_path, _edit, _refused);
+        return d_internal_apply_join(_path,
+                                     _edit,
+                                     _refused);
     }
 
     if (_edit->kind == D_REPAIR_EXPAND)
     {
-        return d_internal_apply_expand(_path, _edit, _refused);
+        return d_internal_apply_expand(_path,
+                                       _edit,
+                                       _refused);
     }
 
     if (_edit->kind == D_REPAIR_COMMENT)
     {
-        return d_internal_apply_comment(_path, _edit->line, _edit->text,
-                                        (_edit->count != 0u), _refused);
+        return d_internal_apply_comment(_path,
+                                        _edit->line,
+                                        _edit->text,
+                                        (_edit->count != 0u),
+                                        _refused);
     }
 
-    return d_internal_apply_split(_path, _edit, _refused);
+    return d_internal_apply_split(_path,
+                                  _edit,
+                                  _refused);
 }
 
 /*
@@ -2003,7 +2440,8 @@ d_internal_has_shift
   Whether a plan holds a shift.
 */
 static
-bool d_internal_has_shift(
+bool
+d_internal_has_shift(
     const struct dj_repair_plan* _plan
 )
 {
@@ -2029,7 +2467,8 @@ pass, against the columns as they then stand. Where no shift could be made
 nothing has moved, and the rest are made now: a file with a shift that can
 never be made would otherwise have nothing else repaired, on any pass.
 */
-size_t d_repair_plan_apply(
+size_t
+d_repair_plan_apply(
     struct dj_repair_plan* _plan,
     const char*            _path,
     const uint32_t*        _touched,
@@ -2044,11 +2483,14 @@ size_t d_repair_plan_apply(
         return 0u;
     }
 
-    qsort(_plan->edits, _plan->count, sizeof(*_plan->edits),
+    qsort(_plan->edits,
+          _plan->count,
+          sizeof(*_plan->edits),
           d_internal_order);
 
     const size_t shifted = d_internal_has_shift(_plan)
-                         ? d_internal_apply_shifts(_plan, _path)
+                         ? d_internal_apply_shifts(_plan,
+                                                   _path)
                          : 0u;
 
     if (shifted > 0u)
@@ -2059,14 +2501,15 @@ size_t d_repair_plan_apply(
     for (size_t at = 0u; at < _plan->count; ++at)
     {
         const struct dj_repair_edit* const edit = &_plan->edits[at];
-        bool                              skip =
+        bool                               skip =
             ( (edit->kind == D_REPAIR_SHIFT)                 ||
               ( (at > 0u)                                    &&
                 (_plan->edits[at - 1u].line == edit->line)   &&
                 (_plan->edits[at - 1u].kind == edit->kind) ) );
 
         // a line rewritten this pass is measured again next pass
-        for (size_t which = 0u; (!skip) && (which < _touched_count); ++which)
+        for (size_t which = 0u; ( (!skip)                  &&
+                                  (which < _touched_count) ); ++which)
         {
             skip = (_touched[which] == edit->line);
         }
@@ -2076,7 +2519,9 @@ size_t d_repair_plan_apply(
             continue;
         }
 
-        done += d_internal_apply_one(_path, edit, _refused);
+        done += d_internal_apply_one(_path,
+                                     edit,
+                                     _refused);
     }
 
     return done;

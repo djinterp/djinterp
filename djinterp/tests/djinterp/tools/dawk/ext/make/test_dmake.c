@@ -59,7 +59,8 @@ static int g_failed = 0;
  * @param[in] _what       what it checked.
  */
 static
-void d_tests_check(
+void
+d_tests_check(
     bool        _condition,
     const char* _what
 )
@@ -70,7 +71,8 @@ void d_tests_check(
     if (!_condition)
     {
         g_failed++;
-        printf("  FAIL  %s\n", _what);
+        printf("  FAIL  %s\n",
+               _what);
     }
 
     return;
@@ -86,28 +88,30 @@ void d_tests_check(
  * @param[in] _count    how many lines it must have.
  * @param[in] _what     what is checked.
  */
-static void
+static
+void
 d_tests_lines(
-    const char*         _text,
+    const char*          _text,
     enum dj_make_dialect _dialect,
-    const size_t*       _places,
-    size_t              _count,
-    const char*         _what
+    const size_t*        _places,
+    size_t               _count,
+    const char*          _what
 )
 {
-    struct dj_make_lines lines;
-    const bool          read = d_make_lines_read(&lines,
-                                                 _text,
-                                                 strlen(_text),
-                                                 _dialect);
-    bool                same = ( (read) &&
-                                 (lines.count == _count) );
+    struct dj_make_lines lines = {0};
+    const bool           read  = d_make_lines_read(&lines,
+                                                   _text,
+                                                   strlen(_text),
+                                                   _dialect);
+    bool                 same  = ( (read)                  &&
+                                   (lines.count == _count) );
 
     // each line's places, while they agree
-    for (size_t index = 0; (same) && (index < _count); index++)
+    for (size_t index = 0; ( (same)           &&
+                             (index < _count) ); index++)
     {
         const struct dj_make_line* const line  = &lines.lines[index];
-        const size_t* const             place = _places + (index * 5u);
+        const size_t* const              place = _places + (index * 5u);
 
         same = ( (line->start == place[0]) &&
                  (line->end == place[1]) &&
@@ -116,7 +120,8 @@ d_tests_lines(
                  (line->end_line == place[4]) );
     }
 
-    d_tests_check(same, _what);
+    d_tests_check(same,
+                  _what);
     d_make_lines_release(&lines);
 
     return;
@@ -137,24 +142,49 @@ d_tests_lines_endings
   - the last line counts though no newline ends it
 */
 static
-void d_tests_lines_endings(void)
+void
+d_tests_lines_endings(void)
 {
     static const size_t two[]  = { 0, 1, 2, 1, 1,   2, 3, 3, 2, 2 };
     static const size_t crlf[] = { 0, 1, 3, 1, 1,   3, 4, 6, 2, 2 };
     static const size_t cr[]   = { 0, 3, 4, 1, 1 };
 
-    d_tests_lines("", D_MAKE_GNU, two, 0, "an empty text has no line");
-    d_tests_lines("a\nb", D_MAKE_GNU, two, 2, "LF, and a last line unended");
-    d_tests_lines("a\r\nb\r\n", D_MAKE_GNU, crlf, 2, "CR LF");
-    d_tests_lines("a\rb\n", D_MAKE_GNU, cr, 1, "a lone CR is a byte");
+    d_tests_lines("",
+                  D_MAKE_GNU,
+                  two,
+                  0,
+                  "an empty text has no line");
+    d_tests_lines("a\nb",
+                  D_MAKE_GNU,
+                  two,
+                  2,
+                  "LF, and a last line unended");
+    d_tests_lines("a\r\nb\r\n",
+                  D_MAKE_GNU,
+                  crlf,
+                  2,
+                  "CR LF");
+    d_tests_lines("a\rb\n",
+                  D_MAKE_GNU,
+                  cr,
+                  1,
+                  "a lone CR is a byte");
 
-    struct dj_make_lines lines;
+    struct dj_make_lines lines = {0};
 
-    (void)d_make_lines_read(&lines, "a\r\nb\n", 5u, D_MAKE_GNU);
-    d_tests_check(lines.crlf, "crlf from the first line ending");
+    (void)d_make_lines_read(&lines,
+                            "a\r\nb\n",
+                            5u,
+                            D_MAKE_GNU);
+    d_tests_check(lines.crlf,
+                  "crlf from the first line ending");
     d_make_lines_release(&lines);
-    (void)d_make_lines_read(&lines, "a\nb\r\n", 5u, D_MAKE_GNU);
-    d_tests_check(!lines.crlf, "LF from the first line ending");
+    (void)d_make_lines_read(&lines,
+                            "a\nb\r\n",
+                            5u,
+                            D_MAKE_GNU);
+    d_tests_check(!lines.crlf,
+                  "LF from the first line ending");
     d_make_lines_release(&lines);
 
     return;
@@ -170,7 +200,8 @@ d_tests_lines_continued
   - a continuation over CR LF, and one the text's end cuts off
 */
 static
-void d_tests_lines_continued(void)
+void
+d_tests_lines_continued(void)
 {
     static const size_t even[]   = { 0, 3, 4, 1, 1,   4, 5, 6, 2, 2 };
     static const size_t joined[] = { 0, 5, 6, 1, 2 };
@@ -178,21 +209,60 @@ void d_tests_lines_continued(void)
     static const size_t over[]   = { 0, 5, 7, 1, 2 };
     static const size_t cut[]    = { 0, 2, 3, 1, 1 };
 
-    d_tests_lines("a\\\\\nb\n", D_MAKE_GNU, even, 2, "GNU: `\\\\` ends");
-    d_tests_lines("a\\\\\nb\n", D_MAKE_BSD, even, 2, "BSD: `\\\\` ends");
-    d_tests_lines("a\\\\\nb\n", D_MAKE_POSIX, joined, 1,
+    d_tests_lines("a\\\\\nb\n",
+                  D_MAKE_GNU,
+                  even,
+                  2,
+                  "GNU: `\\\\` ends");
+    d_tests_lines("a\\\\\nb\n",
+                  D_MAKE_BSD,
+                  even,
+                  2,
+                  "BSD: `\\\\` ends");
+    d_tests_lines("a\\\\\nb\n",
+                  D_MAKE_POSIX,
+                  joined,
+                  1,
                   "POSIX: `\\\\` joins");
-    d_tests_lines("a\\\\\\\nb\n", D_MAKE_GNU, three, 1, "GNU: `\\\\\\`");
-    d_tests_lines("a^\\\nb\n", D_MAKE_NMAKE, even, 2, "NMake: `^\\` ends");
-    d_tests_lines("a^^\\\nb\n", D_MAKE_NMAKE, three, 1,
+    d_tests_lines("a\\\\\\\nb\n",
+                  D_MAKE_GNU,
+                  three,
+                  1,
+                  "GNU: `\\\\\\`");
+    d_tests_lines("a^\\\nb\n",
+                  D_MAKE_NMAKE,
+                  even,
+                  2,
+                  "NMake: `^\\` ends");
+    d_tests_lines("a^^\\\nb\n",
+                  D_MAKE_NMAKE,
+                  three,
+                  1,
                   "NMake: `^^\\` joins");
-    d_tests_lines("a\\\\\nb\n", D_MAKE_NMAKE, joined, 1,
+    d_tests_lines("a\\\\\nb\n",
+                  D_MAKE_NMAKE,
+                  joined,
+                  1,
                   "NMake: `\\\\` joins");
-    d_tests_lines("a\\\r\nb\r\n", D_MAKE_GNU, over, 1, "over CR LF");
-    d_tests_lines("a\\\n", D_MAKE_GNU, cut, 1, "cut off by the end");
-    d_tests_check(d_make_continues("x\\", 0, 2, D_MAKE_GNU),
+    d_tests_lines("a\\\r\nb\r\n",
+                  D_MAKE_GNU,
+                  over,
+                  1,
+                  "over CR LF");
+    d_tests_lines("a\\\n",
+                  D_MAKE_GNU,
+                  cut,
+                  1,
+                  "cut off by the end");
+    d_tests_check(d_make_continues("x\\",
+                                   0,
+                                   2,
+                                   D_MAKE_GNU),
                   "continues: one backslash");
-    d_tests_check(!d_make_continues("x\\", 1, 1, D_MAKE_GNU),
+    d_tests_check(!d_make_continues("x\\",
+                                    1,
+                                    1,
+                                    D_MAKE_GNU),
                   "continues: an empty line does not");
 
     return;
@@ -209,21 +279,24 @@ void d_tests_lines_continued(void)
  * @param[in] _text      the text.
  * @param[in] _expected  the make it must be guessed.
  */
-static void
+static
+void
 d_tests_guess(
-    const char*         _text,
+    const char*          _text,
     enum dj_make_dialect _expected
 )
 {
-    const enum dj_make_dialect got = d_make_guess(_text, strlen(_text));
-    char                      what[96];
+    const enum dj_make_dialect got      = d_make_guess(_text,
+                                                       strlen(_text));
+    char                       what[96] = {0};
 
     (void)snprintf(what,
                    sizeof(what),
                    "guess %s: %.60s",
                    d_make_dialect_name(_expected),
                    _text);
-    d_tests_check(got == _expected, what);
+    d_tests_check(got == _expected,
+                  what);
 
     return;
 }
@@ -241,36 +314,61 @@ d_tests_dialects
   - a file with none of these is POSIX's
 */
 static
-void d_tests_dialects(void)
+void
+d_tests_dialects(void)
 {
     enum dj_make_dialect found = D_MAKE_GNU;
 
-    d_tests_check(strcmp(d_make_dialect_name(D_MAKE_BSD), "bsd") == 0,
+    d_tests_check(strcmp(d_make_dialect_name(D_MAKE_BSD),
+                         "bsd") == 0,
                   "the name of BSD's make");
-    d_tests_check( (d_make_dialect_of("nmake", &found)) &&
+    d_tests_check( (d_make_dialect_of("nmake",
+                                      &found)) &&
                    (found == D_MAKE_NMAKE),
                    "NMake by its name");
-    d_tests_check(!d_make_dialect_of("ninja", &found), "no make's name");
-    d_tests_guess(".include <bsd.prog.mk>\n", D_MAKE_BSD);
-    d_tests_guess("X = 1\n.  if defined(X)\n.endif\n", D_MAKE_BSD);
-    d_tests_guess(".c.o:\n\t$(CC) -c $<\n", D_MAKE_POSIX);
-    d_tests_guess(".SUFFIXES: .c .o\n", D_MAKE_POSIX);
-    d_tests_guess("!IF \"$(X)\" == \"\"\n!ENDIF\n", D_MAKE_NMAKE);
-    d_tests_guess("!include <win32.mak>\n", D_MAKE_NMAKE);
-    d_tests_guess("  !IF 1\n", D_MAKE_POSIX);
-    d_tests_guess("ifeq ($(A),b)\nendif\n", D_MAKE_GNU);
-    d_tests_guess("  override X = 1\n", D_MAKE_GNU);
-    d_tests_guess("x := $(call f,a)\n", D_MAKE_GNU);
-    d_tests_guess("y = ${filter-out a,$(x)}\n", D_MAKE_GNU);
-    d_tests_guess("define:\n\techo\n", D_MAKE_POSIX);
-    d_tests_guess("all:\n\t.if x\n\tifeq\n", D_MAKE_POSIX);
-    d_tests_guess("x = 1\n.include \"y\"\nifeq (a,b)\n", D_MAKE_BSD);
-    d_tests_guess("CC = cc\nall: x\n\t$(CC) -o x x.c\n", D_MAKE_POSIX);
-    d_tests_guess("", D_MAKE_POSIX);
-    d_tests_guess("SHELL := /bin/bash\nall:\n", D_MAKE_GNU);
-    d_tests_guess("%.o: %.c\n\tcc -c $<\n", D_MAKE_GNU);
-    d_tests_guess("X ::= 1\nY = a:=b\n", D_MAKE_POSIX);
-    d_tests_guess("X := 1\n.include <bsd.prog.mk>\n", D_MAKE_BSD);
+    d_tests_check(!d_make_dialect_of("ninja",
+                                     &found),
+                  "no make's name");
+    d_tests_guess(".include <bsd.prog.mk>\n",
+                  D_MAKE_BSD);
+    d_tests_guess("X = 1\n.  if defined(X)\n.endif\n",
+                  D_MAKE_BSD);
+    d_tests_guess(".c.o:\n\t$(CC) -c $<\n",
+                  D_MAKE_POSIX);
+    d_tests_guess(".SUFFIXES: .c .o\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("!IF \"$(X)\" == \"\"\n!ENDIF\n",
+                  D_MAKE_NMAKE);
+    d_tests_guess("!include <win32.mak>\n",
+                  D_MAKE_NMAKE);
+    d_tests_guess("  !IF 1\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("ifeq ($(A),b)\nendif\n",
+                  D_MAKE_GNU);
+    d_tests_guess("  override X = 1\n",
+                  D_MAKE_GNU);
+    d_tests_guess("x := $(call f,a)\n",
+                  D_MAKE_GNU);
+    d_tests_guess("y = ${filter-out a,$(x)}\n",
+                  D_MAKE_GNU);
+    d_tests_guess("define:\n\techo\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("all:\n\t.if x\n\tifeq\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("x = 1\n.include \"y\"\nifeq (a,b)\n",
+                  D_MAKE_BSD);
+    d_tests_guess("CC = cc\nall: x\n\t$(CC) -o x x.c\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("",
+                  D_MAKE_POSIX);
+    d_tests_guess("SHELL := /bin/bash\nall:\n",
+                  D_MAKE_GNU);
+    d_tests_guess("%.o: %.c\n\tcc -c $<\n",
+                  D_MAKE_GNU);
+    d_tests_guess("X ::= 1\nY = a:=b\n",
+                  D_MAKE_POSIX);
+    d_tests_guess("X := 1\n.include <bsd.prog.mk>\n",
+                  D_MAKE_BSD);
 
     return;
 }
@@ -290,7 +388,8 @@ void d_tests_dialects(void)
  * @param[in]     _length  how many.
  */
 static
-void d_tests_put(
+void
+d_tests_put(
     char*       _out,
     size_t      _room,
     const char* _text,
@@ -300,7 +399,8 @@ void d_tests_put(
     size_t at = strlen(_out);
 
     // each byte, while there is room for it and an escape
-    for (size_t index = 0; (index < _length) && (at + 3u < _room); index++)
+    for (size_t index = 0; ( (index < _length) &&
+                             (at + 3u < _room) ); index++)
     {
         const char byte = _text[index];
 
@@ -337,7 +437,8 @@ void d_tests_put(
  * @param[in]     _span   the part.
  */
 static
-void d_tests_part(
+void
+d_tests_part(
     char*               _out,
     size_t              _room,
     const char*         _text,
@@ -351,11 +452,26 @@ void d_tests_part(
         return;
     }
 
-    d_tests_put(_out, _room, " ", 1u);
-    d_tests_put(_out, _room, _name, strlen(_name));
-    d_tests_put(_out, _room, "=[", 2u);
-    d_tests_put(_out, _room, _text + _span.start, _span.end - _span.start);
-    d_tests_put(_out, _room, "]", 1u);
+    d_tests_put(_out,
+                _room,
+                " ",
+                1u);
+    d_tests_put(_out,
+                _room,
+                _name,
+                strlen(_name));
+    d_tests_put(_out,
+                _room,
+                "=[",
+                2u);
+    d_tests_put(_out,
+                _room,
+                _text + _span.start,
+                _span.end - _span.start);
+    d_tests_put(_out,
+                _room,
+                "]",
+                1u);
 
     return;
 }
@@ -377,13 +493,14 @@ void d_tests_part(
  * so every case reads alike.
  */
 static
-void d_tests_describe(
+void
+d_tests_describe(
     const struct dj_make* _make,
     char*                 _out,
     size_t                _room
 )
 {
-    char number[48];
+    char number[48] = {0};
 
     _out[0] = '\0';
 
@@ -394,48 +511,116 @@ void d_tests_describe(
         const char* const                    t = _make->text;
         const char* const                    kind = d_make_kind_name(s->kind);
 
-        (void)snprintf(number, sizeof(number), "%s%s@%lu",
-                       (index > 0u) ? " | " : "", kind,
+        (void)snprintf(number,
+                       sizeof(number),
+                       "%s%s@%lu",
+                       (index > 0u) ? " | " : "",
+                       kind,
                        (unsigned long)s->line);
-        d_tests_put(_out, _room, number, strlen(number));
+        d_tests_put(_out,
+                    _room,
+                    number,
+                    strlen(number));
 
         // a statement over more than one line
         if (s->end_line != s->line)
         {
-            (void)snprintf(number, sizeof(number), "-%lu",
+            (void)snprintf(number,
+                           sizeof(number),
+                           "-%lu",
                            (unsigned long)s->end_line);
-            d_tests_put(_out, _room, number, strlen(number));
+            d_tests_put(_out,
+                        _room,
+                        number,
+                        strlen(number));
         }
 
-        d_tests_part(_out, _room, t, "modifiers", s->modifiers);
-        d_tests_part(_out, _room, t, "word", s->word);
-        d_tests_part(_out, _room, t, "targets", s->targets);
-        d_tests_part(_out, _room, t, "colon", s->colon);
-        d_tests_part(_out, _room, t, "pattern", s->pattern);
-        d_tests_part(_out, _room, t, "name", s->name);
-        d_tests_part(_out, _room, t, "op", s->separator);
-        d_tests_part(_out, _room, t, "text", s->text);
-        d_tests_part(_out, _room, t, "order", s->order_only);
-        d_tests_part(_out, _room, t, "recipe", s->recipe);
-        d_tests_part(_out, _room, t, "body", s->body);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "modifiers",
+                     s->modifiers);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "word",
+                     s->word);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "targets",
+                     s->targets);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "colon",
+                     s->colon);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "pattern",
+                     s->pattern);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "name",
+                     s->name);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "op",
+                     s->separator);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "text",
+                     s->text);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "order",
+                     s->order_only);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "recipe",
+                     s->recipe);
+        d_tests_part(_out,
+                     _room,
+                     t,
+                     "body",
+                     s->body);
 
         // a conditional's place among its branches
         if (s->kind == D_MAKE_CONDITIONAL)
         {
-            (void)snprintf(number, sizeof(number), " d%lu n",
+            (void)snprintf(number,
+                           sizeof(number),
+                           " d%lu n",
                            (unsigned long)s->depth);
-            d_tests_put(_out, _room, number, strlen(number));
-            (void)snprintf(number, sizeof(number), "%ld",
+            d_tests_put(_out,
+                        _room,
+                        number,
+                        strlen(number));
+            (void)snprintf(number,
+                           sizeof(number),
+                           "%ld",
                            (s->next_branch == D_MAKE_NONE)
                                ? -1L
                                : (long)s->next_branch);
-            d_tests_put(_out, _room, number, strlen(number));
+            d_tests_put(_out,
+                        _room,
+                        number,
+                        strlen(number));
         }
 
         // a recipe's line with no rule above
         if (s->orphan)
         {
-            d_tests_put(_out, _room, " orphan", 7u);
+            d_tests_put(_out,
+                        _room,
+                        " orphan",
+                        7u);
         }
     }
 
@@ -444,13 +629,24 @@ void d_tests_describe(
     {
         const struct dj_make_comment* const c = &_make->comments[index];
 
-        (void)snprintf(number, sizeof(number), "%s#@%lu:%ld=[",
+        (void)snprintf(number,
+                       sizeof(number),
+                       "%s#@%lu:%ld=[",
                        (index > 0u) ? " " : " || ",
                        (unsigned long)c->line,
                        (c->within == D_MAKE_NONE) ? -1L : (long)c->within);
-        d_tests_put(_out, _room, number, strlen(number));
-        d_tests_put(_out, _room, _make->text + c->start, c->end - c->start);
-        d_tests_put(_out, _room, "]", 1u);
+        d_tests_put(_out,
+                    _room,
+                    number,
+                    strlen(number));
+        d_tests_put(_out,
+                    _room,
+                    _make->text + c->start,
+                    c->end - c->start);
+        d_tests_put(_out,
+                    _room,
+                    "]",
+                    1u);
     }
 
     return;
@@ -465,40 +661,50 @@ void d_tests_describe(
  * @param[in] _expected  the description, or, for a text refused, the
  *                       problem: "line L: ...".
  */
-static void
+static
+void
 d_tests_as(
     enum dj_make_dialect _dialect,
-    const char*         _text,
-    const char*         _expected
+    const char*          _text,
+    const char*          _expected
 )
 {
-    struct dj_make         make;
-    struct dj_make_problem problem;
-    char                  got[2048];
-    const bool            read = d_make_read(&make,
-                                             _text,
-                                             strlen(_text),
-                                             _dialect,
-                                             &problem);
+    struct dj_make         make      = {0};
+    struct dj_make_problem problem   = {0};
+    char                   got[2048] = {0};
+    const bool             read      = d_make_read(&make,
+                                                   _text,
+                                                   strlen(_text),
+                                                   _dialect,
+                                                   &problem);
 
     // a table of the two outcomes
     if (read)
     {
-        d_tests_describe(&make, got, sizeof(got));
+        d_tests_describe(&make,
+                         got,
+                         sizeof(got));
     }
     else
     {
-        (void)snprintf(got, sizeof(got), "%s", problem.text);
+        (void)snprintf(got,
+                       sizeof(got),
+                       "%s",
+                       problem.text);
     }
 
-    const bool same = (strcmp(got, _expected) == 0);
+    const bool same = (strcmp(got,
+                              _expected) == 0);
 
-    d_tests_check(same, _text);
+    d_tests_check(same,
+                  _text);
 
     // a difference is shown whole
     if (!same)
     {
-        printf("        got      %s\n        expected %s\n", got, _expected);
+        printf("        got      %s\n        expected %s\n",
+               got,
+               _expected);
     }
 
     d_make_release(&make);
@@ -513,12 +719,15 @@ d_tests_as(
  * @param[in] _expected  the description, or the problem.
  */
 static
-void d_tests_gnu(
+void
+d_tests_gnu(
     const char* _text,
     const char* _expected
 )
 {
-    d_tests_as(D_MAKE_GNU, _text, _expected);
+    d_tests_as(D_MAKE_GNU,
+               _text,
+               _expected);
 
     return;
 }
@@ -536,7 +745,8 @@ d_tests_gnu_assignments
     tab no end, a comment after `endef`; `undefine`
 */
 static
-void d_tests_gnu_assignments(void)
+void
+d_tests_gnu_assignments(void)
 {
     d_tests_gnu("X := a\\#b # c\n",
                 "assignment@1 name=[X] op=[:=] text=[a\\#b]"
@@ -591,7 +801,8 @@ d_tests_gnu_rules
   - `.RECIPEPREFIX`, an escaped colon, an expansion, `ifeq(` no directive
 */
 static
-void d_tests_gnu_rules(void)
+void
+d_tests_gnu_rules(void)
 {
     d_tests_gnu("a b &: c | d ; @echo $@ # x\n",
                 "rule@1 targets=[a b] colon=[&:] text=[c] order=[d]"
@@ -630,7 +841,8 @@ void d_tests_gnu_rules(void)
     d_tests_gnu("$(foreach x,a,$(eval $(x):))\nfoo # c\n",
                 "expansion@1 text=[$(foreach x,a,$(eval $(x):))]"
                 " | expansion@2 text=[foo] || #@2:1=[# c]");
-    d_tests_gnu("ifeq(a,a)\n", "expansion@1 text=[ifeq(a,a)]");
+    d_tests_gnu("ifeq(a,a)\n",
+                "expansion@1 text=[ifeq(a,a)]");
     d_tests_gnu("x: y \\\n  z ; a\n",
                 "rule@1-2 targets=[x] colon=[:] text=[y \\\\n  z]"
                 " recipe=[ a]");
@@ -651,7 +863,8 @@ d_tests_gnu_directives
   - an else with text sets no bare else
 */
 static
-void d_tests_gnu_directives(void)
+void
+d_tests_gnu_directives(void)
 {
     d_tests_gnu("ifdef A\nelse ifdef B\nelse\nendif\n",
                 "conditional@1 word=[ifdef] text=[A] d0 n1"
@@ -671,8 +884,10 @@ void d_tests_gnu_directives(void)
                 "line 5: missing 'endif'");
     d_tests_gnu("ifeq (a,a)\nall:;@echo x",
                 "line 3: missing 'endif'");
-    d_tests_gnu("all:;@echo x\nendif\n", "line 2: extraneous 'endif'");
-    d_tests_gnu("X=1\nelse\n", "line 2: extraneous 'else'");
+    d_tests_gnu("all:;@echo x\nendif\n",
+                "line 2: extraneous 'endif'");
+    d_tests_gnu("X=1\nelse\n",
+                "line 2: extraneous 'else'");
     d_tests_gnu("ifeq (a,a)\nelse\nelse\nendif\n",
                 "line 3: only one 'else' per conditional");
     d_tests_gnu("X=1\ndefine Y\nabc\n\nall:;@echo x\n",
@@ -704,37 +919,55 @@ d_tests_posix
   - what pdpmake refuses whatever the macros hold, in its words
 */
 static
-void d_tests_posix(void)
+void
+d_tests_posix(void)
 {
     const enum dj_make_dialect p = D_MAKE_POSIX;
 
-    d_tests_as(p, "X = a\\#b # c\n",
+    d_tests_as(p,
+               "X = a\\#b # c\n",
                "assignment@1 name=[X] op=[=] text=[a\\] || #@1:0=[#b # c]");
-    d_tests_as(p, "\tX = 3\nall:\n# c\n\n\t@echo a2 # x\n",
+    d_tests_as(p,
+               "\tX = 3\nall:\n# c\n\n\t@echo a2 # x\n",
                "assignment@1 name=[X] op=[=] text=[3]"
                " | rule@2 targets=[all] colon=[:]"
                " | recipe@5 word=[\\t@] text=[echo a2 ]"
                " || #@3:-1=[# c] #@5:2=[# x]");
-    d_tests_as(p, "X += 2\nX ::= a\nY :::= $(X)\nZ:=1\nW != echo\n",
+    d_tests_as(p,
+               "X += 2\nX ::= a\nY :::= $(X)\nZ:=1\nW != echo\n",
                "assignment@1 name=[X] op=[+=] text=[2]"
                " | assignment@2 name=[X] op=[::=] text=[a]"
                " | assignment@3 name=[Y] op=[:::=] text=[$(X)]"
                " | assignment@4 name=[Z:] op=[=] text=[1]"
                " | assignment@5 name=[W] op=[!=] text=[echo]");
-    d_tests_as(p, "all: b ; @echo b1 # x\na:b;c=d\n",
+    d_tests_as(p,
+               "all: b ; @echo b1 # x\na:b;c=d\n",
                "rule@1 targets=[all] colon=[:] text=[b] recipe=[ @echo b1 ]"
                " | rule@2 targets=[a] colon=[:] text=[b] recipe=[c=d]"
                " || #@1:0=[# x]");
-    d_tests_as(p, "include a.mk # c\n-include b.mk\n$(X)\n",
+    d_tests_as(p,
+               "include a.mk # c\n-include b.mk\n$(X)\n",
                "include@1 word=[include] text=[a.mk]"
                " | include@2 word=[-include] text=[b.mk]"
                " | expansion@3 text=[$(X)] || #@1:0=[# c]");
-    d_tests_as(p, "foo\n", "line 1: expected separator");
-    d_tests_as(p, "X=1\n  # c\n", "line 2: expected separator");
-    d_tests_as(p, "X=1\n\t@echo no\n", "line 2: command not allowed here");
-    d_tests_as(p, "all: X=b\n", "line 1: invalid macro assignment");
-    d_tests_as(p, "include \n", "line 1: no include file");
-    d_tests_as(p, "-include\n", "line 1: expected separator");
+    d_tests_as(p,
+               "foo\n",
+               "line 1: expected separator");
+    d_tests_as(p,
+               "X=1\n  # c\n",
+               "line 2: expected separator");
+    d_tests_as(p,
+               "X=1\n\t@echo no\n",
+               "line 2: command not allowed here");
+    d_tests_as(p,
+               "all: X=b\n",
+               "line 1: invalid macro assignment");
+    d_tests_as(p,
+               "include \n",
+               "line 1: no include file");
+    d_tests_as(p,
+               "-include\n",
+               "line 1: expected separator");
 
     return;
 }
@@ -754,64 +987,87 @@ d_tests_bsd
   - what bmake refuses whatever the variables hold, in its words
 */
 static
-void d_tests_bsd(void)
+void
+d_tests_bsd(void)
 {
     const enum dj_make_dialect b = D_MAKE_BSD;
 
-    d_tests_as(b, "X = a\\#b # c\nX:Y = 1\nall: X=b\nX ::= a\n",
+    d_tests_as(b,
+               "X = a\\#b # c\nX:Y = 1\nall: X=b\nX ::= a\n",
                "assignment@1 name=[X] op=[=] text=[a\\#b]"
                " | assignment@2 name=[X:Y] op=[=] text=[1]"
                " | rule@3 targets=[all] colon=[:] text=[X=b]"
                " | rule@4 targets=[X] colon=[::] text=[= a]"
                " || #@1:0=[# c]");
-    d_tests_as(b, "X!=echo hi\nall ! b ; @echo d9 # x\n\t@echo $@ # y\n",
+    d_tests_as(b,
+               "X!=echo hi\nall ! b ; @echo d9 # x\n\t@echo $@ # y\n",
                "assignment@1 name=[X] op=[!=] text=[echo hi]"
                " | rule@2 targets=[all] colon=[!] text=[b]"
                " recipe=[ @echo d9 ]"
                " | recipe@3 word=[\\t@] text=[echo $@ # y]"
                " || #@2:1=[# x]");
-    d_tests_as(b, ".if 1 # c\nX=1\n.elif 0\n.else\n.endif\n",
+    d_tests_as(b,
+               ".if 1 # c\nX=1\n.elif 0\n.else\n.endif\n",
                "conditional@1 word=[if] text=[1] d0 n2"
                " | assignment@2 name=[X] op=[=] text=[1]"
                " | conditional@3 word=[elif] text=[0] d0 n3"
                " | conditional@4 word=[else] d0 n4"
                " | conditional@5 word=[endif] d0 n-1 || #@1:0=[# c]");
-    d_tests_as(b, ".  ifdef X\n.ifx 1\n.endif\n.endif\n",
+    d_tests_as(b,
+               ".  ifdef X\n.ifx 1\n.endif\n.endif\n",
                "conditional@1 word=[ifdef] text=[X] d0 n3"
                " | conditional@2 word=[if] text=[x 1] d1 n2"
                " | conditional@3 word=[endif] d1 n-1"
                " | conditional@4 word=[endif] d0 n-1");
-    d_tests_as(b, "all:\n.if 1\n\t@echo d2\n.endif\n  echo x\n",
+    d_tests_as(b,
+               "all:\n.if 1\n\t@echo d2\n.endif\n  echo x\n",
                "rule@1 targets=[all] colon=[:]"
                " | conditional@2 word=[if] text=[1] d0 n3"
                " | recipe@3 word=[\\t@] text=[echo d2]"
                " | conditional@4 word=[endif] d0 n-1"
                " | recipe@5 word=[  ] text=[echo x]");
-    d_tests_as(b, ".for i j in a b\nX+=$i\n.endfor # e\n",
+    d_tests_as(b,
+               ".for i j in a b\nX+=$i\n.endfor # e\n",
                "loop@1-3 word=[for] name=[i j] op=[in] text=[a b]"
                " body=[X+=$i\\n] || #@3:0=[# e]");
-    d_tests_as(b, ".include <bsd.prog.mk>\n.-include \"x\"\n"
-               "include foo.mk\n",
+    d_tests_as(b,
+               ".include <bsd.prog.mk>\n.-include \"x\"\n"
+            "include foo.mk\n",
                "include@1 word=[include] text=[<bsd.prog.mk>]"
                " | include@2 word=[-include] text=[\"x\"]"
                " | include@3 word=[include] text=[foo.mk]");
-    d_tests_as(b, ".undef X\n.export-env Y\n.info hi\n\tX = 3\n",
+    d_tests_as(b,
+               ".undef X\n.export-env Y\n.info hi\n\tX = 3\n",
                "directive@1 word=[undef] text=[X]"
                " | directive@2 word=[export] text=[-env Y]"
                " | directive@3 word=[info] text=[hi]"
                " | recipe@4 word=[\\t] text=[X = 3] orphan");
-    d_tests_as(b, ".if 1\n.else\n.else\n.endif\n",
+    d_tests_as(b,
+               ".if 1\n.else\n.else\n.endif\n",
                "conditional@1 word=[if] text=[1] d0 n1"
                " | conditional@2 word=[else] d0 n2"
                " | conditional@3 word=[else] d0 n3"
                " | conditional@4 word=[endif] d0 n-1");
-    d_tests_as(b, ".if 1\nX=1\n", "line 0: 1 open conditional");
-    d_tests_as(b, ".if 1\n.if 2\n", "line 0: 2 open conditionals");
-    d_tests_as(b, "X=1\n.endif\n", "line 2: if-less endif");
-    d_tests_as(b, ".else\n", "line 1: if-less else");
-    d_tests_as(b, ".elif 1\n", "line 1: if-less elif");
-    d_tests_as(b, ".endfor\n", "line 1: for-less endfor");
-    d_tests_as(b, ".for i in a\nX=1\n",
+    d_tests_as(b,
+               ".if 1\nX=1\n",
+               "line 0: 1 open conditional");
+    d_tests_as(b,
+               ".if 1\n.if 2\n",
+               "line 0: 2 open conditionals");
+    d_tests_as(b,
+               "X=1\n.endif\n",
+               "line 2: if-less endif");
+    d_tests_as(b,
+               ".else\n",
+               "line 1: if-less else");
+    d_tests_as(b,
+               ".elif 1\n",
+               "line 1: if-less elif");
+    d_tests_as(b,
+               ".endfor\n",
+               "line 1: for-less endfor");
+    d_tests_as(b,
+               ".for i in a\nX=1\n",
                "line 3: Unexpected end of file in for loop.");
 
     return;
@@ -830,15 +1086,17 @@ d_tests_nmake
   - what NMake refuses whatever its macros hold
 */
 static
-void d_tests_nmake(void)
+void
+d_tests_nmake(void)
 {
     const enum dj_make_dialect n = D_MAKE_NMAKE;
 
-    d_tests_as(n, "# Comment\nOPTIONS = /MAP  # on a macro\n\n"
-               "all.exe : one.obj two.obj  # on a dependency\n"
-               "    link one.obj two.obj  # in commands\n"
-               "#   copy *.obj \\objects\n"
-               "    copy one.exe \\release\n",
+    d_tests_as(n,
+               "# Comment\nOPTIONS = /MAP  # on a macro\n\n"
+            "all.exe : one.obj two.obj  # on a dependency\n"
+            "    link one.obj two.obj  # in commands\n"
+            "#   copy *.obj \\objects\n"
+            "    copy one.exe \\release\n",
                "assignment@2 name=[OPTIONS] op=[=] text=[/MAP]"
                " | rule@4 targets=[all.exe] colon=[:] text=[one.obj two.obj]"
                " | recipe@5 word=[    ] text=[link one.obj two.obj]"
@@ -846,43 +1104,53 @@ void d_tests_nmake(void)
                " || #@1:-1=[# Comment] #@2:0=[# on a macro]"
                " #@4:1=[# on a dependency] #@5:2=[# in commands]"
                " #@6:-1=[#   copy *.obj \\objects]");
-    d_tests_as(n, "my.exe : my.obj ; link my.obj  # kept\nX = a ^# b # c\n",
+    d_tests_as(n,
+               "my.exe : my.obj ; link my.obj  # kept\nX = a ^# b # c\n",
                "rule@1 targets=[my.exe] colon=[:] text=[my.obj]"
                " recipe=[ link my.obj  # kept]"
                " | assignment@2 name=[X] op=[=] text=[a ^# b]"
                " || #@2:1=[# c]");
-    d_tests_as(n, "c:\\a.obj : c:\\a.c\n{src}.c{obj}.obj::\n\t@cl $<\n",
+    d_tests_as(n,
+               "c:\\a.obj : c:\\a.c\n{src}.c{obj}.obj::\n\t@cl $<\n",
                "rule@1 targets=[c:\\a.obj] colon=[:] text=[c:\\a.c]"
                " | rule@2 targets=[{src}.c{obj}.obj] colon=[::]"
                " | recipe@3 word=[\\t@] text=[cl $<]");
-    d_tests_as(n, "!IF \"$(X)\" == \"1\"\nY = 1\n!ELSE IF 1\n"
-               "!  ELSEIFDEF Z\n!else\n!ENDIF\n",
+    d_tests_as(n,
+               "!IF \"$(X)\" == \"1\"\nY = 1\n!ELSE IF 1\n"
+            "!  ELSEIFDEF Z\n!else\n!ENDIF\n",
                "conditional@1 word=[IF] text=[\"$(X)\" == \"1\"] d0 n2"
                " | assignment@2 name=[Y] op=[=] text=[1]"
                " | conditional@3 word=[ELSE] text=[IF 1] d0 n3"
                " | conditional@4 word=[ELSEIFDEF] text=[Z] d0 n4"
                " | conditional@5 word=[else] d0 n5"
                " | conditional@6 word=[ENDIF] d0 n-1");
-    d_tests_as(n, "!include <win32.mak>\n!MESSAGE hi ^# there\n",
+    d_tests_as(n,
+               "!include <win32.mak>\n!MESSAGE hi ^# there\n",
                "include@1 word=[include] text=[<win32.mak>]"
                " | directive@2 word=[MESSAGE] text=[hi ^# there]");
-    d_tests_as(n, "a.exe: a.obj\n\t-2 link @<< # x\na.obj\n/out:a.exe\n"
-               "<<\n",
+    d_tests_as(n,
+               "a.exe: a.obj\n\t-2 link @<< # x\na.obj\n/out:a.exe\n"
+            "<<\n",
                "rule@1 targets=[a.exe] colon=[:] text=[a.obj]"
                " | recipe@2-5 word=[\\t-2 ] text=[link @<<]"
                " body=[a.obj\\n/out:a.exe\\n] || #@2:1=[# x]");
-    d_tests_as(n, "a.exe: a.obj\n\n\tlink a.obj\n",
+    d_tests_as(n,
+               "a.exe: a.obj\n\n\tlink a.obj\n",
                "rule@1 targets=[a.exe] colon=[:] text=[a.obj]"
                " | recipe@3 word=[\\t] text=[link a.obj] orphan");
-    d_tests_as(n, "a.exe: a.obj\n\tcl a.c\n\n\tlink a.obj\n",
+    d_tests_as(n,
+               "a.exe: a.obj\n\tcl a.c\n\n\tlink a.obj\n",
                "rule@1 targets=[a.exe] colon=[:] text=[a.obj]"
                " | recipe@2 word=[\\t] text=[cl a.c]"
                " | recipe@4 word=[\\t] text=[link a.obj]");
-    d_tests_as(n, "!ENDIF\n",
+    d_tests_as(n,
+               "!ENDIF\n",
                "line 1: fatal error U1021: syntax error : !ENDIF unexpected");
-    d_tests_as(n, "X=1\n!ELSE\n",
+    d_tests_as(n,
+               "X=1\n!ELSE\n",
                "line 2: fatal error U1021: syntax error : !ELSE unexpected");
-    d_tests_as(n, "!IF 1\nX=1\n",
+    d_tests_as(n,
+               "!IF 1\nX=1\n",
                "line 3: fatal error U1020: end-of-file found before next "
                "directive");
 
@@ -902,24 +1170,32 @@ void d_tests_nmake(void)
  * @param[in] _what      what is checked.
  */
 static
-void d_tests_doc_is(
+void
+d_tests_doc_is(
     const struct dj_make_doc* _doc,
     const char*               _expected,
     const char*               _what
 )
 {
     size_t            length = 0;
-    const char* const text   = d_make_doc_text(_doc, &length);
+    const char* const text   = d_make_doc_text(_doc,
+                                               &length);
     const bool        same   = ( (length == strlen(_expected)) &&
-                                 (memcmp(text, _expected, length) == 0) );
+                                 (memcmp(text,
+                                         _expected,
+                                         length) == 0) );
 
-    d_tests_check(same, _what);
+    d_tests_check(same,
+                  _what);
 
     // a difference is shown whole
     if (!same)
     {
         printf("        got      [%s]\n        expected [%s]\n        "
-               "problem  %s\n", text, _expected, d_make_doc_problem(_doc));
+               "problem  %s\n",
+               text,
+               _expected,
+               d_make_doc_problem(_doc));
     }
 
     return;
@@ -935,7 +1211,8 @@ void d_tests_doc_is(
  * @param[in] _what    what is checked.
  */
 static
-void d_tests_doc_refused(
+void
+d_tests_doc_refused(
     const struct dj_make_doc* _doc,
     bool                      _kept,
     const char*               _before,
@@ -943,7 +1220,8 @@ void d_tests_doc_refused(
     const char*               _what
 )
 {
-    const bool reason = (strstr(d_make_doc_problem(_doc), _why) != NULL);
+    const bool reason = (strstr(d_make_doc_problem(_doc),
+                                _why) != NULL);
 
     d_tests_check( (!_kept) &&
                    (reason),
@@ -952,10 +1230,13 @@ void d_tests_doc_refused(
     // a wrong reason is shown
     if (!reason)
     {
-        printf("        problem  %s\n", d_make_doc_problem(_doc));
+        printf("        problem  %s\n",
+               d_make_doc_problem(_doc));
     }
 
-    d_tests_doc_is(_doc, _before, _what);
+    d_tests_doc_is(_doc,
+                   _before,
+                   _what);
 
     return;
 }
@@ -970,47 +1251,94 @@ d_tests_doc_parts
   - a raw splice; where the last change was
 */
 static
-void d_tests_doc_parts(void)
+void
+d_tests_doc_parts(void)
 {
-    struct dj_make_problem problem;
-    struct dj_make_doc*    doc = d_make_doc_make("", "X = 1 # c\nall:\n",
-                                                15u, D_MAKE_GNU, &problem);
-    size_t                start = 0;
-    size_t                old_end = 0;
-    size_t                new_end = 0;
+    struct dj_make_problem problem = {0};
+    struct dj_make_doc*    doc     = d_make_doc_make("",
+                                                     "X = 1 # c\nall:\n",
+                                                     15u,
+                                                     D_MAKE_GNU,
+                                                     &problem);
+    size_t                 start   = 0;
+    size_t                 old_end = 0;
+    size_t                 new_end = 0;
 
-    d_tests_check(doc != NULL, "a document of a text");
-    (void)d_make_doc_set(doc, 0u, D_MAKE_PART_TEXT, "2");
-    d_tests_doc_is(doc, "X = 2 # c\nall:\n", "a value set");
-    d_tests_check( (d_make_doc_changed(doc, &start, &old_end, &new_end)) &&
+    d_tests_check(doc != NULL,
+                  "a document of a text");
+    (void)d_make_doc_set(doc,
+                         0u,
+                         D_MAKE_PART_TEXT,
+                         "2");
+    d_tests_doc_is(doc,
+                   "X = 2 # c\nall:\n",
+                   "a value set");
+    d_tests_check( (d_make_doc_changed(doc,
+                                       &start,
+                                       &old_end,
+                                       &new_end)) &&
                    (start == 4u) &&
                    (old_end == 5u) &&
                    (new_end == 5u),
                    "where the change was");
-    (void)d_make_doc_set(doc, 0u, D_MAKE_PART_NAME, "Y");
-    (void)d_make_doc_set(doc, 0u, D_MAKE_PART_SEPARATOR, ":=");
-    d_tests_doc_is(doc, "Y := 2 # c\nall:\n", "a name and an operator set");
+    (void)d_make_doc_set(doc,
+                         0u,
+                         D_MAKE_PART_NAME,
+                         "Y");
+    (void)d_make_doc_set(doc,
+                         0u,
+                         D_MAKE_PART_SEPARATOR,
+                         ":=");
+    d_tests_doc_is(doc,
+                   "Y := 2 # c\nall:\n",
+                   "a name and an operator set");
     d_tests_doc_refused(doc,
-                        d_make_doc_set(doc, 0u, D_MAKE_PART_TEXT, "3 # x"),
-                        "Y := 2 # c\nall:\n", "comment",
+                        d_make_doc_set(doc,
+                                       0u,
+                                       D_MAKE_PART_TEXT,
+                                       "3 # x"),
+                        "Y := 2 # c\nall:\n",
+                        "comment",
                         "a value that reads as less is refused");
     d_tests_doc_refused(doc,
-                        d_make_doc_set(doc, 0u, D_MAKE_PART_SEPARATOR, ":::="),
-                        "Y := 2 # c\nall:\n", "as asked",
+                        d_make_doc_set(doc,
+                                       0u,
+                                       D_MAKE_PART_SEPARATOR,
+                                       ":::="),
+                        "Y := 2 # c\nall:\n",
+                        "as asked",
                         "an operator 4.3 does not read is refused");
     d_tests_doc_refused(doc,
-                        d_make_doc_set(doc, 1u, D_MAKE_PART_NAME, "Z"),
-                        "Y := 2 # c\nall:\n", "no such part",
+                        d_make_doc_set(doc,
+                                       1u,
+                                       D_MAKE_PART_NAME,
+                                       "Z"),
+                        "Y := 2 # c\nall:\n",
+                        "no such part",
                         "a part a rule has not is refused");
-    d_tests_check(d_make_doc_splice(doc, 0u, 0u, "# top\n", 6u),
+    d_tests_check(d_make_doc_splice(doc,
+                                    0u,
+                                    0u,
+                                    "# top\n",
+                                    6u),
                   "a raw splice");
-    d_tests_doc_is(doc, "# top\nY := 2 # c\nall:\n", "...kept");
+    d_tests_doc_is(doc,
+                   "# top\nY := 2 # c\nall:\n",
+                   "...kept");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_make("", "define X\nab\nendef\n", 18u, D_MAKE_GNU,
+    doc = d_make_doc_make("",
+                          "define X\nab\nendef\n",
+                          18u,
+                          D_MAKE_GNU,
                           &problem);
-    (void)d_make_doc_set(doc, 0u, D_MAKE_PART_BODY, "cd\nef");
-    d_tests_doc_is(doc, "define X\ncd\nef\nendef\n", "a body set");
+    (void)d_make_doc_set(doc,
+                         0u,
+                         D_MAKE_PART_BODY,
+                         "cd\nef");
+    d_tests_doc_is(doc,
+                   "define X\ncd\nef\nendef\n",
+                   "a body set");
     d_make_doc_free(doc);
 
     return;
@@ -1027,44 +1355,109 @@ d_tests_doc_words
   - order-only words refused in a make that has none
 */
 static
-void d_tests_doc_words(void)
+void
+d_tests_doc_words(void)
 {
-    struct dj_make_problem problem;
-    const char* const     text = "all: a b\n\t@echo\n";
-    struct dj_make_doc*    doc  = d_make_doc_make("", text, strlen(text),
-                                                 D_MAKE_GNU, &problem);
+    struct dj_make_problem problem = {0};
+    const char* const      text    = "all: a b\n\t@echo\n";
+    struct dj_make_doc*    doc     = d_make_doc_make("",
+                                                     text,
+                                                     strlen(text),
+                                                     D_MAKE_GNU,
+                                                     &problem);
 
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_TEXT, 2u, "c");
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_TEXT, 0u, "z");
-    d_tests_doc_is(doc, "all: z a b c\n\t@echo\n", "prerequisites inserted");
-    (void)d_make_doc_remove_word(doc, 0u, D_MAKE_PART_TEXT, 1u);
-    (void)d_make_doc_set_word(doc, 0u, D_MAKE_PART_TEXT, 0u, "y");
-    d_tests_doc_is(doc, "all: y b c\n\t@echo\n", "removed and set");
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_ORDER_ONLY, 0u, "d");
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_ORDER_ONLY, 1u, "e");
-    d_tests_doc_is(doc, "all: y b c | d e\n\t@echo\n", "order-only inserted");
-    (void)d_make_doc_remove_word(doc, 0u, D_MAKE_PART_ORDER_ONLY, 1u);
-    (void)d_make_doc_remove_word(doc, 0u, D_MAKE_PART_ORDER_ONLY, 0u);
-    d_tests_doc_is(doc, "all: y b c\n\t@echo\n", "order-only removed, `|`");
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_TARGETS, 1u, "two");
-    (void)d_make_doc_remove_word(doc, 0u, D_MAKE_PART_TARGETS, 0u);
-    d_tests_doc_is(doc, "two: y b c\n\t@echo\n", "a target in, a target out");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TEXT,
+                                 2u,
+                                 "c");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TEXT,
+                                 0u,
+                                 "z");
+    d_tests_doc_is(doc,
+                   "all: z a b c\n\t@echo\n",
+                   "prerequisites inserted");
+    (void)d_make_doc_remove_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TEXT,
+                                 1u);
+    (void)d_make_doc_set_word(doc,
+                              0u,
+                              D_MAKE_PART_TEXT,
+                              0u,
+                              "y");
+    d_tests_doc_is(doc,
+                   "all: y b c\n\t@echo\n",
+                   "removed and set");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_ORDER_ONLY,
+                                 0u,
+                                 "d");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_ORDER_ONLY,
+                                 1u,
+                                 "e");
+    d_tests_doc_is(doc,
+                   "all: y b c | d e\n\t@echo\n",
+                   "order-only inserted");
+    (void)d_make_doc_remove_word(doc,
+                                 0u,
+                                 D_MAKE_PART_ORDER_ONLY,
+                                 1u);
+    (void)d_make_doc_remove_word(doc,
+                                 0u,
+                                 D_MAKE_PART_ORDER_ONLY,
+                                 0u);
+    d_tests_doc_is(doc,
+                   "all: y b c\n\t@echo\n",
+                   "order-only removed, `|`");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TARGETS,
+                                 1u,
+                                 "two");
+    (void)d_make_doc_remove_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TARGETS,
+                                 0u);
+    d_tests_doc_is(doc,
+                   "two: y b c\n\t@echo\n",
+                   "a target in, a target out");
     d_tests_doc_refused(doc,
-                        d_make_doc_remove_word(doc, 0u, D_MAKE_PART_TARGETS,
+                        d_make_doc_remove_word(doc,
+                                               0u,
+                                               D_MAKE_PART_TARGETS,
                                                0u),
-                        "two: y b c\n\t@echo\n", "one target",
+                        "two: y b c\n\t@echo\n",
+                        "one target",
                         "the last target is kept");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_make("", "a.exe:\n\tlink\n", 13u, D_MAKE_NMAKE,
+    doc = d_make_doc_make("",
+                          "a.exe:\n\tlink\n",
+                          13u,
+                          D_MAKE_NMAKE,
                           &problem);
-    (void)d_make_doc_insert_word(doc, 0u, D_MAKE_PART_TEXT, 0u, "a.obj");
-    d_tests_doc_is(doc, "a.exe: a.obj\n\tlink\n", "NMake: a first dependent");
+    (void)d_make_doc_insert_word(doc,
+                                 0u,
+                                 D_MAKE_PART_TEXT,
+                                 0u,
+                                 "a.obj");
+    d_tests_doc_is(doc,
+                   "a.exe: a.obj\n\tlink\n",
+                   "NMake: a first dependent");
     d_tests_doc_refused(doc,
-                        d_make_doc_insert_word(doc, 0u,
-                                               D_MAKE_PART_ORDER_ONLY, 0u,
+                        d_make_doc_insert_word(doc,
+                                               0u,
+                                               D_MAKE_PART_ORDER_ONLY,
+                                               0u,
                                                "x"),
-                        "a.exe: a.obj\n\tlink\n", "only GNU",
+                        "a.exe: a.obj\n\tlink\n",
+                        "only GNU",
                         "NMake: order-only refused");
     d_make_doc_free(doc);
 
@@ -1084,54 +1477,108 @@ d_tests_doc_statements
   - BSD: a value within a conditional; a command added
 */
 static
-void d_tests_doc_statements(void)
+void
+d_tests_doc_statements(void)
 {
-    struct dj_make_problem problem;
-    const char* const     text = "X = 1\n# the rule\nall:\n\t@echo\n";
-    struct dj_make_doc*    doc  = d_make_doc_make("", text, strlen(text),
-                                                 D_MAKE_GNU, &problem);
+    struct dj_make_problem problem = {0};
+    const char* const      text    = "X = 1\n# the rule\nall:\n\t@echo\n";
+    struct dj_make_doc*    doc     = d_make_doc_make("",
+                                                     text,
+                                                     strlen(text),
+                                                     D_MAKE_GNU,
+                                                     &problem);
 
-    (void)d_make_doc_add_command(doc, 1u, 1u, "echo two");
-    (void)d_make_doc_add_command(doc, 1u, 0u, "echo one");
-    d_tests_doc_is(doc, "X = 1\n# the rule\nall:\n\techo one\n\t@echo\n"
-                        "\techo two\n", "commands added");
-    (void)d_make_doc_remove_command(doc, 2u);
-    (void)d_make_doc_insert_statements(doc, 1u, "Z = 3");
-    d_tests_doc_is(doc, "X = 1\nZ = 3\n# the rule\nall:\n\t@echo\n"
-                        "\techo two\n", "above the comment");
-    (void)d_make_doc_set_statement(doc, 1u, "W := 4");
-    d_tests_doc_refused(doc, d_make_doc_set_statement(doc, 1u, "w:"),
+    (void)d_make_doc_add_command(doc,
+                                 1u,
+                                 1u,
+                                 "echo two");
+    (void)d_make_doc_add_command(doc,
+                                 1u,
+                                 0u,
+                                 "echo one");
+    d_tests_doc_is(doc,
+                   "X = 1\n# the rule\nall:\n\techo one\n\t@echo\n"
+                   "\techo two\n",
+                   "commands added");
+    (void)d_make_doc_remove_command(doc,
+                                    2u);
+    (void)d_make_doc_insert_statements(doc,
+                                       1u,
+                                       "Z = 3");
+    d_tests_doc_is(doc,
+                   "X = 1\nZ = 3\n# the rule\nall:\n\t@echo\n"
+                   "\techo two\n",
+                   "above the comment");
+    (void)d_make_doc_set_statement(doc,
+                                   1u,
+                                   "W := 4");
+    d_tests_doc_refused(doc,
+                        d_make_doc_set_statement(doc,
+                                                 1u,
+                                                 "w:"),
                         "X = 1\nW := 4\n# the rule\nall:\n\t@echo\n"
-                        "\techo two\n", "of the kind",
+                        "\techo two\n",
+                        "of the kind",
                         "a statement of another kind is refused");
-    d_tests_doc_refused(doc, d_make_doc_insert_statements(doc, 3u, "Q=1"),
+    d_tests_doc_refused(doc,
+                        d_make_doc_insert_statements(doc,
+                                                     3u,
+                                                     "Q=1"),
                         "X = 1\nW := 4\n# the rule\nall:\n\t@echo\n"
-                        "\techo two\n", "outside it",
+                        "\techo two\n",
+                        "outside it",
                         "a command left with no rule is refused");
-    (void)d_make_doc_remove_statements(doc, 0u, 1u);
-    d_tests_doc_is(doc, "# the rule\nall:\n\t@echo\n\techo two\n",
+    (void)d_make_doc_remove_statements(doc,
+                                       0u,
+                                       1u);
+    d_tests_doc_is(doc,
+                   "# the rule\nall:\n\t@echo\n\techo two\n",
                    "statements removed");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_make("", "ifeq (a,a)\nX=1\nendif\n", 21u, D_MAKE_GNU,
+    doc = d_make_doc_make("",
+                          "ifeq (a,a)\nX=1\nendif\n",
+                          21u,
+                          D_MAKE_GNU,
                           &problem);
-    d_tests_doc_refused(doc, d_make_doc_remove_statements(doc, 0u, 0u),
-                        "ifeq (a,a)\nX=1\nendif\n", "extraneous 'endif'",
+    d_tests_doc_refused(doc,
+                        d_make_doc_remove_statements(doc,
+                                                     0u,
+                                                     0u),
+                        "ifeq (a,a)\nX=1\nendif\n",
+                        "extraneous 'endif'",
                         "a change that leaves the file unreadable");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_make("", "X = 1\r\nall:\r\n\t@echo\r\n", 21u,
-                          D_MAKE_GNU, &problem);
-    (void)d_make_doc_add_command(doc, 1u, 1u, "echo b");
-    d_tests_doc_is(doc, "X = 1\r\nall:\r\n\t@echo\r\n\techo b\r\n",
+    doc = d_make_doc_make("",
+                          "X = 1\r\nall:\r\n\t@echo\r\n",
+                          21u,
+                          D_MAKE_GNU,
+                          &problem);
+    (void)d_make_doc_add_command(doc,
+                                 1u,
+                                 1u,
+                                 "echo b");
+    d_tests_doc_is(doc,
+                   "X = 1\r\nall:\r\n\t@echo\r\n\techo b\r\n",
                    "a command in CR LF");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_make("", ".if 1\nX = 1\n.endif\nall:\n\techo\n", 30u,
-                          D_MAKE_BSD, &problem);
-    (void)d_make_doc_set(doc, 1u, D_MAKE_PART_TEXT, "2");
-    (void)d_make_doc_add_command(doc, 3u, 1u, "echo 2");
-    d_tests_doc_is(doc, ".if 1\nX = 2\n.endif\nall:\n\techo\n\techo 2\n",
+    doc = d_make_doc_make("",
+                          ".if 1\nX = 1\n.endif\nall:\n\techo\n",
+                          30u,
+                          D_MAKE_BSD,
+                          &problem);
+    (void)d_make_doc_set(doc,
+                         1u,
+                         D_MAKE_PART_TEXT,
+                         "2");
+    (void)d_make_doc_add_command(doc,
+                                 3u,
+                                 1u,
+                                 "echo 2");
+    d_tests_doc_is(doc,
+                   ".if 1\nX = 2\n.endif\nall:\n\techo\n\techo 2\n",
                    "BSD: a value and a command");
     d_make_doc_free(doc);
 
@@ -1146,36 +1593,61 @@ d_tests_doc_save
   - a failure, under a file, and a document read back
 */
 static
-void d_tests_doc_save(
+void
+d_tests_doc_save(
     const char* _work
 )
 {
-    struct dj_make_problem problem;
-    char                  path[512];
-    char                  other[512];
-    char                  bad[512];
-    struct dj_make_doc*    doc = d_make_doc_make("", "X = 1\n", 6u,
-                                                D_MAKE_GNU, &problem);
+    struct dj_make_problem problem    = {0};
+    char                   path[512]  = {0};
+    char                   other[512] = {0};
+    char                   bad[512]   = {0};
+    struct dj_make_doc*    doc        = d_make_doc_make("",
+                                                        "X = 1\n",
+                                                        6u,
+                                                        D_MAKE_GNU,
+                                                        &problem);
 
-    (void)snprintf(path, sizeof(path), "%s/dmake_save.mk", _work);
-    (void)snprintf(other, sizeof(other), "%s/dmake_dir/a/b.mk", _work);
-    (void)snprintf(bad, sizeof(bad), "%s/dmake_save.mk/x.mk", _work);
+    (void)snprintf(path,
+                   sizeof(path),
+                   "%s/dmake_save.mk",
+                   _work);
+    (void)snprintf(other,
+                   sizeof(other),
+                   "%s/dmake_dir/a/b.mk",
+                   _work);
+    (void)snprintf(bad,
+                   sizeof(bad),
+                   "%s/dmake_save.mk/x.mk",
+                   _work);
     (void)remove(path);
     (void)remove(other);
-    d_tests_check(d_make_doc_save(doc, path, &problem) == D_MAKE_SAVE_WRITTEN,
+    d_tests_check(d_make_doc_save(doc,
+                                  path,
+                                  &problem) == D_MAKE_SAVE_WRITTEN,
                   "saved");
-    d_tests_check(d_make_doc_save(doc, path, &problem) ==
+    d_tests_check(d_make_doc_save(doc,
+                                  path,
+                                  &problem) ==
                   D_MAKE_SAVE_UNCHANGED,
                   "saved again, unchanged");
-    d_tests_check(d_make_doc_save(doc, other, &problem) ==
+    d_tests_check(d_make_doc_save(doc,
+                                  other,
+                                  &problem) ==
                   D_MAKE_SAVE_WRITTEN,
                   "saved elsewhere, its directories made");
-    d_tests_check(d_make_doc_save(doc, bad, &problem) == D_MAKE_SAVE_FAILED,
+    d_tests_check(d_make_doc_save(doc,
+                                  bad,
+                                  &problem) == D_MAKE_SAVE_FAILED,
                   "a save under a file fails");
     d_make_doc_free(doc);
 
-    doc = d_make_doc_read(path, D_MAKE_GNU, &problem);
-    d_tests_doc_is(doc, "X = 1\n", "read back");
+    doc = d_make_doc_read(path,
+                          D_MAKE_GNU,
+                          &problem);
+    d_tests_doc_is(doc,
+                   "X = 1\n",
+                   "read back");
     d_make_doc_free(doc);
     (void)remove(path);
     (void)remove(other);
@@ -1197,17 +1669,18 @@ void d_tests_doc_save(
  * Long as a list of proofs, each a loop of a few lines over the records.
  */
 static
-const char* d_tests_sound(
+const char*
+d_tests_sound(
     const struct dj_make* _make
 )
 {
     const struct dj_make_lines* const lines   = &_make->lines;
-    size_t                           covered = 0;
+    size_t                            covered = 0;
 
     // each statement: in order, apart, over whole lines, its parts in it
     for (size_t index = 0; index < _make->statement_count; index++)
     {
-        const struct dj_make_statement* const s = &_make->statements[index];
+        const struct dj_make_statement* const s       = &_make->statements[index];
         const struct dj_make_span             parts[] =
         {
             s->modifiers, s->word, s->targets, s->colon, s->pattern,
@@ -1241,7 +1714,7 @@ const char* d_tests_sound(
                 (lines->lines[covered].start < s->start) )
         {
             const struct dj_make_line* const line = &lines->lines[covered];
-            size_t                          at   = line->start;
+            size_t                           at   = line->start;
 
             // its blanks
             while ( (at < line->end) &&
@@ -1294,22 +1767,27 @@ const char* d_tests_sound(
  * @return 0 when every file read was sound; 1 otherwise.
  */
 static
-int d_tests_corpus(
+int
+d_tests_corpus(
     const char* _dialect
 )
 {
-    char   path[4096];
-    size_t files   = 0;
-    size_t read    = 0;
-    size_t unsound = 0;
+    char   path[4096] = {0};
+    size_t files      = 0;
+    size_t read       = 0;
+    size_t unsound    = 0;
 
     // each path, one to a line
-    while (fgets(path, (int)sizeof(path), stdin))
+    while (fgets(path,
+                 (int)sizeof(path),
+                 stdin))
     {
-        path[strcspn(path, "\r\n")] = '\0';
+        path[strcspn(path,
+                     "\r\n")] = '\0';
 
         size_t      length = 0;
-        char* const text   = d_text_read(path, &length);
+        char* const text   = d_text_read(path,
+                                         &length);
 
         // a file that cannot be read is passed over
         if (!text)
@@ -1317,26 +1795,36 @@ int d_tests_corpus(
             continue;
         }
 
-        enum dj_make_dialect   dialect = d_make_guess(text, length);
-        struct dj_make         make;
-        struct dj_make_problem problem;
+        enum dj_make_dialect   dialect = d_make_guess(text,
+                                                      length);
+        struct dj_make         make    = {0};
+        struct dj_make_problem problem = {0};
 
         // the make named wins over the guess
         if (_dialect)
         {
-            (void)d_make_dialect_of(_dialect, &dialect);
+            (void)d_make_dialect_of(_dialect,
+                                    &dialect);
         }
 
         files++;
 
         // a table of the outcomes: refused, sound, unsound
-        if (!d_make_read(&make, text, length, dialect, &problem))
+        if (!d_make_read(&make,
+                         text,
+                         length,
+                         dialect,
+                         &problem))
         {
-            printf("refused  %s: %s\n", path, problem.text);
+            printf("refused  %s: %s\n",
+                   path,
+                   problem.text);
         }
         else if (d_tests_sound(&make))
         {
-            printf("UNSOUND  %s: %s\n", path, d_tests_sound(&make));
+            printf("UNSOUND  %s: %s\n",
+                   path,
+                   d_tests_sound(&make));
             unsound++;
         }
         else
@@ -1380,7 +1868,8 @@ static const char* const g_pieces[] =
  * @return a number below the bound, or 0 for none.
  */
 static
-size_t d_tests_random(
+size_t
+d_tests_random(
     unsigned long* _state,
     size_t         _below
 )
@@ -1397,12 +1886,14 @@ size_t d_tests_random(
  * @param[out]    _out    receives the text; room for 128 bytes.
  */
 static
-void d_tests_random_text(
+void
+d_tests_random_text(
     unsigned long* _state,
     char*          _out
 )
 {
-    const size_t count = 1u + d_tests_random(_state, 3u);
+    const size_t count  = 1u + d_tests_random(_state,
+                                              3u);
     const size_t pieces = sizeof(g_pieces) / sizeof(g_pieces[0]);
 
     _out[0] = '\0';
@@ -1410,7 +1901,9 @@ void d_tests_random_text(
     // each piece
     for (size_t at = 0; at < count; at++)
     {
-        (void)strcat(_out, g_pieces[d_tests_random(_state, pieces)]);
+        (void)strcat(_out,
+                     g_pieces[d_tests_random(_state,
+                                             pieces)]);
     }
 
     return;
@@ -1426,59 +1919,96 @@ void d_tests_random_text(
  * Long as a table of the changes, each a line or two.
  */
 static
-bool d_tests_random_change(
+bool
+d_tests_random_change(
     struct dj_make_doc* _doc,
     unsigned long*      _state
 )
 {
-    const struct dj_make* const make  = d_make_doc_records(_doc);
-    const size_t               count = make->statement_count;
-    const size_t               n     = d_tests_random(_state, count + 1u);
-    const size_t               k     = d_tests_random(_state, 4u);
-    const enum dj_make_part     part  = (enum dj_make_part)d_tests_random(
-                                           _state, 6u);
-    static const enum dj_make_part lists[] =
+    const struct dj_make* const    make      = d_make_doc_records(_doc);
+    const size_t                   count     = make->statement_count;
+    const size_t                   n         = d_tests_random(_state,
+                                                              count + 1u);
+    const size_t                   k         = d_tests_random(_state,
+                                                              4u);
+    const enum dj_make_part        part      = (enum dj_make_part)d_tests_random(
+                _state,
+                6u);
+    static const enum dj_make_part lists[]   =
     {
         D_MAKE_PART_TEXT, D_MAKE_PART_TARGETS, D_MAKE_PART_ORDER_ONLY
     };
-    const enum dj_make_part     words = lists[d_tests_random(_state, 3u)];
-    size_t                     length = 0;
-    char                       text[128];
+    const enum dj_make_part        words     = lists[d_tests_random(_state,
+                                                                    3u)];
+    size_t                         length    = 0;
+    char                           text[128] = {0};
 
-    (void)d_make_doc_text(_doc, &length);
+    (void)d_make_doc_text(_doc,
+                          &length);
 
-    const size_t               start = d_tests_random(_state, length + 1u);
+    const size_t               start = d_tests_random(_state,
+                                                      length + 1u);
     const size_t               end   = start + d_tests_random(
                                            _state,
                                            ((length - start) < 12u)
                                                ? (length - start + 1u)
                                                : 12u);
 
-    d_tests_random_text(_state, text);
+    d_tests_random_text(_state,
+                        text);
 
     // a table of the changes
-    switch (d_tests_random(_state, 10u))
+    switch (d_tests_random(_state,
+                           10u))
     {
         case 0:
-            return d_make_doc_set(_doc, n, part, text);
+            return d_make_doc_set(_doc,
+                                  n,
+                                  part,
+                                  text);
         case 1:
-            return d_make_doc_set_word(_doc, n, words, k, text);
+            return d_make_doc_set_word(_doc,
+                                       n,
+                                       words,
+                                       k,
+                                       text);
         case 2:
-            return d_make_doc_insert_word(_doc, n, words, k, text);
+            return d_make_doc_insert_word(_doc,
+                                          n,
+                                          words,
+                                          k,
+                                          text);
         case 3:
-            return d_make_doc_remove_word(_doc, n, words, k);
+            return d_make_doc_remove_word(_doc,
+                                          n,
+                                          words,
+                                          k);
         case 4:
-            return d_make_doc_add_command(_doc, n, k, text);
+            return d_make_doc_add_command(_doc,
+                                          n,
+                                          k,
+                                          text);
         case 5:
-            return d_make_doc_remove_command(_doc, n);
+            return d_make_doc_remove_command(_doc,
+                                             n);
         case 6:
-            return d_make_doc_insert_statements(_doc, n, text);
+            return d_make_doc_insert_statements(_doc,
+                                                n,
+                                                text);
         case 7:
-            return d_make_doc_set_statement(_doc, n, text);
+            return d_make_doc_set_statement(_doc,
+                                            n,
+                                            text);
         case 8:
-            return d_make_doc_remove_statements(_doc, n, n + k);
+            return d_make_doc_remove_statements(_doc,
+                                                n,
+                                                n + k);
         default:
-            return d_make_doc_splice(_doc, start, end, text, strlen(text));
+            return d_make_doc_splice(_doc,
+                                     start,
+                                     end,
+                                     text,
+                                     strlen(text));
     }
 }
 
@@ -1494,7 +2024,8 @@ bool d_tests_random_change(
  * statements and one for the comments.
  */
 static
-const char* d_tests_kept_sound(
+const char*
+d_tests_kept_sound(
     const struct dj_make* _old,
     const struct dj_make* _new,
     const size_t*         _splice
@@ -1503,9 +2034,12 @@ const char* d_tests_kept_sound(
     const ptrdiff_t shift = (ptrdiff_t)_splice[2] - (ptrdiff_t)_splice[1];
 
     // the bytes outside the change
-    if ( (memcmp(_old->text, _new->text, _splice[0]) != 0) ||
+    if ( (memcmp(_old->text,
+                 _new->text,
+                 _splice[0]) != 0) ||
          (_old->length - _splice[1] != _new->length - _splice[2]) ||
-         (memcmp(_old->text + _splice[1], _new->text + _splice[2],
+         (memcmp(_old->text + _splice[1],
+                 _new->text + _splice[2],
                  _old->length - _splice[1]) != 0) )
     {
         return "a byte outside the change moved";
@@ -1585,24 +2119,29 @@ const char* d_tests_kept_sound(
  * Long as the run over files and over changes, each step a few lines.
  */
 static
-int d_tests_fuzz(
+int
+d_tests_fuzz(
     unsigned long _seed,
     size_t        _count
 )
 {
-    char          path[4096];
-    unsigned long state  = _seed;
-    size_t        kept   = 0;
-    size_t        refused = 0;
-    size_t        failed = 0;
+    char          path[4096] = {0};
+    unsigned long state      = _seed;
+    size_t        kept       = 0;
+    size_t        refused    = 0;
+    size_t        failed     = 0;
 
     // each path, one to a line
-    while (fgets(path, (int)sizeof(path), stdin))
+    while (fgets(path,
+                 (int)sizeof(path),
+                 stdin))
     {
-        path[strcspn(path, "\r\n")] = '\0';
+        path[strcspn(path,
+                     "\r\n")] = '\0';
 
         size_t      length = 0;
-        char* const text   = d_text_read(path, &length);
+        char* const text   = d_text_read(path,
+                                         &length);
 
         // a file that cannot be read is passed over
         if (!text)
@@ -1611,48 +2150,69 @@ int d_tests_fuzz(
         }
 
         struct dj_make_doc* const doc = d_make_doc_make(
-                                           path, text, length,
-                                           d_make_guess(text, length), NULL);
+            path,
+            text,
+            length,
+            d_make_guess(text,
+                         length),
+            NULL);
 
         free(text);
 
         // each change, while the file reads
-        for (size_t at = 0; (doc) && (at < _count); at++)
+        for (size_t at = 0; ( (doc)         &&
+                              (at < _count) ); at++)
         {
             size_t            before_length = 0;
             const char* const now           = d_make_doc_text(doc,
                                                               &before_length);
             char* const       before        = malloc(before_length + 1u);
-            struct dj_make     old;
-            struct dj_make     fresh;
+            struct dj_make    old           = {0};
+            struct dj_make    fresh         = {0};
             size_t            splice[3]     = { 0u, 0u, 0u };
             const char*       why           = NULL;
 
-            memcpy(before, now, before_length + 1u);
-            (void)d_make_read(&old, before, before_length,
-                              d_make_doc_records(doc)->dialect, NULL);
+            memcpy(before,
+                   now,
+                   before_length + 1u);
+            (void)d_make_read(&old,
+                              before,
+                              before_length,
+                              d_make_doc_records(doc)->dialect,
+                              NULL);
 
-            const bool  kept_one = d_tests_random_change(doc, &state);
+            const bool  kept_one     = d_tests_random_change(doc,
+                                                             &state);
             size_t      after_length = 0;
-            const char* after   = d_make_doc_text(doc, &after_length);
+            const char* after        = d_make_doc_text(doc,
+                                                       &after_length);
 
             // a table of the two: a change kept, proved; one refused, left
             if (kept_one)
             {
                 kept++;
-                (void)d_make_doc_changed(doc, &splice[0], &splice[1],
+                (void)d_make_doc_changed(doc,
+                                         &splice[0],
+                                         &splice[1],
                                          &splice[2]);
-                why = (!d_make_read(&fresh, after, after_length,
-                                    d_make_doc_records(doc)->dialect, NULL))
+                why = (!d_make_read(&fresh,
+                                    after,
+                                    after_length,
+                                    d_make_doc_records(doc)->dialect,
+                                    NULL))
                           ? "the text kept does not read"
-                          : d_tests_kept_sound(&old, &fresh, splice);
+                          : d_tests_kept_sound(&old,
+                                               &fresh,
+                                               splice);
                 d_make_release(&fresh);
             }
             else
             {
                 refused++;
                 why = ( (after_length != before_length) ||
-                        (memcmp(after, before, before_length) != 0) )
+                        (memcmp(after,
+                                before,
+                                before_length) != 0) )
                           ? "a change refused left the text changed"
                           : NULL;
             }
@@ -1661,8 +2221,10 @@ int d_tests_fuzz(
             if (why)
             {
                 failed++;
-                printf("FAIL  %s, change %lu: %s\n", path,
-                       (unsigned long)at, why);
+                printf("FAIL  %s, change %lu: %s\n",
+                       path,
+                       (unsigned long)at,
+                       why);
             }
 
             d_make_release(&old);
@@ -1685,24 +2247,31 @@ int d_tests_fuzz(
 // 9.  MAIN
 //==============================================================================
 
-int main(
+int
+main(
     int    _argc,
     char** _argv
 )
 {
     // the corpus, instead of the units
     if ( (_argc > 1) &&
-         (strcmp(_argv[1], "--corpus") == 0) )
+         (strcmp(_argv[1],
+                 "--corpus") == 0) )
     {
         return d_tests_corpus((_argc > 2) ? _argv[2] : NULL);
     }
 
     // the fuzz, instead of the units
     if ( (_argc > 1) &&
-         (strcmp(_argv[1], "--fuzz") == 0) )
+         (strcmp(_argv[1],
+                 "--fuzz") == 0) )
     {
-        return d_tests_fuzz((_argc > 2) ? strtoul(_argv[2], NULL, 10) : 1u,
-                            (_argc > 3) ? strtoul(_argv[3], NULL, 10) : 50u);
+        return d_tests_fuzz((_argc > 2) ? strtoul(_argv[2],
+                                                  NULL,
+                                                  10) : 1u,
+                            (_argc > 3) ? strtoul(_argv[3],
+                                                  NULL,
+                                                  10) : 50u);
     }
 
     d_tests_lines_endings();
@@ -1718,7 +2287,9 @@ int main(
     d_tests_doc_words();
     d_tests_doc_statements();
     d_tests_doc_save((_argc > 1) ? _argv[1] : ".");
-    printf("test_dmake: %d checks, %d failed\n", g_checks, g_failed);
+    printf("test_dmake: %d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

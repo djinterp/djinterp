@@ -53,8 +53,9 @@ TABLE OF CONTENTS
 
 // 1.1    The driver
 //------------------------------------------------------------------------------
-// The driver claims a file whose name ends in .story, in any case; the
+// the driver claims a file whose name ends in .story, in any case; the
 // descriptor is static, and outlives every story opened with it.
-const struct dj_story_driver* d_articulate_driver(void);
+const struct dj_story_driver*
+d_articulate_driver(void);
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_STORY_DHOST_ARTICULATE_H

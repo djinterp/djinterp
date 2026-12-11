@@ -22,11 +22,13 @@
 d_internal_blank
 */
 static
-bool d_internal_blank(
+bool
+d_internal_blank(
     char _c
 )
 {
-    return ((_c == ' ') || (_c == '\t'));
+    return ( (_c == ' ')  ||
+             (_c == '\t') );
 }
 
 /*
@@ -37,7 +39,8 @@ may not change, join, split or reorder it.  Gluing a value to its label joins
 two runs into one, and fails here.
 */
 static
-bool d_internal_same_runs(
+bool
+d_internal_same_runs(
     const char* _a,
     const char* _b
 )
@@ -47,24 +50,30 @@ bool d_internal_same_runs(
 
     for (;;)
     {
-        while ((_a[i] != '\0') && (d_internal_blank(_a[i])))
+        while ( (_a[i] != '\0')           &&
+                (d_internal_blank(_a[i])) )
         {
             ++i;
         }
 
-        while ((_b[j] != '\0') && (d_internal_blank(_b[j])))
+        while ( (_b[j] != '\0')           &&
+                (d_internal_blank(_b[j])) )
         {
             ++j;
         }
 
-        if ((_a[i] == '\0') || (_b[j] == '\0'))
+        if ( (_a[i] == '\0') ||
+             (_b[j] == '\0') )
         {
-            return ((_a[i] == '\0') && (_b[j] == '\0'));
+            return ( (_a[i] == '\0') &&
+                     (_b[j] == '\0') );
         }
 
         // both runs, compared character by character to their ends
-        while ( (_a[i] != '\0') && (!d_internal_blank(_a[i])) &&
-                (_b[j] != '\0') && (!d_internal_blank(_b[j])) )
+        while ( (_a[i] != '\0')            &&
+                (!d_internal_blank(_a[i])) &&
+                (_b[j] != '\0')            &&
+                (!d_internal_blank(_b[j])) )
         {
             if (_a[i] != _b[j])
             {
@@ -76,8 +85,10 @@ bool d_internal_same_runs(
         }
 
         // a run that ends in one line and not the other has been split/joined
-        const bool a_end = ((_a[i] == '\0') || (d_internal_blank(_a[i])));
-        const bool b_end = ((_b[j] == '\0') || (d_internal_blank(_b[j])));
+        const bool a_end = ( (_a[i] == '\0')           ||
+                             (d_internal_blank(_a[i])) );
+        const bool b_end = ( (_b[j] == '\0')           ||
+                             (d_internal_blank(_b[j])) );
 
         if (a_end != b_end)
         {
@@ -91,7 +102,8 @@ d_internal_fill_char
   The fill of a rule is its most frequent character.
 */
 static
-char d_internal_fill_char(
+char
+d_internal_fill_char(
     const char* _line
 )
 {
@@ -120,14 +132,16 @@ every fill character removed, the two lines must be identical, and the fill
 in the result must be a single run.
 */
 static
-bool d_internal_same_fill(
+bool
+d_internal_same_fill(
     const char* _before,
     const char* _after
 )
 {
     const char fill = d_internal_fill_char(_before);
 
-    if ((fill == '\0') || (d_internal_fill_char(_after) != fill))
+    if ( (fill == '\0')                         ||
+         (d_internal_fill_char(_after) != fill) )
     {
         return false;
     }
@@ -162,15 +176,19 @@ bool d_internal_same_fill(
     }
 
     // the fill in the result is one contiguous run
-    const char* const first = strchr(_after, fill);
+    const char* const first = strchr(_after,
+                                     fill);
     const char*       end   = first;
 
-    while ((end) && (*end == fill))
+    while ( (end)          &&
+            (*end == fill) )
     {
         ++end;
     }
 
-    return ((end) && (strchr(end, fill) == NULL));
+    return ( (end)                  &&
+             (strchr(end,
+                     fill) == NULL) );
 }
 
 /*
@@ -178,7 +196,8 @@ d_internal_at
   Reports whether `_text` occurs in `_line` at `_head`.
 */
 static
-bool d_internal_at(
+bool
+d_internal_at(
     const char* _line,
     size_t      _head,
     size_t      _run,
@@ -192,7 +211,9 @@ bool d_internal_at(
 
     return ( ((_head + _run) <= strlen(_line)) &&
              (strlen(_text) == _run) &&
-             (strncmp(_line + _head, _text, _run) == 0) );
+             (strncmp(_line + _head,
+                      _text,
+                      _run) == 0) );
 }
 
 /*
@@ -200,7 +221,8 @@ d_internal_matches
   Reports whether `_after` is exactly the concatenation of up to five pieces.
 */
 static
-bool d_internal_matches(
+bool
+d_internal_matches(
     const char* _after,
     const char* _p[5],
     size_t      _n[5]
@@ -215,7 +237,9 @@ bool d_internal_matches(
             continue;
         }
 
-        if (memcmp(_after + at, _p[piece], _n[piece]) != 0)
+        if (memcmp(_after + at,
+                   _p[piece],
+                   _n[piece]) != 0)
         {
             return false;
         }
@@ -237,7 +261,8 @@ d_internal_single_word_comment
 identifier and nothing else, then blank.
 */
 static
-bool d_internal_single_word_comment(
+bool
+d_internal_single_word_comment(
     const char* _text
 )
 {
@@ -246,7 +271,9 @@ bool d_internal_single_word_comment(
         ++_text;
     }
 
-    if (strncmp(_text, "/*", 2u) != 0)
+    if (strncmp(_text,
+                "/*",
+                2u) != 0)
     {
         return false;
     }
@@ -260,9 +287,13 @@ bool d_internal_single_word_comment(
 
     const char* const word = _text;
 
-    while ( ((*_text >= 'A') && (*_text <= 'Z')) ||
-            ((*_text >= 'a') && (*_text <= 'z')) ||
-            ((*_text >= '0') && (*_text <= '9')) || (*_text == '_') )
+    while ( ( (*_text >= 'A') &&
+              (*_text <= 'Z') ) ||
+            ( (*_text >= 'a') &&
+              (*_text <= 'z') ) ||
+            ( (*_text >= '0') &&
+              (*_text <= '9') ) ||
+            (*_text == '_') )
     {
         ++_text;
     }
@@ -277,7 +308,9 @@ bool d_internal_single_word_comment(
         ++_text;
     }
 
-    if (strncmp(_text, "*/", 2u) != 0)
+    if (strncmp(_text,
+                "*/",
+                2u) != 0)
     {
         return false;
     }
@@ -292,7 +325,8 @@ bool d_internal_single_word_comment(
     return (*_text == '\0');
 }
 
-bool d_audit_verify(
+bool
+d_audit_verify(
     const char*                  _before,
     const char*                  _after,
     const struct dj_audit_claim* _claim,
@@ -301,11 +335,15 @@ bool d_audit_verify(
 {
     const char* reason = NULL;
 
-    if ((!_before) || (!_after) || (!_claim))
+    if ( (!_before) ||
+         (!_after)  ||
+         (!_claim) )
     {
         reason = "no claim";
     }
-    else if (!d_internal_at(_before, _claim->head, _claim->run,
+    else if (!d_internal_at(_before,
+                            _claim->head,
+                            _claim->run,
                             _claim->expect))
     {
         // the run the repair meant to change is not where it thought
@@ -317,7 +355,8 @@ bool d_audit_verify(
         {
             case D_AUDIT_GEOMETRY:
             {
-                if (!d_internal_same_runs(_before, _after))
+                if (!d_internal_same_runs(_before,
+                                          _after))
                 {
                     reason = "a geometric repair changed, joined or split text";
                 }
@@ -327,7 +366,8 @@ bool d_audit_verify(
 
             case D_AUDIT_FILL:
             {
-                if (!d_internal_same_fill(_before, _after))
+                if (!d_internal_same_fill(_before,
+                                          _after))
                 {
                     reason = "a fill repair changed more than the fill";
                 }
@@ -345,7 +385,10 @@ bool d_audit_verify(
                                      strlen(_before) - _claim->head
                                      - _claim->run, 0, 0 };
 
-                if ((!_claim->value) || (!d_internal_matches(_after, p, n)))
+                if ( (!_claim->value)         ||
+                     (!d_internal_matches(_after,
+                                          p,
+                                          n)) )
                 {
                     reason = "a substitution changed more than its run";
                 }
@@ -361,7 +404,9 @@ bool d_audit_verify(
                 const size_t b1 = b0 + _claim->run2;
 
                 if ((a1 > b0) ||
-                    (!d_internal_at(_before, b0, _claim->run2,
+                    (!d_internal_at(_before,
+                                    b0,
+                                    _claim->run2,
                                     _claim->expect2)))
                 {
                     reason = "a swap's runs overlap or are misplaced";
@@ -373,7 +418,9 @@ bool d_audit_verify(
                 size_t      n[5] = { a0, _claim->run2, b0 - a1, _claim->run,
                                      strlen(_before) - b1 };
 
-                if (!d_internal_matches(_after, p, n))
+                if (!d_internal_matches(_after,
+                                        p,
+                                        n))
                 {
                     reason = "a swap changed more than its two runs";
                 }
@@ -389,12 +436,14 @@ bool d_audit_verify(
                 // single-word block comment
                 bool rest_ok = true;
 
-                for (const char* at = rest; (*at) && (rest_ok); ++at)
+                for (const char* at = rest; ( (*at)     &&
+                                              (rest_ok) ); ++at)
                 {
                     rest_ok = d_internal_blank(*at);
                 }
 
-                if ((!rest_ok) && (_claim->replaces))
+                if ( (!rest_ok)         &&
+                     (_claim->replaces) )
                 {
                     rest_ok = d_internal_single_word_comment(rest);
                 }
@@ -405,8 +454,11 @@ bool d_audit_verify(
                                      _claim->value ? strlen(_claim->value) : 0,
                                      0, 0, 0 };
 
-                if ((!rest_ok) || (!_claim->value) ||
-                    (!d_internal_matches(_after, p, n)))
+                if ( (!rest_ok)               ||
+                     (!_claim->value)         ||
+                     (!d_internal_matches(_after,
+                                          p,
+                                          n)) )
                 {
                     reason = "an insertion discarded text or placed more than "
                              "it claimed";

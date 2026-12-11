@@ -31,13 +31,17 @@
 d_section_build
   C's delimiters, which open with `//`.
 */
-uint32_t d_section_build(
+uint32_t
+d_section_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 )
 {
-    return d_section_build_marked(_tree, _file, _path, "//");
+    return d_section_build_marked(_tree,
+                                  _file,
+                                  _path,
+                                  "//");
 }
 
 /*
@@ -45,7 +49,8 @@ d_section_build_marked
   Every line that is the comment opening, an optional space, and a run of
 fill; the opening is `//` for C and `#` for CMake.
 */
-uint32_t d_section_build_marked(
+uint32_t
+d_section_build_marked(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path,
@@ -64,29 +69,37 @@ uint32_t d_section_build_marked(
 
     const size_t opening = strlen(_comment);
 
-    FILE* const handle = fopen(_path, "rb");
+    FILE* const handle = fopen(_path,
+                               "rb");
 
     if (!handle)
     {
         return 0;
     }
 
-    char     buffer[D_BANNER_LINE_MAX];
-    uint32_t line  = 0;
-    uint32_t count = 0;
+    char     buffer[D_BANNER_LINE_MAX] = {0};
+    uint32_t line                      = 0;
+    uint32_t count                     = 0;
 
-    while (fgets(buffer, (int)sizeof(buffer), handle))
+    while (fgets(buffer,
+                 (int)sizeof(buffer),
+                 handle))
     {
         ++line;
 
-        const size_t length = d_edit_trim_end(buffer, strlen(buffer));
+        const size_t length = d_edit_trim_end(buffer,
+                                              strlen(buffer));
 
-        if ((length < opening) || (strncmp(buffer, _comment, opening) != 0))
+        if ( (length < opening)      ||
+             (strncmp(buffer,
+                      _comment,
+                      opening) != 0) )
         {
             continue;
         }
 
-        const bool   spaced = ((length > opening) && (buffer[opening] == ' '));
+        const bool   spaced = ( (length > opening)       &&
+                                (buffer[opening] == ' ') );
         const size_t from   = spaced ? (opening + 1u) : opening;
 
         if (from >= length)
@@ -96,43 +109,56 @@ uint32_t d_section_build_marked(
 
         const char fill = buffer[from];
 
-        if ((fill != '=') && (fill != '-'))
+        if ( (fill != '=') &&
+             (fill != '-') )
         {
             continue;
         }
 
         size_t at = from;
 
-        while ((at < length) && (buffer[at] == fill))
+        while ( (at < length)        &&
+                (buffer[at] == fill) )
         {
             ++at;
         }
 
         // the whole rest of the line must be fill, and enough of it
-        if ((at != length) || ((length - from) < D_SECTION_FILL_MIN))
+        if ( (at != length)                         ||
+             ((length - from) < D_SECTION_FILL_MIN) )
         {
             continue;
         }
 
-        const uint32_t delimiter = d_node_add(_tree, _file, "delimiter");
+        const uint32_t delimiter = d_node_add(_tree,
+                                              _file,
+                                              "delimiter");
 
         if (delimiter == D_DSS_NO_INDEX)
         {
             break;
         }
 
-        struct dj_node* const node = d_node_at(_tree, delimiter);
+        struct dj_node* const node = d_node_at(_tree,
+                                               delimiter);
 
         node->line         = line;
         node->start_column = 1u;
         node->width        = (uint32_t)length;
         node->end_column   = (uint32_t)length;
 
-        (void)d_node_set_attribute(_tree, delimiter, "form",
+        (void)d_node_set_attribute(_tree,
+                                   delimiter,
+                                   "form",
                                    spaced ? "spaced" : "guide");
-        (void)d_node_set_attribute(_tree, delimiter, "level",
+        (void)d_node_set_attribute(_tree,
+                                   delimiter,
+                                   "level",
                                    (fill == '=') ? "section" : "subsection");
-        (void)d_node_set_text(_tree, delimiter, buffer, length);
+        (void)d_node_set_text(_tree,
+                              delimiter,
+                              buffer,
+                              length);
 
         ++count;
     }

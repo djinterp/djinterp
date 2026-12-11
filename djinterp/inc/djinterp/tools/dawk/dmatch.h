@@ -45,13 +45,16 @@ TABLE OF CONTENTS
 
 // 1.1    Matching
 //------------------------------------------------------------------------------
-bool d_match_selector(
+bool
+d_match_selector(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
     uint32_t                   _selector
 );
-bool d_match_rule(
+
+bool
+d_match_rule(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -72,12 +75,16 @@ struct dj_match_index;
  * @param[in] _sheet  the sheet; it must outlive the index.
  * @return the index, or `NULL` if allocation failed.
  */
-struct dj_match_index* d_match_index_new(
+struct dj_match_index*
+d_match_index_new(
     const struct dj_dss_sheet* _sheet
 );
-void d_match_index_free(
+
+void
+d_match_index_free(
     struct dj_match_index* _index
 );
+
 /**
  * @brief Lists, in ascending rule order, the rules a node of one type could
  *        match.
@@ -88,12 +95,14 @@ void d_match_index_free(
  * @param[in]  _capacity  its length; the sheet's rule count always suffices.
  * @return how many were written.
  */
-size_t d_match_index_candidates(
+size_t
+d_match_index_candidates(
     const struct dj_match_index* _index,
     uint32_t                     _type,
     uint32_t*                    _out,
     size_t                       _capacity
 );
+
 /**
  * @brief Matches a rule and reports the specificity of its most specific
  *        matching selector, for a CSS cascade.
@@ -105,7 +114,8 @@ size_t d_match_index_candidates(
  * @param[out] _out_specificity  receives it; may be `NULL`.
  * @return `true` if any selector of the rule matches.
  */
-bool d_match_rule_specificity(
+bool
+d_match_rule_specificity(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -115,7 +125,8 @@ bool d_match_rule_specificity(
 
 // 1.3    Validation
 //------------------------------------------------------------------------------
-bool d_match_unsupported(
+bool
+d_match_unsupported(
     const struct dj_dss_sheet* _sheet,
     uint32_t*                  _out_line,
     const char**               _out_name

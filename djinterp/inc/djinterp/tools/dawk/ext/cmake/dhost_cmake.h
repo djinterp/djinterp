@@ -131,11 +131,16 @@ struct dj_host_cmake;
 //                                  or -1
 //   cmake_split(list[, keep])      the items of a list as CMake divides it,
 //                                  a line each; empty ones only when kept
-struct dj_host_cmake* d_host_cmake_new(void);
-void d_host_cmake_free(
+struct dj_host_cmake*
+d_host_cmake_new(void);
+
+void
+d_host_cmake_free(
     struct dj_host_cmake* _host
 );
-bool d_host_cmake_install(
+
+bool
+d_host_cmake_install(
     struct dj_host_cmake* _host,
     struct dj_awk_interp* _interp
 );

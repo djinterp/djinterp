@@ -37,15 +37,15 @@
 struct dj_awk_value
 {
     enum dj_awk_value_tag tag;
-    double               number;
-    char*                text;
-    size_t               length;
-    size_t               capacity;
-    bool                 has_number;
-    bool                 has_text;
-    void*                object;
+    double                number;
+    char*                 text;
+    size_t                length;
+    size_t                capacity;
+    bool                  has_number;
+    bool                  has_text;
+    void*                 object;
     dj_awk_fn_extern_text resolve;
-    void*                user;
+    void*                 user;
     struct dj_awk_array*  array;
 };
 
@@ -57,10 +57,10 @@ struct dj_awk_value
 //   key, so an index handed out as an iteration cursor stays valid.
 struct dj_internal_entry
 {
-    char*               key;
-    size_t              length;
-    size_t              hash;
-    size_t              next;
+    char*                key;
+    size_t               length;
+    size_t               hash;
+    size_t               next;
     struct dj_awk_value* value;
 };
 
@@ -72,11 +72,11 @@ struct dj_internal_entry
 struct dj_awk_array
 {
     struct dj_internal_entry* entries;
-    size_t                   entry_count;
-    size_t                   entry_capacity;
-    size_t*                  buckets;
-    size_t                   bucket_count;
-    size_t                   live;
+    size_t                    entry_count;
+    size_t                    entry_capacity;
+    size_t*                   buckets;
+    size_t                    bucket_count;
+    size_t                    live;
 };
 
 // 1.2.3
@@ -109,7 +109,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_scan(
+bool
+d_internal_scan(
     const char* _text,
     size_t      _length,
     double*     _out_number,
@@ -120,7 +121,8 @@ bool d_internal_scan(
     *_out_consumed = 0;
 
     // parameter validation first
-    if ((!_text) || (_length == 0))
+    if ( (!_text)       ||
+         (_length == 0) )
     {
         return false;
     }
@@ -128,7 +130,9 @@ bool d_internal_scan(
     size_t at = 0;
 
     // leading blanks belong to the prefix but do not make it numeric
-    while ((at < _length) && ((_text[at] == ' ') || (_text[at] == '\t')))
+    while ( (at < _length)          &&
+            ( (_text[at] == ' ')  ||
+              (_text[at] == '\t') ) )
     {
         at++;
     }
@@ -136,7 +140,9 @@ bool d_internal_scan(
     const size_t body = at;
 
     // an optional sign precedes the digits
-    if ((at < _length) && ((_text[at] == '+') || (_text[at] == '-')))
+    if ( (at < _length)         &&
+         ( (_text[at] == '+') ||
+           (_text[at] == '-') ) )
     {
         at++;
     }
@@ -144,18 +150,23 @@ bool d_internal_scan(
     size_t digits = 0;
 
     // the integer part
-    while ((at < _length) && (_text[at] >= '0') && (_text[at] <= '9'))
+    while ( (at < _length)     &&
+            (_text[at] >= '0') &&
+            (_text[at] <= '9') )
     {
         at++;
         digits++;
     }
 
     // an optional fraction, which may carry the only digits present
-    if ((at < _length) && (_text[at] == '.'))
+    if ( (at < _length)     &&
+         (_text[at] == '.') )
     {
         at++;
 
-        while ((at < _length) && (_text[at] >= '0') && (_text[at] <= '9'))
+        while ( (at < _length)     &&
+                (_text[at] >= '0') &&
+                (_text[at] <= '9') )
         {
             at++;
             digits++;
@@ -171,21 +182,25 @@ bool d_internal_scan(
     const size_t mantissa = at;
 
     // an exponent counts only when it carries at least one digit
-    if ((at < _length) && ((_text[at] == 'e') || (_text[at] == 'E')))
+    if ( (at < _length)         &&
+         ( (_text[at] == 'e') ||
+           (_text[at] == 'E') ) )
     {
         size_t probe = at + 1u;
 
         // the exponent may itself be signed
-        if ((probe < _length) && ((_text[probe] == '+') ||
-                                  (_text[probe] == '-')))
+        if ( (probe < _length)         &&
+             ( (_text[probe] == '+') ||
+               (_text[probe] == '-') ) )
         {
             probe++;
         }
 
         size_t exponent = 0;
 
-        while ((probe < _length) && (_text[probe] >= '0') &&
-               (_text[probe] <= '9'))
+        while ( (probe < _length)     &&
+                (_text[probe] >= '0') &&
+                (_text[probe] <= '9') )
         {
             probe++;
             exponent++;
@@ -202,8 +217,8 @@ bool d_internal_scan(
         }
     }
 
-    char   buffer[512];
-    size_t span = at - body;
+    char   buffer[512] = {0};
+    size_t span        = at - body;
 
     // an absurdly long literal is clamped rather than rejected
     if (span >= sizeof(buffer))
@@ -211,10 +226,13 @@ bool d_internal_scan(
         span = sizeof(buffer) - 1u;
     }
 
-    memcpy(buffer, &_text[body], span);
+    memcpy(buffer,
+           &_text[body],
+           span);
     buffer[span] = '\0';
 
-    *_out_number   = strtod(buffer, NULL);
+    *_out_number   = strtod(buffer,
+                            NULL);
     *_out_consumed = at;
 
     return true;
@@ -233,7 +251,8 @@ Return:
   - true, if the whole string is a numeric string, or
   - false, otherwise.
 */
-bool d_awk_looks_numeric(
+bool
+d_awk_looks_numeric(
     const char* _text,
     size_t      _length,
     double*     _out_number
@@ -243,14 +262,18 @@ bool d_awk_looks_numeric(
     size_t consumed = 0;
 
     // the shape must be present before the extent can matter
-    if (!d_internal_scan(_text, _length, &number, &consumed))
+    if (!d_internal_scan(_text,
+                         _length,
+                         &number,
+                         &consumed))
     {
         return false;
     }
 
     // trailing blanks are permitted, anything else is not
-    while ((consumed < _length) && ((_text[consumed] == ' ') ||
-                                    (_text[consumed] == '\t')))
+    while ( (consumed < _length)          &&
+            ( (_text[consumed] == ' ')  ||
+              (_text[consumed] == '\t') ) )
     {
         consumed++;
     }
@@ -280,7 +303,8 @@ Parameter(s):
 Return:
   The value of the prefix, or zero when there is none.
 */
-double d_awk_text_to_number(
+double
+d_awk_text_to_number(
     const char* _text,
     size_t      _length
 )
@@ -288,7 +312,10 @@ double d_awk_text_to_number(
     double number   = 0.0;
     size_t consumed = 0;
 
-    (void)d_internal_scan(_text, _length, &number, &consumed);
+    (void)d_internal_scan(_text,
+                          _length,
+                          &number,
+                          &consumed);
 
     return number;
 }
@@ -308,7 +335,8 @@ Parameter(s):
 Return:
   The number of bytes written, excluding the terminator.
 */
-size_t d_awk_number_to_text(
+size_t
+d_awk_number_to_text(
     double      _number,
     const char* _format,
     char*       _buffer,
@@ -316,7 +344,8 @@ size_t d_awk_number_to_text(
 )
 {
     // parameter validation first
-    if ((!_buffer) || (_capacity == 0))
+    if ( (!_buffer)       ||
+         (_capacity == 0) )
     {
         return 0;
     }
@@ -326,7 +355,9 @@ size_t d_awk_number_to_text(
     // the exceptional values have fixed spellings rather than a format
     if (isnan(_number))
     {
-        written = snprintf(_buffer, _capacity, "nan");
+        written = snprintf(_buffer,
+                           _capacity,
+                           "nan");
     }
     else if (isinf(_number))
     {
@@ -343,7 +374,10 @@ size_t d_awk_number_to_text(
         // still integral and prints in full.  The bound is the largest double
         // that converts to long long without undefined behaviour, not the
         // largest exactly representable integer.
-        written = snprintf(_buffer, _capacity, "%lld", (long long)_number);
+        written = snprintf(_buffer,
+                           _capacity,
+                           "%lld",
+                           (long long)_number);
     }
     else
     {
@@ -357,6 +391,7 @@ size_t d_awk_number_to_text(
     if (written < 0)
     {
         _buffer[0] = '\0';
+
         return 0;
     }
 
@@ -382,7 +417,8 @@ Return:
   - false, if the buffer could not be grown.
 */
 static
-bool d_internal_store_text(
+bool
+d_internal_store_text(
     struct dj_awk_value* _value,
     const char*          _text,
     size_t               _length
@@ -391,7 +427,8 @@ bool d_internal_store_text(
     // grow the buffer when the text and its terminator do not fit
     if (_value->capacity < (_length + 1u))
     {
-        char* grown = realloc(_value->text, _length + 1u);
+        char* grown = realloc(_value->text,
+                              _length + 1u);
 
         // report the failure rather than truncating
         if (!grown)
@@ -406,7 +443,9 @@ bool d_internal_store_text(
     // a zero-length assignment still needs a terminated buffer
     if (_length > 0)
     {
-        memcpy(_value->text, _text, _length);
+        memcpy(_value->text,
+               _text,
+               _length);
     }
 
     _value->text[_length] = '\0';
@@ -425,9 +464,11 @@ Parameter(s):
 Return:
   The new value, or NULL on failure.
 */
-struct dj_awk_value* d_awk_value_new(void)
+struct dj_awk_value*
+d_awk_value_new(void)
 {
-    return calloc(1, sizeof(struct dj_awk_value));
+    return calloc(1,
+                  sizeof(struct dj_awk_value));
 }
 
 /*
@@ -442,7 +483,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_value_free(
+void
+d_awk_value_free(
     struct dj_awk_value* _value
 )
 {
@@ -464,7 +506,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_value_set_uninit(
+void
+d_awk_value_set_uninit(
     struct dj_awk_value* _value
 )
 {
@@ -493,7 +536,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_value_set_number(
+void
+d_awk_value_set_number(
     struct dj_awk_value* _value,
     double               _number
 )
@@ -522,14 +566,17 @@ Return:
   - true, if the assignment succeeded, or
   - false, otherwise.
 */
-bool d_awk_value_set_string(
+bool
+d_awk_value_set_string(
     struct dj_awk_value* _value,
     const char*          _text,
     size_t               _length
 )
 {
     // parameter validation first
-    if ((!_value) || ((!_text) && (_length > 0)))
+    if ( (!_value)         ||
+         ( (!_text)      &&
+           (_length > 0) ) )
     {
         return false;
     }
@@ -537,7 +584,9 @@ bool d_awk_value_set_string(
     d_awk_value_set_uninit(_value);
 
     // report a failure to hold the text rather than leaving a partial value
-    if (!d_internal_store_text(_value, _text, _length))
+    if (!d_internal_store_text(_value,
+                               _text,
+                               _length))
     {
         return false;
     }
@@ -565,14 +614,17 @@ Return:
   - true, if the assignment succeeded, or
   - false, otherwise.
 */
-bool d_awk_value_set_input(
+bool
+d_awk_value_set_input(
     struct dj_awk_value* _value,
     const char*          _text,
     size_t               _length
 )
 {
     // the text is stored first, whatever the test then decides
-    if (!d_awk_value_set_string(_value, _text, _length))
+    if (!d_awk_value_set_string(_value,
+                                _text,
+                                _length))
     {
         return false;
     }
@@ -580,7 +632,9 @@ bool d_awk_value_set_input(
     double number = 0.0;
 
     // text shaped like a number compares as one
-    if (d_awk_looks_numeric(_text, _length, &number))
+    if (d_awk_looks_numeric(_text,
+                            _length,
+                            &number))
     {
         _value->tag        = D_AWK_VAL_STRNUM;
         _value->number     = number;
@@ -602,7 +656,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_value_set_extern(
+void
+d_awk_value_set_extern(
     struct dj_awk_value*  _value,
     void*                 _object,
     dj_awk_fn_extern_text _text,
@@ -633,13 +688,15 @@ Return:
   - true, if the assignment succeeded, or
   - false, otherwise.
 */
-bool d_awk_value_set_array(
+bool
+d_awk_value_set_array(
     struct dj_awk_value* _value,
     struct dj_awk_array* _array
 )
 {
     // parameter validation first
-    if ((!_value) || (!_array))
+    if ( (!_value) ||
+         (!_array) )
     {
         return false;
     }
@@ -665,13 +722,15 @@ Return:
   - true, if the copy succeeded, or
   - false, otherwise.
 */
-bool d_awk_value_copy(
+bool
+d_awk_value_copy(
     struct dj_awk_value*       _target,
     const struct dj_awk_value* _source
 )
 {
     // parameter validation first
-    if ((!_target) || (!_source))
+    if ( (!_target) ||
+         (!_source) )
     {
         return false;
     }
@@ -690,7 +749,9 @@ bool d_awk_value_copy(
     if (_source->has_text)
     {
         // report a failure to hold the text rather than leaving a partial copy
-        if (!d_internal_store_text(_target, _source->text, _source->length))
+        if (!d_internal_store_text(_target,
+                                   _source->text,
+                                   _source->length))
         {
             return false;
         }
@@ -733,12 +794,14 @@ Parameter(s):
 Return:
   The array, or NULL when the value does not refer to one.
 */
-struct dj_awk_array* d_awk_value_array_of(
+struct dj_awk_array*
+d_awk_value_array_of(
     const struct dj_awk_value* _value
 )
 {
     // parameter validation first
-    if ((!_value) || (_value->tag != D_AWK_VAL_ARRAY))
+    if ( (!_value)                        ||
+         (_value->tag != D_AWK_VAL_ARRAY) )
     {
         return NULL;
     }
@@ -759,7 +822,8 @@ Parameter(s):
 Return:
   The tag governing conversion and comparison.
 */
-static enum dj_awk_value_tag
+static
+enum dj_awk_value_tag
 d_internal_effective_tag(
     struct dj_awk_value* _value
 )
@@ -783,7 +847,9 @@ d_internal_effective_tag(
         return D_AWK_VAL_STRING;
     }
 
-    return d_awk_looks_numeric(text, length, NULL)
+    return d_awk_looks_numeric(text,
+                               length,
+                               NULL)
          ? D_AWK_VAL_STRNUM
          : D_AWK_VAL_STRING;
 }
@@ -805,25 +871,27 @@ Return:
   - false, if memory ran out.
 */
 static
-bool d_internal_render_number(
+bool
+d_internal_render_number(
     struct dj_awk_value* _value,
     const char*          _format
 )
 {
-    char   local[64];
-    char*  buffer   = local;
-    size_t capacity = sizeof(local);
-    size_t written  = d_awk_number_to_text(_value->number,
-                                           _format,
-                                           buffer,
-                                           capacity);
+    char   local[64] = {0};
+    char*  buffer    = local;
+    size_t capacity  = sizeof(local);
+    size_t written   = d_awk_number_to_text(_value->number,
+                                            _format,
+                                            buffer,
+                                            capacity);
 
     // a rendering that filled its buffer is made again in more room
     while ((written + 1u) >= capacity)
     {
         char* const larger = (buffer == local)
                            ? malloc(capacity * 2u)
-                           : realloc(buffer, capacity * 2u);
+                           : realloc(buffer,
+                                     capacity * 2u);
 
         // report the failure rather than keeping a cut-short rendering
         if (!larger)
@@ -844,7 +912,9 @@ bool d_internal_render_number(
                                          capacity);
     }
 
-    const bool stored = d_internal_store_text(_value, buffer, written);
+    const bool stored = d_internal_store_text(_value,
+                                              buffer,
+                                              written);
 
     // a buffer taken from the heap is released once its text is stored
     if (buffer != local)
@@ -869,7 +939,8 @@ Parameter(s):
 Return:
   The text, never NULL.
 */
-const char* d_awk_value_text(
+const char*
+d_awk_value_text(
     struct dj_awk_value* _value,
     const char*          _format,
     size_t*              _out_length
@@ -909,10 +980,12 @@ const char* d_awk_value_text(
     }
 
     // a number is rendered on first use and then cached
-    if ((!_value->has_text) && (_value->tag == D_AWK_VAL_NUMBER))
+    if ( (!_value->has_text)               &&
+         (_value->tag == D_AWK_VAL_NUMBER) )
     {
         // report the empty string when the rendering could not be held
-        if (!d_internal_render_number(_value, _format))
+        if (!d_internal_render_number(_value,
+                                      _format))
         {
             // report the empty length when the caller asked for it
             if (_out_length)
@@ -954,7 +1027,8 @@ Parameter(s):
 Return:
   The number, which is zero for text carrying no numeric prefix.
 */
-double d_awk_value_number(
+double
+d_awk_value_number(
     struct dj_awk_value* _value
 )
 {
@@ -971,9 +1045,12 @@ double d_awk_value_number(
     }
 
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(_value, NULL, &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                NULL,
+                                                &length);
 
-    _value->number = d_awk_text_to_number(text, length);
+    _value->number = d_awk_text_to_number(text,
+                                          length);
 
     // an extern value is not cached, since its text belongs to the host
     if (_value->tag != D_AWK_VAL_EXTERN)
@@ -999,7 +1076,8 @@ Return:
   - true, if the value is true in awk's sense, or
   - false, otherwise.
 */
-bool d_awk_value_is_true(
+bool
+d_awk_value_is_true(
     struct dj_awk_value* _value
 )
 {
@@ -1018,7 +1096,8 @@ bool d_awk_value_is_true(
     }
 
     // a numeric tag is judged by its value
-    if ((tag == D_AWK_VAL_NUMBER) || (tag == D_AWK_VAL_STRNUM))
+    if ( (tag == D_AWK_VAL_NUMBER) ||
+         (tag == D_AWK_VAL_STRNUM) )
     {
         return (d_awk_value_number(_value) != 0.0);
     }
@@ -1031,7 +1110,9 @@ bool d_awk_value_is_true(
 
     size_t length = 0;
 
-    (void)d_awk_value_text(_value, NULL, &length);
+    (void)d_awk_value_text(_value,
+                           NULL,
+                           &length);
 
     return (length > 0);
 }
@@ -1053,14 +1134,16 @@ Return:
   A negative value, zero, or a positive value as the left operand orders
   before, equal to, or after the right.
 */
-int d_awk_value_compare(
+int
+d_awk_value_compare(
     struct dj_awk_value* _left,
     struct dj_awk_value* _right,
     const char*          _format
 )
 {
     // parameter validation first
-    if ((!_left) || (!_right))
+    if ( (!_left)  ||
+         (!_right) )
     {
         return (_left == _right) ? 0 : ((_left) ? 1 : -1);
     }
@@ -1076,13 +1159,15 @@ int d_awk_value_compare(
                                  (right == D_AWK_VAL_UNINIT) );
 
     // both sides numeric means a numeric comparison
-    if ((left_numeric) && (right_numeric))
+    if ( (left_numeric)  &&
+         (right_numeric) )
     {
         const double a = d_awk_value_number(_left);
         const double b = d_awk_value_number(_right);
 
         // an unordered pair compares equal rather than trapping
-        if ((a != a) || (b != b))
+        if ( (a != a) ||
+             (b != b) )
         {
             return 0;
         }
@@ -1103,7 +1188,9 @@ int d_awk_value_compare(
                         ? left_length
                         : right_length;
     const int    order  = (shared > 0)
-                        ? memcmp(left_text, right_text, shared)
+                        ? memcmp(left_text,
+                                 right_text,
+                                 shared)
                         : 0;
 
     // a difference within the shared prefix settles the order
@@ -1137,7 +1224,8 @@ Return:
   The hash.
 */
 static
-size_t d_internal_hash(
+size_t
+d_internal_hash(
     const char* _key,
     size_t      _length
 )
@@ -1166,7 +1254,8 @@ Return:
   - false, otherwise.
 */
 static
-bool d_internal_rehash(
+bool
+d_internal_rehash(
     struct dj_awk_array* _array,
     size_t               _count
 )
@@ -1218,9 +1307,11 @@ Parameter(s):
 Return:
   The new array, or NULL on failure.
 */
-struct dj_awk_array* d_awk_array_new(void)
+struct dj_awk_array*
+d_awk_array_new(void)
 {
-    struct dj_awk_array* array = calloc(1, sizeof(*array));
+    struct dj_awk_array* array = calloc(1,
+                                        sizeof(*array));
 
     // abandon the allocation when the handle could not be held
     if (!array)
@@ -1229,9 +1320,11 @@ struct dj_awk_array* d_awk_array_new(void)
     }
 
     // report the failure rather than returning an array with no index
-    if (!d_internal_rehash(array, 16u))
+    if (!d_internal_rehash(array,
+                           16u))
     {
         free(array);
+
         return NULL;
     }
 
@@ -1247,7 +1340,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_array_clear(
+void
+d_awk_array_clear(
     struct dj_awk_array* _array
 )
 {
@@ -1282,7 +1376,8 @@ Parameter(s):
 Return:
   none.
 */
-void d_awk_array_free(
+void
+d_awk_array_free(
     struct dj_awk_array* _array
 )
 {
@@ -1306,7 +1401,8 @@ Parameter(s):
 Return:
   The element count, or zero when the array is NULL.
 */
-size_t d_awk_array_count(
+size_t
+d_awk_array_count(
     const struct dj_awk_array* _array
 )
 {
@@ -1328,19 +1424,23 @@ Parameter(s):
 Return:
   The element, or NULL when it is absent.
 */
-struct dj_awk_value* d_awk_array_find(
+struct dj_awk_value*
+d_awk_array_find(
     const struct dj_awk_array* _array,
     const char*                _key,
     size_t                     _length
 )
 {
     // parameter validation first
-    if ((!_array) || ((!_key) && (_length > 0)))
+    if ( (!_array)         ||
+         ( (!_key)       &&
+           (_length > 0) ) )
     {
         return NULL;
     }
 
-    const size_t hash   = d_internal_hash(_key, _length);
+    const size_t hash   = d_internal_hash(_key,
+                                          _length);
     size_t       cursor = _array->buckets[hash & (_array->bucket_count - 1u)];
 
     // walk the chain until the key is found or it ends
@@ -1352,7 +1452,9 @@ struct dj_awk_value* d_awk_array_find(
              (entry->hash == hash)                               &&
              (entry->length == _length)                          &&
              ((_length == 0) ||
-              (memcmp(entry->key, _key, _length) == 0)) )
+              (memcmp(entry->key,
+                      _key,
+                      _length) == 0)) )
         {
             return entry->value;
         }
@@ -1374,13 +1476,16 @@ Parameter(s):
 Return:
   The element, or NULL when it could not be created.
 */
-struct dj_awk_value* d_awk_array_lookup(
+struct dj_awk_value*
+d_awk_array_lookup(
     struct dj_awk_array* _array,
     const char*          _key,
     size_t               _length
 )
 {
-    struct dj_awk_value* existing = d_awk_array_find(_array, _key, _length);
+    struct dj_awk_value* existing = d_awk_array_find(_array,
+                                                     _key,
+                                                     _length);
 
     // an existing element is returned as it stands
     if (existing)
@@ -1389,7 +1494,9 @@ struct dj_awk_value* d_awk_array_lookup(
     }
 
     // parameter validation first
-    if ((!_array) || ((!_key) && (_length > 0)))
+    if ( (!_array)         ||
+         ( (!_key)       &&
+           (_length > 0) ) )
     {
         return NULL;
     }
@@ -1402,7 +1509,8 @@ struct dj_awk_value* d_awk_array_lookup(
                               : (_array->entry_capacity * 2u);
 
         struct dj_internal_entry* grown =
-            realloc(_array->entries, capacity * sizeof(*grown));
+            realloc(_array->entries,
+                    capacity * sizeof(*grown));
 
         // report the failure rather than creating a partial element
         if (!grown)
@@ -1425,7 +1533,9 @@ struct dj_awk_value* d_awk_array_lookup(
     // a zero-length key still needs a terminated buffer
     if (_length > 0)
     {
-        memcpy(key, _key, _length);
+        memcpy(key,
+               _key,
+               _length);
     }
 
     key[_length] = '\0';
@@ -1436,10 +1546,12 @@ struct dj_awk_value* d_awk_array_lookup(
     if (!value)
     {
         free(key);
+
         return NULL;
     }
 
-    const size_t hash   = d_internal_hash(_key, _length);
+    const size_t hash   = d_internal_hash(_key,
+                                          _length);
     const size_t bucket = hash & (_array->bucket_count - 1u);
     const size_t index  = _array->entry_count++;
 
@@ -1454,7 +1566,8 @@ struct dj_awk_value* d_awk_array_lookup(
     // keep the chains short by doubling once the index is three-quarters full
     if ((_array->live * 4u) > (_array->bucket_count * 3u))
     {
-        (void)d_internal_rehash(_array, _array->bucket_count * 2u);
+        (void)d_internal_rehash(_array,
+                                _array->bucket_count * 2u);
     }
 
     return value;
@@ -1473,19 +1586,23 @@ Return:
   - true, if an element was removed, or
   - false, if none was present.
 */
-bool d_awk_array_delete(
+bool
+d_awk_array_delete(
     struct dj_awk_array* _array,
     const char*          _key,
     size_t               _length
 )
 {
     // parameter validation first
-    if ((!_array) || ((!_key) && (_length > 0)))
+    if ( (!_array)         ||
+         ( (!_key)       &&
+           (_length > 0) ) )
     {
         return false;
     }
 
-    const size_t hash    = d_internal_hash(_key, _length);
+    const size_t hash    = d_internal_hash(_key,
+                                           _length);
     const size_t bucket  = hash & (_array->bucket_count - 1u);
     size_t       cursor  = _array->buckets[bucket];
     size_t       trailer = D_INTERNAL_NONE;
@@ -1499,7 +1616,9 @@ bool d_awk_array_delete(
              (entry->hash == hash)                               &&
              (entry->length == _length)                          &&
              ((_length == 0) ||
-              (memcmp(entry->key, _key, _length) == 0)) )
+              (memcmp(entry->key,
+                      _key,
+                      _length) == 0)) )
         {
             // unlink from the head or from the predecessor
             if (trailer == D_INTERNAL_NONE)
@@ -1544,7 +1663,8 @@ Return:
   - true, if an element was produced, or
   - false, at the end of the walk.
 */
-bool d_awk_array_next(
+bool
+d_awk_array_next(
     const struct dj_awk_array* _array,
     size_t*                    _cursor,
     const char**               _out_key,
@@ -1553,7 +1673,8 @@ bool d_awk_array_next(
 )
 {
     // parameter validation first
-    if ((!_array) || (!_cursor))
+    if ( (!_array)  ||
+         (!_cursor) )
     {
         return false;
     }
@@ -1609,7 +1730,8 @@ Return:
   result at or above `_capacity` means the buffer was too small and the
   contents are truncated.
 */
-size_t d_awk_subscript_join(
+size_t
+d_awk_subscript_join(
     char*              _buffer,
     size_t             _capacity,
     const char* const* _parts,
@@ -1619,10 +1741,13 @@ size_t d_awk_subscript_join(
 )
 {
     // parameter validation first
-    if ((!_parts) || (!_lengths) || (_count == 0))
+    if ( (!_parts)     ||
+         (!_lengths)   ||
+         (_count == 0) )
     {
         // terminate the buffer even when there is nothing to join
-        if ((_buffer) && (_capacity > 0))
+        if ( (_buffer)       &&
+             (_capacity > 0) )
         {
             _buffer[0] = '\0';
         }
@@ -1643,7 +1768,8 @@ size_t d_awk_subscript_join(
             for (size_t at = 0; at < span; ++at)
             {
                 // write only while the destination has room
-                if ((_buffer) && ((needed + 1u) < _capacity))
+                if ( (_buffer)                   &&
+                     ((needed + 1u) < _capacity) )
                 {
                     _buffer[needed] = separator[at];
                 }
@@ -1655,7 +1781,8 @@ size_t d_awk_subscript_join(
         for (size_t at = 0; at < _lengths[part]; ++at)
         {
             // write only while the destination has room
-            if ((_buffer) && ((needed + 1u) < _capacity))
+            if ( (_buffer)                   &&
+                 ((needed + 1u) < _capacity) )
             {
                 _buffer[needed] = _parts[part][at];
             }
@@ -1665,7 +1792,8 @@ size_t d_awk_subscript_join(
     }
 
     // terminate whatever fitted
-    if ((_buffer) && (_capacity > 0))
+    if ( (_buffer)       &&
+         (_capacity > 0) )
     {
         _buffer[(needed < _capacity) ? needed : (_capacity - 1u)] = '\0';
     }

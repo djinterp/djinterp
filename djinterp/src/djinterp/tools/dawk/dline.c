@@ -25,10 +25,10 @@
 #include <stdlib.h>   // free
 #include <string.h>   // memcmp, memset
 // djinterp
-#include "../../../../inc/djinterp/c/text/text_source.h"               // lines
-#include "../../../../inc/djinterp/tools/dawk/dss.h"                    // D_DSS_NO_INDEX
+#include "../../../../inc/djinterp/c/text/text_source.h"  // lines
+#include "../../../../inc/djinterp/tools/dawk/dss.h"      // D_DSS_NO_INDEX
 #include "../../../../inc/djinterp/tools/dawk/ext/check/dext_source.h"  // d_ext_source_generated
-#include "./dline_width.h"                                              // width tables
+#include "./dline_width.h"                                // width tables
 
 
 // D_INTERNAL_DLINE_NUMBER_MAX
@@ -65,7 +65,8 @@ struct dj_internal_line_facts
  * @return `true` if some range holds it, `false` otherwise.
  */
 static
-bool d_internal_in_table(
+bool
+d_internal_in_table(
     const uint32_t (*_table)[2],
     size_t   _count,
     uint32_t _cp
@@ -89,7 +90,8 @@ bool d_internal_in_table(
         }
     }
 
-    return ( (low > 0u) && (_cp <= _table[low - 1u][1]) );
+    return ( (low > 0u)                   &&
+             (_cp <= _table[low - 1u][1]) );
 }
 
 /**
@@ -102,7 +104,8 @@ bool d_internal_in_table(
  *         case the caller consumes one byte.
  */
 static
-size_t d_internal_decode(
+size_t
+d_internal_decode(
     const unsigned char* _text,
     size_t               _length,
     uint32_t*            _cp
@@ -122,24 +125,28 @@ size_t d_internal_decode(
     unsigned char high = 0xBFu;
 
     // the lead fixes the length and the range of the second byte
-    if ( (lead >= 0xC2u) && (lead <= 0xDFu) )
+    if ( (lead >= 0xC2u) &&
+         (lead <= 0xDFu) )
     {
         need = 1u;
     }
-    else if ( (lead >= 0xE0u) && (lead <= 0xEFu) )
+    else if ( (lead >= 0xE0u) &&
+              (lead <= 0xEFu) )
     {
         need = 2u;
         low  = (lead == 0xE0u) ? 0xA0u : 0x80u;
         high = (lead == 0xEDu) ? 0x9Fu : 0xBFu;
     }
-    else if ( (lead >= 0xF0u) && (lead <= 0xF4u) )
+    else if ( (lead >= 0xF0u) &&
+              (lead <= 0xF4u) )
     {
         need = 3u;
         low  = (lead == 0xF0u) ? 0x90u : 0x80u;
         high = (lead == 0xF4u) ? 0x8Fu : 0xBFu;
     }
 
-    if ( (need == 0u) || (_length <= need) )
+    if ( (need == 0u)      ||
+         (_length <= need) )
     {
         return 0u;
     }
@@ -153,7 +160,8 @@ size_t d_internal_decode(
         const unsigned char roof  = (at == 1u) ? high : 0xBFu;
 
         // a continuation outside its range ends the sequence here
-        if ( (next < floor) || (next > roof) )
+        if ( (next < floor) ||
+             (next > roof) )
         {
             return 0u;
         }
@@ -173,7 +181,8 @@ size_t d_internal_decode(
  * @param[in]     _cp     the code point.
  */
 static
-void d_internal_classify(
+void
+d_internal_classify(
     struct dj_internal_line_facts* _facts,
     uint32_t                       _cp
 )
@@ -185,7 +194,8 @@ void d_internal_classify(
         sizeof(d_internal_dline_zero_width[0]);
 
     // a space or a tab leaves a line blank; anything else does not
-    if ( (_cp != ' ') && (_cp != '\t') )
+    if ( (_cp != ' ')  &&
+         (_cp != '\t') )
     {
         _facts->blank = false;
     }
@@ -194,13 +204,17 @@ void d_internal_classify(
     {
         _facts->tab = true;
     }
-    else if ( (_cp < 0x20u) || ( (_cp >= 0x7Fu) && (_cp < 0xA0u) ) )
+    else if ( (_cp < 0x20u)     ||
+              ( (_cp >= 0x7Fu) &&
+                (_cp < 0xA0u) ) )
     {
         _facts->control = true;
     }
     else if (_cp >= 0xA0u)
     {
-        if (d_internal_in_table(d_internal_dline_wide, wide_count, _cp))
+        if (d_internal_in_table(d_internal_dline_wide,
+                                wide_count,
+                                _cp))
         {
             _facts->wide = true;
         }
@@ -223,7 +237,8 @@ void d_internal_classify(
  * @param[out] _facts   receives what the line holds; `cr` is left alone.
  */
 static
-void d_internal_measure(
+void
+d_internal_measure(
     const unsigned char*           _text,
     size_t                         _length,
     struct dj_internal_line_facts* _facts
@@ -237,7 +252,9 @@ void d_internal_measure(
     while (at < _length)
     {
         uint32_t     cp   = 0u;
-        const size_t used = d_internal_decode(_text + at, _length - at, &cp);
+        const size_t used = d_internal_decode(_text + at,
+                                              _length - at,
+                                              &cp);
 
         // one bad byte is one character, so later columns stay honest
         if (used == 0u)
@@ -248,7 +265,8 @@ void d_internal_measure(
         }
         else
         {
-            d_internal_classify(_facts, cp);
+            d_internal_classify(_facts,
+                                cp);
             at += used;
         }
 
@@ -271,17 +289,24 @@ void d_internal_measure(
  * @param[in]     _value  its value.
  */
 static
-void d_internal_number(
+void
+d_internal_number(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     size_t               _value
 )
 {
-    char text[D_INTERNAL_DLINE_NUMBER_MAX];
+    char text[D_INTERNAL_DLINE_NUMBER_MAX] = {0};
 
-    (void)snprintf(text, sizeof(text), "%zu", _value);
-    (void)d_node_set_attribute(_tree, _node, _name, text);
+    (void)snprintf(text,
+                   sizeof(text),
+                   "%zu",
+                   _value);
+    (void)d_node_set_attribute(_tree,
+                               _node,
+                               _name,
+                               text);
 
     return;
 }
@@ -296,7 +321,8 @@ void d_internal_number(
  * @return the `text` node, or `D_DSS_NO_INDEX`.
  */
 static
-uint32_t d_internal_emit_text(
+uint32_t
+d_internal_emit_text(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _text,
@@ -311,7 +337,8 @@ uint32_t d_internal_emit_text(
     {
         if (_text[at] == '\n')
         {
-            if ( (at > 0u) && (_text[at - 1u] == '\r') )
+            if ( (at > 0u)                &&
+                 (_text[at - 1u] == '\r') )
             {
                 ++crlf;
             }
@@ -326,12 +353,14 @@ uint32_t d_internal_emit_text(
     size_t end    = _length;
 
     // the terminators the file ends with, a CR of CRLF passed over
-    while ( (end > 0u) && (_text[end - 1u] == '\n') )
+    while ( (end > 0u)                &&
+            (_text[end - 1u] == '\n') )
     {
         ++finals;
         --end;
 
-        if ( (end > 0u) && (_text[end - 1u] == '\r') )
+        if ( (end > 0u)                &&
+             (_text[end - 1u] == '\r') )
         {
             --end;
         }
@@ -339,7 +368,8 @@ uint32_t d_internal_emit_text(
 
     const char* eol = "none";
 
-    if ( (lf > 0u) && (crlf > 0u) )
+    if ( (lf > 0u)   &&
+         (crlf > 0u) )
     {
         eol = "mixed";
     }
@@ -352,7 +382,9 @@ uint32_t d_internal_emit_text(
         eol = "lf";
     }
 
-    const uint32_t node = d_node_add(_tree, _file, "text");
+    const uint32_t node = d_node_add(_tree,
+                                     _file,
+                                     "text");
 
     if (node == D_DSS_NO_INDEX)
     {
@@ -360,20 +392,36 @@ uint32_t d_internal_emit_text(
     }
 
     if ( (_length >= 3u) &&
-         (memcmp(_text, "\xEF\xBB\xBF", 3u) == 0) )
+         (memcmp(_text,
+                 "\xEF\xBB\xBF",
+                 3u) == 0) )
     {
-        (void)d_node_set_attribute(_tree, node, "bom", NULL);
+        (void)d_node_set_attribute(_tree,
+                                   node,
+                                   "bom",
+                                   NULL);
     }
 
-    (void)d_node_set_attribute(_tree, node, "eol", eol);
-    d_internal_number(_tree, node, "final-newlines", finals);
+    (void)d_node_set_attribute(_tree,
+                               node,
+                               "eol",
+                               eol);
+    d_internal_number(_tree,
+                      node,
+                      "final-newlines",
+                      finals);
 
-    if (d_ext_source_generated(_text, _length))
+    if (d_ext_source_generated(_text,
+                               _length))
     {
-        (void)d_node_set_attribute(_tree, node, "generated", NULL);
+        (void)d_node_set_attribute(_tree,
+                                   node,
+                                   "generated",
+                                   NULL);
     }
 
-    struct dj_node* const text = d_node_at(_tree, node);
+    struct dj_node* const text = d_node_at(_tree,
+                                           node);
 
     text->line         = 1u;
     text->start_column = 1u;
@@ -398,38 +446,49 @@ uint32_t d_internal_emit_text(
  *         the line is no `#include`.
  */
 static
-size_t d_internal_include_end(
+size_t
+d_internal_include_end(
     const char* _bytes,
     size_t      _size
 )
 {
     size_t at = 0u;
 
-    while ( (at < _size) && ( (_bytes[at] == ' ') || (_bytes[at] == '\t') ) )
+    while ( (at < _size)             &&
+            ( (_bytes[at] == ' ')  ||
+              (_bytes[at] == '\t') ) )
     {
         ++at;
     }
 
-    if ( (at >= _size) || (_bytes[at] != '#') )
+    if ( (at >= _size)       ||
+         (_bytes[at] != '#') )
     {
         return 0u;
     }
 
     ++at;
 
-    while ( (at < _size) && ( (_bytes[at] == ' ') || (_bytes[at] == '\t') ) )
+    while ( (at < _size)             &&
+            ( (_bytes[at] == ' ')  ||
+              (_bytes[at] == '\t') ) )
     {
         ++at;
     }
 
-    if ( ((_size - at) < 7u) || (memcmp(_bytes + at, "include", 7u) != 0) )
+    if ( ((_size - at) < 7u) ||
+         (memcmp(_bytes + at,
+                 "include",
+                 7u) != 0) )
     {
         return 0u;
     }
 
     at += 7u;
 
-    while ( (at < _size) && ( (_bytes[at] == ' ') || (_bytes[at] == '\t') ) )
+    while ( (at < _size)             &&
+            ( (_bytes[at] == ' ')  ||
+              (_bytes[at] == '\t') ) )
     {
         ++at;
     }
@@ -447,7 +506,8 @@ size_t d_internal_include_end(
 
     ++at;
 
-    while ( (at < _size) && (_bytes[at] != close) )
+    while ( (at < _size)          &&
+            (_bytes[at] != close) )
     {
         ++at;
     }
@@ -470,14 +530,16 @@ size_t d_internal_include_end(
  * @param[in]     _size   its byte count.
  */
 static
-void d_internal_emit_include(
+void
+d_internal_emit_include(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _bytes,
     size_t               _size
 )
 {
-    const size_t end = d_internal_include_end(_bytes, _size);
+    const size_t end = d_internal_include_end(_bytes,
+                                              _size);
 
     if (end == 0u)
     {
@@ -486,20 +548,27 @@ void d_internal_emit_include(
 
     struct dj_internal_line_facts directive = { 0 };
 
-    d_internal_measure((const unsigned char*)_bytes, end, &directive);
-    d_internal_number(_tree, _node, "directive-length", directive.length);
+    d_internal_measure((const unsigned char*)_bytes,
+                       end,
+                       &directive);
+    d_internal_number(_tree,
+                      _node,
+                      "directive-length",
+                      directive.length);
 
     size_t first = end;
     size_t last  = _size;
 
-    while ( (first < last) &&
-            ( (_bytes[first] == ' ') || (_bytes[first] == '\t') ) )
+    while ( (first < last)              &&
+            ( (_bytes[first] == ' ')  ||
+              (_bytes[first] == '\t') ) )
     {
         ++first;
     }
 
-    while ( (last > first) &&
-            ( (_bytes[last - 1u] == ' ') || (_bytes[last - 1u] == '\t') ) )
+    while ( (last > first)                  &&
+            ( (_bytes[last - 1u] == ' ')  ||
+              (_bytes[last - 1u] == '\t') ) )
     {
         --last;
     }
@@ -512,9 +581,14 @@ void d_internal_emit_include(
     {
         char summary[D_INTERNAL_DLINE_SUMMARY_MAX] = "";
 
-        memcpy(summary, _bytes + first, last - first);
+        memcpy(summary,
+               _bytes + first,
+               last - first);
         summary[last - first] = '\0';
-        (void)d_node_set_attribute(_tree, _node, "summary", summary);
+        (void)d_node_set_attribute(_tree,
+                                   _node,
+                                   "summary",
+                                   summary);
     }
 
     return;
@@ -532,7 +606,8 @@ void d_internal_emit_include(
  * @return the node, or `D_DSS_NO_INDEX`.
  */
 static
-uint32_t d_internal_emit_line(
+uint32_t
+d_internal_emit_line(
     struct dj_node_tree*                 _tree,
     uint32_t                             _parent,
     uint32_t                             _number,
@@ -554,26 +629,38 @@ uint32_t d_internal_emit_line(
         _facts->wide,    _facts->malformed
     };
 
-    const uint32_t node = d_node_add(_tree, _parent, "line");
+    const uint32_t node = d_node_add(_tree,
+                                     _parent,
+                                     "line");
 
     if (node == D_DSS_NO_INDEX)
     {
         return D_DSS_NO_INDEX;
     }
 
-    d_internal_number(_tree, node, "length", _facts->length);
+    d_internal_number(_tree,
+                      node,
+                      "length",
+                      _facts->length);
 
     for (size_t at = 0u; at < (sizeof(names) / sizeof(names[0])); ++at)
     {
         if (holds[at])
         {
-            (void)d_node_set_attribute(_tree, node, names[at], NULL);
+            (void)d_node_set_attribute(_tree,
+                                       node,
+                                       names[at],
+                                       NULL);
         }
     }
 
-    d_internal_emit_include(_tree, node, _bytes, _size);
+    d_internal_emit_include(_tree,
+                            node,
+                            _bytes,
+                            _size);
 
-    struct dj_node* const line = d_node_at(_tree, node);
+    struct dj_node* const line = d_node_at(_tree,
+                                           node);
 
     line->line         = _number;
     line->start_column = 1u;
@@ -581,7 +668,10 @@ uint32_t d_internal_emit_line(
     line->end_column   = (_facts->length > 0u) ? (uint32_t)_facts->length
                                                : 1u;
 
-    (void)d_node_set_text(_tree, node, _bytes, _size);
+    (void)d_node_set_text(_tree,
+                          node,
+                          _bytes,
+                          _size);
 
     return node;
 }
@@ -592,7 +682,8 @@ d_line_build_text
 must be written before any child's, then the lines.  A byte-order mark is the
 text node's fact alone; line 1 is measured from after it, as the lexer reads.
 */
-uint32_t d_line_build_text(
+uint32_t
+d_line_build_text(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _text,
@@ -600,21 +691,25 @@ uint32_t d_line_build_text(
 )
 {
     // parameter validation first
-    if ( (!_tree)                       ||
-         (_file == D_DSS_NO_INDEX)      ||
-         ( (!_text) && (_length > 0u) ) )
+    if ( (!_tree)                  ||
+         (_file == D_DSS_NO_INDEX) ||
+         ( (!_text)       &&
+           (_length > 0u) ) )
     {
         return D_DSS_NO_INDEX;
     }
 
     const bool   bom  = ( (_length >= 3u) &&
-                          (memcmp(_text, "\xEF\xBB\xBF", 3u) == 0) );
+                          (memcmp(_text,
+                                  "\xEF\xBB\xBF",
+                                  3u) == 0) );
     const size_t skip = bom ? 3u : 0u;
 
     // line 1 starts after the mark, as the lexer reads it
     const char* const            body   = (_text) ? (_text + skip) : "";
     struct dj_text_source* const source =
-        d_text_source_borrow(body, _length - skip);
+        d_text_source_borrow(body,
+                             _length - skip);
 
     // the line index is the one allocation; it comes before any node, so a
     // failure leaves the tree as it was
@@ -623,7 +718,10 @@ uint32_t d_line_build_text(
         return D_DSS_NO_INDEX;
     }
 
-    const uint32_t text = d_internal_emit_text(_tree, _file, _text, _length);
+    const uint32_t text = d_internal_emit_text(_tree,
+                                               _file,
+                                               _text,
+                                               _length);
 
     if (text == D_DSS_NO_INDEX)
     {
@@ -639,16 +737,22 @@ uint32_t d_line_build_text(
         size_t start = 0u;
         size_t end   = 0u;
 
-        (void)d_text_source_line(source, number, &start, &end);
+        (void)d_text_source_line(source,
+                                 number,
+                                 &start,
+                                 &end);
 
-        struct dj_internal_line_facts facts;
+        struct dj_internal_line_facts facts = {0};
 
-        memset(&facts, 0, sizeof(facts));
+        memset(&facts,
+               0,
+               sizeof(facts));
 
         size_t content = end;
 
         // a CR that precedes a terminator is the terminator's, not the line's
-        if ( (end < (_length - skip)) && (content > start) &&
+        if ( (end < (_length - skip))     &&
+             (content > start)            &&
              (body[content - 1u] == '\r') )
         {
             facts.cr = true;
@@ -659,8 +763,12 @@ uint32_t d_line_build_text(
                            content - start,
                            &facts);
 
-        if (d_internal_emit_line(_tree, text, (uint32_t)number, &facts,
-                                 body + start, content - start)
+        if (d_internal_emit_line(_tree,
+                                 text,
+                                 (uint32_t)number,
+                                 &facts,
+                                 body + start,
+                                 content - start)
             == D_DSS_NO_INDEX)
         {
             break;
@@ -678,20 +786,24 @@ d_line_build
 split a long line in two and number every later line wrong, and long lines are
 exactly what this extension exists to measure.
 */
-uint32_t d_line_build(
+uint32_t
+d_line_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 )
 {
     // parameter validation first
-    if ( (!_tree) || (!_path) || (_file == D_DSS_NO_INDEX) )
+    if ( (!_tree)                  ||
+         (!_path)                  ||
+         (_file == D_DSS_NO_INDEX) )
     {
         return D_DSS_NO_INDEX;
     }
 
     size_t      length = 0u;
-    char* const bytes  = d_text_read(_path, &length);
+    char* const bytes  = d_text_read(_path,
+                                     &length);
 
     // a file that cannot be read has no text layer
     if (!bytes)
@@ -699,7 +811,10 @@ uint32_t d_line_build(
         return D_DSS_NO_INDEX;
     }
 
-    const uint32_t text = d_line_build_text(_tree, _file, bytes, length);
+    const uint32_t text = d_line_build_text(_tree,
+                                            _file,
+                                            bytes,
+                                            length);
 
     free(bytes);
 

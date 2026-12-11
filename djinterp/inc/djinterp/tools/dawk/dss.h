@@ -316,11 +316,13 @@ struct dj_dss_sheet;
 
 // 2.1    Parsing
 //------------------------------------------------------------------------------
-struct dj_dss_sheet* d_dss_parse(
+struct dj_dss_sheet*
+d_dss_parse(
     const char*          _text,
     size_t               _length,
     struct dj_dss_error* _out_error
 );
+
 /**
  * @brief Parses a sheet in a chosen dialect.
  *
@@ -330,12 +332,14 @@ struct dj_dss_sheet* d_dss_parse(
  * @param[out] _out_error  receives the first error; may be `NULL`.
  * @return the sheet, or `NULL` on the first syntax error.
  */
-struct dj_dss_sheet* d_dss_parse_ex(
+struct dj_dss_sheet*
+d_dss_parse_ex(
     const char*                  _text,
     size_t                       _length,
     const struct dj_dss_options* _options,
     struct dj_dss_error*         _out_error
 );
+
 /**
  * @brief Names every type, attribute, pseudo-class and property of a sheet in
  *        a shared symbol table.
@@ -347,72 +351,103 @@ struct dj_dss_sheet* d_dss_parse_ex(
  * @param[in,out] _symbols  the table; the sheet borrows it.
  * @return `true` on success, `false` if the table could not grow.
  */
-bool d_dss_bind(
-    struct dj_dss_sheet*    _sheet,
+bool
+d_dss_bind(
+    struct dj_dss_sheet*   _sheet,
     struct dj_text_intern* _symbols
 );
-struct dj_text_intern* d_dss_symbols(
+
+struct dj_text_intern*
+d_dss_symbols(
     const struct dj_dss_sheet* _sheet
 );
-void d_dss_free(
+
+void
+d_dss_free(
     struct dj_dss_sheet* _sheet
 );
+
 // what the parser accepted but warns about; see dj_dss_warning
-size_t d_dss_warning_count(
+size_t
+d_dss_warning_count(
     const struct dj_dss_sheet* _sheet
 );
-const struct dj_dss_warning* d_dss_warning_at(
+
+const struct dj_dss_warning*
+d_dss_warning_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 );
 
 // 2.2    Inspection
 //------------------------------------------------------------------------------
-size_t d_dss_rule_count(
+size_t
+d_dss_rule_count(
     const struct dj_dss_sheet* _sheet
 );
-const struct dj_dss_rule* d_dss_rule_at(
+
+const struct dj_dss_rule*
+d_dss_rule_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 );
-size_t d_dss_at_rule_count(
+
+size_t
+d_dss_at_rule_count(
     const struct dj_dss_sheet* _sheet
 );
-const struct dj_dss_at_rule* d_dss_at_rule_at(
+
+const struct dj_dss_at_rule*
+d_dss_at_rule_at(
     const struct dj_dss_sheet* _sheet,
     size_t                     _at
 );
-const struct dj_dss_selector* d_dss_selector_at(
-    const struct dj_dss_sheet* _sheet,
-    uint32_t                   _at
-);
-const struct dj_dss_compound* d_dss_compound_at(
-    const struct dj_dss_sheet* _sheet,
-    uint32_t                   _at
-);
-const struct dj_dss_step* d_dss_step_at(
-    const struct dj_dss_sheet* _sheet,
-    uint32_t                   _at
-);
-const struct dj_dss_simple* d_dss_simple_at(
-    const struct dj_dss_sheet* _sheet,
-    uint32_t                   _at
-);
-const struct dj_dss_declaration* d_dss_declaration_at(
-    const struct dj_dss_sheet* _sheet,
-    uint32_t                   _at
-);
-const struct dj_dss_value* d_dss_value_at(
+
+const struct dj_dss_selector*
+d_dss_selector_at(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _at
 );
 
-bool d_dss_set_rule_layer(
+const struct dj_dss_compound*
+d_dss_compound_at(
+    const struct dj_dss_sheet* _sheet,
+    uint32_t                   _at
+);
+
+const struct dj_dss_step*
+d_dss_step_at(
+    const struct dj_dss_sheet* _sheet,
+    uint32_t                   _at
+);
+
+const struct dj_dss_simple*
+d_dss_simple_at(
+    const struct dj_dss_sheet* _sheet,
+    uint32_t                   _at
+);
+
+const struct dj_dss_declaration*
+d_dss_declaration_at(
+    const struct dj_dss_sheet* _sheet,
+    uint32_t                   _at
+);
+
+const struct dj_dss_value*
+d_dss_value_at(
+    const struct dj_dss_sheet* _sheet,
+    uint32_t                   _at
+);
+
+bool
+d_dss_set_rule_layer(
     struct dj_dss_sheet* _sheet,
     size_t               _at,
     uint32_t             _layer
 );
-bool d_dss_outranks(
+
+bool
+d_dss_outranks(
     const struct dj_dss_sheet* _sheet,
     size_t                     _a,
     size_t                     _b
@@ -420,7 +455,8 @@ bool d_dss_outranks(
 
 // 2.3    Text
 //------------------------------------------------------------------------------
-const char* d_dss_text(
+const char*
+d_dss_text(
     const struct dj_dss_sheet* _sheet,
     uint32_t                   _id
 );

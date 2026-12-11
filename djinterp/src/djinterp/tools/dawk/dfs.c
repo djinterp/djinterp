@@ -48,14 +48,17 @@ d_internal_names_add
 holds for itself and its parent: a walk that took those would never end.
 */
 static
-bool d_internal_names_add(
+bool
+d_internal_names_add(
     struct dj_internal_names* _names,
     const char*               _name
 )
 {
     // the two navigation entries are not contents
-    if ( (strcmp(_name, ".")  == 0) ||
-         (strcmp(_name, "..") == 0) )
+    if ( (strcmp(_name,
+                 ".")  == 0) ||
+         (strcmp(_name,
+                 "..") == 0) )
     {
         return true;
     }
@@ -88,7 +91,9 @@ bool d_internal_names_add(
         return false;
     }
 
-    memcpy(copy, _name, length + 1u);
+    memcpy(copy,
+           _name,
+           length + 1u);
 
     _names->items[_names->count] = copy;
     ++_names->count;
@@ -101,7 +106,8 @@ d_fs_names_free
   Releases each name and then the array, which is the order they were made in
 reversed.
 */
-void d_fs_names_free(
+void
+d_fs_names_free(
     char** _names,
     size_t _count
 )
@@ -156,13 +162,15 @@ separator, and `*`. The separator is added only where the directory's own
 spelling does not end in one. The caller has seen that the path is not empty.
 */
 static
-char* d_internal_search_pattern(
+char*
+d_internal_search_pattern(
     const char* _directory
 )
 {
     const size_t length    = strlen(_directory);
     const char   last      = _directory[length - 1u];
-    const bool   separated = ( (last == '/') || (last == '\\') );
+    const bool   separated = ( (last == '/')  ||
+                               (last == '\\') );
 
     char* const pattern = malloc(length + 3u);
 
@@ -171,8 +179,12 @@ char* d_internal_search_pattern(
         return NULL;
     }
 
-    memcpy(pattern, _directory, length);
-    memcpy(pattern + length, separated ? "*" : "/*", separated ? 2u : 3u);
+    memcpy(pattern,
+           _directory,
+           length);
+    memcpy(pattern + length,
+           separated ? "*" : "/*",
+           separated ? 2u : 3u);
 
     return pattern;
 }
@@ -184,7 +196,8 @@ rest one call at a time. A drive's root may hold nothing at all, not even
 `.`, and the search then fails with "file not found": that is a directory
 read, holding nothing.
 */
-bool d_fs_names(
+bool
+d_fs_names(
     const char* _directory,
     char***     _names,
     size_t*     _count
@@ -210,7 +223,8 @@ bool d_fs_names(
     }
 
     WIN32_FIND_DATAA found  = { 0 };
-    const HANDLE     search = FindFirstFileA(pattern, &found);
+    const HANDLE     search = FindFirstFileA(pattern,
+                                             &found);
 
     free(pattern);
 
@@ -220,20 +234,24 @@ bool d_fs_names(
     }
 
     struct dj_internal_names names = { NULL, 0u, 0u };
-    bool                    ok    = true;
+    bool                     ok    = true;
 
     // the first entry came with the search itself
     do
     {
-        ok = d_internal_names_add(&names, found.cFileName);
+        ok = d_internal_names_add(&names,
+                                  found.cFileName);
     }
-    while ( (ok) && (FindNextFileA(search, &found) != 0) );
+    while ( (ok)                         &&
+            (FindNextFileA(search,
+                           &found) != 0) );
 
     (void)FindClose(search);
 
     if (!ok)
     {
-        d_fs_names_free(names.items, names.count);
+        d_fs_names_free(names.items,
+                        names.count);
 
         return false;
     }
@@ -250,7 +268,8 @@ d_fs_full_path
 system writes into a buffer the caller sizes. The system makes the name from
 the spelling and the current directory, and does not look the path up.
 */
-char* d_fs_full_path(
+char*
+d_fs_full_path(
     const char* _path
 )
 {
@@ -262,7 +281,10 @@ char* d_fs_full_path(
     }
 
     // with no buffer, the answer is the size one needs, terminator included
-    const DWORD needed = GetFullPathNameA(_path, 0u, NULL, NULL);
+    const DWORD needed = GetFullPathNameA(_path,
+                                          0u,
+                                          NULL,
+                                          NULL);
 
     if (needed == 0u)
     {
@@ -277,7 +299,10 @@ char* d_fs_full_path(
     }
 
     // with one, it is the length written, terminator excluded
-    const DWORD written = GetFullPathNameA(_path, needed, full, NULL);
+    const DWORD written = GetFullPathNameA(_path,
+                                           needed,
+                                           full,
+                                           NULL);
 
     if ( (written == 0u) ||
          (written >= needed) )
@@ -295,7 +320,8 @@ d_fs_path_normalize
   Windows: `\` and `/` both separate, and the tools split on `/` alone, so
 every `\` is rewritten. No name on Windows can hold either.
 */
-void d_fs_path_normalize(
+void
+d_fs_path_normalize(
     char* _path
 )
 {
@@ -322,11 +348,13 @@ d_internal_make_one
   Windows: CreateDirectoryA. A directory there already is as good as one made.
 */
 static
-bool d_internal_make_one(
+bool
+d_internal_make_one(
     const char* _path
 )
 {
-    (void)CreateDirectoryA(_path, NULL);
+    (void)CreateDirectoryA(_path,
+                           NULL);
 
     return (d_fs_kind_of(_path) == D_FS_KIND_DIRECTORY);
 }
@@ -351,7 +379,8 @@ d_fs_kind_of(
 
     struct stat information = { 0 };
 
-    if (stat(_path, &information) != 0)
+    if (stat(_path,
+             &information) != 0)
     {
         return D_FS_KIND_NONE;
     }
@@ -365,7 +394,8 @@ d_fs_names
   POSIX: readdir until it has no more. A name is copied as it is read, since
 the entry it is read from is the stream's and is overwritten by the next.
 */
-bool d_fs_names(
+bool
+d_fs_names(
     const char* _directory,
     char***     _names,
     size_t*     _count
@@ -390,20 +420,23 @@ bool d_fs_names(
     }
 
     struct dj_internal_names names = { NULL, 0u, 0u };
-    bool                    ok    = true;
+    bool                     ok    = true;
 
     for (const struct dirent* entry = readdir(stream);
-         (ok) && (entry);
+         ( (ok)    &&
+           (entry) );
          entry = readdir(stream))
     {
-        ok = d_internal_names_add(&names, entry->d_name);
+        ok = d_internal_names_add(&names,
+                                  entry->d_name);
     }
 
     (void)closedir(stream);
 
     if (!ok)
     {
-        d_fs_names_free(names.items, names.count);
+        d_fs_names_free(names.items,
+                        names.count);
 
         return false;
     }
@@ -419,7 +452,8 @@ d_fs_full_path
   POSIX: realpath with no buffer, which allocates what the name needs, so no
 limit on a path's length is assumed here.
 */
-char* d_fs_full_path(
+char*
+d_fs_full_path(
     const char* _path
 )
 {
@@ -429,7 +463,8 @@ char* d_fs_full_path(
         return NULL;
     }
 
-    return realpath(_path, NULL);
+    return realpath(_path,
+                    NULL);
 }
 
 /*
@@ -437,7 +472,8 @@ d_fs_path_normalize
   POSIX: nothing to do. `/` is the one separator, and `\` is a character a
 name may hold.
 */
-void d_fs_path_normalize(
+void
+d_fs_path_normalize(
     char* _path
 )
 {
@@ -456,11 +492,13 @@ d_internal_make_one
 as good as one made.
 */
 static
-bool d_internal_make_one(
+bool
+d_internal_make_one(
     const char* _path
 )
 {
-    (void)mkdir(_path, 0777);
+    (void)mkdir(_path,
+                0777);
 
     return (d_fs_kind_of(_path) == D_FS_KIND_DIRECTORY);
 }
@@ -472,7 +510,8 @@ d_fs_make_directory
   Makes each directory on the way down, from the first that holds a name: a
 root, `/` or a drive's `C:/`, is there to begin with.
 */
-bool d_fs_make_directory(
+bool
+d_fs_make_directory(
     const char* _path
 )
 {
@@ -497,19 +536,23 @@ bool d_fs_make_directory(
         return false;
     }
 
-    memcpy(path, _path, length + 1u);
+    memcpy(path,
+           _path,
+           length + 1u);
 
     bool ok = true;
 
-    for (size_t at = 1u; (ok) && (at < length); ++at)
+    for (size_t at = 1u; ( (ok)          &&
+                           (at < length) ); ++at)
     {
-        const bool separates = (path[at] == '/') ||
-                               ( (d_internal_backslash) &&
-                                 (path[at] == '\\') );
-        const bool doubled   = (path[at - 1u] == '/') ||
-                               ( (d_internal_backslash) &&
-                                 (path[at - 1u] == '\\') );
-        const bool root      = (at == 2u) && (path[1] == ':');
+        const bool separates = ( (path[at] == '/')      ||
+                                 ( (d_internal_backslash) &&
+                                   (path[at] == '\\') ) );
+        const bool doubled   = ( (path[at - 1u] == '/')      ||
+                                 ( (d_internal_backslash)  &&
+                                   (path[at - 1u] == '\\') ) );
+        const bool root      = ( (at == 2u)       &&
+                                 (path[1] == ':') );
 
         // each parent in turn, past a root and a doubled separator
         if ( (separates) &&
@@ -524,7 +567,8 @@ bool d_fs_make_directory(
         }
     }
 
-    ok = ok && d_internal_make_one(path);
+    ok = ( (ok)                        &&
+           (d_internal_make_one(path)) );
     free(path);
 
     return ok;
@@ -535,7 +579,8 @@ d_fs_make_parent
   The path up to its last separator, made a directory; a name with no
 separator before it is in the directory the process is in, which is there.
 */
-bool d_fs_make_parent(
+bool
+d_fs_make_parent(
     const char* _path
 )
 {
@@ -550,8 +595,9 @@ bool d_fs_make_parent(
     for (size_t at = 0; _path[at] != '\0'; ++at)
     {
         // the last separator ends the directory
-        if ( (_path[at] == '/') ||
-             ( (d_internal_backslash) && (_path[at] == '\\') ) )
+        if ( (_path[at] == '/')      ||
+             ( (d_internal_backslash) &&
+               (_path[at] == '\\') ) )
         {
             last = at;
         }
@@ -570,7 +616,9 @@ bool d_fs_make_parent(
         return false;
     }
 
-    memcpy(directory, _path, last);
+    memcpy(directory,
+           _path,
+           last);
     directory[last] = '\0';
 
     const bool ok = d_fs_make_directory(directory);

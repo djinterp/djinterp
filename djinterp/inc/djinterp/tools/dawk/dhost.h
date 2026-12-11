@@ -59,14 +59,15 @@ TABLE OF CONTENTS
 #include "./dvalue.h"  // dj_awk_value
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The callback a host function is, and the descriptor that names it.
+// the callback a host function is, and the descriptor that names it.
 
 // 1.1    Hook types
 //------------------------------------------------------------------------------
@@ -96,14 +97,14 @@ typedef bool
 // implementation may index its arguments without checking the count.
 struct dj_awk_host_function
 {
-    const char*   name;   // the name a program calls it by
-    size_t        least;  // the fewest arguments it takes
-    size_t        most;   // the most arguments it takes
+    const char*    name;   // the name a program calls it by
+    size_t         least;  // the fewest arguments it takes
+    size_t         most;   // the most arguments it takes
     dj_awk_fn_host call;   // the implementation
 };
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DHOST_H
