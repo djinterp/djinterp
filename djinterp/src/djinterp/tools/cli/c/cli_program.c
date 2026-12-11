@@ -29,7 +29,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -40,7 +40,7 @@
 #include <stdio.h>    // snprintf, vsnprintf
 #include <stdlib.h>   // the hooks' malloc, realloc and free
 #include <string.h>   // memchr, memcpy, strchr, strcmp, strlen, strncmp,
-                      // strpbrk, strrchr
+                      // strpbrk
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
@@ -4138,8 +4138,8 @@ d_cli_internal_ending(
 
 /**
  * @brief The name a program that could not be made goes by: its parser's,
- *        or, where the parser has none, the last part of `argv[0]`, less
- *        any `.exe`, as the grammar names a program.
+ *        or, where the parser has none, the last part of `argv[0]`; on
+ *        Windows less any `.exe`, as the grammar names a program.
  *
  * @param[in]  _program  the program.
  * @param[in]  _argc     the argument count.
@@ -4165,27 +4165,13 @@ d_cli_internal_unmade_name(
          (_argv != NULL)       &&
          (_argv[0] != NULL) )
     {
-        const char* const slash = strrchr(_argv[0],
-                                          '/');
-        const char* const back  = strrchr(_argv[0],
-                                          '\\');
-        const char* const last  = ( (back != NULL) &&
-                                    ( (slash == NULL) ||
-                                      (back > slash) ) ) ? back : slash;
+        const char* const last = d_cli_internal_directory_end(_argv[0]);
 
         name = (last != NULL) ? (last + 1) : _argv[0];
     }
 
     name     = (name != NULL) ? name : "";
-    *_length = strlen(name);
-
-    // less any .exe
-    if ( (*_length > 4u) &&
-         (strcmp(name + *_length - 4u,
-                 ".exe") == 0) )
-    {
-        *_length -= 4u;
-    }
+    *_length = d_cli_internal_stem_length(name);
 
     return name;
 }

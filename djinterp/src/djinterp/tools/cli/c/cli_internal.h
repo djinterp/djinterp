@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,6 +37,8 @@ TABLE OF CONTENTS
          2.  d_cli_internal_main_arguments
     4.  The program's file
          1.  d_cli_internal_executable
+         2.  d_cli_internal_directory_end
+         3.  d_cli_internal_stem_length
     5.  Modules
          1.  d_cli_internal_module_open
          2.  d_cli_internal_module_entry
@@ -217,6 +219,35 @@ int
 d_cli_internal_executable(
     const char* _argv0,
     char**      _path
+);
+
+// 1.4.2
+// d_cli_internal_directory_end
+/**
+ * @brief Where the directory part of a path ends: its last `/`, or on
+ *        Windows its last `/` or `\\`, whichever is later. Elsewhere a
+ *        `\\` is part of a name, as any other character is.
+ *
+ * @param[in] _path  the path.
+ * @return the separator, or NULL when the path has none.
+ */
+const char*
+d_cli_internal_directory_end(
+    const char* _path
+);
+
+// 1.4.3
+// d_cli_internal_stem_length
+/**
+ * @brief How much of a program's file name names the program: all of it,
+ *        less `.exe` in any case on Windows.
+ *
+ * @param[in] _file  the file's name, without its directory.
+ * @return the length.
+ */
+size_t
+d_cli_internal_stem_length(
+    const char* _file
 );
 
 // 1.5    Modules

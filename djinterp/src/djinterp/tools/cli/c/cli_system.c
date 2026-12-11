@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
@@ -35,7 +35,7 @@
 #include <stdio.h>    // stdin, stdout, stderr, fwrite, fflush
 #include <stdlib.h>   // __argc and __argv on Windows, and the hooks' malloc,
                       // realloc and free
-#include <string.h>   // memcpy, strcmp, strlen, strchr
+#include <string.h>   // memcpy, strcmp, strlen, strchr, strrchr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
@@ -1402,6 +1402,80 @@ d_cli_internal_executable(
     return d_cli_internal_executable_system(_path);
 #endif
 }
+
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+
+/*
+d_cli_internal_directory_end
+  Both separators Windows takes, `/` and `\`: the later of the two.
+*/
+const char*
+d_cli_internal_directory_end(
+    const char* _path
+)
+{
+    const char* const slash = strrchr(_path,
+                                      '/');
+    const char* const back  = strrchr(_path,
+                                      '\\');
+
+    return ( (back != NULL) &&
+             ( (slash == NULL) ||
+               (back > slash) ) )
+           ? back
+           : slash;
+}
+
+/*
+d_cli_internal_stem_length
+  The last four bytes against `.exe`, each letter folded to lower case, as
+Windows matches a file's name without regard to case.
+*/
+size_t
+d_cli_internal_stem_length(
+    const char* _file
+)
+{
+    const size_t length = strlen(_file);
+
+    // `.exe`, in any case, is not part of the name
+    return ( (length > 4u)                          &&
+             (_file[length - 4u] == '.')            &&
+             ( (_file[length - 3u] | 0x20) == 'e' ) &&
+             ( (_file[length - 2u] | 0x20) == 'x' ) &&
+             ( (_file[length - 1u] | 0x20) == 'e' ) )
+           ? (length - 4u)
+           : length;
+}
+
+#else
+
+/*
+d_cli_internal_directory_end
+  POSIX's one separator, `/`.
+*/
+const char*
+d_cli_internal_directory_end(
+    const char* _path
+)
+{
+    return strrchr(_path,
+                   '/');
+}
+
+/*
+d_cli_internal_stem_length
+  The whole name: no suffix marks a program's file here.
+*/
+size_t
+d_cli_internal_stem_length(
+    const char* _file
+)
+{
+    return strlen(_file);
+}
+
+#endif  // D_ENV_IS_OS_WINDOWS
 
 // 1.5    Modules
 //------------------------------------------------------------------------------

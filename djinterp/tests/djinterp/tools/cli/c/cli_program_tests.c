@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_program_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./cli_program_tests.h"  // corresponding header
 // std
@@ -2469,13 +2469,34 @@ d_tests_cli_making_contexts(void)
     return held;
 }
 
+// D_TESTS_CLI_UNNAMED_ARGV0
+//   constant: the first argument of a program whose parser has no name, in
+// a directory and with `.exe`, written as the platform writes a path.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_UNNAMED_ARGV0 "C:\\tools\\prog.EXE"
+#else
+    #define D_TESTS_CLI_UNNAMED_ARGV0 "/opt/x/a\\prog.exe"
+#endif  // D_ENV_IS_OS_WINDOWS
+
+// D_TESTS_CLI_UNNAMED_NAME
+//   constant: the name D_TESTS_CLI_UNNAMED_ARGV0 gives a program that could
+// not be made: on Windows less its directories and `.exe`; elsewhere less
+// its directories only, a backslash being part of a name there.
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+    #define D_TESTS_CLI_UNNAMED_NAME "prog"
+#else
+    #define D_TESTS_CLI_UNNAMED_NAME "a\\prog.exe"
+#endif  // D_ENV_IS_OS_WINDOWS
+
 /**
  * @brief A program whose making fails - its `-v` defined before the kit's
  *        - made with flags: its run is trouble, says why in the shape the
- *        flags ask for, and keeps why.
+ *        flags ask for, under the name it goes by, and keeps why.
  *
  * @param[in] _tag       the case's tag.
  * @param[in] _flags     D_CLI_PROGRAM_* flags.
+ * @param[in] _name      the parser's name; "" for none.
+ * @param[in] _argv0     the run's first argument.
  * @param[in] _expected  what the run must write to the error output.
  * @return whether it held.
  */
@@ -2484,11 +2505,13 @@ bool
 d_tests_cli_failed_making(
     const char* _tag,
     uint32_t    _flags,
+    const char* _name,
+    const char* _argv0,
     const char* _expected
 )
 {
-    static const char* const argv[]  = { "prog", "--help", NULL };
-    struct dj_cli_program    program = {0};
+    const char* const     argv[]  = { _argv0, "--help", NULL };
+    struct dj_cli_program program = {0};
 
     memset(&program,
            0,
@@ -2498,7 +2521,7 @@ d_tests_cli_failed_making(
 
     (void)d_arg_parser_init(&parser,
                             "a probe of the kit",
-                            "prog");
+                            _name);
     (void)d_arg_command_add_flag(&parser.command,
                                  "-v",
                                  "a flag of the program's own");
@@ -2543,7 +2566,8 @@ d_tests_cli_failed_making(
 }
 
 /**
- * @brief A program whose making fails: its run is trouble, and says why.
+ * @brief A program whose making fails: its run is trouble, and says why,
+ *        under its parser's name, or, without one, its file's.
  *
  * @return whether it held.
  */
@@ -2551,11 +2575,25 @@ static
 bool
 d_tests_cli_making_failed(void)
 {
-    return d_tests_cli_failed_making("M14",
-                                     D_CLI_PROGRAM_COMMANDS,
-                                     "prog: error: cannot add "
-                                     "'-v,--verbose': short name '-v' "
-                                     "already used by '-v'\n");
+    const bool held =
+        d_tests_cli_failed_making("M14",
+                                  D_CLI_PROGRAM_COMMANDS,
+                                  "prog",
+                                  "prog",
+                                  "prog: error: cannot add "
+                                  "'-v,--verbose': short name '-v' "
+                                  "already used by '-v'\n");
+
+    // a parser without a name: the program goes by its file's
+    return ( (d_tests_cli_failed_making("M15",
+                                        D_CLI_PROGRAM_COMMANDS,
+                                        "",
+                                        D_TESTS_CLI_UNNAMED_ARGV0,
+                                        D_TESTS_CLI_UNNAMED_NAME
+                                        ": error: cannot add "
+                                        "'-v,--verbose': short name '-v' "
+                                        "already used by '-v'\n")) &&
+             (held) );
 }
 
 /*
@@ -2569,7 +2607,8 @@ the contexts.
     after the program's own, and not again
   - A program without a version has no `--version`; one without
     D_CLI_PROGRAM_COMMANDS gets no standard commands
-  - A program whose making fails: its run is trouble, and says why
+  - A program whose making fails: its run is trouble, and says why, under its
+    parser's name, or, without one, its file's
   - the contexts a program is given: released with the program, at once when the
     command could not be made or the program is NULL, and when work replaces
     work
@@ -3408,7 +3447,7 @@ d_tests_cli_program_arguments(void)
 {
     static const char* const argv[] = { "prog", "a", NULL };
     size_t                   again  = 0u;
-    const bool               held   =
+    bool                     held   =
         D_TESTS_CLI_CHECK(( (d_tests_cli_taken_again(2,
                                                      argv,
                                                      &again)) &&
@@ -3962,6 +4001,8 @@ d_tests_cli_program_plain(void)
     return ( (d_tests_cli_failed_making("Q16",
                                         D_CLI_PROGRAM_COMMANDS |
                                         D_CLI_PROGRAM_PLAIN_ERRORS,
+                                        "prog",
+                                        "prog",
                                         "prog: cannot add '-v,--verbose': "
                                         "short name '-v' already used by "
                                         "'-v'\n")) &&

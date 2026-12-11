@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_plugin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_plugin.h"  // corresponding header
 // std
@@ -29,8 +29,7 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdlib.h>   // the hooks' malloc, realloc and free
-#include <string.h>   // memcpy, memset, strchr, strcmp, strlen, strncmp,
-                      // strrchr
+#include <string.h>   // memcpy, memset, strchr, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode
@@ -74,94 +73,6 @@ d_cli_executable_path(
 //==============================================================================
 // 2.  FINDING
 //==============================================================================
-
-#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
-
-/**
- * @brief Where the directory part of a path ends: its last `/` or its last
- *        `\\`, whichever is later.
- *
- * @param[in] _path  the path.
- * @return the separator, or NULL when the path has none.
- */
-static
-const char*
-d_cli_internal_directory_end(
-    const char* _path
-)
-{
-    const char* const slash = strrchr(_path,
-                                      '/');
-    const char* const back  = strrchr(_path,
-                                      '\\');
-
-    return ( (back != NULL) &&
-             ( (slash == NULL) ||
-               (back > slash) ) )
-           ? back
-           : slash;
-}
-
-/**
- * @brief How much of a program's file name the tag is taken from: all of
- *        it, less `.exe` in any case.
- *
- * @param[in] _file  the file's name, without its directory.
- * @return the length.
- */
-static
-size_t
-d_cli_internal_stem_length(
-    const char* _file
-)
-{
-    const size_t length = strlen(_file);
-
-    // `.exe`, in any case, is not part of the tag
-    return ( (length > 4u)                          &&
-             (_file[length - 4u] == '.')            &&
-             ( (_file[length - 3u] | 0x20) == 'e' ) &&
-             ( (_file[length - 2u] | 0x20) == 'x' ) &&
-             ( (_file[length - 1u] | 0x20) == 'e' ) )
-           ? (length - 4u)
-           : length;
-}
-
-#else
-
-/**
- * @brief Where the directory part of a path ends: its last `/`.
- *
- * @param[in] _path  the path.
- * @return the separator, or NULL when the path has none.
- */
-static
-const char*
-d_cli_internal_directory_end(
-    const char* _path
-)
-{
-    return strrchr(_path,
-                   '/');
-}
-
-/**
- * @brief How much of a program's file name the tag is taken from: all of
- *        it.
- *
- * @param[in] _file  the file's name, without its directory.
- * @return the length.
- */
-static
-size_t
-d_cli_internal_stem_length(
-    const char* _file
-)
-{
-    return strlen(_file);
-}
-
-#endif  // D_ENV_IS_OS_WINDOWS
 
 /**
  * @brief How much of a path names its directory: up to its last separator,

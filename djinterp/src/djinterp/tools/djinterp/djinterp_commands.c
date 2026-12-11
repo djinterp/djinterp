@@ -38,7 +38,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -54,6 +54,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's djin
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create_parents
+#include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname
 #include "../../../../inc/djinterp/c/log/log.h"  // the log's djin
 #include "../../../../inc/djinterp/modules/interp/c/djin.h"  // the records
 #include "../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // as facts
@@ -2178,7 +2179,9 @@ d_internal_djinterp_section(
 }
 
 /**
- * @brief Makes the folder the user's file is in, where it is not there yet.
+ * @brief Makes the folder the user's file is in, where it is not there yet:
+ *        the path's directory as the platform's paths say it (file_path.h),
+ *        so that `\\` separates on Windows only.
  *
  * @param[in] _path  the file's path.
  * @return 0, also for a path with no folder or a folder whose name does not
@@ -2190,29 +2193,17 @@ d_internal_djinterp_folder(
     const char* _path
 )
 {
-    size_t size = strlen(_path);
-
-    // back to the last separator
-    while ( (size > 0u)               &&
-            (_path[size - 1u] != '/') &&
-            (_path[size - 1u] != '\\') )
-    {
-        --size;
-    }
-
     char folder[D_INTERNAL_DJINTERP_ROOM] = {0};
 
-    // no folder, or one whose name does not fit
-    if ( (size <= 1u) ||
-         (size >= sizeof(folder)) )
+    // no folder (a bare name's is "."), or one whose name does not fit
+    if ( (d_path_dirname(_path,
+                         folder,
+                         sizeof(folder)) == NULL) ||
+         ( (folder[0] == '.') &&
+           (folder[1] == '\0') ) )
     {
         return 0;
     }
-
-    memcpy(folder,
-           _path,
-           size - 1u);
-    folder[size - 1u] = '\0';
 
     return (d_dir_create_parents(folder,
                                  0755u) == 0) ? 0 : errno;
