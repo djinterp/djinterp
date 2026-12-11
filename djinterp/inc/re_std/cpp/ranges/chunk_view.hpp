@@ -148,7 +148,7 @@ public:
               m_base_end(_base_end),
               m_n(_n)
         {
-            compute_chunk_end();
+            m_compute_chunk_end();
         }
 
         RE_STD_CONSTEXPR iterator_t<View>
@@ -173,7 +173,7 @@ public:
         operator++()
         {
             m_start = m_chunk_end;
-            compute_chunk_end();
+            m_compute_chunk_end();
             return *this;
         }
 
@@ -249,7 +249,7 @@ public:
             }
 
             // recompute chunk_end for the new start.
-            compute_chunk_end();
+            m_compute_chunk_end();
             return *this;
         }
 
@@ -341,7 +341,7 @@ public:
         //   function: advances m_chunk_end from m_start by up to
         // m_n positions, stopping at m_base_end.
         void
-        compute_chunk_end()
+        m_compute_chunk_end()
         {
             m_chunk_end = m_start;
             for (difference_type _k = m_n;
@@ -501,14 +501,14 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
 {
     RE_STD_CONSTEXPR
     chunk_closure()
-        : count()
+        : m_count()
     {}
 
     RE_STD_CONSTEXPR explicit
     chunk_closure(
         N _n
     )
-        : count(_n)
+        : m_count(_n)
     {}
 
     template<typename R>
@@ -524,11 +524,11 @@ struct chunk_closure : range_adaptor_closure<chunk_closure<N> >
                           >::difference_type             diff_type;
         return chunk_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(count)
+            static_cast<diff_type>(m_count)
         );
     }
 
-    N count;
+    N m_count;
 };
 
 }  // internal

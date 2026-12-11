@@ -181,7 +181,7 @@ public:
               m_inner(),
               m_parent(_parent)
         {
-            satisfy();
+            m_satisfy();
         }
 
         // operator*
@@ -199,12 +199,12 @@ public:
         iterator&
         operator++()
         {
-            inner_range& inner = _current_inner(is_ref_inner_t());
+            inner_range& inner = m_current_inner(is_ref_inner_t());
             ++m_inner;
             if (m_inner == re_std::end(inner))
             {
                 ++m_outer;
-                satisfy();
+                m_satisfy();
             }
 
             return *this;
@@ -216,43 +216,6 @@ public:
             iterator tmp = *this;
             ++(*this);
             return tmp;
-        }
-
-        // _back_up_to_non_empty
-        //   function: steps m_outer backward (one position at a time)
-        // until it lands on an outer whose inner range is non-empty.
-        // For each step, re-materialises the prvalue cache (if
-        // applicable). On exit, m_inner is positioned at the last
-        // element of the chosen inner range (one before end).
-        //
-        //   Precondition: the caller has already confirmed that
-        // m_outer is not at the base begin (else there is nothing
-        // to back up to — UB). For the at-outer-end case the caller
-        // must pass m_outer in its past-end state; this function
-        // does the first --m_outer.
-        void
-        _back_up_to_non_empty()
-        {
-            // step back through outers, skipping empty inners.
-            while (true)
-            {
-                --m_outer;
-                _materialize_inner(is_ref_inner_t());
-                inner_range& inner = _current_inner(is_ref_inner_t());
-                iterator_t<inner_range> inner_begin = re_std::begin(inner);
-                iterator_t<inner_range> inner_end   = re_std::end(inner);
-                if (inner_begin != inner_end)
-                {
-                    // non-empty — position at last element.
-                    m_inner = inner_end;
-                    --m_inner;
-                    return;
-                }
-
-                // else: empty inner — continue backing up. The
-                // caller is responsible for not letting us run off
-                // the front of the outer range.
-            }
         }
 
         // operator-- (pre, bidirectional path)
@@ -276,15 +239,15 @@ public:
             // case (a): past-end. Back up.
             if (m_outer == outer_end)
             {
-                _back_up_to_non_empty();
+                m_back_up_to_non_empty();
                 return *this;
             }
 
             // case (b): at begin of current inner.
-            inner_range& inner = _current_inner(is_ref_inner_t());
+            inner_range& inner = m_current_inner(is_ref_inner_t());
             if (m_inner == re_std::begin(inner))
             {
-                _back_up_to_non_empty();
+                m_back_up_to_non_empty();
                 return *this;
             }
 
@@ -337,11 +300,44 @@ public:
             return !(*this == _rhs);
         }
 
-        // friend: comparison against the join_view's sentinel.
-        // Defined below the sentinel class (forward-declared
-        // friend access).
-
     private:
+        // m_back_up_to_non_empty
+        //   function: steps m_outer backward (one position at a time)
+        // until it lands on an outer whose inner range is non-empty.
+        // For each step, re-materialises the prvalue cache (if
+        // applicable). On exit, m_inner is positioned at the last
+        // element of the chosen inner range (one before end).
+        //
+        //   Precondition: the caller has already confirmed that
+        // m_outer is not at the base begin (else there is nothing
+        // to back up to — UB). For the at-outer-end case the caller
+        // must pass m_outer in its past-end state; this function
+        // does the first --m_outer.
+        void
+        m_back_up_to_non_empty()
+        {
+            // step back through outers, skipping empty inners.
+            while (true)
+            {
+                --m_outer;
+                m_materialize_inner(is_ref_inner_t());
+                inner_range& inner = m_current_inner(is_ref_inner_t());
+                iterator_t<inner_range> inner_begin = re_std::begin(inner);
+                iterator_t<inner_range> inner_end   = re_std::end(inner);
+                if (inner_begin != inner_end)
+                {
+                    // non-empty — position at last element.
+                    m_inner = inner_end;
+                    --m_inner;
+                    return;
+                }
+
+                // else: empty inner — continue backing up. The
+                // caller is responsible for not letting us run off
+                // the front of the outer range.
+            }
+        }
+
         // _materialize_inner — tag-dispatched cache population.
         //   reference case: no-op (the inner range is already live
         //                    in the outer's iteration).
@@ -351,7 +347,7 @@ public:
         //                    m_inner iterators into the cache would
         //                    be invalidated).
         void
-        _materialize_inner(
+        m_materialize_inner(
             true_type /* reference inner */
         ) const
         {
@@ -359,7 +355,7 @@ public:
         }
 
         void
-        _materialize_inner(
+        m_materialize_inner(
             false_type /* prvalue inner */
         ) const
         {
@@ -371,7 +367,7 @@ public:
         //   prvalue case:   *cache (assumes _materialize_inner has
         //                    populated it, which satisfy() arranges).
         inner_range&
-        _current_inner(
+        m_current_inner(
             true_type
         ) const
         {
@@ -379,7 +375,7 @@ public:
         }
 
         inner_range&
-        _current_inner(
+        m_current_inner(
             false_type
         ) const
         {
@@ -394,13 +390,13 @@ public:
         // case, materialises the cache on each outer step before
         // taking m_inner.
         void
-        satisfy()
+        m_satisfy()
         {
             sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
             while (m_outer != outer_end)
             {
-                _materialize_inner(is_ref_inner_t());
-                inner_range& inner = _current_inner(is_ref_inner_t());
+                m_materialize_inner(is_ref_inner_t());
+                inner_range& inner = m_current_inner(is_ref_inner_t());
                 m_inner = re_std::begin(inner);
                 if (m_inner != re_std::end(inner))
                 {

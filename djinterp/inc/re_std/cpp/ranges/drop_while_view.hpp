@@ -132,7 +132,7 @@ public:
     iterator_t<View>
     begin() const
     {
-        find_first_false();
+        m_find_first_false();
         return m_cache;
     }
 
@@ -151,7 +151,7 @@ private:
     //   function: scans forward from begin(base) for the first
     // element NOT satisfying the predicate; populates the cache.
     void
-    find_first_false() const
+    m_find_first_false() const
     {
         if (m_cache_init)
         {
@@ -187,14 +187,14 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
 {
     RE_STD_CONSTEXPR
     drop_while_closure()
-        : pred()
+        : m_pred()
     {}
 
     RE_STD_CONSTEXPR explicit
     drop_while_closure(
         Pred _p
     )
-        : pred(static_cast<Pred&&>(_p))
+        : m_pred(static_cast<Pred&&>(_p))
     {}
 
     template<typename R>
@@ -207,11 +207,11 @@ struct drop_while_closure : range_adaptor_closure<drop_while_closure<Pred> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return drop_while_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            pred
+            m_pred
         );
     }
 
-    Pred pred;
+    Pred m_pred;
 };
 
 }  // internal

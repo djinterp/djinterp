@@ -136,7 +136,7 @@ public:
               m_base_begin(_base_begin),
               m_parent(_parent)
         {
-            find_chunk_end();
+            m_find_chunk_end();
         }
 
         RE_STD_CONSTEXPR iterator_t<View>
@@ -156,7 +156,7 @@ public:
         operator++()
         {
             m_start = m_chunk_end;
-            find_chunk_end();
+            m_find_chunk_end();
             return *this;
         }
 
@@ -240,7 +240,7 @@ public:
         // If the scan reaches the end, m_chunk_end becomes the
         // underlying end.
         void
-        find_chunk_end()
+        m_find_chunk_end()
         {
             sentinel_t<View> base_end = re_std::end(m_parent->m_base);
             if (m_start == base_end)
@@ -397,14 +397,14 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 {
     RE_STD_CONSTEXPR
     chunk_by_closure()
-        : pred()
+        : m_pred()
     {}
 
     RE_STD_CONSTEXPR explicit
     chunk_by_closure(
         Pred _p
     )
-        : pred(static_cast<Pred&&>(_p))
+        : m_pred(static_cast<Pred&&>(_p))
     {}
 
     template<typename R>
@@ -417,11 +417,11 @@ struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return chunk_by_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            pred
+            m_pred
         );
     }
 
-    Pred pred;
+    Pred m_pred;
 };
 
 }  // internal

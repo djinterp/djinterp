@@ -100,7 +100,7 @@ class enable_view_base
 {
 private:
     typedef char yes_type;
-    struct       no_type { char pad[2]; };
+    struct       no_type { char m_pad[2]; };
 
 public:
     static yes_type test(view_base const volatile*);

@@ -531,14 +531,14 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
 {
     RE_STD_CONSTEXPR
     stride_closure()
-        : step()
+        : m_step()
     {}
 
     RE_STD_CONSTEXPR explicit
     stride_closure(
         N _n
     )
-        : step(_n)
+        : m_step(_n)
     {}
 
     template<typename R>
@@ -554,11 +554,11 @@ struct stride_closure : range_adaptor_closure<stride_closure<N> >
                           >::difference_type             diff_type;
         return stride_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(step)
+            static_cast<diff_type>(m_step)
         );
     }
 
-    N step;
+    N m_step;
 };
 
 }  // internal

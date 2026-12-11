@@ -20,7 +20,7 @@
 *
 *   DISPATCH PATTERN (per CPO):
 *   Each ranges:: CPO is a function-object whose operator() routes
-* through a chain of priority-tagged _impl overloads:
+* through a chain of priority-tagged impl overloads:
 *   priority<3>  — array specialisation (when applicable)
 *   priority<2>  — member function call (r.begin() / r.size() / ...)
 *   priority<1>  — ADL-found free function (begin(r) / size(r) / ...)
@@ -127,7 +127,7 @@ namespace internal
 // 2.  RANGES::BEGIN
 //==============================================================================
 
-namespace _begin_fn
+namespace begin_fn
 {
     void begin() = delete;  // poison pill — ensures the unqualified
                             // begin(r) call below uses ADL augmentation
@@ -138,7 +138,7 @@ namespace _begin_fn
     // priority<3>: array specialisation. Returns T*.
     template<typename T, std::size_t N>
     RE_STD_CONSTEXPR_INLINE T*
-    _impl(
+    impl(
         T (&_arr)[N],
         internal::priority<3>
     )
@@ -151,7 +151,7 @@ namespace _begin_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -164,7 +164,7 @@ namespace _begin_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -179,17 +179,17 @@ namespace _begin_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _begin_fn::fn begin = _begin_fn::fn();
+inline RE_STD_CONSTEXPR begin_fn::fn begin = begin_fn::fn();
 #else
-static RE_STD_CONSTEXPR _begin_fn::fn begin = _begin_fn::fn();
+static RE_STD_CONSTEXPR begin_fn::fn begin = begin_fn::fn();
 #endif
 
 
@@ -197,14 +197,14 @@ static RE_STD_CONSTEXPR _begin_fn::fn begin = _begin_fn::fn();
 // 3.  RANGES::END
 //==============================================================================
 
-namespace _end_fn
+namespace end_fn
 {
     void end() = delete;
 
     // priority<3>: array.
     template<typename T, std::size_t N>
     RE_STD_CONSTEXPR_INLINE T*
-    _impl(
+    impl(
         T (&_arr)[N],
         internal::priority<3>
     )
@@ -217,7 +217,7 @@ namespace _end_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -230,7 +230,7 @@ namespace _end_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -245,17 +245,17 @@ namespace _end_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _end_fn::fn end = _end_fn::fn();
+inline RE_STD_CONSTEXPR end_fn::fn end = end_fn::fn();
 #else
-static RE_STD_CONSTEXPR _end_fn::fn end = _end_fn::fn();
+static RE_STD_CONSTEXPR end_fn::fn end = end_fn::fn();
 #endif
 
 
@@ -263,14 +263,14 @@ static RE_STD_CONSTEXPR _end_fn::fn end = _end_fn::fn();
 // 4.  RANGES::SIZE
 //==============================================================================
 
-namespace _size_fn
+namespace size_fn
 {
     void size() = delete;
 
     // priority<3>: array.
     template<typename T, std::size_t N>
     RE_STD_CONSTEXPR_INLINE std::size_t
-    _impl(
+    impl(
         T (&)[N],
         internal::priority<3>
     )
@@ -283,7 +283,7 @@ namespace _size_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -296,7 +296,7 @@ namespace _size_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -309,7 +309,7 @@ namespace _size_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<0>
     )
@@ -324,17 +324,17 @@ namespace _size_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _size_fn::fn size = _size_fn::fn();
+inline RE_STD_CONSTEXPR size_fn::fn size = size_fn::fn();
 #else
-static RE_STD_CONSTEXPR _size_fn::fn size = _size_fn::fn();
+static RE_STD_CONSTEXPR size_fn::fn size = size_fn::fn();
 #endif
 
 
@@ -342,7 +342,7 @@ static RE_STD_CONSTEXPR _size_fn::fn size = _size_fn::fn();
 // 5.  RANGES::SSIGNED-SIZE (ssize)
 //==============================================================================
 
-namespace _ssize_fn
+namespace ssize_fn
 {
     struct fn
     {
@@ -363,9 +363,9 @@ namespace _ssize_fn
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _ssize_fn::fn ssize = _ssize_fn::fn();
+inline RE_STD_CONSTEXPR ssize_fn::fn ssize = ssize_fn::fn();
 #else
-static RE_STD_CONSTEXPR _ssize_fn::fn ssize = _ssize_fn::fn();
+static RE_STD_CONSTEXPR ssize_fn::fn ssize = ssize_fn::fn();
 #endif
 
 
@@ -373,13 +373,13 @@ static RE_STD_CONSTEXPR _ssize_fn::fn ssize = _ssize_fn::fn();
 // 6.  RANGES::EMPTY
 //==============================================================================
 
-namespace _empty_fn
+namespace empty_fn
 {
     // priority<3>: member function r.empty().
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<3>
     )
@@ -392,7 +392,7 @@ namespace _empty_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -406,7 +406,7 @@ namespace _empty_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -421,17 +421,17 @@ namespace _empty_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _empty_fn::fn empty = _empty_fn::fn();
+inline RE_STD_CONSTEXPR empty_fn::fn empty = empty_fn::fn();
 #else
-static RE_STD_CONSTEXPR _empty_fn::fn empty = _empty_fn::fn();
+static RE_STD_CONSTEXPR empty_fn::fn empty = empty_fn::fn();
 #endif
 
 
@@ -439,12 +439,12 @@ static RE_STD_CONSTEXPR _empty_fn::fn empty = _empty_fn::fn();
 // 7.  RANGES::DATA
 //==============================================================================
 
-namespace _data_fn
+namespace data_fn
 {
     // priority<3>: array.
     template<typename T, std::size_t N>
     RE_STD_CONSTEXPR_INLINE T*
-    _impl(
+    impl(
         T (&_arr)[N],
         internal::priority<3>
     )
@@ -457,7 +457,7 @@ namespace _data_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -472,7 +472,7 @@ namespace _data_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -487,17 +487,17 @@ namespace _data_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _data_fn::fn data = _data_fn::fn();
+inline RE_STD_CONSTEXPR data_fn::fn data = data_fn::fn();
 #else
-static RE_STD_CONSTEXPR _data_fn::fn data = _data_fn::fn();
+static RE_STD_CONSTEXPR data_fn::fn data = data_fn::fn();
 #endif
 
 
@@ -505,7 +505,7 @@ static RE_STD_CONSTEXPR _data_fn::fn data = _data_fn::fn();
 // 8.  RANGES::CBEGIN  /  RANGES::CEND
 //==============================================================================
 
-namespace _cbegin_fn
+namespace cbegin_fn
 {
     struct fn
     {
@@ -526,12 +526,12 @@ namespace _cbegin_fn
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _cbegin_fn::fn cbegin = _cbegin_fn::fn();
+inline RE_STD_CONSTEXPR cbegin_fn::fn cbegin = cbegin_fn::fn();
 #else
-static RE_STD_CONSTEXPR _cbegin_fn::fn cbegin = _cbegin_fn::fn();
+static RE_STD_CONSTEXPR cbegin_fn::fn cbegin = cbegin_fn::fn();
 #endif
 
-namespace _cend_fn
+namespace cend_fn
 {
     // for common ranges (begin and end share a type), wrap end in
     // basic_const_iterator. For non-common, return the underlying
@@ -542,7 +542,7 @@ namespace _cend_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -566,7 +566,7 @@ namespace _cend_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -587,17 +587,17 @@ namespace _cend_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<2>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<2>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<2>());
+            return impl(static_cast<R&&>(_r), internal::priority<2>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _cend_fn::fn cend = _cend_fn::fn();
+inline RE_STD_CONSTEXPR cend_fn::fn cend = cend_fn::fn();
 #else
-static RE_STD_CONSTEXPR _cend_fn::fn cend = _cend_fn::fn();
+static RE_STD_CONSTEXPR cend_fn::fn cend = cend_fn::fn();
 #endif
 
 
@@ -605,7 +605,7 @@ static RE_STD_CONSTEXPR _cend_fn::fn cend = _cend_fn::fn();
 // 9.  RANGES::RBEGIN  /  RANGES::REND
 //==============================================================================
 
-namespace _rbegin_fn
+namespace rbegin_fn
 {
     void rbegin() = delete;
 
@@ -613,7 +613,7 @@ namespace _rbegin_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<3>
     )
@@ -626,7 +626,7 @@ namespace _rbegin_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -640,7 +640,7 @@ namespace _rbegin_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -658,27 +658,27 @@ namespace _rbegin_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _rbegin_fn::fn rbegin = _rbegin_fn::fn();
+inline RE_STD_CONSTEXPR rbegin_fn::fn rbegin = rbegin_fn::fn();
 #else
-static RE_STD_CONSTEXPR _rbegin_fn::fn rbegin = _rbegin_fn::fn();
+static RE_STD_CONSTEXPR rbegin_fn::fn rbegin = rbegin_fn::fn();
 #endif
 
-namespace _rend_fn
+namespace rend_fn
 {
     void rend() = delete;
 
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<3>
     )
@@ -690,7 +690,7 @@ namespace _rend_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<2>
     )
@@ -702,7 +702,7 @@ namespace _rend_fn
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     auto
-    _impl(
+    impl(
         R&&             _r,
         internal::priority<1>
     )
@@ -720,17 +720,17 @@ namespace _rend_fn
         RE_STD_CONSTEXPR_INLINE
         auto
         operator()(R&& _r) const
-            -> decltype(_impl(static_cast<R&&>(_r), internal::priority<3>()))
+            -> decltype(impl(static_cast<R&&>(_r), internal::priority<3>()))
         {
-            return _impl(static_cast<R&&>(_r), internal::priority<3>());
+            return impl(static_cast<R&&>(_r), internal::priority<3>());
         }
     };
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _rend_fn::fn rend = _rend_fn::fn();
+inline RE_STD_CONSTEXPR rend_fn::fn rend = rend_fn::fn();
 #else
-static RE_STD_CONSTEXPR _rend_fn::fn rend = _rend_fn::fn();
+static RE_STD_CONSTEXPR rend_fn::fn rend = rend_fn::fn();
 #endif
 
 
@@ -738,7 +738,7 @@ static RE_STD_CONSTEXPR _rend_fn::fn rend = _rend_fn::fn();
 // 10. RANGES::CRBEGIN  /  RANGES::CREND  /  RANGES::CDATA
 //==============================================================================
 
-namespace _crbegin_fn
+namespace crbegin_fn
 {
     struct fn
     {
@@ -759,12 +759,12 @@ namespace _crbegin_fn
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _crbegin_fn::fn crbegin = _crbegin_fn::fn();
+inline RE_STD_CONSTEXPR crbegin_fn::fn crbegin = crbegin_fn::fn();
 #else
-static RE_STD_CONSTEXPR _crbegin_fn::fn crbegin = _crbegin_fn::fn();
+static RE_STD_CONSTEXPR crbegin_fn::fn crbegin = crbegin_fn::fn();
 #endif
 
-namespace _crend_fn
+namespace crend_fn
 {
     struct fn
     {
@@ -785,12 +785,12 @@ namespace _crend_fn
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _crend_fn::fn crend = _crend_fn::fn();
+inline RE_STD_CONSTEXPR crend_fn::fn crend = crend_fn::fn();
 #else
-static RE_STD_CONSTEXPR _crend_fn::fn crend = _crend_fn::fn();
+static RE_STD_CONSTEXPR crend_fn::fn crend = crend_fn::fn();
 #endif
 
-namespace _cdata_fn
+namespace cdata_fn
 {
     struct fn
     {
@@ -820,9 +820,9 @@ namespace _cdata_fn
 }
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR _cdata_fn::fn cdata = _cdata_fn::fn();
+inline RE_STD_CONSTEXPR cdata_fn::fn cdata = cdata_fn::fn();
 #else
-static RE_STD_CONSTEXPR _cdata_fn::fn cdata = _cdata_fn::fn();
+static RE_STD_CONSTEXPR cdata_fn::fn cdata = cdata_fn::fn();
 #endif
 
 }  // namespace ranges

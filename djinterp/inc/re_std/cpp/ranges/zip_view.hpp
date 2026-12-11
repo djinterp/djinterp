@@ -85,18 +85,18 @@ namespace internal
     struct zip_ops
     {
         template<typename Its, typename Sents>
-        static bool any_at_end(const Its& its, const Sents& sents)
+        static bool any_at_end(const Its& _its, const Sents& _sents)
         {
             //   ANY, not all - see the header note.
-            return (re_std::get<Index>(its) == re_std::get<Index>(sents))
-                || zip_ops<Index + 1, Count>::any_at_end(its, sents);
+            return (re_std::get<Index>(_its) == re_std::get<Index>(_sents))
+                || zip_ops<Index + 1, Count>::any_at_end(_its, _sents);
         }
 
         template<typename Its>
-        static void advance(Its& its)
+        static void advance(Its& _its)
         {
-            ++re_std::get<Index>(its);
-            zip_ops<Index + 1, Count>::advance(its);
+            ++re_std::get<Index>(_its);
+            zip_ops<Index + 1, Count>::advance(_its);
         }
     };
 
@@ -117,10 +117,10 @@ namespace internal
 template<typename... Views>
 class zip_view : public view_interface<zip_view<Views...> >
 {
-    typedef tuple<iterator_t<Views>...> _IterTuple;
-    typedef tuple<sentinel_t<Views>...> _SentTuple;
-    typedef internal::zip_ops<0, sizeof...(Views)> _Ops;
-    typedef make_index_sequence<sizeof...(Views)>  _Indices;
+    typedef tuple<iterator_t<Views>...> iterator_tuple;
+    typedef tuple<sentinel_t<Views>...> sentinel_tuple;
+    typedef internal::zip_ops<0, sizeof...(Views)> ops;
+    typedef make_index_sequence<sizeof...(Views)>  indices;
 
 public:
     class sentinel
@@ -128,12 +128,12 @@ public:
     public:
         sentinel() : m_ends() {}
 
-        explicit sentinel(const _SentTuple& ends) : m_ends(ends) {}
+        explicit sentinel(const sentinel_tuple& _ends) : m_ends(_ends) {}
 
-        const _SentTuple& ends() const { return m_ends; }
+        const sentinel_tuple& ends() const { return m_ends; }
 
     private:
-        _SentTuple m_ends;
+        sentinel_tuple m_ends;
     };
 
     class iterator
@@ -152,14 +152,14 @@ public:
 
         iterator() : m_its() {}
 
-        explicit iterator(const _IterTuple& its) : m_its(its) {}
+        explicit iterator(const iterator_tuple& _its) : m_its(_its) {}
 
-        const _IterTuple& iters() const { return m_its; }
+        const iterator_tuple& iters() const { return m_its; }
 
         reference operator*() const
-        { return deref(make_index_sequence<sizeof...(Views)>()); }
+        { return m_deref(make_index_sequence<sizeof...(Views)>()); }
 
-        iterator& operator++() { _Ops::advance(m_its); return *this; }
+        iterator& operator++() { ops::advance(m_its); return *this; }
 
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
@@ -169,50 +169,50 @@ public:
         // first draft did exactly that and silently had no comparison
         // operators at all. Defining them inside the class sidesteps
         // deduction entirely and keeps them findable by ADL.
-        friend bool operator==(const iterator& a, const iterator& b)
-        { return a.m_its == b.m_its; }
+        friend bool operator==(const iterator& _a, const iterator& _b)
+        { return _a.m_its == _b.m_its; }
 
-        friend bool operator!=(const iterator& a, const iterator& b)
-        { return !(a.m_its == b.m_its); }
+        friend bool operator!=(const iterator& _a, const iterator& _b)
+        { return !(_a.m_its == _b.m_its); }
 
         //   the shortest-range rule.
-        friend bool operator==(const iterator& it, const sentinel& s)
-        { return _Ops::any_at_end(it.m_its, s.ends()); }
+        friend bool operator==(const iterator& _it, const sentinel& _s)
+        { return ops::any_at_end(_it.m_its, _s.ends()); }
 
-        friend bool operator==(const sentinel& s, const iterator& it)
-        { return _Ops::any_at_end(it.m_its, s.ends()); }
+        friend bool operator==(const sentinel& _s, const iterator& _it)
+        { return ops::any_at_end(_it.m_its, _s.ends()); }
 
-        friend bool operator!=(const iterator& it, const sentinel& s)
-        { return !_Ops::any_at_end(it.m_its, s.ends()); }
+        friend bool operator!=(const iterator& _it, const sentinel& _s)
+        { return !ops::any_at_end(_it.m_its, _s.ends()); }
 
-        friend bool operator!=(const sentinel& s, const iterator& it)
-        { return !_Ops::any_at_end(it.m_its, s.ends()); }
+        friend bool operator!=(const sentinel& _s, const iterator& _it)
+        { return !ops::any_at_end(_it.m_its, _s.ends()); }
 
     private:
         template<size_t... I>
-        tuple<range_reference_t<Views>...> deref(index_sequence<I...>) const
+        tuple<range_reference_t<Views>...> m_deref(index_sequence<I...>) const
         { return tuple<range_reference_t<Views>...>(*re_std::get<I>(m_its)...); }
 
-        _IterTuple m_its;
+        iterator_tuple m_its;
     };
 
     zip_view() : m_views() {}
 
-    explicit zip_view(Views... views)
-        : m_views(static_cast<Views&&>(views)...) {}
+    explicit zip_view(Views... _views)
+        : m_views(static_cast<Views&&>(_views)...) {}
 
-    iterator begin() { return iterator(make_begin(_Indices())); }
+    iterator begin() { return iterator(m_make_begin(indices())); }
 
-    sentinel end()   { return sentinel(make_end(_Indices())); }
+    sentinel end()   { return sentinel(m_make_end(indices())); }
 
 private:
     template<size_t... I>
-    _IterTuple make_begin(index_sequence<I...>)
-    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
+    iterator_tuple m_make_begin(index_sequence<I...>)
+    { return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...); }
 
     template<size_t... I>
-    _SentTuple make_end(index_sequence<I...>)
-    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
+    sentinel_tuple m_make_end(index_sequence<I...>)
+    { return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...); }
 
     tuple<Views...> m_views;
 };

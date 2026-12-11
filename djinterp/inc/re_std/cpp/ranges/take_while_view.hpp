@@ -240,14 +240,14 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
 {
     RE_STD_CONSTEXPR
     take_while_closure()
-        : pred()
+        : m_pred()
     {}
 
     RE_STD_CONSTEXPR explicit
     take_while_closure(
         Pred _p
     )
-        : pred(static_cast<Pred&&>(_p))
+        : m_pred(static_cast<Pred&&>(_p))
     {}
 
     template<typename R>
@@ -260,11 +260,11 @@ struct take_while_closure : range_adaptor_closure<take_while_closure<Pred> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return take_while_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            pred
+            m_pred
         );
     }
 
-    Pred pred;
+    Pred m_pred;
 };
 
 }  // internal

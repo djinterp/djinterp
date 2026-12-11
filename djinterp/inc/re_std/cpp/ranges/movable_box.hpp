@@ -100,7 +100,7 @@ public:
     movable_box()
         : m_value()
     {
-        _default_init(0);
+        m_default_init(0);
     }
 
     // value ctor — copies T in.
@@ -239,7 +239,7 @@ private:
     typename enable_if<
                   is_default_constructible<U>::value
               >::type
-    _default_init_impl()
+    m_default_init_impl()
     {
         m_value.emplace();
     }
@@ -248,17 +248,17 @@ private:
     typename enable_if<
                   !is_default_constructible<U>::value
               >::type
-    _default_init_impl()
+    m_default_init_impl()
     {
         // leave empty
     }
 
     void
-    _default_init(
+    m_default_init(
         int /* dummy */
     )
     {
-        _default_init_impl<T>();
+        m_default_init_impl<T>();
     }
 
     optional<T>    m_value;

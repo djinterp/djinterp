@@ -538,14 +538,14 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
 {
     RE_STD_CONSTEXPR
     lazy_split_closure()
-        : delim()
+        : m_delim()
     {}
 
     RE_STD_CONSTEXPR explicit
     lazy_split_closure(
         Delim _d
     )
-        : delim(static_cast<Delim&&>(_d))
+        : m_delim(static_cast<Delim&&>(_d))
     {}
 
     template<typename R>
@@ -558,11 +558,11 @@ struct lazy_split_closure : range_adaptor_closure<lazy_split_closure<Delim> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return lazy_split_view<view_type, Delim>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            delim
+            m_delim
         );
     }
 
-    Delim delim;
+    Delim m_delim;
 };
 
 }  // internal

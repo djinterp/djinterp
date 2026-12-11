@@ -551,14 +551,14 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
 {
     RE_STD_CONSTEXPR
     slide_closure()
-        : count()
+        : m_count()
     {}
 
     RE_STD_CONSTEXPR explicit
     slide_closure(
         N _n
     )
-        : count(_n)
+        : m_count(_n)
     {}
 
     template<typename R>
@@ -574,11 +574,11 @@ struct slide_closure : range_adaptor_closure<slide_closure<N> >
                           >::difference_type             diff_type;
         return slide_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(count)
+            static_cast<diff_type>(m_count)
         );
     }
 
-    N count;
+    N m_count;
 };
 
 }  // internal

@@ -111,8 +111,8 @@ namespace internal
 template<typename View, size_t Count>
 class adjacent_view : public view_interface<adjacent_view<View, Count> >
 {
-    typedef iterator_t<View> _BaseIter;
-    typedef sentinel_t<View> _BaseSent;
+    typedef iterator_t<View> base_iterator;
+    typedef sentinel_t<View> base_sentinel;
 
 public:
     typedef typename internal::repeat_tuple<
@@ -123,12 +123,12 @@ public:
     public:
         sentinel() : m_end() {}
 
-        explicit sentinel(const _BaseSent& e) : m_end(e) {}
+        explicit sentinel(const base_sentinel& _e) : m_end(_e) {}
 
-        const _BaseSent& base() const { return m_end; }
+        const base_sentinel& base() const { return m_end; }
 
     private:
-        _BaseSent m_end;
+        base_sentinel m_end;
     };
 
     class iterator
@@ -145,15 +145,15 @@ public:
         //   staggered construction. If the range runs out before the window
         // is filled, the iterator is marked invalid and compares equal to the
         // sentinel immediately - see the header note.
-        iterator(_BaseIter first, const _BaseSent& last) : m_valid(true)
+        iterator(base_iterator _first, const base_sentinel& _last) : m_valid(true)
         {
             //   fill the window one position at a time, checking BEFORE each
             // store. If the range runs out first the window can never be
             // formed and the iterator is born equal to the sentinel.
-            _BaseIter it = first;
+            base_iterator it = _first;
             for (size_t i = 0; i < Count; ++i)
             {
-                if (it == last) { m_valid = false; break; }
+                if (it == _last) { m_valid = false; break; }
                 m_its[i] = it;
                 ++it;
             }
@@ -162,10 +162,10 @@ public:
         bool valid() const { return m_valid; }
 
         //   the TRAILING edge decides exhaustion.
-        const _BaseIter& last_iter() const { return m_its[Count - 1]; }
+        const base_iterator& last_iter() const { return m_its[Count - 1]; }
 
         reference operator*() const
-        { return deref(make_index_sequence<Count>()); }
+        { return m_deref(make_index_sequence<Count>()); }
 
         iterator& operator++()
         {
@@ -175,36 +175,36 @@ public:
 
         iterator operator++(int) { iterator t = *this; ++(*this); return t; }
 
-        friend bool operator==(const iterator& a, const iterator& b)
-        { return a.m_its[0] == b.m_its[0]; }
+        friend bool operator==(const iterator& _a, const iterator& _b)
+        { return _a.m_its[0] == _b.m_its[0]; }
 
-        friend bool operator!=(const iterator& a, const iterator& b)
-        { return !(a.m_its[0] == b.m_its[0]); }
+        friend bool operator!=(const iterator& _a, const iterator& _b)
+        { return !(_a.m_its[0] == _b.m_its[0]); }
 
-        friend bool operator==(const iterator& a, const sentinel& s)
-        { return !a.m_valid || a.m_its[Count - 1] == s.base(); }
+        friend bool operator==(const iterator& _a, const sentinel& _s)
+        { return !_a.m_valid || _a.m_its[Count - 1] == _s.base(); }
 
-        friend bool operator==(const sentinel& s, const iterator& a)
-        { return !a.m_valid || a.m_its[Count - 1] == s.base(); }
+        friend bool operator==(const sentinel& _s, const iterator& _a)
+        { return !_a.m_valid || _a.m_its[Count - 1] == _s.base(); }
 
-        friend bool operator!=(const iterator& a, const sentinel& s)
-        { return !(a == s); }
+        friend bool operator!=(const iterator& _a, const sentinel& _s)
+        { return !(_a == _s); }
 
-        friend bool operator!=(const sentinel& s, const iterator& a)
-        { return !(a == s); }
+        friend bool operator!=(const sentinel& _s, const iterator& _a)
+        { return !(_a == _s); }
 
     private:
         template<size_t... I>
-        window_type deref(index_sequence<I...>) const
+        window_type m_deref(index_sequence<I...>) const
         { return window_type(*m_its[I]...); }
 
-        _BaseIter m_its[Count];
+        base_iterator m_its[Count];
         bool      m_valid;
     };
 
     adjacent_view() : m_base() {}
 
-    explicit adjacent_view(View base) : m_base(static_cast<View&&>(base)) {}
+    explicit adjacent_view(View _base) : m_base(static_cast<View&&>(_base)) {}
 
     iterator begin() { return iterator(ranges::begin(m_base), ranges::end(m_base)); }
 
@@ -220,10 +220,10 @@ template<typename View, typename Func, size_t Count>
 class adjacent_transform_view
     : public view_interface<adjacent_transform_view<View, Func, Count> >
 {
-    typedef adjacent_view<View, Count> _Adjacent;
+    typedef adjacent_view<View, Count> adjacent_type;
 
 public:
-    typedef typename _Adjacent::sentinel sentinel;
+    typedef typename adjacent_type::sentinel sentinel;
 
     class iterator
     {
@@ -243,50 +243,50 @@ public:
 
         iterator() : m_func(0), m_it() {}
 
-        iterator(const Func& f, const typename _Adjacent::iterator& it)
-            : m_func(&f), m_it(it) {}
+        iterator(const Func& _f, const typename adjacent_type::iterator& _it)
+            : m_func(&_f), m_it(_it) {}
 
-        reference operator*() const { return call(make_index_sequence<Count>()); }
+        reference operator*() const { return m_call(make_index_sequence<Count>()); }
 
         iterator& operator++() { ++m_it; return *this; }
 
         iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
 
-        friend bool operator==(const iterator& a, const iterator& b)
-        { return a.m_it == b.m_it; }
+        friend bool operator==(const iterator& _a, const iterator& _b)
+        { return _a.m_it == _b.m_it; }
 
-        friend bool operator!=(const iterator& a, const iterator& b)
-        { return !(a.m_it == b.m_it); }
+        friend bool operator!=(const iterator& _a, const iterator& _b)
+        { return !(_a.m_it == _b.m_it); }
 
-        friend bool operator==(const iterator& a, const sentinel& s)
-        { return a.m_it == s; }
+        friend bool operator==(const iterator& _a, const sentinel& _s)
+        { return _a.m_it == _s; }
 
-        friend bool operator==(const sentinel& s, const iterator& a)
-        { return a.m_it == s; }
+        friend bool operator==(const sentinel& _s, const iterator& _a)
+        { return _a.m_it == _s; }
 
-        friend bool operator!=(const iterator& a, const sentinel& s)
-        { return !(a.m_it == s); }
+        friend bool operator!=(const iterator& _a, const sentinel& _s)
+        { return !(_a.m_it == _s); }
 
-        friend bool operator!=(const sentinel& s, const iterator& a)
-        { return !(a.m_it == s); }
+        friend bool operator!=(const sentinel& _s, const iterator& _a)
+        { return !(_a.m_it == _s); }
 
     private:
         template<size_t... I>
-        reference call(index_sequence<I...>) const
+        reference m_call(index_sequence<I...>) const
         {
-            typename _Adjacent::window_type w = *m_it;
+            typename adjacent_type::window_type w = *m_it;
             return re_std::invoke(*m_func, re_std::get<I>(w)...);
         }
 
         const Func*                    m_func;
-        typename _Adjacent::iterator    m_it;
+        typename adjacent_type::iterator    m_it;
     };
 
     adjacent_transform_view() : m_func(), m_adjacent() {}
 
-    adjacent_transform_view(View base, Func f)
-        : m_func(static_cast<Func&&>(f)),
-          m_adjacent(static_cast<View&&>(base)) {}
+    adjacent_transform_view(View _base, Func _f)
+        : m_func(static_cast<Func&&>(_f)),
+          m_adjacent(static_cast<View&&>(_base)) {}
 
     iterator begin() { return iterator(m_func, m_adjacent.begin()); }
 
@@ -294,7 +294,7 @@ public:
 
 private:
     Func     m_func;
-    _Adjacent m_adjacent;
+    adjacent_type m_adjacent;
 };
 
 }  // ranges

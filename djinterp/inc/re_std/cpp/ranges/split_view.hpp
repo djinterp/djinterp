@@ -132,7 +132,7 @@ public:
               m_at_end(false),
               m_parent(_parent)
         {
-            find_chunk_end();
+            m_find_chunk_end();
         }
 
         RE_STD_CONSTEXPR iterator_t<View>
@@ -171,7 +171,7 @@ public:
             {
                 m_chunk_start = m_chunk_end;
                 ++m_chunk_start;  // skip the delimiter element
-                find_chunk_end();
+                m_find_chunk_end();
             }
 
             return *this;
@@ -263,7 +263,7 @@ public:
         //   function: from m_chunk_start, scans forward to the next
         // delimiter or to the base end.
         void
-        find_chunk_end()
+        m_find_chunk_end()
         {
             iterator_t<View> base_end = re_std::end(m_parent->m_base);
             m_chunk_end = m_chunk_start;
@@ -386,14 +386,14 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
 {
     RE_STD_CONSTEXPR
     split_closure()
-        : delim()
+        : m_delim()
     {}
 
     RE_STD_CONSTEXPR explicit
     split_closure(
         Delim _d
     )
-        : delim(static_cast<Delim&&>(_d))
+        : m_delim(static_cast<Delim&&>(_d))
     {}
 
     template<typename R>
@@ -406,11 +406,11 @@ struct split_closure : range_adaptor_closure<split_closure<Delim> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return split_view<view_type, Delim>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            delim
+            m_delim
         );
     }
 
-    Delim delim;
+    Delim m_delim;
 };
 
 }  // internal

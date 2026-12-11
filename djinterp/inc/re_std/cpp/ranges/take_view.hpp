@@ -335,14 +335,14 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
 {
     RE_STD_CONSTEXPR
     take_closure()
-        : count()
+        : m_count()
     {}
 
     RE_STD_CONSTEXPR explicit
     take_closure(
         N _n
     )
-        : count(_n)
+        : m_count(_n)
     {}
 
     template<typename R>
@@ -358,11 +358,11 @@ struct take_closure : range_adaptor_closure<take_closure<N> >
                           >::difference_type             diff_type;
         return take_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(count)
+            static_cast<diff_type>(m_count)
         );
     }
 
-    N count;
+    N m_count;
 };
 
 }  // internal

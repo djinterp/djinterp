@@ -436,14 +436,14 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
 {
     RE_STD_CONSTEXPR
     transform_closure()
-        : fn()
+        : m_fn()
     {}
 
     RE_STD_CONSTEXPR explicit
     transform_closure(
         Fn _f
     )
-        : fn(static_cast<Fn&&>(_f))
+        : m_fn(static_cast<Fn&&>(_f))
     {}
 
     template<typename R>
@@ -456,11 +456,11 @@ struct transform_closure : range_adaptor_closure<transform_closure<Fn> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return transform_view<view_type, Fn>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            fn
+            m_fn
         );
     }
 
-    Fn fn;
+    Fn m_fn;
 };
 
 }  // internal

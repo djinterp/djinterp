@@ -159,8 +159,8 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
 {
     RE_STD_CONSTEXPR
     pipe_composition()
-        : first(),
-          second()
+        : m_first(),
+          m_second()
     {}
 
     RE_STD_CONSTEXPR
@@ -168,8 +168,8 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
         C1  _c1,
         C2  _c2
     )
-        : first(static_cast<C1&&>(_c1)),
-          second(static_cast<C2&&>(_c2))
+        : m_first(static_cast<C1&&>(_c1)),
+          m_second(static_cast<C2&&>(_c2))
     {}
 
     // operator()
@@ -183,11 +183,11 @@ struct pipe_composition : range_adaptor_closure<pipe_composition<C1, C2> >
         -> decltype(re_std::declval<C2 const&>()(
                         re_std::declval<C1 const&>()(static_cast<R&&>(_r))))
     {
-        return second(first(static_cast<R&&>(_r)));
+        return m_second(m_first(static_cast<R&&>(_r)));
     }
 
-    C1 first;
-    C2 second;
+    C1 m_first;
+    C2 m_second;
 };
 
 

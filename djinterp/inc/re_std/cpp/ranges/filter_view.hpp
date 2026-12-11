@@ -355,7 +355,7 @@ public:
     iterator
     begin() const
     {
-        find_first();
+        m_find_first();
         return iterator(this, m_cache);
     }
 
@@ -371,7 +371,7 @@ private:
     //   function: scans forward from begin(base) for the first
     // element satisfying the predicate. Populates the cache.
     void
-    find_first() const
+    m_find_first() const
     {
         if (m_cache_init)
         {
@@ -409,14 +409,14 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
 {
     RE_STD_CONSTEXPR
     filter_closure()
-        : pred()
+        : m_pred()
     {}
 
     RE_STD_CONSTEXPR explicit
     filter_closure(
         Pred _p
     )
-        : pred(static_cast<Pred&&>(_p))
+        : m_pred(static_cast<Pred&&>(_p))
     {}
 
     template<typename R>
@@ -429,11 +429,11 @@ struct filter_closure : range_adaptor_closure<filter_closure<Pred> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return filter_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            pred
+            m_pred
         );
     }
 
-    Pred pred;
+    Pred m_pred;
 };
 
 }  // internal

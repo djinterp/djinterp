@@ -85,7 +85,7 @@ public:
     RE_STD_CONSTEXPR_CPP14 bool
     empty()
     {
-        return (derived().begin() == derived().end());
+        return (m_derived().begin() == m_derived().end());
     }
 
     // empty (const)
@@ -93,7 +93,7 @@ public:
     RE_STD_CONSTEXPR bool
     empty() const
     {
-        return (derived().begin() == derived().end());
+        return (m_derived().begin() == m_derived().end());
     }
 
     // operator bool
@@ -126,7 +126,7 @@ public:
         -> decltype(re_std::declval<Self&>().end() -
                     re_std::declval<Self&>().begin())
     {
-        return (derived().end() - derived().begin());
+        return (m_derived().end() - m_derived().begin());
     }
 
     // size (const)
@@ -138,7 +138,7 @@ public:
         -> decltype(re_std::declval<Self const&>().end() -
                     re_std::declval<Self const&>().begin())
     {
-        return (derived().end() - derived().begin());
+        return (m_derived().end() - m_derived().begin());
     }
 
     // front
@@ -149,7 +149,7 @@ public:
     front()
         -> decltype(*re_std::declval<Self&>().begin())
     {
-        return *(derived().begin());
+        return *(m_derived().begin());
     }
 
     // front (const)
@@ -160,7 +160,7 @@ public:
     front() const
         -> decltype(*re_std::declval<Self const&>().begin())
     {
-        return *(derived().begin());
+        return *(m_derived().begin());
     }
 
     // back
@@ -173,7 +173,7 @@ public:
     back()
         -> decltype(*(--re_std::declval<Self&>().end()))
     {
-        auto it = derived().end();
+        auto it = m_derived().end();
         --it;
         return *it;
     }
@@ -186,7 +186,7 @@ public:
     back() const
         -> decltype(*(--re_std::declval<Self const&>().end()))
     {
-        auto it = derived().end();
+        auto it = m_derived().end();
         --it;
         return *it;
     }
@@ -203,7 +203,7 @@ public:
     operator[](Index _n)
         -> decltype(re_std::declval<Self&>().begin()[_n])
     {
-        return derived().begin()[_n];
+        return m_derived().begin()[_n];
     }
 
     // operator[] (const)
@@ -215,7 +215,7 @@ public:
     operator[](Index _n) const
         -> decltype(re_std::declval<Self const&>().begin()[_n])
     {
-        return derived().begin()[_n];
+        return m_derived().begin()[_n];
     }
 
     // data
@@ -223,7 +223,7 @@ public:
     // when the derived range exposes a .data() member or its begin()
     // is a raw pointer. The C++20 version constrains via
     // contiguous_iterator; re_std defers that check to the lazy
-    // expansion of derived().begin() through re_std::to_address —
+    // expansion of m_derived().begin() through re_std::to_address —
     // which is supplied by <memory>, not gated here, so callers on
     // a non-contiguous range will see the error at the to_address
     // call site once <memory> is in the include set.
@@ -237,9 +237,9 @@ public:
     data()
         -> decltype(&(*re_std::declval<Self&>().begin()))
     {
-        return (derived().begin() == derived().end())
-            ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
-            : &(*derived().begin());
+        return (m_derived().begin() == m_derived().end())
+            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
+            : &(*m_derived().begin());
     }
 
     // data (const)
@@ -250,9 +250,9 @@ public:
     data() const
         -> decltype(&(*re_std::declval<Self const&>().begin()))
     {
-        return (derived().begin() == derived().end())
-            ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
-            : &(*derived().begin());
+        return (m_derived().begin() == m_derived().end())
+            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
+            : &(*m_derived().begin());
     }
 
 private:
@@ -260,7 +260,7 @@ private:
     //   function: CRTP downcast helper. Returns a reference to the
     // most-derived object.
     RE_STD_CONSTEXPR_CPP14 Derived&
-    derived()
+    m_derived()
     RE_STD_NOEXCEPT
     {
         return static_cast<Derived&>(*this);
@@ -269,7 +269,7 @@ private:
     // derived (const)
     //   function: const CRTP downcast helper.
     RE_STD_CONSTEXPR Derived const&
-    derived() const
+    m_derived() const
     RE_STD_NOEXCEPT
     {
         return static_cast<Derived const&>(*this);

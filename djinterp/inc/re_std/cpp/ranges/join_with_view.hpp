@@ -161,7 +161,7 @@ public:
               m_in_sep(false),
               m_parent(_parent)
         {
-            satisfy_outer();
+            m_satisfy_outer();
         }
 
         RE_STD_CONSTEXPR iterator_t<View>
@@ -216,7 +216,7 @@ public:
                 if (m_inner == re_std::end(inner))
                 {
                     ++m_outer;
-                    satisfy_outer();  // skip empties; positions m_inner if found
+                    m_satisfy_outer();  // skip empties; positions m_inner if found
                     if (m_outer != outer_end)
                     {
                         m_in_sep = true;
@@ -257,7 +257,7 @@ public:
             if (m_outer == outer_end)
             {
                 // (a) past-end
-                _back_up_to_inner_last();
+                m_back_up_to_inner_last();
                 m_in_sep = false;
                 return *this;
             }
@@ -266,7 +266,7 @@ public:
             {
                 // (b) was at separator
                 m_in_sep = false;
-                _back_up_to_inner_last();
+                m_back_up_to_inner_last();
                 return *this;
             }
 
@@ -317,7 +317,7 @@ public:
         // ranges; sets m_inner to the start of the next non-empty
         // inner.
         void
-        satisfy_outer()
+        m_satisfy_outer()
         {
             sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
             while (m_outer != outer_end)
@@ -341,7 +341,7 @@ public:
         // transitions. Precondition: there exists at least one
         // non-empty inner before m_outer.
         void
-        _back_up_to_inner_last()
+        m_back_up_to_inner_last()
         {
             while (true)
             {
@@ -480,14 +480,14 @@ struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
 {
     RE_STD_CONSTEXPR
     join_with_closure()
-        : sep()
+        : m_sep()
     {}
 
     RE_STD_CONSTEXPR explicit
     join_with_closure(
         Sep _s
     )
-        : sep(static_cast<Sep&&>(_s))
+        : m_sep(static_cast<Sep&&>(_s))
     {}
 
     template<typename R>
@@ -500,11 +500,11 @@ struct join_with_closure : range_adaptor_closure<join_with_closure<Sep> >
         typedef typename internal::all_dispatch<R>::type view_type;
         return join_with_view<view_type, Sep>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            sep
+            m_sep
         );
     }
 
-    Sep sep;
+    Sep m_sep;
 };
 
 }  // internal
