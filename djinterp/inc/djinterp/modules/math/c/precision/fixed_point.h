@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/precision/fixed_point.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_PRECISION_FIXED_POINT_H
@@ -103,8 +103,9 @@ d_internal_math_exp_times_pow2_dbl(
 // down, in 60 digits, then for j from 0 to 127 2^(j/128) times 2^224, rounded
 // down, in 57 digits each; the first 3,708 digits, to j = 63, in the first
 // literal, the rest in the second, each within C99's 4,095 characters. String
-// literals, as elementary.h's digits of 2/pi are, read only by the third
-// phase.
+// literals, read digit by digit by the third phase alone, which few
+// arguments reach; 2/pi's bits, which every fixed reduction reads, are
+// reduction.h's 16-bit limbs (S603).
 #define D_INTERNAL_MATH_EXP_DIGITS_A_DBL                                       \
     "0162e42fefa39ef35793c7673007e5ed5e81e6864ce5316c5b141a2eb"                \
     "717100000000000000000000000000000000000000000000000000000"                \
@@ -310,7 +311,10 @@ d_internal_math_exp_fixed_carry_dbl(
 
 // d_internal_math_exp_fixed_mul_dbl
 //   _a _b, the product's lowest 224 bits dropped: truncated, below the exact
-// product by less than 2^-224.
+// product by less than 2^-224. Each product of two limbs is below 2^32 and
+// lands split in halves, so a column takes 16 low and 16 high halves at
+// most, below 2^21, which a 32-bit integer holds: the columns are carried
+// once, at the end, and give the digits a carry after each row gave (S602).
 D_MATH_FN struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_fixed_mul_dbl(
     struct dj_internal_math_exp_fixed_dbl _a,
@@ -322,6 +326,7 @@ d_internal_math_exp_fixed_mul_dbl(
     int i = 0;
     int j = 0;
 
+    // each column takes 16 low and 16 high halves at most, below 2^21
     for (i = 0; i < 16; ++i)
     {
         for (j = 0; j < 16; ++j)
@@ -331,9 +336,9 @@ d_internal_math_exp_fixed_mul_dbl(
             column[i + j]     += p & 0xFFFFul;
             column[i + j + 1] += p >> 16;
         }
-
-        d_internal_math_exp_fixed_carry_dbl(column, 33);
     }
+
+    d_internal_math_exp_fixed_carry_dbl(column, 33);
 
     for (i = 0; i < 16; ++i)
     {
@@ -570,7 +575,8 @@ d_internal_math_exp_series_dbl(
 // d_internal_math_exp_ln2_times_dbl
 //   |_k| ln2/128 times 2^224, |_k| < 2^18: ln2/128's 240-bit digits times
 // |_k|, in two 16-bit parts, then 16 bits dropped; below the exact value by
-// less than 2^18 2^-240 + 2^-224.
+// less than 2^18 2^-240 + 2^-224. A column takes four halves at most, below
+// 2^18, so the columns are carried once, at the end (S602).
 D_MATH_FN struct dj_internal_math_exp_fixed_dbl
 d_internal_math_exp_ln2_times_dbl(
     double _k
@@ -593,8 +599,9 @@ d_internal_math_exp_ln2_times_dbl(
         column[i]     += p & 0xFFFFul;
         column[i + 1] += (p >> 16) + (q & 0xFFFFul);
         column[i + 2] += q >> 16;
-        d_internal_math_exp_fixed_carry_dbl(column, 18);
     }
+
+    d_internal_math_exp_fixed_carry_dbl(column, 18);
 
     for (i = 0; i < 16; ++i)
     {

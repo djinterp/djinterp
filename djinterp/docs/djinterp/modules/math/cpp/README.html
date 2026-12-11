@@ -2317,6 +2317,24 @@ tree's includes (S598). The tests sit in their headers' folders (S600).
 The moves change no byte of any test's code; after the splits each
 test's preprocessed text holds only definitions it held, word for word,
 and every header compiles alone in C99 and ISO strict C++98 (S601).</p>
+<p><strong>The fixed point faster.</strong> Chunk 80 (S602 to S606), as
+S568 proposed; the owner's rulings of 2026.12.05 at 18:57 accepted
+chunks 78's and 79's decisions, each as recommended. The fixed point's
+product sums its 256 products' halves into 33 columns, each below 2^21,
+and carries them once, at the end, where it carried after each of its 16
+rows, and the multiple of ln2/128 likewise: the digits are the same at
+every input (S602). 2/pi's bits are 80 limbs of 16 bits in a table, one
+copy in C++, and each of the fixed reduction's 19 windows is two limbs
+and a shift, where five hexadecimal digits were decoded (S603). Every
+path built on the fixed point gives the same bits, shown function by
+function over the two readers' whole domains and millions of each path's
+arguments; counted in instructions, the product is 1.89 times faster,
+the fixed path 1.57, the sine's last phase 1.80, the tangent's 1.57,
+exp's and log's third phases 1.75 and 1.74 (S604). Cut on the owner's
+main, for the first window after the interfaces' freeze (S605). That
+math's generated headers take the tree's new empty lines and banner
+tags, its decisions 101 and 102, by the generator is proposed
+(S606).</p>
 <p><strong>Decimal text.</strong> <code>decimal.h</code> reads a decimal
 number of any length as the nearest <code>float</code>,
 <code>double</code> or <code>long double</code>, ties to even, whatever
@@ -2969,6 +2987,27 @@ every delivery, the timeline his to update</td>
 <td>2026.12.04</td>
 <td>chunk 77 under way, nothing open ("continue", 22:53)</td>
 </tr>
+<tr class="odd">
+<td>2026.12.05</td>
+<td>chunk 77's decisions as recommended (07:27): 144 to 152, 151 (S579)
+as A, the Stumpff functions' first phase after the freeze; the double
+tangent, chunk 78, next</td>
+</tr>
+<tr class="even">
+<td>2026.12.05</td>
+<td>the layout plan's decisions, 163 to 169, as recommended, 166 as B
+("Let's do the split", 14:13): chunk 79</td>
+</tr>
+<tr class="odd">
+<td>2026.12.05</td>
+<td>chunks 78's and 79's decisions as recommended (18:57): 153 to 162
+and 170 to 180, 161 (S589) as A; nothing done before the handoff</td>
+</tr>
+<tr class="even">
+<td>2026.12.10</td>
+<td>the lane goes on ("Let's continue on with djinterp-math"): chunk 80,
+the fixed point faster (S568)</td>
+</tr>
 </tbody>
 </table>
 <hr />
@@ -3039,8 +3078,11 @@ by 2026.11.29 (<code>37afdd7f</code>), and chunk 74's goes over his main
 of 2026.12.03, after the module move (<code>a3be66d2</code>, S557),
 chunk 75's after chunk 74's (S562), chunk 76's after chunk 75's (S569),
 chunk 77's after chunk 76's (S580), and chunk 78's after chunk 77's
-(S590), and chunk 79's after chunk 78's (S592). From 2026.11.18 the
-lane's notes and deliveries go out once a day. From 2026.11.26 the
+(S590), and chunk 79's after chunk 78's (S592). Chunk 74 landed in his
+main on 2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 on
+2026.12.09 (<code>e755cb99</code>), each as cut; chunk 80's goes over
+his main of 2026.12.10, <code>ccf716e0</code> (S605). From 2026.11.18
+the lane's notes and deliveries go out once a day. From 2026.11.26 the
 module's documents are HTML pages in
 <code>docs/djinterp/modules/math/cpp/</code>, as the owner's rule on
 file kinds has them; the lane keeps their Markdown with its records and

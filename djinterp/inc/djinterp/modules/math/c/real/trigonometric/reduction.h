@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/reduction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -101,26 +101,67 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // The generator computes them with integers alone (S511).
 
-// D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL
-//   2/pi's first 1,280 bits, in 320 hexadecimal digits from the binary
-// point: digit d holds bits 4 d + 1 to 4 d + 4, bit i of weight 2^-i. The
-// fixed path reads bits up to a double's largest exponent, 1023, plus 236.
-#define D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL                                \
-    "a2f9836e4e441529fc2757d1f534ddc0db6295993c439041fe5163abdebbc561"         \
-    "b7246e3a424dd2e006492eea09d1921cfe1deb1cb129a73ee88235f52ebb4484"         \
-    "e99c7026b45f7e413991d639835339f49c845f8bbdf9283b1ff897ffde05980f"         \
-    "ef2f118b5a0a6d1f6d367ecf27cb09b74f463f669e5fea2d7527bac7ebe5f17b"         \
-    "3d0739f78a5292ea6bfb5fb11f8d5d0856033046fc7b6babf0cfbc209af4361d"
+// D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL
+//   2/pi's first 1,280 bits, in 80 limbs of 16 bits from the binary point:
+// limb k holds bits 16 k + 1 to 16 k + 16, bit i of weight 2^-i, bit 16 k + 1
+// its highest. The fixed path reads bits up to a double's largest exponent,
+// 1023, plus 236; each of its windows is two limbs and a shift (S603).
+#define D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL                                 \
+    {                                                                          \
+        0xa2f9, 0x836e, 0x4e44, 0x1529, 0xfc27, 0x57d1, 0xf534, 0xddc0,        \
+        0xdb62, 0x9599, 0x3c43, 0x9041, 0xfe51, 0x63ab, 0xdebb, 0xc561,        \
+        0xb724, 0x6e3a, 0x424d, 0xd2e0, 0x0649, 0x2eea, 0x09d1, 0x921c,        \
+        0xfe1d, 0xeb1c, 0xb129, 0xa73e, 0xe882, 0x35f5, 0x2ebb, 0x4484,        \
+        0xe99c, 0x7026, 0xb45f, 0x7e41, 0x3991, 0xd639, 0x8353, 0x39f4,        \
+        0x9c84, 0x5f8b, 0xbdf9, 0x283b, 0x1ff8, 0x97ff, 0xde05, 0x980f,        \
+        0xef2f, 0x118b, 0x5a0a, 0x6d1f, 0x6d36, 0x7ecf, 0x27cb, 0x09b7,        \
+        0x4f46, 0x3f66, 0x9e5f, 0xea2d, 0x7527, 0xbac7, 0xebe5, 0xf17b,        \
+        0x3d07, 0x39f7, 0x8a52, 0x92ea, 0x6bfb, 0x5fb1, 0x1f8d, 0x5d08,        \
+        0x5603, 0x3046, 0xfc7b, 0x6bab, 0xf0cf, 0xbc20, 0x9af4, 0x361d         \
+    }
 
-// d_internal_math_circ_digit_dbl
-//   the value of the hexadecimal digit _c.
+#ifdef __cplusplus
+// dj_internal_math_two_over_pi_limbs
+//   struct: the limbs as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_two_over_pi_limbs
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr unsigned short value[80] =
+        D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+#else
+    static const unsigned short value[80];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const unsigned short dj_internal_math_two_over_pi_limbs<Unused>::value[80] =
+    D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr unsigned short dj_internal_math_two_over_pi_limbs<Unused>::value[80];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_two_over_pi_limb_dbl
+//   2/pi's limb _index, its bits 16 _index + 1 to 16 _index + 16, for _index
+// from 0 to 79. In C a function's own table, so that a translation unit that
+// never reaches it holds none.
 D_MATH_FN unsigned long
-d_internal_math_circ_digit_dbl(
-    char _c
+d_internal_math_two_over_pi_limb_dbl(
+    int _index
 )
 {
-    return (_c <= '9') ? (unsigned long)(_c - '0')
-                       : (unsigned long)((_c - 'a') + 10);
+#ifdef __cplusplus
+    return (unsigned long)dj_internal_math_two_over_pi_limbs<0>::value[_index];
+#else
+    static const unsigned short table[80] =
+        D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+
+    return (unsigned long)table[_index];
+#endif  // __cplusplus
 }
 
 // d_internal_math_circ_dd_dbl
@@ -222,34 +263,29 @@ struct dj_internal_math_fixed_angle_dbl
 // the fraction. A negative x negates both.
 
 // d_internal_math_two_over_pi_bits_dbl
-//   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest; a
-// bit before the first, i below 1, is 0. Five digits read, 20 bits, and the
-// 16 wanted shifted down; below 1, bits 1 to 16 shifted further. No call to
-// itself, which a forced inline at -O0 refuses (chunk 71).
+//   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest, for
+// _i up to 1264; a bit before the first, i below 1, is 0. The two limbs that
+// hold them read, 32 bits, and the 16 wanted shifted down (S603); below 1,
+// bits 1 to 16 shifted further. No call to itself, which a forced inline at
+// -O0 refuses (chunk 71).
 D_MATH_FN unsigned long
 d_internal_math_two_over_pi_bits_dbl(
     int _i
 )
 {
     const int     start = (_i < 1) ? 1 : _i;
-    const int     d     = (start - 1) / 4;
+    const int     k     = (start - 1) / 16;
     unsigned long v     = 0;
-    int           k     = 0;
 
     if (_i <= -15)
     {
         return 0ul;
     }
 
-    for (k = 0; k < 5; ++k)
-    {
-        v = (v << 4) |
-            d_internal_math_circ_digit_dbl(
-                D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL[d + k]);
-    }
-
-    // bits start to start + 15
-    v = (v >> (4 - ((start - 1) % 4))) & 0xFFFFul;
+    // bits 16 k + 1 to 16 k + 32, then bits start to start + 15
+    v = (d_internal_math_two_over_pi_limb_dbl(k) << 16) |
+        d_internal_math_two_over_pi_limb_dbl(k + 1);
+    v = (v >> (16 - ((start - 1) % 16))) & 0xFFFFul;
 
     return (_i < 1) ? (v >> (1 - _i))
                     : v;
@@ -422,8 +458,8 @@ struct dj_internal_math_angle_dbl
 // Fast2Sum, the third added to the low part, and normalized by Fast2Sum:
 // within 2^-105.99 of f, relatively, the one rounding 2^-106 and the digits
 // dropped 2^-120 (proofs/reduce_far.py). 40 products of doubles and 10 carries
-// of integers, against the fixed path's 76 products and its digits read one
-// by one (chunk 71, S523's fifth group).
+// of integers, against the fixed path's 76 products and its 19 windows of
+// 2/pi's bits (chunk 71, S523's fifth group).
 
 // D_INTERNAL_MATH_TWO_OVER_PI_PIECES_DBL
 //   2/pi in 24-bit pieces: value k + 4 is D_k, of weight 2^(-24 k), for k

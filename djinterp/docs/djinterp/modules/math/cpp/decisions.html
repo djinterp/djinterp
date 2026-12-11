@@ -165,15 +165,15 @@
   </style>
 </head>
 <body>
-<h1 id="djinterp-math-the-lanes-decisions-s1-to-s601">djinterp math: the
-lane's decisions, S1 to S601</h1>
+<h1 id="djinterp-math-the-lanes-decisions-s1-to-s606">djinterp math: the
+lane's decisions, S1 to S606</h1>
 <p>Every decision the math lane has taken, in the words of the record
 that took it, with the alternative it set aside. The numbers run across
 the lane's records from S1 (slice 3, 2026.10.08); each record's section
 of decisions is here as its README has it, its own first lines among it.
 A decision was the lane's to take within the owner's rulings, and stands
 once his next word on its delivery, his "continue", has accepted it: S1
-to S580 stand, his own rulings of 2026.10.27 on complex numbers and
+to S601 stand, his own rulings of 2026.10.27 on complex numbers and
 quaternions, S265 to S278, the design of steps 22 to 24, and his choice
 of 2026.11.07, S383, among them. His rulings of 2026.11.03 and
 2026.11.04 on the flagged decisions are in the reviews they rule, each
@@ -266,12 +266,18 @@ a chunk of its own after the interfaces' freeze. S572 to S580 are chunk
 rounded once, which stand by his rulings of 2026.12.05 at 07:27, each as
 recommended, S579 as A, their first phase in a chunk of its own after
 the interfaces' freeze. S581 to S590 are chunk 78's, the double tangent
-correctly rounded on the sine's reduction and table, open; S591 to S601
-are chunk 79's, the C core's layout, nine submodules a folder each and
-its largest headers split, open. His word of 2026.11.14 on the
-language's names, which kept them flat in <code>djinterp::math</code>,
-is S397's. Where a later decision changes an earlier one, the later one
-says so; the earlier one stays here as it was taken.</p>
+correctly rounded on the sine's reduction and table, and S591 to S601
+chunk 79's, the C core's layout, nine submodules a folder each and its
+largest headers split, which stand by his rulings of 2026.12.05 at
+18:57, each as recommended, S589 as A, the smallest arguments' first
+phase faster after the interfaces' freeze; chunk 74 is on his main since
+2026.12.05 (<code>a5e57bc2</code>) and chunks 75 to 79 since 2026.12.09
+(<code>e755cb99</code>), as cut. S602 to S606 are chunk 80's, the fixed
+point faster, as S568 proposed, its bits the same, open. His word of
+2026.11.14 on the language's names, which kept them flat in
+<code>djinterp::math</code>, is S397's. Where a later decision changes
+an earlier one, the later one says so; the earlier one stays here as it
+was taken.</p>
 <p>A decision names files and functions as they were when it was taken.
 Chunk 79 put the C core's headers in nine submodules' folders and gave
 the family files <code>_dbl</code> and <code>_ldbl</code> (S591, S594):
@@ -317,8 +323,8 @@ solution rather than the cheapest. A review ends "Taken" where the path
 taken is the one it recommends, or "Ruled" where the owner ruled it; it
 ends in a flag where the path taken is not the one it recommends, or has
 a significant drawback. The 29 flagged decisions, the outstanding ones,
-come first, in nine groups by what they concern, the most urgent first
-in each (section 1); then every decision, by record (section 2).</p>
+come first, in ten groups by what they concern, the most urgent first in
+each (section 1); then every decision, by record (section 2).</p>
 <p>The questions put to the owner before the S numbers began, M0 to M3,
 C1 to C6 and N1 to N6, are in the consolidation's record
 (<code>_handoffs/consolidate_2026.10.07/README.md</code>, section 5) and
@@ -326,14 +332,14 @@ the notes that followed it; his rulings on them are the roadmap's
 principles and items (<code>roadmap.html</code>). From chunk 34 on, each
 chunk's delivery brings this file, its own decisions added at the end.
 This file is made by
-<code>_handoffs/math98_chunk79_2026.12.05/tools/decisions_c79.py</code>.</p>
+<code>_handoffs/math98_chunk80_2026.12.10/tools/decisions_c80.py</code>.</p>
 <h2 id="1-outstanding-decisions">1. Outstanding decisions</h2>
 <p>The 29 flagged decisions: those whose review recommends what is not
 yet done, or names a significant drawback of what was. Each gives when
 it is due, by the roadmap's steps, its flag and its review's
 recommendation; the decision itself and its whole review are in its
 record's part of section 2. The groups and the steps are
-<code>decisions_outstanding_c78.md</code>'s, in chunk 78's record.</p>
+<code>decisions_outstanding_c80.md</code>'s, in chunk 80's record.</p>
 <h3 id="11-the-expression-language">1.1 The expression language</h3>
 <ul>
 <li>S190. When: before step 25 (4a): decided on 2026.11.06 with lane F,
@@ -505,32 +511,40 @@ P3, step 45.</li>
 <ul>
 <li>S523. When: from step 55 on, each group with the step that touches
 it: the double sine and cosine and the far reduction done in chunk 71
-(S525 to S527), the double tangent in chunk 78 (S581 to S588). A plan,
-begun in chunk 71, the double sine and cosine and the far reduction
-(S525 to S527); each group done with its step. Recommended: the plan, in
-its order. The double tangent done in chunk 78 (S581 to S588).</li>
-<li>S568. When: accepted 2026.12.04 (22:09), A: the fixed point's
-product carried once and 2/pi read from a table, after the interfaces'
-freeze of 2026.12.11 and before the features' of 2026.12.18, with S523's
-fifth group. A proposal, for the owner; with S523's fifth group.
-Recommended: as proposed, after the interfaces' freeze and before the
-features' of 2026.12.18. Accepted 2026.12.04 (22:09, his "continue"): A,
-as proposed.</li>
+(S525 to S527), the double tangent in chunk 78 (S581 to S588), the fixed
+point's carries and 2/pi's limbs in chunk 80 (S602, S603). A plan, begun
+in chunk 71, the double sine and cosine and the far reduction (S525 to
+S527); each group done with its step. Recommended: the plan, in its
+order. The double tangent done in chunk 78 (S581 to S588); the fixed
+point's carries and 2/pi's limbs in chunk 80 (S602, S603), as S568
+proposed, the fifth group's 32-bit limbs not taken.</li>
 <li>S579. When: accepted 2026.12.05 (07:27), A: the Stumpff functions'
 first phase in pairs of doubles, the same bits, a chunk of its own after
 the interfaces' freeze of 2026.12.11 and before the features' of
-2026.12.18, with S568. A proposal, for the owner. Recommended: as
+2026.12.18, with S589. A proposal, for the owner. Recommended: as
 proposed, after the interfaces' freeze and before the features' of
 2026.12.18, with S568. Ruled 2026.12.05 (07:27): A, a chunk of its own,
 after the interfaces' freeze.</li>
-<li>S589. When: a proposal: the first phase on [-pi/4, pi/4] cheaper for
-the double sine, cosine and tangent, the same bits, after the
-interfaces' freeze of 2026.12.11 and before the features' of 2026.12.18,
-with S568 and S579. A proposal, for the owner. Recommended: as proposed,
-after the interfaces' freeze and before the features' of 2026.12.18,
-with S568 and S579.</li>
+<li>S589. When: accepted 2026.12.05 (18:57), A: the first phase on
+[-pi/4, pi/4] cheaper for the double sine, cosine and tangent, the same
+bits, after the interfaces' freeze of 2026.12.11 and before the
+features' of 2026.12.18, with S579. A proposal, accepted; for a window
+after the interfaces' freeze, before the features'. Recommended: as
+proposed, after the interfaces' freeze and before the features' of
+2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57): A, after the
+interfaces' freeze, with S568 and S579.</li>
 </ul>
-<h3 id="17-the-reduction-and-the-wraps">1.7 The reduction and the
+<h3 id="17-the-generator-and-the-trees-passes">1.7 The generator and the
+tree's passes</h3>
+<ul>
+<li>S606. When: a proposal: math's generated headers take the tree's
+decisions 101 (empty lines) and 102 (the banner tags) by the generator,
+in math's own zip before the last commit of the window that lands them;
+with 101 and 102, Monday 2026.12.14 at 09:00. A proposal, for the owner,
+with the tree's decisions 101 and 102 on Monday 2026.12.14. Recommended:
+as proposed, once the owner rules 101 and 102.</li>
+</ul>
+<h3 id="18-the-reduction-and-the-wraps">1.8 The reduction and the
 wraps</h3>
 <ul>
 <li>S561. When: when Lefèvre's lists for the sine on [2.57, 2^11) and
@@ -542,10 +556,10 @@ read when its lists are to hand.</li>
 and (arctan 2, 2^4) are to hand, with S561's; minor. Minor: the
 tangent's runs on [2^-27, 2^-25) and (arctan 2, 2^4) to be read from
 Lefèvre's lists, with S561's. Recommended: as taken; the runs of the
-tangent there read with the sine's when Lefèvre's lists are to
-hand.</li>
+tangent there read with the sine's when Lefèvre's lists are to hand.
+Ruled 2026.12.05 (18:57): A, as recommended.</li>
 </ul>
-<h3 id="18-the-stumpff-functions">1.8 The Stumpff functions</h3>
+<h3 id="19-the-stumpff-functions">1.9 The Stumpff functions</h3>
 <ul>
 <li>S573. When: when the doubles whose square root lies nearest a
 multiple of pi/2 are searched for, if the claim is to be proven; minor.
@@ -554,13 +568,14 @@ Recommended: as taken; a search for the doubles whose s lies nearest a
 multiple of pi/2, if the claim is to be proven. Ruled 2026.12.05
 (07:27): A, as recommended.</li>
 </ul>
-<h3 id="19-the-c-cores-layout">1.9 The C core's layout</h3>
+<h3 id="110-the-c-cores-layout">1.10 The C core's layout</h3>
 <ul>
 <li>S596. When: at the next step that touches <code>tangent.h</code> or
 the exponential's helpers; minor. Minor; the plan's two files and the
 infinity helpers, at the next step that touches <code>tangent.h</code>
 or the exponential's helpers. Recommended: as taken now, the two files
-when a step next touches <code>tangent.h</code>.</li>
+when a step next touches <code>tangent.h</code>. Ruled 2026.12.05
+(18:57): A, as recommended.</li>
 </ul>
 <h2 id="2-every-decision-by-record">2. Every decision, by record</h2>
 <h3 id="s1-to-s3-slice-3-20261008">S1 to S3: slice 3, 2026.10.08</h3>
@@ -680,7 +695,9 @@ to reach than an array's and an unusual idiom. The alternative's array
 costs 5.6 KB a unit at -O0 and a spelling per level. Recommended: as
 taken while one text serves every level; an
 <code>inline constexpr</code> array from C++17 would be faster at run
-time without changing a bit. Taken.</p>
+time without changing a bit. Taken. Chunk 80 put 2/pi's digits in an
+array of 16-bit limbs (S603), as S568 proposed, one copy in C++ and the
+reading function's own table in C; exp's digits stay strings.</p>
 </blockquote>
 <ul>
 <li><strong>S7. tangent.h, and the shared kernels in
@@ -14974,9 +14991,11 @@ chunks; the compensated and quaternion forms stay slower than their
 the <code>_c</code> forms left slow, for constant evaluation; the C
 library in C; <code>std::is_constant_evaluated()</code>. Recommended:
 the plan, in its order. The double tangent done in chunk 78 (S581 to
-S588). <strong>Flag:</strong> a plan, begun in chunk 71, the double sine
-and cosine and the far reduction (S525 to S527); each group done with
-its step.</p>
+S588); the fixed point's carries and 2/pi's limbs in chunk 80 (S602,
+S603), as S568 proposed, the fifth group's 32-bit limbs not taken.
+<strong>Flag:</strong> a plan, begun in chunk 71, the double sine and
+cosine and the far reduction (S525 to S527); each group done with its
+step.</p>
 </blockquote>
 <h3 id="s524-to-s538-chunk-71-20261127">S524 to S538: chunk 71,
 2026.11.27</h3>
@@ -16512,8 +16531,13 @@ each change provable from the integers' sizes. Against:
 rebuilt and its tests run. The alternatives: in this chunk; left.
 Recommended: as proposed, after the interfaces' freeze and before the
 features' of 2026.12.18. Accepted 2026.12.04 (22:09, his "continue"): A,
-as proposed. <strong>Flag:</strong> a proposal, for the owner; with
-S523's fifth group.</p>
+as proposed. Done in chunk 80 (S602 to S604): the product and ln2/128's
+multiple carried once, and 2/pi's bits read from 16-bit limbs, the bits
+the same at every input checked; the product 1.89 times fewer
+instructions, the fixed path 1.57, the sine's last phase 1.80, the
+tangent's 1.57, exp's and log's third phases 1.75 and 1.74, the Stumpff
+functions from 4 1.38: short of twice for the path, whose peeling and
+rounding the proposal left as they were.</p>
 </blockquote>
 <p><strong>S569. The zip cut on chunk 75's tip, <code>c75_tip</code>,
 for the window of 2026.12.09 with chunks 74 and 75, each over the one
@@ -16981,7 +17005,8 @@ phases it takes, by the same names, a caller of tangent.h served as
 before. Against: the double family's tangent not where the float and
 long double families' are. The alternatives: the tangent in tangent.h on
 circular.h's internals; a tangent of its own on a table of tangents.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.05 (18:57): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S582. The first phase: sin r and cos r as the sine's first
 phase gives them, the two pairs from one reduction, each within 2^-67.28
@@ -17013,7 +17038,8 @@ index and binade, deciding all but some 1 in 5,500 random arguments, the
 same bits fused or not. Against: 0.82 bits between the bound and the
 test, a margin the proof gives but a change to the pairs would have to
 keep. The alternatives: a bound by index; an approximation of its own.
-Recommended: as taken. Taken.</p>
+Recommended: as taken. Taken. Ruled 2026.12.05 (18:57): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S583. The last phase: t = |r| in fixed point, units of
 2^-224, as the sine's last phase takes it, within 3.1 units; sin t and
@@ -17054,9 +17080,9 @@ exponent the poles need. Against: below 2^4, outside [2^-25, arctan 2],
 the margin rests on lists not read here, as the sine's does (S561). The
 alternatives: a division in fixed point; Newton's step. Recommended: as
 taken; the runs of the tangent there read with the sine's when Lefèvre's
-lists are to hand. <strong>Flag:</strong> minor: the tangent's runs on
-[2^-27, 2^-25) and (arctan 2, 2^4) to be read from Lefèvre's lists, with
-S561's.</p>
+lists are to hand. Ruled 2026.12.05 (18:57): A, as recommended.
+<strong>Flag:</strong> minor: the tangent's runs on [2^-27, 2^-25) and
+(arctan 2, 2^4) to be read from Lefèvre's lists, with S561's.</p>
 </blockquote>
 <p><strong>S584. The big float moved out of <code>stumpff.h</code> into
 a header of its own, <code>modules/math/c/big_float.h</code>, generated
@@ -17079,7 +17105,8 @@ one big float to keep alike.</li>
 <p><strong>Review.</strong> Taken: for, one big float for the Stumpff
 functions and the tangent, its text and bits unchanged, no header cycle.
 Against: one more internal header. The alternatives: circular.h
-including stumpff.h; a second copy. Recommended: as taken. Taken.</p>
+including stumpff.h; a second copy. Recommended: as taken. Taken. Ruled
+2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S585. NaN and the infinities give NaN; a zero is its own
 tangent, of its sign; below 2^-27 tan x rounds to x, x^3/3 lying within
@@ -17099,7 +17126,7 @@ up below it.</li>
 it, one comparison, a zero's sign kept, the phases from where they can
 matter. Against: a few doubles past 2^-27 that round to x go through the
 phases. The alternatives: the bound itself; 2^-26. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S586. The plain double tan is tan_pure, as ruling 12 allows
 and as the plain sin and cos are (S526): on this machine about twice the
@@ -17127,7 +17154,8 @@ twice the C library's time past pi/4; a reified term's tan the kernel.
 Against: about four times on [-pi/4, pi/4], where the library takes 5 to
 8 ns (S589). The alternatives: the library's until within twice
 everywhere; the library's where a fused multiply-add is. Recommended: as
-taken, with S589. Taken.</p>
+taken, with S589. Taken. Ruled 2026.12.05 (18:57): A, as
+recommended.</p>
 </blockquote>
 <p><strong>S587. <code>cfg_circular.h</code>'s knobs govern the tangent
 as they do the sine: the first phase reduces by the path they choose,
@@ -17145,7 +17173,8 @@ choice no caller has asked to make apart.</li>
 <blockquote>
 <p><strong>Review.</strong> Taken: for, one set of knobs for the circle,
 every setting the same bits, checked at each. Against: none. The
-alternative: a knob of its own. Recommended: as taken. Taken.</p>
+alternative: a knob of its own. Recommended: as taken. Taken. Ruled
+2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S588. The tests: <code>math_tests_tan_refs.h</code>, new,
 made by <code>tools/refs_tan_c78.py</code> at 1,400 bits (more past
@@ -17181,7 +17210,8 @@ and the published hardest among them, the references at two precisions
 by mpmath, not by the code's method; the same bits in nine builds, the
 x87 among them. Against: 160 hard arguments from 3,000,000 random ones,
 not the hardest of all; 1,208 lines of references. The alternative:
-random arguments alone. Recommended: as taken. Taken.</p>
+random arguments alone. Recommended: as taken. Taken. Ruled 2026.12.05
+(18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S589. A proposal, for the window after the interfaces' freeze
 of 2026.12.11 and before the features' of 2026.12.18, with S568 and
@@ -17205,8 +17235,10 @@ with the tangent, each change measured and proven, the bits unchanged.
 Against: the sine's proven first phase changed, and its tests run again,
 in a window of its own. The alternatives: in this chunk; left.
 Recommended: as proposed, after the interfaces' freeze and before the
-features' of 2026.12.18, with S568 and S579. <strong>Flag:</strong> a
-proposal, for the owner.</p>
+features' of 2026.12.18, with S568 and S579. Ruled 2026.12.05 (18:57):
+A, after the interfaces' freeze, with S568 and S579.
+<strong>Flag:</strong> a proposal, accepted; for a window after the
+interfaces' freeze, before the features'.</p>
 </blockquote>
 <p><strong>S590. The delivery: chunk 78's zip, cut on chunk 77's tip,
 over the owner's main <code>a3be66d2</code> with chunks 74's to 77's
@@ -17228,7 +17260,8 @@ the tangent past the freeze.</li>
 <p><strong>Review.</strong> Taken: for, the tangent in the window of
 2026.12.09, before the interfaces' freeze, the window checking the five
 zips in order. Against: a zip that needs four before it. The
-alternative: waiting for them in main. Recommended: as taken. Taken.</p>
+alternative: waiting for them in main. Recommended: as taken. Taken.
+Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <h3 id="s591-to-s601-chunk-79-20261205">S591 to S601: chunk 79,
 2026.12.05</h3>
@@ -17273,7 +17306,7 @@ include reads no submodule it does not need; math one module still, as
 ruled. Against: every path changes once. The alternatives: seven
 submodules, core holding arithmetic past double that most of its callers
 never read; fifteen, several of two or three headers. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S592. The layout in one chunk, not three: decision 168
 planned the moves before the interfaces' freeze and the splits the week
@@ -17292,7 +17325,8 @@ freeze: two more windows touching every header.</li>
 the interfaces' freeze, in one window, the owner's go asking for it now.
 Against: one zip touching every header, last in a window of six. The
 alternative: three chunks, two more windows touching every header, one
-after the freeze. Recommended: as taken. Taken.</p>
+after the freeze. Recommended: as taken. Taken. Ruled 2026.12.05
+(18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S593. The generator places the headers:
 <code>scripts/gen_c_math/layout.py</code> holds the folder of each
@@ -17321,7 +17355,7 @@ table, its guard and banner derived as the style rules derive them, the
 generator's texts naming no folder. Against: a post-pass between the
 texts and the files. The alternative: each module writing paths, every
 move rewriting them in each text that includes the header. Recommended:
-as taken. Taken.</p>
+as taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S594. The files take the family as their names do,
 <code>_dbl</code> and <code>_ldbl</code>, as decision 166 recommended
@@ -17339,7 +17373,8 @@ left them.</li>
 <p><strong>Review.</strong> Taken: for, each file named as the functions
 in it, at the one time every path changes anyway. Against: a longer tag
 in 21 file names. The alternative: <code>_d</code> and <code>_ld</code>
-kept, file and names disagreeing. Recommended: as taken. Taken.</p>
+kept, file and names disagreeing. Recommended: as taken. Taken. Ruled
+2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S595. The two moves, as decision 163 put them, by the
 generator's split: <code>elementary.h</code> in six parts,
@@ -17377,7 +17412,7 @@ part gathered from three places in its header, its families' sections
 not each a file of their own; the NaN helpers in
 <code>exact_arithmetic.h</code>, not <code>float_order.h</code>. The
 alternative: the text moved by hand into new modules. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S596. The circle in <code>real/trigonometric/</code>:
 <code>circular.h</code> in six parts, <code>reduction.h</code>,
@@ -17404,9 +17439,10 @@ in one folder, each named for what it holds. Against: the plan's
 in one file, left, and the infinity helpers left in the exponential,
 <code>isect.h</code> reading it. The alternative: a pass joining two of
 the generator's outputs. Recommended: as taken now, the two files when a
-step next touches <code>tangent.h</code>. <strong>Flag:</strong> minor;
-the plan's two files and the infinity helpers, at the next step that
-touches <code>tangent.h</code> or the exponential's helpers.</p>
+step next touches <code>tangent.h</code>. Ruled 2026.12.05 (18:57): A,
+as recommended. <strong>Flag:</strong> minor; the plan's two files and
+the infinity helpers, at the next step that touches
+<code>tangent.h</code> or the exponential's helpers.</p>
 </blockquote>
 <p><strong>S597. The largest headers split, as decision 164 put it, each
 at the joint its code has: <code>complex_kernels_lib.h</code> and
@@ -17436,7 +17472,7 @@ headers recut, S436's per-family parts undone.</li>
 cut where its code has a joint, room for every one to grow before the
 limit. Against: 17 headers cut into 46 files. The alternative: every
 header over 2,000 lines by function, S436's parts undone. Recommended:
-as taken. Taken.</p>
+as taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S598. No header forwards from its old path, as decision 167
 recommended: <code>scripts/ci/math_layout.py</code> holds the old
@@ -17458,7 +17494,7 @@ this chunk, a tool that works out a relative include again as the tree's
 own moves did, checked on chunk 78's faces. Against: code outside the
 tree runs it once. The alternative: forwarding headers, two paths for
 every header in every search, removed again in January. Recommended: as
-taken. Taken.</p>
+taken. Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S599. The umbrellas, as decision 169 put them:
 <code>c/dmath.h</code> includes every submodule, named as
@@ -17479,7 +17515,8 @@ named.</li>
 <p><strong>Review.</strong> Taken: for, one include for all of math and
 one for each submodule, none named as a C library header. Against: eight
 headers of includes alone. The alternative: <code>c/math.h</code>, named
-as the C library's. Recommended: as taken. Taken.</p>
+as the C library's. Recommended: as taken. Taken. Ruled 2026.12.05
+(18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S600. The C tests in their headers' folders, as decision 165
 put them:
@@ -17494,7 +17531,7 @@ punch list <code>crt_known.txt</code> follows the paths.</p>
 <p><strong>Review.</strong> Taken: for, a header and its test by the
 same path. Against: 74 include lines rewritten. The alternative: the
 tests flat, apart from the layout they test. Recommended: as taken.
-Taken.</p>
+Taken. Ruled 2026.12.05 (18:57): A, as recommended.</p>
 </blockquote>
 <p><strong>S601. How the chunk proves itself: each of the 31 C harnesses
 and 46 face tests compiled before and after, by gcc at C99 and g++ at
@@ -17522,8 +17559,191 @@ both languages' floors, and each test run. Against: after the splits 13
 objects differ in the compiler's allocation and order, shown equal by
 their source, not by their bytes; the objects compared for two
 compilers, not every configuration of the full tier. The alternative:
-the full tier again over unchanged code. Recommended: as taken.
-Taken.</p>
+the full tier again over unchanged code. Recommended: as taken. Taken.
+Ruled 2026.12.05 (18:57): A, as recommended.</p>
+</blockquote>
+<h3 id="s602-to-s606-chunk-80-20261210">S602 to S606: chunk 80,
+2026.12.10</h3>
+<p>The record:
+<code>_handoffs/math98_chunk80_2026.12.10/README.md</code>.</p>
+<p>Chunk 80's decisions, S602 to S606: the fixed point faster, its bits
+the same, as S568 proposed and the owner accepted on 2026.12.04 at
+22:09, for the window after the interfaces' freeze of 2026.12.11 and
+before the features' of 2026.12.18. His rulings of 2026.12.05 at 18:57,
+each of the 21 open decisions as recommended, accept chunks 78's and
+79's, S581 to S601, S589 as A; he asked then that nothing be done before
+the handoff, so they are recorded here, in the reviews. His main
+<code>ccf716e0</code> holds chunks 74 to 79 as cut, every file of math
+as chunk 79's tip had it, and the chunk is cut on it. Nothing here rests
+on a decision still open.</p>
+<p><strong>S602. The fixed point's product carries its columns once, at
+the end: <code>d_internal_math_exp_fixed_mul_dbl</code> sums the halves
+of its 256 products of 16-bit limbs into 33 columns, each below 2^21,
+and carries them once where it carried all 33 after each of its 16 rows;
+and <code>d_internal_math_exp_ln2_times_dbl</code> sums its 16 limbs'
+products into 18 columns, each below 2^18, and carries once where it
+carried after each limb, as S568 proposed. The digits are those the
+carries after each row gave, at every input whose limbs are below 2^16,
+the struct's contract.</strong> A product of two limbs is below 2^32 and
+lands split in halves: a column takes at most 16 low halves and 16 high,
+below 32 times 2^16 = 2^21, which the 32 bits of the narrowest
+<code>unsigned long</code> hold, as the big float's product has held
+since chunk 78 (<code>big_float.h</code>). Carrying keeps the columns'
+value, the sum of column c times 2^(16 c) modulo 2^528, and a carried
+set of columns, each below 2^16, is the one set of 16-bit digits that
+represents it: so the old order and the new give the same digits. The
+product from 7,330 instructions a call to 3,870 by gcc 13 at -O2, 1.89
+times fewer; the 15 carries of 18 columns in <code>ln2_times</code> go
+too.</p>
+<ul>
+<li>Alternative: the columns summed in registers, column by column: by
+gcc 3,834 instructions against the row form's 3,781, by clang 4,371
+against 3,406 (<code>tools/mulvar_c80.c</code>); no gain.</li>
+<li>Alternative: each row's 16 products first, then two loops, which
+clang vectorizes: 2,065 instructions by clang, 4,072 by gcc; a form
+tuned to one compiler.</li>
+<li>Alternative: 32-bit limbs and 64-bit products, as S523's fifth group
+put it: a quarter of the products, but a 64-bit integer, which ISO
+strict C++98 at -m32 does not have, and every user of the struct
+rewritten.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the product 1.89 times fewer
+instructions, and every rare path built on it with it, the digits the
+same at every input the struct allows, which the integers' sizes prove
+and three million pairs show; against, none: the narrowest
+<code>unsigned long</code> holds a column. The alternatives: the columns
+summed in registers, no gain; a row's products first, a gain under clang
+alone; 32-bit limbs, a quarter of the products, but a 64-bit integer,
+which ISO strict C++98 at -m32 lacks, and every user rewritten.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S603. 2/pi's first 1,280 bits are 80 limbs of 16 bits,
+<code>D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL</code>, read by
+<code>d_internal_math_two_over_pi_limb_dbl</code>: in C++ a template's
+static member, one copy for every translation unit and readable by a
+constant evaluation, and in C the reading function's own table, as
+section 1.3's pieces are; in place of S6's string of 320 hexadecimal
+digits for them, as S568 proposed.
+<code>d_internal_math_two_over_pi_bits_dbl</code> reads the two limbs
+that hold its 16 bits and shifts, where it decoded five digits, its
+contract and its domain, every start up to 1264, unchanged;
+<code>d_internal_math_circ_digit_dbl</code> goes.</strong> The
+reduction's 19 windows take 652 instructions where they took 1,525, 2.3
+times fewer, and the fixed reduction 2,471 where it took 3,388. The
+exponential's digits, ln2/128's and the table of 2^(j/128), stay S6's
+strings: only exp's third phase reads them, 2,900 instructions of its
+91,000. The table is not under <code>!D_MATH_DBL_EVAL_WIDE</code>, as
+the pieces are: the fixed path compiles on the x87, where the wraps take
+it.</p>
+<ul>
+<li>Alternative: exp's digits as limbs too, some 1,900 of them: its
+third phase about 3 percent faster, on arguments few reach.</li>
+<li>Alternative: the window read as 19 limbs from the table with one
+shift for all: about as fast, and the reader's contract changed.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the 19 windows 2.3 times fewer
+instructions, one copy in C++ and a constant evaluation's reach kept,
+the reader's contract and domain unchanged and checked at every input;
+against, a table of 160 bytes in each C translation unit that reaches
+it. The alternatives: exp's digits as limbs too, some 3 percent of a
+rare phase; the window read at once, about as fast, the contract
+changed. Recommended: as taken, exp's digits with the next step that
+touches its third phase. Taken.</p>
+</blockquote>
+<p><strong>S604. How the chunk proves itself: one program,
+<code>tools/fixed_bench_c80.c</code>, built on the tree before the chunk
+and after, hashes every output bit for bit over the same inputs, and the
+hashes agree: the product at 3,000,000 random and shaped pairs; 2/pi's
+16 bits at every start from -40 to 1264, the reader's whole domain;
+<code>ln2_times</code> at every |k| below 2^18; the fixed reduction at
+2,000,000 arguments over every binade from 2^-60, and the public
+<code>d_math_reduce_half_pi_fixed_dbl</code>, its parts, words, sign and
+quadrant, at 1,000,000; the last phases of the sine and cosine and of
+the tangent at 200,000 arguments each, the wraps' fixed path at 200,000,
+exp's and log's third phases at 200,000 each, and the Stumpff functions
+at 24,000, every k and every range of z. Under callgrind the same
+program counts each function's instructions.</strong> The proof of S602
+is the integers' sizes, and of S603 the reader's every input; the hashes
+show the rest of the fixed path untouched. The generator's
+<code>--check</code> holds; the smoke tier passes, 169 of 169, the full
+tier over the four harnesses that test the fixed point
+(<code>t_circular</code>, <code>t_tangent</code>,
+<code>t_exponential</code>, <code>t_stumpff</code>), 64 of 64, and the
+fused tier over them and <code>t_reify_face</code>, 28 of 28; every
+header compiles alone. Instructions a call, gcc 13 at -O2
+(<code>raw/count_before.txt</code>, <code>raw/count_after.txt</code>):
+the fixed path 12,222 to 7,771 (1.57 times fewer), the sine's last phase
+175,929 to 97,869 (1.80), the tangent's 423,171 to 268,692 (1.57), the
+wraps' fixed path 11,244 to 6,828 (1.65), exp's third phase 160,471 to
+91,474 (1.75), log's 182,244 to 104,501 (1.74), the Stumpff functions
+from 4 598,757 to 435,433 (1.38), their big float's product carried once
+already.</p>
+<ul>
+<li>Alternative: the full tier over every harness: hours of builds whose
+code beyond the two headers is the same text.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the bits shown the same function
+by function, over every input of the two changed readers' domains and
+millions of each path's, and the speed counted in instructions, which
+the machine's clock does not move; against, the full tier run over the
+four harnesses that test the fixed point, not over every harness. The
+alternative: the full tier over every harness, hours over the same text.
+Recommended: as taken. Taken.</p>
+</blockquote>
+<p><strong>S605. The delivery: chunk 80's zip, cut on the owner's main
+<code>ccf716e0</code>, which holds chunks 74 to 79 as cut, for the first
+window after the interfaces' freeze of 2026.12.11 and before the
+features' of 2026.12.18, as S568 was accepted. No interface changes: the
+two headers' public names, signatures and results are as they were, and
+no path moves. The window needs no <code>--base-of</code>.</strong> Its
+files: the two headers, the generator's three modules and the module's
+three pages, all math's.</p>
+<ul>
+<li>Alternative: in Friday's window, before the freeze: a speed change
+in the freeze's own window, against S568's acceptance.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Taken: for, the speed in the window S568 was
+accepted for, on main as it stands, no base to name, no interface or
+path changed after the freeze; against, none. The alternative: Friday's
+window, before the freeze, against the acceptance. Recommended: as
+taken. Taken.</p>
+</blockquote>
+<p><strong>S606. A proposal, for the owner with the tree's decisions 101
+(empty lines) and 102 (the banner tags without their language), each due
+Monday 2026.12.14 at 09:00 and to land as the last commit of Monday's
+window: math's generated headers follow both by the generator, in a zip
+of math's own laid in the window that lands them, before its last
+commit, and the tree-wide passes (<code>blank_lines.py</code>,
+<code>banner_tags.py</code>) leave the headers whose banners say
+GENERATED to it.</strong> The generator writes 108 of math's 116 C
+headers; a pass over them alone would change some 218 runs of empty
+lines in 89 of them, and the 108 tags <code>[c][math]</code>, and then
+<code>gen_c_math_float.py --check</code> fails and the next regeneration
+undoes the pass. Done by the generator, <code>--check</code> holds and
+the pass finds nothing left in math's files. The eight written by hand
+take the pass as every other file does.</p>
+<ul>
+<li>Alternative: the passes over math's files too, the generator
+following in math's next zip: <code>--check</code> failing from the pass
+to that zip, and a regeneration between them undoing the pass.</li>
+<li>Alternative: the generator running the passes' own scripts over its
+output: one rule in two places, the generator reading tools outside
+math.</li>
+</ul>
+<blockquote>
+<p><strong>Review.</strong> Proposed: for, math's generated headers
+keeping both rules and the generator's <code>--check</code> holding, the
+passes finding nothing to change in them; against, math's zip and the
+window's last commit laid in order, and the rules' final form waiting on
+the owner's rulings of 101 and 102. The alternatives: the passes over
+math's files, <code>--check</code> failing until math's next zip; the
+generator running the passes' scripts. Recommended: as proposed, once
+the owner rules 101 and 102. <strong>Flag:</strong> a proposal, for the
+owner, with the tree's decisions 101 and 102 on Monday 2026.12.14.</p>
 </blockquote>
 </body>
 </html>

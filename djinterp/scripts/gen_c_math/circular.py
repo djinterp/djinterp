@@ -5,7 +5,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 from .common import (overload_section, banner)
 from .elementary import (CIRCULAR_DOUBLE, ELEMENTARY_OVERLOADS)
 from .tangent import (TANGENT_DOUBLE, TANGENT_OVERLOADS)
-from .exp_d import (exp_d_round, exp_d_literal, exp_d_digits_literal)
+from .exp_d import (exp_d_round, exp_d_literal)
 
 
 # -----------------------------------------------------------------------------
@@ -137,12 +137,19 @@ def circ_limbs(digits):
     return (",\n          ").join(rows)
 
 
-def circ_digits_macro(name, digits):
-    lines = exp_d_digits_literal(name, digits, 64)
-    out = ["#define " + name + " " * (79 - 9 - len(name)) + "\\"]
-    for i, line in enumerate(lines):
-        last = (i == len(lines) - 1)
-        out.append(line if last else line + " " * (79 - len(line)) + "\\")
+def circ_limbs_macro(name, digits):
+    """a number's hexadecimal digits from the binary point, a multiple of
+    four of them, as a macro's initializer of 16-bit limbs, the first
+    first, eight to a line (S603)."""
+    assert len(digits) % 4 == 0
+    limbs = ["0x%s" % digits[i:i + 4] for i in range(0, len(digits), 4)]
+    out = ["#define " + name + " " * (79 - 9 - len(name)) + "\\",
+           "    {" + " " * 74 + "\\"]
+    for i in range(0, len(limbs), 8):
+        last = (i + 8 >= len(limbs))
+        text = "        " + ", ".join(limbs[i:i + 8]) + ("" if last else ",")
+        out.append(text + " " * (79 - len(text)) + "\\")
+    out.append("    }")
     return "\n".join(out)
 
 
@@ -305,21 +312,55 @@ CIRCULAR_BODY = r"""
 //------------------------------------------------------------------------------
 // The generator computes them with integers alone (S511).
 
-// D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL
-//   2/pi's first 1,280 bits, in 320 hexadecimal digits from the binary
-// point: digit d holds bits 4 d + 1 to 4 d + 4, bit i of weight 2^-i. The
-// fixed path reads bits up to a double's largest exponent, 1023, plus 236.
-@TWO_OVER_PI@
+// D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL
+//   2/pi's first 1,280 bits, in 80 limbs of 16 bits from the binary point:
+// limb k holds bits 16 k + 1 to 16 k + 16, bit i of weight 2^-i, bit 16 k + 1
+// its highest. The fixed path reads bits up to a double's largest exponent,
+// 1023, plus 236; each of its windows is two limbs and a shift (S603).
+@TWO_OVER_PI_LIMBS@
 
-// d_internal_math_circ_digit_dbl
-//   the value of the hexadecimal digit _c.
+#ifdef __cplusplus
+// dj_internal_math_two_over_pi_limbs
+//   struct: the limbs as a template's static member, so that every
+// translation unit shares one copy and a constant evaluation can read it.
+template <int Unused>
+struct dj_internal_math_two_over_pi_limbs
+{
+#if D_ENV_LANG_IS_CPP11_OR_HIGHER
+    static constexpr unsigned short value[80] =
+        D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+#else
+    static const unsigned short value[80];
+#endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+};
+
+#if !D_ENV_LANG_IS_CPP11_OR_HIGHER
+template <int Unused>
+const unsigned short dj_internal_math_two_over_pi_limbs<Unused>::value[80] =
+    D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+#elif !D_ENV_LANG_IS_CPP17_OR_HIGHER
+template <int Unused>
+constexpr unsigned short dj_internal_math_two_over_pi_limbs<Unused>::value[80];
+#endif
+#endif  // __cplusplus
+
+// d_internal_math_two_over_pi_limb_dbl
+//   2/pi's limb _index, its bits 16 _index + 1 to 16 _index + 16, for _index
+// from 0 to 79. In C a function's own table, so that a translation unit that
+// never reaches it holds none.
 D_MATH_FN unsigned long
-d_internal_math_circ_digit_dbl(
-    char _c
+d_internal_math_two_over_pi_limb_dbl(
+    int _index
 )
 {
-    return (_c <= '9') ? (unsigned long)(_c - '0')
-                       : (unsigned long)((_c - 'a') + 10);
+#ifdef __cplusplus
+    return (unsigned long)dj_internal_math_two_over_pi_limbs<0>::value[_index];
+#else
+    static const unsigned short table[80] =
+        D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL;
+
+    return (unsigned long)table[_index];
+#endif  // __cplusplus
 }
 
 // d_internal_math_circ_dd_dbl
@@ -414,34 +455,29 @@ struct dj_internal_math_fixed_angle_dbl
 // the fraction. A negative x negates both.
 
 // d_internal_math_two_over_pi_bits_dbl
-//   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest; a
-// bit before the first, i below 1, is 0. Five digits read, 20 bits, and the
-// 16 wanted shifted down; below 1, bits 1 to 16 shifted further. No call to
-// itself, which a forced inline at -O0 refuses (chunk 71).
+//   bits _i to _i + 15 of 2/pi as a 16-bit integer, bit _i its highest, for
+// _i up to 1264; a bit before the first, i below 1, is 0. The two limbs that
+// hold them read, 32 bits, and the 16 wanted shifted down (S603); below 1,
+// bits 1 to 16 shifted further. No call to itself, which a forced inline at
+// -O0 refuses (chunk 71).
 D_MATH_FN unsigned long
 d_internal_math_two_over_pi_bits_dbl(
     int _i
 )
 {
     const int     start = (_i < 1) ? 1 : _i;
-    const int     d     = (start - 1) / 4;
+    const int     k     = (start - 1) / 16;
     unsigned long v     = 0;
-    int           k     = 0;
 
     if (_i <= -15)
     {
         return 0ul;
     }
 
-    for (k = 0; k < 5; ++k)
-    {
-        v = (v << 4) |
-            d_internal_math_circ_digit_dbl(
-                D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL[d + k]);
-    }
-
-    // bits start to start + 15
-    v = (v >> (4 - ((start - 1) % 4))) & 0xFFFFul;
+    // bits 16 k + 1 to 16 k + 32, then bits start to start + 15
+    v = (d_internal_math_two_over_pi_limb_dbl(k) << 16) |
+        d_internal_math_two_over_pi_limb_dbl(k + 1);
+    v = (v >> (16 - ((start - 1) % 16))) & 0xFFFFul;
 
     return (_i < 1) ? (v >> (1 - _i))
                     : v;
@@ -615,8 +651,8 @@ struct dj_internal_math_angle_dbl
 // Fast2Sum, the third added to the low part, and normalized by Fast2Sum:
 // within 2^-105.99 of f, relatively, the one rounding 2^-106 and the digits
 // dropped 2^-120 (proofs/reduce_far.py). 40 products of doubles and 10 carries
-// of integers, against the fixed path's 76 products and its digits read one
-// by one (chunk 71, S523's fifth group).
+// of integers, against the fixed path's 76 products and its 19 windows of
+// 2/pi's bits (chunk 71, S523's fifth group).
 
 // D_INTERNAL_MATH_TWO_OVER_PI_PIECES_DBL
 //   2/pi in 24-bit pieces: value k + 4 is D_k, of weight 2^(-24 k), for k
@@ -2433,8 +2469,8 @@ def circular():
         body = body.replace("@%s@" % key, circ_coefficient(num, den))
     body = body.replace("@TWO_OVER_PI_PIECES@", circ_table_macro(
         "D_INTERNAL_MATH_TWO_OVER_PI_PIECES_DBL", circ_pieces()))
-    body = body.replace("@TWO_OVER_PI@", circ_digits_macro(
-        "D_INTERNAL_MATH_TWO_OVER_PI_DIGITS_DBL", two))
+    body = body.replace("@TWO_OVER_PI_LIMBS@", circ_limbs_macro(
+        "D_INTERNAL_MATH_TWO_OVER_PI_LIMBS_DBL", two))
     body = body.replace("@HALF_PI_LIMBS@", circ_limbs(half))
     for key, value in consts.items():
         body = body.replace("@%s@" % key, value)
