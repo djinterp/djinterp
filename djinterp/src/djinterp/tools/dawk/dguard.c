@@ -124,6 +124,10 @@ d_guard_build
   Scans for the guard and emits its three parts.  The `#endif` comment is
 matched loosely - the symbol may follow `//` or be absent entirely - because
 the rule that governs its spelling is the sheet's business, not the scanner's.
+  Long as the guard's #ifndef, #define and #endif are each found and made a
+node, absent parts placed where they would go.
+  Nested five deep where an older block-comment guard name is replaced, inside
+the walk over the file's lines.
 */
 uint32_t
 d_guard_build(

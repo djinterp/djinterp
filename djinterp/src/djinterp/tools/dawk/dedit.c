@@ -102,6 +102,8 @@ substituted, and the result is written back - which is correct and slow, and
 the right shape for a first fixer: a file is rewritten only when it has a
 defect, and the alternative is an edit-ordering problem that does not need
 solving yet.
+  Long as the line is found, replaced and given back the terminator it had,
+each a few lines, so that no ending it was not asked about changes.
 */
 bool
 d_edit_rewrite_line(
@@ -226,6 +228,8 @@ d_edit_delete_line
 a caller that edits by line number must re-measure afterwards - which the
 fixpoint driver already does, since it applies one repair per file per pass
 and rebuilds the tree from disk on the next.
+  Long as the file is read whole, the line and its terminator found, and the
+text before and after them written back, each a few lines.
 */
 bool
 d_edit_delete_line(
@@ -344,6 +348,8 @@ appends. Mirrors d_edit_delete_line: read whole, splice, write whole. The
 terminator is spelled as the file spells its own: as the line above ends, or,
 at the top, as the line it goes before ends, so an empty line put into a CRLF
 file is CRLF too.
+  Long as the place, the terminators either side and the new line are each
+worked out before the text is rebuilt.
 */
 bool
 d_edit_insert_line(
@@ -630,6 +636,9 @@ d_internal_edit_line_start(
  *
  * A line's terminator, LF or CRLF, is written as it was read; a line of
  * spaces alone, or of nothing, is written unchanged.
+ *
+ * Long as the lines before the range, the range and the lines after it are each
+ * copied in turn.
  */
 static
 bool

@@ -319,6 +319,8 @@ d_internal_number(
  * @param[in]     _text    the file's bytes.
  * @param[in]     _length  their count.
  * @return the `text` node, or `D_DSS_NO_INDEX`.
+ *
+ * Long as each line's terminators are found and its node emitted in one pass.
  */
 static
 uint32_t

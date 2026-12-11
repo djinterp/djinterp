@@ -391,6 +391,9 @@ d_internal_peek_kind(
  *        recording where what has been read now ends.
  *
  * @param[in,out] _p  the parser.
+ *
+ * Long as the lookahead, the scanner's position and what has been read are each
+ * kept in step here.
  */
 static
 void
@@ -1066,6 +1069,12 @@ d_internal_check_builtin(
  *
  * @param[in,out] _p  the parser.
  * @return The node, or NULL on failure.
+ *
+ * Long as every kind of primary expression awk has is parsed here, a few lines
+ * each.
+ *
+ * Nested five deep where a builtin's arguments are read, inside the dispatch on
+ * the primary's kind.
  */
 static
 struct dj_awk_node*
@@ -2551,6 +2560,8 @@ d_internal_print(
  *
  * @param[in,out] _p  the parser.
  * @return The node, or NULL on failure.
+ *
+ * Long as every kind of statement awk has is parsed here, a few lines each.
  */
 static
 struct dj_awk_node*
@@ -3269,6 +3280,9 @@ d_internal_add_rule(
  *
  * @param[in,out] _p  the parser.
  * @return true if the definition was parsed; false otherwise.
+ *
+ * Long as a function's name, parameters and body are each parsed and checked in
+ * turn.
  */
 static
 bool
@@ -3448,6 +3462,8 @@ d_internal_function(
 /*
 d_awk_parse
   Parses a complete awk program.
+  Long as the lines, the items and the widening of each node over what it holds
+are each a pass.
 */
 struct dj_awk_program*
 d_awk_parse(

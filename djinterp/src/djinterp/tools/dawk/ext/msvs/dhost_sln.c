@@ -598,6 +598,9 @@ d_internal_is_cpp(
  * @param[out] _out    receives the id.
  *
  * Lower case, without braces.
+ *
+ * Long as an id asked for, the project's own GUID and one made from its path
+ * are each tried in turn.
  */
 static
 void
@@ -3950,6 +3953,9 @@ d_internal_sln_remove_dependency_fn(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as a configuration is added to the solution and to every project, each
+ * its lines.
  */
 static
 bool

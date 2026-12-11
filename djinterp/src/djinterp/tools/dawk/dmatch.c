@@ -577,6 +577,8 @@ d_internal_previous_sibling(
  *
  * A step index of D_DSS_NO_INDEX means the head has been reached and the
  * selector is satisfied.
+ *
+ * Long as a dispatch on the combinator is, each walking the tree its own way.
  */
 static
 bool
@@ -1154,6 +1156,8 @@ d_match_index_new
 every subject names a type lands in each distinct bucket; a rule with any
 subject naming none goes to the universal list instead, which reaches every
 node already.
+  Long as the index is built in two passes - counting, then placing - each a
+few steps.
 */
 struct dj_match_index*
 d_match_index_new(

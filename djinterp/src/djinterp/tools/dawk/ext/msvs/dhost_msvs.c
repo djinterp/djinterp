@@ -270,6 +270,9 @@ d_internal_join(
  * @param[in]     _which      the kind of path kept: files, directories, or
  *                            both.
  * @param[in,out] _found      the paths found.
+ *
+ * Long as each part of a pattern is matched against a directory in turn, a name
+ * looked for told from a pattern.
  */
 static
 void
@@ -560,6 +563,8 @@ d_internal_msvs_relative(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as the pattern, its root, the walk and the sorted list are each a step.
  */
 static
 bool

@@ -323,6 +323,9 @@ d_internal_case(
  * @param[in,out] _comment  the index of the next comment; moved past those
  *                          added.
  * @return the command's node; D_DSS_NO_INDEX when it cannot be stored.
+ *
+ * Long as a command's name, its arguments and the comments among them are each
+ * made nodes in turn.
  */
 static
 uint32_t
@@ -529,6 +532,9 @@ d_internal_block(
  *
  * @param[in,out] _build  the build.
  * @param[in]     _file   the file node's index.
+ *
+ * Long as each command is placed in the tree of blocks it opens and closes, in
+ * one pass.
  */
 static
 void
@@ -702,6 +708,8 @@ d_ext_cmake_accepts(
 d_ext_cmake_build
   The file node is marked before anything is read, so a sheet can key on the
 language even for a file that is generated or refused.
+  Long as the file node, the generated mark, the tree and what follows it are
+each a step.
 */
 uint32_t
 d_ext_cmake_build(

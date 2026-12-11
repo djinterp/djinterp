@@ -780,6 +780,9 @@ d_internal_fixed(
  *
  * @param[in,out] _s  the inflater.
  * @return true at the end of the block; false for a damaged stream.
+ *
+ * Long as a dynamic block's code lengths, its code of code lengths and its two
+ * codes are each read and checked in turn.
  */
 static
 bool
@@ -1070,6 +1073,9 @@ d_internal_find_end(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true when every record was read; false otherwise, `_problem` saying
  *         why.
+ *
+ * Long as the end record, the directory and each entry are each read and
+ * checked in turn.
  */
 static
 bool
@@ -1418,6 +1424,8 @@ d_internal_data_offset(
 d_zip_read
   The checksum is verified after inflating, so a damaged stream that happened
 to decode to the right length is still caught.
+  Long as an entry's source, its method, its inflation and its checks are each
+a step.
 */
 bool
 d_zip_read(
@@ -1960,6 +1968,7 @@ d_zip_save
   Written to `<path>.part` and renamed into place.  rename replaces an
 existing file on POSIX and refuses to on Windows, so on refusal the old file
 is removed and the rename tried once more.
+  Long as each entry, the directory and the end record are written in turn.
 */
 bool
 d_zip_save(

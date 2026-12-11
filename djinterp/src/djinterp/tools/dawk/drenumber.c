@@ -1691,6 +1691,9 @@ d_internal_toc_child(
  * @param[out]    _why    receives why the file is left whole.
  * @return true when written; false when the entry disagrees with the section,
  *         with `*_why`, or memory runs out, without.
+ *
+ * Long as the entry is checked and renumbered, the lines under it moved, and
+ * Roman children laid out again, each a step.
  */
 static
 bool
@@ -1837,6 +1840,9 @@ d_internal_toc_section(
  * @param[out]    _why    receives why the file is left whole.
  * @return true when converted; false when the table disagrees with the body,
  *         with `*_why`, or memory runs out, without.
+ *
+ * Long as the table is converted entry by entry with its body, its empty lines
+ * taken out.
  */
 static
 bool

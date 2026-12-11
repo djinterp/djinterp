@@ -356,6 +356,8 @@ d_audit_verify
 names must be where it says.  Then each kind restates in the simplest form it
 can what that kind may change, deliberately unlike the code that repairs, so a
 bug the two shared would have to be made twice.
+  Long as a dispatch on the repair's kind is: geometry, fill, substitution,
+swap and insertion each verified a few lines apart.
 */
 bool
 d_audit_verify(

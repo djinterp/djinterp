@@ -195,6 +195,8 @@ d_internal_row(
 d_include_build
   One pass over the file: each #include row is parsed into its cells, and rows
 go into a group until a line that is no include row ends it.
+  Long as each #include is read and made a node, and the includes gathered into
+their groups and blocks, in one pass.
 */
 uint32_t
 d_include_build(

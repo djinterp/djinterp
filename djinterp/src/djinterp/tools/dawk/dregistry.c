@@ -328,6 +328,7 @@ d_registry_repair
 returns false when no repair is derivable.  A repair exists only where the
 expected value is computable without asking a human; everything else is
 reported and left alone.
+  Long as each kind of repair - content, rule, geometry - is made in turn.
 */
 bool
 d_registry_repair(

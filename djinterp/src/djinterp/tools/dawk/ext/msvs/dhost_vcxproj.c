@@ -2244,6 +2244,8 @@ d_internal_place_in(
  *
  * The filters' group is the one holding filters, or a new one first in the
  * file.
+ *
+ * Long as a filter's name is cut at each `\` and each part added in turn.
  */
 static
 bool
@@ -2425,6 +2427,9 @@ d_internal_set_filter(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as an item is added beside its kind, and in a filters file to its
+ * filter.
  */
 static
 bool

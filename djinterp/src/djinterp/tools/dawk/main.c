@@ -685,6 +685,8 @@ d_internal_extension_named(
  * @param[in,out] _options  receives the options.
  * @return -1 to go on and run, or the status to exit with at once: 0 after
  *         --settings, 2 on a usage error.
+ *
+ * Long as each option dawk takes is read here in turn.
  */
 static
 int
@@ -1259,6 +1261,9 @@ d_internal_explain(
  * @param[in] _source   the program.
  * @param[in] _origin   the name diagnostics give the program.
  * @return The program's exit status, or 2 on a usage or runtime error.
+ *
+ * Long as the parse, the interpreter, the extensions, the assignments and the
+ * run are each a step.
  */
 static
 int

@@ -517,6 +517,8 @@ d_internal_rels_of(
  *
  * The checksum the XML records for each media part; it is no safeguard here,
  * only a value to keep in step.
+ *
+ * Long as MD5's padding and its 64 rounds are written out as RFC 1321 has them.
  */
 static
 void
@@ -2521,6 +2523,9 @@ d_internal_named(
  * @param[in]  _length  the length of `_text`, in bytes.
  * @param[out] _out     receives the map.
  * @return true when read; false when the part is malformed or memory ran out.
+ *
+ * Long as a slide part's base layer and each of its layers are read, their
+ * shapes and timelines, in one scan.
  */
 static
 bool
@@ -2798,6 +2803,9 @@ d_internal_map_slide(
  *
  * @param[in,out] _state  the driver's state.
  * @return true when read; false when the part cannot be read or memory ran out.
+ *
+ * Long as each audio asset and each caption of the story part is read in one
+ * scan.
  */
 static
 bool
@@ -3286,6 +3294,9 @@ d_internal_place(
  *
  * @param[in,out] _state  the driver's state.
  * @return true when built; false when memory runs out.
+ *
+ * Long as each slide's layers and each sound on them are added to the story in
+ * turn.
  */
 static
 bool
@@ -3597,6 +3608,8 @@ d_internal_addition_of(
  *
  * Only MP3 is added: it is what a .story keeps its audio as, and the only
  * format its assets are known to describe.
+ *
+ * Long as each check an added clip needs, and each thing it records, is a step.
  */
 static
 bool
@@ -3914,6 +3927,8 @@ d_internal_asset_text(
  *
  * It is placed as Storyline places audio, left of the slide, and plays once, at
  * the volume a new sound has, with no captions.
+ *
+ * Long as a sound is written as Storyline writes one, attribute by attribute.
  */
 static
 char*
@@ -4072,6 +4087,12 @@ d_internal_pending(
  * @return true when written; false when a part cannot be or memory ran out.
  *
  * The GUIDs of the replaced parts' assets are gathered for the slides.
+ *
+ * Long as every XML part is rewritten for each replaced part's assets and each
+ * added clip's, in one pass.
+ *
+ * Nested seven deep where each change's GUID is gathered, inside the scan over
+ * each part's tags and each change, whose state every level shares.
  */
 static
 bool
@@ -4454,6 +4475,9 @@ d_internal_write_assets(
  * @param[in]     _changes  each GUID's change.
  * @param[in]     _count    how many there are.
  * @return true when written; false when the part cannot be or memory ran out.
+ *
+ * Long as each sound, each added clip and each layer's length is rewritten in
+ * one pass over the slide part.
  */
 static
 bool
@@ -4678,6 +4702,9 @@ d_internal_write_slide(
  *
  * @param[in,out] _state  the driver's state.
  * @return true when written; false when a part cannot be or memory ran out.
+ *
+ * Long as each added clip's relationship is written into its slide's part, made
+ * where there is none.
  */
 static
 bool
@@ -5292,6 +5319,8 @@ d_internal_change_of(
  * @param[out]    _problem   receives why it was refused.
  * @param[in]     _capacity  the size of `_problem`.
  * @return true when replaced; false otherwise, `_problem` saying why.
+ *
+ * Long as each check a replacement needs, and each thing it records, is a step.
  */
 static
 bool

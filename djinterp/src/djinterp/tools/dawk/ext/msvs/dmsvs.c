@@ -631,6 +631,9 @@ d_internal_text_problem(
  * @param[in]  _length  the length of `_text`, in bytes.
  * @param[out] _at      receives where, when something is wrong.
  * @return what is wrong; NULL when nothing is.
+ *
+ * Long as each attribute is read and checked in turn: its name, its `=`, its
+ * quotes and its value.
  */
 static
 const char*
@@ -921,6 +924,9 @@ d_internal_pseudo(
  * order, its version, 1.0 or another 1.x, an encoding if any - which must be
  * UTF-8, the one encoding this reader reads - and standalone, yes or no, if
  * any.
+ *
+ * Long as each part of an XML declaration - its version, its encoding, its
+ * standalone - is checked in turn.
  */
 static
 const char*
@@ -1342,6 +1348,9 @@ d_internal_blank(
  * @param[in,out] _reader  the reader.
  * @param[in]     _from    where the text starts, past a byte-order mark.
  * @return true when read; false otherwise, the reader failed.
+ *
+ * Long as every token the scanner gives is read into the tree in one loop, each
+ * kind a few lines.
  */
 static
 bool
@@ -1974,6 +1983,8 @@ d_internal_decoded_attribute(
  *
  * @param[in,out] _reader  the reader.
  * @return true when read; false otherwise, the reader failed.
+ *
+ * Long as each element of a .slnx is read into the solution in one walk.
  */
 static
 bool
@@ -2590,6 +2601,9 @@ enum dj_internal_sln_opened
  *
  * A solution folder is a project of a type of its own, and is read as a folder.
  * Each record keeps the bytes its lines span.
+ *
+ * Long as a .sln is read a line at a time - its projects, sections and Global -
+ * then its dependencies and folders resolved.
  */
 static
 bool
@@ -3151,6 +3165,8 @@ d_internal_read_sln(
 d_msvs_read
   XML or .sln by the text's first byte that is not space, after any
 byte-order mark.
+  Long as the text, its form, its root and a solution's projects are each a
+step.
 */
 bool
 d_msvs_read(
@@ -3698,6 +3714,8 @@ d_internal_quote_at(
 /*
 d_msvs_condition_of
   'A'=='B', one side the configuration's properties and the other plain.
+  Long as a condition is read as MSBuild writes one: its sides, its operator
+and what it tests.
 */
 enum dj_msvs_condition
 d_msvs_condition_of(
@@ -4286,6 +4304,7 @@ d_internal_split(
 d_msvs_relative
   Climbs from the directory to where it and the path part, then down the
 rest of the path.
+  Long as the two paths are parted, climbed back and joined in turn.
 */
 char*
 d_msvs_relative(

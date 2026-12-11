@@ -1841,9 +1841,10 @@ d_internal_chain_grow(
  * @param[out]    _out     receives the object.
  * @return true when read; false otherwise, the repository saying why.
  *
- * A base named is read by name, which may lead to another pack. Long as a chain
- * of deltas is followed to its base, from the cache or the pack, before it is
- * applied.
+ * A base named is read by name, which may lead to another pack.
+ *
+ * Long as a chain of deltas is followed to its base, from the cache or the
+ * pack, before it is applied.
  */
 static
 bool

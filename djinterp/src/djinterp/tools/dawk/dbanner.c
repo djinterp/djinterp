@@ -319,6 +319,8 @@ d_banner_file
   The file node and the three facts every sheet may read off it.  Factored out
 of d_banner_build so a file with no banner still gets the same node, and the
 driver can go on to check everything else about it.
+  Long as the root, the subsystem, the guard and the stated path are each
+derived from the file's path here, one step after another.
 */
 uint32_t
 d_banner_file(
@@ -494,6 +496,8 @@ d_banner_build
   Reads a header's banner block and builds the node tree for it.  Returns the
 banner node, or D_DSS_NO_INDEX when the file has no banner at all - which is
 itself a finding, and is counted by the caller rather than reported here.
+  Long as a banner's lines are read top to bottom in one pass, each field
+becoming its node as it is met, in both its C and its `#` form.
 */
 uint32_t
 d_banner_build(

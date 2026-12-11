@@ -1809,6 +1809,8 @@ d_story_resolve_layer
 layer; digits that name no layer count the layers over the base, 0 the base
 itself; anything else is a layer's name compared loosely.  Blanks around a
 key are not part of it.
+  Long as each way a key may name a layer - the base, a name, digits, a name
+loosely - is tried in turn.
 */
 size_t
 d_story_resolve_layer(

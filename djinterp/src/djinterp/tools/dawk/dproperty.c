@@ -181,6 +181,9 @@ d_internal_table_lookup(
  *
  * Every run of characters that is not alphanumeric collapses to a single
  * underscore.
+ *
+ * Long as a guard's name is derived from the subsystem, the path and the stem
+ * in turn.
  */
 static
 bool
@@ -468,6 +471,8 @@ d_property_derive
 derivation that needs a source this build does not have - commit history,
 for instance - returns false, and the property is reported as unevaluated
 rather than silently passing.
+  Long as each property a rule may ask of a node is derived here, a few lines
+each.
 */
 bool
 d_property_derive(
@@ -704,6 +709,8 @@ thing wherever it runs (docs/dss-evaluation.md).  `violation` fails on every
 present node it is applied to.  Modifiers - severity, initial, immutable -
 are not claims about a node and report as unevaluated, as does a property
 whose derivation source is missing, rather than silently passing.
+  Long as each kind of declaration - violation, required, geometry, content,
+display - is evaluated in turn.
 */
 bool
 d_property_evaluate(
@@ -879,6 +886,7 @@ d_property_repair
 returns false when no repair is derivable.  A repair exists only where the
 expected value is computable without asking a human; everything else is
 reported and left alone.
+  Long as each kind of repair - content, rule, geometry - is made in turn.
 */
 bool
 d_property_repair(

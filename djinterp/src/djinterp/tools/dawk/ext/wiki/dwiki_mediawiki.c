@@ -2177,9 +2177,10 @@ d_internal_one_line(
  * @param[in]     _top    whether it stands at the top.
  *
  * A heading holds those found within it, as MediaWiki's does, though it is none
- * itself when its title is on more than one line once expanded. Long as the
- * preprocessor's line-end case is, which it follows: the close sought back past
- * space and comments, the level, then the heading kept.
+ * itself when its title is on more than one line once expanded.
+ *
+ * Long as the preprocessor's line-end case is, which it follows: the close
+ * sought back past space and comments, the level, then the heading kept.
  */
 static
 void

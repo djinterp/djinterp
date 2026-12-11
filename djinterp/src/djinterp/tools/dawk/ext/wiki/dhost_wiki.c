@@ -1645,6 +1645,8 @@ d_internal_number_or_none(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
  */
 static
 bool
@@ -1843,6 +1845,8 @@ d_internal_section_path(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
  */
 static
 bool
@@ -2201,6 +2205,8 @@ d_internal_wiki_heading(
  * @param[in]     _capacity  the size of `_problem`.
  * @return true; false for a call that cannot mean anything, `_problem` saying
  *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
  */
 static
 bool
@@ -4645,6 +4651,8 @@ d_internal_wiki_toc(
  * @param[in]     _which  which: 0 page_name, 1 page_file, 2 same_page, 3
  *                        anchor, 4 dialect_of, 5 page_key, 6 anchors.
  * @return true when given; false when memory runs out.
+ *
+ * Long as a dispatch on which of seven calls it is, each a few lines.
  */
 static
 bool

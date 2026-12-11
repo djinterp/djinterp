@@ -105,6 +105,9 @@ struct dj_awk_array
  * @param[out] _out_consumed  receives the number of bytes consumed, blanks
  *                            included.
  * @return true if a number was consumed; false otherwise.
+ *
+ * Long as a number's blanks, sign, integer part, fraction and exponent are each
+ * scanned in turn.
  */
 static
 bool

@@ -580,6 +580,7 @@ d_internal_compare_entity(
 d_wiki_entity
   A number - up to seven decimal digits, or six hexadecimal - is written as its
 character; a name is found in the sorted table of HTML's.
+  Long as a numeric reference and a named one are each read and checked.
 */
 size_t
 d_wiki_entity(
@@ -2086,6 +2087,9 @@ d_internal_make_sections(
  *
  * The name is one c/text's writer could have written, d_text_region_name_ok's
  * rule; a comment naming anything else is a comment.
+ *
+ * Long as a marker comment is read a part at a time: its opening, its close,
+ * its word and its name.
  */
 static
 int
@@ -2262,6 +2266,9 @@ d_internal_add_region(
  *
  * A marker that pairs with none, a region begun within another, and a name
  * another region has are kept as problems.
+ *
+ * Long as each marker is paired in one pass, each problem a marker can have
+ * kept as it is met.
  */
 static
 bool

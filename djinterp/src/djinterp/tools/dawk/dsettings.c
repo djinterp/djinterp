@@ -189,6 +189,9 @@ d_internal_distance(
  * @param[out] _error       receives why the value was refused.
  * @param[in]  _error_size  the size of `_error`.
  * @return true when the value is valid; false otherwise.
+ *
+ * Long as each kind of setting - a boolean, a number, a choice, text - is
+ * checked and written in its canonical form in turn.
  */
 static
 bool

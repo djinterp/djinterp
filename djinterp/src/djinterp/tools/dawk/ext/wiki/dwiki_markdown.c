@@ -666,6 +666,9 @@ d_internal_set_text(
  * @param[in,out] _link   the link; its page and anchor written.
  * @param[in]     _image  whether it is an image.
  * @return true when classed; false when memory runs out.
+ *
+ * Long as each kind of destination - an anchor, a URL, an address, an image, a
+ * file, a page - is told in turn.
  */
 static
 bool
@@ -2444,6 +2447,9 @@ d_internal_tag_value(
  * @param[in] _at      where to read.
  * @param[in] _lines   whether line feeds are allowed in its space.
  * @return where it ends; 0 for none.
+ *
+ * Long as a tag's name, its attributes and its close are each read as
+ * CommonMark has them.
  */
 static
 size_t
@@ -2579,6 +2585,8 @@ d_internal_tag(
  * @param[in] _length  the text's length.
  * @param[in] _at      where to read.
  * @return the kind, 1 to 7; 0 for none.
+ *
+ * Long as each of CommonMark's seven kinds of HTML block is tested in turn.
  */
 static
 int
@@ -2875,6 +2883,9 @@ d_internal_rest_is_blank(
  *
  * @param[in,out] _md  the reader.
  * @return 2 when it begins a leaf; 0 otherwise.
+ *
+ * Long as an ATX heading's run, its title and its closing sequence are each
+ * read as CommonMark has them.
  */
 static
 int
@@ -3592,6 +3603,9 @@ d_internal_cells(
  * @param[in,out] _md         the reader.
  * @param[in]     _container  the container the line is in.
  * @return 2 when it begins a leaf; 0 otherwise.
+ *
+ * Long as a table's delimiter row and its header are each read and checked as
+ * GitHub has them.
  */
 static
 int
@@ -3888,6 +3902,8 @@ d_internal_try_starts(
  * @param[in,out] _md    the reader.
  * @param[in]     _node  the node's index.
  * @return 0 if it goes on; 1 if not; 2 if it closes the node and is done.
+ *
+ * Long as a dispatch on the node's type is.
  */
 static
 int
@@ -5081,6 +5097,8 @@ d_internal_html_link(
  * @param[in]     _start  where to start.
  * @param[in]     _end    where to stop.
  * @param[in]     _base   where the text starts on the page, outside a leaf.
+ *
+ * Long as each tag's attributes are read in turn for the ones that link.
  */
 static
 void
@@ -5203,6 +5221,9 @@ d_internal_html_links(
  * @param[in]  _at        where to read.
  * @param[out] _out_mail  receives whether it is an address.
  * @return where it ends; 0 for neither.
+ *
+ * Long as an autolink's scheme and an address's parts are each read as
+ * CommonMark has them.
  */
 static
 size_t
@@ -7315,6 +7336,9 @@ d_internal_scan(
  * @param[in]     _first  the first line.
  * @param[in]     _count  how many lines.
  * @param[in]     _cell   whether it is a table's cell.
+ *
+ * Long as a leaf's text, its emphasis, its links' labels and a heading's title
+ * are each a pass.
  */
 static
 void

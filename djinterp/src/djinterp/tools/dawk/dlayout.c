@@ -215,6 +215,9 @@ struct dj_internal_row
  *         out.
  *
  * The caller frees `*_out_rows`.
+ *
+ * Long as the nodes are gathered by line, groups made transparent where asked,
+ * and ordered in one pass.
  */
 static
 size_t
@@ -372,6 +375,9 @@ d_internal_collect(
  * Column zero starts where the rightmost first cell does; column k starts at
  * the largest (start of k-1 plus width of the cell in k-1 plus gap of k), over
  * the rows that have a cell in column k. Returns the column count.
+ *
+ * Long as each group's column is chosen under an exact or an at-least gap, and
+ * each row checked against it.
  */
 static
 uint32_t
@@ -677,6 +683,7 @@ d_layout_table_repair
   Each row is proved to be exactly its cells separated by whitespace before its
 line is rebuilt; a row that fails the proof refuses the repair, and nothing is
 written.
+  Long as every row is rebuilt and proved before any is written.
 */
 bool
 d_layout_table_repair(

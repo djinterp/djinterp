@@ -442,6 +442,8 @@ d_node_set_attribute
   Attaches an interned name/value pair.  A value that parses wholly as a
 number is kept as one too, so a numeric attribute comparison needs no second
 conversion at match time.
+  Long as a node's run of attributes is found, grown or moved to the end, then
+set, each a step.
 */
 bool
 d_node_set_attribute(

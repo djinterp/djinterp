@@ -1622,6 +1622,7 @@ d_msvs_doc_insert
   Four places an element can go: on the line of the child it goes before;
 after the last child; in place of a content that is only space; or in an
 empty element, which opens to hold it.
+  Long as the names, the place, the text and the new element are each a step.
 */
 size_t
 d_msvs_doc_insert(
@@ -1935,6 +1936,7 @@ d_msvs_doc_remove(
 d_msvs_doc_save
   Read as the path's kind, compared with the file there, and written only
 where it differs.
+  Long as the kind, the file, its directories and the records are each a step.
 */
 enum dj_msvs_saved
 d_msvs_doc_save(

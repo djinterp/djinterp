@@ -1474,6 +1474,9 @@ d_internal_discard(
  * @param[in]     _length  its length.
  * @param[out]    _out     receives the candidate, when kept.
  * @return true when it was kept; false otherwise, the document saying why.
+ *
+ * Long as the candidate's text, its records and every kind of record outside
+ * the splice are each a step.
  */
 static
 bool
@@ -2371,6 +2374,7 @@ d_wiki_doc_set_link(
 d_wiki_doc_unlink
   The link replaced with the text it shows, or, for an image or a category,
 removed; kept when the page reads with one link fewer.
+  Long as each form a link may take is unlinked in a way of its own.
 */
 bool
 d_wiki_doc_unlink(
@@ -3400,6 +3404,8 @@ d_wiki_doc_set_region(
 d_wiki_doc_add_region
   The region written by d_wiki_write_region and inserted where it goes, one
 region more asked for.
+  Long as the region's place and the blank lines either side of it are each
+worked out before it is written.
 */
 bool
 d_wiki_doc_add_region(
@@ -3773,6 +3779,8 @@ d_internal_argument_reads(
 d_wiki_doc_set_argument
   The last argument of the key has its value replaced, or one is inserted before
 the template's close; kept when it reads back.
+  Long as an argument there and an argument added are each written as MediaWiki
+would read them.
 */
 bool
 d_wiki_doc_set_argument(

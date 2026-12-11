@@ -749,6 +749,8 @@ NOTE:
   opening brace, a comma, `&&`, `||`, `do`, `else`, a semicolon and the
   statement-introducing keywords - so the parser never sees a terminator
   where the grammar does not allow one.
+  Long as a dispatch on the token's first byte is, each kind of token a few
+lines.
 */
 bool
 d_awk_lexer_next(

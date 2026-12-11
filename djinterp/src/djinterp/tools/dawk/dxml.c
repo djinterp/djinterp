@@ -556,6 +556,9 @@ d_internal_utf8(
  * @param[out] _out_written  receives how many bytes were written.
  * @return how many raw bytes it took; 0 when it is no reference this decoder
  *         knows.
+ *
+ * Long as a predefined entity and a character reference, decimal or hex, are
+ * each read and checked.
  */
 static
 size_t

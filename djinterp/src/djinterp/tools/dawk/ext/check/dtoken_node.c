@@ -808,6 +808,9 @@ d_internal_blank_attribute(
  * @param[in] _length  its length.
  * @return `true` if some line of the comment holds the name and nothing
  *         else, or names a family the name belongs to (`PREFIX<...>`).
+ *
+ * Long as each way a comment may name its item - plainly, with its class, with
+ * its operator, as a family - is tried in turn.
  */
 static
 bool
@@ -1087,6 +1090,12 @@ d_internal_stem(
  * @param[in]     _at      the `#` token's index.
  * @param[in]     _parent  the node to add beneath.
  * @return the node, or D_DSS_NO_INDEX.
+ *
+ * Long as a dispatch on the directive is, each with the facts a sheet reads of
+ * it.
+ *
+ * Nested five deep where a function-like macro's parameters are read, `...`
+ * among them, inside the dispatch on the directive.
  */
 static
 uint32_t
@@ -1601,6 +1610,8 @@ d_internal_lift(
  * @param[in]     _at      the opener's index.
  * @param[in]     _parent  the node to add beneath.
  * @return the node, or D_DSS_NO_INDEX.
+ *
+ * Long as a group's braces, its items and its level are each placed in turn.
  */
 static
 uint32_t
@@ -2252,6 +2263,8 @@ d_internal_ordinal_is_letter(
  * @param[in]     _node   its node, which takes `marker` (section,
  *                        subsection, item or entry) and `numeral` (decimal
  *                        or roman).
+ *
+ * Long as a marker's opener, its ordinal and its title are each read in turn.
  */
 static
 void
@@ -2465,6 +2478,9 @@ d_internal_comment_marker(
  *                        two entries).  Which one-letter ordinals are
  *                        numerals is decided as it is for a heading, by the
  *                        entry before at the same indentation.
+ *
+ * Long as a table of contents is read an entry at a time, each by the entry
+ * before it at its indentation.
  */
 static
 void
@@ -2669,6 +2685,9 @@ d_internal_comment_toc(
  * @param[in]     _at      the token's index.
  * @param[in]     _parent  the node to add beneath.
  * @return the node, or D_DSS_NO_INDEX.
+ *
+ * Long as each fact a token carries - its spelling, its conditionals, its
+ * standard, its case - is recorded in turn.
  */
 static
 uint32_t
@@ -3062,6 +3081,9 @@ d_internal_first_param_flags(
  *                        direction) and `strangers` (param tags naming no
  *                        parameter); and `return-tag` when the block holds
  *                        a return or a retval tag.
+ *
+ * Long as a contract's tags and the function's own parameters are each read,
+ * then compared.
  */
 static
 void
@@ -3816,6 +3838,9 @@ d_internal_decl_attributes(
  * @param[in]     _k       the item's index.
  * @param[in]     _parent  the node to add beneath.
  * @return the node, or `D_DSS_NO_INDEX` if it could not be added.
+ *
+ * Long as each fact an item carries - its kind, its name, its parameters'
+ * columns, its conditionals - is recorded in turn.
  */
 static
 uint32_t
@@ -4375,6 +4400,7 @@ d_internal_allocate(
 /*
 d_token_node_build
   Lexes, groups and emits a source beneath a parent node.
+  Long as the grouping, the items and the emission each run here in turn.
 */
 uint32_t
 d_token_node_build(

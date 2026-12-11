@@ -48,6 +48,8 @@ d_section_build(
 d_section_build_marked
   Every line that is the comment opening, an optional space, and a run of
 fill; the opening is `//` for C and `#` for CMake.
+  Long as each line is tested - its opening, its space, its run of fill - and
+each delimiter made a node, in one pass.
 */
 uint32_t
 d_section_build_marked(

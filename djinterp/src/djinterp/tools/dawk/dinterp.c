@@ -826,6 +826,9 @@ d_internal_special(
  * @param[in]     _text    the record bytes.
  * @param[in]     _length  the number of bytes.
  * @return true if the record was stored; false otherwise.
+ *
+ * Long as the record's buffer, its terminator and its lazy splitting each need
+ * a step.
  */
 static
 bool
@@ -1024,6 +1027,9 @@ d_internal_push_field(
  * @param[in]     _append     receives each piece.
  * @param[in,out] _user       passed through to the callback.
  * @return true if the text was divided; false otherwise.
+ *
+ * Long as each kind of separator - blanks, one character, empty, a regular
+ * expression - splits in a way of its own.
  */
 static
 bool
@@ -2380,6 +2386,8 @@ d_internal_star(
  * @param[in]     _node  the node whose list holds the format and its arguments.
  * @param[out]    _out   receives the rendered text.
  * @return true if the text was rendered; false otherwise.
+ *
+ * Long as a format is rendered a conversion at a time, each kind a few lines.
  */
 static
 bool
@@ -2699,6 +2707,9 @@ d_internal_format(
  * @param[in]     _all   true for gsub, false for sub.
  * @param[out]    _out   receives the number of substitutions made.
  * @return true if the substitution ran; false otherwise.
+ *
+ * Long as the pattern, the subject, the replacement's measure and each match
+ * are worked through in turn.
  */
 static
 bool
@@ -3038,6 +3049,8 @@ d_internal_split_sink(
  * @param[in]     _node  the call node.
  * @param[out]    _out   receives the result.
  * @return true if the call succeeded; false otherwise.
+ *
+ * Long as each builtin awk has is run here, a few lines each.
  */
 static
 bool
@@ -3710,6 +3723,9 @@ d_internal_call_host(
  * @param[in]     _node  the call node.
  * @param[out]    _out   receives the return value.
  * @return true if the call completed; false otherwise.
+ *
+ * Long as a call's host function, its recursion and stack checks, its arguments
+ * and its frame are each a step.
  */
 static
 bool
@@ -3949,8 +3965,9 @@ d_internal_call(
 /*
 d_internal_eval
   One case a node kind; a value that is not the result is released before the
-case returns.  Long as awk has kinds of expression: each is a few lines, and
-splitting the switch would scatter one table.
+case returns.
+  Long as awk has kinds of expression: each is a few lines, and splitting the
+switch would scatter one table.
 */
 static
 bool
@@ -4662,6 +4679,9 @@ d_internal_eval(
  * @param[in]     _name  the file or command name.
  * @param[in]     _kind  the direction and flavour wanted.
  * @return The handle, or NULL on failure.
+ *
+ * Long as the standard names, the opening, and the registry's growth are each a
+ * step.
  */
 static
 FILE*
@@ -5064,6 +5084,9 @@ d_internal_stream_flush(
  * @param[in,out] _in    the interpreter.
  * @param[in]     _node  the statement node.
  * @return true if the statement was written; false otherwise.
+ *
+ * Long as where output goes, printf's rendering and print's values are each a
+ * step.
  */
 static
 bool
@@ -5227,8 +5250,8 @@ d_internal_output(
 /*
 d_internal_exec
   One case a statement kind; a loop, a function or a rule ends through the
-interpreter's flow, which each case checks.  Long as awk has kinds of statement,
-for the reason d_internal_eval is.
+interpreter's flow, which each case checks.
+  Long as awk has kinds of statement, for the reason d_internal_eval is.
 */
 static
 bool
@@ -6338,6 +6361,8 @@ d_internal_read_rs(
  *
  * @param[in,out] _in  the interpreter.
  * @return true if a stream is open; false when the operands are exhausted.
+ *
+ * Long as each operand is closed, read as an assignment or opened in turn.
  */
 static
 bool
@@ -6522,6 +6547,9 @@ d_internal_read_one(
  *                             paragraphs.
  * @param[out]    _out_length  receives the record length.
  * @return true if a record was read; false at end of stream.
+ *
+ * Long as each record separator - newline, paragraph, one character - reads in
+ * a way of its own.
  */
 static
 bool
@@ -6815,6 +6843,9 @@ d_internal_read_named(
  * @param[in]     _node  the getline node.
  * @param[out]    _out   receives 1, 0 at end of input, or -1 on error.
  * @return true if the form was evaluated; false on a fatal error.
+ *
+ * Long as each source - a file, a command, the main input - and each target is
+ * handled in turn.
  */
 static
 bool
@@ -6959,6 +6990,9 @@ d_internal_getline(
  *
  * @param[in,out] _in  the interpreter.
  * @return true if the record was processed; false otherwise.
+ *
+ * Long as each rule's pattern, range and action is tried in turn, with each way
+ * a record can be abandoned.
  */
 static
 bool
@@ -7896,6 +7930,8 @@ NOTE:
   The record loop is skipped entirely when the program has no main or END
   rule, which is what lets `dawk 'BEGIN { ... }'` finish without reading
   standard input.
+  Long as BEGIN, the record loop, END and the output's flush each run here in
+the order awk requires.
 */
 int
 d_awk_interp_run(

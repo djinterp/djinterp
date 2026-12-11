@@ -1304,6 +1304,9 @@ d_internal_need(
  *
  * @param[in,out] _ex    the explanation being built.
  * @param[in]     _node  the node.
+ *
+ * Long as a dispatch on the node's kind is: each kind that uses or sets a name
+ * counts it in a few lines.
  */
 static
 void
@@ -2337,6 +2340,8 @@ d_internal_separator(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _node  the node.
+ *
+ * Long as each builtin has words of its own, said here one after another.
  */
 static
 void
@@ -2803,6 +2808,9 @@ d_internal_concat_parts(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text, appended to.
  * @param[in]     _node  the value.
+ *
+ * Long as a dispatch on the node's kind is: each kind of value is said in a few
+ * lines.
  */
 static
 void
@@ -3086,6 +3094,9 @@ d_internal_comparison_words(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _node  the node.
+ *
+ * Long as the idioms a comparison may be are each recognised in turn before it
+ * is said plainly.
  */
 static
 void
@@ -3386,6 +3397,9 @@ d_internal_is_getline_test(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text, appended to.
  * @param[in]     _node  the value.
+ *
+ * Long as the idioms a condition may be are each recognised in turn, then a
+ * dispatch on its kind.
  */
 static
 void
@@ -3791,6 +3805,9 @@ d_internal_instruction(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _node  the node.
+ *
+ * Long as the idioms an assignment may be are each recognised in turn before it
+ * is said plainly.
  */
 static
 void
@@ -3962,6 +3979,9 @@ d_internal_assignment(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _node  the node.
+ *
+ * Long as a dispatch on the statement's kind is, each kind and its idioms a few
+ * lines.
  */
 static
 void
@@ -4256,6 +4276,9 @@ d_internal_embedded(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _node  the node.
+ *
+ * Long as where the output goes, what goes, and how the values are laid out are
+ * each said in turn.
  */
 static
 void
@@ -4378,6 +4401,9 @@ d_internal_print_statement(
  * @param[in]     _node   the statement.
  * @param[in]     _stage  the stage it stands in: before, each, after or a
  *                        helper.
+ *
+ * Long as a dispatch on the statement's kind is: every statement awk has is
+ * said in a few lines.
  */
 static
 void
@@ -4898,6 +4924,8 @@ d_internal_expression_items(
  * @param[in,out] _t       the text being built.
  * @param[in]     _node    the node.
  * @param[in]     _phrase  the expression's phrase.
+ *
+ * Long as a dispatch on the expression's kind is, each a phrase of its own.
  */
 static
 void
@@ -5311,6 +5339,9 @@ d_internal_statement_detail(
  * @param[in] _ex      the explanation being built.
  * @param[in] _parent  the parent item's index.
  * @param[in] _node    the statement.
+ *
+ * Long as a dispatch on the statement's kind is, each with its sentence and
+ * what it holds beneath it.
  */
 static
 void
@@ -5506,6 +5537,8 @@ d_internal_statement_items(
  * @param[in]     _ex    the explanation being built.
  * @param[in,out] _t     the text being built.
  * @param[in]     _rule  the rule.
+ *
+ * Long as each kind of pattern a rule may have is titled in turn.
  */
 static
 void
@@ -5686,6 +5719,9 @@ d_internal_rule_title(
  *
  * @param[in,out] _ex    the explanation being built.
  * @param[in]     _rule  the rule.
+ *
+ * Long as a dispatch on the rule's kind is, each with its title and its
+ * statements beneath it.
  */
 static
 void
@@ -5926,6 +5962,9 @@ d_internal_written_parameters(
  * @param[in,out] _ex        the explanation being built.
  * @param[in]     _index     the function's index.
  * @param[in]     _function  the function.
+ *
+ * Long as a function's parameters, locals, calls and statements are each said
+ * in turn.
  */
 static
 void
@@ -6436,6 +6475,9 @@ d_internal_regex_class(
  * @param[in,out] _t       the text being built.
  * @param[in]     _text    the text.
  * @param[in]     _length  the length of `_text`, in bytes.
+ *
+ * Long as a regular expression is read a part at a time - alternatives, atoms,
+ * classes, runs and repeats - each said as it is met.
  */
 static
 void
@@ -6696,6 +6738,9 @@ d_internal_regex_detail(
  * @param[in,out] _t       the text being built.
  * @param[in]     _text    the text.
  * @param[in]     _length  the length of `_text`, in bytes.
+ *
+ * Long as a format is read a conversion at a time: its flags, width, precision
+ * and letter each said as they are met.
  */
 static
 void
@@ -6913,6 +6958,9 @@ d_internal_is_pattern_argument(
  * @param[in,out] _summary   the summary, appended to.
  * @param[in,out] _detail    the detail, appended to.
  * @return the name's role.
+ *
+ * Long as a dispatch on what a name is - special, a parameter, an array, a
+ * variable - is.
  */
 static
 enum dj_awk_role
@@ -7129,6 +7177,9 @@ d_internal_function_words(
  * @param[in,out] _summary  the summary, appended to.
  * @param[in,out] _detail   the detail, appended to.
  * @return the token's role.
+ *
+ * Long as a dispatch on the operator is: every operator awk has, a line or two
+ * each.
  */
 static
 enum dj_awk_role
@@ -7462,6 +7513,8 @@ d_internal_operator_token(
  * @param[in,out] _summary  the summary, appended to.
  * @param[in,out] _detail   the detail, appended to.
  * @return the token's role.
+ *
+ * Long as a dispatch on the punctuation is, each mark said by where it stands.
  */
 static
 enum dj_awk_role
@@ -7727,6 +7780,8 @@ d_internal_keyword_token(
  *
  * @param[in] _ex     the explanation being built.
  * @param[in] _index  the index.
+ *
+ * Long as a dispatch on the token's kind is, each said by what holds it.
  */
 static
 void
@@ -8051,6 +8106,8 @@ d_internal_token_said(
  *
  * @param[in,out] _ex       the explanation being built.
  * @param[in]     _message  the message.
+ *
+ * Long as each error the parser gives is matched and said plainly in turn.
  */
 static
 void
@@ -8341,6 +8398,8 @@ d_internal_json_index(
 /*
 d_awk_explain_json
   The explanation as JSON.
+  Long as the explanation's object is written a member at a time: the error,
+the rules, the functions and the names.
 */
 char*
 d_awk_explain_json(
@@ -8511,6 +8570,8 @@ d_awk_explain_json(
 d_awk_explain_text
   The storyboard in words: each panel's title and its beats, numbered and
 nested.
+  Long as the explanation's text is written a section at a time, its numbering
+kept as it goes.
 */
 char*
 d_awk_explain_text(

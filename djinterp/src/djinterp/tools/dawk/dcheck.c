@@ -668,6 +668,9 @@ d_internal_severity(
  * `required` is a human's job only when the missing thing's content cannot be
  * derived; an #endif comment is `// <guard name>`, and nothing about that needs
  * asking.
+ *
+ * Long as a line the file does not have yet is built whole here: its content
+ * found by rule, its value, its indent and its place.
  */
 static
 bool
@@ -1256,6 +1259,12 @@ d_internal_origin(
  * stays in the importing sheet's layer; the root sheet is unlayered, and so
  * outranks every layer, as in CSS.  Cycles are refused by real path, so two
  * spellings of one file are still one file.
+ *
+ * Long as a sheet and its imports are read, parsed, resolved against their
+ * directories and joined in one walk that keeps each line's origin.
+ *
+ * Nested five deep where an import's layer(...) is read, inside the walk over a
+ * sheet's imports, whose state the reading uses.
  */
 static
 bool
@@ -1569,6 +1578,9 @@ d_internal_expansion_free(
  * or an import's layer() - and later layers outrank earlier ones.  Unlayered
  * rules outrank every layer, as in CSS. Only called when layers are in force:
  * otherwise every rank stays zero and ranking reduces to first match.
+ *
+ * Long as the layers' names are gathered, ordered by precedence and given to
+ * each rule in one pass, its macro beside it.
  */
 static
 void
@@ -1789,6 +1801,10 @@ main
 row per declaration.  First match wins is not yet exercised because no two
 rules in the sheet carry the same property for the same node; when they do,
 this is the loop that has to stop at the first.
+  Long as the checker's whole run is laid out here in the order it happens:
+settings, sheets, files, the checks, the repairs and the report.
+  Nested eight deep in the repair loop - each file, each pass, each repair,
+each row - which keeps the fixpoint's state in one place.
 */
 int
 main(

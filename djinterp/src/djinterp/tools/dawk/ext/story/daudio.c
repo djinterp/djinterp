@@ -325,6 +325,9 @@ d_internal_lame(
  * @param[in]  _length  how many there are.
  * @param[out] _out     receives the facts.
  * @return true when it is an MP3 with samples; false otherwise.
+ *
+ * Long as an MP3's first frame, its Xing, Info or VBRI frame and every frame
+ * after are each read in turn.
  */
 static
 bool

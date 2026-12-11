@@ -806,6 +806,9 @@ d_internal_number(
  *
  * Operators are tried longest first, so `>=` is never read as `>` followed by a
  * value beginning with `=`.
+ *
+ * Long as an attribute selector's name, operator, value and flag are each read
+ * in turn.
  */
 static
 bool
@@ -1001,6 +1004,8 @@ d_internal_selector_list(
  * @return true when read; false on a malformed one, the parser failed.
  *
  * `n` alone is 1n+0.
+ *
+ * Long as An+B's sign, number, `n` and offset are each read in turn.
  */
 static
 bool
@@ -1198,6 +1203,9 @@ d_internal_pseudo_arguments(
  * making every other simple a suffix.  The simples are gathered and stored
  * together at the end, because a pseudo-class argument stores simples of its
  * own and a compound's must be one contiguous run.
+ *
+ * Long as each part of a compound selector - type, class, id, attribute,
+ * pseudo-class - is read in turn.
  */
 static
 bool
@@ -1340,6 +1348,9 @@ d_internal_compound(
  * - parses as a descendant combinator and asks for a `[y]` inside the `a[x]`,
  * which is almost never meant: a compound was broken across a line.  The parser
  * warns; writing `*[y]` says the descendant is intended and silences it.
+ *
+ * Long as each compound and combinator of a selector is read in turn,
+ * whitespace told apart from a descendant.
  */
 static
 bool
@@ -1562,6 +1573,9 @@ d_internal_selector_list(
  * A CSSNAME followed by `(` is a function and its arguments are a further value
  * list, which is the only recursion here and is bounded by the source's own
  * nesting.
+ *
+ * Long as each kind of value - a number, a string, a keyword, a call - is read
+ * in turn.
  */
 static
 bool
