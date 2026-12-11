@@ -112,4 +112,13 @@ void d_tests_document_parity_bundle_block(dj_test_suite* _suite);
  */
 void d_tests_document_parity_layout_block(dj_test_suite* _suite);
 
+/**
+ * @brief Adds the block for the document tree, C's document_writer.h,
+ *        document_printer.h and document.h against C++'s
+ *        (document_parity_tests_tree.cpp).
+ *
+ * @param[in,out] _suite  the suite; its tests and checks are added to it.
+ */
+void d_tests_document_parity_tree_block(dj_test_suite* _suite);
+
 #endif  // DJINTERP_TESTS_CPP_UTIL_DOCUMENT_DOCUMENT_PARITY_TESTS_HPP

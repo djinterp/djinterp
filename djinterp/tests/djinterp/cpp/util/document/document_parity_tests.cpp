@@ -35,6 +35,7 @@ d_tests_document_parity_cpp_all(
     d_tests_document_parity_template_block(_suite);
     d_tests_document_parity_bundle_block(_suite);
     d_tests_document_parity_layout_block(_suite);
+    d_tests_document_parity_tree_block(_suite);
 
     return;
 }
