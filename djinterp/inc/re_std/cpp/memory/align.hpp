@@ -16,11 +16,24 @@
 *
 * added in std C++11; re_std matches the C++11 signature.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::align, part of re_std's <memory>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/align.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALIGN_HPP
@@ -29,7 +42,7 @@
 // std
 #include <cstddef>                 // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"        // RE_STD_* configuration
 #include "../cstdint/cstdint.hpp"  // uintptr_t, and INTPTR_MAX when it exists
 
 
@@ -47,7 +60,7 @@ inline void* align(std::size_t _alignment,
                    void*&      _ptr,
                    std::size_t& _space) RE_STD_NOEXCEPT
 {
-    // Compute the offset needed to bring _ptr up to alignment.
+    // compute the offset needed to bring _ptr up to alignment.
     // Mask works because _alignment is required to be a power of two.
     const uintptr_t _addr = reinterpret_cast<uintptr_t>(_ptr);
     const uintptr_t _aligned_addr =

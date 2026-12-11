@@ -19,11 +19,25 @@
 * explicitly on every tier and gates it out on C++20+ to avoid
 * ambiguity with the compiler-synthesised version.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <variant> at once: it
+* includes each header of its folder, variant/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -39,16 +53,17 @@ TABLE OF CONTENTS
     -------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_COMPARE_HPP
-#define RE_STD_VARIANT_VARIANT_COMPARE_HPP 1
+#ifndef RE_STD_VARIANT_COMPARE_HPP
+#define RE_STD_VARIANT_COMPARE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./variant.hpp"
-#include "./variant_npos.hpp"
+#include <cstddef>             // size_t
+#include "./variant.hpp"       // variant
+#include "./variant_npos.hpp"  // variant_npos
 
 
 namespace re_std
@@ -72,6 +87,7 @@ namespace internal
             {
                 return _a.template _ref<I>() == _b.template _ref<I>();
             }
+
             return compare_at_impl<I + 1, N>::eq(_a, _b);
         }
 
@@ -82,6 +98,7 @@ namespace internal
             {
                 return _a.template _ref<I>() < _b.template _ref<I>();
             }
+
             return compare_at_impl<I + 1, N>::lt(_a, _b);
         }
     };
@@ -186,4 +203,4 @@ operator>=(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_COMPARE_HPP
+#endif  // RE_STD_VARIANT_COMPARE_HPP

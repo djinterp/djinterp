@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             pop_tests_send.c
+* djinterp [net]                                                pop_tests_send.c
 *
 * Tests of how a connection's errors become the POP3 kernel's, and of the
 * send helpers over a connection.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_send.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -60,10 +60,14 @@ static const struct dj_tests_pop_from_net_case FROM_NET[] =
     { D_NET_ERROR_HOST_NOT_FOUND,      D_POP_ERROR_TRANSPORT        }
 };
 
-/*
-d_tests_pop_refuse
-  A sink that takes nothing: a peer that stopped listening.
-*/
+/**
+ * @brief A sink that takes nothing: a peer that stopped listening.
+ *
+ * @param[in] _context  unused.
+ * @param[in] _data     the bytes.
+ * @param[in] _size     how many.
+ * @return 0, always.
+ */
 static
 size_t
 d_tests_pop_refuse(
@@ -151,10 +155,10 @@ d_tests_pop_send_pipe(
 )
 {
     struct dj_net_pipe               pipe     = { .rings[0].size = 0u };
-    unsigned char                   to_b[64] = { 0 };
-    unsigned char                   to_a[64] = { 0 };
-    char                            got[64]  = { 0 };
-    size_t                          count    = 0u;
+    unsigned char                    to_b[64] = { 0 };
+    unsigned char                    to_a[64] = { 0 };
+    char                             got[64]  = { 0 };
+    size_t                           count    = 0u;
     const struct dj_pop_command_line command  =
         d_tests_pop_command(D_POP_COMMAND_RETR,
                             "17");
@@ -216,7 +220,7 @@ d_tests_pop_send(
     const struct dj_pop_response     bare    =
         d_tests_pop_response(D_POP_INDICATOR_ERR,
                              "");
-    bool                            result  = true;
+    bool                             result  = true;
 
     d_net_memory_init(&memory,
                       NULL,
@@ -262,9 +266,9 @@ d_tests_pop_send_full(
 )
 {
     struct dj_net_pipe               pipe    = { .rings[0].size = 0u };
-    unsigned char                   to_b[4] = { 0 };
-    unsigned char                   to_a[4] = { 0 };
-    char                            got[4]  = { 0 };
+    unsigned char                    to_b[4] = { 0 };
+    unsigned char                    to_a[4] = { 0 };
+    char                             got[4]  = { 0 };
     const struct dj_pop_command_line user    =
         d_tests_pop_command(D_POP_COMMAND_USER,
                             "alice");
@@ -324,7 +328,7 @@ d_tests_pop_send_failures(
     const struct dj_pop_response     ready     =
         d_tests_pop_response(D_POP_INDICATOR_OK,
                              "ready");
-    bool                            result    = true;
+    bool                             result    = true;
 
     d_net_memory_init(&deaf,
                       NULL,

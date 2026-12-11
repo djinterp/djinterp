@@ -11,11 +11,24 @@
 *   PORTABILITY:
 *   Requires variadic templates and rvalue references (C++11+).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::swap, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -25,8 +38,8 @@ TABLE OF CONTENTS
     ------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_SWAP_HPP
-#define RE_STD_TUPLE_TUPLE_SWAP_HPP 1
+#ifndef RE_STD_TUPLE_SWAP_HPP
+#define RE_STD_TUPLE_SWAP_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -35,7 +48,7 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"  // tuple, swap
 
 namespace re_std
 {
@@ -64,4 +77,4 @@ swap(
 
 #endif  // variadic templates && rvalue references
 
-#endif  // RE_STD_TUPLE_TUPLE_SWAP_HPP
+#endif  // RE_STD_TUPLE_SWAP_HPP

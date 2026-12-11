@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      host.c
+* djinterp [wasm]                                                         host.c
 *
 * option_env's environment reader over the host's d_host_getenv, where a
 * module's only system is its host: it refuses a value too long for the

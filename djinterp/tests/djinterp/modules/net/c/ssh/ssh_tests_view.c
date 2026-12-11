@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             ssh_tests_view.c
+* djinterp [net]                                                ssh_tests_view.c
 *
 * Tests of a channel as a net.h connection.
 *   Each test reaches the channel only through its base, as code written for
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // djinterp
@@ -36,9 +36,9 @@ d_tests_ssh_view_transfers(
 )
 {
     struct dj_tests_ssh_fixture fixture    = { .channel.exit_status = 0 };
-    char                       read[256]  = { 0 };
-    char                       frame[200] = { 0 };
-    size_t                     length     = 0u;
+    char                        read[256]  = { 0 };
+    char                        frame[200] = { 0 };
+    size_t                      length     = 0u;
 
     // a frame no read or write boundary lines up with
     for (size_t i = 0u; i < sizeof(frame); ++i)
@@ -46,7 +46,7 @@ d_tests_ssh_view_transfers(
         frame[i] = (char)('a' + (i % 26u));
     }
 
-    const bool                            open =
+    const bool                             open =
         d_tests_ssh_fixture_open(&fixture);
     struct dj_tests_ssh_toy_channel* const toy  =
         d_tests_ssh_fixture_toy(&fixture);
@@ -120,9 +120,9 @@ d_tests_ssh_view_ends(
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_net_endpoint      endpoint = { .port = 0u };
-    char                       read[64] = { 0 };
-    size_t                     count    = 1u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[64] = { 0 };
+    size_t                      count    = 1u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
                               "last words",
@@ -172,11 +172,13 @@ d_tests_ssh_view_ends(
                                  _suite)) );
 }
 
-/*
-d_tests_ssh_view_half_close
-  The first half of d_tests_ssh_view_closing, over an open fixture whose
-script holds "reply": the shutdowns, then a write and a read past EOF.
-*/
+/**
+ * @brief The first half of d_tests_ssh_view_closing, over an open fixture whose
+ *        script holds "reply": the shutdowns, then a write and a read past EOF.
+ *
+ * @param[in,out] _fixture  the fixture.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_half_close(
@@ -186,7 +188,7 @@ d_tests_ssh_view_half_close(
     struct dj_tests_ssh_toy_channel* const toy     =
         d_tests_ssh_fixture_toy(_fixture);
     struct dj_net_connection* const        base    = &_fixture->channel.base;
-    char                                  read[8] = { 0 };
+    char                                   read[8] = { 0 };
 
     return ( (d_net_connection_shutdown(base,
                                         D_NET_SHUTDOWN_READ) == D_NET_OK)  &&
@@ -216,11 +218,13 @@ d_tests_ssh_view_half_close(
              (d_net_connection_is_open(base)) );
 }
 
-/*
-d_tests_ssh_view_closed
-  Whether a view is a closed connection: not open, and reading, writing and
-shutting down nothing, in either direction.
-*/
+/**
+ * @brief Whether a view is a closed connection: not open, and reading, writing
+ *        and shutting down nothing, in either direction.
+ *
+ * @param[in,out] _base  the view's connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_closed(
@@ -267,7 +271,7 @@ d_tests_ssh_view_closing(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->exit_status = 7;
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
@@ -332,7 +336,7 @@ struct dj_tests_ssh_failure
 {
     enum dj_ssh_error status;
     enum dj_net_error reported;
-    bool             fatal;
+    bool              fatal;
 };
 
 // READ_FAILURES
@@ -347,12 +351,16 @@ static const struct dj_tests_ssh_failure READ_FAILURES[] =
     { D_SSH_ERROR_STATE,         D_NET_ERROR_CLOSED,        false }
 };
 
-/*
-d_tests_ssh_view_failed
-  Whether a channel failed by `_status` answers a read, a write and a
-shutdown either way through its view with `_reported`, asking the engine
-nothing more, with the status kept and the session failed too.
-*/
+/**
+ * @brief Whether a channel failed by `_status` answers a read, a write and a
+ *        shutdown either way through its view with `_reported`, asking the
+ *        engine nothing more, with the status kept and the session failed too.
+ *
+ * @param[in,out] _fixture   the fixture.
+ * @param[in]     _status    the channel's failure.
+ * @param[in]     _reported  the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_failed(
@@ -364,10 +372,10 @@ d_tests_ssh_view_failed(
     struct dj_net_connection* const        base    = &_fixture->channel.base;
     struct dj_tests_ssh_toy_channel* const toy     =
         d_tests_ssh_fixture_toy(_fixture);
-    const int                             asked   = toy->reads  +
-                                                    toy->writes +
-                                                    toy->eofs;
-    char                                  read[8] = { 0 };
+    const int                              asked   = toy->reads  +
+                                                     toy->writes +
+                                                     toy->eofs;
+    char                                   read[8] = { 0 };
 
     return ( (d_tests_ssh_is(d_net_connection_read(base,
                                                    read,
@@ -393,11 +401,13 @@ d_tests_ssh_view_failed(
               D_SSH_STATE_FAILED) );
 }
 
-/*
-d_tests_ssh_view_reads_on
-  Whether a channel whose read failed with a status that is not fatal reads
-its script on through its view, open, in a session untouched.
-*/
+/**
+ * @brief Whether a channel whose read failed with a status that is not fatal
+ *        reads its script on through its view, open, in a session untouched.
+ *
+ * @param[in,out] _fixture  the fixture.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_reads_on(
@@ -417,12 +427,14 @@ d_tests_ssh_view_reads_on(
               D_SSH_STATE_AUTHENTICATED) );
 }
 
-/*
-d_tests_ssh_view_read_fails
-  Opens a fixture whose engine's next read fails as `_failure` says, and
-reads through the view: whether the read reported what it should, keeping
-the status, and the channel was left as the status leaves it.
-*/
+/**
+ * @brief Opens a fixture whose engine's next read fails as `_failure` says, and
+ *        reads through the view: whether the read reported what it should,
+ *        keeping the status, and the channel was left as the status leaves it.
+ *
+ * @param[in] _failure  the failure.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_read_fails(
@@ -430,8 +442,8 @@ d_tests_ssh_view_read_fails(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    char                       read[8] = { 0 };
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8] = { 0 };
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = _failure->status;
     (void)d_tests_ssh_toy_say(d_tests_ssh_fixture_toy(&fixture),
@@ -458,13 +470,18 @@ d_tests_ssh_view_read_fails(
     return after;
 }
 
-/*
-d_tests_ssh_view_write_fails
-  Opens a fixture and, as `_eof` says, makes its engine's next write or EOF
-fail with `_status`, then writes or shuts down through the view: whether
-that reported `_reported`, keeping the status, and whether the channel is
-then failed or still writes, as `_fatal` says it should be.
-*/
+/**
+ * @brief Opens a fixture and, as `_eof` says, makes its engine's next write or
+ *        EOF fail with `_status`, then writes or shuts down through the view:
+ *        whether that reported `_reported`, keeping the status, and whether the
+ *        channel is then failed or still writes, as `_fatal` says it should be.
+ *
+ * @param[in] _status    the engine's failure.
+ * @param[in] _reported  the error expected.
+ * @param[in] _fatal     whether it is fatal.
+ * @param[in] _eof       whether it is the end of file that fails, not a write.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_write_fails(
@@ -476,7 +493,7 @@ d_tests_ssh_view_write_fails(
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
     struct dj_net_connection*   base    = &fixture.channel.base;
-    const bool                 open    = d_tests_ssh_fixture_open(&fixture);
+    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->write_fails = (_eof) ? D_SSH_OK
                                                             : _status;
@@ -489,13 +506,13 @@ d_tests_ssh_view_write_fails(
                : d_net_connection_write(base,
                                         "x",
                                         1u).error;
-    const bool             kept  =
+    const bool              kept  =
         ( (open)                               &&
           (first == _reported)                 &&
           (fixture.channel.failure == _status) &&
           ( (fixture.channel.state == D_SSH_CHANNEL_FAILED) ==
             _fatal ) );
-    const bool             then  =
+    const bool              then  =
         ( (kept) &&
           ( (_fatal) ? d_tests_ssh_view_failed(&fixture,
                                                _status,
@@ -561,22 +578,23 @@ d_tests_ssh_view_failures(
                                  _suite)) );
 }
 
-/*
-d_tests_ssh_view_gone
-  Opens a fixture and a second channel of its session, which a fatal read
-fails, and so the session with it: whether the fixture's channel was then a
-closed connection, its own state untouched, and closed through its view had
-no exit status to report.
-*/
+/**
+ * @brief Opens a fixture and a second channel of its session, which a fatal
+ *        read fails, and so the session with it: whether the fixture's channel
+ *        was then a closed connection, its own state untouched, and closed
+ *        through its view had no exit status to report.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_view_gone(void)
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       other    = { .exit_status = 0 };
-    char                       read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     fixture.toy.channels[1].read_fails = D_SSH_ERROR_TRANSPORT;
 
@@ -622,9 +640,9 @@ d_tests_ssh_view_elsewhere(
 )
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
-    char                       read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    char                        read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = D_SSH_ERROR_TIMED_OUT;
 

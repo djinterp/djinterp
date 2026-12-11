@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                              test_counter.c
+* djinterp [test]                                                 test_counter.c
 *
 * DTest's C counters: the test counter forwards to counter.h; the tally is a
 * linear search over a short array, which for the handful of keys a suite

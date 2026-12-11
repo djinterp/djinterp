@@ -45,31 +45,45 @@
 *   iterator_traits<T*>           random-access (or contiguous on C++20+)
 *   iterator_traits<const T*>     same, with const T as value_type
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iterator_traits, part of re_std's
+* <iterator>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_ITERATOR_ITERATOR_TRAITS_HPP
-#define RE_STD_ITERATOR_ITERATOR_TRAITS_HPP 1
+#ifndef RE_STD_ITERATOR_TRAITS_HPP
+#define RE_STD_ITERATOR_TRAITS_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>       // ptrdiff_t
 #include <iterator>      // for std::*_iterator_tag (translation source)
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/input_iterator_tag.hpp"
-#include "re_std/cpp/iterator/output_iterator_tag.hpp"
-#include "re_std/cpp/iterator/forward_iterator_tag.hpp"
-#include "re_std/cpp/iterator/bidirectional_iterator_tag.hpp"
-#include "re_std/cpp/iterator/random_access_iterator_tag.hpp"
-#include "../type_traits/enable_if.hpp"   // enable_if (translation)
-#include "../type_traits/is_base_of.hpp"  // is_base_of (translation)
+#include "../../config.hpp"                  // RE_STD_* configuration
+#include "./input_iterator_tag.hpp"          // input_iterator_tag
+#include "./output_iterator_tag.hpp"         // output_iterator_tag
+#include "./forward_iterator_tag.hpp"        // forward_iterator_tag
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
+#include "../type_traits/enable_if.hpp"      // enable_if (translation)
+#include "../type_traits/is_base_of.hpp"     // is_base_of (translation)
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-    #include "re_std/cpp/iterator/contiguous_iterator_tag.hpp"
+    #include "./contiguous_iterator_tag.hpp"  // contiguous_iterator_tag
 #endif
 
 
@@ -93,7 +107,7 @@ namespace internal
     template<typename Cat, typename = void>
     struct translate_tag
     {
-        // Default: no std base matched. Pass through unchanged.
+        // default: no std base matched. Pass through unchanged.
         typedef Cat type;
     };
 
@@ -112,7 +126,7 @@ namespace internal
         };
     #endif
 
-    // The C++20 contiguous specialisation above is more specialised
+    // the C++20 contiguous specialisation above is more specialised
     // than the random_access one below, so when both are viable
     // (i.e. cat derives from contiguous) the contiguous one wins.
     // Pre-C++20, the contiguous spec doesn't exist, so random_access
@@ -229,7 +243,7 @@ namespace internal
         typedef typename Iter::pointer           pointer;
         typedef typename Iter::reference         reference;
 
-        // Tag translation happens here.
+        // tag translation happens here.
         typedef typename translate_tag
         <
             typename Iter::iterator_category
@@ -278,4 +292,4 @@ struct iterator_traits<const T*>
 };
 
 }  // re_std
-#endif  // RE_STD_ITERATOR_ITERATOR_TRAITS_HPP
+#endif  // RE_STD_ITERATOR_TRAITS_HPP

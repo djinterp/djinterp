@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tcp_tests_threads.c
+* djinterp [net]                                             tcp_tests_threads.c
 *
 * Tests of the TCP transport that need a second party.
 *   A POSIX thread plays the peer: blocked in accept while the listener
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -28,9 +28,9 @@
 struct dj_tests_tcp_peer
 {
     struct dj_tcp_connection* connection;
-    unsigned char*           bytes;
-    size_t                   size;
-    size_t                   done;
+    unsigned char*            bytes;
+    size_t                    size;
+    size_t                    done;
     enum dj_net_error         outcome;
 };
 
@@ -56,11 +56,13 @@ static const size_t FRAME_SIZES[] = { 0u, 1u, 1000u, 70000u };
 static unsigned char g_sent[1024u * 1024u];
 static unsigned char g_received[1024u * 1024u];
 
-/*
-d_tests_tcp_pattern
-  Fills a buffer with bytes that differ at every short period, so a
-misplaced or dropped byte cannot compare equal.
-*/
+/**
+ * @brief Fills a buffer with bytes that differ at every short period, so a
+ *        misplaced or dropped byte cannot compare equal.
+ *
+ * @param[out] _bytes  receives the pattern.
+ * @param[in]  _size   how many bytes.
+ */
 static
 void
 d_tests_tcp_pattern(
@@ -77,11 +79,13 @@ d_tests_tcp_pattern(
     return;
 }
 
-/*
-d_tests_tcp_writer
-  Writes the peer's bytes whole, then shuts down its writing side, which the
-reader sees as the end of the stream.
-*/
+/**
+ * @brief Writes the peer's bytes whole, then shuts down its writing side, which
+ *        the reader sees as the end of the stream.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_writer(
@@ -100,10 +104,12 @@ d_tests_tcp_writer(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_reader
-  Reads exactly the peer's size into its bytes.
-*/
+/**
+ * @brief Reads exactly the peer's size into its bytes.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_reader(
@@ -120,10 +126,12 @@ d_tests_tcp_reader(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_framer
-  Writes one frame of each size in FRAME_SIZES, then closes.
-*/
+/**
+ * @brief Writes one frame of each size in FRAME_SIZES, then closes.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_framer(
@@ -151,10 +159,12 @@ d_tests_tcp_framer(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_tcp_waiting
-  Blocks in accept until a connection comes or the listener closes.
-*/
+/**
+ * @brief Blocks in accept until a connection comes or the listener closes.
+ *
+ * @param[in,out] _argument  the listener, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_tcp_waiting(
@@ -182,12 +192,12 @@ d_tests_tcp_accept_wake(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST      = "a close wakes a blocked accept";
+    const char* const          TEST     = "a close wakes a blocked accept";
     struct dj_tcp_listener     listener = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint     where    = { .port = 0u };
     struct dj_tests_tcp_waiter waiter   = { .listener = &listener };
-    dj_thread_t               thread    = {0};
-    bool                      result    = true;
+    dj_thread_t                thread   = {0};
+    bool                       result   = true;
 
     d_tcp_listener_init(&listener);
     waiter.outcome = D_NET_ERROR_UNKNOWN;
@@ -241,13 +251,13 @@ d_tests_tcp_bulk(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "bulk transfers";
+    const char* const        TEST   = "bulk transfers";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer writer = { .bytes = g_sent };
-    size_t                  read    = 0u;
-    size_t                  extra   = 0u;
-    dj_thread_t             thread  = {0};
-    bool                    result  = true;
+    size_t                   read   = 0u;
+    size_t                   extra  = 0u;
+    dj_thread_t              thread = {0};
+    bool                     result = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -300,11 +310,13 @@ d_tests_tcp_bulk(
     return result;
 }
 
-/*
-d_tests_tcp_read_frames
-  Reads one frame per FRAME_SIZES entry, checking each length and prefix of
-the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
-*/
+/**
+ * @brief Reads one frame per FRAME_SIZES entry, checking each length and prefix
+ *        of the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
+ *
+ * @param[in,out] _connection  the connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tcp_read_frames(
@@ -349,11 +361,11 @@ d_tests_tcp_frames(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "frames over TCP";
+    const char* const        TEST   = "frames over TCP";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_tests_tcp_peer framer = { .bytes = g_sent };
-    dj_thread_t             thread  = {0};
-    bool                    result  = true;
+    dj_thread_t              thread = {0};
+    bool                     result = true;
 
     d_tests_tcp_pattern(g_sent,
                         BULK_SIZE);
@@ -398,14 +410,14 @@ d_tests_tcp_pump(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "pumping between sockets";
-    struct dj_tests_tcp_pair in        = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_pair out       = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer writer    = { .bytes = g_sent };
-    struct dj_tests_tcp_peer reader    = { .bytes = g_received };
-    size_t                  total      = 0u;
-    dj_thread_t             threads[2] = {0};
-    bool                    result     = true;
+    const char* const        TEST       = "pumping between sockets";
+    struct dj_tests_tcp_pair in         = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_pair out        = { .client = { .socket = -1 } };
+    struct dj_tests_tcp_peer writer     = { .bytes = g_sent };
+    struct dj_tests_tcp_peer reader     = { .bytes = g_received };
+    size_t                   total      = 0u;
+    dj_thread_t              threads[2] = {0};
+    bool                     result     = true;
 
     d_tests_tcp_pattern(g_sent,
                         PUMP_SIZE);

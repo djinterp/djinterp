@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                              dfile.hpp
+* djinterp [filesys]                                                   dfile.hpp
 *
 * Umbrella for the C++ filesystem layer.
 *   Including this one header pulls in the whole layer - the common base,

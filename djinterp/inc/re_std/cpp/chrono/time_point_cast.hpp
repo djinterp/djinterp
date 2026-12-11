@@ -24,11 +24,25 @@
 * behaviour; the header comment is here so the behaviour is chosen rather
 * than discovered.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_CAST_HPP
@@ -40,9 +54,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./time_point.hpp"
-#include "./duration_cast.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./time_point.hpp"              // time_point
+#include "./duration_cast.hpp"           // duration_cast
+#include "../type_traits/enable_if.hpp"  // enable_if
 
 
 namespace re_std

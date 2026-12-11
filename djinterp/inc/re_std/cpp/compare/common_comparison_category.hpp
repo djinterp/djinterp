@@ -31,11 +31,25 @@
 *   PORTABILITY:
 *   C++11+ (variadic templates + the three category classes).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::common_comparison_category, part of re_std's
+* <compare>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/common_comparison_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -59,12 +73,12 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_VARIADIC_TEMPLATES )
 
 // re_std
-#include "./partial_ordering.hpp"
-#include "./weak_ordering.hpp"
-#include "./strong_ordering.hpp"
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/conditional.hpp"
-#include "../type_traits/is_same.hpp"
+#include "./partial_ordering.hpp"                // partial_ordering, internal
+#include "./weak_ordering.hpp"                   // weak_ordering, internal
+#include "./strong_ordering.hpp"                 // strong_ordering, internal
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/conditional.hpp"        // conditional
+#include "../type_traits/is_same.hpp"            // is_same
 
 namespace re_std
 {
@@ -153,18 +167,18 @@ namespace internal
 // 2.  COMMON_COMPARISON_CATEGORY
 //==============================================================================
 
-// Primary template — undefined; matched by the partial specs below.
+// primary template — undefined; matched by the partial specs below.
 template<typename... Ts>
 struct common_comparison_category;
 
-// Empty pack: result is strong_ordering per [cmp.common]/3.
+// empty pack: result is strong_ordering per [cmp.common]/3.
 template<>
 struct common_comparison_category<>
 {
     typedef strong_ordering type;
 };
 
-// One-arg: result is T iff T is a category, else void.
+// one-arg: result is T iff T is a category, else void.
 template<typename T>
 struct common_comparison_category<T>
 {
@@ -175,7 +189,7 @@ struct common_comparison_category<T>
                       >::type type;
 };
 
-// N-arg (N >= 2): recursive fold via pick_weaker.
+// n-arg (N >= 2): recursive fold via pick_weaker.
 template<typename T,
          typename... Rest>
 struct common_comparison_category<T, Rest...>

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dparse.h
+* djinterp [tools]                                                      dparse.h
 *
 *   Syntax tree and recursive-descent parser for POSIX awk.
 *     One node type carries every construct. Fixed children live in `a` to
@@ -10,11 +10,27 @@
 * from, as a line and column and as a range of bytes, so a front end can
 * point at a construct and say what it is (dexplain.h does).
 *
+* HOW TO USE
+* ----------
+*   dinterp runs what this returns; a program that does not parse gives NULL,
+* and d_awk_parse_error says why:
+*     struct dj_awk_program* p = d_awk_parse(source, length, "prog.awk");
+*     d_awk_program_free(p);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; the parser reads POSIX
+* awk alone.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dparse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -46,8 +62,9 @@ TABLE OF CONTENTS
 #include "./dlex.h"   // dj_awk_token_kind, used as the operator tag
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
@@ -113,23 +130,23 @@ enum dj_awk_node_kind
 //   after it not, so a reader can point at exactly what a node is.
 struct dj_awk_node
 {
-    enum dj_awk_node_kind kind;
+    enum dj_awk_node_kind  kind;
     enum dj_awk_token_kind op;
-    double                number;
-    char*                 text;
-    size_t                length;
+    double                 number;
+    char*                  text;
+    size_t                 length;
     struct dj_regex*       regex;
     struct dj_awk_node*    a;
     struct dj_awk_node*    b;
     struct dj_awk_node*    c;
     struct dj_awk_node*    d;
     struct dj_awk_node**   list;
-    size_t                count;
-    size_t                capacity;
-    size_t                line;
-    size_t                column;
-    size_t                start;
-    size_t                end;
+    size_t                 count;
+    size_t                 capacity;
+    size_t                 line;
+    size_t                 column;
+    size_t                 start;
+    size_t                 end;
 };
 
 // 1.2    Program
@@ -157,11 +174,11 @@ struct dj_awk_rule
     struct dj_awk_node*   pattern;
     struct dj_awk_node*   pattern_end;
     struct dj_awk_node*   action;
-    bool                 active;
-    size_t               line;
-    size_t               column;
-    size_t               start;
-    size_t               end;
+    bool                  active;
+    size_t                line;
+    size_t                column;
+    size_t                start;
+    size_t                end;
 };
 
 // 1.2.3
@@ -171,14 +188,14 @@ struct dj_awk_rule
 //   `end` place the definition, from `function` to its body's closing brace.
 struct dj_awk_function
 {
-    char*              name;
-    char**             params;
-    size_t             param_count;
+    char*               name;
+    char**              params;
+    size_t              param_count;
     struct dj_awk_node* body;
-    size_t             line;
-    size_t             column;
-    size_t             start;
-    size_t             end;
+    size_t              line;
+    size_t              column;
+    size_t              start;
+    size_t              end;
 };
 
 // 1.2.4
@@ -187,11 +204,11 @@ struct dj_awk_function
 struct dj_awk_program
 {
     struct dj_awk_rule*     rules;
-    size_t                 rule_count;
-    size_t                 rule_capacity;
+    size_t                  rule_count;
+    size_t                  rule_capacity;
     struct dj_awk_function* functions;
-    size_t                 function_count;
-    size_t                 function_capacity;
+    size_t                  function_count;
+    size_t                  function_capacity;
 };
 
 
@@ -201,24 +218,48 @@ struct dj_awk_program
 
 // 2.1    Parsing
 //------------------------------------------------------------------------------
-struct dj_awk_program* d_awk_parse(
+/**
+ * @brief Parses a complete awk program.
+ *
+ * @param[in] _source  the program text.
+ * @param[in] _length  its length in bytes.
+ * @param[in] _origin  the name used in diagnostics; may be NULL.
+ * @return The program, or NULL on failure, with the diagnostic in
+ *         d_awk_parse_error.
+ */
+struct dj_awk_program*
+d_awk_parse(
     const char* _source,
     size_t      _length,
     const char* _origin
 );
-void d_awk_program_free(
+
+/**
+ * @brief Releases a parsed program.
+ *
+ * @param[in,out] _program  the program to release; may be NULL.
+ */
+void
+d_awk_program_free(
     struct dj_awk_program* _program
 );
 
 // 2.2    Diagnostics
 //------------------------------------------------------------------------------
-// The diagnostic of the last parse on the calling thread that failed, or
+// the diagnostic of the last parse on the calling thread that failed, or
 // NULL after one that succeeded: each thread its own, so two may parse at
 // once.
-const char* d_awk_parse_error(void);
+/**
+ * @brief The diagnostic from the most recent failed parse on the calling
+ *        thread.
+ *
+ * @return The diagnostic, or NULL when the last parse succeeded.
+ */
+const char*
+d_awk_parse_error(void);
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DPARSE_H

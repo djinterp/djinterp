@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tcp_tests_support.c
+* djinterp [net]                                             tcp_tests_support.c
 *
 * Support for the TCP transport's tests.
 *   Endpoints, loopback pairs, and the few questions the tests put to the

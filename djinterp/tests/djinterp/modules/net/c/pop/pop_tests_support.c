@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          pop_tests_support.c
+* djinterp [net]                                             pop_tests_support.c
 *
 * What the POP3 kernel's tests share: a scripted connection, and the sinks
 * and comparisons the tests check their results with.
@@ -8,18 +8,22 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./pop_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, strlen
 
 
-/*
-d_tests_pop_script_read
-  The current step's bytes, as many as the read asks for; the step's error
-comes with the last of them.
-*/
+/**
+ * @brief The current step's bytes, as many as the read asks for; the step's
+ *        error comes with the last of them.
+ *
+ * @param[in,out] _connection  the script's connection.
+ * @param[out]    _buffer      receives the bytes.
+ * @param[in]     _size        how many, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 d_tests_pop_script_read(
@@ -41,10 +45,10 @@ d_tests_pop_script_read(
     }
 
     const struct dj_tests_pop_step* const step = &script->steps[script->at];
-    const size_t                         size = strlen(step->bytes);
-    const size_t                         left = size - script->offset;
-    const size_t                         take = (_size < left) ? _size
-                                                               : left;
+    const size_t                          size = strlen(step->bytes);
+    const size_t                          left = size - script->offset;
+    const size_t                          take = (_size < left) ? _size
+                                                                : left;
 
     memcpy(_buffer,
            step->bytes + script->offset,
@@ -65,10 +69,14 @@ d_tests_pop_script_read(
                                 step->error);
 }
 
-/*
-d_tests_pop_script_write
-  A script is read, never written.
-*/
+/**
+ * @brief A script's write: a script is read, never written.
+ *
+ * @param[in] _connection  the script's connection.
+ * @param[in] _data        the bytes.
+ * @param[in] _size        how many.
+ * @return nothing written, and an error.
+ */
 static
 struct dj_net_io_result
 d_tests_pop_script_write(
@@ -85,10 +93,13 @@ d_tests_pop_script_write(
                                 D_NET_ERROR_CLOSED);
 }
 
-/*
-d_tests_pop_script_is_open
-  A script stays open; its steps decide what each read reports.
-*/
+/**
+ * @brief Whether a script is open: it always is; its steps decide what each
+ *        read reports.
+ *
+ * @param[in] _connection  the script's connection.
+ * @return true, always.
+ */
 static
 bool
 d_tests_pop_script_is_open(
@@ -100,10 +111,11 @@ d_tests_pop_script_is_open(
     return true;
 }
 
-/*
-d_tests_pop_script_close
-  A script holds nothing to release.
-*/
+/**
+ * @brief A script holds nothing to release.
+ *
+ * @param[in,out] _connection  the script's connection.
+ */
 static
 void
 d_tests_pop_script_close(
@@ -195,10 +207,14 @@ d_tests_pop_response(
     return response;
 }
 
-/*
-d_tests_pop_capture_write
-  Takes what fits, and no more.
-*/
+/**
+ * @brief Takes what fits, and no more.
+ *
+ * @param[in,out] _context  the capture.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return how many fit.
+ */
 static
 size_t
 d_tests_pop_capture_write(
@@ -209,10 +225,10 @@ d_tests_pop_capture_write(
 {
     struct dj_tests_pop_capture* const capture =
         (struct dj_tests_pop_capture*)_context;
-    const size_t                      room    =
+    const size_t                       room    =
         sizeof(capture->data) - capture->length;
-    const size_t                      take    = (_size < room) ? _size
-                                                               : room;
+    const size_t                       take    = (_size < room) ? _size
+                                                                : room;
 
     memcpy(capture->data + capture->length,
            _data,
@@ -255,10 +271,14 @@ d_tests_pop_capture_is(
                      length) == 0) );
 }
 
-/*
-d_tests_pop_connection_write
-  All of it, or nothing taken.
-*/
+/**
+ * @brief All of it, or nothing taken.
+ *
+ * @param[in,out] _context  the connection.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return `_size` when written whole; 0 otherwise.
+ */
 static
 size_t
 d_tests_pop_connection_write(

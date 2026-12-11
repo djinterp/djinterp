@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                test_suite.h
+* djinterp [test]                                                   test_suite.h
 *
 * DTest's C face: the surface a C suite is written in.
 *   A suite is a tree of modules, blocks and tests, and a test is a run of
@@ -223,6 +223,7 @@ TABLE OF CONTENTS
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE
+
 
 D_EXTERN_C_BEGIN
 

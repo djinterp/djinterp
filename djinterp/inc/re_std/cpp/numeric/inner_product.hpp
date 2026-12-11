@@ -13,11 +13,25 @@
 * added in std C++98; constexpr in C++20. re_std back-ports constexpr
 * to C++14+ where the loop body is permitted.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::inner_product, part of re_std's <numeric>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/inner_product.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_INNER_PRODUCT_HPP
@@ -27,14 +41,14 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 
 namespace re_std
 {
 
-// Default-op overload (operator+ / operator*).
+// default-op overload (operator+ / operator*).
 template<typename InputIt1, typename InputIt2, typename T>
 RE_STD_CONSTEXPR_CPP14 T inner_product
 (
@@ -55,7 +69,7 @@ RE_STD_CONSTEXPR_CPP14 T inner_product
     return _init;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt1, typename InputIt2, typename T,
          typename BinOp1, typename BinOp2>
 RE_STD_CONSTEXPR_CPP14 T inner_product

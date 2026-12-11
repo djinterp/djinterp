@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 flow.cpp
+* djinterp [tools]                                                      flow.cpp
 *
 * The flow view: where an operation sends the sheet's bits.
 *   Two strips, one bit to a cell: the distribution before the operation -

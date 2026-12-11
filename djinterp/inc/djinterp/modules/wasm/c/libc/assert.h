@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    assert.h
+* djinterp [wasm]                                                       assert.h
 *
 * assert, for a wasm32 build: a failed one tells the host which, where, and
 * in what function (d_host_abort), then traps. static_assert is C11's.

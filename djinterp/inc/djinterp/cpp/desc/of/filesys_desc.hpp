@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                          filesys_desc.hpp
+* djinterp [desc]                                               filesys_desc.hpp
 *
 *   The C++ face of desc's describers of filesys's types
 * (desc/of/filesys_desc.h): units<T> and type_name<T> for a file's status and

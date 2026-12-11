@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  ops.cpp
+* djinterp [tools]                                                       ops.cpp
 *
 * Operations on symbols: the arithmetic, the bit flow, and the rewrites.
 *   preview_op and apply_op_to share one view of a target: its value before,
@@ -12,9 +12,9 @@
 * path:      /src/djinterp/tools/bitwisedom/ops.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/ops.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/ops.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -22,7 +22,9 @@
 #include <algorithm>   // std::find, std::min
 #include <cstddef>     // std::size_t
 #include <functional>  // std::function
+#include <string>      // std::string
 #include <utility>     // std::move, std::pair
+#include <vector>      // std::vector
 
 
 namespace bitwisedom
@@ -79,8 +81,8 @@ collect_symbols(
     // each target
     for (int id : _targets)
     {
-        const DRow* found = find_row(_sheet,
-                                     id);
+        const DRow* const found = find_row(_sheet,
+                                           id);
 
         // a row the sheet has
         if (found != nullptr)
@@ -115,8 +117,6 @@ operable(
  *
  * @param[in] _value  the value.
  * @return the text.
- *
- * a value as 0x-prefixed hexadecimal, for messages and expressions.
  */
 std::string
 hex(
@@ -161,8 +161,6 @@ count_of(
  * @param[in] _operand  the operand.
  * @param[in] _width    the sheet's width.
  * @return the count.
- *
- * an operand as a rotation: its integer, round the width.
  */
 int
 turn_of(
@@ -181,8 +179,6 @@ turn_of(
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * "bit n" or "bits a..b".
  */
 std::string
 span(
@@ -261,8 +257,6 @@ wrapped(
  *
  * @param[in] _row  the resolved row.
  * @return the bits.
- *
- * the bits a resolved field_value's field covers.
  */
 DWide
 field_mask(
@@ -370,9 +364,6 @@ to_literal(
  * @param[in]     _op        the operation.
  * @param[in]     _operand   the operand.
  * @param[in]     _after     its bits after the operation.
- *
- * applies the operation to one definition, keeping its kind where the result
- * still fits it.
  */
 void
 rewrite(
@@ -587,8 +578,6 @@ count_usage(
  *
  * @param[in] _flow  for each bit, the source bit it comes from; -1 for none.
  * @return the bits.
- *
- * The source bits a flow carries anywhere; the rest fall off.
  */
 DWide
 carried_bits(
@@ -690,11 +679,11 @@ rehearse_rewrites(
     // each row, with the rehearsal's rewrite
     for (DOpRow& made : _rows)
     {
-        const DRow*         before   = find_row(_sheet,
-                                                made.id);
-        const DRow*         after    = find_row(rehearsal,
-                                                made.id);
-        const DResolvedRow* resolved = _resolution.find(made.id);
+        const DRow* const         before   = find_row(_sheet,
+                                                      made.id);
+        const DRow* const         after    = find_row(rehearsal,
+                                                      made.id);
+        const DResolvedRow* const resolved = _resolution.find(made.id);
 
         made.rewrite = describe_change(*before,
                                        *after,
@@ -822,8 +811,7 @@ shift_arithmetic(
 
 /*
 describe
-  A table: each operation's name, its C spelling, what its operand is called,
-and whether it moves bits rather than changing them.
+  A switch, one aggregate an operation.
 */
 DOpInfo
 describe(
@@ -1148,7 +1136,7 @@ preview_op(
                                   _targets))
     {
         const DResolvedRow* resolved = _resolution.find(id);
-        const DRow*         source   = find_row(_sheet,
+        const DRow* const   source   = find_row(_sheet,
                                                 id);
 
         // nothing an operation can act on

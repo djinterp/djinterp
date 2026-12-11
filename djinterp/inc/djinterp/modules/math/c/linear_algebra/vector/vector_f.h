@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  vector_f.h
+* djinterp [math]                                                     vector_f.h
 *
 * One part of vector.h (S436): the compensated sums' arithmetic and the
 * float family.
@@ -60,6 +60,7 @@ TABLE OF CONTENTS
                                      // the
                                      // scaling
 #include "../../core/math_common.h"  // D_MATH_FN
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

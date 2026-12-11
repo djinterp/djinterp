@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                djinterp-iterval-tests.cpp
+* djinterp [math]                                     djinterp-iterval-tests.cpp
 *
 *
 * path:      /tests/djinterp/modules/math/cpp/djinterp-iterval-tests.cpp

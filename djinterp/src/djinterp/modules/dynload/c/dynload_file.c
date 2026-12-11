@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                           dynload_file.c
+* djinterp [dynload]                                              dynload_file.c
 *
 *   The dynload module's platform layer (dynload_internal.h): opening files
 * without following links, reading a module once while hashing it, and

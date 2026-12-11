@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            dgit_internal.h
+* djinterp [tools]                                               dgit_internal.h
 *
 * What the git extension's units share, and no other unit sees.
 *   Files: a file read whole, written beside its target and renamed over it,
@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -25,7 +25,7 @@ TABLE OF CONTENTS
     -----
     1.  Files
          1.  dj_git_file_kind
-         2.  d_git_file_info
+         2.  dj_git_file_info
     2.  Hashes
          1.  D_GIT_HASH_MOST
          2.  dj_git_hash_kind
@@ -82,7 +82,7 @@ enum dj_git_file_kind
 };
 
 // 1.1.2
-// d_git_file_info
+// dj_git_file_info
 //   struct: what git's index keeps of a file, as lstat gives it: its
 //   kind, whether its owner may run it, its size, the seconds of its
 //   change times, its device and inode, its owner and group - each cut
@@ -90,14 +90,14 @@ enum dj_git_file_kind
 struct dj_git_file_info
 {
     enum dj_git_file_kind kind;
-    bool                 executable;
-    uint64_t             size;
-    uint32_t             mtime;
-    uint32_t             ctime;
-    uint32_t             dev;
-    uint32_t             ino;
-    uint32_t             uid;
-    uint32_t             gid;
+    bool                  executable;
+    uint64_t              size;
+    uint32_t              mtime;
+    uint32_t              ctime;
+    uint32_t              dev;
+    uint32_t              ino;
+    uint32_t              uid;
+    uint32_t              gid;
 };
 
 // 1.2    Hashes
@@ -123,10 +123,10 @@ enum dj_git_hash_kind
 struct dj_git_hash
 {
     enum dj_git_hash_kind kind;
-    uint32_t             state[8];
-    uint8_t              block[64];
-    size_t               waiting;
-    uint64_t             fed;
+    uint32_t              state[8];
+    uint8_t               block[64];
+    size_t                waiting;
+    uint64_t              fed;
 };
 
 // 1.3    Inflating
@@ -178,10 +178,10 @@ struct dj_git_pack
 //   - and its packs, read when first wanted.
 struct dj_git_store
 {
-    char*              path;
+    char*               path;
     struct dj_git_pack* packs;
-    size_t             pack_count;
-    bool               packs_read;
+    size_t              pack_count;
+    bool                packs_read;
 };
 
 // 1.4.4
@@ -189,12 +189,12 @@ struct dj_git_store
 //   struct: an object a pack holds at a place, kept as a delta's base.
 struct dj_git_cached
 {
-    size_t                 store;
-    size_t                 pack;
-    uint64_t               offset;
+    size_t                  store;
+    size_t                  pack;
+    uint64_t                offset;
     enum dj_git_object_type type;
-    uint8_t*               data;
-    size_t                 size;
+    uint8_t*                data;
+    size_t                  size;
 };
 
 // 1.4.5
@@ -202,9 +202,9 @@ struct dj_git_cached
 //   struct: a ref packed-refs holds, and what its tag peels to.
 struct dj_git_packed_ref
 {
-    char*            name;
+    char*             name;
     struct dj_git_oid oid;
-    bool             has_peeled;
+    bool              has_peeled;
     struct dj_git_oid peeled;
 };
 
@@ -215,12 +215,12 @@ struct dj_git_packed_ref
 //   text and records - `present` false for one not there.
 struct dj_git_rules
 {
-    char*             name;
-    char*             base;
-    char*             text;
+    char*              name;
+    char*              base;
+    char*              text;
     struct dj_git_text records;
-    bool              present;
-    bool              macros;
+    bool               present;
+    bool               macros;
 };
 
 // 1.4.7
@@ -232,37 +232,37 @@ struct dj_git_rules
 //   when there is one.
 struct dj_git_repo
 {
-    char*                    git_dir;
-    char*                    common_dir;
-    char*                    work_tree;
-    enum dj_git_hash_kind     hash;
-    char                     problem[512];
-    struct dj_git_setting*    settings;
-    size_t                   setting_count;
-    size_t                   setting_capacity;
-    char**                   strings;
-    size_t                   string_count;
-    size_t                   string_capacity;
-    struct dj_git_store*      stores;
-    size_t                   store_count;
-    struct dj_git_cached      cache[D_GIT_CACHE_SLOTS];
-    size_t                   cache_bytes;
-    struct dj_git_packed_ref* packed;
-    size_t                   packed_count;
-    bool                     packed_read;
+    char*                      git_dir;
+    char*                      common_dir;
+    char*                      work_tree;
+    enum dj_git_hash_kind      hash;
+    char                       problem[512];
+    struct dj_git_setting*     settings;
+    size_t                     setting_count;
+    size_t                     setting_capacity;
+    char**                     strings;
+    size_t                     string_count;
+    size_t                     string_capacity;
+    struct dj_git_store*       stores;
+    size_t                     store_count;
+    struct dj_git_cached       cache[D_GIT_CACHE_SLOTS];
+    size_t                     cache_bytes;
+    struct dj_git_packed_ref*  packed;
+    size_t                     packed_count;
+    bool                       packed_read;
     struct dj_git_index_entry* entries;
-    size_t                   entry_count;
-    char*                    index_names;
-    bool                     index_read;
-    bool                     index_failed;
-    uint32_t                 index_mtime;
-    struct dj_git_rules*      rules;
-    size_t                   rule_count;
-    size_t                   rule_capacity;
-    bool                     attr_source_read;
-    bool                     attr_source_bad;
-    bool                     attr_from_tree;
-    struct dj_git_oid         attr_tree;
+    size_t                     entry_count;
+    char*                      index_names;
+    bool                       index_read;
+    bool                       index_failed;
+    uint32_t                   index_mtime;
+    struct dj_git_rules*       rules;
+    size_t                     rule_count;
+    size_t                     rule_capacity;
+    bool                       attr_source_read;
+    bool                       attr_source_bad;
+    bool                       attr_from_tree;
+    struct dj_git_oid          attr_tree;
 };
 
 
@@ -283,44 +283,126 @@ struct dj_git_repo
 // d_git_file_real a path's full name, every link followed, allocated, NULL
 // for a path that names nothing; d_git_file_cwd the working directory,
 // allocated.
-char* d_git_file_read(
+/**
+ * @brief A file's bytes, allocated and terminated.
+ *
+ * @param[in]  _path        the path.
+ * @param[out] _out_length  receives their length.
+ * @return the bytes, for the caller to free; NULL when it cannot be read.
+ */
+char*
+d_git_file_read(
     const char* _path,
     size_t*     _out_length
 );
-bool d_git_file_write(
+
+/**
+ * @brief Writes a file beside its path and renames it over the path, the
+ *        directories it is in made first.
+ *
+ * @param[in]  _path      the path.
+ * @param[in]  _text      the text.
+ * @param[in]  _length    its length.
+ * @param[out] _problem   receives why it cannot.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @return true when the file is in place; false otherwise, `_problem` saying
+ *         why.
+ */
+bool
+d_git_file_write(
     const char* _path,
     const char* _text,
     size_t      _length,
     char*       _problem,
     size_t      _capacity
 );
-bool d_git_file_info(
+
+/**
+ * @brief What a path names, without following a link.
+ *
+ * @param[in]  _path  the path.
+ * @param[out] _out   receives what it names.
+ * @return true when something is there; false when nothing is.
+ */
+bool
+d_git_file_info(
     const char*              _path,
     struct dj_git_file_info* _out
 );
-char* d_git_file_link(
+
+/**
+ * @brief Where a link leads.
+ *
+ * @param[in]  _path        the path.
+ * @param[out] _out_length  receives the target's length.
+ * @return the target, for the caller to free; NULL for none.
+ */
+char*
+d_git_file_link(
     const char* _path,
     size_t*     _out_length
 );
-char* d_git_file_real(
+
+/**
+ * @brief A path's full name, every link followed.
+ *
+ * @param[in] _path  the path.
+ * @return the name, for the caller to free; NULL for a path that names nothing.
+ */
+char*
+d_git_file_real(
     const char* _path
 );
-char* d_git_file_cwd(void);
+
+/**
+ * @brief The working directory.
+ *
+ * @return the directory, for the caller to free; NULL when it cannot be had.
+ */
+char*
+d_git_file_cwd(void);
+
 // d_git_file_open opens a file to read at places, giving its size;
 // d_git_file_read_at reads `_length` bytes at a place, false unless every
 // one was there; and d_git_file_close closes it. Places are 64 bits on any
 // system.
-void* d_git_file_open(
+/**
+ * @brief Opens a file to read at places, 64 bits on any system.
+ *
+ * @param[in]  _path      the path.
+ * @param[out] _out_size  receives the file's size.
+ * @return the file; NULL when it cannot be opened.
+ */
+void*
+d_git_file_open(
     const char* _path,
     uint64_t*   _out_size
 );
-bool d_git_file_read_at(
+
+/**
+ * @brief Reads bytes at a place of a file.
+ *
+ * @param[in,out] _file    the file.
+ * @param[in]     _offset  the place.
+ * @param[out]    _buffer  receives the bytes.
+ * @param[in]     _length  how many.
+ * @return true when every one was there; false otherwise.
+ */
+bool
+d_git_file_read_at(
     void*    _file,
     uint64_t _offset,
     void*    _buffer,
     size_t   _length
 );
-void d_git_file_close(
+
+/**
+ * @brief Closes a file opened to read at places.
+ *
+ * @param[in,out] _file  the file; NULL is accepted.
+ */
+void
+d_git_file_close(
     void* _file
 );
 
@@ -329,19 +411,51 @@ void d_git_file_close(
 // d_git_hash_size is a kind's length in bytes; d_git_hash_begin starts a
 // hash, d_git_hash_feed feeds it bytes, and d_git_hash_end writes it, its
 // size in bytes, and leaves it to be begun again.
-size_t d_git_hash_size(
+/**
+ * @brief A hash kind's length in bytes.
+ *
+ * @param[in] _kind  the kind.
+ * @return 32 for SHA-256; 20 for SHA-1.
+ */
+size_t
+d_git_hash_size(
     enum dj_git_hash_kind _kind
 );
-void d_git_hash_begin(
+
+/**
+ * @brief Starts a hash.
+ *
+ * @param[out] _hash  receives the state.
+ * @param[in]  _kind  the kind.
+ */
+void
+d_git_hash_begin(
     struct dj_git_hash*   _hash,
     enum dj_git_hash_kind _kind
 );
-void d_git_hash_feed(
+
+/**
+ * @brief Feeds a hash bytes.
+ *
+ * @param[in,out] _hash    the state.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  how many.
+ */
+void
+d_git_hash_feed(
     struct dj_git_hash* _hash,
     const void*         _bytes,
     size_t              _length
 );
-void d_git_hash_end(
+
+/**
+ * @brief Writes a hash, and leaves it to be begun again.
+ *
+ * @param[in,out] _hash  the state.
+ * @param[out]    _out   receives the hash, its size in bytes.
+ */
+void
+d_git_hash_end(
     struct dj_git_hash* _hash,
     uint8_t*            _out
 );
@@ -361,7 +475,8 @@ void d_git_hash_end(
  * @return `true` if the stream inflated whole and sound - to `_expected`
  *         bytes when that was given; `false` otherwise.
  */
-bool d_git_inflate(
+bool
+d_git_inflate(
     const uint8_t*          _stream,
     size_t                  _length,
     size_t                  _expected,
@@ -377,51 +492,136 @@ bool d_git_inflate(
 // and gives the copy; NULL when memory runs out.
 // d_git_repo_flag is a boolean setting, or `_default` when it is not set
 // or is not a boolean.
-bool d_git_repo_fail(
+/**
+ * @brief Says why something asked of a repository failed: `_what`, then
+ *        `_detail` after a colon.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _what    what failed.
+ * @param[in]     _detail  more about it; NULL for none.
+ * @return false, always.
+ */
+bool
+d_git_repo_fail(
     struct dj_git_repo* _repo,
     const char*         _what,
     const char*         _detail
 );
-const char* d_git_repo_keep(
+
+/**
+ * @brief Keeps a string the repository's settings hold, copied.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length.
+ * @return the copy, the repository's; NULL when memory runs out.
+ */
+const char*
+d_git_repo_keep(
     struct dj_git_repo* _repo,
     const char*         _text,
     size_t              _length
 );
-bool d_git_repo_flag(
+
+/**
+ * @brief A boolean setting.
+ *
+ * @param[in] _repo     the repository.
+ * @param[in] _key      the key.
+ * @param[in] _default  what to give when it is not set or is not a boolean.
+ * @return the setting; `_default` when there is none.
+ */
+bool
+d_git_repo_flag(
     const struct dj_git_repo* _repo,
     const char*               _key,
     bool                      _default
 );
+
 // d_git_path_join joins a directory and a name with a `/`, allocated;
 // either may be "".
-char* d_git_path_join(
+/**
+ * @brief Joins a directory and a name with a `/`.
+ *
+ * @param[in] _directory  the directory; may be "".
+ * @param[in] _name       the name; may be "".
+ * @return the path, for the caller to free; NULL when memory runs out.
+ */
+char*
+d_git_path_join(
     const char* _directory,
     const char* _name
 );
+
 // d_git_stores_release lets go of the object stores and the bases kept;
 // d_git_rules_release of the work tree's rules; d_git_index_release of
 // the index.
-void d_git_stores_release(
+/**
+ * @brief Lets go of the object stores and the bases kept.
+ *
+ * @param[in,out] _repo  the repository.
+ */
+void
+d_git_stores_release(
     struct dj_git_repo* _repo
 );
-void d_git_rules_release(
+
+/**
+ * @brief Lets go of the work tree's rules.
+ *
+ * @param[in,out] _repo  the repository.
+ */
+void
+d_git_rules_release(
     struct dj_git_repo* _repo
 );
-void d_git_index_release(
+
+/**
+ * @brief Lets go of the index.
+ *
+ * @param[in,out] _repo  the repository.
+ */
+void
+d_git_index_release(
     struct dj_git_repo* _repo
 );
+
 // d_git_tree_find gives what a tree holds at a path, `/` between its
 // names: the object and its mode; false when the path is not there.
-bool d_git_tree_find(
+/**
+ * @brief What a tree holds at a path, `/` between its names.
+ *
+ * @param[in,out] _repo      the repository.
+ * @param[in]     _tree      the tree's name.
+ * @param[in]     _path      the path.
+ * @param[out]    _out       receives the object's name.
+ * @param[out]    _out_mode  receives its mode.
+ * @return true when found; false when the path is not there.
+ */
+bool
+d_git_tree_find(
     struct dj_git_repo*      _repo,
     const struct dj_git_oid* _tree,
     const char*              _path,
     struct dj_git_oid*       _out,
     uint32_t*                _out_mode
 );
+
 // d_git_repo_prefix_find finds the one object whose name begins with
 // `_length` hex digits, in either case; false, said, for none or several.
-bool d_git_repo_prefix_find(
+/**
+ * @brief Finds the one object whose name begins with hex digits, in either
+ *        case.
+ *
+ * @param[in,out] _repo    the repository.
+ * @param[in]     _hex     the digits.
+ * @param[in]     _length  how many.
+ * @param[out]    _out     receives the object's name.
+ * @return true when there is one; false, the repository saying why, for none or
+ *         several.
+ */
+bool
+d_git_repo_prefix_find(
     struct dj_git_repo* _repo,
     const char*         _hex,
     size_t              _length,

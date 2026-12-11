@@ -31,6 +31,15 @@ from .self_test import (self_test)
 from .split import (SPLITS, split_header)
 from .layout import (UMBRELLAS, includes, path_of, umbrella)
 from .common import (banner)
+import importlib.util
+
+# the guides' empty lines (decision 101), by CI's own rule: every header is
+# written as scripts/ci/blank_lines.py would leave it, so that script and
+# --check agree
+_SPEC = importlib.util.spec_from_file_location(
+    "blank_lines", os.path.join(ROOT, "scripts", "ci", "blank_lines.py"))
+blank_lines = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(blank_lines)
 
 # the umbrellas' date (decision 169)
 UMBRELLA_DATE = "2026.12.05"
@@ -88,7 +97,8 @@ def outputs():
             name, lambda n, lines, sections: banner(
                 n, lines, created_on=UMBRELLA_DATE, revised_on=UMBRELLA_DATE,
                 sections=sections))
-    return dict((name, fold_text(text)) for name, text in files.items())
+    return dict((name, blank_lines.fix(fold_text(text))[0])
+                for name, text in files.items())
 
 
 def main(argv):

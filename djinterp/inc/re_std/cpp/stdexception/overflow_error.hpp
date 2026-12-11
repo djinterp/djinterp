@@ -8,24 +8,38 @@
 * re_std::runtime_error otherwise, forwarding the const char* constructor and
 * inheriting what() from the base.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::overflow_error, part of re_std's
+* <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/overflow_error.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_OVERFLOW_ERROR_HPP
 #define RE_STD_STDEXCEPTION_OVERFLOW_ERROR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "runtime_error.hpp"
+#include "../../config.hpp"   // RE_STD_* configuration
+#include "runtime_error.hpp"  // runtime_error
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // overflow_error, runtime_error
 
 
 namespace re_std
@@ -41,7 +55,7 @@ namespace re_std
 {
     // overflow_error
     //   class: standalone fallback deriving from re_std::runtime_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class overflow_error : public runtime_error
     {
     public:

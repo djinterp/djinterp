@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                      dio_tests_formatted_output.c
+* djinterp [core]                                   dio_tests_formatted_output.c
 *
 *
 * path:      /tests/djinterp/c/dio_tests_formatted_output.c

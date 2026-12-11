@@ -17,11 +17,24 @@
 *     calling lower_bound + upper_bound separately.
 *   - Two overloads: default operator< and custom comparator.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::equal_range, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/equal_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,12 +54,12 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./lower_bound.hpp"
-#include "./upper_bound.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/advance.hpp"
-#include "../iterator/distance.hpp"
-#include "../utility/pair.hpp"
+#include "./lower_bound.hpp"                // lower_bound, _Diff
+#include "./upper_bound.hpp"                // upper_bound, _Diff
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../iterator/advance.hpp"          // advance
+#include "../iterator/distance.hpp"         // distance
+#include "../utility/pair.hpp"              // pair
 
 
 //==============================================================================

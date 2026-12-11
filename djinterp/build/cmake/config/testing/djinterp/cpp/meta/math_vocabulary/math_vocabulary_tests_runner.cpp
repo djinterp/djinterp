@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                          math_vocabulary_tests_runner.cpp
+* djinterp [meta]                               math_vocabulary_tests_runner.cpp
 *
 *   The runner for math_vocabulary_tests.hpp: its spec, run as one module.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                      dfs.h
+* djinterp [tools]                                                         dfs.h
 *
 * What the tools ask of a file system that ISO C cannot answer.
 *   Three questions: what a path names, what a directory holds, and what the
@@ -11,11 +11,32 @@
 * `/` between its parts. Windows takes `/` as it takes `\`, so a path built
 * here reads the same on both.
 *
+* HOW TO USE
+* ----------
+*   The tools ask here, and nowhere else, what ISO C cannot answer:
+*     if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY &&
+*         d_fs_names(path, &names, &count))
+*     {
+*         // names[0] to names[count - 1], the directory's entries
+*         d_fs_names_free(names, count);
+*     }
+*     d_fs_make_parent("out/a/b.txt");   // makes out/a
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header. The system's environment header,
+* through D_ENV_IS_OS_WINDOWS, chooses the Windows answers over the POSIX ones
+* when it is built.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dfs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -66,9 +87,11 @@ enum dj_fs_kind
  *         anything else there is, and `D_FS_KIND_NONE` for a path that names
  *         nothing, cannot be read, or is `NULL`.
  */
-enum dj_fs_kind d_fs_kind_of(
+enum dj_fs_kind
+d_fs_kind_of(
     const char* _path
 );
+
 /**
  * @brief Reads the names a directory holds.
  *
@@ -83,11 +106,13 @@ enum dj_fs_kind d_fs_kind_of(
  *         when it could not be opened or memory ran out, with `*_names`
  *         `NULL`, `*_count` 0 and nothing left allocated.
  */
-bool d_fs_names(
+bool
+d_fs_names(
     const char* _directory,
     char***     _names,
     size_t*     _count
 );
+
 /**
  * @brief Releases what `d_fs_names` gave.
  *
@@ -95,10 +120,12 @@ bool d_fs_names(
  * @param[in] _count  how many names it holds.
  * @post Every name, and the array, is invalid.
  */
-void d_fs_names_free(
+void
+d_fs_names_free(
     char** _names,
     size_t _count
 );
+
 /**
  * @brief Makes a directory, and every directory it is in that is missing.
  *
@@ -109,12 +136,23 @@ void d_fs_names_free(
  * @return `true` when the directory is there afterwards; `false` when it
  *         could not be made, or `_path` is `NULL` or empty.
  */
-bool d_fs_make_directory(
+bool
+d_fs_make_directory(
     const char* _path
 );
+
 // d_fs_make_parent makes the directory a file's path names, as
 // d_fs_make_directory does: everything before its last separator.
-bool d_fs_make_parent(
+/**
+ * @brief Makes the directory a file's path names: everything before its last
+ *        separator, as d_fs_make_directory makes it.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when the directory exists, made or already there; false
+ *         otherwise.
+ */
+bool
+d_fs_make_parent(
     const char* _path
 );
 
@@ -135,9 +173,11 @@ bool d_fs_make_parent(
  * @return the name, allocated; `NULL` when the path has none or memory ran
  *         out.
  */
-char* d_fs_full_path(
+char*
+d_fs_full_path(
     const char* _path
 );
+
 /**
  * @brief Writes a path the one way the tools read one, with `/` between
  *        its parts.
@@ -148,7 +188,8 @@ char* d_fs_full_path(
  *
  * @param[in,out] _path  the path, rewritten in place; may be `NULL`.
  */
-void d_fs_path_normalize(
+void
+d_fs_path_normalize(
     char* _path
 );
 

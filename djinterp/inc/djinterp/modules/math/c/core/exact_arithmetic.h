@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                          exact_arithmetic.h
+* djinterp [math]                                             exact_arithmetic.h
 *
 * One part of elementary.h (S436): exact sums and products, and each
 * family's helpers: pairs, rounding, NaN, the wide words (core/,

@@ -10,25 +10,39 @@
 * is_base_of / dynamic_cast plumbing not yet in re_std's type_traits.
 * No C++98 path — depends on the nested_exception facility.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rethrow_if_nested, part of re_std's
+* <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/rethrow_if_nested.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP
 #define RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "nested_exception.hpp"
+#include "../../config.hpp"      // RE_STD_* configuration
+#include "nested_exception.hpp"  // nested_exception
 
-#if ( RE_STD_LANG_IS_CPP11_OR_HIGHER && \
-      RE_STD_HAS_EXCEPTIONS )
+#if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                      \
+      (RE_STD_HAS_EXCEPTIONS) )
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 namespace re_std
 {
@@ -37,6 +51,7 @@ namespace re_std
     using std::rethrow_if_nested;
 
 }  // re_std
-#endif // C++11+ && <exception>
+
+#endif  // C++11+ and <exception>
 
 #endif  // RE_STD_EXCEPTION_RETHROW_IF_NESTED_HPP

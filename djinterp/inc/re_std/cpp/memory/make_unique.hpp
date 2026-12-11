@@ -18,11 +18,25 @@
 *   make_unique_for_overwrite was added in C++20, re_std back-ports
 *   to C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/make_unique.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_UNIQUE_HPP
@@ -36,12 +50,12 @@
     // std
     #include <cstddef>  // size_t
 
-    #include "re_std/cpp/memory/unique_ptr.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_unbounded_array.hpp"
-    #include "re_std/cpp/type_traits/remove_extent.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./unique_ptr.hpp"                       // unique_ptr
+    #include "../type_traits/enable_if.hpp"           // enable_if
+    #include "../type_traits/is_array.hpp"            // is_array
+    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
+    #include "../type_traits/remove_extent.hpp"       // remove_extent
+    #include "../utility/forward.hpp"                 // forward
 
 
 namespace re_std
@@ -53,7 +67,7 @@ namespace re_std
 
 // make_unique<T>(_args...)
 //   function: build a unique_ptr<T> by forwarding _args to T's ctor.
-//   T must NOT be an array type — array forms have their own overload.
+// T must NOT be an array type — array forms have their own overload.
 template<typename T, typename... Args>
 typename enable_if
 <
@@ -72,8 +86,8 @@ make_unique(Args&&... _args)
 // make_unique<T[]>(_n)
 //   function: allocate an array of _n elements with value-init
 //             (parenthesised new).
-//   T must be an unbounded array type (e.g. int[]); the bounded-array
-//   form (e.g. int[5]) has no overload.
+// T must be an unbounded array type (e.g. int[]); the bounded-array
+// form (e.g. int[5]) has no overload.
 template<typename T>
 typename enable_if
 <

@@ -12,11 +12,25 @@
 *   reinterpret_cast, so neither is constexpr on any tier (matching std
 *   and re_std's pointer-hash specialisation).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <system_error>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_HASH_HPP
@@ -29,11 +43,11 @@
 
 // std
 #include <cstddef>                  // size_t
-#include <system_error>
+#include <system_error>             // error_code, error_condition
 // re_std
 #include "../functional/hash.hpp"   // re_std::hash primary template
-#include "error_code.hpp"
-#include "error_condition.hpp"
+#include "error_code.hpp"           // error_code
+#include "error_condition.hpp"      // error_condition
 
 
 namespace re_std
@@ -49,9 +63,9 @@ namespace re_std
             const error_code& _code
         ) const RE_STD_NOEXCEPT
         {
-            std::size_t value_hash = static_cast<std::size_t>(
+            const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_code.value()));
-            std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
                 &_code.category());
 
             return ( value_hash ^
@@ -71,9 +85,9 @@ namespace re_std
             const error_condition& _cond
         ) const RE_STD_NOEXCEPT
         {
-            std::size_t value_hash = static_cast<std::size_t>(
+            const std::size_t value_hash = static_cast<std::size_t>(
                 static_cast<unsigned int>(_cond.value()));
-            std::size_t cat_hash = reinterpret_cast<std::size_t>(
+            const std::size_t cat_hash = reinterpret_cast<std::size_t>(
                 &_cond.category());
 
             return ( value_hash ^

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         archive_detect.c
+* djinterp [utility]                                            archive_detect.c
 *
 * The structure probes of archive_detect.h: the zip directory's end found by a
 * backward scan, its claimed count and its members' methods read in place,

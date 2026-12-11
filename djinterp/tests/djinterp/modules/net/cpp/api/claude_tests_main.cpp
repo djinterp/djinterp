@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                      claude_tests_main.cpp
+* djinterp [net]                                           claude_tests_main.cpp
 *
 * Runs the Claude clients' tests; without libcurl there are none to run.
 *
@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./claude_tests.hpp"  // the suite
 // std
@@ -29,10 +29,12 @@ tests_claude_without_libcurl()
     D_TEST_SKIP("no libcurl: nothing to test");
 }
 
-/*
-tests_claude_without_libcurl_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without libcurl runs, which says
+ *        there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_claude_without_libcurl_spec()

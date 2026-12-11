@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                smtp_server.c
+* djinterp [net]                                                   smtp_server.c
 *
 * djinterp SMTP server - implementation.
 *   The session engine: a loop that reads one command, dispatches it on its
@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_server.h"  // corresponding header
 // std
@@ -54,24 +54,24 @@ struct dj_internal_smtp_session
     struct dj_smtp_reader                reader;
     struct dj_net_connection*            connection;
     struct dj_tls_session                tls;
-    bool                                has_tls;
+    bool                                 has_tls;
     const struct dj_smtp_server_config*  config;
     const struct dj_smtp_server_handler* handler;
     struct dj_smtp_session_info          info;
-    char*                               recipient_storage;
-    const char**                        recipient_list;
-    char*                               message;
-    size_t                              message_length;
-    size_t                              message_capacity;
-    unsigned int                        errors;
-    bool                                greeted;
-    bool                                extended;
-    bool                                in_mail;
-    bool                                quit;
-    char                                client_domain[D_SMTP_DOMAIN_MAX + 1u];
-    char                                user[D_INTERNAL_SMTP_USER_MAX];
-    char                                sender[D_SMTP_PATH_MAX];
-    char                                line[D_SMTP_LINE_MAX];
+    char*                                recipient_storage;
+    const char**                         recipient_list;
+    char*                                message;
+    size_t                               message_length;
+    size_t                               message_capacity;
+    unsigned int                         errors;
+    bool                                 greeted;
+    bool                                 extended;
+    bool                                 in_mail;
+    bool                                 quit;
+    char                                 client_domain[D_SMTP_DOMAIN_MAX + 1u];
+    char                                 user[D_INTERNAL_SMTP_USER_MAX];
+    char                                 sender[D_SMTP_PATH_MAX];
+    char                                 line[D_SMTP_LINE_MAX];
 };
 
 // dj_internal_smtp_verdict
@@ -119,6 +119,7 @@ d_internal_smtp_send(
                         _length,
                         NULL);
 
+    // a failed write is kept as the session's cause
     if (written != D_NET_OK)
     {
         _session->reader.net_error = written;
@@ -149,8 +150,9 @@ d_internal_smtp_respond(
     const char*                      _text
 )
 {
-    char                 text_storage[D_SMTP_REPLY_TEXT_MAX]  = { 0 };
-    char                 reply_storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+    char text_storage[D_SMTP_REPLY_TEXT_MAX]  = { 0 };
+    char reply_storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+
     struct dj_smtp_buffer text   = { .data     = text_storage,
                                     .capacity = sizeof(text_storage),
                                     .length   = 0 };
@@ -159,6 +161,7 @@ d_internal_smtp_respond(
                                     .length   = 0 };
     enum dj_smtp_error    result = D_SMTP_OK;
 
+    // the enhanced status code first, when the reply has one
     if (_status)
     {
         result = d_smtp_buffer_append_text(&text,
@@ -219,6 +222,7 @@ d_internal_smtp_fault(
 {
     _session->errors += 1;
 
+    // too many errors: the server ends the session
     if (_session->errors > D_SMTP_SERVER_ERRORS_MAX)
     {
         (void)d_internal_smtp_respond(_session,
@@ -258,12 +262,16 @@ d_internal_smtp_refuse(
                                    _verdict->text);
 }
 
-/*
-d_internal_smtp_decide
-  Turns a callback's answer into a verdict: 0 accepts, a 4yz or 5yz code
-refuses with the matching status, and anything else is the callback's own
-fault, answered as a local error.
-*/
+/**
+ * @brief Turns a callback's answer into a verdict.
+ *
+ * @param[in] _code       the answer: 0 accepts; a 4yz or 5yz code refuses.
+ * @param[in] _permanent  the enhanced status for a 5yz refusal.
+ * @param[in] _transient  the enhanced status for a 4yz refusal.
+ * @param[in] _text       the reply's text.
+ * @return the verdict; for any other code, the callback's own fault, answered
+ *         as a local error.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_decide(
@@ -277,6 +285,7 @@ d_internal_smtp_decide(
                                                .status = _permanent,
                                                .text   = _text };
 
+    // a 4xx code takes the transient status, a 5xx the permanent
     if (d_smtp_code_is_transient(_code))
     {
         verdict.status = _transient;
@@ -312,9 +321,10 @@ d_internal_smtp_join(
     const char*            _third
 )
 {
-    const char* const parts[3] = { _first, _second, _third };
+    const char* const  parts[3] = { _first, _second, _third };
     enum dj_smtp_error result   = D_SMTP_OK;
 
+    // the parts in order, the absent ones left out
     for (size_t i = 0; ( (i < 3)               &&
                          (result == D_SMTP_OK) ); ++i)
     {
@@ -353,17 +363,21 @@ d_internal_smtp_reset(
     return;
 }
 
-/*
-d_internal_smtp_auth_offer
-  The mechanisms AUTH may use now: a verifier is needed, and a protected
-channel unless the configuration explicitly waives it.
-*/
+/**
+ * @brief Gives the mechanisms AUTH may use now.
+ *
+ * @param[in] _session  the session.
+ * @return the configured mechanisms when a verifier is set and the channel is
+ *         protected, or its protection explicitly waived; D_SMTP_AUTH_NONE
+ *         otherwise.
+ */
 static
 unsigned int
 d_internal_smtp_auth_offer(
     const struct dj_internal_smtp_session* _session
 )
 {
+    // AUTH only with a handler, and only under TLS unless allowed
     if ( (!_session->handler->auth) ||
          ( (!_session->info.secure) &&
            (!_session->config->allow_insecure_auth) ) )
@@ -375,11 +389,13 @@ d_internal_smtp_auth_offer(
            (unsigned int)(D_SMTP_AUTH_PLAIN | D_SMTP_AUTH_LOGIN);
 }
 
-/*
-d_internal_smtp_can_starttls
-  STARTTLS needs a plaintext session and a server context to make TLS with,
-which d_smtp_server_session has checked.
-*/
+/**
+ * @brief Whether STARTTLS may be offered: a plaintext session with a server
+ *        context.
+ *
+ * @param[in] _session  the session.
+ * @return true if it may; false otherwise.
+ */
 static
 bool
 d_internal_smtp_can_starttls(
@@ -405,11 +421,12 @@ d_internal_smtp_ehlo(
     struct dj_internal_smtp_session* _session
 )
 {
-    char                 storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+    char storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+
     struct dj_smtp_buffer text   = { .data     = storage,
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
-    const unsigned int   auth   = d_internal_smtp_auth_offer(_session);
+    const unsigned int    auth   = d_internal_smtp_auth_offer(_session);
     enum dj_smtp_error    result = d_internal_smtp_join(
         &text,
         _session->config->domain,
@@ -436,6 +453,7 @@ d_internal_smtp_ehlo(
                      "\n8BITMIME\nENHANCEDSTATUSCODES\nSMTPUTF8");
     }
 
+    // STARTTLS, when the server can upgrade
     if ( (result == D_SMTP_OK) &&
          (d_internal_smtp_can_starttls(_session)) )
     {
@@ -443,6 +461,7 @@ d_internal_smtp_ehlo(
                                            "\nSTARTTLS");
     }
 
+    // AUTH, with the mechanisms it accepts
     if ( (result == D_SMTP_OK) &&
          (auth != D_SMTP_AUTH_NONE) )
     {
@@ -482,10 +501,11 @@ d_internal_smtp_on_hello(
     bool                             _extended
 )
 {
-    const size_t             length   = _command->argument_length;
+    const size_t              length   = _command->argument_length;
     const struct dj_pack_text argument = { _command->argument,
                                           length };
 
+    // a domain argument, of a length and form SMTP accepts
     if ( (length == 0)                    ||
          (length > D_SMTP_DOMAIN_MAX)     ||
          (!d_net_line_is_clean(argument)) ||
@@ -508,12 +528,14 @@ d_internal_smtp_on_hello(
     _session->greeted  = true;
     _session->extended = _extended;
 
+    // EHLO lists the extensions; HELO says only hello
     if (_extended)
     {
         return d_internal_smtp_ehlo(_session);
     }
 
-    char                     storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+    char storage[D_SMTP_REPLY_TEXT_MAX] = { 0 };
+
     struct dj_smtp_buffer    text   = { .data     = storage,
                                         .capacity = sizeof(storage),
                                         .length   = 0 };
@@ -602,6 +624,7 @@ d_internal_smtp_on_starttls(
     const struct dj_smtp_command*    _command
 )
 {
+    // STARTTLS takes no argument
     if (_command->argument_length > 0)
     {
         return d_internal_smtp_fault(_session,
@@ -610,6 +633,7 @@ d_internal_smtp_on_starttls(
                                      "Syntax error, no parameters allowed");
     }
 
+    // only after a greeting, and only once
     if ( (!_session->greeted) ||
          (_session->info.secure) )
     {
@@ -619,6 +643,7 @@ d_internal_smtp_on_starttls(
                                      "Bad sequence of commands");
     }
 
+    // a server without a TLS context cannot upgrade
     if (!d_internal_smtp_can_starttls(_session))
     {
         return d_internal_smtp_fault(_session,
@@ -678,12 +703,14 @@ d_internal_smtp_sasl_decode(
     struct dj_smtp_buffer* _buffer
 )
 {
+    // "*" cancels the exchange
     if ( (_length == 1) &&
          (_text[0] == '*') )
     {
         return D_SMTP_ERROR_AUTH;
     }
 
+    // "=" is an empty response
     if ( (_length == 1) &&
          (_text[0] == '=') )
     {
@@ -714,7 +741,7 @@ d_internal_smtp_sasl_read(
     struct dj_smtp_buffer*           _buffer
 )
 {
-    size_t                  length = 0;
+    size_t                   length = 0;
     const enum dj_smtp_error asked  = d_internal_smtp_respond(_session,
                                                               334u,
                                                               NULL,
@@ -811,10 +838,11 @@ d_internal_smtp_verify(
 )
 {
     const struct dj_smtp_server_handler* handler = _session->handler;
-    const size_t                        length  = strlen(_user);
+    const size_t                         length  = strlen(_user);
     const struct dj_pack_text            user    = { _user,
                                                     length };
 
+    // a user name that fits, and credentials the handler accepts
     if ( (length == 0)                      ||
          (length >= sizeof(_session->user)) ||
          (!d_net_line_is_clean(user))       ||
@@ -870,6 +898,7 @@ d_internal_smtp_plain_check(
                                           (size_t)(end - first - 1))
                                  : NULL;
 
+    // PLAIN's three fields: two NULs, and no third
     if ( (!second) ||
          (memchr(second + 1,
                  '\0',
@@ -881,6 +910,7 @@ d_internal_smtp_plain_check(
                                      "Malformed PLAIN response");
     }
 
+    // an authorization identity, when given, must be the user's own
     if ( (first != data) &&
          (strcmp(data,
                  first + 1) != 0) )
@@ -917,17 +947,18 @@ d_internal_smtp_auth_plain(
     size_t                           _length
 )
 {
-    char                 storage[D_SMTP_LINE_MAX] = { 0 };
+    char storage[D_SMTP_LINE_MAX] = { 0 };
+
     struct dj_smtp_buffer decoded = { .data     = storage,
                                      .capacity = sizeof(storage),
                                      .length   = 0 };
     enum dj_smtp_error    result  = (_initial)
-                                   ? d_internal_smtp_sasl_decode(_initial,
-                                                                 _length,
-                                                                 &decoded)
-                                   : d_internal_smtp_sasl_read(_session,
-                                                               "",
-                                                               &decoded);
+                                  ? d_internal_smtp_sasl_decode(_initial,
+                                                                _length,
+                                                                &decoded)
+                                  : d_internal_smtp_sasl_read(_session,
+                                                              "",
+                                                              &decoded);
 
     result = (result == D_SMTP_OK)
              ? d_internal_smtp_plain_check(_session,
@@ -962,8 +993,9 @@ d_internal_smtp_auth_login(
     size_t                           _length
 )
 {
-    char                 user_storage[D_INTERNAL_SMTP_USER_MAX] = { 0 };
-    char                 secret_storage[D_SMTP_LINE_MAX]        = { 0 };
+    char user_storage[D_INTERNAL_SMTP_USER_MAX] = { 0 };
+    char secret_storage[D_SMTP_LINE_MAX]        = { 0 };
+
     struct dj_smtp_buffer user   = { .data     = user_storage,
                                     .capacity = sizeof(user_storage),
                                     .length   = 0 };
@@ -971,12 +1003,12 @@ d_internal_smtp_auth_login(
                                     .capacity = sizeof(secret_storage),
                                     .length   = 0 };
     enum dj_smtp_error    result = (_initial)
-                                  ? d_internal_smtp_sasl_decode(_initial,
-                                                                _length,
-                                                                &user)
-                                  : d_internal_smtp_sasl_read(_session,
-                                                              "VXNlcm5hbWU6",
-                                                              &user);
+                                 ? d_internal_smtp_sasl_decode(_initial,
+                                                               _length,
+                                                               &user)
+                                 : d_internal_smtp_sasl_read(_session,
+                                                             "VXNlcm5hbWU6",
+                                                             &user);
 
     if (result == D_SMTP_OK)
     {
@@ -1036,6 +1068,7 @@ d_internal_smtp_on_auth(
     const size_t       length  = _command->argument_length;
     size_t             name    = 0;
 
+    // AUTH after EHLO, outside a transaction, and only once
     if ( (!_session->extended) ||
          (_session->in_mail)   ||
          (_session->info.user) )
@@ -1046,6 +1079,7 @@ d_internal_smtp_on_auth(
                                      "Bad sequence of commands");
     }
 
+    // a server without an auth handler takes no AUTH
     if (!_session->handler->auth)
     {
         return d_internal_smtp_fault(_session,
@@ -1063,6 +1097,7 @@ d_internal_smtp_on_auth(
                                      "authentication mechanism");
     }
 
+    // the mechanism's name runs to the first space
     while ( (name < length) &&
             (text[name] != ' ') )
     {
@@ -1074,6 +1109,7 @@ d_internal_smtp_on_auth(
     const char*        initial   = (name < length) ? text + name + 1 : NULL;
     const size_t       rest      = (name < length) ? length - name - 1 : 0;
 
+    // a mechanism the server did not offer
     if ((mechanism & offered) == 0u)
     {
         return d_internal_smtp_fault(_session,
@@ -1091,11 +1127,14 @@ d_internal_smtp_on_auth(
                                         rest);
 }
 
-/*
-d_internal_smtp_size_declared
-  SIZE's value (RFC 1870): one or more decimal digits, read into `_declared`.
-False for anything else, or for a size past SIZE_MAX.
-*/
+/**
+ * @brief Reads SIZE's value (RFC 1870): one or more decimal digits.
+ *
+ * @param[in]  _value     the value.
+ * @param[in]  _size      its length.
+ * @param[out] _declared  the size.
+ * @return true if read; false for anything else, and for a size past SIZE_MAX.
+ */
 static
 bool
 d_internal_smtp_size_declared(
@@ -1123,11 +1162,15 @@ d_internal_smtp_size_declared(
     return (_size > 0);
 }
 
-/*
-d_internal_smtp_body_declared
-  BODY's value (RFC 6152): 8BITMIME, which the session records, or 7BIT.
-False for any other body type.
-*/
+/**
+ * @brief Reads BODY's value (RFC 6152): 8BITMIME, which the session records, or
+ *        7BIT.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _value    the value.
+ * @param[in]     _size     its length.
+ * @return true for either; false for any other body type.
+ */
 static
 bool
 d_internal_smtp_body_declared(
@@ -1147,12 +1190,16 @@ d_internal_smtp_body_declared(
                                    "7BIT")) );
 }
 
-/*
-d_internal_smtp_mail_parameter
-  One MAIL parameter. Every parameter belongs to an extension, so none is
-valid after HELO; SIZE is checked against the limit here, before any data
-is sent (RFC 1870).
-*/
+/**
+ * @brief Judges one MAIL parameter.
+ *
+ * @param[in,out] _session    the session.
+ * @param[in]     _parameter  the parameter.
+ * @return the verdict: code 0 to accept it.
+ *
+ * Every parameter belongs to an extension, so none is valid after HELO; SIZE is
+ * checked against the limit here, before any data is sent (RFC 1870).
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_mail_parameter(
@@ -1165,16 +1212,19 @@ d_internal_smtp_mail_parameter(
                                                       "5.5.4",
                                                       "Unsupported MAIL "
                                                       "parameter" };
+
     const struct dj_pack_text keyword = { _parameter->keyword,
                                          _parameter->keyword_length };
-    const char*              value   = _parameter->value;
-    const size_t             size    = _parameter->value_length;
+    const char*               value   = _parameter->value;
+    const size_t              size    = _parameter->value_length;
 
+    // HELO's session takes no parameters
     if (!_session->extended)
     {
         return unknown;
     }
 
+    // BODY= declares 7BIT or 8BITMIME
     if ( (value) &&
          (d_net_ascii_ieq_cstr(keyword,
                                "BODY")) )
@@ -1185,6 +1235,7 @@ d_internal_smtp_mail_parameter(
                                                      : unknown;
     }
 
+    // SMTPUTF8 marks the transaction as UTF-8
     if ( (!value) &&
          (d_net_ascii_ieq_cstr(keyword,
                                "SMTPUTF8")) )
@@ -1203,6 +1254,7 @@ d_internal_smtp_mail_parameter(
 
     size_t declared = 0;
 
+    // a SIZE that is not a number
     if (!d_internal_smtp_size_declared(value,
                                        size,
                                        &declared))
@@ -1210,6 +1262,7 @@ d_internal_smtp_mail_parameter(
         return unknown;
     }
 
+    // a declared size past the limit is refused before the body
     if (declared > _session->config->max_message_size)
     {
         const struct dj_internal_smtp_verdict oversize =
@@ -1223,13 +1276,14 @@ d_internal_smtp_mail_parameter(
     return accepted;
 }
 
-/*
-d_internal_smtp_mail_sender
-  MAIL's parameters, each in turn until one is refused; the sender, where the
-null reverse-path is legal and anything else must be a mailbox; and then the
-handler's decision on the sender, which is copied into the session for it.
-A verdict with code 0 accepts the lot.
-*/
+/**
+ * @brief Judges MAIL: its parameters, its sender, then the handler's decision.
+ *
+ * @param[in,out] _session  the session, which keeps the sender.
+ * @param[in]     _path     the reverse-path; null is legal, anything else a
+ *                          mailbox.
+ * @return the verdict: code 0 accepts the lot.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_mail_sender(
@@ -1237,11 +1291,12 @@ d_internal_smtp_mail_sender(
     const struct dj_smtp_path*       _path
 )
 {
-    const char*             cursor    = _path->parameters;
-    const char*             end       = (cursor) ? cursor +
-                                                   _path->parameters_length
-                                                 : NULL;
+    const char*              cursor    = _path->parameters;
+    const char*              end       = (cursor) ? cursor +
+                                                    _path->parameters_length
+                                                  : NULL;
     struct dj_smtp_parameter parameter = { .keyword = NULL };
+
     struct dj_internal_smtp_verdict verdict = { 0u, NULL, NULL };
 
     while ( (verdict.code == 0) &&
@@ -1310,6 +1365,7 @@ d_internal_smtp_on_mail(
     const struct dj_smtp_server_config* config = _session->config;
     struct dj_smtp_path                 path   = { .address = NULL };
 
+    // MAIL only after a greeting, outside a transaction
     if ( (!_session->greeted) ||
          (_session->in_mail) )
     {
@@ -1319,6 +1375,7 @@ d_internal_smtp_on_mail(
                                      "Bad sequence of commands");
     }
 
+    // a server that requires TLS or AUTH has it before MAIL
     if ( ( (config->require_tls) &&
            (!_session->info.secure) ) ||
          ( (config->require_auth) &&
@@ -1350,6 +1407,7 @@ d_internal_smtp_on_mail(
         d_internal_smtp_mail_sender(_session,
                                     &path);
 
+    // a refused parameter ends the transaction before it starts
     if (verdict.code != 0)
     {
         d_internal_smtp_reset(_session);
@@ -1367,11 +1425,14 @@ d_internal_smtp_on_mail(
                                    "Sender OK");
 }
 
-/*
-d_internal_smtp_recipient_valid
-  A mailbox, or the bare "postmaster" every server must accept (RFC 5321
-section 4.5.1).
-*/
+/**
+ * @brief Whether a recipient is a mailbox, or the bare "postmaster" every
+ *        server must accept (RFC 5321, section 4.5.1).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _path     the forward-path.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_internal_smtp_recipient_valid(
@@ -1462,6 +1523,7 @@ d_internal_smtp_on_rcpt(
 {
     struct dj_smtp_path path = { .address = NULL };
 
+    // RCPT only within a transaction
     if (!_session->in_mail)
     {
         return d_internal_smtp_fault(_session,
@@ -1482,6 +1544,8 @@ d_internal_smtp_on_rcpt(
                                      "Syntax: RCPT TO:<address>");
     }
 
+    // postmaster, or an address valid as the transaction allows (UTF-8 or
+    // not)
     if (!d_internal_smtp_recipient_valid(_session,
                                          &path))
     {
@@ -1493,6 +1557,7 @@ d_internal_smtp_on_rcpt(
 
     const size_t count = _session->info.recipient_count;
 
+    // no more recipients than the server takes
     if (count >= _session->config->max_recipients)
     {
         return d_internal_smtp_respond(_session,
@@ -1505,11 +1570,16 @@ d_internal_smtp_on_rcpt(
                                          &path);
 }
 
-/*
-d_internal_smtp_reserve
-  Grows the message buffer by doubling, never past what the size limit can
-use, so a session holds memory in proportion to what it actually received.
-*/
+/**
+ * @brief Grows the message buffer by doubling, never past what the size limit
+ *        can use.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _capacity  the room needed.
+ * @return true if there is room; false when memory runs out.
+ *
+ * So a session holds memory in proportion to what it received.
+ */
 static
 bool
 d_internal_smtp_reserve(
@@ -1517,6 +1587,7 @@ d_internal_smtp_reserve(
     size_t                           _capacity
 )
 {
+    // room enough already
     if (_capacity <= _session->message_capacity)
     {
         return true;
@@ -1527,11 +1598,13 @@ d_internal_smtp_reserve(
                            ? _session->message_capacity
                            : D_INTERNAL_SMTP_MESSAGE_START;
 
+    // doubling until it fits
     while (grown < _capacity)
     {
         grown = (grown > SIZE_MAX / 2u) ? _capacity : grown * 2u;
     }
 
+    // never past the message limit, when that still fits
     if ( (ceiling >= _capacity) &&
          (grown > ceiling) )
     {
@@ -1552,11 +1625,17 @@ d_internal_smtp_reserve(
     return true;
 }
 
-/*
-d_internal_smtp_store
-  Appends one data line and its CRLF. Line endings are thereby normalized:
-a line that arrived with a bare LF is stored with CRLF like any other.
-*/
+/**
+ * @brief Appends one data line and its CRLF.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _payload  the line, unstuffed.
+ * @param[in]     _length   its length.
+ * @param[in,out] _intake   what the data so far amounts to.
+ *
+ * Line endings are normalized: a line that arrived with a bare LF is stored
+ * with CRLF like any other.
+ */
 static
 void
 d_internal_smtp_store(
@@ -1568,6 +1647,7 @@ d_internal_smtp_store(
 {
     const size_t needed = _session->message_length + _length + 2u;
 
+    // a body already refused is read through, not kept
     if ( (_intake->oversize) ||
          (_intake->overlong) ||
          (_intake->no_memory) )
@@ -1575,6 +1655,7 @@ d_internal_smtp_store(
         return;
     }
 
+    // past the limit: refused at the end, not stored
     if (needed > _session->config->max_message_size)
     {
         _intake->oversize = true;
@@ -1629,14 +1710,14 @@ d_internal_smtp_receive(
 
     for (;;)
     {
-        size_t                  length = 0;
-        const char*             data   = NULL;
-        size_t                  size   = 0;
+        size_t                   length = 0;
+        const char*              data   = NULL;
+        size_t                   size   = 0;
         const enum dj_smtp_error read   = d_smtp_reader_line(
-                                             &_session->reader,
-                                             _session->line,
-                                             sizeof(_session->line),
-                                             &length);
+                                              &_session->reader,
+                                              _session->line,
+                                              sizeof(_session->line),
+                                              &length);
 
         if ( (read != D_SMTP_OK) &&
              (read != D_SMTP_ERROR_LINE_TOO_LONG) )
@@ -1649,6 +1730,7 @@ d_internal_smtp_receive(
                                                 &data,
                                                 &size);
 
+        // the end marker, on a line of its own after CRLF
         if ( (read == D_SMTP_OK)       &&
              (marker)                  &&
              (previous_crlf)           &&
@@ -1657,6 +1739,7 @@ d_internal_smtp_receive(
             return D_SMTP_OK;
         }
 
+        // a line too long spoils the message, read through to its end
         if (read == D_SMTP_ERROR_LINE_TOO_LONG)
         {
             _intake->overlong = true;
@@ -1672,10 +1755,13 @@ d_internal_smtp_receive(
     }
 }
 
-/*
-d_internal_smtp_judge
-  The verdict on received data: limits first, then the handler.
-*/
+/**
+ * @brief Gives the verdict on received data: limits first, then the handler.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _intake   what the data amounted to.
+ * @return the verdict.
+ */
 static
 struct dj_internal_smtp_verdict
 d_internal_smtp_judge(
@@ -1740,16 +1826,17 @@ d_internal_smtp_deliveries(
 )
 {
     const struct dj_smtp_server_handler* handler = _session->handler;
-    const bool                          each    =
+    const bool                           each    =
         ( (handler->deliver)    &&
           (!_intake->oversize)  &&
           (!_intake->overlong)  &&
           (!_intake->no_memory) );
+
     const struct dj_internal_smtp_verdict shared = (each)
         ? (struct dj_internal_smtp_verdict){ 0u, NULL, NULL }
         : d_internal_smtp_judge(_session,
                                 _intake);
-    enum dj_smtp_error result = D_SMTP_OK;
+    enum dj_smtp_error                    result = D_SMTP_OK;
 
     for (size_t at = 0u;
          ( (result == D_SMTP_OK) &&
@@ -1834,10 +1921,10 @@ d_internal_smtp_on_data(
     }
 
     enum dj_smtp_error result = d_internal_smtp_respond(
-                                   _session,
-                                   354u,
-                                   NULL,
-                                   "Start mail input; end with <CRLF>.<CRLF>");
+                                    _session,
+                                    354u,
+                                    NULL,
+                                    "Start mail input; end with <CRLF>.<CRLF>");
 
     if (result == D_SMTP_OK)
     {
@@ -1861,8 +1948,8 @@ d_internal_smtp_on_data(
     }
 
     const struct dj_internal_smtp_verdict verdict = d_internal_smtp_judge(
-                                                       _session,
-                                                       &intake);
+                                                        _session,
+                                                        &intake);
 
     d_internal_smtp_reset(_session);
 
@@ -1904,6 +1991,8 @@ d_internal_smtp_dispatch(
     {
         case D_SMTP_VERB_EHLO:
         case D_SMTP_VERB_HELO:
+
+            // an LMTP server takes LHLO alone
             if (lmtp)
             {
                 return d_internal_smtp_fault(_session,
@@ -2011,7 +2100,7 @@ d_internal_smtp_next(
     struct dj_internal_smtp_session* _session
 )
 {
-    size_t                  length  = 0;
+    size_t                   length  = 0;
     struct dj_smtp_command   command = { .verb = D_SMTP_VERB_UNKNOWN };
     const enum dj_smtp_error read    = d_smtp_reader_line(
         &_session->reader,
@@ -2027,6 +2116,7 @@ d_internal_smtp_next(
                                      "Line too long");
     }
 
+    // a client gone quiet is told why the server closes
     if (read == D_SMTP_ERROR_TIMED_OUT)
     {
         (void)d_internal_smtp_respond(_session,
@@ -2068,14 +2158,14 @@ d_internal_smtp_session_new(
 {
     struct dj_internal_smtp_session* session = calloc(1,
                                                       sizeof(*session));
-    char*                           storage = (session)
-                                              ? calloc(_config->max_recipients,
-                                                       D_SMTP_PATH_MAX)
-                                              : NULL;
-    const char**                    list    = (storage)
-                                              ? calloc(_config->max_recipients,
-                                                       sizeof(*list))
-                                              : NULL;
+    char*                            storage = (session)
+                                               ? calloc(_config->max_recipients,
+                                                        D_SMTP_PATH_MAX)
+                                               : NULL;
+    const char**                     list    = (storage)
+                                               ? calloc(_config->max_recipients,
+                                                        sizeof(*list))
+                                               : NULL;
 
     if (!list)
     {
@@ -2183,11 +2273,13 @@ d_smtp_server_handler_init(
     return;
 }
 
-/*
-d_internal_smtp_config_ok
-  A configuration a session can run on: a valid domain, limits above zero,
-and, when there is a context, a server's.
-*/
+/**
+ * @brief Whether a session can run on a configuration.
+ *
+ * @param[in] _config  the configuration.
+ * @return true for a valid domain, limits above zero and, when there is a
+ *         context, a server's; false otherwise.
+ */
 static
 bool
 d_internal_smtp_config_ok(
@@ -2230,26 +2322,27 @@ d_smtp_server_session(
     }
 
     struct dj_internal_smtp_session* session = d_internal_smtp_session_new(
-                                                  _connection,
-                                                  _config,
-                                                  _handler);
+                                                   _connection,
+                                                   _config,
+                                                   _handler);
 
     if (!session)
     {
         return D_SMTP_ERROR_OUT_OF_MEMORY;
     }
 
-    char                 storage[D_SMTP_COMMAND_LINE_MAX] = { 0 };
+    char storage[D_SMTP_COMMAND_LINE_MAX] = { 0 };
+
     struct dj_smtp_buffer text   = { .data     = storage,
                                     .capacity = sizeof(storage),
                                     .length   = 0 };
     enum dj_smtp_error    result = d_internal_smtp_join(
-                                     &text,
-                                     _config->domain,
-                                     (_config->dialect == D_SMTP_DIALECT_LMTP)
-                                     ? " LMTP ready"
-                                     : " ESMTP ready",
-                                     NULL);
+                                       &text,
+                                       _config->domain,
+                                       (_config->dialect == D_SMTP_DIALECT_LMTP)
+                                       ? " LMTP ready"
+                                       : " ESMTP ready",
+                                       NULL);
 
     if (result == D_SMTP_OK)
     {

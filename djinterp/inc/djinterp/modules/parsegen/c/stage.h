@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 stage.h
+* djinterp [parsegen]                                                    stage.h
 *
 * The operations table each kind of stage has.
 *   registry.h stores a stage's function table as `const void*`, read by the

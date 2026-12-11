@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   lmtp.cpp
+* djinterp [net]                                                        lmtp.cpp
 *
 * djinterp LMTP - C++ facade implementation.
 *   Each opening copies its options with LMTP's dialect set, whatever the
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/cpp/lmtp/lmtp.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp"  // corresponding header
 
@@ -25,10 +25,12 @@ D_NAMESPACE(lmtp)
 
 NS_INTERNAL
 
-    /*
-    held
-      A copy of SMTP's options of any kind, in LMTP's dialect.
-    */
+    /**
+     * @brief A copy of SMTP's options of any kind, in LMTP's dialect.
+     *
+     * @param[in] _options  the options to copy.
+     * @return the copy, its dialect LMTP.
+     */
     template<typename Options>
     Options
     held(
@@ -37,7 +39,7 @@ NS_INTERNAL
     {
         Options copy(_options);
 
-        copy.dialect = smtp::dialect::lmtp;
+        copy.dialect = smtp::DDialect::lmtp;
 
         return copy;
     }
@@ -45,106 +47,106 @@ NS_INTERNAL
 NS_END  // internal
 
 /*
-client::client
+DClient::DClient
   A closed client: SMTP's.
 */
-client::client() D_NOEXCEPT
-    : smtp::client()
+DClient::DClient() D_NOEXCEPT
+    : smtp::DClient()
 {}
 
 #if (D_MOVE_ENABLED == 1)
 /*
-client::client
+DClient::DClient
   SMTP's move: takes the other's session, leaving it closed.
 */
-client::client(
-    client&& _other
+DClient::DClient(
+    DClient&& _other
 ) D_NOEXCEPT
-    : smtp::client(static_cast<smtp::client&&>(_other))
+    : smtp::DClient(static_cast<smtp::DClient&&>(_other))
 {}
 
 /*
-client::operator=
+DClient::operator=
   SMTP's move assignment.
 */
-client& client::operator=(
-    client&& _other
+DClient& DClient::operator=(
+    DClient&& _other
 ) D_NOEXCEPT
 {
-    smtp::client::operator=(static_cast<smtp::client&&>(_other));
+    smtp::DClient::operator=(static_cast<smtp::DClient&&>(_other));
 
     return *this;
 }
 #endif  // D_MOVE_ENABLED
 
 /*
-client::open
+DClient::open
   SMTP's open, with a copy of the options in LMTP's dialect.
 */
-void_result client::open(
-    const client_options& _options
+DVoidResult DClient::open(
+    const DClientOptions& _options
 )
 {
-    return smtp::client::open(
-               internal::held<smtp::client_options>(_options));
+    return smtp::DClient::open(
+               internal::held<smtp::DClientOptions>(_options));
 }
 
 /*
-client::open
+DClient::open
   SMTP's open over `_connection`, with a copy of the options in LMTP's dialect.
 */
-void_result client::open(
-    net::connection*      _connection,
-    const attach_options& _options
+DVoidResult DClient::open(
+    net::DConnection*     _connection,
+    const DAttachOptions& _options
 )
 {
-    return smtp::client::open(
+    return smtp::DClient::open(
                _connection,
-               internal::held<smtp::attach_options>(_options));
+               internal::held<smtp::DAttachOptions>(_options));
 }
 
 #if (D_MOVE_ENABLED == 1)
 /*
-client::connect
+DClient::connect
   Opens a client, and moves it into the result; a failure is the open's.
 */
-result<client> client::connect(
-    const client_options& _options
+DResult<DClient> DClient::connect(
+    const DClientOptions& _options
 )
 {
-    client            opened;
-    const void_result outcome = opened.open(_options);
+    DClient           opened;
+    const DVoidResult outcome = opened.open(_options);
 
     // the failure, or the open client
     if (!outcome.has_value())
     {
-        return ::re_std::unexpected<failure>(outcome.error());
+        return ::re_std::unexpected<DFailure>(outcome.error());
     }
 
-    return result<client>(static_cast<client&&>(opened));
+    return DResult<DClient>(static_cast<DClient&&>(opened));
 }
 
 /*
-client::attach
+DClient::attach
   Opens a client over `_connection`, which it takes, and moves it into the
 result; a failure is the open's.
 */
-result<client> client::attach(
-    std::unique_ptr<net::connection> _connection,
-    const attach_options&            _options
+DResult<DClient> DClient::attach(
+    std::unique_ptr<net::DConnection> _connection,
+    const DAttachOptions&             _options
 )
 {
-    client            opened;
-    const void_result outcome = opened.open(_connection.release(),
+    DClient           opened;
+    const DVoidResult outcome = opened.open(_connection.release(),
                                             _options);
 
     // the failure, or the open client
     if (!outcome.has_value())
     {
-        return ::re_std::unexpected<failure>(outcome.error());
+        return ::re_std::unexpected<DFailure>(outcome.error());
     }
 
-    return result<client>(static_cast<client&&>(opened));
+    return DResult<DClient>(static_cast<DClient&&>(opened));
 }
 #endif  // D_MOVE_ENABLED
 
@@ -152,30 +154,30 @@ result<client> client::attach(
 send
   SMTP's send, with a copy of the options in LMTP's dialect.
 */
-report_result
+DReportResult
 send(
-    const client_options& _options,
-    const credentials&    _credentials,
-    const envelope&       _envelope,
+    const DClientOptions& _options,
+    const DCredentials&   _credentials,
+    const DEnvelope&      _envelope,
     re_std::string_view   _message
 )
 {
-    return smtp::send(internal::held<smtp::client_options>(_options),
+    return smtp::send(internal::held<smtp::DClientOptions>(_options),
                       _credentials,
                       _envelope,
                       _message);
 }
 
 /*
-server::server
+DServer::DServer
   SMTP's server, with a copy of the options in LMTP's dialect.
 */
-server::server(
-    const server_options& _options,
-    const server_handler& _handler
+DServer::DServer(
+    const DServerOptions& _options,
+    const DServerHandler& _handler
 )
-    : smtp::server(internal::held<smtp::server_options>(_options),
-                   _handler)
+    : smtp::DServer(internal::held<smtp::DServerOptions>(_options),
+                    _handler)
 {}
 
 NS_END  // lmtp

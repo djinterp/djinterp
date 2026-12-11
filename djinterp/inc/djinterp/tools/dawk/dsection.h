@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dsection.h
+* djinterp [tools]                                                    dsection.h
 *
 * Section-delimiter extension:
 *   Emits one `delimiter` node for every full-line rule that separates the
@@ -12,11 +12,26 @@
 * form is right.  That belongs to the sheet, so a migration between the two
 * is a change of rule rather than a change of code.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on each C or C++ file after the file's node is built, and on
+* a file whose comments open otherwise with the marker they open with:
+*     d_section_build(tree, file, path);
+*     d_section_build_marked(tree, file, path, "#");
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dsection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -42,14 +57,38 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
-uint32_t d_section_build(
+/**
+ * @brief Reads a C file's section delimiters, which open with `//`, and builds
+ *        them beneath the file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _file  the file node's index.
+ * @param[in]     _path  the path.
+ * @return the node of the sections; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
+uint32_t
+d_section_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 );
+
 // d_section_build_marked reads delimiters whose comment opens with
 // `_comment` - "//" as d_section_build reads them, "#" in a CMake file
-uint32_t d_section_build_marked(
+/**
+ * @brief Reads a file's section delimiters whose comment opens with a given
+ *        marker, and builds them beneath the file's node.
+ *
+ * @param[in,out] _tree     the node tree.
+ * @param[in]     _file     the file node's index.
+ * @param[in]     _path     the path.
+ * @param[in]     _comment  the marker: "//" for C, "#" for CMake.
+ * @return the node of the sections; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
+uint32_t
+d_section_build_marked(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path,

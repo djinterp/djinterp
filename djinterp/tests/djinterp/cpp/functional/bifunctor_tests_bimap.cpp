@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                           bifunctor_tests_bimap.cpp
+* djinterp [functional]                                bifunctor_tests_bimap.cpp
 *
 *   Section II.1 of the bifunctor.hpp suite: bimap, the one obligation, which
 * maps f : A -> C over the first parameter and g : B -> D over the second,
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -202,8 +202,8 @@ bool tests_bimap_custom_type_change()
     const two<std::string, double> r =
         ::djinterp::bimap(two<int, int>(2, 3), DShowInt(), DRealInt());
 
-    return ( (r.a == "2") &&
-             (r.b == 3.0) );
+    return ( (r.m_a == "2") &&
+             (r.m_b == 3.0) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

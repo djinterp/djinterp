@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                               djinterp_tests_constexpr_swap.cpp
+* djinterp [core]                              djinterp_tests_constexpr_swap.cpp
 *
 *
 * path:      /tests/djinterp/cpp/djinterp_tests_constexpr_swap.cpp

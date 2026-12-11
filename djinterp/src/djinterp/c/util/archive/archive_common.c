@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         archive_common.c
+* djinterp [utility]                                            archive_common.c
 *
 * The archive kernel.
 *   Every declaration in archive_common.h is defined here.
@@ -46,7 +46,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -126,24 +126,24 @@ TABLE OF CONTENTS
 // 1.  FORMAT IDENTITY
 //==============================================================================
 
-// d_internal_format_names
+// dj_internal_format_names
 //   table: the format names, indexed by dj_format_id.
-static const char* const d_internal_format_names[D_FORMAT_ID_COUNT] =
+static const char* const dj_internal_format_names[D_FORMAT_ID_COUNT] =
 {
     "zip", "tar", "gz", "tar_gz", "sevenzip", "rar"
 };
 
-// d_internal_format_suffixes
+// dj_internal_format_suffixes
 //   table: the conventional file suffix for each format, indexed by
 // dj_format_id.
-static const char* const d_internal_format_suffixes[D_FORMAT_ID_COUNT] =
+static const char* const dj_internal_format_suffixes[D_FORMAT_ID_COUNT] =
 {
     ".zip", ".tar", ".gz", ".tar.gz", ".7z", ".rar"
 };
 
 /*
 d_format_id_name
-  An index into d_internal_format_names, once D_FORMAT_ID_IS_VALID has passed
+  An index into dj_internal_format_names, once D_FORMAT_ID_IS_VALID has passed
 the id; an invalid one is "unknown".
 */
 const char*
@@ -156,13 +156,13 @@ d_format_id_name(
         return "unknown";
     }
 
-    return d_internal_format_names[(int)_format];
+    return dj_internal_format_names[(int)_format];
 }
 
 /*
 d_format_suffix
-  An index into d_internal_format_suffixes, once D_FORMAT_ID_IS_VALID has passed
-the id; an invalid one has the empty suffix.
+  An index into dj_internal_format_suffixes, once D_FORMAT_ID_IS_VALID has
+passed the id; an invalid one has the empty suffix.
 */
 const char*
 d_format_suffix(
@@ -174,12 +174,12 @@ d_format_suffix(
         return "";
     }
 
-    return d_internal_format_suffixes[(int)_format];
+    return dj_internal_format_suffixes[(int)_format];
 }
 
 /*
 d_format_id_from_name
-  The canonical names first, compared exactly against d_internal_format_names,
+  The canonical names first, compared exactly against dj_internal_format_names,
 the table d_format_id_name reads; then the aliases - "7z" and "7zip" for 7z,
 "tgz", "tar.gz" and ".tar.gz" for tar.gz, "gzip" and ".gz" for gz - each
 compared and mapped. *_out_format is written only on a match.
@@ -201,7 +201,7 @@ d_format_id_from_name(
     for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
         if (strcmp(_name,
-                   d_internal_format_names[i]) == 0)
+                   dj_internal_format_names[i]) == 0)
         {
             *_out_format = (enum dj_format_id)i;
 
@@ -283,11 +283,11 @@ d_format_id_from_suffix(
 
     for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
-        size_t sl = strlen(d_internal_format_suffixes[i]);
+        size_t sl = strlen(dj_internal_format_suffixes[i]);
 
         if ( (len >= sl) &&
              (strcmp(_path + (len - sl),
-                     d_internal_format_suffixes[i]) == 0) )
+                     dj_internal_format_suffixes[i]) == 0) )
         {
             *_out_format = (enum dj_format_id)i;
 
@@ -327,12 +327,12 @@ d_format_default_codec(
 // 2.  THE KNOB TABLE
 //==============================================================================
 
-// d_internal_archive_knob_names
+// dj_internal_archive_knob_names
 //   table: the qualified name of each container knob, indexed by
 // dj_archive_knob.  These are the strings a diff report prints and a config
 // file binds against.
 static const char* const
-d_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
+dj_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
 {
     "level", "store_only", "preserve_permissions", "preserve_mtime",
     "comment", "codec",
@@ -347,8 +347,8 @@ d_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
 
 /*
 d_archive_knob_name
-  An index into d_internal_archive_knob_names after a range check; a knob out of
-range is "unknown".
+  An index into dj_internal_archive_knob_names after a range check; a knob out
+of range is "unknown".
 */
 const char*
 d_archive_knob_name(
@@ -361,7 +361,7 @@ d_archive_knob_name(
         return "unknown";
     }
 
-    return d_internal_archive_knob_names[(int)_knob];
+    return dj_internal_archive_knob_names[(int)_knob];
 }
 
 /*
@@ -668,7 +668,7 @@ d_archive_options_diff(
     for (i = 0; i < D_ARCHIVE_KNOB_COUNT; ++i)
     {
         enum dj_archive_knob k       = (enum dj_archive_knob)i;
-        int                 differs = 0;
+        int                  differs = 0;
 
         if (k == D_ARCHIVE_KNOB_CODEC)
         {
@@ -2073,7 +2073,9 @@ d_internal_emit_zeros(
 
     while (left > 0u)
     {
-        size_t             take = (left < sizeof(zeros)) ? left : sizeof(zeros);
+        size_t              take = (left < sizeof(zeros))
+                                     ? left
+                                     : sizeof(zeros);
         enum dj_pack_status s    = d_internal_emit(_sink,
                                                    zeros,
                                                    take);
@@ -2551,9 +2553,9 @@ d_internal_pax_emit_record(
     size_t              _value_len
 )
 {
-    char               head[48];
-    size_t             key_len = strlen(_key);
-    size_t             n;
+    char                head[48];
+    size_t              key_len = strlen(_key);
+    size_t              n;
     enum dj_pack_status status;
 
     n           = d_internal_decimal(head,
@@ -2610,13 +2612,13 @@ d_internal_tar_emit_pax(
     const struct dj_internal_tar_plan* _plan
 )
 {
-    unsigned char      block[D_INTERNAL_TAR_BLOCK];
-    char               digits[21];
-    size_t             off = 0;
-    size_t             len = d_internal_tar_tail(_entry->name,
-                                                 90u,
-                                                 &off);
-    size_t             pad = _plan->pax_len % D_INTERNAL_TAR_BLOCK;
+    unsigned char       block[D_INTERNAL_TAR_BLOCK];
+    char                digits[21];
+    size_t              off = 0;
+    size_t              len = d_internal_tar_tail(_entry->name,
+                                                  90u,
+                                                  &off);
+    size_t              pad = _plan->pax_len % D_INTERNAL_TAR_BLOCK;
     enum dj_pack_status status;
 
     memset(block,
@@ -2700,7 +2702,7 @@ d_internal_tar_emit_member(
     unsigned char               block[D_INTERNAL_TAR_BLOCK];
     struct dj_internal_tar_plan plan;
     size_t                      pad;
-    enum dj_pack_status          status;
+    enum dj_pack_status         status;
 
     status = d_internal_tar_plan_member(_entry,
                                         _options,
@@ -2786,7 +2788,7 @@ d_internal_tar_create(
 )
 {
     enum dj_pack_status status;
-    size_t             i;
+    size_t              i;
 
     for (i = 0; i < _count; ++i)
     {
@@ -3100,7 +3102,7 @@ d_internal_tar_header_name(
                                   h + D_INTERNAL_TAR_OFF_PREFIX,
                                   155u);
     size_t               total = (pl != 0u) ? (pl + 1u + nl) : nl;
-    struct dj_pack_text   t     = _r->target;
+    struct dj_pack_text  t     = _r->target;
 
     *_out_match = 0;
 
@@ -4330,7 +4332,7 @@ d_internal_zip_emit_local(
     const unsigned char*               _scratch
 )
 {
-    unsigned char      hdr[D_INTERNAL_ZIP_LOCAL_SIZE];
+    unsigned char       hdr[D_INTERNAL_ZIP_LOCAL_SIZE];
     enum dj_pack_status status;
 
     memset(hdr,
@@ -4407,8 +4409,8 @@ d_internal_zip_emit_central(
     size_t                             _offset
 )
 {
-    unsigned char      hdr[D_INTERNAL_ZIP_CENTRAL_SIZE];
-    uint32_t           attr;
+    unsigned char       hdr[D_INTERNAL_ZIP_CENTRAL_SIZE];
+    uint32_t            attr;
     enum dj_pack_status status;
 
     attr = (d_internal_entry_mode(_entry,
@@ -4482,9 +4484,9 @@ d_internal_zip_stage_size(
 
     for (i = 0; i < _count; ++i)
     {
-        int32_t            method = d_internal_zip_entry_method(&_entries[i],
-                                                                _options);
-        size_t             bound  = 0u;
+        int32_t             method = d_internal_zip_entry_method(&_entries[i],
+                                                                 _options);
+        size_t              bound  = 0u;
         enum dj_pack_status status;
 
         if (method == D_ZIP_METHOD_STORE)
@@ -4536,11 +4538,11 @@ d_internal_zip_local_pass(
     size_t*                          _out_end
 )
 {
-    unsigned char*             scratch = NULL;
-    size_t                     offset  = 0u;
+    unsigned char*              scratch = NULL;
+    size_t                      offset  = 0u;
     struct dj_internal_zip_plan plan;
     enum dj_pack_status         status;
-    size_t                     i;
+    size_t                      i;
 
     if (_stage != NULL)
     {
@@ -4629,11 +4631,11 @@ d_internal_zip_central_pass(
     size_t*                          _out_size
 )
 {
-    size_t                     offset = 0u;
-    size_t                     size   = 0u;
+    size_t                      offset = 0u;
+    size_t                      size   = 0u;
     struct dj_internal_zip_plan plan;
     enum dj_pack_status         status = D_PACK_STATUS_OK;
-    size_t                     i;
+    size_t                      i;
 
     for (i = 0; i < _count; ++i)
     {
@@ -4702,9 +4704,9 @@ d_internal_zip_create(
     struct dj_pack_sink              _sink
 )
 {
-    unsigned char      hdr[D_INTERNAL_ZIP_EOCD_SIZE];
-    size_t             cd_offset = 0u;
-    size_t             cd_size   = 0u;
+    unsigned char       hdr[D_INTERNAL_ZIP_EOCD_SIZE];
+    size_t              cd_offset = 0u;
+    size_t              cd_size   = 0u;
     enum dj_pack_status status;
 
     if ( (_count > 0xFFFFu) ||
@@ -4977,7 +4979,7 @@ d_internal_zip_unpack(
     unsigned char*                       _dst
 )
 {
-    size_t             got    = _rec->csize;
+    size_t              got    = _rec->csize;
     enum dj_pack_status status = D_PACK_STATUS_OK;
 
     if (_rec->usize == 0u)
@@ -5057,17 +5059,17 @@ d_internal_zip_walk(
     struct dj_archive_layout* _out
 )
 {
-    const unsigned char*         p        = (const unsigned char*)_in;
-    unsigned char*               arena    = (unsigned char*)_arena;
-    int                          writing  = ( (_entries != NULL) &&
-                                              (arena != NULL) );
-    int                          overflow = ( (!writing) &&
-                                              ( (_entries != NULL) ||
-                                                (arena != NULL) ) );
-    size_t                       total    = 0u;
-    size_t                       pos      = 0u;
-    size_t                       used     = 0u;
-    size_t                       i;
+    const unsigned char*          p        = (const unsigned char*)_in;
+    unsigned char*                arena    = (unsigned char*)_arena;
+    int                           writing  = ( (_entries != NULL) &&
+                                               (arena != NULL) );
+    int                           overflow = ( (!writing) &&
+                                               ( (_entries != NULL) ||
+                                                 (arena != NULL) ) );
+    size_t                        total    = 0u;
+    size_t                        pos      = 0u;
+    size_t                        used     = 0u;
+    size_t                        i;
     struct dj_internal_zip_record rec;
     enum dj_pack_status           status;
 
@@ -5173,10 +5175,10 @@ d_internal_zip_find(
     size_t*             _out_size
 )
 {
-    const unsigned char*         p     = (const unsigned char*)_in;
-    size_t                       total = 0u;
-    size_t                       pos   = 0u;
-    size_t                       i;
+    const unsigned char*          p     = (const unsigned char*)_in;
+    size_t                        total = 0u;
+    size_t                        pos   = 0u;
+    size_t                        i;
     struct dj_internal_zip_record rec;
     enum dj_pack_status           status;
 
@@ -5295,7 +5297,7 @@ d_internal_archive_buffer_write(
 // forwards them to an inner sink.
 struct dj_internal_tee
 {
-    struct dj_pack_sink  inner;
+    struct dj_pack_sink inner;
     size_t              total;
 };
 
@@ -5320,7 +5322,7 @@ d_internal_tee_write(
 )
 {
     struct dj_internal_tee* t = (struct dj_internal_tee*)_context;
-    size_t                 taken;
+    size_t                  taken;
 
     if ( (t == NULL) ||
          (t->inner.write == NULL) )
@@ -6229,7 +6231,7 @@ d_archive_bound(
 
     for (i = 0; i < _entry_count; ++i)
     {
-        size_t             payload = 0;
+        size_t              payload = 0;
         enum dj_pack_status s       = d_compress_bound(
                                           d_format_default_codec(_format),
                                           _entries[i].data.size,

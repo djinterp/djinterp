@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                           test_container_tests_probes.cpp
+* djinterp [test]                                test_container_tests_probes.cpp
 *
 *   Section I of the test_container suite: the structural member probes.  One
 * unit per probe (has_value_type, has_size_accessor, has_empty_method,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                              reclamation_common_tests.hpp
+* djinterp [sync]                                   reclamation_common_tests.hpp
 *
 *   Declarations and shared helpers for the reclamation_common.hpp test suite.
 *

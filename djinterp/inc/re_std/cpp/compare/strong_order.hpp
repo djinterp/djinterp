@@ -32,11 +32,26 @@
 *   Definition gated on RE_STD_LANG_IS_CPP20_OR_HIGHER — the call
 * operator's body requires operator<=> at parse time.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::strong_order, re_std::priority, re_std::impl
+* and re_std::strong_order_fn, part of re_std's <compare>; it needs C++20 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/strong_order.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,7 +72,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "./strong_ordering.hpp"
+#include "./strong_ordering.hpp"  // strong_ordering
 
 
 namespace re_std
@@ -83,7 +98,7 @@ namespace _strong_order_cpo
     struct priority<0>
     {};
 
-    // Poison-pill — forces ADL lookup for strong_order. Without
+    // poison-pill — forces ADL lookup for strong_order. Without
     // this, an unqualified strong_order(t, u) inside the CPO body
     // would find the CPO itself recursively.
     void strong_order() = delete;
@@ -156,7 +171,7 @@ namespace _strong_order_cpo_obj
 
 }  // namespace _strong_order_cpo_obj
 
-// The niebloid instance. Inline-constexpr on C++17+, which is
+// the niebloid instance. Inline-constexpr on C++17+, which is
 // already implied by the C++20 outer gate.
 inline constexpr _strong_order_cpo_obj::strong_order_fn strong_order = {};
 

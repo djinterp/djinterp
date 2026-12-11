@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                  djinterp_tests.h
+* djinterp [core]                                               djinterp_tests.h
 *
 * djinterp.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block holds the register's decision #21

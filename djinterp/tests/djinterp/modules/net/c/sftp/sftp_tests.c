@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 sftp_tests.c
+* djinterp [net]                                                    sftp_tests.c
 *
 * SFTP tests: the codec on its own; the client against an in-process server,
 * which can answer out of order, read short, and break the protocol on
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./sftp_tests.h"  // the suite
 // std
@@ -55,10 +55,12 @@ static struct dj_test_suite* g_suite = NULL;
 // say whether its tests passed.
 static size_t g_failed = 0u;
 
-/*
-d_tests_sftp_held
-  Counts a check that failed, and gives back whether it held.
-*/
+/**
+ * @brief Counts a check that failed, and gives back whether it held.
+ *
+ * @param[in] _held  whether the check held.
+ * @return `_held`.
+ */
 static
 bool
 d_tests_sftp_held(
@@ -84,22 +86,19 @@ d_tests_sftp_held(
                                          __FILE__,                             \
                                          __LINE__))
 
-/*
-t_codec
-  The codec.
-  Tests the following:
-  - attributes written and read back the same, a regular file's; permissions
-    telling a directory, but not without their flag
-  - undefined flag bits refused, the record left empty; extended pairs skipped,
-    their flag dropped; attributes with extended pairs not written
-  - a packet begun and ended; framed whole, short, empty and too large; parsed,
-    and a short one refused
-  - a status with its message and without, and statuses to errors
-  - a handle of 256 bytes read, and one of 257 refused
-  - extensions: known names set their bits, unknown ones skipped, and a cut list
-    refused
-  - every error's string, and MESSAGE_TOO_LARGE's
-*/
+/**
+ * @brief The codec.
+ *
+ * Tests the following: - attributes written and read back the same, a regular
+ * file's; permissions telling a directory, but not without their flag -
+ * undefined flag bits refused, the record left empty; extended pairs skipped,
+ * their flag dropped; attributes with extended pairs not written - a packet
+ * begun and ended; framed whole, short, empty and too large; parsed, and a
+ * short one refused - a status with its message and without, and statuses to
+ * errors - a handle of 256 bytes read, and one of 257 refused - extensions:
+ * known names set their bits, unknown ones skipped, and a cut list refused -
+ * every error's string, and MESSAGE_TOO_LARGE's
+ */
 static
 void
 t_codec(void)
@@ -108,13 +107,13 @@ t_codec(void)
     struct dj_ssh_reader      r    = { 0 };
     struct dj_sftp_attributes a    = { 0 };
     struct dj_sftp_attributes b    = { 0 };
-    size_t                   mark = 0;
-    size_t                   size = 0;
+    size_t                    mark = 0;
+    size_t                    size = 0;
     struct dj_sftp_packet     p    = { 0 };
     struct dj_sftp_handle     h    = { 0 };
     struct dj_pack_text       msg  = { 0 };
-    uint32_t                 code = 0;
-    uint32_t                 ext  = 0;
+    uint32_t                  code = 0;
+    uint32_t                  ext  = 0;
     d_ssh_writer_init(&w);
     d_sftp_attributes_init(&a);
     a.flags = D_SFTP_ATTR_SIZE | D_SFTP_ATTR_UIDGID | D_SFTP_ATTR_PERMISSIONS |
@@ -302,6 +301,8 @@ t_codec(void)
     D_TESTS_SFTP_CHECK(d_sftp_read_extensions(&r,
                                               &ext) ==
                        D_SFTP_ERROR_PROTOCOL);
+
+    // every error up to the last has a phrase
     for (int e = 0; e <= 8; e++)
     {
         D_TESTS_SFTP_CHECK(d_sftp_error_string((enum dj_sftp_error)e)[0] !=
@@ -352,20 +353,22 @@ struct dj_tests_sftp_fake
         int      bad_attrs;
     } cfg;
     struct dj_tests_sftp_file files[16];
-    int                      listed;
-    unsigned char*           queue[64];
-    size_t                   queue_size[64];
-    size_t                   queued;
-    int                      reads;
-    int                      writes;
-    int                      reordered;
-    int                      shortened;
+    int                       listed;
+    unsigned char*            queue[64];
+    size_t                    queue_size[64];
+    size_t                    queued;
+    int                       reads;
+    int                       writes;
+    int                       reordered;
+    int                       shortened;
 };
 
-/*
-be32
-  Reads a big-endian 32-bit integer from four octets.
-*/
+/**
+ * @brief Reads a big-endian 32-bit integer from four octets.
+ *
+ * @param[in] _p  the four octets.
+ * @return the integer.
+ */
 static
 uint32_t
 be32(
@@ -376,11 +379,16 @@ be32(
            ((uint32_t)_p[2] << 8) | _p[3];
 }
 
-/*
-read_exact
-  Reads exactly the octets asked for from a descriptor, across short reads;
-false at the end of the stream or on an error.
-*/
+/**
+ * @brief Reads exactly the octets asked for from a descriptor, across short
+ *        reads; false at the end of the stream or on an error.
+ *
+ * @param[in]  _fd  the descriptor.
+ * @param[out] _b   receives the octets.
+ * @param[in]  _n   how many.
+ * @return 1 when every octet arrived; 0 at the end of the stream or on an
+ *         error.
+ */
 static
 int
 read_exact(
@@ -390,17 +398,22 @@ read_exact(
 )
 {
     size_t got = 0;
+
+    // until every byte has come
     while (got < _n)
     {
         const ssize_t r = read(_fd,
                                (char*)_b + got,
                                _n - got);
+
+        // a signal is no failure: read again
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
             continue;
         }
 
+        // the end, or a failure, before the bytes came
         if (r <= 0)
         {
             return 0;
@@ -412,10 +425,15 @@ read_exact(
     return 1;
 }
 
-/*
-write_all
-  Writes every octet to a descriptor, across short writes; false on an error.
-*/
+/**
+ * @brief Writes every octet to a descriptor, across short writes; false on an
+ *        error.
+ *
+ * @param[in] _fd  the descriptor.
+ * @param[in] _b   the octets.
+ * @param[in] _n   how many.
+ * @return 1 when every octet was written; 0 on an error.
+ */
 static
 int
 write_all(
@@ -425,17 +443,22 @@ write_all(
 )
 {
     size_t done = 0;
+
+    // until every byte has gone
     while (done < _n)
     {
         const ssize_t r = write(_fd,
                                 (const char*)_b + done,
                                 _n - done);
+
+        // a signal is no failure: write again
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
             continue;
         }
 
+        // nothing written, or a failure
         if (r <= 0)
         {
             return 0;
@@ -447,11 +470,14 @@ write_all(
     return 1;
 }
 
-/*
-fs_begin
-  Starts a packet in the writer: a length to fill in later, the type, and the
-request id.
-*/
+/**
+ * @brief Starts a packet in the writer: a length to fill in later, the type,
+ *        and the request id.
+ *
+ * @param[in,out] _w     the writer the packet is built in.
+ * @param[in]     _type  the packet's type.
+ * @param[in]     _id    the request's id.
+ */
 static
 void
 fs_begin(
@@ -472,17 +498,19 @@ fs_begin(
     return;
 }
 
-/*
-fs_flush
-  Sends the replies held back, newest first, so the client sees them out of
-order.
-*/
+/**
+ * @brief Sends the replies held back, newest first, so the client sees them out
+ *        of order.
+ *
+ * @param[in,out] _f  the in-process server.
+ */
 static
 void
 fs_flush(
     struct dj_tests_sftp_fake* _f
 )
 {
+    // newest first, so the client sees them out of order
     for (size_t i = _f->queued; i > 0; i--)
     {
         write_all(_f->fd,
@@ -497,11 +525,15 @@ fs_flush(
     return;
 }
 
-/*
-fs_send
-  Fills in the packet's length and sends it; with reordering on, a reply that
-may be reordered is held back instead, up to 64 of them.
-*/
+/**
+ * @brief Fills in the packet's length and sends it; with reordering on, a reply
+ *        that may be reordered is held back instead, up to 64 of them.
+ *
+ * @param[in,out] _f            the in-process server.
+ * @param[in,out] _w            the writer the packet is built in.
+ * @param[in]     _reorderable  whether the reply may be held back and
+ *                              reordered.
+ */
 static
 void
 fs_send(
@@ -515,6 +547,8 @@ fs_send(
     _w->data[1] = (unsigned char)(n >> 16);
     _w->data[2] = (unsigned char)(n >> 8);
     _w->data[3] = (unsigned char)n;
+
+    // held back, when reordering and room allow
     if ( (_f->cfg.reorder) &&
          (_reorderable)    &&
          (_f->queued < 64) )
@@ -536,10 +570,17 @@ fs_send(
     return;
 }
 
-/*
-fs_status
-  Sends a STATUS reply with its code and message.
-*/
+/**
+ * @brief Sends a STATUS reply with its code and message.
+ *
+ * @param[in,out] _f            the in-process server.
+ * @param[in,out] _w            the writer the packet is built in.
+ * @param[in]     _id           the request's id.
+ * @param[in]     _code         the status code.
+ * @param[in]     _text         the message.
+ * @param[in]     _reorderable  whether the reply may be held back and
+ *                              reordered.
+ */
 static
 void
 fs_status(
@@ -567,10 +608,14 @@ fs_status(
     return;
 }
 
-/*
-fs_find
-  The slot of the open file with a name, or -1; there are 16.
-*/
+/**
+ * @brief The open file of a name, among the 16 slots.
+ *
+ * @param[in,out] _f     the in-process server.
+ * @param[in]     _name  the name's octets.
+ * @param[in]     _len   how many.
+ * @return the file; NULL for none.
+ */
 static
 struct dj_tests_sftp_file*
 fs_find(
@@ -579,8 +624,10 @@ fs_find(
     size_t                     _len
 )
 {
+    // each of the sixteen slots
     for (int i = 0; i < 16; i++)
     {
+        // a file in use, named exactly so
         if ( (_f->files[i].used)                 &&
              (strlen(_f->files[i].name) == _len) &&
              (!memcmp(_f->files[i].name,
@@ -594,10 +641,15 @@ fs_find(
     return NULL;
 }
 
-/*
-fs_create
-  A file in the first free slot of 16, or -1 when they are all taken.
-*/
+/**
+ * @brief A file in the first free slot of 16.
+ *
+ * @param[in,out] _f     the in-process server.
+ * @param[in]     _name  the name's octets.
+ * @param[in]     _len   how many.
+ * @param[in]     _dir   whether it is a directory.
+ * @return the file; NULL when every slot is taken.
+ */
 static
 struct dj_tests_sftp_file*
 fs_create(
@@ -607,8 +659,10 @@ fs_create(
     int                        _dir
 )
 {
+    // the first free slot
     for (int i = 0; i < 16; i++)
     {
+        // a free slot, and a name that fits it
         if ( (!_f->files[i].used) &&
              (_len < 128) )
         {
@@ -630,10 +684,14 @@ fs_create(
     return NULL;
 }
 
-/*
-fs_attrs
-  Writes a file's attributes as the version spoken lays them out.
-*/
+/**
+ * @brief Writes a file's attributes as the version spoken lays them out.
+ *
+ * @param[in,out] _w    the writer the packet is built in.
+ * @param[in]     _x    the file.
+ * @param[in]     _bad  whether to write a flag no version knows, in place of
+ *                      the size and permissions.
+ */
 static
 void
 fs_attrs(
@@ -653,11 +711,15 @@ fs_attrs(
     return;
 }
 
-/*
-fs_handle
-  The file a handle names - "F" and a slot below 16 that is in use - or
-NULL.
-*/
+/**
+ * @brief The file a handle names - "F" and a slot below 16 that is in use - or
+ *        NULL.
+ *
+ * @param[in,out] _f  the in-process server.
+ * @param[in]     _h  the handle's octets.
+ * @param[in]     _n  how many.
+ * @return the file; NULL for a handle that names none.
+ */
 static
 struct dj_tests_sftp_file*
 fs_handle(
@@ -666,16 +728,21 @@ fs_handle(
     size_t                     _n
 )
 {
-    return (_h && _n == 2 && _h[0] == 'F' && _h[1] <
-            16 && _f->files[_h[1]].used)
+    return ( (_h)                    &&
+             (_n == 2)               &&
+             (_h[0] == 'F')          &&
+             (_h[1] < 16)            &&
+             (_f->files[_h[1]].used) )
                ? &_f->files[_h[1]]
                : NULL;
 }
 
-/*
-input_pending
-  Whether input waits on a descriptor within 30 milliseconds.
-*/
+/**
+ * @brief Whether input waits on a descriptor within 30 milliseconds.
+ *
+ * @param[in] _fd  the descriptor.
+ * @return 1 when input waits; 0 otherwise.
+ */
 static
 int
 input_pending(
@@ -689,14 +756,17 @@ input_pending(
                 30) > 0;
 }
 
-/*
-fs_main
-  The in-process server, on its own thread: the version exchange, then one
-request after another until the client goes, each answered as the
-configuration says - out of order, short, or broken on purpose.
-  Its dispatch has one branch for each kind of request; those that read and
-write a file nest past four levels there.
-*/
+/**
+ * @brief The in-process server, on its own thread: the version exchange, then
+ *        one request after another until the client goes, each answered as the
+ *        configuration says - out of order, short, or broken on purpose.
+ *
+ * @param[in,out] _arg  the server, as the thread was given it.
+ * @return NULL, always.
+ *
+ * Its dispatch has one branch for each kind of request; those that read and
+ * write a file nest past four levels there.
+ */
 static
 void*
 fs_main(
@@ -706,9 +776,13 @@ fs_main(
     struct dj_tests_sftp_fake* f = _arg;
     struct dj_ssh_writer       w = { 0 };
     d_ssh_writer_init(&w);
+
+    // a packet at a time, until the client's end closes
     for (;;)
     {
         unsigned char head[4];  // filled before it is read
+
+        // the client's end closed: the server stops
         if (!read_exact(f->fd,
                         head,
                         4))
@@ -718,6 +792,8 @@ fs_main(
 
         const size_t   n   = be32(head);
         unsigned char* pkt = malloc(n);
+
+        // no room for the packet, or the packet cut short
         if ( (!pkt)           ||
              (!read_exact(f->fd,
                           pkt,
@@ -728,8 +804,8 @@ fs_main(
         }
 
         struct dj_ssh_reader r    = { 0 };
-        uint8_t             type = 0;
-        uint32_t            id   = 0;
+        uint8_t              type = 0;
+        uint32_t             id   = 0;
         d_ssh_reader_init(&r,
                           pkt,
                           n);
@@ -737,10 +813,12 @@ fs_main(
                               &type);
         (void)d_ssh_read_uint32(&r,
                                 &id);
-        const unsigned char *     s1 = NULL, *s2 = NULL;
-        size_t                    l1 = 0;
-        size_t                    l2 = 0;
+        const unsigned char *      s1 = NULL, *s2 = NULL;
+        size_t                     l1 = 0;
+        size_t                     l2 = 0;
         struct dj_tests_sftp_file* x  = NULL;
+
+        // INIT gets the version and the extensions this fake offers
         if (type == D_SFTP_FXP_INIT)
         {
             fs_begin(&w,
@@ -754,6 +832,8 @@ fs_main(
                                       "fsync@openssh.com");
             (void)d_ssh_write_cstring(&w,
                                       "1");
+
+            // limits@openssh.com only in the rounds that test it
             if (f->cfg.limits)
             {
                 (void)d_ssh_write_cstring(&w,
@@ -778,6 +858,8 @@ fs_main(
             (void)d_ssh_read_string(&r,
                                     &s1,
                                     &l1);
+
+            // the one extension request it answers
             if ( (l1 == 18)    &&
                  (!memcmp(s1,
                           "limits@openssh.com",
@@ -862,7 +944,7 @@ fs_main(
         }
         else if (type == D_SFTP_FXP_OPEN)
         {
-            uint32_t                 pflags = 0;
+            uint32_t                  pflags = 0;
             struct dj_sftp_attributes a      = { 0 };
             (void)d_ssh_read_string(&r,
                                     &s1,
@@ -874,6 +956,8 @@ fs_main(
             x = fs_find(f,
                         s1,
                         l1);
+
+            // a missing file is made when CREATE asks
             if ( (!x)                          &&
                  (pflags & D_SFTP_OPEN_CREATE) )
             {
@@ -881,6 +965,8 @@ fs_main(
                               s1,
                               l1,
                               0);
+
+                // with the permissions the client sent, as a regular file
                 if ( (x)                                 &&
                      (a.flags & D_SFTP_ATTR_PERMISSIONS) )
                 {
@@ -888,6 +974,7 @@ fs_main(
                 }
             }
 
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -899,6 +986,7 @@ fs_main(
                 goto next;
             }
 
+            // TRUNCATE empties what is there
             if (pflags & D_SFTP_OPEN_TRUNCATE)
             {
                 x->size = 0;
@@ -932,6 +1020,8 @@ fs_main(
                           s1,
                           l1);
             f->reads++;
+
+            // a handle the server never gave: status 4
             if (!x)
             {
                 fs_status(f,
@@ -943,6 +1033,7 @@ fs_main(
                 goto next;
             }
 
+            // a read at or past the end: status 1, EOF
             if (off >= x->size)
             {
                 fs_status(f,
@@ -955,6 +1046,8 @@ fs_main(
             }
 
             size_t give = x->size - (size_t)off;
+
+            // no more than the client asked for
             if (give > len)
             {
                 give = len;  // off < size, so the cast is exact
@@ -992,6 +1085,8 @@ fs_main(
                           s1,
                           l1);
             f->writes++;
+
+            // a handle the server never gave: status 4
             if (!x)
             {
                 fs_status(f,
@@ -1003,6 +1098,7 @@ fs_main(
                 goto next;
             }
 
+            // a write past the room grows the file's buffer
             if (off + l2 > x->cap)
             {
                 x->cap  = (size_t)(off + l2) * 2;
@@ -1013,6 +1109,8 @@ fs_main(
             memcpy(x->data + off,
                    s2,
                    l2);
+
+            // and a write past the end, the file
             if (off + l2 > x->size)
             {
                 x->size = (size_t)(off + l2);
@@ -1049,6 +1147,8 @@ fs_main(
                                            : fs_find(f,
                                                      s1,
                                                      l1);
+
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -1084,6 +1184,7 @@ fs_main(
         }
         else if (type == D_SFTP_FXP_READDIR)
         {
+            // one listing, then EOF
             if (f->listed)
             {
                 fs_status(f,
@@ -1096,6 +1197,8 @@ fs_main(
             }
 
             uint32_t count = 0;
+
+            // how many names the listing holds
             for (int i = 0; i < 16; i++)
             {
                 count += (uint32_t)f->files[i].used;
@@ -1130,6 +1233,8 @@ fs_main(
             (void)d_ssh_read_string(&r,
                                     &s1,
                                     &l1);
+
+            // MKDIR on a name in use: status 4
             if (fs_find(f,
                         s1,
                         l1))
@@ -1164,6 +1269,8 @@ fs_main(
             x = fs_find(f,
                         s1,
                         l1);
+
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -1266,6 +1373,8 @@ fs_main(
 
         next:
         free(pkt);
+
+        // held replies go once the client has nothing more to send
         if ( (f->queued)             &&
              (!input_pending(f->fd)) )
         {
@@ -1282,16 +1391,21 @@ fs_main(
 // the client's end of the pair: tcp.c's connection over it, once fake_open
 // has adopted it; otherwise a toy SSH channel may relay to it
 static struct dj_tests_sftp_fake g_fake;
-static int                      g_client_fd;
+static int                       g_client_fd;
 static struct dj_tcp_connection  g_conn;
-static int                      g_adopted;
+static int                       g_adopted;
 static struct dj_sftp_client     g_client;
 
-/*
-fake_start
-  Starts the in-process server on one end of a socket pair, speaking the
-version given, with its limits, reordering and short reads as asked.
-*/
+/**
+ * @brief Starts the in-process server on one end of a socket pair, speaking the
+ *        version given, with its limits, reordering and short reads as asked.
+ *
+ * @param[in] _version     the version it speaks.
+ * @param[in] _limits      whether it offers limits@openssh.com.
+ * @param[in] _reorder     whether it reorders the replies it may.
+ * @param[in] _short_read  how short its reads are; 0 for whole.
+ * @return 1 when started; 0 otherwise.
+ */
 static
 int
 fake_start(
@@ -1306,6 +1420,8 @@ fake_start(
            0,
            sizeof g_fake);
     g_adopted = 0;
+
+    // no pair, no server
     if (socketpair(AF_UNIX,
                    SOCK_STREAM,
                    0,
@@ -1334,11 +1450,13 @@ fake_start(
     return 1;
 }
 
-/*
-fake_open
-  Opens the client over the socket pair's other end, adopted as a TCP
-connection.
-*/
+/**
+ * @brief Opens the client over the socket pair's other end, adopted as a TCP
+ *        connection.
+ *
+ * @return the client's open; D_SFTP_ERROR_TRANSPORT when the socket cannot be
+ *         adopted.
+ */
 static
 enum dj_sftp_error
 fake_open(void)
@@ -1356,11 +1474,10 @@ fake_open(void)
                                          &g_conn.base);
 }
 
-/*
-fake_stop
-  Ends the session: the client leaves a caller's connection open, so closing
-its end ends the server's loop, and the thread is joined.
-*/
+/**
+ * @brief Ends the session: the client leaves a caller's connection open, so
+ *        closing its end ends the server's loop, and the thread is joined.
+ */
 static
 void
 fake_stop(void)
@@ -1368,6 +1485,8 @@ fake_stop(void)
     // the client leaves a caller's connection open; closing its end ends the
     // server
     d_sftp_client_close(&g_client);
+
+    // the client must leave an adopted connection open
     if (g_adopted)
     {
         D_TESTS_SFTP_CHECK(d_net_connection_is_open(&g_conn.base));
@@ -1381,6 +1500,8 @@ fake_stop(void)
     pthread_join(g_fake.thread,
                  NULL);
     close(g_fake.fd);
+
+    // every file the round made
     for (int i = 0; i < 16; i++)
     {
         if (g_fake.files[i].used)
@@ -1399,21 +1520,25 @@ fake_stop(void)
 struct dj_tests_sftp_failing
 {
     struct dj_net_connection base;
-    const unsigned char*    data;
-    size_t                  size;
-    size_t                  at;
-    size_t                  budget;
-    size_t                  written;
+    const unsigned char*     data;
+    size_t                   size;
+    size_t                   at;
+    size_t                   budget;
+    size_t                   written;
     enum dj_net_error        read_error;
     enum dj_net_error        write_error;
-    int                     closes;
+    int                      closes;
 };
 
-/*
-fc_read
-  A read of the failing connection: data from its script, then the failure it
-was told to give.
-*/
+/**
+ * @brief A read of the failing connection: data from its script, then the
+ *        failure it was told to give.
+ *
+ * @param[in,out] _c  the failing connection.
+ * @param[out]    _b  receives the data.
+ * @param[in]     _n  how many octets, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 fc_read(
@@ -1424,6 +1549,8 @@ fc_read(
 {
     struct dj_tests_sftp_failing* f    = (struct dj_tests_sftp_failing*)_c;
     const size_t                  left = f->size - f->at;
+
+    // the script used up: nothing, and its read error
     if (left == 0)
     {
         return d_net_io_result_make(0,
@@ -1444,11 +1571,15 @@ fc_read(
                                 D_NET_OK);
 }
 
-/*
-fc_write
-  A write of the failing connection: accepted until the failure it was told to
-give.
-*/
+/**
+ * @brief A write of the failing connection: accepted until the failure it was
+ *        told to give.
+ *
+ * @param[in,out] _c  the failing connection.
+ * @param[in]     _d  the octets.
+ * @param[in]     _n  how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 fc_write(
@@ -1459,6 +1590,8 @@ fc_write(
 {
     struct dj_tests_sftp_failing* f = (struct dj_tests_sftp_failing*)_c;
     (void)_d;
+
+    // past the write budget: nothing taken, and its error
     if (f->written + _n > f->budget)
     {
         return d_net_io_result_make(0,
@@ -1471,10 +1604,12 @@ fc_write(
                                 D_NET_OK);
 }
 
-/*
-fc_is_open
-  Open until it is closed.
-*/
+/**
+ * @brief Whether the failing connection is open: until it is closed.
+ *
+ * @param[in] _c  the failing connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 fc_is_open(
@@ -1484,10 +1619,11 @@ fc_is_open(
     return ((const struct dj_tests_sftp_failing*)_c)->closes == 0;
 }
 
-/*
-fc_close
-  Counts the close.
-*/
+/**
+ * @brief Counts the close.
+ *
+ * @param[in,out] _c  the failing connection.
+ */
 static
 void
 fc_close(
@@ -1505,10 +1641,16 @@ static const struct dj_net_connection_vtable FC_TABLE = {
 static const unsigned char VERSION3[] = { 0, 0, 0, 5, D_SFTP_FXP_VERSION,
                                           0, 0, 0, 3 };
 
-/*
-fc_make
-  A failing connection: its operations, and how and when they fail.
-*/
+/**
+ * @brief A failing connection: its operations, and how and when they fail.
+ *
+ * @param[out] _f            the failing connection.
+ * @param[in]  _data         what it gives to read.
+ * @param[in]  _size         how many octets.
+ * @param[in]  _read_error   the error a read gives once the data is spent.
+ * @param[in]  _budget       how many octets it accepts before writes fail.
+ * @param[in]  _write_error  the error a write gives past `_budget`.
+ */
 static
 void
 fc_make(
@@ -1534,11 +1676,16 @@ fc_make(
     return;
 }
 
-/*
-fc_open_fails
-  Opening over a connection that fails: the error, its two causes, and the
-connection still the caller's.
-*/
+/**
+ * @brief Opening over a connection that fails: the error, its two causes, and
+ *        the connection still the caller's.
+ *
+ * @param[in] _read_error   the error a read gives once the data is spent.
+ * @param[in] _budget       how many octets it accepts before writes fail.
+ * @param[in] _write_error  the error a write gives past `_budget`.
+ * @param[in] _expected     the open's error expected.
+ * @param[in] _cause        the network error expected as its cause.
+ */
 static
 void
 fc_open_fails(
@@ -1575,11 +1722,15 @@ fc_open_fails(
     return;
 }
 
-/*
-fc_replies
-  A reply big enough that the buffer fills and empties many times: VERSION,
-then `count` STATUS replies to requests 1 on, each with a long message.
-*/
+/**
+ * @brief A reply big enough that the buffer fills and empties many times:
+ *        VERSION, then `count` STATUS replies to requests 1 on, each with a
+ *        long message.
+ *
+ * @param[in]  _count  how many STATUS replies.
+ * @param[out] _size   receives the reply's size.
+ * @return the reply, for the caller to free; NULL when memory runs out.
+ */
 static
 unsigned char*
 fc_replies(
@@ -1598,6 +1749,8 @@ fc_replies(
     memcpy(data,
            VERSION3,
            sizeof VERSION3);
+
+    // each a STATUS OK of its own id, padded by a 2,000-byte message
     for (size_t i = 0; i < _count; i++, at += each)
     {
         const uint32_t      n      = (uint32_t)(each - 4);
@@ -1635,15 +1788,14 @@ fc_replies(
     return data;
 }
 
-/*
-t_failing
-  Failing connections: opening over a connection that fails.
-  Tests the following:
-  - a read that times out TRANSPORT; a stream that ends too soon or is reset
-    CONNECTION_LOST; no memory OUT_OF_MEMORY; a protocol failure TRANSPORT
-  - a write aborted CONNECTION_LOST, and one denied TRANSPORT
-  - each with its net error, and the connection still the caller's
-*/
+/**
+ * @brief Failing connections: opening over a connection that fails.
+ *
+ * Tests the following: - a read that times out TRANSPORT; a stream that ends
+ * too soon or is reset CONNECTION_LOST; no memory OUT_OF_MEMORY; a protocol
+ * failure TRANSPORT - a write aborted CONNECTION_LOST, and one denied TRANSPORT
+ * - each with its net error, and the connection still the caller's
+ */
 static
 void
 t_failing(void)
@@ -1687,22 +1839,19 @@ t_failing(void)
     return;
 }
 
-/*
-t_failing_2
-  Failing connections, continued: an open client's stream.
-  Tests the following:
-  - a stream failing beneath a request: TRANSPORT and its net error, which close
-    keeps, the connection left open
-  - a new open forgets the cause; a second open STATE; a stream that ends
-    CONNECTION_LOST
-  - the version and extensions are the session's, gone when it closes; its last
-    status stays until a new session starts
-  - a client open over a connection opens no channel besides
-  - a buffer filled and emptied many times over, a partial packet moved to its
-    front, each read held to the room left, a status message cut to fit
-  - initialization makes any client a closed one, its diagnostics clear, and a
-    null client is ignored
-*/
+/**
+ * @brief Failing connections, continued: an open client's stream.
+ *
+ * Tests the following: - a stream failing beneath a request: TRANSPORT and its
+ * net error, which close keeps, the connection left open - a new open forgets
+ * the cause; a second open STATE; a stream that ends CONNECTION_LOST - the
+ * version and extensions are the session's, gone when it closes; its last
+ * status stays until a new session starts - a client open over a connection
+ * opens no channel besides - a buffer filled and emptied many times over, a
+ * partial packet moved to its front, each read held to the room left, a status
+ * message cut to fit - initialization makes any client a closed one, its
+ * diagnostics clear, and a null client is ignored
+ */
 static
 void
 t_failing_2(void)
@@ -1886,10 +2035,15 @@ static struct
     size_t         fail_after;
 } g_sink;
 
-/*
-sink_mem
-  Collects a download in g_sink, failing once it holds as much as told to.
-*/
+/**
+ * @brief Collects a download in g_sink, failing once it holds as much as told
+ *        to.
+ *
+ * @param[in] _c  the sink's context, unused.
+ * @param[in] _d  the octets.
+ * @param[in] _n  how many.
+ * @return D_SFTP_OK; a failure once it holds as much as told to.
+ */
 static
 enum dj_sftp_error
 sink_mem(
@@ -1899,6 +2053,8 @@ sink_mem(
 )
 {
     (void)_c;
+
+    // a sink told to fail does so, with an error of the caller's
     if ( (g_sink.fail_after)               &&
          (g_sink.len >= g_sink.fail_after) )
     {
@@ -1931,10 +2087,15 @@ struct dj_tests_sftp_source
     size_t               step;
 };
 
-/*
-source_mem
-  Gives an upload's octets from a source, a block at a time.
-*/
+/**
+ * @brief Gives an upload's octets from a source, a block at a time.
+ *
+ * @param[in,out] _c    the source.
+ * @param[out]    _b    receives the octets.
+ * @param[in]     _cap  the size of `_b`.
+ * @param[out]    _out  receives how many were given.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 source_mem(
@@ -1945,12 +2106,13 @@ source_mem(
 )
 {
     struct dj_tests_sftp_source* s = _c;
-    size_t                      n = s->len - s->pos;
+    size_t                       n = s->len - s->pos;
     if (n > _cap)
     {
         n = _cap;
     }
 
+    // a source that gives a step at a time
     if ( (s->step)     &&
          (n > s->step) )
     {
@@ -1969,10 +2131,13 @@ source_mem(
 static int g_entries;
 static int g_saw_blob;
 
-/*
-on_entry
-  Counts a listing's entries.
-*/
+/**
+ * @brief Counts a listing's entries, in g_entries.
+ *
+ * @param[in] _c  unused.
+ * @param[in] _e  the entry.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 on_entry(
@@ -1994,11 +2159,13 @@ on_entry(
 
 static unsigned char g_blob[300000];
 
-/*
-fake_transfer_round
-  One round against the in-process server: an upload, its attributes, a
-download compared with it, a listing, and the file removed.
-*/
+/**
+ * @brief One round against the in-process server: an upload, its attributes, a
+ *        download compared with it, a listing, and the file removed.
+ *
+ * @param[in] _reorder     whether the server reorders replies.
+ * @param[in] _short_read  how short its reads are; 0 for whole.
+ */
 static
 void
 fake_transfer_round(
@@ -2006,12 +2173,12 @@ fake_transfer_round(
     uint32_t _short_read
 )
 {
-    struct dj_sftp_attributes   a  = { 0 };
-    struct dj_tests_sftp_source s  = { g_blob, sizeof g_blob, 0, 0 };
-    char                       path[64];  // filled before it is read
-    struct dj_sftp_handle       h  = { 0 };
-    size_t                     got = 0;
-    unsigned char              small[100];  // filled before it is read
+    struct dj_sftp_attributes   a          = { 0 };
+    struct dj_tests_sftp_source s          = { g_blob, sizeof g_blob, 0, 0 };
+    char                        path[64];  // filled before it is read
+    struct dj_sftp_handle       h          = { 0 };
+    size_t                      got        = 0;
+    unsigned char               small[100];  // filled before it is read
     if (!fake_start(3,
                     1,
                     _reorder,
@@ -2183,11 +2350,14 @@ fake_transfer_round(
     D_TESTS_SFTP_CHECK(
         (g_fake.shortened > 0) ==
         (_short_read != 0));  // short reads exactly when asked for
+
+    // a reordering round must have reordered
     if (_reorder)
     {
         D_TESTS_SFTP_CHECK(g_fake.reordered > 0);
     }
 
+    // a short-read round must have read in more pieces
     if (_short_read)
     {
         D_TESTS_SFTP_CHECK(g_fake.reads > (int)(sizeof g_blob / _short_read));
@@ -2196,18 +2366,18 @@ fake_transfer_round(
     return;
 }
 
-/*
-t_fake
-  The in-process server.
-  Tests the following:
-  - fake_transfer_round's four rounds: replies in order and in reverse batches,
-    reads whole and short
-  - a server without the limits extension leaves the default chunk sizes
-*/
+/**
+ * @brief The in-process server.
+ *
+ * Tests the following: - fake_transfer_round's four rounds: replies in order
+ * and in reverse batches, reads whole and short - a server without the limits
+ * extension leaves the default chunk sizes
+ */
 static
 void
 t_fake(void)
 {
+    // neighbouring bytes differ, and so does each 2 KiB block
     for (size_t i = 0; i < sizeof g_blob; i++)
     {
         g_blob[i] = (unsigned char)(i * 131u + (i >> 11));
@@ -2236,15 +2406,14 @@ t_fake(void)
     return;
 }
 
-/*
-t_fake_2
-  The in-process server, continued: refusals.
-  Tests the following:
-  - a version-2 server refused, the client left closed without a buffer
-  - a reply to another request, attributes that cannot be read, and a length
-    past the limit, each PROTOCOL
-  - a client not open refused as STATE, and a null one as an argument
-*/
+/**
+ * @brief The in-process server, continued: refusals.
+ *
+ * Tests the following: - a version-2 server refused, the client left closed
+ * without a buffer - a reply to another request, attributes that cannot be
+ * read, and a length past the limit, each PROTOCOL - a client not open refused
+ * as STATE, and a null one as an argument
+ */
 static
 void
 t_fake_2(void)
@@ -2340,15 +2509,13 @@ t_fake_2(void)
     return;
 }
 
-/*
-t_fake_3
-  The in-process server, continued: arguments.
-  Tests the following:
-  - a get without a sink refused
-  - opening over no connection, a bare one, or one that cannot close refused, as
-    is a null client, the client left closed
-  - a closed client closed twice
-*/
+/**
+ * @brief The in-process server, continued: arguments.
+ *
+ * Tests the following: - a get without a sink refused - opening over no
+ * connection, a bare one, or one that cannot close refused, as is a null
+ * client, the client left closed - a closed client closed twice
+ */
 static
 void
 t_fake_3(void)
@@ -2363,7 +2530,7 @@ t_fake_3(void)
         static const struct dj_net_connection_vtable no_close = {
             fc_read, fc_write, fc_is_open, NULL, NULL, NULL, NULL, NULL, NULL
         };
-        struct dj_net_connection half = { &no_close };
+        struct dj_net_connection                     half     = { &no_close };
         D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
                                                          NULL) ==
                            D_SFTP_ERROR_INVALID_ARGUMENT);
@@ -2388,11 +2555,12 @@ t_fake_3(void)
 static struct dj_tests_ssh_toy g_toy;
 static struct dj_ssh_session   g_session;
 
-/*
-toy_start
-  Starts the in-process server behind the toy SSH engine, and opens an SSH
-session and an SFTP channel to it.
-*/
+/**
+ * @brief Starts the in-process server behind the toy SSH engine, and opens an
+ *        SSH session and an SFTP channel to it.
+ *
+ * @return 1 when started; 0 otherwise.
+ */
 static
 int
 toy_start(void)
@@ -2412,10 +2580,9 @@ toy_start(void)
                                    &g_session);
 }
 
-/*
-toy_stop
-  Stops the in-process server and disconnects the SSH session.
-*/
+/**
+ * @brief Stops the in-process server and disconnects the SSH session.
+ */
 static
 void
 toy_stop(void)
@@ -2428,22 +2595,19 @@ toy_stop(void)
     return;
 }
 
-/*
-t_over_ssh
-  Over SSH: SFTP on a channel of the toy SSH server.
-  Tests the following:
-  - a whole session: the sftp subsystem asked for, the extensions and read size
-    taken, 100,000 bytes up and back the same, a second open refused, and a
-    close that sends EOF, closes and frees the channel
-  - the stream failing beneath a request: TRANSPORT, the channel's status
-    beneath the connection's error, the same on every later request, the session
-    failed; close frees the channel without closing it
-  - the channel's output ending: CONNECTION_LOST, the session still
-    authenticated
-  - a write the server timed out on: TRANSPORT with TIMED_OUT
-  - the session ending under the client: CONNECTION_LOST, the channel gone with
-    the session
-*/
+/**
+ * @brief Over SSH: SFTP on a channel of the toy SSH server.
+ *
+ * Tests the following: - a whole session: the sftp subsystem asked for, the
+ * extensions and read size taken, 100,000 bytes up and back the same, a second
+ * open refused, and a close that sends EOF, closes and frees the channel - the
+ * stream failing beneath a request: TRANSPORT, the channel's status beneath the
+ * connection's error, the same on every later request, the session failed;
+ * close frees the channel without closing it - the channel's output ending:
+ * CONNECTION_LOST, the session still authenticated - a write the server timed
+ * out on: TRANSPORT with TIMED_OUT - the session ending under the client:
+ * CONNECTION_LOST, the channel gone with the session
+ */
 static
 void
 t_over_ssh(void)
@@ -2601,12 +2765,11 @@ t_over_ssh(void)
     return;
 }
 
-/*
-t_over_ssh_2
-  Over SSH, continued.
-  Tests the following:
-  - the last scenario's server stopped
-*/
+/**
+ * @brief Over SSH, continued.
+ *
+ * Tests the following: - the last scenario's server stopped
+ */
 static
 void
 t_over_ssh_2(void)
@@ -2616,10 +2779,14 @@ t_over_ssh_2(void)
     return;
 }
 
-/*
-toy_refused
-  Refusals before any SFTP is spoken: the channel released, the client closed.
-*/
+/**
+ * @brief Refusals before any SFTP is spoken: the channel released, the client
+ *        closed.
+ *
+ * @param[in] _open_fails     the error the channel's open gives.
+ * @param[in] _request_fails  the error the subsystem request gives.
+ * @param[in] _expected       the open's error expected.
+ */
 static
 void
 toy_refused(
@@ -2664,7 +2831,8 @@ toy_refused(
     D_TESTS_SFTP_CHECK(
         (_open_fails != D_SSH_OK)
             ? toy.opened == 0
-            : (toy.channels[0].freed && toy.channels[0].requests == 1));
+            : ( (toy.channels[0].freed) &&
+                (toy.channels[0].requests == 1) ));
     d_sftp_client_close(&g_client);
     (void)d_ssh_disconnect(&session,
                            NULL);
@@ -2673,17 +2841,15 @@ toy_refused(
     return;
 }
 
-/*
-t_ssh_refusals
-  SSH refusals: refusals before any SFTP is spoken.
-  Tests the following:
-  - no sftp subsystem UNSUPPORTED, a transport failure on its request TRANSPORT
-  - no channel UNSUPPORTED, a channel that timed out TRANSPORT
-  - each releasing the channel and leaving the client closed
-  - a session not authenticated: TRANSPORT, its SSH status STATE, no channel
-    owned
-  - a null client or session refused as an argument
-*/
+/**
+ * @brief SSH refusals: refusals before any SFTP is spoken.
+ *
+ * Tests the following: - no sftp subsystem UNSUPPORTED, a transport failure on
+ * its request TRANSPORT - no channel UNSUPPORTED, a channel that timed out
+ * TRANSPORT - each releasing the channel and leaving the client closed - a
+ * session not authenticated: TRANSPORT, its SSH status STATE, no channel owned
+ * - a null client or session refused as an argument
+ */
 static
 void
 t_ssh_refusals(void)
@@ -2723,10 +2889,13 @@ t_ssh_refusals(void)
     return;
 }
 
-/*
-on_real_entry
-  Against a real server, through the SSH module.
-*/
+/**
+ * @brief Marks the entries a real server lists that the test looks for.
+ *
+ * @param[in,out] _c  the marks.
+ * @param[in]     _e  the entry.
+ * @return D_SFTP_OK, always.
+ */
 static
 enum dj_sftp_error
 on_real_entry(
@@ -2744,11 +2913,15 @@ on_real_entry(
     return D_SFTP_OK;
 }
 
-/*
-t_setting
-  A variable's value, copied into `_out`; false when it is not set, is
-empty, or does not fit.
-*/
+/**
+ * @brief A variable's value, copied into `_out`; false when it is not set, is
+ *        empty, or does not fit.
+ *
+ * @param[in]  _name      the variable's name.
+ * @param[out] _out       receives the value, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when set; false when it is not set, is empty, or does not fit.
+ */
 static
 bool
 t_setting(
@@ -2766,22 +2939,20 @@ t_setting(
              (length != 0u) );
 }
 
-/*
-t_real
-  A real server: a whole session over the default SSH engine.
-  Tests the following:
-  - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and _KNOWN_HOSTS are set
-  - connect, the host key's type and fingerprint, and authentication by key
-  - a directory made, and a second make refused
-  - 1 MiB up with mode 0600, its attributes, and back the same; the directory's
-    listing finds it
-  - realpath absolute; a symlink read back, lstat seeing a link and stat a file
-  - setstat's mode; a rename onto a file refused unless told to overwrite
-  - a file opened to read and write: a write at an offset read back, fsync, EOF
-    past the end, and close
-  - the link, the file and the directory removed; a missing file NO_SUCH_FILE
-  - close releasing the channel, and disconnect
-*/
+/**
+ * @brief A real server: a whole session over the default SSH engine.
+ *
+ * Tests the following: - skipped unless SFTP_TEST_PORT, _USER, _KEY, _DIR and
+ * _KNOWN_HOSTS are set - connect, the host key's type and fingerprint, and
+ * authentication by key - a directory made, and a second make refused - 1 MiB
+ * up with mode 0600, its attributes, and back the same; the directory's listing
+ * finds it - realpath absolute; a symlink read back, lstat seeing a link and
+ * stat a file - setstat's mode; a rename onto a file refused unless told to
+ * overwrite - a file opened to read and write: a write at an offset read back,
+ * fsync, EOF past the end, and close - the link, the file and the directory
+ * removed; a missing file NO_SUCH_FILE - close releasing the channel, and
+ * disconnect
+ */
 static
 void
 t_real(void)
@@ -2834,6 +3005,8 @@ t_real(void)
     addr.sin_family      = AF_INET;
     addr.sin_port        = htons((uint16_t)atoi(port));
     addr.sin_addr.s_addr = htonl(0x7f000001);
+
+    // no socket, or nothing on the port: noted, and a failure
     if ( (fd < 0)               ||
          (connect(fd,
                   (struct sockaddr*)&addr,
@@ -2901,8 +3074,8 @@ t_real(void)
                                            NULL) ==
                        D_SFTP_ERROR_FAILURE);
     {
-        static unsigned char       big[1 << 20];  // filled before it is read
-        struct dj_tests_sftp_source src = { big, sizeof big, 0, 0 };
+        static unsigned char        big[1 << 20];  // filled before it is read
+        struct dj_tests_sftp_source src          = { big, sizeof big, 0, 0 };
         for (size_t i = 0; i < sizeof big; i++)
         {
             big[i] = (unsigned char)(i * 7u + (i >> 9));
@@ -3004,9 +3177,9 @@ t_real(void)
                                           &a) ==
                        D_SFTP_ERROR_NO_SUCH_FILE);
     {
-        struct dj_sftp_handle h  = { 0 };
-        size_t               got = 0;
-        unsigned char        b[64];  // filled before it is read
+        struct dj_sftp_handle h     = { 0 };
+        size_t                got   = 0;
+        unsigned char         b[64];  // filled before it is read
         D_TESTS_SFTP_CHECK(
             d_sftp_client_open_file(&g_client,
                                     p2,
@@ -3067,12 +3240,11 @@ t_real(void)
     return;
 }
 
-/*
-t_real_2
-  A real server, continued.
-  Tests the following:
-  - the SSH library cleaned up
-*/
+/**
+ * @brief A real server, continued.
+ *
+ * Tests the following: - the SSH library cleaned up
+ */
 static
 void
 t_real_2(void)
@@ -3082,13 +3254,12 @@ t_real_2(void)
     return;
 }
 
-/*
-t_sftp_errors_to_net
-  SFTP errors to net: d_sftp_error_to_net.
-  Tests the following:
-  - each SFTP error in MAP to its net error
-  - an unknown value to UNKNOWN
-*/
+/**
+ * @brief SFTP errors to net: d_sftp_error_to_net.
+ *
+ * Tests the following: - each SFTP error in MAP to its net error - an unknown
+ * value to UNKNOWN
+ */
 static
 void
 t_sftp_errors_to_net(void)
@@ -3126,13 +3297,12 @@ t_sftp_errors_to_net(void)
     return;
 }
 
-/*
-t_sftp_errors_from_net
-  SFTP errors from net: d_sftp_error_from_net.
-  Tests the following:
-  - each net error in MAP to its SFTP error
-  - an unknown value to TRANSPORT
-*/
+/**
+ * @brief SFTP errors from net: d_sftp_error_from_net.
+ *
+ * Tests the following: - each net error in MAP to its SFTP error - an unknown
+ * value to TRANSPORT
+ */
 static
 void
 t_sftp_errors_from_net(void)
@@ -3176,13 +3346,12 @@ t_sftp_errors_from_net(void)
     return;
 }
 
-/*
-t_ssh_errors_to_net
-  SSH errors to net: d_ssh_error_to_net.
-  Tests the following:
-  - each SSH error in MAP to its net error
-  - an unknown value to UNKNOWN
-*/
+/**
+ * @brief SSH errors to net: d_ssh_error_to_net.
+ *
+ * Tests the following: - each SSH error in MAP to its net error - an unknown
+ * value to UNKNOWN
+ */
 static
 void
 t_ssh_errors_to_net(void)
@@ -3285,6 +3454,7 @@ d_tests_sftp(
     // each row in order, a named row opening a test of its own
     for (size_t i = 0u; i < COUNT; ++i)
     {
+        // a named row opens a test; the rows after it belong to it
         if (D_TESTS_SFTP_CASES[i].name)
         {
             (void)d_test_suite_test(_suite,

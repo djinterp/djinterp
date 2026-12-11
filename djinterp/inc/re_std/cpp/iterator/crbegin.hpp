@@ -6,11 +6,25 @@
 * overload of rbegin() and so always yields a const_reverse_iterator
 * (or reverse_iterator<const T*> for arrays).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/crbegin.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CRBEGIN_HPP
@@ -21,7 +35,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/rbegin.hpp"
+    #include "./rbegin.hpp"  // rbegin
 
 
 namespace re_std

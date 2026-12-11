@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 codec_line.c
+* djinterp [net]                                                    codec_line.c
 *
 * Definitions for codec_line.h: lines found in a text and a text split into
 * lines, the checks for line breaks, and the line buffer.
@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_line.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_line.h"  // corresponding header
 // std
@@ -253,7 +253,7 @@ d_net_line_buffer_find(
         return D_NET_LINE_FULL;
     }
 
-    const size_t             held = _buffer->end - _buffer->start;
+    const size_t              held = _buffer->end - _buffer->start;
     const struct dj_pack_text text = { _storage + _buffer->start,
                                       held };
 

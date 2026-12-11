@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 net_memory.h
+* djinterp [net]                                                    net_memory.h
 *
 * In-memory connections: net.h's connection over caller memory.
 *   Two backends, each embedding dj_net_connection as its first member, so all
@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/net/c/net_memory.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -82,7 +82,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  RINGS
 //==============================================================================
-// The storage behind a pipe, as plain data. A ring's fields are the
+// the storage behind a pipe, as plain data. A ring's fields are the
 // module's: a pipe keeps them consistent.
 
 // 1.1    The ring
@@ -147,9 +147,9 @@ struct dj_net_pipe_end
     struct dj_net_connection base;      // the net.h view; must stay first
     struct dj_net_ring*      inbound;   // the ring this end reads
     struct dj_net_ring*      outbound;  // the ring this end writes
-    size_t                  chunk;     // most bytes per read or write; 0: any
-    bool                    open;      // until closed
-    bool                    reading;   // until its reading is shut down
+    size_t                   chunk;     // most bytes per read or write; 0: any
+    bool                     open;      // until closed
+    bool                     reading;   // until its reading is shut down
 };
 
 // 2.1.3
@@ -189,12 +189,27 @@ d_net_pipe_init(
 // or NULL for a NULL pipe or an unknown side; d_net_pipe_set_chunk caps that
 // end's reads and writes at _chunk bytes, 0 lifting the cap, and ignores a
 // NULL pipe or an unknown side
+/**
+ * @brief Gives one end of a pipe, as a connection.
+ *
+ * @param[in] _pipe  the pipe.
+ * @param[in] _side  the end.
+ * @return the end's connection, borrowed from the pipe; NULL for a NULL pipe or
+ *         an unknown side.
+ */
 struct dj_net_connection*
 d_net_pipe_connection(
     struct dj_net_pipe*   _pipe,
     enum dj_net_pipe_side _side
 );
 
+/**
+ * @brief Caps one end's reads and writes.
+ *
+ * @param[in,out] _pipe   the pipe; NULL is ignored.
+ * @param[in]     _side   the end; an unknown one is ignored.
+ * @param[in]     _chunk  the most bytes a call moves; 0 lifts the cap.
+ */
 void
 d_net_pipe_set_chunk(
     struct dj_net_pipe*   _pipe,
@@ -230,12 +245,12 @@ d_net_pipe_set_chunk(
 struct dj_net_memory
 {
     struct dj_net_connection base;          // the net.h view; must stay first
-    const unsigned char*    input;         // what reads return, in order
-    size_t                  input_size;    // its length
-    size_t                  input_offset;  // how much has been read
-    size_t                  chunk;         // most bytes per read; 0: any
-    bool                    block_at_end;  // the input's end would block
-    bool                    open;          // until closed
+    const unsigned char*     input;         // what reads return, in order
+    size_t                   input_size;    // its length
+    size_t                   input_offset;  // how much has been read
+    size_t                   chunk;         // most bytes per read; 0: any
+    bool                     block_at_end;  // the input's end would block
+    bool                     open;          // until closed
     struct dj_pack_sink      output;        // where writes go
 };
 
@@ -245,6 +260,16 @@ struct dj_net_memory
 // borrows, as it does `_output`'s context, with no chunk limit and the end
 // of the stream at the input's end; a NULL `_input` reads as empty, and a
 // NULL `_memory` is ignored
+/**
+ * @brief Opens a memory stream at the start of its input.
+ *
+ * @note The stream has no chunk limit.
+ *
+ * @param[out] _memory      the stream; NULL is ignored.
+ * @param[in]  _input       what it reads, borrowed; NULL reads as empty.
+ * @param[in]  _input_size  its size; the stream ends there.
+ * @param[in]  _output      where writes go; its context is borrowed.
+ */
 void
 d_net_memory_init(
     struct dj_net_memory* _memory,

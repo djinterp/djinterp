@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                cfg_pdf.h
+* djinterp [utility]                                                   cfg_pdf.h
 *
 * Build-time defaults for the PDF writer's built-in backend, in both tiers:
 * whether it compresses its streams, and how hard.
@@ -26,8 +26,8 @@
 *   A document's own setting wins over the knob. In C, struct
 * dj_pdf_builtin_options's compression and level, at d_pdf_builtin_init or
 * through d_pdf_builtin_set_compression. In C++, DPdfDocument's set_compression
-* and set_compression_level, pdf_template's compression and compression_level,
-* and pdf_options' compression and compression_level. A compression is
+* and set_compression_level, DPdfTemplate's compression and compression_level,
+* and DPdfOptions' compression and compression_level. A compression is
 * by_default, flate or none; a level is 1 to 9, or 0 for the knob's.
 *
 * CONFIGURATION

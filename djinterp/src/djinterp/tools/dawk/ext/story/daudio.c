@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudio.c
+* djinterp [tools]                                                      daudio.c
 *
 * Definitions for the declarations in daudio.h.
 *   An MP3 is walked frame by frame from its first frame, which is the first
@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/daudio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // corresponding header
 // std
@@ -73,13 +73,19 @@ static const unsigned long g_rates[4][3] =
     { 44100, 48000, 32000 }   // MPEG 1
 };
 
-/*
-d_internal_frame
-  Reads the frame header at _at; false where there is none: no sync, a
-reserved version, layer or rate, a free or bad bitrate.
-*/
+/**
+ * @brief Reads the frame header at _at; false where there is none: no sync, a
+ *        reserved version, layer or rate, a free or bad bitrate.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[in]  _at      where to read.
+ * @param[out] _out     receives the frame's facts.
+ * @return true for a frame; false where there is none.
+ */
 static
-bool d_internal_frame(
+bool
+d_internal_frame(
     const unsigned char*      _bytes,
     size_t                    _length,
     size_t                    _at,
@@ -150,55 +156,75 @@ bool d_internal_frame(
     return (_out->size >= 4u);
 }
 
-/*
-d_internal_alike
-  Whether two frames are of one stream: version, layer and rate.
-*/
+/**
+ * @brief Whether two frames are of one stream: version, layer and rate.
+ *
+ * @param[in] _a  the one frame.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_alike(
+bool
+d_internal_alike(
     const struct dj_internal_frame* _a,
     const struct dj_internal_frame* _b
 )
 {
-    return (_a->version == _b->version) &&
-           (_a->layer == _b->layer) &&
-           (_a->rate == _b->rate);
+    return ( (_a->version == _b->version) &&
+             (_a->layer == _b->layer)     &&
+             (_a->rate == _b->rate) );
 }
 
-/*
-d_internal_settled
-  Whether a frame is at _at and is followed by another of its stream, or
-by the end of the bytes: a frame, not chance.
-*/
+/**
+ * @brief Whether a frame is at _at and is followed by another of its stream, or
+ *        by the end of the bytes: a frame, not chance.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[in]  _at      the offset where it starts.
+ * @param[out] _out     receives the facts.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_settled(
+bool
+d_internal_settled(
     const unsigned char*      _bytes,
     size_t                    _length,
     size_t                    _at,
     struct dj_internal_frame* _out
 )
 {
-    struct dj_internal_frame next;
+    struct dj_internal_frame next = {0};
 
     // a header whose frame fits
-    if ( (!d_internal_frame(_bytes, _length, _at, _out)) ||
+    if ( (!d_internal_frame(_bytes,
+                            _length,
+                            _at,
+                            _out)) ||
          ( (_at + _out->size) > _length ) )
     {
         return false;
     }
 
     // at the end, or before another of its stream
-    return ( (_at + _out->size) == _length ) ||
-           ( (d_internal_frame(_bytes, _length, _at + _out->size, &next)) &&
-             (d_internal_alike(_out, &next)) );
+    return ( ( (_at + _out->size) == _length ) ||
+             ( (d_internal_frame(_bytes,
+                                 _length,
+                                 _at + _out->size,
+                                 &next)) &&
+               (d_internal_alike(_out,
+                                 &next)) ) );
 }
 
-/*
-d_internal_big
-  A big-endian 32-bit word.
-*/
+/**
+ * @brief Reads a big-endian 32-bit word.
+ *
+ * @param[in] _at  the word.
+ * @return its value.
+ */
 static
-unsigned long d_internal_big(
+unsigned long
+d_internal_big(
     const unsigned char* _at
 )
 {
@@ -206,12 +232,16 @@ unsigned long d_internal_big(
            ((unsigned long)_at[2] << 8) | (unsigned long)_at[3];
 }
 
-/*
-d_internal_after_id3
-  Where the audio begins: past every ID3v2 tag at the front.
-*/
+/**
+ * @brief Where the audio begins: past every ID3v2 tag at the front.
+ *
+ * @param[in] _bytes   the file's bytes.
+ * @param[in] _length  how many there are.
+ * @return the place.
+ */
 static
-size_t d_internal_after_id3(
+size_t
+d_internal_after_id3(
     const unsigned char* _bytes,
     size_t               _length
 )
@@ -220,7 +250,9 @@ size_t d_internal_after_id3(
 
     // each tag: "ID3", version, flags, a 28-bit size, a footer by flag
     while ( ( (at + 10u) <= _length ) &&
-            (memcmp(&_bytes[at], "ID3", 3u) == 0) )
+            (memcmp(&_bytes[at],
+                    "ID3",
+                    3u) == 0) )
     {
         const size_t size = ((size_t)(_bytes[at + 6u] & 0x7Fu) << 21) |
                             ((size_t)(_bytes[at + 7u] & 0x7Fu) << 14) |
@@ -233,13 +265,20 @@ size_t d_internal_after_id3(
     return (at < _length) ? at : _length;
 }
 
-/*
-d_internal_lame
-  A LAME tag's encoder delay and padding, from the tag's start, where its
-encoder's name looks like one; false where it does not.
-*/
+/**
+ * @brief A LAME tag's encoder delay and padding, from the tag's start, where
+ *        its encoder's name looks like one; false where it does not.
+ *
+ * @param[in]  _bytes    the file's bytes.
+ * @param[in]  _length   how many there are.
+ * @param[in]  _at       where the tag starts.
+ * @param[out] _delay    receives the encoder's delay, in samples.
+ * @param[out] _padding  receives the padding, in samples.
+ * @return true where the tag looks like LAME's; false otherwise.
+ */
 static
-bool d_internal_lame(
+bool
+d_internal_lame(
     const unsigned char* _bytes,
     size_t               _length,
     size_t               _at,
@@ -261,8 +300,10 @@ bool d_internal_lame(
         if ( (c < 0x20u) ||
              (c > 0x7Eu) ||
              ( (k == 0u) &&
-               (!( ( (c >= 'A') && (c <= 'Z') ) ||
-                   ( (c >= 'a') && (c <= 'z') ) )) ) )
+               (!( ( (c >= 'A') &&
+                     (c <= 'Z') ) ||
+                   ( (c >= 'a') &&
+                     (c <= 'z') ) )) ) )
         {
             return false;
         }
@@ -276,27 +317,39 @@ bool d_internal_lame(
     return true;
 }
 
-/*
-d_internal_mp3
-  An MP3's facts: its first frame found, a Xing, Info or VBRI frame set
-aside, every frame after counted.
-*/
+/**
+ * @brief An MP3's facts: its first frame found, a Xing, Info or VBRI frame set
+ *        aside, every frame after counted.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[out] _out     receives the facts.
+ * @return true when it is an MP3 with samples; false otherwise.
+ *
+ * Long as an MP3's first frame, its Xing, Info or VBRI frame and every frame
+ * after are each read in turn.
+ */
 static
-bool d_internal_mp3(
+bool
+d_internal_mp3(
     const unsigned char*   _bytes,
     size_t                 _length,
     struct dj_audio_facts* _out
 )
 {
-    struct dj_internal_frame first;
-    size_t                   at    = d_internal_after_id3(_bytes, _length);
+    struct dj_internal_frame first = {0};
+    size_t                   at    = d_internal_after_id3(_bytes,
+                                                          _length);
     bool                     found = false;
 
     // the first frame: the first header a second confirms
     while ( (!found) &&
             ( (at + 4u) <= _length ) )
     {
-        found = d_internal_settled(_bytes, _length, at, &first);
+        found = d_internal_settled(_bytes,
+                                   _length,
+                                   at,
+                                   &first);
         at   += (found) ? 0u : 1u;
     }
 
@@ -313,8 +366,12 @@ bool d_internal_mp3(
     // a Xing or Info frame, at the end of layer III's side information
     if ( (first.layer == 3u) &&
          ( (at + first.info + 8u) <= _length ) &&
-         ( (memcmp(&_bytes[at + first.info], "Xing", 4u) == 0) ||
-           (memcmp(&_bytes[at + first.info], "Info", 4u) == 0) ) )
+         ( (memcmp(&_bytes[at + first.info],
+                   "Xing",
+                   4u) == 0) ||
+           (memcmp(&_bytes[at + first.info],
+                   "Info",
+                   4u) == 0) ) )
     {
         const unsigned long flags = d_internal_big(&_bytes[at + first.info +
                                                            4u]);
@@ -327,11 +384,17 @@ bool d_internal_mp3(
         tag += (flags & 8u) ? 4u : 0u;
 
         tagged = true;
-        lame   = d_internal_lame(_bytes, _length, tag, &delay, &padding);
+        lame   = d_internal_lame(_bytes,
+                                 _length,
+                                 tag,
+                                 &delay,
+                                 &padding);
     }
     // a VBRI frame, 32 bytes after the header
     else if ( ( (at + 36u + 4u) <= _length ) &&
-              (memcmp(&_bytes[at + 36u], "VBRI", 4u) == 0) )
+              (memcmp(&_bytes[at + 36u],
+                      "VBRI",
+                      4u) == 0) )
     {
         tagged = true;
     }
@@ -342,10 +405,14 @@ bool d_internal_mp3(
     // every frame, junk between them skipped
     while ( (at + 4u) <= _length )
     {
-        struct dj_internal_frame each;
+        struct dj_internal_frame each = {0};
 
-        if ( (d_internal_frame(_bytes, _length, at, &each)) &&
-             (d_internal_alike(&first, &each)) &&
+        if ( (d_internal_frame(_bytes,
+                               _length,
+                               at,
+                               &each)) &&
+             (d_internal_alike(&first,
+                               &each)) &&
              ( (at + each.size) <= _length ) )
         {
             frames++;
@@ -359,8 +426,12 @@ bool d_internal_mp3(
         size_t next = at + 1u;
 
         while ( ( (next + 4u) <= _length ) &&
-                ( (!d_internal_settled(_bytes, _length, next, &each)) ||
-                  (!d_internal_alike(&first, &each)) ) )
+                ( (!d_internal_settled(_bytes,
+                                       _length,
+                                       next,
+                                       &each)) ||
+                  (!d_internal_alike(&first,
+                                     &each)) ) )
         {
             next++;
         }
@@ -412,12 +483,16 @@ bool d_internal_mp3(
 // 2.  RIFF WAVE
 //==============================================================================
 
-/*
-d_internal_little
-  A little-endian word of _size bytes, up to 4.
-*/
+/**
+ * @brief Reads a little-endian word of up to 4 bytes.
+ *
+ * @param[in] _at    the word.
+ * @param[in] _size  how many bytes.
+ * @return its value.
+ */
 static
-unsigned long d_internal_little(
+unsigned long
+d_internal_little(
     const unsigned char* _at,
     size_t               _size
 )
@@ -432,12 +507,17 @@ unsigned long d_internal_little(
     return value;
 }
 
-/*
-d_internal_wav
-  A RIFF WAVE file's facts: its fmt chunk and its data chunk's size.
-*/
+/**
+ * @brief A RIFF WAVE file's facts: its fmt chunk and its data chunk's size.
+ *
+ * @param[in]  _bytes   the file's bytes.
+ * @param[in]  _length  how many there are.
+ * @param[out] _out     receives the facts.
+ * @return true when it is a WAVE file with samples; false otherwise.
+ */
 static
-bool d_internal_wav(
+bool
+d_internal_wav(
     const unsigned char*   _bytes,
     size_t                 _length,
     struct dj_audio_facts* _out
@@ -445,8 +525,12 @@ bool d_internal_wav(
 {
     // RIFF, a size, WAVE
     if ( (_length < 12u) ||
-         (memcmp(_bytes, "RIFF", 4u) != 0) ||
-         (memcmp(&_bytes[8], "WAVE", 4u) != 0) )
+         (memcmp(_bytes,
+                 "RIFF",
+                 4u) != 0) ||
+         (memcmp(&_bytes[8],
+                 "WAVE",
+                 4u) != 0) )
     {
         return false;
     }
@@ -461,17 +545,25 @@ bool d_internal_wav(
     // each chunk: its name, its size, its bytes, to an even length
     while ( (at + 8u) <= _length )
     {
-        const unsigned long size = d_internal_little(&_bytes[at + 4u], 4u);
+        const unsigned long size = d_internal_little(&_bytes[at + 4u],
+                                                     4u);
 
-        if ( (memcmp(&_bytes[at], "fmt ", 4u) == 0) &&
+        if ( (memcmp(&_bytes[at],
+                     "fmt ",
+                     4u) == 0) &&
              (size >= 16u) &&
              ( (at + 8u + 16u) <= _length ) )
         {
-            channels = (unsigned)d_internal_little(&_bytes[at + 10u], 2u);
-            rate     = d_internal_little(&_bytes[at + 12u], 4u);
-            block    = d_internal_little(&_bytes[at + 20u], 2u);
+            channels = (unsigned)d_internal_little(&_bytes[at + 10u],
+                                                   2u);
+            rate     = d_internal_little(&_bytes[at + 12u],
+                                         4u);
+            block    = d_internal_little(&_bytes[at + 20u],
+                                         2u);
         }
-        else if (memcmp(&_bytes[at], "data", 4u) == 0)
+        else if (memcmp(&_bytes[at],
+                        "data",
+                        4u) == 0)
         {
             // a data chunk cut short holds what is there
             const size_t left = _length - (at + 8u);
@@ -514,7 +606,8 @@ bool d_internal_wav(
 d_audio_facts
   WAV by its header, else MP3 by its frames.
 */
-bool d_audio_facts(
+bool
+d_audio_facts(
     const unsigned char*   _bytes,
     size_t                 _length,
     struct dj_audio_facts* _out
@@ -526,7 +619,9 @@ bool d_audio_facts(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     if (!_bytes)
     {
@@ -534,10 +629,16 @@ bool d_audio_facts(
     }
 
     // what it is not leaves no facts
-    if ( (!d_internal_wav(_bytes, _length, _out)) &&
-         (!d_internal_mp3(_bytes, _length, _out)) )
+    if ( (!d_internal_wav(_bytes,
+                          _length,
+                          _out)) &&
+         (!d_internal_mp3(_bytes,
+                          _length,
+                          _out)) )
     {
-        memset(_out, 0, sizeof(*_out));
+        memset(_out,
+               0,
+               sizeof(*_out));
 
         return false;
     }
@@ -549,7 +650,8 @@ bool d_audio_facts(
 d_audio_format_name
   "mp3", "wav", or "".
 */
-const char* d_audio_format_name(
+const char*
+d_audio_format_name(
     enum dj_audio_format _format
 )
 {

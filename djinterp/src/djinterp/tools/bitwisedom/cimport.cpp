@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              cimport.cpp
+* djinterp [tools]                                                   cimport.cpp
 *
 * C and C++ code read into a sheet.
 *   One pass over the tokens, comments included. Directives are read as
@@ -17,24 +17,29 @@
 * path:      /src/djinterp/tools/bitwisedom/cimport.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/cimport.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::max, std::min, std::find
-#include <cctype>     // std::isdigit, std::isspace
-#include <cstddef>    // std::size_t
-#include <map>        // std::map
-#include <set>        // std::set
-#include <utility>    // std::move
+#include <algorithm>    // std::max, std::min, std::find
+#include <cctype>       // std::isdigit, std::isspace
+#include <cstddef>      // std::size_t
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cenv.hpp>     // DCEnv, DCBranches
-#include <djinterp/tools/bitwisedom/clex.hpp>     // lex_c, decode_literal
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // format_literal, derive_guard
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // resolve
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
+                                                               // DCBranches
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // lex_c,
+                                                               // decode_literal
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // format_literal, derive_guard
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve
 
 
 namespace bitwisedom
@@ -586,8 +591,6 @@ private:
      *
      * @param[in] _options  the options.
      * @return the settings.
-     *
-     * The options' level and data model.
      */
     static
     DCSettings m_settings_of(
@@ -606,8 +609,6 @@ private:
      *
      * @param[in] _line  the line.
      * @param[in] _text  the note.
-     *
-     * A note, with the line it is about.
      */
     void m_note(
         int                _line,
@@ -2408,8 +2409,6 @@ private:
  * @param[in]  _group       the group's id.
  * @param[out] _prefix      receives the prefix.
  * @param[out] _suffix      receives the suffix.
- *
- * the prefix and suffix the names directly inside a group take.
  */
 void
 affixes_inside(
@@ -2456,9 +2455,6 @@ affixes_inside(
  *
  * @param[in,out] _row   the row given it.
  * @param[in]     _from  the row it comes from.
- *
- * one row's definition, given to another: everything that says what the symbol
- * is, not where it is or what it is called.
  */
 void
 take_definition(

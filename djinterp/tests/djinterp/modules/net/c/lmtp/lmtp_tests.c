@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 lmtp_tests.c
+* djinterp [net]                                                    lmtp_tests.c
 *
 * The section of net's LMTP tests: one DTest module, lmtp, with a test for
 * each case, in the order they build on each other. None needs a server:

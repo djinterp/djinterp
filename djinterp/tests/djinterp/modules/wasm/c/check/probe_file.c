@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                probe_file.c
+* djinterp [wasm]                                                   probe_file.c
 *
 * What a module alone can answer of files, sorting and errors. With the host
 * holding one file, named by D_WASM_CHECK_FILE (main): qsort keeps equal

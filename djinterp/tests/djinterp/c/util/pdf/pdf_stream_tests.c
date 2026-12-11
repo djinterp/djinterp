@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                       pdf_stream_tests.c
+* djinterp [utility]                                          pdf_stream_tests.c
 *
 *   The PDF writer on the output stream, from C, in DTest's C face
 * (modules/test/c/test_suite.h): the decimal-point ruling and save_to

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                             transform.hpp
+* djinterp [math]                                                  transform.hpp
 *
 * Transformation builders and homogeneous coordinates for the linear-algebra
 * subframework.

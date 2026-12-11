@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        smtp_tests_loopback.c
+* djinterp [net]                                           smtp_tests_loopback.c
 *
 * djinterp SMTP kernel tests - over loopback TCP.
 *   Live sessions: the client connects with d_smtp_client_connect to a
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -36,7 +36,7 @@
 //   variable: the run's certificates, and whether they and the engine are
 // there to test with.
 static struct dj_tests_net_pki g_pki;
-static bool                   g_pki_made = false;
+static bool                    g_pki_made = false;
 
 /*
 d_tests_smtp_loopback_setup
@@ -60,6 +60,7 @@ d_tests_smtp_loopback_teardown
 void
 d_tests_smtp_loopback_teardown(void)
 {
+    // the suite's certificates go with it
     if (g_pki_made)
     {
         d_tests_net_pki_remove(&g_pki);
@@ -81,17 +82,20 @@ struct dj_tests_smtp_server
     struct dj_smtp_server_handler handler;
     struct dj_tests_smtp_inbox    inbox;
     const struct dj_tls_context*  implicit;
-    const char*                  refusal;
-    unsigned int                 port;
+    const char*                   refusal;
+    unsigned int                  port;
     enum dj_smtp_error            result;
 };
 
-/*
-d_tests_smtp_serve_implicit
-  Implicit TLS: the handshake comes before the greeting (RFC 8314), and the
-session runs over the TLS session's view, which says close_notify as the
-session ends, where it still can.
-*/
+/**
+ * @brief Implicit TLS: the handshake comes before the greeting (RFC 8314), and
+ *        the session runs over the TLS session's view, which says close_notify
+ *        as the session ends, where it still can.
+ *
+ * @param[in,out] _server      the server.
+ * @param[in,out] _connection  the connection accepted.
+ * @return the session's result; D_SMTP_ERROR_TLS when the handshake fails.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_serve_implicit(
@@ -127,12 +131,14 @@ d_tests_smtp_serve_implicit(
     return result;
 }
 
-/*
-d_tests_smtp_serve_thread
-  Server thread: accepts one connection, and runs one session over it -
-in TLS from the first byte when asked, or none at all, only a refusal -
-then closes it.
-*/
+/**
+ * @brief Server thread: accepts one connection, and runs one session over it -
+ *        in TLS from the first byte when asked, or none at all, only a refusal
+ *        - then closes it.
+ *
+ * @param[in,out] _server  the server, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_smtp_serve_thread(
@@ -180,11 +186,14 @@ d_tests_smtp_serve_thread(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_smtp_server_start
-  Listens on a port of 127.0.0.1 the system chooses, and starts the server
-thread; false, with nothing left open, when either fails.
-*/
+/**
+ * @brief Listens on a port of 127.0.0.1 the system chooses, and starts the
+ *        server thread; false, with nothing left open, when either fails.
+ *
+ * @param[in,out] _server  the server.
+ * @param[out]    _thread  receives the thread.
+ * @return true when started; false, nothing left open, otherwise.
+ */
 static
 bool
 d_tests_smtp_server_start(
@@ -230,10 +239,12 @@ d_tests_smtp_server_start(
     return false;
 }
 
-/*
-d_tests_smtp_server_stop
-  Waits for the server thread, then closes its listener.
-*/
+/**
+ * @brief Waits for the server thread, then closes its listener.
+ *
+ * @param[in,out] _server  the server.
+ * @param[in]     _thread  the thread.
+ */
 static
 void
 d_tests_smtp_server_stop(
@@ -248,13 +259,19 @@ d_tests_smtp_server_stop(
     return;
 }
 
-/*
-d_tests_smtp_deliver
-  One client session against a started server: connect, authenticate when
-asked, send to two recipients, and quit. Returns the first error; `_client`
-is left closed, its reply and causes kept - by connect itself, when that
-is what fails, so callers see that it does.
-*/
+/**
+ * @brief One client session against a started server: connect, authenticate
+ *        when asked, send to two recipients, and quit.
+ *
+ * @param[out] _client        the client.
+ * @param[in]  _options       the client's options.
+ * @param[in]  _authenticate  whether it signs in.
+ * @param[in]  _message       the message's text.
+ * @return D_SMTP_OK; the first error otherwise.
+ *
+ * `_client` is left closed, its reply and causes kept - by connect itself, when
+ * that is what fails, so callers see that it does.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_deliver(
@@ -264,8 +281,8 @@ d_tests_smtp_deliver(
     const char*                          _message
 )
 {
-    static const char* const        RECIPIENTS[] = { "bob@example.com",
-                                                     "carol@example.com" };
+    static const char* const         RECIPIENTS[] = { "bob@example.com",
+                                                      "carol@example.com" };
     const struct dj_smtp_credentials credentials  = { .user   = "alice",
                                                      .secret = "s3cret" };
     const struct dj_smtp_envelope    envelope     =
@@ -274,6 +291,7 @@ d_tests_smtp_deliver(
         .recipients      = RECIPIENTS,
         .recipient_count = 2u
     };
+
     enum dj_smtp_error result = d_smtp_client_connect(_client,
                                                       _options);
 
@@ -308,10 +326,15 @@ d_tests_smtp_deliver(
     return result;
 }
 
-/*
-d_tests_smtp_options
-  Options for the server on `_port`, as c.example, with ten-second limits.
-*/
+/**
+ * @brief Options for the server on `_port`, as c.example, with ten-second
+ *        limits.
+ *
+ * @param[out] _options   the options.
+ * @param[in]  _port      the server's port.
+ * @param[in]  _security  the security asked.
+ * @param[in]  _tls       the context; NULL for none.
+ */
 static
 void
 d_tests_smtp_options(
@@ -346,12 +369,13 @@ d_tests_smtp_loopback(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST     = "loopback (plaintext)";
+    const char* const             TEST    = "loopback (plaintext)";
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread   = {0};
+    dj_thread_t                   thread  = {0};
 
+    // without TCP there is no loopback; noted as skipped
     if (!d_tcp_available())
     {
         return D_TESTS_NET_ASSERT(true,
@@ -362,6 +386,7 @@ d_tests_smtp_loopback(
 
     d_smtp_server_config_init(&server.config);
 
+    // no server, nothing to talk to
     if (!d_tests_smtp_server_start(&server,
                                    &thread))
     {
@@ -378,10 +403,10 @@ d_tests_smtp_loopback(
                          NULL);
 
     const enum dj_smtp_error sent = d_tests_smtp_deliver(
-                                       &client,
-                                       &options,
-                                       false,
-                                       "Subject: loop\r\n\r\n.dot\nend");
+                                        &client,
+                                        &options,
+                                        false,
+                                        "Subject: loop\r\n\r\n.dot\nend");
 
     d_tests_smtp_server_stop(&server,
                              thread);
@@ -400,13 +425,15 @@ d_tests_smtp_loopback(
                _suite);
 }
 
-/*
-d_tests_smtp_contexts
-  The run's two OpenSSL-family contexts: a server presenting the PKI's
-certificate for localhost and 127.0.0.1, and a client trusting the PKI's CA
-alone and checking names. False, with neither left to destroy, when either
-cannot be made.
-*/
+/**
+ * @brief The run's two OpenSSL-family contexts: a server presenting the PKI's
+ *        certificate for localhost and 127.0.0.1, and a client trusting the
+ *        PKI's CA alone and checking names.
+ *
+ * @param[out] _server  receives the server's context.
+ * @param[out] _client  receives the client's context.
+ * @return true when both are made; false, neither left to destroy, otherwise.
+ */
 static
 bool
 d_tests_smtp_contexts(
@@ -449,13 +476,21 @@ d_tests_smtp_contexts(
     return true;
 }
 
-/*
-d_tests_smtp_tls_round
-  One loopback session, by `_security` with the run's client context and
-`_name` to check, against a server that requires TLS and AUTH: in TLS from
-the first byte for implicit TLS, offering STARTTLS otherwise. The server's
-outcome is left in `_server`, and the client's in `_client`.
-*/
+/**
+ * @brief One loopback session, by `_security` with the run's client context and
+ *        `_name` to check, against a server that requires TLS and AUTH: in TLS
+ *        from the first byte for implicit TLS, offering STARTTLS otherwise.
+ *
+ * @param[in,out] _server    the server.
+ * @param[out]    _client    the client.
+ * @param[in]     _contexts  the run's contexts, the server's first.
+ * @param[in]     _security  the security asked.
+ * @param[in]     _name      the name the client checks.
+ * @return the client's result; D_SMTP_ERROR_TRANSPORT when the server cannot
+ *         start.
+ *
+ * The server's outcome is left in `_server`, and the client's in `_client`.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_tls_round(
@@ -466,10 +501,10 @@ d_tests_smtp_tls_round(
     const char*                  _name
 )
 {
-    const bool                   implicit = (_security ==
-                                             D_SMTP_SECURITY_TLS);
-    struct dj_smtp_client_options options = { .host = NULL };
-    dj_thread_t                  thread   = {0};
+    const bool                    implicit = (_security ==
+                                              D_SMTP_SECURITY_TLS);
+    struct dj_smtp_client_options options  = { .host = NULL };
+    dj_thread_t                   thread   = {0};
 
     memset(&_server->inbox,
            0,
@@ -481,6 +516,7 @@ d_tests_smtp_tls_round(
     _server->config.require_auth = true;
     _server->implicit            = (implicit) ? &_contexts[0] : NULL;
 
+    // no server, nothing to talk to
     if (!d_tests_smtp_server_start(_server,
                                    &thread))
     {
@@ -518,11 +554,11 @@ d_tests_smtp_loopback_tls(
     struct dj_test_suite* _suite
 )
 {
-    const char* const          TEST        = "loopback (TLS)";
+    const char* const           TEST        = "loopback (TLS)";
     struct dj_tests_smtp_server server      = { .implicit = NULL };
     struct dj_tls_context       contexts[2] = { { .engine = NULL } };
     struct dj_smtp_client       client      = { .utf8 = false };
-    bool                       result      = true;
+    bool                        result      = true;
 
     if (!g_pki_made)
     {
@@ -545,11 +581,11 @@ d_tests_smtp_loopback_tls(
     d_smtp_client_init(&client);
 
     const enum dj_smtp_error starttls = d_tests_smtp_tls_round(
-                                           &server,
-                                           &client,
-                                           contexts,
-                                           D_SMTP_SECURITY_STARTTLS,
-                                           "localhost");
+                                            &server,
+                                            &client,
+                                            contexts,
+                                            D_SMTP_SECURITY_STARTTLS,
+                                            "localhost");
 
     result = D_TESTS_NET_ASSERT(
                  ( (starttls == D_SMTP_OK)       &&
@@ -564,11 +600,11 @@ d_tests_smtp_loopback_tls(
                  _suite) && result;
 
     const enum dj_smtp_error implicit = d_tests_smtp_tls_round(
-                                           &server,
-                                           &client,
-                                           contexts,
-                                           D_SMTP_SECURITY_TLS,
-                                           NULL);
+                                            &server,
+                                            &client,
+                                            contexts,
+                                            D_SMTP_SECURITY_TLS,
+                                            NULL);
 
     result = D_TESTS_NET_ASSERT( ( (implicit == D_SMTP_OK)      &&
                                    (server.result == D_SMTP_OK) &&
@@ -596,11 +632,11 @@ d_tests_smtp_loopback_mismatch(
     struct dj_test_suite* _suite
 )
 {
-    const char* const          TEST        = "loopback (wrong name)";
+    const char* const           TEST        = "loopback (wrong name)";
     struct dj_tests_smtp_server server      = { .implicit = NULL };
     struct dj_tls_context       contexts[2] = { { .engine = NULL } };
     struct dj_smtp_client       client      = { .utf8 = false };
-    bool                       refused     = true;
+    bool                        refused     = true;
 
     if (!g_pki_made)
     {
@@ -626,12 +662,12 @@ d_tests_smtp_loopback_mismatch(
     for (size_t i = 0; i < 2u; ++i)
     {
         const enum dj_smtp_error sent = d_tests_smtp_tls_round(
-                                           &server,
-                                           &client,
-                                           contexts,
-                                           (i == 1u) ? D_SMTP_SECURITY_TLS
-                                                     : D_SMTP_SECURITY_STARTTLS,
-                                           "wrong.example");
+            &server,
+            &client,
+            contexts,
+            (i == 1u) ? D_SMTP_SECURITY_TLS
+                      : D_SMTP_SECURITY_STARTTLS,
+            "wrong.example");
 
         refused = ( (sent == D_SMTP_ERROR_TLS)                &&
                     (client.tls_status == D_TLS_ERROR_VERIFY) &&
@@ -665,11 +701,11 @@ d_tests_smtp_loopback_policy(
     struct dj_test_suite* _suite
 )
 {
-    const char* const          TEST        = "loopback (TLS policy)";
+    const char* const           TEST        = "loopback (TLS policy)";
     struct dj_tests_smtp_server server      = { .implicit = NULL };
     struct dj_tls_context       contexts[2] = { { .engine = NULL } };
     struct dj_smtp_client       client      = { .utf8 = false };
-    bool                       result      = true;
+    bool                        result      = true;
 
     if (!g_pki_made)
     {
@@ -692,11 +728,11 @@ d_tests_smtp_loopback_policy(
     d_smtp_client_init(&client);
 
     const enum dj_smtp_error optional = d_tests_smtp_tls_round(
-                                           &server,
-                                           &client,
-                                           contexts,
-                                           D_SMTP_SECURITY_STARTTLS_OPTIONAL,
-                                           "localhost");
+                                            &server,
+                                            &client,
+                                            contexts,
+                                            D_SMTP_SECURITY_STARTTLS_OPTIONAL,
+                                            "localhost");
 
     result = D_TESTS_NET_ASSERT( ( (optional == D_SMTP_OK)      &&
                                    (server.result == D_SMTP_OK) &&
@@ -706,11 +742,11 @@ d_tests_smtp_loopback_policy(
                                  _suite) && result;
 
     const enum dj_smtp_error plain = d_tests_smtp_tls_round(
-                                        &server,
-                                        &client,
-                                        contexts,
-                                        D_SMTP_SECURITY_NONE,
-                                        "localhost");
+                                         &server,
+                                         &client,
+                                         contexts,
+                                         D_SMTP_SECURITY_NONE,
+                                         "localhost");
 
     result = D_TESTS_NET_ASSERT( ( (plain == D_SMTP_ERROR_INSECURE) &&
                                    (!client.secure)                 &&
@@ -724,11 +760,13 @@ d_tests_smtp_loopback_policy(
     return result;
 }
 
-/*
-d_tests_smtp_refused_connect
-  Whether connect refuses `_options` as an invalid argument before opening
-anything, leaving the client closed.
-*/
+/**
+ * @brief Whether connect refuses `_options` as an invalid argument before
+ *        opening anything, leaving the client closed.
+ *
+ * @param[in] _options  the options.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_connect(
@@ -750,20 +788,24 @@ d_tests_smtp_refused_connect(
 //   struct: what one set of options connect must refuse differs in.
 struct dj_tests_smtp_bad_options
 {
-    const char*                 host;
-    unsigned int                port;
+    const char*                  host;
+    unsigned int                 port;
     enum dj_smtp_security        security;
     const struct dj_tls_context* tls;
 };
 
-/*
-d_tests_smtp_refused_options
-  Every option connect refuses, one at a time: no host, an empty one, one
-too long; a port past 65535; a mode past TLS; modes that need TLS without
-a context, or with one never made; a server's context; and a context that
-checks names with only a malformed host to check. And no client, or no
-options.
-*/
+/**
+ * @brief Every option connect refuses, one at a time: no host, an empty one,
+ *        one too long; a port past 65535; a mode past TLS; modes that need TLS
+ *        without a context, or with one never made; a server's context; and a
+ *        context that checks names with only a malformed host to check.
+ *
+ * @param[in] _server  the server's context.
+ * @param[in] _client  the client's context.
+ * @return true when every one was refused; false otherwise.
+ *
+ * And no client, or no options.
+ */
 static
 bool
 d_tests_smtp_refused_options(
@@ -771,8 +813,9 @@ d_tests_smtp_refused_options(
     const struct dj_tls_context* _client
 )
 {
-    static char                           long_host[D_NET_HOST_MAX + 2u] =
+    static char long_host[D_NET_HOST_MAX + 2u] =
         { 0 };
+
     const struct dj_tls_context            empty   = { .engine = NULL };
     const struct dj_tests_smtp_bad_options BAD[]   =
     {
@@ -789,7 +832,7 @@ d_tests_smtp_refused_options(
         { "not a host", 25u,    D_SMTP_SECURITY_STARTTLS,          _client }
     };
     struct dj_smtp_client_options          options = { .host = NULL };
-    bool                                  refused = true;
+    bool                                   refused = true;
 
     memset(long_host,
            'a',
@@ -831,15 +874,15 @@ d_tests_smtp_connect_arguments(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST        =
+    const char* const             TEST        =
         "d_smtp_client_connect (arguments)";
     struct dj_tests_net_toy       toys[2]     = { { .alerts = false } };
     struct dj_tls_context         contexts[2] = { { .engine = NULL } };
     struct dj_tests_net_peer*     peer        = d_tests_smtp_peer("220 x\r\n");
     struct dj_smtp_client_options options     = { .host = NULL };
     struct dj_smtp_client         client      = { .utf8 = false };
-    bool                         result      = true;
-    const bool                   made        =
+    bool                          result      = true;
+    const bool                    made        =
         ( (peer) &&
           (d_tests_smtp_toy_pair(contexts,
                                  toys,
@@ -884,18 +927,19 @@ d_tests_smtp_connect_arguments(
     return result;
 }
 
-/*
-d_tests_smtp_free_port
-  A port on 127.0.0.1 nothing listens on: one the system chose for a
-listener, which is then closed. 0 when none could be had.
-*/
+/**
+ * @brief A port on 127.0.0.1 nothing listens on: one the system chose for a
+ *        listener, which is then closed.
+ *
+ * @return the port; 0 when none could be had.
+ */
 static
 unsigned int
 d_tests_smtp_free_port(void)
 {
     struct dj_tcp_listener listener = { .protocol = D_NET_PROTOCOL_TCP };
     struct dj_net_endpoint endpoint = { .port = 0 };
-    unsigned int          port     = 0u;
+    unsigned int           port     = 0u;
 
     d_net_endpoint_init(&endpoint);
     memcpy(endpoint.host,
@@ -919,20 +963,21 @@ d_tests_smtp_free_port(void)
     return port;
 }
 
-/*
-d_tests_smtp_refused_port
-  A client whose last session was refused, and whose TLS had failed, then
-connects where nothing listens: CONNECT, the refusal kept as the cause,
-and the earlier session's reply and status forgotten.
-*/
+/**
+ * @brief A client whose last session was refused, and whose TLS had failed,
+ *        then connects where nothing listens: CONNECT, the refusal kept as the
+ *        cause, and the earlier session's reply and status forgotten.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_port(void)
 {
-    struct dj_tests_net_peer*     peer = d_tests_smtp_peer("554 no\r\n");
+    struct dj_tests_net_peer*     peer      = d_tests_smtp_peer("554 no\r\n");
     struct dj_smtp_client_options options   = { .host = NULL };
     struct dj_smtp_client         client    = { .utf8 = false };
-    bool                         forgotten = false;
+    bool                          forgotten = false;
 
     d_smtp_client_init(&client);
     d_tests_smtp_options(&options,
@@ -967,12 +1012,16 @@ d_tests_smtp_refused_port(void)
     return forgotten;
 }
 
-/*
-d_tests_smtp_policy_round
-  One session against a plaintext server, by `_security` with a toy client
-context: STARTTLS required must fail closed, UNSUPPORTED, while STARTTLS
-optional goes on in plaintext and delivers.
-*/
+/**
+ * @brief One session against a plaintext server, by `_security` with a toy
+ *        client context: STARTTLS required must fail closed, UNSUPPORTED, while
+ *        STARTTLS optional goes on in plaintext and delivers.
+ *
+ * @param[in] _security  the security asked.
+ * @param[in] _tls       the toy client's context.
+ * @param[in] _expected  the result expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_policy_round(
@@ -984,7 +1033,7 @@ d_tests_smtp_policy_round(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread   = {0};
+    dj_thread_t                   thread  = {0};
 
     d_smtp_server_config_init(&server.config);
     server.config.allow_insecure_auth = true;
@@ -1018,12 +1067,14 @@ d_tests_smtp_policy_round(
                                 : D_SMTP_ERROR_CLOSED)) );
 }
 
-/*
-d_tests_smtp_refused_greeting
-  A server that answers a connection with 554 and nothing more: connect,
-by STARTTLS with `_tls`, must report REJECTED, the 554 kept and the client
-closed, before anything is made of STARTTLS.
-*/
+/**
+ * @brief A server that answers a connection with 554 and nothing more: connect,
+ *        by STARTTLS with `_tls`, must report REJECTED, the 554 kept and the
+ *        client closed, before anything is made of STARTTLS.
+ *
+ * @param[in] _tls  the client's context.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_greeting(
@@ -1033,7 +1084,7 @@ d_tests_smtp_refused_greeting(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread   = {0};
+    dj_thread_t                   thread  = {0};
 
     d_smtp_server_config_init(&server.config);
     server.refusal = "554 5.3.2 Not now\r\n";
@@ -1080,11 +1131,12 @@ d_tests_smtp_connect_failures(
     struct dj_test_suite* _suite
 )
 {
-    const char* const      TEST   = "d_smtp_client_connect (failures)";
+    const char* const       TEST   = "d_smtp_client_connect (failures)";
     struct dj_tests_net_toy toy    = { .create_status = D_TLS_OK };
     struct dj_tls_context   tls    = { .engine = NULL };
-    bool                   result = true;
+    bool                    result = true;
 
+    // without TCP there is no connect to fail; noted as skipped
     if (!d_tcp_available())
     {
         return D_TESTS_NET_ASSERT(true,
@@ -1135,11 +1187,13 @@ d_tests_smtp_connect_failures(
     return result;
 }
 
-/*
-d_tests_smtp_taken
-  Whether connect takes `_options`, whatever then becomes of the connection,
-rather than refusing them; the client is closed after.
-*/
+/**
+ * @brief Whether connect takes `_options`, whatever then becomes of the
+ *        connection, rather than refusing them; the client is closed after.
+ *
+ * @param[in] _options  the options.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_taken(
@@ -1158,14 +1212,18 @@ d_tests_smtp_taken(
     return (result != D_SMTP_ERROR_INVALID_ARGUMENT);
 }
 
-/*
-d_tests_smtp_lenient
-  Whether connect takes four sets of options it might be thought to refuse:
-plaintext with a server's context, `_server`, which it ignores; STARTTLS
-optional with none; port 65535; and a host of D_NET_HOST_MAX characters,
-which no one can find. All but the third go to `_port`, where nothing
-listens.
-*/
+/**
+ * @brief Whether connect takes four sets of options it might be thought to
+ *        refuse: plaintext with a server's context, `_server`, which it
+ *        ignores; STARTTLS optional with none; port 65535; and a host of
+ *        D_NET_HOST_MAX characters, which no one can find.
+ *
+ * @param[in] _port    a port nothing listens on.
+ * @param[in] _server  a server's context.
+ * @return true if so; false otherwise.
+ *
+ * All but the third go to `_port`, where nothing listens.
+ */
 static
 bool
 d_tests_smtp_lenient(
@@ -1173,7 +1231,8 @@ d_tests_smtp_lenient(
     const struct dj_tls_context* _server
 )
 {
-    static char                  longest[D_NET_HOST_MAX + 1u] = { 0 };
+    static char longest[D_NET_HOST_MAX + 1u] = { 0 };
+
     struct dj_smtp_client_options options = { .host = NULL };
 
     memset(longest,
@@ -1204,12 +1263,15 @@ d_tests_smtp_lenient(
              (d_tests_smtp_taken(&options)) );
 }
 
-/*
-d_tests_smtp_insecure_round
-  One session against a plaintext server that allows AUTH in the clear,
-from a client whose options allow it, or not: allowed, alice signs in and
-delivers; not, the client will not send her secret, INSECURE.
-*/
+/**
+ * @brief One session against a plaintext server that allows AUTH in the clear,
+ *        from a client whose options allow it, or not: allowed, alice signs in
+ *        and delivers; not, the client will not send her secret, INSECURE.
+ *
+ * @param[in] _allowed   whether the options allow AUTH in the clear.
+ * @param[in] _expected  the result expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_insecure_round(
@@ -1220,7 +1282,7 @@ d_tests_smtp_insecure_round(
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread   = {0};
+    dj_thread_t                   thread  = {0};
 
     d_smtp_server_config_init(&server.config);
     server.config.allow_insecure_auth = true;
@@ -1251,10 +1313,12 @@ d_tests_smtp_insecure_round(
                                         : 0u)) );
 }
 
-/*
-d_tests_smtp_defaults_are
-  Whether `_options` hold d_smtp_client_options_init's defaults.
-*/
+/**
+ * @brief Whether `_options` hold d_smtp_client_options_init's defaults.
+ *
+ * @param[in] _options  the options.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_defaults_are(
@@ -1290,11 +1354,11 @@ d_tests_smtp_connect_options(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST     = "d_smtp_client_connect (options)";
+    const char* const             TEST     = "d_smtp_client_connect (options)";
     struct dj_tests_net_toy       toy      = { .create_status = D_TLS_OK };
     struct dj_tls_context         server   = { .engine = NULL };
     struct dj_smtp_client_options defaults = { .host = "set" };
-    const unsigned int           port     = d_tests_smtp_free_port();
+    const unsigned int            port     = d_tests_smtp_free_port();
 
     d_smtp_client_options_init(&defaults);
     d_smtp_client_options_init(NULL);
@@ -1353,11 +1417,15 @@ struct dj_tests_smtp_placed
     const char*             local;  // its address
 };
 
-/*
-d_tests_smtp_placed_read
-  Reading the placed connection, which is closed: nothing, and
-D_NET_ERROR_CLOSED.
-*/
+/**
+ * @brief Reading the placed connection, which is closed: nothing, and
+ *        D_NET_ERROR_CLOSED.
+ *
+ * @param[in]  _connection  the placed connection.
+ * @param[out] _buffer      receives nothing.
+ * @param[in]  _size        how many bytes, at most.
+ * @return nothing read, and D_NET_ERROR_CLOSED.
+ */
 static
 struct dj_net_io_result
 d_tests_smtp_placed_read(
@@ -1374,11 +1442,15 @@ d_tests_smtp_placed_read(
                                 D_NET_ERROR_CLOSED);
 }
 
-/*
-d_tests_smtp_placed_write
-  Writing to the placed connection, which is closed: nothing, and
-D_NET_ERROR_CLOSED.
-*/
+/**
+ * @brief Writing to the placed connection, which is closed: nothing, and
+ *        D_NET_ERROR_CLOSED.
+ *
+ * @param[in] _connection  the placed connection.
+ * @param[in] _data        the bytes.
+ * @param[in] _size        how many.
+ * @return nothing written, and D_NET_ERROR_CLOSED.
+ */
 static
 struct dj_net_io_result
 d_tests_smtp_placed_write(
@@ -1395,10 +1467,12 @@ d_tests_smtp_placed_write(
                                 D_NET_ERROR_CLOSED);
 }
 
-/*
-d_tests_smtp_placed_open
-  The placed connection says it is always open.
-*/
+/**
+ * @brief Whether the placed connection is open: it says it always is.
+ *
+ * @param[in] _connection  the placed connection.
+ * @return true, always.
+ */
 static
 bool
 d_tests_smtp_placed_open(
@@ -1410,10 +1484,11 @@ d_tests_smtp_placed_open(
     return true;
 }
 
-/*
-d_tests_smtp_placed_close
-  Closing the placed connection does nothing.
-*/
+/**
+ * @brief Closing the placed connection does nothing.
+ *
+ * @param[in,out] _connection  the connection.
+ */
 static
 void
 d_tests_smtp_placed_close(
@@ -1425,10 +1500,13 @@ d_tests_smtp_placed_close(
     return;
 }
 
-/*
-d_tests_smtp_placed_local
-  The connection's address, on port 25.
-*/
+/**
+ * @brief The connection's address, on port 25.
+ *
+ * @param[in]  _connection  the placed connection.
+ * @param[out] _out         receives the address.
+ * @return true, always.
+ */
 static
 bool
 d_tests_smtp_placed_local(
@@ -1467,11 +1545,13 @@ static const struct dj_net_connection_vtable PLACED_OPERATIONS =
     NULL
 };
 
-/*
-d_tests_smtp_fqdn
-  This machine's name when it is fully qualified and valid in EHLO, which
-d_smtp_client_identity prefers to any address; "" otherwise.
-*/
+/**
+ * @brief This machine's name when it is fully qualified and valid in EHLO,
+ *        which d_smtp_client_identity prefers to any address; "" otherwise.
+ *
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ */
 static
 void
 d_tests_smtp_fqdn(
@@ -1501,12 +1581,16 @@ d_tests_smtp_fqdn(
     return;
 }
 
-/*
-d_tests_smtp_identity_is
-  The identity found for a connection placed at `_local` - or one that
-knows no address, for NULL - must be this machine's fully qualified name
-if it has one, and otherwise `_literal`, or UNSUPPORTED for NULL.
-*/
+/**
+ * @brief The identity found for a connection placed at `_local` - or one that
+ *        knows no address, for NULL - must be this machine's fully qualified
+ *        name if it has one, and otherwise `_literal`, or UNSUPPORTED for NULL.
+ *
+ * @param[in] _local    the connection's local address; NULL for one that knows
+ *                      none.
+ * @param[in] _literal  the address literal expected without a name.
+ * @return true when it is; false otherwise.
+ */
 static
 bool
 d_tests_smtp_identity_is(
@@ -1514,14 +1598,15 @@ d_tests_smtp_identity_is(
     const char* _literal
 )
 {
-    char                       fqdn[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
-    char                       text[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
+    char fqdn[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
+    char text[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
+
     struct dj_smtp_buffer       found  = { .data     = text,
                                           .capacity = sizeof(text),
                                           .length   = 0 };
     struct dj_tests_smtp_placed placed = { .local = _local };
     struct dj_tests_net_mock    mock   = { .input = NULL };
-    const char*                wanted = NULL;
+    const char*                 wanted = NULL;
 
     d_tests_smtp_fqdn(fqdn,
                       sizeof(fqdn));
@@ -1542,20 +1627,22 @@ d_tests_smtp_identity_is(
                         (text[0] == '\0') );
 }
 
-/*
-d_tests_smtp_identity_said
-  A session connected without an identity says the one found for its end
-of the connection, 127.0.0.1, to the server.
-*/
+/**
+ * @brief A session connected without an identity says the one found for its end
+ *        of the connection, 127.0.0.1, to the server.
+ *
+ * @return true when it was; false otherwise.
+ */
 static
 bool
 d_tests_smtp_identity_said(void)
 {
-    char                         fqdn[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
+    char fqdn[D_SMTP_DOMAIN_MAX + 1u] = { 0 };
+
     struct dj_tests_smtp_server   server  = { .implicit = NULL };
     struct dj_smtp_client_options options = { .host = NULL };
     struct dj_smtp_client         client  = { .utf8 = false };
-    dj_thread_t                  thread   = {0};
+    dj_thread_t                   thread  = {0};
 
     d_tests_smtp_fqdn(fqdn,
                       sizeof(fqdn));
@@ -1604,13 +1691,13 @@ d_tests_smtp_identity(
     struct dj_test_suite* _suite
 )
 {
-    const char* const    TEST     = "d_smtp_client_identity";
-    char                 tiny[4]  = { 0 };
-    struct dj_smtp_buffer small    = { .data     = tiny,
-                                      .capacity = sizeof(tiny),
-                                      .length   = 0 };
-    struct dj_tests_smtp_placed placed = { .local = "192.0.2.7" };
-    bool                 result   = true;
+    const char* const           TEST    = "d_smtp_client_identity";
+    char                        tiny[4] = { 0 };
+    struct dj_smtp_buffer       small   = { .data     = tiny,
+                                           .capacity = sizeof(tiny),
+                                           .length   = 0 };
+    struct dj_tests_smtp_placed placed  = { .local = "192.0.2.7" };
+    bool                        result  = true;
 
     (void)d_net_connection_init(&placed.base,
                                 &PLACED_OPERATIONS);

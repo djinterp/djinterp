@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             desc_gen_cpp.c
+* djinterp [tools]                                                desc_gen_cpp.c
 *
 *   desc_gen's C++, as gen_desc.py wrote it: the feature layout as types
 * (desc_layout.hpp) - a type for each dimension with its values, a tag for

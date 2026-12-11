@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_transfer.h
+* djinterp [net]                                                  ftp_transfer.h
 *
 * FTP transfer parameters and ASCII line-ending conversion.
 *   TYPE, STRU, and MODE arguments (RFC 959 3.1 and 3.4) in both directions,
@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_transfer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_transfer.c.
 D_EXTERN_C_BEGIN
 
@@ -123,7 +123,7 @@ struct dj_ftp_type
 {
     enum dj_ftp_data_type      data_type;  // A, E, I, or L
     enum dj_ftp_format_control format;     // A and E only; NONE omits it
-    unsigned                  byte_size;  // L only: bits per byte, 1-255
+    unsigned                   byte_size;  // L only: bits per byte, 1-255
 };
 
 // 2.1.4
@@ -201,14 +201,30 @@ d_ftp_type_parse(
 
 // 3.2    Parameter codes
 //------------------------------------------------------------------------------
-// Single-letter STRU and MODE arguments, read case-insensitively. Each
+// single-letter STRU and MODE arguments, read case-insensitively. Each
 // returns false, leaving `_out` untouched, for an unknown code.
+/**
+ * @brief Reads a STRU argument, in any case.
+ *
+ * @param[in]  _code  the single-letter code.
+ * @param[out] _out   the structure, written only on success.
+ * @return true if the code is known; false, leaving `_out` untouched,
+ *         otherwise.
+ */
 bool
 d_ftp_structure_from_code(
     char                   _code,
     enum dj_ftp_structure* _out
 );
 
+/**
+ * @brief Reads a MODE argument, in any case.
+ *
+ * @param[in]  _code  the single-letter code.
+ * @param[out] _out   the transfer mode, written only on success.
+ * @return true if the code is known; false, leaving `_out` untouched,
+ *         otherwise.
+ */
 bool
 d_ftp_mode_from_code(
     char                       _code,

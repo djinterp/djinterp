@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_object.h
+* djinterp [desc]                                                  desc_object.h
 *
 *   desc's root in C (T1, DS50 C): dj_desc_object, what every desc object with
 * an identity begins with - a language, a session, a lexicon, a receiver, a

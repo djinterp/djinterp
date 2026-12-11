@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_open.c
+* djinterp [filesys]                                           file_tests_open.c
 *
 *   II. Streams (file_open) - opening, reopening, and closing FILE* streams.
 * Success paths exercise the standard fixture and staged siblings; the Annex K

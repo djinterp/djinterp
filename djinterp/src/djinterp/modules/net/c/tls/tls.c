@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                        tls.c
+* djinterp [net]                                                           tls.c
 *
 * Implementation of the shared TLS kernel declared in tls.h.
 *   Pure computation over caller-owned memory - names, ALPN lists, PEM,
@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tls/tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // corresponding header
 // std
@@ -30,11 +30,15 @@
 // 1.  TEXT AND BYTE HELPERS
 //==============================================================================
 
-/*
-d_internal_tls_text
-  Builds a text span. Exists so every span in this file is spelled one way, and
-so a zero-length span never carries arithmetic on a NULL base.
-*/
+/**
+ * @brief Builds a text span, never with arithmetic on a NULL base.
+ *
+ * @param[in] _data    the characters.
+ * @param[in] _length  how many.
+ * @return the span.
+ *
+ * Every span in this file is spelled this one way.
+ */
 static
 struct dj_pack_text
 d_internal_tls_text(
@@ -47,10 +51,13 @@ d_internal_tls_text(
     return text;
 }
 
-/*
-d_internal_tls_bytes
-  Builds a byte span, for the same reasons as d_internal_tls_text.
-*/
+/**
+ * @brief Builds a byte span, as d_internal_tls_text() builds a text span.
+ *
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return the span.
+ */
 static
 struct dj_pack_bytes
 d_internal_tls_bytes(
@@ -63,12 +70,13 @@ d_internal_tls_bytes(
     return bytes;
 }
 
-/*
-d_internal_tls_text_ok
-  A span is usable when it has storage or is empty. A NULL base with a non-zero
-length is a caller bug, and every public entry point rejects it here rather
-than dereferencing it later.
-*/
+/**
+ * @brief Whether a text span is usable: it has storage, or is empty.
+ *
+ * @param[in] _text  the span.
+ * @return true if it is; false for a NULL base with a length, a caller's bug
+ *         that every public entry point rejects here.
+ */
 static
 bool
 d_internal_tls_text_ok(
@@ -79,10 +87,12 @@ d_internal_tls_text_ok(
              (_text.length == 0) );
 }
 
-/*
-d_internal_tls_bytes_ok
-  The byte-span counterpart of d_internal_tls_text_ok.
-*/
+/**
+ * @brief Whether a byte span is usable: it has storage, or is empty.
+ *
+ * @param[in] _bytes  the span.
+ * @return true if it is; false for a NULL base with a size.
+ */
 static
 bool
 d_internal_tls_bytes_ok(
@@ -93,17 +103,20 @@ d_internal_tls_bytes_ok(
              (_bytes.size == 0) );
 }
 
-/*
-d_internal_tls_strip_dot
-  Drops one trailing dot: "example.com." and "example.com" name the same host.
-Only one, so "example.com.." stays malformed.
-*/
+/**
+ * @brief Drops one trailing dot from a host name.
+ *
+ * @param[in] _host  the name.
+ * @return the name without it; "example.com." and "example.com" name the same
+ *         host, and "example.com.." stays malformed.
+ */
 static
 struct dj_pack_text
 d_internal_tls_strip_dot(
     struct dj_pack_text _host
 )
 {
+    // a fully qualified name's root dot is no part of the name
     if ( (_host.length > 0) &&
          (_host.data[_host.length - 1] == '.') )
     {
@@ -114,11 +127,14 @@ d_internal_tls_strip_dot(
     return _host;
 }
 
-/*
-d_internal_tls_find
-  The index of the first occurrence of the NUL-terminated _needle in _text at
-or after _from, or _text.length when there is none.
-*/
+/**
+ * @brief Finds a NUL-terminated needle in a text, at or after an index.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _from    where to start.
+ * @param[in] _needle  the needle.
+ * @return its index; the text's length when it is not there.
+ */
 static
 size_t
 d_internal_tls_find(
@@ -129,6 +145,7 @@ d_internal_tls_find(
 {
     const size_t length = strlen(_needle);
 
+    // a needle longer than the text is nowhere in it
     if (length > _text.length)
     {
         return _text.length;
@@ -152,11 +169,15 @@ d_internal_tls_find(
 // 2.  OUTPUT HELPERS
 //==============================================================================
 
-/*
-d_internal_tls_out_args_ok
-  The two-call protocol's argument check, shared by every producer: a size
-pointer is mandatory, and a NULL buffer is only legal with zero capacity.
-*/
+/**
+ * @brief Checks a producer's arguments under the two-call protocol.
+ *
+ * @param[in] _out       the buffer.
+ * @param[in] _capacity  its size.
+ * @param[in] _out_size  where the size needed goes.
+ * @return true if `_out_size` is set and `_out` is NULL only with zero
+ *         capacity; false otherwise.
+ */
 static
 bool
 d_internal_tls_out_args_ok(
@@ -215,11 +236,15 @@ d_internal_tls_out_check(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_put
-  Appends _length bytes at *_pos. Callers have already sized the destination
-through d_internal_tls_out_check.
-*/
+/**
+ * @brief Appends bytes to a destination already sized by
+ *        d_internal_tls_out_check().
+ *
+ * @param[out]    _out     the destination.
+ * @param[in,out] _pos     where to write; moved past the bytes.
+ * @param[in]     _data    the bytes.
+ * @param[in]     _length  how many.
+ */
 static
 void
 d_internal_tls_put(
@@ -229,6 +254,7 @@ d_internal_tls_put(
     size_t      _length
 )
 {
+    // nothing to copy is no copy
     if (_length > 0)
     {
         memcpy(_out + *_pos,
@@ -254,6 +280,7 @@ d_tls_error_name(
     enum dj_tls_error _error
 )
 {
+    // each error's own name
     switch (_error)
     {
         case D_TLS_OK:                     return "OK";
@@ -316,6 +343,7 @@ d_tls_error_to_net(
     enum dj_tls_error _error
 )
 {
+    // each TLS error to the net error that means the same
     switch (_error)
     {
         case D_TLS_OK:
@@ -372,14 +400,14 @@ D_STATIC_ASSERT((int)D_TLS_BACKEND_SCHANNEL == D_ENV_TLS_BACKEND_SCHANNEL,
                 "dj_tls_backend: SCHANNEL drifted from env_tls.h");
 D_STATIC_ASSERT( (int)D_TLS_BACKEND_SECURETRANSPORT ==
                  D_ENV_TLS_BACKEND_SECURETRANSPORT,
-                "dj_tls_backend: SECURETRANSPORT drifted from env_tls.h");
+                 "dj_tls_backend: SECURETRANSPORT drifted from env_tls.h");
 
 // dj_internal_tls_alert_entry
 //   struct: one alert's RFC name and what it means for a session.
 struct dj_internal_tls_alert_entry
 {
-    int32_t          alert;
-    const char*      name;
+    int32_t           alert;
+    const char*       name;
     enum dj_tls_error status;
 };
 
@@ -459,10 +487,12 @@ static const struct dj_internal_tls_alert_entry d_internal_tls_alerts[] =
       D_TLS_ERROR_HANDSHAKE }
 };
 
-/*
-d_internal_tls_alert_find
-  The table entry for an alert value, or NULL for an unassigned one.
-*/
+/**
+ * @brief Finds an alert's table entry.
+ *
+ * @param[in] _alert  the alert's number.
+ * @return the entry, static; NULL for an unassigned one.
+ */
 static
 const struct dj_internal_tls_alert_entry*
 d_internal_tls_alert_find(
@@ -493,6 +523,7 @@ d_tls_version_name(
     enum dj_tls_version _version
 )
 {
+    // each version's protocol name
     switch (_version)
     {
         case D_TLS_VERSION_SSL3:   return "SSLv3";
@@ -532,11 +563,16 @@ d_tls_version_is_deprecated(
              ((int)_version < (int)D_TLS_VERSION_TLS1_2) );
 }
 
-/*
-d_internal_tls_version_digits
-  The digits that end a version name, from `_pos`: the major digit, then,
-optionally, a dot or an underscore and the minor digit, and nothing after.
-*/
+/**
+ * @brief Reads the digits that end a version name: the major, then optionally a
+ *        dot or underscore and the minor, and nothing after.
+ *
+ * @param[in]  _name   the name.
+ * @param[in]  _pos    where the digits start.
+ * @param[out] _major  the major digit.
+ * @param[out] _minor  the minor digit, or -1 for none.
+ * @return true if read; false otherwise.
+ */
 static
 bool
 d_internal_tls_version_digits(
@@ -586,10 +622,10 @@ d_tls_version_from_name(
 )
 {
     struct dj_pack_text name  = { NULL, 0 };
-    bool               ssl   = false;
-    size_t             pos   = 0;
-    int                major = 0;
-    int                minor = 0;
+    bool                ssl   = false;
+    size_t              pos   = 0;
+    int                 major = 0;
+    int                 minor = 0;
 
     // parameter validation
     if (!d_internal_tls_text_ok(_name))
@@ -715,6 +751,7 @@ d_tls_alert_error(
 {
     const struct dj_internal_tls_alert_entry* entry = NULL;
 
+    // no alert, no failure
     if (_alert == D_TLS_ALERT_NONE)
     {
         return D_TLS_OK;
@@ -762,16 +799,18 @@ static const struct dj_internal_tls_flag_entry d_internal_tls_flags[] =
 #define D_INTERNAL_TLS_FLAG_COUNT                                              \
     (sizeof(d_internal_tls_flags) / sizeof(d_internal_tls_flags[0]))
 
-/*
-d_internal_tls_flags_known
-  The union of every assigned flag bit.
-*/
+/**
+ * @brief The union of every flag bit assigned.
+ *
+ * @return the bits.
+ */
 static
 uint32_t
 d_internal_tls_flags_known(void)
 {
     uint32_t known = 0;
 
+    // every flag this version knows
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
         known |= d_internal_tls_flags[i].flag;
@@ -819,11 +858,13 @@ d_tls_verify_flag_name(
     return NULL;
 }
 
-/*
-d_internal_tls_verify_measure
-  The length of the description of an already folded set: "ok" for none, else
-each phrase, with a separator before all but the first.
-*/
+/**
+ * @brief Measures the description of a folded set of verification flags.
+ *
+ * @param[in] _flags  the flags.
+ * @return the length: "ok" for none, else each phrase, with a separator before
+ *         all but the first.
+ */
 static
 size_t
 d_internal_tls_verify_measure(
@@ -837,6 +878,7 @@ d_internal_tls_verify_measure(
     {
         if ((_flags & d_internal_tls_flags[i].flag) != 0)
         {
+            // a separator before each name but the first
             if (size > 0)
             {
                 size += 2;
@@ -849,11 +891,13 @@ d_internal_tls_verify_measure(
     return size;
 }
 
-/*
-d_internal_tls_verify_write
-  Writes the description d_internal_tls_verify_measure measured, in the same
-order, and its terminator; the caller has checked that both fit.
-*/
+/**
+ * @brief Writes the description d_internal_tls_verify_measure() measured, in
+ *        the same order, and its terminator.
+ *
+ * @param[in]  _flags  the flags.
+ * @param[out] _out    the buffer, which the caller has seen holds both.
+ */
 static
 void
 d_internal_tls_verify_write(
@@ -863,6 +907,7 @@ d_internal_tls_verify_write(
 {
     size_t pos = 0;
 
+    // no flag set reads as none
     if (_flags == 0)
     {
         d_internal_tls_put(_out,
@@ -909,8 +954,8 @@ d_tls_verify_describe(
     size_t*  _out_size
 )
 {
-    uint32_t         known  = d_internal_tls_flags_known();
-    uint32_t         flags  = _flags & known;
+    uint32_t          known  = d_internal_tls_flags_known();
+    uint32_t          flags  = _flags & known;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -956,11 +1001,13 @@ d_tls_verify_describe(
 // faulty engine from looping forever.
 #define D_INTERNAL_TLS_PEER_NAMES_MAX 4096
 
-/*
-d_internal_tls_is_label_char
-  Letters, digits, and hyphens - the LDH rule - plus the underscore that
-deployed names carry.
-*/
+/**
+ * @brief Whether a character may stand in a label: the LDH rule's letters,
+ *        digits and hyphens, and the underscore deployed names carry.
+ *
+ * @param[in] _c  the character.
+ * @return true if it may; false otherwise.
+ */
 static
 bool
 d_internal_tls_is_label_char(
@@ -972,12 +1019,15 @@ d_internal_tls_is_label_char(
              (_c == '_') );
 }
 
-/*
-d_internal_tls_name_ok
-  A valid host name with no trailing dot: the form every name takes once
-d_internal_tls_strip_dot has run. Testing a stripped name with
-d_tls_hostname_is_valid alone would let a second trailing dot through.
-*/
+/**
+ * @brief Whether a name is a valid host name with no trailing dot, as every
+ *        name is once d_internal_tls_strip_dot() has run.
+ *
+ * @param[in] _name  the name.
+ * @return true if it is; false otherwise.
+ *
+ * d_tls_hostname_is_valid() alone would let a second trailing dot through.
+ */
 static
 bool
 d_internal_tls_name_ok(
@@ -989,10 +1039,12 @@ d_internal_tls_name_ok(
              (d_tls_hostname_is_valid(_name)) );
 }
 
-/*
-d_internal_tls_label_count
-  The number of labels in a name already known to be valid and undotted.
-*/
+/**
+ * @brief Counts the labels of a name known to be valid and undotted.
+ *
+ * @param[in] _name  the name.
+ * @return the count.
+ */
 static
 size_t
 d_internal_tls_label_count(
@@ -1003,6 +1055,7 @@ d_internal_tls_label_count(
 
     for (size_t i = 0; i < _name.length; ++i)
     {
+        // each dot ends a label
         if (_name.data[i] == '.')
         {
             ++count;
@@ -1012,12 +1065,18 @@ d_internal_tls_label_count(
     return count;
 }
 
-/*
-d_internal_tls_ipv4_parse
-  Strict dotted-quad: four fields of one to three digits, each at most 255,
-without leading zeros. inet_aton() reads "010" as octal 8, so a literal that
-different parsers would read as different addresses is refused outright.
-*/
+/**
+ * @brief Reads a strict dotted quad: four fields of one to three digits, each
+ *        at most 255, without leading zeros.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     the four octets.
+ * @return true if read; false otherwise.
+ *
+ * inet_aton() reads "010" as octal 8, so a literal different parsers would read
+ * as different addresses is refused outright.
+ */
 static
 bool
 d_internal_tls_ipv4_parse(
@@ -1042,6 +1101,7 @@ d_internal_tls_ipv4_parse(
             ++pos;
         }
 
+        // a field of digits, at most 255, with no leading zero
         if ( (pos == start)          ||
              (value > 255u)          ||
              ( (pos - start > 1) &&
@@ -1055,6 +1115,7 @@ d_internal_tls_ipv4_parse(
         // fields are joined by single dots
         if (field < 3)
         {
+            // a dot between fields
             if ( (pos >= _length) ||
                  (_text[pos] != '.') )
             {
@@ -1082,12 +1143,16 @@ struct dj_internal_tls_ipv6_text
     bool        has_gap;
 };
 
-/*
-d_internal_tls_ipv6_group
-  Reads the field at the cursor: one to four hex digits, or a dotted-quad
-tail, which counts as two groups and so needs room for both. Sets `_last`
-when the field ends the text, as a tail always does.
-*/
+/**
+ * @brief Reads the field at an IPv6 text's cursor: one to four hex digits, or a
+ *        dotted-quad tail.
+ *
+ * @param[in,out] _ip    the text and what has been read of it.
+ * @param[out]    _last  set when the field ends the text, as a tail always
+ *                       does.
+ * @return true if read; false otherwise, and for a tail without room for the
+ *         two groups it counts as.
+ */
 static
 bool
 d_internal_tls_ipv6_group(
@@ -1114,6 +1179,7 @@ d_internal_tls_ipv6_group(
     {
         uint8_t quad[4] = { 0 };
 
+        // an IPv4 tail only in the last two groups' place
         if ( (_ip->count > 6) ||
              (!d_internal_tls_ipv4_parse(_ip->text + start,
                                          _ip->length - start,
@@ -1144,17 +1210,20 @@ d_internal_tls_ipv6_group(
     return true;
 }
 
-/*
-d_internal_tls_ipv6_separator
-  Reads what joins two groups: one colon, or, once, "::", whose place among
-the groups is remembered. A text may not end on a lone colon.
-*/
+/**
+ * @brief Reads what joins two groups: one colon, or once "::", whose place is
+ *        remembered.
+ *
+ * @param[in,out] _ip  the text and what has been read of it.
+ * @return true if read; false otherwise, and for a text ending on a lone colon.
+ */
 static
 bool
 d_internal_tls_ipv6_separator(
     struct dj_internal_tls_ipv6_text* _ip
 )
 {
+    // groups are joined by colons
     if (_ip->text[_ip->pos] != ':')
     {
         return false;
@@ -1162,6 +1231,7 @@ d_internal_tls_ipv6_separator(
 
     ++_ip->pos;
 
+    // an address may not end on a colon
     if (_ip->pos == _ip->length)
     {
         return false;
@@ -1170,6 +1240,7 @@ d_internal_tls_ipv6_separator(
     // a second colon is the gap, which may stand only once
     if (_ip->text[_ip->pos] == ':')
     {
+        // only one :: in an address
         if (_ip->has_gap)
         {
             return false;
@@ -1183,12 +1254,16 @@ d_internal_tls_ipv6_separator(
     return true;
 }
 
-/*
-d_internal_tls_ipv6_store
-  Without "::" all eight groups are spelled; with it, at most seven, as "::"
-stands for at least one. The groups after the gap move to the tail, the gap
-becomes zeros, and the groups are written out, high octet first.
-*/
+/**
+ * @brief Writes the groups read out as sixteen octets, high octet first.
+ *
+ * @param[in]  _ip   what was read.
+ * @param[out] _out  the octets.
+ * @return true if written; false for eight groups and a "::", or seven without
+ *         one.
+ *
+ * The groups after the gap move to the tail and the gap becomes zeros.
+ */
 static
 bool
 d_internal_tls_ipv6_store(
@@ -1196,6 +1271,7 @@ d_internal_tls_ipv6_store(
     uint8_t                           _out[16]
 )
 {
+    // eight groups, or fewer with a gap for the rest
     if ( ( (!_ip->has_gap) &&
            (_ip->count != 8) ) ||
          ( (_ip->has_gap) &&
@@ -1228,14 +1304,17 @@ d_internal_tls_ipv6_store(
     return true;
 }
 
-/*
-d_internal_tls_ipv6_parse
-  RFC 4291 section 2.2 text forms. Groups are collected in order, remembering
-where the "::" stood; at the end, the groups after it slide to the tail and
-the gap fills with zeros. "::" stands for at least one group, so a text that
-spells out eight cannot also carry one. A dotted-quad tail counts as two
-groups and may only come last.
-*/
+/**
+ * @brief Reads an IPv6 address in RFC 4291, section 2.2's text forms.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  its length.
+ * @param[out] _out     the sixteen octets.
+ * @return true if read; false otherwise.
+ *
+ * "::" stands for at least one group, so a text that spells out eight cannot
+ * also carry one; a dotted-quad tail counts as two groups.
+ */
 static
 bool
 d_internal_tls_ipv6_parse(
@@ -1290,11 +1369,15 @@ d_internal_tls_ipv6_parse(
                                      _out);
 }
 
-/*
-d_internal_tls_peer_name_matches
-  One presented name against the reference host, by kind: an address matches
-only an iPAddress entry, and a name only a dNSName entry.
-*/
+/**
+ * @brief Whether one presented name matches the reference host, by kind.
+ *
+ * @param[in] _name        the presented name.
+ * @param[in] _host        the reference host.
+ * @param[in] _host_is_ip  whether the host is an address.
+ * @return true if an address matches an iPAddress entry, or a name a dNSName
+ *         entry; false otherwise.
+ */
 static
 bool
 d_internal_tls_peer_name_matches(
@@ -1303,6 +1386,7 @@ d_internal_tls_peer_name_matches(
     bool                           _host_is_ip
 )
 {
+    // an address literal matches IP names alone
     if (_host_is_ip)
     {
         return ( (_name->kind == D_TLS_NAME_IP) &&
@@ -1329,7 +1413,7 @@ d_tls_hostname_is_valid(
 )
 {
     struct dj_pack_text host  = { NULL, 0 };
-    size_t             start = 0;
+    size_t              start = 0;
 
     // parameter validation
     if (!d_internal_tls_text_ok(_host))
@@ -1339,6 +1423,7 @@ d_tls_hostname_is_valid(
 
     host = d_internal_tls_strip_dot(_host);
 
+    // no name, or one past DNS's length
     if ( (host.length == 0) ||
          (host.length > D_TLS_HOSTNAME_MAX) )
     {
@@ -1359,6 +1444,7 @@ d_tls_hostname_is_valid(
             continue;
         }
 
+        // a label of 1 to 63 characters, no hyphen at either end
         if ( (i == start)                    ||
              (i - start > D_TLS_LABEL_MAX)   ||
              (host.data[start] == '-')       ||
@@ -1430,6 +1516,7 @@ d_tls_ip_parse(
                                               _text.length,
                                               address);
 
+    // neither form of address
     if (!parsed)
     {
         return D_TLS_ERROR_MALFORMED;
@@ -1523,11 +1610,12 @@ d_tls_hostname_match(
     {
         struct dj_pack_text suffix = d_internal_tls_text(pattern.data + 2,
                                                          pattern.length - 2);
-        const char*        dot    = (const char*)memchr(host.data,
-                                                        '.',
-                                                        host.length);
-        size_t             skip   = 0;
+        const char*         dot    = (const char*)memchr(host.data,
+                                                         '.',
+                                                         host.length);
+        size_t              skip   = 0;
 
+        // a wildcard needs a dotted host, under a suffix of two labels
         if ( (dot == NULL)                            ||
              (!d_internal_tls_name_ok(suffix))        ||
              (d_internal_tls_label_count(suffix) < 2) )
@@ -1642,6 +1730,7 @@ d_tls_alpn_is_valid(
     {
         const size_t length = data[offset];
 
+        // a protocol's length within the list, and never zero
         if ( (length == 0) ||
              (length > _list.size - offset - 1) )
         {
@@ -1664,7 +1753,7 @@ d_tls_alpn_contains(
     struct dj_pack_text  _protocol
 )
 {
-    size_t             offset   = 0;
+    size_t              offset   = 0;
     struct dj_pack_text protocol = { NULL, 0 };
 
     // parameter validation
@@ -1706,9 +1795,9 @@ d_tls_alpn_encode(
     size_t*                    _out_size
 )
 {
-    unsigned char*   out    = (unsigned char*)_out;
-    size_t           size   = 0;
-    size_t           pos    = 0;
+    unsigned char*    out    = (unsigned char*)_out;
+    size_t            size   = 0;
+    size_t            pos    = 0;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -1737,6 +1826,7 @@ d_tls_alpn_encode(
 
         size += 1 + _protocols[i].length;
 
+        // the whole list within ALPN's limit
         if (size > D_TLS_ALPN_LIST_MAX)
         {
             return D_TLS_ERROR_MALFORMED;
@@ -1826,7 +1916,7 @@ d_tls_alpn_select(
     struct dj_pack_text* _out_protocol
 )
 {
-    size_t             preferred_offset = 0;
+    size_t              preferred_offset = 0;
     struct dj_pack_text preferred        = { NULL, 0 };
 
     // parameter validation
@@ -1845,7 +1935,7 @@ d_tls_alpn_select(
                            &preferred_offset,
                            &preferred) == D_TLS_OK)
     {
-        size_t             offered_offset = 0;
+        size_t              offered_offset = 0;
         struct dj_pack_text offered        = { NULL, 0 };
 
         while (d_tls_alpn_next(_offered,
@@ -1977,6 +2067,7 @@ d_tls_sniff(
 
     length = (uint16_t)((data[3] << 8) | data[4]);
 
+    // a record's length TLS allows
     if ( (length == 0) ||
          (length > D_TLS_RECORD_CIPHERTEXT_MAX) )
     {
@@ -1998,12 +2089,14 @@ d_tls_sniff(
 // 9.  PEM
 //==============================================================================
 
-/*
-d_internal_tls_pem_label_ok
-  RFC 7468 section 3: printable characters, where a hyphen or a space may only
-separate two others. A label running into a line break means the BEGIN line
-lacked its closing dashes.
-*/
+/**
+ * @brief Whether a PEM label is valid (RFC 7468, section 3).
+ *
+ * @param[in] _label  the label.
+ * @return true for printable characters where a hyphen or space only separates
+ *         two others; false otherwise, and for a label running into a line
+ *         break, a BEGIN line without its closing dashes.
+ */
 static
 bool
 d_internal_tls_pem_label_ok(
@@ -2016,6 +2109,7 @@ d_internal_tls_pem_label_ok(
         const bool separator = ( (c == '-') ||
                                  (c == ' ') );
 
+        // a label of printable ASCII
         if ( (c < 0x20) ||
              (c > 0x7E) )
         {
@@ -2036,11 +2130,13 @@ d_internal_tls_pem_label_ok(
     return true;
 }
 
-/*
-d_internal_tls_pem_body_start
-  Where a block's body starts: past any blanks after the dashes that close the
-BEGIN line, and past that line's ending, CRLF or LF.
-*/
+/**
+ * @brief Finds where a PEM block's body starts.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _pos   the end of the BEGIN line's closing dashes.
+ * @return the position past any blanks and the line's ending, CRLF or LF.
+ */
 static
 size_t
 d_internal_tls_pem_body_start(
@@ -2069,13 +2165,15 @@ d_internal_tls_pem_body_start(
     return _pos;
 }
 
-/*
-d_internal_tls_pem_end
-  Where the END line of the block whose body starts at `_body_start` begins.
-The next boundary must be that line, with the block's label: a second BEGIN
-first, another label, or no END at all is malformed, and gives the text's
-length, which no END line can start at.
-*/
+/**
+ * @brief Finds where a PEM block's END line begins.
+ *
+ * @param[in] _text        the text.
+ * @param[in] _body_start  where the body starts.
+ * @param[in] _label       the block's label.
+ * @return the END line's position; the text's length, which no END line can
+ *         start at, when the next boundary is a BEGIN, another label, or none.
+ */
 static
 size_t
 d_internal_tls_pem_end(
@@ -2121,11 +2219,11 @@ d_tls_pem_next(
     struct dj_tls_pem_block* _out
 )
 {
-    size_t             begin       = 0;
-    size_t             label_start = 0;
-    size_t             label_end   = 0;
-    size_t             body_start  = 0;
-    size_t             end         = 0;
+    size_t              begin       = 0;
+    size_t              label_start = 0;
+    size_t              label_end   = 0;
+    size_t              body_start  = 0;
+    size_t              end         = 0;
     struct dj_pack_text label       = { NULL, 0 };
 
     // parameter validation
@@ -2141,6 +2239,7 @@ d_tls_pem_next(
                                 *_offset,
                                 "-----BEGIN ");
 
+    // no BEGIN line: no more blocks
     if (begin == _text.length)
     {
         *_offset = _text.length;
@@ -2171,6 +2270,7 @@ d_tls_pem_next(
                                         body_start,
                                         label);
 
+    // a block without its END line is no block
     if (end == _text.length)
     {
         *_offset = _text.length;
@@ -2210,7 +2310,7 @@ d_tls_pem_decode(
         return D_TLS_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t                       size   = 0;
+    size_t                        size   = 0;
     const enum dj_net_codec_error status =
         d_net_base64_decode(_body,
                             D_NET_BASE64_BLANKS,
@@ -2339,9 +2439,9 @@ d_tls_fingerprint_parse(
     uint8_t             _out[D_TLS_FINGERPRINT_LENGTH]
 )
 {
-    uint8_t            digest[D_TLS_FINGERPRINT_LENGTH] = { 0 };
+    uint8_t             digest[D_TLS_FINGERPRINT_LENGTH] = { 0 };
     struct dj_pack_text text                             = { NULL, 0 };
-    size_t             stride                           = 0;
+    size_t              stride                           = 0;
 
     // parameter validation
     if ( (!d_internal_tls_text_ok(_text)) ||
@@ -2466,11 +2566,13 @@ d_tls_ca_dir_candidates(
 // 12. CONFIGURATION
 //==============================================================================
 
-/*
-d_internal_tls_path_ok
-  A path is absent (NULL) or names something; an empty string does neither and
-would reach a library as "the current directory" or worse.
-*/
+/**
+ * @brief Whether a path is absent, or names something.
+ *
+ * @param[in] _path  the path.
+ * @return true for NULL or a non-empty string; false for the empty string,
+ *         which a library would take for the current directory or worse.
+ */
 static
 bool
 d_internal_tls_path_ok(
@@ -2481,22 +2583,26 @@ d_internal_tls_path_ok(
              (_path[0] != '\0') );
 }
 
-/*
-d_internal_tls_cipher_ok
-  Cipher strings go to libraries verbatim. No library syntax uses control
-characters or non-ASCII, so they are refused before they reach one.
-*/
+/**
+ * @brief Whether a cipher string may go to a library verbatim: no control
+ *        character, nothing outside ASCII.
+ *
+ * @param[in] _ciphers  the string; NULL is the library's default.
+ * @return true if it may; false otherwise.
+ */
 static
 bool
 d_internal_tls_cipher_ok(
     const char* _ciphers
 )
 {
+    // no list: the engine's defaults
     if (_ciphers == NULL)
     {
         return true;
     }
 
+    // an empty list would allow nothing
     if (_ciphers[0] == '\0')
     {
         return false;
@@ -2560,11 +2666,14 @@ d_internal_tls_versions_ok(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_identity_ok
-  The local-identity rules of d_tls_config_validate: a certificate and its key
-come together, each from exactly one source, and a server has them.
-*/
+/**
+ * @brief Checks a configuration's local identity, as d_tls_config_validate()
+ *        documents.
+ *
+ * @param[in] _config  the configuration.
+ * @return true if a certificate and its key come together, each from exactly
+ *         one source, and a server has them; false otherwise.
+ */
 static
 bool
 d_internal_tls_identity_ok(
@@ -2580,9 +2689,11 @@ d_internal_tls_identity_ok(
     const bool has_key          = ( (key_file) ||
                                     (key_pem) );
 
-    return ( (!(certificate_file && certificate_pem)) &&
-             (!(key_file && key_pem))                 &&
-             (has_certificate == has_key)             &&
+    return ( (!( (certificate_file) &&
+                 (certificate_pem) ))     &&
+             (!( (key_file) &&
+                 (key_pem) ))             &&
+             (has_certificate == has_key) &&
              ( (_config->role == D_TLS_ROLE_CLIENT) ||
                (has_certificate) ) );
 }
@@ -2650,12 +2761,15 @@ d_tls_config_add_pin(
     return D_TLS_OK;
 }
 
-/*
-d_internal_tls_verify_ok
-  The verification rules of d_tls_config_validate: a known mode, OPTIONAL for
-a server alone, and, when the chain is verified rather than pins alone,
-something to anchor it.
-*/
+/**
+ * @brief Checks a configuration's verification, as d_tls_config_validate()
+ *        documents.
+ *
+ * @param[in] _config  the configuration.
+ * @return true for a known mode, OPTIONAL for a server alone, and, when the
+ *         chain is verified rather than pins alone, something to anchor it;
+ *         false otherwise.
+ */
 static
 bool
 d_internal_tls_verify_ok(
@@ -2689,12 +2803,15 @@ d_internal_tls_verify_ok(
     return true;
 }
 
-/*
-d_internal_tls_alpn_pins_ok
-  The ALPN and pinning rules of d_tls_config_validate: a well-formed list,
-present when a protocol is required; and pins that fit, that pin_only has,
-and that are set only when the peer is verified.
-*/
+/**
+ * @brief Checks a configuration's ALPN list and pins, as
+ *        d_tls_config_validate() documents.
+ *
+ * @param[in] _config  the configuration.
+ * @return true for a well-formed list, present when a protocol is required, and
+ *         pins that fit, that pin_only has, set only when the peer is verified;
+ *         false otherwise.
+ */
 static
 bool
 d_internal_tls_alpn_pins_ok(
@@ -2800,8 +2917,8 @@ d_tls_config_plan(
                                    D_TLS_VERSION_NONE, false, false, false,
                                    false, false, false, false };
     enum dj_tls_error  status   = D_TLS_OK;
-    bool              verifies = false;
-    bool              server   = false;
+    bool               verifies = false;
+    bool               server   = false;
 
     // parameter validation
     if ( (_config == NULL) ||
@@ -2886,12 +3003,16 @@ d_internal_tls_engine_status(
     return D_TLS_ERROR_BACKEND;
 }
 
-/*
-d_internal_tls_engine_complete
-  Every operation the kernel calls unconditionally is present. peer_name and
-peer_certificate are optional; d_internal_tls_fit_engine decides whether a
-given plan can do without them.
-*/
+/**
+ * @brief Whether an engine has every operation the kernel calls
+ *        unconditionally.
+ *
+ * @param[in] _engine  the engine.
+ * @return true if it has; false otherwise.
+ *
+ * peer_name and peer_certificate are optional; d_internal_tls_fit_engine()
+ * decides whether a plan can do without them.
+ */
 static
 bool
 d_internal_tls_engine_complete(
@@ -3015,7 +3136,7 @@ d_tls_context_init(
     struct dj_tls_plan plan   = { D_TLS_ROLE_CLIENT, D_TLS_VERSION_NONE,
                                  D_TLS_VERSION_NONE, false, false, false,
                                  false, false, false, false };
-    void*             handle = NULL;
+    void*              handle = NULL;
     enum dj_tls_error  status = D_TLS_OK;
 
     // parameter validation
@@ -3104,15 +3225,26 @@ d_tls_context_destroy(
 //==============================================================================
 
 // the table of a session's connection view, which section 15 defines
+/**
+ * @brief The table of a session's connection view, which every session's base
+ *        points at.
+ *
+ * @return the table; static.
+ *
+ * No destroy, the storage being the caller's, and no available: plaintext
+ * waiting inside an engine is not counted through its interface.
+ */
 static
 const struct dj_net_connection_vtable*
 d_internal_tls_view_table(void);
 
-/*
-d_internal_tls_session_ok
-  A session is usable from a successful d_tls_session_init until
-d_tls_session_destroy clears it.
-*/
+/**
+ * @brief Whether a session is usable: from a successful d_tls_session_init()
+ *        until d_tls_session_destroy().
+ *
+ * @param[in] _session  the session.
+ * @return true if it is; false otherwise, and for NULL.
+ */
 static
 bool
 d_internal_tls_session_ok(
@@ -3174,13 +3306,15 @@ d_internal_tls_info_reset(
     return;
 }
 
-/*
-d_internal_tls_capture
-  Refreshes the session's info from the engine. Engine text is re-terminated,
-since the kernel hands it on as C strings. What the kernel owns survives:
-the fingerprint it computed, and, once its checks have run, the verification
-result they settled.
-*/
+/**
+ * @brief Refreshes a session's info from the engine.
+ *
+ * @param[in,out] _session  the session.
+ *
+ * Engine text is terminated again, since the kernel hands it on as C strings.
+ * What the kernel owns survives: the fingerprint it computed and, once its
+ * checks have run, the verification result they settled.
+ */
 static
 void
 d_internal_tls_capture(
@@ -3195,6 +3329,7 @@ d_internal_tls_capture(
 
     fresh.cipher[D_TLS_CIPHER_NAME_MAX - 1] = '\0';
 
+    // a protocol name the engine overran is dropped
     if (fresh.alpn_length > D_TLS_ALPN_PROTOCOL_MAX)
     {
         fresh.alpn_length = 0;
@@ -3206,6 +3341,7 @@ d_internal_tls_capture(
            _session->info.fingerprint,
            sizeof(fresh.fingerprint));
 
+    // a verdict, once the peer has been checked
     if (_session->checked)
     {
         fresh.verify = _session->info.verify;
@@ -3305,12 +3441,14 @@ d_internal_tls_flush(
                                    sizeof(_session->stage),
                                    &moved);
 
+            // an engine that fails to drain, or overfills, is broken
             if ( (status != D_TLS_OK) ||
                  (moved > sizeof(_session->stage)) )
             {
                 return D_TLS_ERROR_BACKEND;
             }
 
+            // nothing staged and nothing to stage
             if (moved == 0)
             {
                 return D_TLS_OK;
@@ -3373,6 +3511,7 @@ d_internal_tls_sniff_input(
 {
     size_t take = D_TLS_RECORD_HEADER_SIZE - _session->sniff_length;
 
+    // no more than the record's header needs
     if (take > _size)
     {
         take = _size;
@@ -3425,14 +3564,14 @@ d_internal_tls_pull(
     struct dj_tls_session* _session
 )
 {
-    unsigned char    chunk[D_TLS_IO_CAPACITY] = { 0 };
+    unsigned char     chunk[D_TLS_IO_CAPACITY] = { 0 };
     enum dj_tls_error status                   = D_TLS_OK;
 
     const struct dj_net_io_result result =
         d_net_connection_read(_session->transport,
                               chunk,
                               sizeof(chunk));
-    const size_t                 count  = result.count;
+    const size_t                  count  = result.count;
 
     _session->transport_error = result.error;
 
@@ -3453,6 +3592,7 @@ d_internal_tls_pull(
 
     _session->bytes_in += count;
 
+    // the first bytes are sniffed for a TLS record
     if (!_session->sniffed)
     {
         status = d_internal_tls_sniff_input(_session,
@@ -3522,11 +3662,13 @@ d_internal_tls_io_failure(
     enum dj_tls_error      _status
 )
 {
+    // a transport that would block keeps the session as it is
     if (_status == D_TLS_ERROR_WOULD_BLOCK)
     {
         return _status;
     }
 
+    // the transport ending under TLS is a truncation
     if (_status == D_TLS_ERROR_CLOSED)
     {
         return d_internal_tls_fail(_session,
@@ -3564,12 +3706,15 @@ d_internal_tls_fail_engine(
                                _status);
 }
 
-/*
-d_internal_tls_names_match
-  Asks the engine for the peer certificate's names one at a time, matching
-each against the session's host. The walk is bounded, so an engine that never
-says "no more" cannot hang a handshake.
-*/
+/**
+ * @brief Whether a name of the peer's certificate matches the session's host.
+ *
+ * @param[in] _session  the session.
+ * @return true if one does; false otherwise.
+ *
+ * The engine is asked for the names one at a time; the walk is bounded, so an
+ * engine that never says "no more" cannot hang a handshake.
+ */
 static
 bool
 d_internal_tls_names_match(
@@ -3601,11 +3746,16 @@ d_internal_tls_names_match(
     return false;
 }
 
-/*
-d_internal_tls_pins_match
-  Compares against every pin, match or not, so timing reveals nothing about
-which pin matched or how closely the others came.
-*/
+/**
+ * @brief Whether a fingerprint matches one of a context's pins.
+ *
+ * @param[in] _context      the context.
+ * @param[in] _fingerprint  the fingerprint.
+ * @return true if one matches; false otherwise.
+ *
+ * Every pin is compared, match or not, so timing reveals nothing about which
+ * matched or how closely the others came.
+ */
 static
 bool
 d_internal_tls_pins_match(
@@ -3625,12 +3775,16 @@ d_internal_tls_pins_match(
     return matched;
 }
 
-/*
-d_internal_tls_peer_present
-  Whether the peer presented a certificate. An engine that can hand the
-certificate over has it fingerprinted here, whichever engine it is; one that
-cannot has said so in its verification flags.
-*/
+/**
+ * @brief Whether the peer presented a certificate.
+ *
+ * @param[in,out] _session  the session, whose info takes the fingerprint.
+ * @return true if it did; false otherwise.
+ *
+ * An engine that can hand the certificate over has it fingerprinted here,
+ * whichever engine it is; one that cannot has said so in its verification
+ * flags.
+ */
 static
 bool
 d_internal_tls_peer_present(
@@ -3640,8 +3794,9 @@ d_internal_tls_peer_present(
     const struct dj_tls_engine* engine  = _session->context->engine;
     struct dj_tls_info*         info    = &_session->info;
     struct dj_pack_bytes        der     = { NULL, 0 };
-    bool                       present = false;
+    bool                        present = false;
 
+    // an engine that cannot show the certificate: its verdict decides
     if (engine->peer_certificate == NULL)
     {
         return ((info->verify & D_TLS_VERIFY_FLAG_NO_CERTIFICATE) == 0);
@@ -3663,12 +3818,14 @@ d_internal_tls_peer_present(
     return present;
 }
 
-/*
-d_internal_tls_peer_verdict
-  The verification flags for a peer that presented a certificate: the
-engine's chain verdict, unless pins alone establish trust; a pin mismatch;
-and a name mismatch, checked here for an engine that reports the names.
-*/
+/**
+ * @brief Gives the verification flags for a peer that presented a certificate.
+ *
+ * @param[in,out] _session  the session.
+ * @return the flags: the engine's chain verdict, unless pins alone establish
+ *         trust; a pin mismatch; and a name mismatch, checked here for an
+ *         engine that reports the names.
+ */
 static
 uint32_t
 d_internal_tls_peer_verdict(
@@ -3678,7 +3835,7 @@ d_internal_tls_peer_verdict(
     const struct dj_tls_context* context = _session->context;
     const struct dj_tls_plan*    plan    = &context->plan;
     const struct dj_tls_engine*  engine  = context->engine;
-    uint32_t                    verify  = D_TLS_VERIFY_FLAG_NONE;
+    uint32_t                     verify  = D_TLS_VERIFY_FLAG_NONE;
 
     // the engine's chain verdict, unless pins alone establish trust
     if (plan->verify_chain)
@@ -3726,7 +3883,7 @@ d_internal_tls_check_peer(
 {
     const struct dj_tls_plan* plan    = &_session->context->plan;
     struct dj_tls_info*       info    = &_session->info;
-    bool                     present = false;
+    bool                      present = false;
 
     d_internal_tls_capture(_session);
 
@@ -3949,6 +4106,7 @@ d_internal_tls_read(
 
         if (status == D_TLS_OK)
         {
+            // a read must give something, and no more than asked
             if ( (count == 0) ||
                  (count > _capacity) )
             {
@@ -3975,6 +4133,7 @@ d_internal_tls_read(
             _session->received_close = true;
             _session->want           = D_TLS_WANT_NOTHING;
 
+            // both close_notify sent and received: closed
             if (_session->sent_close)
             {
                 _session->state = D_TLS_STATE_CLOSED;
@@ -3983,6 +4142,7 @@ d_internal_tls_read(
             return status;
         }
 
+        // anything but a want for input is the engine's failure
         if (status != D_TLS_ERROR_WANT_READ)
         {
             return d_internal_tls_fail_engine(_session,
@@ -4154,9 +4314,9 @@ d_tls_session_init(
     struct dj_pack_text          _host
 )
 {
-    const char*      name   = NULL;
-    const char*      sni    = NULL;
-    void*            handle = NULL;
+    const char*       name   = NULL;
+    const char*       sni    = NULL;
+    void*             handle = NULL;
     enum dj_tls_error status = D_TLS_OK;
 
     // parameter validation
@@ -4354,6 +4514,7 @@ d_tls_session_read(
         return _session->failure;
     }
 
+    // after the peer's close_notify, only the end
     if (_session->received_close)
     {
         return D_TLS_ERROR_CLOSED;
@@ -4459,7 +4620,7 @@ d_tls_session_write_all(
 {
     const unsigned char* data   = (const unsigned char*)_data;
     size_t               done   = 0;
-    enum dj_tls_error     status = D_TLS_OK;
+    enum dj_tls_error    status = D_TLS_OK;
 
     // parameter validation
     if ( (!d_internal_tls_session_ok(_session)) ||
@@ -4591,6 +4752,7 @@ d_tls_session_shutdown(
 
     status = d_internal_tls_flush(_session);
 
+    // a peer that has closed may have gone: our close_notify need not reach it
     if ( (status == D_TLS_ERROR_CLOSED) &&
          (_session->received_close) )
     {
@@ -4773,7 +4935,7 @@ d_internal_tls_view_read(
 )
 {
     struct dj_tls_session* const session = (struct dj_tls_session*)_connection;
-    size_t                      count   = 0;
+    size_t                       count   = 0;
 
     // a destroyed session, or a closed view, is a closed connection
     if ( (!d_internal_tls_session_ok(session)) ||
@@ -4822,7 +4984,7 @@ d_internal_tls_view_write(
 )
 {
     struct dj_tls_session* const session = (struct dj_tls_session*)_connection;
-    size_t                      count   = 0;
+    size_t                       count   = 0;
 
     // a destroyed session, or a closed view, is a closed connection
     if ( (!d_internal_tls_session_ok(session)) ||
@@ -4845,10 +5007,13 @@ d_internal_tls_view_write(
                                                                 status));
 }
 
-/*
-d_internal_tls_view_is_open
-  Open until it fails, ends both ways, or its view closes.
-*/
+/**
+ * @brief Answers the view's is_open: open until the session fails, ends both
+ *        ways, or the view closes.
+ *
+ * @param[in] _connection  the view.
+ * @return whether it is open.
+ */
 static
 bool
 d_internal_tls_view_is_open(
@@ -4953,10 +5118,13 @@ d_internal_tls_view_shutdown(
                                      _mode);
 }
 
-/*
-d_internal_tls_view_remote
-  The transport's peer.
-*/
+/**
+ * @brief Answers the view's remote_endpoint: the transport's peer.
+ *
+ * @param[in]  _connection  the view.
+ * @param[out] _out         the endpoint.
+ * @return true if known; false otherwise.
+ */
 static
 bool
 d_internal_tls_view_remote(
@@ -4969,10 +5137,13 @@ d_internal_tls_view_remote(
                _out);
 }
 
-/*
-d_internal_tls_view_local
-  The transport's own end.
-*/
+/**
+ * @brief Answers the view's local_endpoint: the transport's own end.
+ *
+ * @param[in]  _connection  the view.
+ * @param[out] _out         the endpoint.
+ * @return true if known; false otherwise.
+ */
 static
 bool
 d_internal_tls_view_local(
@@ -4985,12 +5156,15 @@ d_internal_tls_view_local(
                _out);
 }
 
-/*
-d_internal_tls_view_table
-  The table every session's base points at. No destroy, the storage being
-the caller's, and no available: plaintext waiting inside an engine is not
-counted through its interface.
-*/
+/**
+ * @brief The table of a session's connection view, which every session's base
+ *        points at.
+ *
+ * @return the table; static.
+ *
+ * No destroy, the storage being the caller's, and no available: plaintext
+ * waiting inside an engine is not counted through its interface.
+ */
 static
 const struct dj_net_connection_vtable*
 d_internal_tls_view_table(void)

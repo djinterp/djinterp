@@ -18,11 +18,24 @@
 *   PORTABILITY:
 *   Same gate as tuple_element (C++11+ variadic templates).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_element, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/pair_tuple_element.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,10 +54,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../utility/pair.hpp"
-#include "tuple_element.hpp"
+#include "../utility/pair.hpp"  // pair
+#include "tuple_element.hpp"    // tuple_element
 
 
 namespace re_std

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                            maybe_tests_equality.cpp
+* djinterp [functional]                                 maybe_tests_equality.cpp
 *
 * Equality-operator tests for maybe<T>.
 *

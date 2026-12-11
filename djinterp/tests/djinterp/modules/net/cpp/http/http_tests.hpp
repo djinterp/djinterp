@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             http_tests.hpp
+* djinterp [net]                                                  http_tests.hpp
 *
 * Tests of net/http/http.hpp, HTTP's C++ layer.
 *   Each test returns true when every check held; the suite reports each test
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_HTTP_HTTP_TESTS_HPP
@@ -43,6 +43,12 @@ tests_http_syntax();
 bool
 tests_http_names();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_http_spec();
 

@@ -17,11 +17,25 @@
 * automatically forward cv-qualified array<...> to the unqualified
 * specialisation here — no extra work needed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_size, part of re_std's <array>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_tuple_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -31,20 +45,20 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_TUPLE_SIZE_HPP
-#define RE_STD_ARRAY_ARRAY_TUPLE_SIZE_HPP 1
+#ifndef RE_STD_ARRAY_TUPLE_SIZE_HPP
+#define RE_STD_ARRAY_TUPLE_SIZE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"
-#include "../tuple/tuple_size.hpp"
+#include "./array.hpp"              // array
+#include "../tuple/tuple_size.hpp"  // tuple_size
 
 
 namespace re_std
@@ -67,4 +81,4 @@ struct tuple_size<array<Type, Size> >
 
 #endif  // floor, for now
 
-#endif  // RE_STD_ARRAY_ARRAY_TUPLE_SIZE_HPP
+#endif  // RE_STD_ARRAY_TUPLE_SIZE_HPP

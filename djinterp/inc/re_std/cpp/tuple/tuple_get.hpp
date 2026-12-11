@@ -21,11 +21,24 @@
 * form additionally requires C++14+ alias-template machinery for
 * sane SFINAE expression on the count.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,8 +50,8 @@ TABLE OF CONTENTS
     ---------------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_GET_HPP
-#define RE_STD_TUPLE_TUPLE_GET_HPP 1
+#ifndef RE_STD_TUPLE_GET_HPP
+#define RE_STD_TUPLE_GET_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -48,13 +61,13 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "./tuple_element.hpp"
-#include "../type_traits/integral_constant.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./tuple.hpp"                           // tuple
+#include "./tuple_element.hpp"                   // tuple_element
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../type_traits/is_same.hpp"            // is_same
+#include "../type_traits/enable_if.hpp"          // enable_if
 
 namespace re_std
 {
@@ -161,8 +174,7 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename tuple_element<I, tuple<Types...> >::type _E;
-    return static_cast<_E&&>(
-        internal::tuple_get_impl<I>::get_lref(_t));
+    return static_cast<_E&&>(internal::tuple_get_impl<I>::get_lref(_t));
 }
 
 // get<I>(const tuple&&)
@@ -175,15 +187,14 @@ get(
 ) RE_STD_NOEXCEPT
 {
     typedef typename tuple_element<I, tuple<Types...> >::type _E;
-    return static_cast<const _E&&>(
-        internal::tuple_get_impl<I>::get_clref(_t));
+    return static_cast<const _E&&>(internal::tuple_get_impl<I>::get_clref(_t));
 }
 
 
 //==============================================================================
 // 2.  GET BY TYPE  (C++14+)
 //==============================================================================
-// Locate the unique element whose type is T, then dispatch to the
+// locate the unique element whose type is T, then dispatch to the
 // index-based get. Ambiguous (>1 match) or missing (0 matches) cases
 // are SFINAE-rejected by enable_if on count == 1.
 
@@ -299,4 +310,4 @@ get(
 
 #endif  // variadic templates && rvalue references
 
-#endif  // RE_STD_TUPLE_TUPLE_GET_HPP
+#endif  // RE_STD_TUPLE_GET_HPP

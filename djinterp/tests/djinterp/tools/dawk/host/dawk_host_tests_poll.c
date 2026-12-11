@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                     dawk_host_tests_poll.c
+* djinterp [tools]                                        dawk_host_tests_poll.c
 *
 * The dawk host suite's poll: how often a run asks whether to go on, and what
 * a run told to stop does.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_poll.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -22,10 +22,13 @@ struct d_tests_dawk_poll_state
                          // for none
 };
 
-/*
-d_tests_dawk_poll
-  The poll: counts the questions, and says stop from the one a test names.
-*/
+/**
+ * @brief The poll: counts the questions, and says stop from the one a test
+ *        names.
+ *
+ * @param[in,out] _user  the poll's state.
+ * @return true to stop; false to go on.
+ */
 static
 bool
 d_tests_dawk_poll(
@@ -51,7 +54,7 @@ d_tests_dawk_poll_every
 bool
 d_tests_dawk_poll_every(void)
 {
-    struct d_tests_dawk_run        run;
+    struct d_tests_dawk_run        run   = {0};
     struct d_tests_dawk_poll_state state = { 0u, 0u };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -61,7 +64,8 @@ d_tests_dawk_poll_every(void)
                                          d_tests_dawk_poll,
                                          &state));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "100\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "100\n"));
     D_TEST_EXPECT(state.asked == 0u);
     d_tests_dawk_close(&run);
 
@@ -72,7 +76,8 @@ d_tests_dawk_poll_every(void)
                                          d_tests_dawk_poll,
                                          &state));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "20000\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "20000\n"));
     D_TEST_EXPECT(state.asked >= 2u);
     D_TEST_EXPECT(state.asked <= (40000u / D_AWK_POLL_EVERY) + 2u);
     d_tests_dawk_close(&run);
@@ -93,7 +98,7 @@ d_tests_dawk_poll_stops
 bool
 d_tests_dawk_poll_stops(void)
 {
-    struct d_tests_dawk_run        run;
+    struct d_tests_dawk_run        run   = {0};
     struct d_tests_dawk_poll_state state = { 0u, 3u };
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
@@ -105,20 +110,24 @@ d_tests_dawk_poll_stops(void)
                                          &state));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 2);
     D_TEST_EXPECT(state.asked == 3u);
-    D_TEST_EXPECT(d_tests_dawk_error_has(&run, "stopped"));
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "start\n"));
+    D_TEST_EXPECT(d_tests_dawk_error_has(&run,
+                                         "stopped"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "start\n"));
     d_tests_dawk_close(&run);
 
     state.asked     = 0u;
     state.stop_from = 1u;
 
-    D_TEST_REQUIRE(d_tests_dawk_open(&run, "BEGIN { while (1) ; }"));
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "BEGIN { while (1) ; }"));
     D_TEST_REQUIRE(d_awk_interp_set_poll(run.interp,
                                          d_tests_dawk_poll,
                                          &state));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 2);
     D_TEST_EXPECT(state.asked == 1u);
-    D_TEST_EXPECT(d_tests_dawk_error_has(&run, "stopped"));
+    D_TEST_EXPECT(d_tests_dawk_error_has(&run,
+                                         "stopped"));
     d_tests_dawk_close(&run);
 
     return true;
@@ -135,7 +144,7 @@ bool
 d_tests_dawk_poll_records(void)
 {
     static char                    input[(D_AWK_POLL_EVERY * 4u) + 1u];
-    struct d_tests_dawk_run        run;
+    struct d_tests_dawk_run        run   = {0};
     struct d_tests_dawk_poll_state state = { 0u, 1u };
 
     // as many one-character lines as four questions' worth of statements
@@ -157,7 +166,8 @@ d_tests_dawk_poll_records(void)
                                          &state));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 2);
     D_TEST_EXPECT(state.asked == 1u);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, ""));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     ""));
     d_tests_dawk_close(&run);
 
     return true;
@@ -173,10 +183,12 @@ d_tests_dawk_poll_none
 bool
 d_tests_dawk_poll_none(void)
 {
-    struct d_tests_dawk_run        run;
+    struct d_tests_dawk_run        run   = {0};
     struct d_tests_dawk_poll_state state = { 0u, 1u };
 
-    D_TEST_EXPECT(!d_awk_interp_set_poll(NULL, d_tests_dawk_poll, &state));
+    D_TEST_EXPECT(!d_awk_interp_set_poll(NULL,
+                                         d_tests_dawk_poll,
+                                         &state));
 
     D_TEST_REQUIRE(d_tests_dawk_open(&run,
                                      "BEGIN { for (i = 0; i < 20000; i++) "
@@ -184,9 +196,12 @@ d_tests_dawk_poll_none(void)
     D_TEST_REQUIRE(d_awk_interp_set_poll(run.interp,
                                          d_tests_dawk_poll,
                                          &state));
-    D_TEST_REQUIRE(d_awk_interp_set_poll(run.interp, NULL, NULL));
+    D_TEST_REQUIRE(d_awk_interp_set_poll(run.interp,
+                                         NULL,
+                                         NULL));
     D_TEST_EXPECT(d_awk_interp_run(run.interp) == 0);
-    D_TEST_EXPECT(d_tests_dawk_wrote(&run, "20000\n"));
+    D_TEST_EXPECT(d_tests_dawk_wrote(&run,
+                                     "20000\n"));
     D_TEST_EXPECT(state.asked == 0u);
     d_tests_dawk_close(&run);
 

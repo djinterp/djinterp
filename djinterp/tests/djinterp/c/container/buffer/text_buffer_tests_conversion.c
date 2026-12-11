@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                         text_buffer_tests_conversion.c
+* djinterp [container]                            text_buffer_tests_conversion.c
 *
 *
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_conversion.c

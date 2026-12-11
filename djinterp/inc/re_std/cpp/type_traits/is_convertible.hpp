@@ -16,11 +16,25 @@
 *   PORTABILITY:
 *   C++11 baseline (decltype + declval).  The _v spelling is C++14+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_convertible and re_std::is_convertible_v,
+* part of re_std's <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_convertible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,19 +49,19 @@ TABLE OF CONTENTS
 #ifndef RE_STD_TYPE_TRAITS_IS_CONVERTIBLE_HPP
 #define RE_STD_TYPE_TRAITS_IS_CONVERTIBLE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_void.hpp"
-#include "./void_t.hpp"
-#include "../utility/declval.hpp"
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_void.hpp"            // is_void
+#include "./void_t.hpp"             // void_t
+#include "../utility/declval.hpp"   // declval
 
 
 namespace re_std

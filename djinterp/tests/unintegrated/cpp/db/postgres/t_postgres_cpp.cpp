@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                          t_postgres_cpp.cpp
+* djinterp [db]                                               t_postgres_cpp.cpp
 *
 *   The PostgreSQL layer as C++ sees it: one translation unit, compiled as C++
 * at every level from ISO strict C++98 to C++26, that includes the layer's

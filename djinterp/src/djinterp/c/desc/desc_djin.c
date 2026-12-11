@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_djin.c
+* djinterp [desc]                                                    desc_djin.c
 *
 *   desc's djin record and its `form` command, declared in desc_djin.h. The
 * command reads its word and category from the parse's command, opens a

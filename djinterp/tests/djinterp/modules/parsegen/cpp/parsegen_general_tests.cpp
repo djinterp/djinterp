@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen]                            parsegen_general_tests.cpp
+* djinterp [parsegen]                                 parsegen_general_tests.cpp
 *
 * The general suite, compiled as C++.
 *   The suite is written in the part of C99 and C++98 they share; this unit

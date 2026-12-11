@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                     profunctor_tests_operations.cpp
+* djinterp [functional]                          profunctor_tests_operations.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_operations.cpp

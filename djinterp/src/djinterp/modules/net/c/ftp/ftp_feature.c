@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_feature.c
+* djinterp [net]                                                   ftp_feature.c
 *
 * Implementation of the feature negotiation declared in ftp_feature.h.
 *
@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_feature.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_feature.h"  // corresponding header
 // std
@@ -93,8 +93,8 @@ d_ftp_internal_has_token(
 
         const struct dj_pack_text token = { _list.data + position,
                                            end - position };
-        const bool               match = d_net_ascii_istarts(token,
-                                                             _word);
+        const bool                match = d_net_ascii_istarts(token,
+                                                              _word);
 
         // an empty token matches nothing
         if ( (end > position) &&
@@ -266,7 +266,8 @@ d_ftp_features_parse(
     {
         const struct dj_pack_text entry = d_ftp_internal_trim(line.data,
                                                               line.length);
-        size_t                   name_length = 0;
+
+        size_t name_length = 0;
 
         // the name runs to the first blank
         while ( (name_length < entry.length) &&
@@ -277,8 +278,8 @@ d_ftp_features_parse(
 
         const struct dj_pack_text name       = { entry.data, name_length };
         const struct dj_pack_text parameters = d_ftp_internal_trim(
-                                                  entry.data + name_length,
-                                                  entry.length - name_length);
+                                                   entry.data + name_length,
+                                                   entry.length - name_length);
 
         d_ftp_internal_feature(name,
                                parameters,

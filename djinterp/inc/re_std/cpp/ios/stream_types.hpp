@@ -27,17 +27,31 @@
 *
 *   STD IS C++98; re_std IS C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::streamoff, re_std::streamsize, re_std::fpos
+* and re_std::streampos, part of re_std's <ios>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ios/stream_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_IOS_STREAM_TYPES_HPP
 #define RE_STD_IOS_STREAM_TYPES_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -47,9 +61,9 @@
 // std
 //   mbstate_t is a C library type; <cwchar> is the portable spelling and is
 // available in C++98.
-#include <cwchar>
+#include <cwchar>  // mbstate_t
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_integral
 
 namespace re_std
 {
@@ -114,7 +128,7 @@ public:
     operator-(Int off) const
     { fpos tmp(*this); tmp -= static_cast<streamoff>(off); return tmp; }
 
-    //   Position minus position is a DISTANCE, not a position.  There is
+    //   position minus position is a DISTANCE, not a position.  There is
     // deliberately no operator+ between two fpos values.
     streamoff operator-(const fpos& other) const
     { return m_offset - other.m_offset; }

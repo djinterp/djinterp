@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                            linear_algebra.h
+* djinterp [math]                                               linear_algebra.h
 *
 * Every header of linear algebra: vectors, matrices, decompositions and complex
 * matrices: one include for all of it.

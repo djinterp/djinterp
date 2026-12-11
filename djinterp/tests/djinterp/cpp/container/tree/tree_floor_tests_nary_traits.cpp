@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                     tree_floor_tests_nary_traits.cpp
+* djinterp [container]                          tree_floor_tests_nary_traits.cpp
 *
 *   nary/nary_tree_traits.hpp: the access probes and the child-model
 * classification, on the suite's node fixtures.

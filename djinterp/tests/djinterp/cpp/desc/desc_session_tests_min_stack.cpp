@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                          desc_session_tests_min_stack.cpp
+* djinterp [desc]                               desc_session_tests_min_stack.cpp
 *
 *   Tests of the stack through desc's C++ face: DMinStackDesc, and the
 * conversation the C tests hold, in English, held twice - once through the C

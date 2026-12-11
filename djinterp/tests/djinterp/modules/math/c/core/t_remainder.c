@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                               t_remainder.c
+* djinterp [math]                                                  t_remainder.c
 *
 *   Conformance harness for c/math/remainder.h. fmod_pure, remainder_pure and
 * remquo_pure must be exact, and so the C library's fmod, remainder and

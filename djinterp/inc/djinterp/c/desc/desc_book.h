@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_book.h
+* djinterp [desc]                                                    desc_book.h
 *
 *   A workbook's tabs, read and written as text cells (DS40 A): the review
 * Sheet the word form's batch run reads its answers from and writes its rows

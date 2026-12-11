@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                            radix_tree_tests_text.cpp
+* djinterp [container]                                 radix_tree_tests_text.cpp
 *
 *   text_radix_tree.hpp: the byte-indexed tree and its child map.
 *

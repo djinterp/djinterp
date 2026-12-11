@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                     test_concurrent_tests_report.cpp
+* djinterp [test.sync]                          test_concurrent_tests_report.cpp
 *
 *   Section TU: DThreadReport, DConcurrentRunReport, the DConcurrentRunOutcome
 * enum, and the to_test_object lowering.  These are plain aggregates, so the

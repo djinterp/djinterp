@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                               condvar.hpp
+* djinterp [sync]                                                    condvar.hpp
 *
 * Portable condition variable, call-once, and concurrency query utilities for
 * the thread-safe module:

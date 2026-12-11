@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                   dstdlib_tests.h
+* djinterp [core]                                                dstdlib_tests.h
 *
 * dstdlib.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   Each test sets and removes variables of its own, named DJINTERP_DSTDLIB_*,

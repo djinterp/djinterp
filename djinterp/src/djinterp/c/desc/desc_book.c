@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_book.c
+* djinterp [desc]                                                    desc_book.c
 *
 *   A workbook's tabs as text cells, declared in desc_book.h. Opening a
 * workbook extracts its zip archive whole (util/archive): the parts stay in
@@ -32,6 +32,7 @@
                      // strlen, strncmp, strpbrk, strrchr, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/util/archive/archive_common.h"  // zip
+
 
 /*
 TABLE OF CONTENTS

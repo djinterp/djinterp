@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                         cfg_postgres_common.h
+* djinterp [db]                                            cfg_postgres_common.h
 *
 * Build-time configuration shared by every module of djinterp's PostgreSQL
 * layer (modules/db/c/postgres/postgres_*.h).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                       dynload_internal.h
+* djinterp [dynload]                                          dynload_internal.h
 *
 *   What the dynload module's sources share and its users do not see: the
 * platform layer (dynload_file.c), which opens files without following

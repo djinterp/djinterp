@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_container_tests_contract.cpp
+* djinterp [test]                              test_container_tests_contract.cpp
 *
 *   Section III of the test_container suite: the three-rung contract ladder.
 *   - is_test_object_container   the read/run minimum (value_type whose

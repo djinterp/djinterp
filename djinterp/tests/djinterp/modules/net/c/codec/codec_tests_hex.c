@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            codec_tests_hex.c
+* djinterp [net]                                               codec_tests_hex.c
 *
 * Tests of codec_hex.h: every character's value and every value's
 * digit in both cases, encoding and decoding of every octet, and the
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_hex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -21,12 +21,14 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_codec_value_holds
-  Whether the value d_net_hex_value gives the character with code `_code`, 0
-to 255, is its place in a listing of the digits of either case, or -1, and
-d_net_hex_is_digit agrees.
-*/
+/**
+ * @brief Whether the value d_net_hex_value gives the character with code
+ *        `_code`, 0 to 255, is its place in a listing of the digits of either
+ *        case, or -1, and d_net_hex_is_digit agrees.
+ *
+ * @param[in] _code  the character's code, 0 to 255.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_value_holds(
@@ -114,19 +116,19 @@ d_tests_codec_hex_strings(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST      = "hex strings";
-    uint8_t                   all[256]  = { 0 };
-    char                      text[513] = { 0 };
-    uint8_t                   back[256] = { 0 };
-    size_t                    length    = 0;
-    size_t                    size      = 0;
+    const char* const          TEST      = "hex strings";
+    uint8_t                    all[256]  = { 0 };
+    char                       text[513] = { 0 };
+    uint8_t                    back[256] = { 0 };
+    size_t                     length    = 0;
+    size_t                     size      = 0;
     const struct dj_pack_bytes octets    = { all,
                                             sizeof(all) };
     const struct dj_pack_text  odd       = { "abc",
                                             3 };
     const struct dj_pack_text  stray     = { "0g",
                                             2 };
-    bool                      result    = true;
+    bool                       result    = true;
 
     // every octet, in order
     for (size_t i = 0; i < sizeof(all); ++i)
@@ -199,17 +201,17 @@ d_tests_codec_hex_buffers(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST     = "hex buffers";
-    const struct dj_pack_bytes octets   = { "\x01\xab",
-                                           2 };
-    const struct dj_pack_text  digits   = { "01ab",
-                                           4 };
-    const struct dj_pack_text  missing  = { NULL,
-                                           2 };
-    char                      out[8]   = "kept";
-    size_t                    length   = 0;
-    size_t                    size     = 0;
-    bool                      result   = true;
+    const char* const          TEST    = "hex buffers";
+    const struct dj_pack_bytes octets  = { "\x01\xab",
+                                          2 };
+    const struct dj_pack_text  digits  = { "01ab",
+                                          4 };
+    const struct dj_pack_text  missing = { NULL,
+                                          2 };
+    char                       out[8]  = "kept";
+    size_t                     length  = 0;
+    size_t                     size    = 0;
+    bool                       result  = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_hex_encode(octets,
@@ -265,23 +267,25 @@ d_tests_codec_hex_buffers(
     return result;
 }
 
-/*
-d_tests_codec_hex_limits
-  Whether an encoding as long as a size_t allows, its NUL aside, is measured,
-and one octet more refused. The octets are never read: a measure stops
-before them.
-*/
+/**
+ * @brief Whether an encoding as long as a size_t allows, its NUL aside, is
+ *        measured, and one octet more refused.
+ *
+ * @return true if so; false otherwise.
+ *
+ * The octets are never read: a measure stops before them.
+ */
 static
 bool
 d_tests_codec_hex_limits(void)
 {
-    static const uint8_t      one     = 0x5au;
-    const size_t              most    = (SIZE_MAX - 1u) / 2u;
+    static const uint8_t       one     = 0x5au;
+    const size_t               most    = (SIZE_MAX - 1u) / 2u;
     const struct dj_pack_bytes longest = { &one,
                                           most };
     const struct dj_pack_bytes beyond  = { &one,
                                           most + 1u };
-    size_t                    length  = 0;
+    size_t                     length  = 0;
 
     return ( (d_net_hex_encode(longest,
                                0u,
@@ -297,13 +301,14 @@ d_tests_codec_hex_limits(void)
               D_NET_CODEC_ERROR_INVALID_ARGUMENT) );
 }
 
-/*
-d_tests_codec_hex_edges_encode
-  Whether no octets encode to an empty string; octets missing, or a buffer
-missing that is said to have room, are refused; and a buffer of one byte, too
-small, is left an empty string, while one with room to spare keeps every byte
-past the NUL.
-*/
+/**
+ * @brief Whether no octets encode to an empty string; octets missing, or a
+ *        buffer missing that is said to have room, are refused; and a buffer of
+ *        one byte, too small, is left an empty string, while one with room to
+ *        spare keeps every byte past the NUL.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_hex_edges_encode(void)
@@ -314,9 +319,9 @@ d_tests_codec_hex_edges_encode(void)
                                           1 };
     const struct dj_pack_bytes octets  = { "\x01\xab",
                                           2 };
-    char                      out[8]  = "XXXXXXX";
-    char                      tiny[1] = { 'X' };
-    size_t                    length  = 7;
+    char                       out[8]  = "XXXXXXX";
+    char                       tiny[1] = { 'X' };
+    size_t                     length  = 7;
 
     return ( (d_net_hex_encode(none,
                                0u,
@@ -354,28 +359,29 @@ d_tests_codec_hex_edges_encode(void)
                      7) == 0) );
 }
 
-/*
-d_tests_codec_hex_edges_decode
-  Whether no text decodes to no octets; text missing, or a buffer missing that
-is said to have room, is refused; a stray first character is caught; and the
-first octet is written, and nothing past the last.
-*/
+/**
+ * @brief Whether no text decodes to no octets; text missing, or a buffer
+ *        missing that is said to have room, is refused; a stray first character
+ *        is caught; and the first octet is written, and nothing past the last.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_hex_edges_decode(void)
 {
-    const struct dj_pack_text none     = { NULL,
-                                          0 };
-    const struct dj_pack_text missing  = { NULL,
-                                          1 };
-    const struct dj_pack_text first    = { "zf",
-                                          2 };
-    const struct dj_pack_text digits   = { "ff00",
-                                          4 };
-    uint8_t                  back[3]  = { 0x11u,
+    const struct dj_pack_text none    = { NULL,
+                                         0 };
+    const struct dj_pack_text missing = { NULL,
+                                         1 };
+    const struct dj_pack_text first   = { "zf",
+                                         2 };
+    const struct dj_pack_text digits  = { "ff00",
+                                         4 };
+    uint8_t                   back[3] = { 0x11u,
                                           0x22u,
                                           0x33u };
-    size_t                   size     = 9;
+    size_t                    size    = 9;
 
     return ( (d_net_hex_decode(none,
                                back,

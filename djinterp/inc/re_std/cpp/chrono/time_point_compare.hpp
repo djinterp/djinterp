@@ -18,11 +18,25 @@
 * duration_compare.hpp's header for the reasoning; the three-way overload
 * lives in time_point_compare_three_way.hpp.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::operator, part of re_std's <chrono>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_COMPARE_HPP
@@ -34,8 +48,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./time_point.hpp"
-#include "./duration_compare.hpp"
+#include "./time_point.hpp"        // time_point
+#include "./duration_compare.hpp"  // operator
 
 
 namespace re_std

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                      skeleton_tests.hpp
+* djinterp [interp]                                           skeleton_tests.hpp
 *
 * The suite of the interpreter's skeleton, its second step (language.hpp,
 * evaluate.hpp): a line and a command line read into their terms - words,

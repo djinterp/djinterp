@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               emoji_flags.h
+* djinterp [text]                                                  emoji_flags.h
 *
 * Flag emoji as UTF-8 string literals, built from regional indicator pairs.
 *   Each D_EMOJI_FLAG_* pairs two of unicode.h's regional indicator letters,

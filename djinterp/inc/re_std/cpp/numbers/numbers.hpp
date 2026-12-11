@@ -34,11 +34,25 @@
 *   std added <numbers> in C++20 as constexpr; re_std back-ports to
 * C++14, the earliest tier the interface can exist on.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::e_v, re_std::e, re_std::log2e_v and
+* re_std::log2e, part of re_std's <numbers>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numbers/numbers.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,8 +64,8 @@ TABLE OF CONTENTS
     -------------
 */
 
-#ifndef RE_STD_NUMBERS_NUMBERS_HPP
-#define RE_STD_NUMBERS_NUMBERS_HPP 1
+#ifndef RE_STD_NUMBERS_HPP
+#define RE_STD_NUMBERS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -59,7 +73,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
 // re_std
-#include "../type_traits/is_floating_point.hpp"
+#include "../type_traits/is_floating_point.hpp"  // is_floating_point
 
 
 namespace re_std
@@ -215,4 +229,4 @@ RE_STD_CONSTEXPR double phi = phi_v<double>;
 
 #endif  // RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
-#endif  // RE_STD_NUMBERS_NUMBERS_HPP
+#endif  // RE_STD_NUMBERS_HPP

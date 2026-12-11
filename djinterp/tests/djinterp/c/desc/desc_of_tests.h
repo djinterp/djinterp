@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                             desc_of_tests.h
+* djinterp [desc]                                                desc_of_tests.h
 *
 *   What the suites of desc's describers of other modules' types share, in
 * DTest's C face: what a build's prose is expected to be, a machine that
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -204,7 +204,7 @@ d_tests_of_text(
  * @param[in]  _ring      the ring.
  * @param[out] _text      the buffer.
  * @param[in]  _capacity  the buffer's size.
- * @return what d_desc_say says.
+ * @return what d_desc_units_say says.
  */
 int
 d_tests_of_say(

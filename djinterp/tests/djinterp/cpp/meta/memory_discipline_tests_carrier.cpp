@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                       memory_discipline_tests_carrier.cpp
+* djinterp [meta]                            memory_discipline_tests_carrier.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_carrier.cpp

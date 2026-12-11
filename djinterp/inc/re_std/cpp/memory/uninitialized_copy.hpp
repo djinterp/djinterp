@@ -19,17 +19,31 @@
 * return value:
 *   iterator to the past-the-end position in the destination range.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uninitialized_copy.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_COPY_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_COPY_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -40,11 +54,11 @@
 #if RE_STD_HAS_HEADER_NEW
 
     // std
-    #include <new>
+    #include <new>  // placement new
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/iterator/iterator_traits.hpp"
+    #include "./addressof.hpp"                  // addressof
+    #include "./destroy_at.hpp"                 // destroy_at
+    #include "../iterator/iterator_traits.hpp"  // iterator_traits
 
 
 namespace re_std
@@ -74,7 +88,7 @@ ForwardIt uninitialized_copy
         }
         catch (...)
         {
-            // Roll back any constructions that already succeeded.
+            // roll back any constructions that already succeeded.
             for (; _d_first != _current; ++_d_first)
             {
                 re_std::destroy_at(re_std::addressof(*_d_first));
@@ -82,7 +96,7 @@ ForwardIt uninitialized_copy
             throw;
         }
     #else
-        // No exception support: any throw from _T's ctor terminates
+        // no exception support: any throw from _T's ctor terminates
         // the program. The loop body is the same.
         for (; _first != _last; ++_first, (void)++_current)
         {

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       complex_matrix_ldbl.h
+* djinterp [math]                                          complex_matrix_ldbl.h
 *
 * One part of complex_matrix.h (S436): the long double family's products,
 * LU, determinant, inverse, solution and Hermitian eigensystems.
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
                                            // compensated
                                            // sums
 #include "../../../config/c/cfg_mat.h"     // D_CFG_MATH_MATRIX_*
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

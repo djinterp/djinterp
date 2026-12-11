@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.archive]                                      test_archive.h
+* djinterp [test.archive]                                         test_archive.h
 *
 * Checks of archives, for any C suite.
 *   The C face of DTest's archive helpers: for verifying what the archive

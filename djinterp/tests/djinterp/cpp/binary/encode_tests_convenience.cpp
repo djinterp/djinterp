@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                            encode_tests_convenience.cpp
+* djinterp [binary]                                 encode_tests_convenience.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_tests_convenience.cpp

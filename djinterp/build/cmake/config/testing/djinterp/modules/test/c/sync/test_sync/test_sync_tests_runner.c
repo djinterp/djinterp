@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                               test_sync_tests_runner.c
+* djinterp [test.sync]                                  test_sync_tests_runner.c
 *
 * The runner for DTest's C sync helpers' suite: one module spec, the suite's
 * own.

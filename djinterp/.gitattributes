@@ -4,6 +4,10 @@
 # refuses a carriage return at the end of a line, so a .sh file is LF in
 # every checkout, Windows included (ruled 2026.11.05).
 *.sh text eol=lf
+# vparse's MSVC stand-ins are bash scripts without the .sh: LF too
+build/cmake/config/djinterp/tools/vparse/cl_standin/cl   text eol=lf
+build/cmake/config/djinterp/tools/vparse/cl_standin/link text eol=lf
+build/cmake/config/djinterp/tools/vparse/cl_standin/rc   text eol=lf
 
 # test inputs that are bytes, not text: no line ending is converted in any
 # checkout, so each case reads exactly as it was written (the parse stress

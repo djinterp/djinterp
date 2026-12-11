@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                              mem_desc.hpp
+* djinterp [desc]                                                   mem_desc.hpp
 *
 *   The C++ face of desc's describers of memory's types (desc/of/mem_desc.h):
 * units<T> and type_name<T> for the arena, the pool, a memory source, a

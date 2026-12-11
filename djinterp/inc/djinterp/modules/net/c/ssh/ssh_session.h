@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ssh_session.h
+* djinterp [net]                                                   ssh_session.h
 *
 * The SSH session: one connection, from key exchange to disconnect.
 *   A session runs over a connected stream socket the caller supplies. Its
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -141,16 +141,16 @@ typedef bool (*fn_ssh_host_key_decision)(void*        _context,
 struct dj_ssh_options
 {
     const struct dj_ssh_engine_vtable* engine;              // not owned
-    const char*                       host;                // name to verify
-    unsigned int                      port;                // 1 to 65535
+    const char*                        host;                // name to verify
+    unsigned int                       port;                // 1 to 65535
     enum dj_ssh_host_key_policy        host_key_policy;     // trust rule
-    const char*                       known_hosts;         // user file
-    const char*                       system_known_hosts;  // read-only file
-    bool                              hash_known_hosts;    // record hashed
-    fn_ssh_host_key_decision          decide;              // CALLBACK only
-    void*                             decide_context;      // passed to decide
+    const char*                        known_hosts;         // user file
+    const char*                        system_known_hosts;  // read-only file
+    bool                               hash_known_hosts;    // record hashed
+    fn_ssh_host_key_decision           decide;              // CALLBACK only
+    void*                              decide_context;      // passed to decide
     struct dj_ssh_algorithms           algorithms;          // NULL: defaults
-    unsigned int                      timeout_ms;          // 0: no deadline
+    unsigned int                       timeout_ms;          // 0: no deadline
 };
 
 // 1.3    Sessions
@@ -167,28 +167,28 @@ struct dj_ssh_options
 struct dj_ssh_session
 {
     const struct dj_ssh_engine_vtable* engine;              // not owned
-    void*                             handle;              // engine session
+    void*                              handle;              // engine session
     dj_ssh_socket                      socket;              // the connection
-    bool                              owns_socket;         // closed at end
+    bool                               owns_socket;         // closed at end
     enum dj_ssh_state                  state;               // where it is
     enum dj_ssh_host_key_policy        policy;              // trust rule
-    bool                              hash_known_hosts;    // record hashed
-    unsigned int                      timeout_ms;          // 0: no deadline
-    char*                             strings;             // owned copies
-    const char*                       host;                // lowercase
-    unsigned int                      port;                // server port
-    const char*                       known_hosts;         // or NULL
-    const char*                       system_known_hosts;  // or NULL
+    bool                               hash_known_hosts;    // record hashed
+    unsigned int                       timeout_ms;          // 0: no deadline
+    char*                              strings;             // owned copies
+    const char*                        host;                // lowercase
+    unsigned int                       port;                // server port
+    const char*                        known_hosts;         // or NULL
+    const char*                        system_known_hosts;  // or NULL
     struct dj_ssh_algorithms           algorithms;          // as configured
-    fn_ssh_host_key_decision          decide;              // CALLBACK only
-    void*                             decide_context;      // passed to decide
-    unsigned char*                    host_key;            // blob; owned
-    size_t                            host_key_size;       // its length
-    char                              host_key_type[D_SSH_KEY_TYPE_SIZE];
-    char                              fingerprint[D_SSH_FINGERPRINT_SIZE];
+    fn_ssh_host_key_decision           decide;              // CALLBACK only
+    void*                              decide_context;      // passed to decide
+    unsigned char*                     host_key;            // blob; owned
+    size_t                             host_key_size;       // its length
+    char                               host_key_type[D_SSH_KEY_TYPE_SIZE];
+    char                               fingerprint[D_SSH_FINGERPRINT_SIZE];
     enum dj_ssh_host_match             host_match;          // the verdict
-    const char*                       detail;              // or NULL
-    char                              message[128];        // detail's copy
+    const char*                        detail;              // or NULL
+    char                               message[128];        // detail's copy
 };
 
 
@@ -310,36 +310,77 @@ d_ssh_destroy(
 // d_ssh_connect has received a key; D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY
 // leaves the verdict D_SSH_HOST_UNKNOWN because it consults no file.
 // d_ssh_detail describes the last failure or refusal, or is NULL.
+/**
+ * @brief Gives a session's state.
+ *
+ * @param[in] _session  the session.
+ * @return the state; D_SSH_STATE_CLOSED for NULL.
+ */
 D_NODISCARD
 enum dj_ssh_state
 d_ssh_get_state(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Whether a session is authenticated, and so can open channels.
+ *
+ * @param[in] _session  the session.
+ * @return true if it is; false otherwise, and for NULL.
+ */
 D_NODISCARD
 bool
 d_ssh_is_authenticated(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the type of the host key a session received.
+ *
+ * @param[in] _session  the session.
+ * @return the type, as "ssh-ed25519", in the session's storage; NULL until
+ *         d_ssh_connect() has received a key, and for NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_type(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the fingerprint of the host key a session received.
+ *
+ * @param[in] _session  the session.
+ * @return the fingerprint, in the session's storage; NULL until d_ssh_connect()
+ *         has received a key, and for NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_fingerprint(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives the verdict of a session's last host-key verification.
+ *
+ * @param[in] _session  the session.
+ * @return the verdict; D_SSH_HOST_UNKNOWN until a key was received, under
+ *         D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY, which consults no file, and for
+ *         NULL.
+ */
 D_NODISCARD
 enum dj_ssh_host_match
 d_ssh_host_key_match(
     const struct dj_ssh_session* _session
 );
 
+/**
+ * @brief Gives why a session's last call failed.
+ *
+ * @param[in] _session  the session.
+ * @return the text, static or the session's own copy of the engine's; NULL for
+ *         NULL.
+ */
 D_NODISCARD
 const char*
 d_ssh_detail(
@@ -351,12 +392,25 @@ d_ssh_detail(
 // names
 //   Each returns a static, human-readable name, or "unknown" for a value
 // outside its enum.
+/**
+ * @brief Names a session state, for people.
+ *
+ * @param[in] _state  the state.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 D_NODISCARD
 const char*
 d_ssh_state_string(
     enum dj_ssh_state _state
 );
 
+/**
+ * @brief Names a host-key policy, as OpenSSH's StrictHostKeyChecking values are
+ *        where one matches.
+ *
+ * @param[in] _policy  the policy.
+ * @return the name, static; "unknown" for a value outside the enum.
+ */
 D_NODISCARD
 const char*
 d_ssh_host_key_policy_string(

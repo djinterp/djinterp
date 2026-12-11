@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           net_tests_assert.h
+* djinterp [net]                                              net_tests_assert.h
 *
 * The check net's suites make, in DTest's C face.
 *   D_TESTS_NET_ASSERT records one check against the test open in a suite

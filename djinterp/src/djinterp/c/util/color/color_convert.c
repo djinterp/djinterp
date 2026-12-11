@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          color_convert.c
+* djinterp [utility]                                             color_convert.c
 *
 * External-definition unit for color_convert.h.
 *   The cross-model conversion bodies live in the header as `inline`; this unit

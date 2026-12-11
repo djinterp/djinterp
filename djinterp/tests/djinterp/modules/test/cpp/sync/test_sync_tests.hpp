@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                                  test_sync_tests.hpp
+* djinterp [test.sync]                                       test_sync_tests.hpp
 *
 *   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_sync.hpp -
 * the test coordination primitives (latch, barrier, gate, rendezvous,

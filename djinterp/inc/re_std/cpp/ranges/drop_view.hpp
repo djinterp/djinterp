@@ -24,11 +24,25 @@
 *   COLOCATED:
 *   re_std::views::drop(r, n).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::drop_view and re_std::views::drop, part of
+* re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/drop_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -36,7 +50,7 @@ TABLE OF CONTENTS
 =================
 1.  DROP_VIEW
     ---------
-2.  DROP_CLOSURE (bound form for pipe syntax)
+2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
     -----------------------------------------
 3.  VIEWS::DROP
     -----------
@@ -50,13 +64,14 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/advance.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../iterator/advance.hpp"          // advance
+#include "../utility/declval.hpp"           // declval
+#include "./view_interface.hpp"             // view_interface
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./all.hpp"                        // all_dispatch
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
 
 
 namespace re_std
@@ -75,23 +90,19 @@ template<typename View>
 class drop_view : public view_interface<drop_view<View> >
 {
 public:
-    typedef View                                  base_view;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
+
+    // difference_type
+    //   type: the signed distance between two of the view's iterators.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::difference_type           difference_type;
 
-private:
-    // ---- mutable cache for the first-call advance ----
-    // We don't have re_std::optional yet, so we use a manual
-    // initialised-flag + storage pair. The cache is mutable so
-    // begin() const can populate it.
-    View                       m_base;
-    difference_type             m_count;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>   m_cache;
-
-public:
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     drop_view()
         : m_base(),
@@ -100,11 +111,16 @@ public:
           m_cache()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view of _base without its first _n elements.
+     *
+     * @param[in] _base  the view to drop from.
+     * @param[in] _n  the number of elements to drop; not negative.
+     */
     RE_STD_CONSTEXPR
     drop_view(
         View            _base,
-        difference_type  _n
+        difference_type _n
     )
         : m_base(static_cast<View&&>(_base)),
           m_count(_n),
@@ -112,27 +128,37 @@ public:
           m_cache()
     {}
 
-    // base
-    //   function: returns a copy of the underlying view.
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin
-    //   function: advances begin(_base) by m_count positions (or to
-    // end), caches the result, and returns it. Subsequent calls
-    // return the cached value.
-    iterator_t<View>
-    begin()
+    /**
+     * @brief Returns the underlying view's begin advanced by the count, or its
+     *        end if that comes first.
+     *
+     * @note The first call computes the position and caches it; later calls
+     *       return the cached one.
+     *
+     * @return an iterator to the first element not dropped.
+     */
+    iterator_t<View> begin()
     {
+        // the first call works out the position; later ones reuse it
         if (!m_cache_init)
         {
             iterator_t<View> it = re_std::begin(m_base);
             sentinel_t<View> e  = re_std::end(m_base);
             difference_type   n  = m_count;
-            while (n > 0 && it != e)
+            // drop up to the count, stopping at the end
+            while ( (n > 0) &&
+                    (it != e) )
             {
                 ++it;
                 --n;
@@ -140,36 +166,54 @@ public:
             m_cache      = it;
             m_cache_init = true;
         }
+
         return m_cache;
     }
 
-    // end
-    //   function: simply the underlying view's end.
-    sentinel_t<View>
-    end()
+    /**
+     * @brief Returns the underlying view's end.
+     *
+     * @return the underlying end.
+     */
+    sentinel_t<View> end()
     {
         return re_std::end(m_base);
     }
 
-    // size
-    //   function: max(0, size(base) - n). Only well-formed when the
-    // underlying view is sized (decltype-SFINAE'd via the trailing
-    // return type).
+    /**
+     * @brief Returns the underlying view's size less the count, or 0 if that is
+     *        negative.
+     *
+     * @note It exists only where the underlying view is sized: its return type
+     *       names re_std::size.
+     *
+     * @return the number of elements left.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size() const
-        -> decltype(re_std::size(m_base))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         typedef decltype(re_std::size(m_base)) size_type;
         size_type s = re_std::size(m_base);
         size_type n = static_cast<size_type>(m_count);
+
         return (s > n) ? (s - n) : static_cast<size_type>(0);
     }
+
+private:
+    // ---- mutable cache for the first-call advance ----
+    // we don't have re_std::optional yet, so we use a manual
+    // initialised-flag + storage pair. The cache is mutable so
+    // begin() const can populate it.
+    View m_base;
+
+    difference_type          m_count;
+    mutable bool             m_cache_init;
+    mutable iterator_t<View> m_cache;
 };
 
 
 //==============================================================================
-// 2.  DROP_CLOSURE (bound form for pipe syntax)
+// 2.  DROP_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
 //==============================================================================
 
 namespace internal
@@ -181,36 +225,50 @@ namespace internal
 template<typename N>
 struct drop_closure : range_adaptor_closure<drop_closure<N> >
 {
-    N count;
-
+    /**
+     * @brief Constructs the closure with a value-initialized count.
+     */
     RE_STD_CONSTEXPR
     drop_closure()
-        : count()
+        : m_count()
     {}
 
+    /**
+     * @brief Constructs the closure holding _n.
+     *
+     * @param[in] _n  the number of elements to drop.
+     */
     RE_STD_CONSTEXPR explicit
     drop_closure(
         N _n
     )
-        : count(_n)
+        : m_count(_n)
     {}
 
+    /**
+     * @brief Drops the held count of elements from the front of _r.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a drop_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    drop_view<typename internal::all_dispatch<R>::type>
-    operator()(
-        R&&  _r
+    drop_view<typename internal::all_dispatch<R>::type> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
         typedef typename iterator_traits<
                               iterator_t<typename remove_reference<R>::type>
                           >::difference_type             diff_type;
+
         return drop_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            static_cast<diff_type>(count)
+            static_cast<diff_type>(m_count)
         );
     }
+
+    N m_count;
 };
 
 }  // internal
@@ -222,26 +280,38 @@ struct drop_closure : range_adaptor_closure<drop_closure<N> >
 
 namespace views
 {
-    // views::drop(_r, _n)  [direct form]
+    /**
+     * @brief Drops the first _n elements of _r, as views::drop does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _n  the number of elements to drop; not negative.
+     * @return a drop_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
     drop_view<typename internal::all_dispatch<R>::type>
     drop(
-        R&&                                                            _r,
+        R&& _r,
         typename iterator_traits<
                      iterator_t<typename remove_reference<R>::type>
                  >::difference_type                                     _n
     )
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return drop_view<view_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             _n
         );
     }
 
-    // views::drop(_n)  [bound form]
-    //   function: returns a drop_closure for pipe composition.
+    /**
+     * @brief Binds _n for a pipe: r | views::drop(_n) drops the first _n
+     *        elements of r.
+     *
+     * @param[in] _n  the number of elements to drop.
+     * @return a closure that drops from the range it is applied to.
+     */
     template<typename N>
     RE_STD_CONSTEXPR_INLINE
     internal::drop_closure<typename decay<N>::type>

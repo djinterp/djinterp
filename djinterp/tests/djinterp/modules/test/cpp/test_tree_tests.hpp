@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                       test_tree_tests.hpp
+* djinterp [test]                                            test_tree_tests.hpp
 *
 *   Unit-test declarations and shared helpers for test_tree.hpp.
 *

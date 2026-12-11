@@ -23,11 +23,25 @@
 * - it is a substitution failure, so the name simply does not match and
 * the diagnostic points at the call rather than at library internals.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/duration_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_CAST_HPP
@@ -39,12 +53,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_cast_impl.hpp"
-#include "../ratio/ratio_divide.hpp"
-#include "../type_traits/common_type.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"                  // duration, period, rep
+#include "./duration_cast_impl.hpp"        // duration_cast_helper
+#include "../ratio/ratio_divide.hpp"       // ratio_divide
+#include "../type_traits/common_type.hpp"  // common_type
+#include "../type_traits/enable_if.hpp"    // enable_if
+#include "../cstdint/cstdint.hpp"          // intmax_t
 
 
 namespace re_std

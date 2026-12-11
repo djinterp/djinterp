@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                  app.hpp
+* djinterp [tools]                                                       app.hpp
 *
 * The bitwisedom window: sheets, each in a window of its own, edited through
 * uxoxo over Dear ImGui.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  ftp_reply.h
+* djinterp [net]                                                     ftp_reply.h
 *
 * FTP replies (RFC 959 4.2): codes, parsing, and formatting.
 *   Classifies reply codes; parses control-connection bytes, in chunks of any
@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_reply.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -65,7 +65,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_reply.c.
 D_EXTERN_C_BEGIN
 
@@ -179,10 +179,10 @@ enum dj_ftp_reply_code
 // text of "211-Features:\r\n EPSV\r\n211 End\r\n" is "Features:\n EPSV\nEnd".
 struct dj_ftp_reply
 {
-    unsigned           code;        // the three-digit reply code
-    size_t             line_count;  // 1 for a single-line reply
+    unsigned            code;        // the three-digit reply code
+    size_t              line_count;  // 1 for a single-line reply
     struct dj_pack_text text;        // the lines, codes removed, '\n'-joined
-    bool               truncated;   // text was cut short to fit the storage
+    bool                truncated;   // text was cut short to fit the storage
 };
 
 // 1.2.2
@@ -223,19 +223,39 @@ struct dj_ftp_reply_parser
 
 // 2.1    Classification
 //------------------------------------------------------------------------------
-// Pure functions of a reply code. A code is valid when its first digit is 1
+// pure functions of a reply code. A code is valid when its first digit is 1
 // through 6 and its second 0 through 5; the parser is more lenient and
 // accepts any second digit, as servers occasionally send one.
+/**
+ * @brief Whether a reply code is valid.
+ *
+ * @param[in] _code  the code.
+ * @return true if its first digit is 1 to 6 and its second 0 to 5; false
+ *         otherwise.
+ */
 bool
 d_ftp_reply_is_valid(
     unsigned _code
 );
 
+/**
+ * @brief Gives a reply code's class, its first digit.
+ *
+ * @param[in] _code  the code.
+ * @return the class; D_FTP_REPLY_CLASS_INVALID for a code outside 100 to 699.
+ */
 enum dj_ftp_reply_class
 d_ftp_reply_class_of(
     unsigned _code
 );
 
+/**
+ * @brief Gives a reply code's category, its second digit.
+ *
+ * @param[in] _code  the code.
+ * @return the category; D_FTP_REPLY_CATEGORY_INVALID for a digit past 5 or an
+ *         invalid code.
+ */
 enum dj_ftp_reply_category
 d_ftp_reply_category_of(
     unsigned _code

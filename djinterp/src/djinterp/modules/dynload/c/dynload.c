@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                                dynload.c
+* djinterp [dynload]                                                   dynload.c
 *
 *   The loader (dynload.h): its slots and their references, the order of a
 * load's checks, and unloading. The platform's part, opening files and

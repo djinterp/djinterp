@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_util.c
+* djinterp [filesys]                                           file_tests_util.c
 *
 *   Shared test-environment machinery for the fs suite: it stands up an
 * isolated, absolute-pathed scratch directory with one standard fixture file

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                           dmemory_tests.h
+* djinterp [memory]                                              dmemory_tests.h
 *
 *   Unit tests for the dmemory module (cross-platform memory operations).
 *   Tests cover secure memory copying, duplication, setting, and boundary

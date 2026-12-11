@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                     dvalue_alloc_tests.c
+* djinterp [utility]                                        dvalue_alloc_tests.c
 *
 * The dvalue white-box suite: dvalue.c included here with malloc and realloc
 * counted, so that a test can let n allocations through and fail the next,

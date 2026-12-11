@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                             t_event_core.c
+* djinterp [event]                                                t_event_core.c
 *
 *   Conformance harness for the tier-0 event core: every contract the five
 * event_*_common.h headers state, checked against their implementations -
@@ -36,6 +36,7 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // SIZE_MAX
+
 
 static int g_checks   = 0;
 static int g_failures = 0;

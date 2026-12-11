@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dzip.c
+* djinterp [tools]                                                        dzip.c
 *
 * Definitions for the declarations in dzip.h.
 *   The directory at the end of the archive is the truth about it: the local
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dzip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dzip.h"  // corresponding header
 // std
@@ -32,12 +32,15 @@
 
 // 1.1    Records
 //------------------------------------------------------------------------------
-// D_INTERNAL_ZIP_LOCAL, D_INTERNAL_ZIP_CENTRAL, D_INTERNAL_ZIP_END
-//   constant: the signatures of a local header, a directory record and the
-// end of the directory, as the four little-endian bytes "PK\3\4", "PK\1\2"
-// and "PK\5\6" read.
+// D_INTERNAL_ZIP_LOCAL
+//   constant: the signature of a local header, as the four little-endian
+// bytes "PK\3\4" read.
 #define D_INTERNAL_ZIP_LOCAL   0x04034b50ul
+// D_INTERNAL_ZIP_CENTRAL
+//   constant: the signature of a directory record, as "PK\1\2" reads.
 #define D_INTERNAL_ZIP_CENTRAL 0x02014b50ul
+// D_INTERNAL_ZIP_END
+//   constant: the signature of the end of the directory, as "PK\5\6" reads.
 #define D_INTERNAL_ZIP_END     0x06054b50ul
 
 // D_INTERNAL_ZIP_END_MAX
@@ -79,16 +82,16 @@ struct dj_internal_zip_entry
 // 1.3    Archive
 //------------------------------------------------------------------------------
 // 1.3.1
-// d_zip
+// dj_zip
 //   struct: the open file, if any, and the entries.
 struct dj_zip
 {
-    FILE*                        file;
-    char*                        path;
-    long                         file_size;
+    FILE*                         file;
+    char*                         path;
+    long                          file_size;
     struct dj_internal_zip_entry* entries;
-    size_t                       count;
-    size_t                       capacity;
+    size_t                        count;
+    size_t                        capacity;
 };
 
 
@@ -96,13 +99,19 @@ struct dj_zip
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_problem
-  Writes a reason into a caller's buffer, which may be NULL; always false, so
-a failing path can return it.
-*/
+/**
+ * @brief Writes a reason into a caller's buffer, which may be NULL; always
+ *        false, so a failing path can return it.
+ *
+ * @param[out] _problem   receives the reason; NULL writes nothing.
+ * @param[in]  _capacity  the size of `_problem`.
+ * @param[in]  _message   the message.
+ * @param[in]  _subject   what it is about, or NULL.
+ * @return false, always.
+ */
 static
-bool d_internal_problem(
+bool
+d_internal_problem(
     char*       _problem,
     size_t      _capacity,
     const char* _message,
@@ -123,20 +132,30 @@ bool d_internal_problem(
     return false;
 }
 
-/*
-d_internal_le16, d_internal_le32
-  Read a little-endian 16- or 32-bit field, ZIP's only byte order.
-*/
+/**
+ * @brief Reads a little-endian 16-bit field, ZIP's only byte order.
+ *
+ * @param[in] _at  the field.
+ * @return its value.
+ */
 static
-unsigned d_internal_le16(
+unsigned
+d_internal_le16(
     const unsigned char* _at
 )
 {
     return (unsigned)_at[0] | ((unsigned)_at[1] << 8);
 }
 
+/**
+ * @brief Reads a little-endian 32-bit field.
+ *
+ * @param[in] _at  the field.
+ * @return its value.
+ */
 static
-unsigned long d_internal_le32(
+unsigned long
+d_internal_le32(
     const unsigned char* _at
 )
 {
@@ -146,12 +165,15 @@ unsigned long d_internal_le32(
            ((unsigned long)_at[3] << 24);
 }
 
-/*
-d_internal_put16, d_internal_put32
-  Write a little-endian field into a record being built.
-*/
+/**
+ * @brief Write a little-endian field into a record being built.
+ *
+ * @param[in,out] _at     where it starts.
+ * @param[in]     _value  the value.
+ */
 static
-void d_internal_put16(
+void
+d_internal_put16(
     unsigned char* _at,
     unsigned long  _value
 )
@@ -162,24 +184,39 @@ void d_internal_put16(
     return;
 }
 
+/**
+ * @brief Writes a little-endian 32-bit field.
+ *
+ * @param[out] _at     receives the four bytes.
+ * @param[in]  _value  the value.
+ */
 static
-void d_internal_put32(
+void
+d_internal_put32(
     unsigned char* _at,
     unsigned long  _value
 )
 {
-    d_internal_put16(_at, _value & 0xFFFFul);
-    d_internal_put16(&_at[2], (_value >> 16) & 0xFFFFul);
+    d_internal_put16(_at,
+                     _value & 0xFFFFul);
+    d_internal_put16(&_at[2],
+                     (_value >> 16) & 0xFFFFul);
 
     return;
 }
 
-/*
-d_internal_read_at
-  Reads exactly `_length` bytes from an offset of the archive's file.
-*/
+/**
+ * @brief Reads exactly `_length` bytes from an offset of the archive's file.
+ *
+ * @param[in]  _zip     the archive.
+ * @param[in]  _offset  the offset.
+ * @param[out] _out     receives the bytes.
+ * @param[in]  _length  the length of `_out`, in bytes.
+ * @return true when they were read; false otherwise.
+ */
 static
-bool d_internal_read_at(
+bool
+d_internal_read_at(
     struct dj_zip* _zip,
     unsigned long  _offset,
     unsigned char* _out,
@@ -193,16 +230,24 @@ bool d_internal_read_at(
         return false;
     }
 
-    return ( (fseek(_zip->file, (long)_offset, SEEK_SET) == 0) &&
-             (fread(_out, 1u, _length, _zip->file) == _length) );
+    return ( (fseek(_zip->file,
+                    (long)_offset,
+                    SEEK_SET) == 0) &&
+             (fread(_out,
+                    1u,
+                    _length,
+                    _zip->file) == _length) );
 }
 
-/*
-d_internal_grow_entries
-  Makes room for one more entry.
-*/
+/**
+ * @brief Makes room for one more entry.
+ *
+ * @param[in,out] _zip  the archive.
+ * @return true when there is room; false when the entries cannot grow.
+ */
 static
-bool d_internal_grow_entries(
+bool
+d_internal_grow_entries(
     struct dj_zip* _zip
 )
 {
@@ -215,7 +260,8 @@ bool d_internal_grow_entries(
     const size_t capacity = (_zip->capacity == 0) ? 16u : (_zip->capacity * 2u);
 
     struct dj_internal_zip_entry* const grown =
-        realloc(_zip->entries, capacity * sizeof(*grown));
+        realloc(_zip->entries,
+                capacity * sizeof(*grown));
 
     // report the failure rather than dropping an entry
     if (!grown)
@@ -229,12 +275,16 @@ bool d_internal_grow_entries(
     return true;
 }
 
-/*
-d_internal_copy_text
-  Copies a run of bytes into an allocated, terminated string.
-*/
+/**
+ * @brief Copies a run of bytes into an allocated, terminated string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_copy_text(
+char*
+d_internal_copy_text(
     const char* _text,
     size_t      _length
 )
@@ -247,7 +297,9 @@ char* d_internal_copy_text(
         return NULL;
     }
 
-    memcpy(copy, _text, _length);
+    memcpy(copy,
+           _text,
+           _length);
     copy[_length] = '\0';
 
     return copy;
@@ -263,7 +315,8 @@ d_zip_crc32
   Four bits at a time from a sixteen-entry table, which needs no setup and no
 writable state: fast enough for files read from disk, which are read slower.
 */
-unsigned long d_zip_crc32(
+unsigned long
+d_zip_crc32(
     unsigned long        _crc,
     const unsigned char* _bytes,
     size_t               _length
@@ -296,11 +349,16 @@ unsigned long d_zip_crc32(
 
 // 4.1    State
 //------------------------------------------------------------------------------
-// D_INTERNAL_MAX_BITS, D_INTERNAL_MAX_LITERALS, D_INTERNAL_MAX_DISTANCES
-//   constant: the longest code, and the most literal/length and distance
-// codes a dynamic block can define, as RFC 1951 fixes them.
+// D_INTERNAL_MAX_BITS
+//   constant: the longest code, in bits, as RFC 1951 fixes it.
 #define D_INTERNAL_MAX_BITS      15
+// D_INTERNAL_MAX_LITERALS
+//   constant: the most literal/length codes a dynamic block can define, as
+// RFC 1951 fixes them.
 #define D_INTERNAL_MAX_LITERALS  286
+// D_INTERNAL_MAX_DISTANCES
+//   constant: the most distance codes a dynamic block can define, as RFC
+// 1951 fixes them.
 #define D_INTERNAL_MAX_DISTANCES 30
 
 // D_INTERNAL_FIXED_LITERALS
@@ -340,13 +398,17 @@ struct dj_internal_huffman
 
 // 4.2    Decoding
 //------------------------------------------------------------------------------
-/*
-d_internal_bits
-  Takes `_need` bits from the input, least significant first, as DEFLATE packs
-them.
-*/
+/**
+ * @brief Takes `_need` bits from the input, least significant first, as DEFLATE
+ *        packs them.
+ *
+ * @param[in,out] _s     the inflater.
+ * @param[in]     _need  how many bits: up to 16.
+ * @return the bits; 0, the stream marked damaged, past the end of the input.
+ */
 static
-unsigned d_internal_bits(
+unsigned
+d_internal_bits(
     struct dj_internal_inflate* _s,
     int                         _need
 )
@@ -374,13 +436,17 @@ unsigned d_internal_bits(
     return value;
 }
 
-/*
-d_internal_put
-  Appends one byte to the output, which is exactly as long as the directory
-says the entry is: a stream that would write past it is damaged.
-*/
+/**
+ * @brief Appends one byte to the output, which is exactly as long as the
+ *        directory says the entry is: a stream that would write past it is
+ *        damaged.
+ *
+ * @param[in,out] _s     the inflater.
+ * @param[in]     _byte  the byte.
+ */
 static
-void d_internal_put(
+void
+d_internal_put(
     struct dj_internal_inflate* _s,
     unsigned char               _byte
 )
@@ -398,25 +464,30 @@ void d_internal_put(
     return;
 }
 
-/*
-d_internal_huffman_build
-  Builds a canonical code from each symbol's code length, as RFC 1951 3.2.2
-assigns codes.
-Return:
-  0 for a complete code, a positive number for an incomplete one, which a
-single-distance-code block may legitimately have, and -1 for an
-over-subscribed one, which no stream can mean.
-*/
+/**
+ * @brief Builds a canonical code from each symbol's code length, as RFC 1951
+ *        3.2.2 assigns codes.
+ *
+ * @param[out] _h        receives the code.
+ * @param[in]  _lengths  each symbol's code length.
+ * @param[in]  _count    how many symbols there are.
+ * @return 0 for a complete code, a positive number for an incomplete one, which
+ *         a single-distance-code block may legitimately have, and -1 for an
+ *         over-subscribed one, which no stream can mean.
+ */
 static
-int d_internal_huffman_build(
+int
+d_internal_huffman_build(
     struct dj_internal_huffman* _h,
     const short*                _lengths,
     int                         _count
 )
 {
-    short offsets[D_INTERNAL_MAX_BITS + 1];
+    short offsets[D_INTERNAL_MAX_BITS + 1] = {0};
 
-    memset(_h->count, 0, sizeof(_h->count));
+    memset(_h->count,
+           0,
+           sizeof(_h->count));
 
     // count the codes of each length
     for (int symbol = 0; symbol < _count; ++symbol)
@@ -465,15 +536,17 @@ int d_internal_huffman_build(
     return left;
 }
 
-/*
-d_internal_decode
-  Decodes one symbol, a bit at a time: the code read so far is compared with
-the first code of each length until it falls among them.
-Return:
-  The symbol, or -1 for a code the table does not hold.
-*/
+/**
+ * @brief Decodes one symbol, a bit at a time: the code read so far is compared
+ *        with the first code of each length until it falls among them.
+ *
+ * @param[in,out] _s  the inflater.
+ * @param[in]     _h  the code.
+ * @return The symbol, or -1 for a code the table does not hold.
+ */
 static
-int d_internal_decode(
+int
+d_internal_decode(
     struct dj_internal_inflate*       _s,
     const struct dj_internal_huffman* _h
 )
@@ -484,7 +557,8 @@ int d_internal_decode(
 
     for (int length = 1; length <= D_INTERNAL_MAX_BITS; ++length)
     {
-        code |= (int)d_internal_bits(_s, 1);
+        code |= (int)d_internal_bits(_s,
+                                     1);
 
         const int count = _h->count[length];
 
@@ -503,15 +577,18 @@ int d_internal_decode(
     return -1;
 }
 
-/*
-d_internal_codes
-  Decodes the literals, lengths and distances of one compressed block, up to
-its end-of-block code.
-Return:
-  true at the end of the block; false for a damaged stream.
-*/
+/**
+ * @brief Decodes the literals, lengths and distances of one compressed block,
+ *        up to its end-of-block code.
+ *
+ * @param[in,out] _s          the inflater.
+ * @param[in]     _literals   the literal and length code.
+ * @param[in]     _distances  the distance code.
+ * @return true at the end of the block; false for a damaged stream.
+ */
 static
-bool d_internal_codes(
+bool
+d_internal_codes(
     struct dj_internal_inflate*       _s,
     const struct dj_internal_huffman* _literals,
     const struct dj_internal_huffman* _distances
@@ -542,7 +619,8 @@ bool d_internal_codes(
     // symbols are decoded until the end of the block or a fault
     while (!_s->failed)
     {
-        const int symbol = d_internal_decode(_s, _literals);
+        const int symbol = d_internal_decode(_s,
+                                             _literals);
 
         // a code the table does not hold is a damaged stream
         if (symbol < 0)
@@ -553,7 +631,8 @@ bool d_internal_codes(
         // a literal is itself
         if (symbol < 256)
         {
-            d_internal_put(_s, (unsigned char)symbol);
+            d_internal_put(_s,
+                           (unsigned char)symbol);
             continue;
         }
 
@@ -571,9 +650,11 @@ bool d_internal_codes(
             return false;
         }
 
-        const size_t length = (size_t)length_base[length_code] +
-                              d_internal_bits(_s, length_extra[length_code]);
-        const int    distance_code = d_internal_decode(_s, _distances);
+        const size_t length        = (size_t)length_base[length_code] +
+                              d_internal_bits(_s,
+                                              length_extra[length_code]);
+        const int    distance_code = d_internal_decode(_s,
+                                                       _distances);
 
         // a distance code past the table is a damaged stream
         if ( (distance_code < 0) ||
@@ -584,7 +665,8 @@ bool d_internal_codes(
 
         const size_t distance =
             (size_t)distance_base[distance_code] +
-            d_internal_bits(_s, distance_extra[distance_code]);
+            d_internal_bits(_s,
+                            distance_extra[distance_code]);
 
         // a distance reaching before the output began is a damaged stream
         if (distance > _s->out_at)
@@ -593,21 +675,26 @@ bool d_internal_codes(
         }
 
         // a copy may overlap itself, which is how runs are written
-        for (size_t at = 0; (at < length) && (!_s->failed); ++at)
+        for (size_t at = 0; ( (at < length) &&
+                              (!_s->failed) ); ++at)
         {
-            d_internal_put(_s, _s->out[_s->out_at - distance]);
+            d_internal_put(_s,
+                           _s->out[_s->out_at - distance]);
         }
     }
 
     return false;
 }
 
-/*
-d_internal_stored
-  Copies a stored block, which begins at the next byte boundary.
-*/
+/**
+ * @brief Copies a stored block, which begins at the next byte boundary.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true when copied; false for a damaged stream.
+ */
 static
-bool d_internal_stored(
+bool
+d_internal_stored(
     struct dj_internal_inflate* _s
 )
 {
@@ -633,26 +720,31 @@ bool d_internal_stored(
         return false;
     }
 
-    for (unsigned at = 0; (at < length) && (!_s->failed); ++at)
+    for (unsigned at = 0; ( (at < length) &&
+                            (!_s->failed) ); ++at)
     {
-        d_internal_put(_s, _s->in[_s->in_at++]);
+        d_internal_put(_s,
+                       _s->in[_s->in_at++]);
     }
 
     return !_s->failed;
 }
 
-/*
-d_internal_fixed
-  Decodes a block with the fixed codes of RFC 1951 3.2.6.
-*/
+/**
+ * @brief Decodes a block with the fixed codes of RFC 1951 3.2.6.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true at the end of the block; false for a damaged stream.
+ */
 static
-bool d_internal_fixed(
+bool
+d_internal_fixed(
     struct dj_internal_inflate* _s
 )
 {
-    struct dj_internal_huffman literals;
-    struct dj_internal_huffman distances;
-    short                     lengths[D_INTERNAL_FIXED_LITERALS];
+    struct dj_internal_huffman literals                           = {0};
+    struct dj_internal_huffman distances                          = {0};
+    short                      lengths[D_INTERNAL_FIXED_LITERALS] = {0};
 
     // the literal/length code: 8, 9, 7 and 8 bits over its four ranges
     for (int symbol = 0; symbol < D_INTERNAL_FIXED_LITERALS; ++symbol)
@@ -677,16 +769,24 @@ bool d_internal_fixed(
                                    lengths,
                                    D_INTERNAL_MAX_DISTANCES);
 
-    return d_internal_codes(_s, &literals, &distances);
+    return d_internal_codes(_s,
+                            &literals,
+                            &distances);
 }
 
-/*
-d_internal_dynamic
-  Decodes a block that carries its own codes, themselves coded with a code
-of code lengths, as RFC 1951 3.2.7 describes.
-*/
+/**
+ * @brief Decodes a block that carries its own codes, themselves coded with a
+ *        code of code lengths, as RFC 1951 3.2.7 describes.
+ *
+ * @param[in,out] _s  the inflater.
+ * @return true at the end of the block; false for a damaged stream.
+ *
+ * Long as a dynamic block's code lengths, its code of code lengths and its two
+ * codes are each read and checked in turn.
+ */
 static
-bool d_internal_dynamic(
+bool
+d_internal_dynamic(
     struct dj_internal_inflate* _s
 )
 {
@@ -695,9 +795,12 @@ bool d_internal_dynamic(
         16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15
     };
 
-    const int literal_count  = (int)d_internal_bits(_s, 5) + 257;
-    const int distance_count = (int)d_internal_bits(_s, 5) + 1;
-    const int length_count   = (int)d_internal_bits(_s, 4) + 4;
+    const int literal_count  = (int)d_internal_bits(_s,
+                                                    5) + 257;
+    const int distance_count = (int)d_internal_bits(_s,
+                                                    5) + 1;
+    const int length_count   = (int)d_internal_bits(_s,
+                                                    4) + 4;
 
     // more codes than DEFLATE defines is a damaged stream
     if ( (literal_count > D_INTERNAL_MAX_LITERALS)    ||
@@ -708,18 +811,21 @@ bool d_internal_dynamic(
 
     short                     lengths[D_INTERNAL_MAX_LITERALS +
                                       D_INTERNAL_MAX_DISTANCES];
-    struct dj_internal_huffman code_lengths;
+    struct dj_internal_huffman code_lengths = {0};
 
     // the code-length code's lengths come three bits each, in a fixed order
     for (int at = 0; at < 19; ++at)
     {
         lengths[order[at]] = (at < length_count)
-                           ? (short)d_internal_bits(_s, 3)
+                           ? (short)d_internal_bits(_s,
+                                                    3)
                            : (short)0;
     }
 
     // the code-length code must be complete
-    if (d_internal_huffman_build(&code_lengths, lengths, 19) != 0)
+    if (d_internal_huffman_build(&code_lengths,
+                                 lengths,
+                                 19) != 0)
     {
         return false;
     }
@@ -730,7 +836,8 @@ bool d_internal_dynamic(
     while ( (at < (literal_count + distance_count)) &&
             (!_s->failed) )
     {
-        const int symbol = d_internal_decode(_s, &code_lengths);
+        const int symbol = d_internal_decode(_s,
+                                             &code_lengths);
 
         // a code the table does not hold is a damaged stream
         if (symbol < 0)
@@ -758,15 +865,18 @@ bool d_internal_dynamic(
             }
 
             repeat_length = lengths[at - 1];
-            repeat        = 3 + (int)d_internal_bits(_s, 2);
+            repeat        = 3 + (int)d_internal_bits(_s,
+                                                     2);
         }
         else if (symbol == 17)
         {
-            repeat = 3 + (int)d_internal_bits(_s, 3);
+            repeat = 3 + (int)d_internal_bits(_s,
+                                              3);
         }
         else
         {
-            repeat = 11 + (int)d_internal_bits(_s, 7);
+            repeat = 11 + (int)d_internal_bits(_s,
+                                               7);
         }
 
         // a run past the lengths the block declared is a damaged stream
@@ -788,10 +898,12 @@ bool d_internal_dynamic(
         return false;
     }
 
-    struct dj_internal_huffman literals;
-    struct dj_internal_huffman distances;
-    const int                 literal_state =
-        d_internal_huffman_build(&literals, lengths, literal_count);
+    struct dj_internal_huffman literals      = {0};
+    struct dj_internal_huffman distances     = {0};
+    const int                  literal_state =
+        d_internal_huffman_build(&literals,
+                                 lengths,
+                                 literal_count);
 
     // an incomplete literal code is allowed only as a single code
     if ( (literal_state < 0) ||
@@ -813,25 +925,35 @@ bool d_internal_dynamic(
         return false;
     }
 
-    return d_internal_codes(_s, &literals, &distances);
+    return d_internal_codes(_s,
+                            &literals,
+                            &distances);
 }
 
-/*
-d_internal_inflate_all
-  Inflates a whole raw DEFLATE stream into an output of exactly the size the
-directory gives, block by block until the last.
-*/
+/**
+ * @brief Inflates a whole raw DEFLATE stream into an output of exactly the size
+ *        the directory gives, block by block until the last.
+ *
+ * @param[in]  _in          the stream.
+ * @param[in]  _in_length   its length.
+ * @param[out] _out         receives the bytes.
+ * @param[in]  _out_length  the size the directory gives.
+ * @return true when the stream filled the output exactly; false otherwise.
+ */
 static
-bool d_internal_inflate_all(
+bool
+d_internal_inflate_all(
     const unsigned char* _in,
     size_t               _in_length,
     unsigned char*       _out,
     size_t               _out_length
 )
 {
-    struct dj_internal_inflate s;
+    struct dj_internal_inflate s = {0};
 
-    memset(&s, 0, sizeof(s));
+    memset(&s,
+           0,
+           sizeof(s));
     s.in         = _in;
     s.in_length  = _in_length;
     s.out        = _out;
@@ -842,9 +964,11 @@ bool d_internal_inflate_all(
     // blocks follow one another until the one marked last
     while (!last)
     {
-        last = (d_internal_bits(&s, 1) == 1u);
+        last = (d_internal_bits(&s,
+                                1) == 1u);
 
-        const unsigned type = d_internal_bits(&s, 2);
+        const unsigned type = d_internal_bits(&s,
+                                              2);
         bool           ok   = false;
 
         // the block type decides how the block is coded; 3 is reserved
@@ -882,13 +1006,17 @@ bool d_internal_inflate_all(
 // 5.  READING THE DIRECTORY
 //==============================================================================
 
-/*
-d_internal_find_end
-  Finds the end-of-directory record, searching back from the end of the file
-over the comment it may carry.
-*/
+/**
+ * @brief Finds the end-of-directory record, searching back from the end of the
+ *        file over the comment it may carry.
+ *
+ * @param[in,out] _zip     the archive.
+ * @param[out]    _record  receives the record.
+ * @return true when found; false when the file holds none.
+ */
 static
-bool d_internal_find_end(
+bool
+d_internal_find_end(
     struct dj_zip* _zip,
     unsigned char* _record
 )
@@ -911,18 +1039,22 @@ bool d_internal_find_end(
         return false;
     }
 
-    bool found = d_internal_read_at(_zip,
-                                    (unsigned long)(_zip->file_size - window),
-                                    tail,
-                                    (size_t)window);
+    const bool found = d_internal_read_at(
+                           _zip,
+                           (unsigned long)(_zip->file_size - window),
+                           tail,
+                           (size_t)window);
 
     // the last signature in the window is the record; a comment may hold
     // the signature's bytes, so the search starts from the end
-    for (long at = window - 22; (found) && (at >= 0); --at)
+    for (long at = window - 22; ( (found)   &&
+                                  (at >= 0) ); --at)
     {
         if (d_internal_le32(&tail[at]) == D_INTERNAL_ZIP_END)
         {
-            memcpy(_record, &tail[at], 22u);
+            memcpy(_record,
+                   &tail[at],
+                   22u);
             free(tail);
 
             return true;
@@ -934,23 +1066,35 @@ bool d_internal_find_end(
     return false;
 }
 
-/*
-d_internal_read_directory
-  Reads every directory record into an entry.
-*/
+/**
+ * @brief Reads every directory record into an entry.
+ *
+ * @param[in,out] _zip       the archive.
+ * @param[out]    _problem   receives why it failed.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true when every record was read; false otherwise, `_problem` saying
+ *         why.
+ *
+ * Long as the end record, the directory and each entry are each read and
+ * checked in turn.
+ */
 static
-bool d_internal_read_directory(
+bool
+d_internal_read_directory(
     struct dj_zip* _zip,
     char*          _problem,
     size_t         _capacity
 )
 {
-    unsigned char end[22];
+    unsigned char end[22] = {0};
 
     // a file with no end record is not an archive at all
-    if (!d_internal_find_end(_zip, end))
+    if (!d_internal_find_end(_zip,
+                             end))
     {
-        return d_internal_problem(_problem, _capacity, "not a ZIP archive",
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "not a ZIP archive",
                                   _zip->path);
     }
 
@@ -966,7 +1110,8 @@ bool d_internal_read_directory(
          (size == 0xFFFFFFFFul)                    ||
          (start == 0xFFFFFFFFul) )
     {
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "ZIP64 and split archives are not read",
                                   _zip->path);
     }
@@ -975,11 +1120,15 @@ bool d_internal_read_directory(
 
     // a directory that cannot be held or read leaves nothing to list
     if ( (!directory) ||
-         (!d_internal_read_at(_zip, start, directory, (size_t)size)) )
+         (!d_internal_read_at(_zip,
+                              start,
+                              directory,
+                              (size_t)size)) )
     {
         free(directory);
 
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "the archive's directory cannot be read",
                                   _zip->path);
     }
@@ -987,7 +1136,8 @@ bool d_internal_read_directory(
     size_t at = 0;
     bool   ok = true;
 
-    for (unsigned index = 0; (ok) && (index < entries); ++index)
+    for (unsigned index = 0; ( (ok)              &&
+                               (index < entries) ); ++index)
     {
         // a record that runs past the directory is a damaged archive
         if ( ((at + 46u) > size)                                      ||
@@ -1013,7 +1163,9 @@ bool d_internal_read_directory(
 
         struct dj_internal_zip_entry* const entry = &_zip->entries[_zip->count];
 
-        memset(entry, 0, sizeof(*entry));
+        memset(entry,
+               0,
+               sizeof(*entry));
         entry->version_made        = d_internal_le16(&record[4]);
         entry->version_needed      = d_internal_le16(&record[6]);
         entry->flags               = d_internal_le16(&record[8]);
@@ -1027,7 +1179,8 @@ bool d_internal_read_directory(
         entry->external_attributes = d_internal_le32(&record[38]);
         entry->offset              = d_internal_le32(&record[42]);
         entry->name                = d_internal_copy_text(
-                                         (const char*)&record[46], name_len);
+            (const char*)&record[46],
+            name_len);
 
         // a name that cannot be held is an entry that cannot be kept
         if (!entry->name)
@@ -1043,7 +1196,8 @@ bool d_internal_read_directory(
     free(directory);
 
     return ok ? true
-              : d_internal_problem(_problem, _capacity,
+              : d_internal_problem(_problem,
+                                   _capacity,
                                    "the archive's directory is damaged",
                                    _zip->path);
 }
@@ -1058,7 +1212,8 @@ d_zip_open
   The file's size is taken once, by seeking to its end, so every offset the
 directory gives can be checked against it before it is used.
 */
-struct dj_zip* d_zip_open(
+struct dj_zip*
+d_zip_open(
     const char* _path,
     char*       _problem,
     size_t      _capacity
@@ -1067,39 +1222,54 @@ struct dj_zip* d_zip_open(
     // parameter validation first
     if (!_path)
     {
-        (void)d_internal_problem(_problem, _capacity, "no archive named",
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "no archive named",
                                  NULL);
 
         return NULL;
     }
 
-    struct dj_zip* const zip = calloc(1u, sizeof(*zip));
+    struct dj_zip* const zip = calloc(1u,
+                                      sizeof(*zip));
 
     // report the failure rather than opening half an archive
     if (!zip)
     {
-        (void)d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "out of memory",
+                                 NULL);
 
         return NULL;
     }
 
-    zip->path = d_internal_copy_text(_path, strlen(_path));
-    zip->file = fopen(_path, "rb");
+    zip->path = d_internal_copy_text(_path,
+                                     strlen(_path));
+    zip->file = fopen(_path,
+                      "rb");
 
     // a file that will not open, or whose size cannot be learned, is refused
     if ( (!zip->path)                               ||
          (!zip->file)                               ||
-         (fseek(zip->file, 0, SEEK_END) != 0)       ||
+         (fseek(zip->file,
+                0,
+                SEEK_END) != 0)       ||
          ((zip->file_size = ftell(zip->file)) < 0) )
     {
-        (void)d_internal_problem(_problem, _capacity, "cannot read", _path);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "cannot read",
+                                 _path);
         d_zip_free(zip);
 
         return NULL;
     }
 
     // a directory that cannot be read leaves no archive
-    if (!d_internal_read_directory(zip, _problem, _capacity))
+    if (!d_internal_read_directory(zip,
+                                   _problem,
+                                   _capacity))
     {
         d_zip_free(zip);
 
@@ -1113,16 +1283,19 @@ struct dj_zip* d_zip_open(
 d_zip_new
   An archive with no file behind it: every entry it will hold is added.
 */
-struct dj_zip* d_zip_new(void)
+struct dj_zip*
+d_zip_new(void)
 {
-    return calloc(1u, sizeof(struct dj_zip));
+    return calloc(1u,
+                  sizeof(struct dj_zip));
 }
 
 /*
 d_zip_free
   Every entry owns its name and any replacement; the file is closed last.
 */
-void d_zip_free(
+void
+d_zip_free(
     struct dj_zip* _zip
 )
 {
@@ -1157,7 +1330,8 @@ void d_zip_free(
 d_zip_count
   The entries the directory listed, and those added since.
 */
-size_t d_zip_count(
+size_t
+d_zip_count(
     const struct dj_zip* _zip
 )
 {
@@ -1168,7 +1342,8 @@ size_t d_zip_count(
 d_zip_name
   An index past the entries names nothing.
 */
-const char* d_zip_name(
+const char*
+d_zip_name(
     const struct dj_zip* _zip,
     size_t               _index
 )
@@ -1183,7 +1358,8 @@ d_zip_find
   A linear search: a package holds hundreds of entries, not millions, and a
 lookup is made once per slide.
 */
-size_t d_zip_find(
+size_t
+d_zip_find(
     const struct dj_zip* _zip,
     const char*          _name
 )
@@ -1198,7 +1374,8 @@ size_t d_zip_find(
     for (size_t at = 0; at < _zip->count; ++at)
     {
         // names are compared exactly, as ZIP stores them
-        if (strcmp(_zip->entries[at].name, _name) == 0)
+        if (strcmp(_zip->entries[at].name,
+                   _name) == 0)
         {
             return at;
         }
@@ -1207,22 +1384,31 @@ size_t d_zip_find(
     return D_ZIP_NONE;
 }
 
-/*
-d_internal_data_offset
-  Finds where an entry's data begins: after its local header, whose name and
-extra field may differ in length from the directory's.
-*/
+/**
+ * @brief Finds where an entry's data begins: after its local header, whose name
+ *        and extra field may differ in length from the directory's.
+ *
+ * @param[in,out] _zip         the archive.
+ * @param[in]     _entry       the entry.
+ * @param[out]    _out_offset  receives where its data begins.
+ * @return true when found; false when the local header cannot be read, or is
+ *         not one.
+ */
 static
-bool d_internal_data_offset(
+bool
+d_internal_data_offset(
     struct dj_zip*                      _zip,
     const struct dj_internal_zip_entry* _entry,
     unsigned long*                      _out_offset
 )
 {
-    unsigned char local[30];
+    unsigned char local[30] = {0};
 
     // a local header that cannot be read, or is not one, is damage
-    if ( (!d_internal_read_at(_zip, _entry->offset, local, sizeof(local))) ||
+    if ( (!d_internal_read_at(_zip,
+                              _entry->offset,
+                              local,
+                              sizeof(local))) ||
          (d_internal_le32(local) != D_INTERNAL_ZIP_LOCAL) )
     {
         return false;
@@ -1239,8 +1425,11 @@ bool d_internal_data_offset(
 d_zip_read
   The checksum is verified after inflating, so a damaged stream that happened
 to decode to the right length is still caught.
+  Long as an entry's source, its method, its inflation and its checks are each
+a step.
 */
-bool d_zip_read(
+bool
+d_zip_read(
     struct dj_zip*  _zip,
     size_t          _index,
     unsigned char** _out_bytes,
@@ -1255,7 +1444,10 @@ bool d_zip_read(
          (!_out_bytes)            ||
          (!_out_length) )
     {
-        return d_internal_problem(_problem, _capacity, "no such entry", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "no such entry",
+                                  NULL);
     }
 
     *_out_bytes  = NULL;
@@ -1272,11 +1464,14 @@ bool d_zip_read(
         // report the failure rather than reading nothing
         if (!copy)
         {
-            return d_internal_problem(_problem, _capacity, "out of memory",
+            return d_internal_problem(_problem,
+                                      _capacity,
+                                      "out of memory",
                                       entry->name);
         }
 
-        memcpy(copy, entry->bytes ? entry->bytes : (unsigned char*)"",
+        memcpy(copy,
+               entry->bytes ? entry->bytes : (unsigned char*)"",
                entry->length);
         copy[entry->length] = '\0';
         *_out_bytes         = copy;
@@ -1290,7 +1485,8 @@ bool d_zip_read(
          ( (entry->method != 0u) &&
            (entry->method != 8u) ) )
     {
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "entry is encrypted or uses a compression "
                                   "method other than store and DEFLATE",
                                   entry->name);
@@ -1333,7 +1529,9 @@ bool d_zip_read(
 
     // the checksum is the last word on whether the bytes are the entry's
     if ( (ok) &&
-         (d_zip_crc32(0ul, bytes, (size_t)entry->size) != entry->crc) )
+         (d_zip_crc32(0ul,
+                      bytes,
+                      (size_t)entry->size) != entry->crc) )
     {
         ok = false;
     }
@@ -1349,7 +1547,8 @@ bool d_zip_read(
     {
         free(bytes);
 
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "entry is damaged or cannot be read",
                                   entry->name);
     }
@@ -1366,12 +1565,18 @@ bool d_zip_read(
 // 8.  CHANGES
 //==============================================================================
 
-/*
-d_internal_hold
-  Copies bytes into an entry as its replacement, releasing any it had.
-*/
+/**
+ * @brief Copies bytes into an entry as its replacement, releasing any it had.
+ *
+ * @param[in,out] _entry   the entry.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the length of `_bytes`, in bytes.
+ * @return true when held; false when they cannot be allocated, the entry as it
+ *         was.
+ */
 static
-bool d_internal_hold(
+bool
+d_internal_hold(
     struct dj_internal_zip_entry* _entry,
     const unsigned char*          _bytes,
     size_t                        _length
@@ -1394,7 +1599,9 @@ bool d_internal_hold(
     // an empty replacement has no bytes to copy
     if (_length > 0)
     {
-        memcpy(copy, _bytes, _length);
+        memcpy(copy,
+               _bytes,
+               _length);
     }
 
     free(_entry->bytes);
@@ -1402,7 +1609,9 @@ bool d_internal_hold(
     _entry->length     = _length;
     _entry->method     = 0u;
     _entry->flags     &= D_INTERNAL_ZIP_UTF8;
-    _entry->crc        = d_zip_crc32(0ul, copy, _length);
+    _entry->crc        = d_zip_crc32(0ul,
+                                     copy,
+                                     _length);
     _entry->compressed = (unsigned long)_length;
     _entry->size       = (unsigned long)_length;
 
@@ -1414,7 +1623,8 @@ d_zip_replace
   The entry keeps its name, its place and its timestamps; only its contents
 and what describes them change.
 */
-bool d_zip_replace(
+bool
+d_zip_replace(
     struct dj_zip*       _zip,
     size_t               _index,
     const unsigned char* _bytes,
@@ -1422,14 +1632,17 @@ bool d_zip_replace(
 )
 {
     // parameter validation first
-    if ( (!_zip)                                ||
-         (_index >= _zip->count)                ||
-         ( (!_bytes) && (_length > 0) ) )
+    if ( (!_zip)                 ||
+         (_index >= _zip->count) ||
+         ( (!_bytes)     &&
+           (_length > 0) ) )
     {
         return false;
     }
 
-    return d_internal_hold(&_zip->entries[_index], _bytes, _length);
+    return d_internal_hold(&_zip->entries[_index],
+                           _bytes,
+                           _length);
 }
 
 /*
@@ -1437,7 +1650,8 @@ d_zip_add
   An added entry is stamped with the DOS epoch, 1980-01-01, rather than the
 clock, so saving one archive twice gives the same bytes.
 */
-bool d_zip_add(
+bool
+d_zip_add(
     struct dj_zip*       _zip,
     const char*          _name,
     const unsigned char* _bytes,
@@ -1445,11 +1659,13 @@ bool d_zip_add(
 )
 {
     // parameter validation first
-    if ( (!_zip)                                ||
-         (!_name)                               ||
-         (_name[0] == '\0')                     ||
-         ( (!_bytes) && (_length > 0) )         ||
-         (d_zip_find(_zip, _name) != D_ZIP_NONE) )
+    if ( (!_zip)                           ||
+         (!_name)                          ||
+         (_name[0] == '\0')                ||
+         ( (!_bytes)     &&
+           (_length > 0) )                 ||
+         (d_zip_find(_zip,
+                     _name) != D_ZIP_NONE) )
     {
         return false;
     }
@@ -1462,16 +1678,21 @@ bool d_zip_add(
 
     struct dj_internal_zip_entry* const entry = &_zip->entries[_zip->count];
 
-    memset(entry, 0, sizeof(*entry));
+    memset(entry,
+           0,
+           sizeof(*entry));
     entry->version_made   = 20u;
     entry->version_needed = 10u;
     entry->flags          = D_INTERNAL_ZIP_UTF8;
     entry->date           = (0u << 9) | (1u << 5) | 1u;
-    entry->name           = d_internal_copy_text(_name, strlen(_name));
+    entry->name           = d_internal_copy_text(_name,
+                                                 strlen(_name));
 
     // an entry without its name or its bytes is not added at all
     if ( (!entry->name) ||
-         (!d_internal_hold(entry, _bytes, _length)) )
+         (!d_internal_hold(entry,
+                           _bytes,
+                           _length)) )
     {
         free(entry->name);
         free(entry->bytes);
@@ -1489,24 +1710,32 @@ bool d_zip_add(
 // 9.  SAVING
 //==============================================================================
 
-/*
-d_internal_copy_data
-  Copies an unchanged entry's stored bytes from the archive to the output in
-pieces, so a large media file never needs to be held whole.
-*/
+/**
+ * @brief Copies an unchanged entry's stored bytes from the archive to the
+ *        output in pieces, so a large media file never needs to be held whole.
+ *
+ * @param[in]     _zip     the archive.
+ * @param[in]     _offset  where the data begins.
+ * @param[in]     _length  its length.
+ * @param[in,out] _out     the stream the archive is written to.
+ * @return true when copied; false when a read or a write fails.
+ */
 static
-bool d_internal_copy_data(
+bool
+d_internal_copy_data(
     struct dj_zip* _zip,
     unsigned long  _offset,
     unsigned long  _length,
     FILE*          _out
 )
 {
-    unsigned char piece[65536];
+    unsigned char piece[65536] = {0};
 
     // abandon the copy when the data cannot be reached
     if ( (_offset > (unsigned long)LONG_MAX)                         ||
-         (fseek(_zip->file, (long)_offset, SEEK_SET) != 0) )
+         (fseek(_zip->file,
+                (long)_offset,
+                SEEK_SET) != 0) )
     {
         return false;
     }
@@ -1517,8 +1746,14 @@ bool d_internal_copy_data(
                                                       : sizeof(piece);
 
         // a short read or write is a failed copy
-        if ( (fread(piece, 1u, want, _zip->file) != want) ||
-             (fwrite(piece, 1u, want, _out) != want) )
+        if ( (fread(piece,
+                    1u,
+                    want,
+                    _zip->file) != want) ||
+             (fwrite(piece,
+                     1u,
+                     want,
+                     _out) != want) )
         {
             return false;
         }
@@ -1529,12 +1764,18 @@ bool d_internal_copy_data(
     return true;
 }
 
-/*
-d_internal_write_entry
-  Writes one entry's local header and data, recording where it begins.
-*/
+/**
+ * @brief Writes one entry's local header and data, recording where it begins.
+ *
+ * @param[in,out] _zip         the archive.
+ * @param[in]     _entry       the entry.
+ * @param[in,out] _out         the stream the archive is written to.
+ * @param[out]    _out_offset  receives where the entry begins.
+ * @return true when written; false when a read or a write fails.
+ */
 static
-bool d_internal_write_entry(
+bool
+d_internal_write_entry(
     struct dj_zip*                _zip,
     struct dj_internal_zip_entry* _entry,
     FILE*                         _out,
@@ -1554,46 +1795,76 @@ bool d_internal_write_entry(
 
     // an unchanged entry's data is found before anything is written
     if ( (!_entry->bytes) &&
-         (!d_internal_data_offset(_zip, _entry, &source)) )
+         (!d_internal_data_offset(_zip,
+                                  _entry,
+                                  &source)) )
     {
         return false;
     }
 
     const size_t  name_length = strlen(_entry->name);
-    unsigned char local[30];
+    unsigned char local[30]   = {0};
 
-    d_internal_put32(&local[0], D_INTERNAL_ZIP_LOCAL);
-    d_internal_put16(&local[4], _entry->version_needed);
-    d_internal_put16(&local[6], _entry->flags & ~0x0008u);
-    d_internal_put16(&local[8], _entry->method);
-    d_internal_put16(&local[10], _entry->time);
-    d_internal_put16(&local[12], _entry->date);
-    d_internal_put32(&local[14], _entry->crc);
-    d_internal_put32(&local[18], _entry->compressed);
-    d_internal_put32(&local[22], _entry->size);
-    d_internal_put16(&local[26], (unsigned long)name_length);
-    d_internal_put16(&local[28], 0ul);
+    d_internal_put32(&local[0],
+                     D_INTERNAL_ZIP_LOCAL);
+    d_internal_put16(&local[4],
+                     _entry->version_needed);
+    d_internal_put16(&local[6],
+                     _entry->flags & ~0x0008u);
+    d_internal_put16(&local[8],
+                     _entry->method);
+    d_internal_put16(&local[10],
+                     _entry->time);
+    d_internal_put16(&local[12],
+                     _entry->date);
+    d_internal_put32(&local[14],
+                     _entry->crc);
+    d_internal_put32(&local[18],
+                     _entry->compressed);
+    d_internal_put32(&local[22],
+                     _entry->size);
+    d_internal_put16(&local[26],
+                     (unsigned long)name_length);
+    d_internal_put16(&local[28],
+                     0ul);
 
     *_out_offset = (unsigned long)here;
 
     // the header and name, then the data as it is held or as it was stored
-    if ( (fwrite(local, 1u, sizeof(local), _out) != sizeof(local)) ||
-         (fwrite(_entry->name, 1u, name_length, _out) != name_length) )
+    if ( (fwrite(local,
+                 1u,
+                 sizeof(local),
+                 _out) != sizeof(local)) ||
+         (fwrite(_entry->name,
+                 1u,
+                 name_length,
+                 _out) != name_length) )
     {
         return false;
     }
 
     return (_entry->bytes)
-         ? (fwrite(_entry->bytes, 1u, _entry->length, _out) == _entry->length)
-         : d_internal_copy_data(_zip, source, _entry->compressed, _out);
+         ? (fwrite(_entry->bytes,
+                   1u,
+                   _entry->length,
+                   _out) == _entry->length)
+         : d_internal_copy_data(_zip,
+                                source,
+                                _entry->compressed,
+                                _out);
 }
 
-/*
-d_internal_write_directory
-  Writes the directory records and the end record after the entries.
-*/
+/**
+ * @brief Writes the directory records and the end record after the entries.
+ *
+ * @param[in]     _zip      the archive.
+ * @param[in]     _offsets  where each entry begins.
+ * @param[in,out] _out      the stream the archive is written to.
+ * @return true when written; false when a write fails.
+ */
 static
-bool d_internal_write_directory(
+bool
+d_internal_write_directory(
     const struct dj_zip* _zip,
     const unsigned long* _offsets,
     FILE*                _out
@@ -1611,30 +1882,54 @@ bool d_internal_write_directory(
     for (size_t at = 0; at < _zip->count; ++at)
     {
         const struct dj_internal_zip_entry* const entry = &_zip->entries[at];
-        const size_t  name_length = strlen(entry->name);
-        unsigned char record[46];
 
-        d_internal_put32(&record[0], D_INTERNAL_ZIP_CENTRAL);
-        d_internal_put16(&record[4], entry->version_made);
-        d_internal_put16(&record[6], entry->version_needed);
-        d_internal_put16(&record[8], entry->flags & ~0x0008u);
-        d_internal_put16(&record[10], entry->method);
-        d_internal_put16(&record[12], entry->time);
-        d_internal_put16(&record[14], entry->date);
-        d_internal_put32(&record[16], entry->crc);
-        d_internal_put32(&record[20], entry->compressed);
-        d_internal_put32(&record[24], entry->size);
-        d_internal_put16(&record[28], (unsigned long)name_length);
-        d_internal_put16(&record[30], 0ul);
-        d_internal_put16(&record[32], 0ul);
-        d_internal_put16(&record[34], 0ul);
-        d_internal_put16(&record[36], entry->internal_attributes);
-        d_internal_put32(&record[38], entry->external_attributes);
-        d_internal_put32(&record[42], _offsets[at]);
+        const size_t  name_length = strlen(entry->name);
+        unsigned char record[46]  = {0};
+
+        d_internal_put32(&record[0],
+                         D_INTERNAL_ZIP_CENTRAL);
+        d_internal_put16(&record[4],
+                         entry->version_made);
+        d_internal_put16(&record[6],
+                         entry->version_needed);
+        d_internal_put16(&record[8],
+                         entry->flags & ~0x0008u);
+        d_internal_put16(&record[10],
+                         entry->method);
+        d_internal_put16(&record[12],
+                         entry->time);
+        d_internal_put16(&record[14],
+                         entry->date);
+        d_internal_put32(&record[16],
+                         entry->crc);
+        d_internal_put32(&record[20],
+                         entry->compressed);
+        d_internal_put32(&record[24],
+                         entry->size);
+        d_internal_put16(&record[28],
+                         (unsigned long)name_length);
+        d_internal_put16(&record[30],
+                         0ul);
+        d_internal_put16(&record[32],
+                         0ul);
+        d_internal_put16(&record[34],
+                         0ul);
+        d_internal_put16(&record[36],
+                         entry->internal_attributes);
+        d_internal_put32(&record[38],
+                         entry->external_attributes);
+        d_internal_put32(&record[42],
+                         _offsets[at]);
 
         // a short write of a record is a failed save
-        if ( (fwrite(record, 1u, sizeof(record), _out) != sizeof(record)) ||
-             (fwrite(entry->name, 1u, name_length, _out) != name_length) )
+        if ( (fwrite(record,
+                     1u,
+                     sizeof(record),
+                     _out) != sizeof(record)) ||
+             (fwrite(entry->name,
+                     1u,
+                     name_length,
+                     _out) != name_length) )
         {
             return false;
         }
@@ -1648,16 +1943,26 @@ bool d_internal_write_directory(
         return false;
     }
 
-    unsigned char record[22];
+    unsigned char record[22] = {0};
 
-    memset(record, 0, sizeof(record));
-    d_internal_put32(&record[0], D_INTERNAL_ZIP_END);
-    d_internal_put16(&record[8], (unsigned long)_zip->count);
-    d_internal_put16(&record[10], (unsigned long)_zip->count);
-    d_internal_put32(&record[12], (unsigned long)(end - start));
-    d_internal_put32(&record[16], (unsigned long)start);
+    memset(record,
+           0,
+           sizeof(record));
+    d_internal_put32(&record[0],
+                     D_INTERNAL_ZIP_END);
+    d_internal_put16(&record[8],
+                     (unsigned long)_zip->count);
+    d_internal_put16(&record[10],
+                     (unsigned long)_zip->count);
+    d_internal_put32(&record[12],
+                     (unsigned long)(end - start));
+    d_internal_put32(&record[16],
+                     (unsigned long)start);
 
-    return (fwrite(record, 1u, sizeof(record), _out) == sizeof(record));
+    return (fwrite(record,
+                   1u,
+                   sizeof(record),
+                   _out) == sizeof(record));
 }
 
 /*
@@ -1665,8 +1970,10 @@ d_zip_save
   Written to `<path>.part` and renamed into place.  rename replaces an
 existing file on POSIX and refuses to on Windows, so on refusal the old file
 is removed and the rename tried once more.
+  Long as each entry, the directory and the end record are written in turn.
 */
-bool d_zip_save(
+bool
+d_zip_save(
     struct dj_zip* _zip,
     const char*    _path,
     char*          _problem,
@@ -1677,15 +1984,19 @@ bool d_zip_save(
     if ( (!_zip) ||
          (!_path) )
     {
-        return d_internal_problem(_problem, _capacity, "nothing to save",
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "nothing to save",
                                   NULL);
     }
 
     // the archive's own file is not overwritten
     if ( (_zip->path) &&
-         (strcmp(_zip->path, _path) == 0) )
+         (strcmp(_zip->path,
+                 _path) == 0) )
     {
-        return d_internal_problem(_problem, _capacity,
+        return d_internal_problem(_problem,
+                                  _capacity,
                                   "will not save over the archive itself",
                                   _path);
     }
@@ -1693,13 +2004,16 @@ bool d_zip_save(
     // more entries than an end record counts need ZIP64
     if (_zip->count > 0xFFFEu)
     {
-        return d_internal_problem(_problem, _capacity,
-                                  "too many entries without ZIP64", _path);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "too many entries without ZIP64",
+                                  _path);
     }
 
-    const size_t length  = strlen(_path);
-    char* const  part    = malloc(length + sizeof(".part"));
-    unsigned long* const offsets = calloc(_zip->count + 1u, sizeof(*offsets));
+    const size_t         length  = strlen(_path);
+    char* const          part    = malloc(length + sizeof(".part"));
+    unsigned long* const offsets = calloc(_zip->count + 1u,
+                                          sizeof(*offsets));
 
     // abandon the save when its bookkeeping cannot be held
     if ( (!part) ||
@@ -1708,23 +2022,37 @@ bool d_zip_save(
         free(part);
         free(offsets);
 
-        return d_internal_problem(_problem, _capacity, "out of memory", NULL);
+        return d_internal_problem(_problem,
+                                  _capacity,
+                                  "out of memory",
+                                  NULL);
     }
 
-    memcpy(part, _path, length);
-    memcpy(&part[length], ".part", sizeof(".part"));
+    memcpy(part,
+           _path,
+           length);
+    memcpy(&part[length],
+           ".part",
+           sizeof(".part"));
 
-    FILE* const out = fopen(part, "wb");
+    FILE* const out = fopen(part,
+                            "wb");
     bool        ok  = (out != NULL);
 
     // each entry, then the directory that lists them
-    for (size_t at = 0; (ok) && (at < _zip->count); ++at)
+    for (size_t at = 0; ( (ok)               &&
+                          (at < _zip->count) ); ++at)
     {
-        ok = d_internal_write_entry(_zip, &_zip->entries[at], out,
+        ok = d_internal_write_entry(_zip,
+                                    &_zip->entries[at],
+                                    out,
                                     &offsets[at]);
     }
 
-    ok = (ok) && d_internal_write_directory(_zip, offsets, out);
+    ok = ( (ok)                              &&
+           (d_internal_write_directory(_zip,
+                                       offsets,
+                                       out)) );
 
     // a stream that fails to close has not written what it held
     if ( (out) &&
@@ -1735,17 +2063,22 @@ bool d_zip_save(
 
     // the whole archive replaces the old file, or nothing does
     if ( (ok) &&
-         (rename(part, _path) != 0) )
+         (rename(part,
+                 _path) != 0) )
     {
         (void)remove(_path);
-        ok = (rename(part, _path) == 0);
+        ok = (rename(part,
+                     _path) == 0);
     }
 
     // a failed save leaves no partial file behind
     if (!ok)
     {
         (void)remove(part);
-        (void)d_internal_problem(_problem, _capacity, "cannot write", _path);
+        (void)d_internal_problem(_problem,
+                                 _capacity,
+                                 "cannot write",
+                                 _path);
     }
 
     free(part);

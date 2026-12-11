@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                      counter_tests.hpp
+* djinterp [utility]                                           counter_tests.hpp
 *
 * djinterp counter unit-test header:
 *   Declarations, helper types, and helper macros for the counter.hpp unit

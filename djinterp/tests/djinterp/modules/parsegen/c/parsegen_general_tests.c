@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                parsegen_general_tests.c
+* djinterp [parsegen]                                   parsegen_general_tests.c
 *
 * Parsegen's suite for the general products: one section or more for
 * each, through the C API alone.

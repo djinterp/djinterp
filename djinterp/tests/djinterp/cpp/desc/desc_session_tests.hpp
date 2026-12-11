@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                    desc_session_tests.hpp
+* djinterp [desc]                                         desc_session_tests.hpp
 *
 *   Tests of desc's C++ face, through DTest's C face (test_suite.h), so that
 * they build and run at every level from C++98: the face itself; a receiver

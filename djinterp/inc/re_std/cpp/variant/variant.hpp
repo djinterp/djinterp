@@ -46,15 +46,29 @@
 *     (correctness over optimisation, documented)
 *   - constexpr — not constexpr at this phase (back-port simplification)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant, re_std::T and re_std::swap, part of
+* re_std's <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_HPP
-#define RE_STD_VARIANT_VARIANT_HPP 1
+#ifndef RE_STD_VARIANT_HPP
+#define RE_STD_VARIANT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -62,22 +76,22 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <new>
-#include <utility>          // std::declval, std::move/forward equivalents
+#include <cstddef>           // size_t
+#include <initializer_list>  // initializer_list
+#include <new>               // placement new
+#include <utility>           // std::declval, std::move/forward equivalents
 
-#include "./bad_variant_access.hpp"
-#include "./variant_npos.hpp"
+#include "./bad_variant_access.hpp"  // bad_variant_access
+#include "./variant_npos.hpp"        // variant_npos
 
-#include "../optional/in_place.hpp"
-#include "../utility/in_place_type.hpp"    // in_place_type_t
-#include "../utility/in_place_index.hpp"   // in_place_index_t
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_nothrow_move_constructible.hpp"
-#include "../type_traits/decay.hpp"
+#include "../optional/in_place.hpp"             // in_place
+#include "../utility/in_place_type.hpp"         // in_place_type_t
+#include "../utility/in_place_index.hpp"        // in_place_index_t
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+#include "../type_traits/decay.hpp"             // decay, U
 
 
 namespace re_std
@@ -99,7 +113,7 @@ namespace internal
     template<>
     union variant_storage<>
     {
-        // Empty terminator. ctor/dtor body empty.
+        // empty terminator. ctor/dtor body empty.
         variant_storage() {}
         ~variant_storage() {}
     };
@@ -405,6 +419,7 @@ public:
                                      _index_seq());
             }
         }
+
         return *this;
     }
 
@@ -421,6 +436,7 @@ public:
                                      _index_seq());
             }
         }
+
         return *this;
     }
 
@@ -499,7 +515,7 @@ public:
         }
         else
         {
-            // Different alternatives: copy through a temporary.
+            // different alternatives: copy through a temporary.
             variant _tmp(static_cast<variant&&>(*this));
             *this  = static_cast<variant&&>(_other);
             _other = static_cast<variant&&>(_tmp);
@@ -509,7 +525,7 @@ public:
     // =================================================================
     // INTERNAL ACCESSORS (for get<I> / visit / etc.)
     // =================================================================
-    // Not strictly "private", but conventionally treated as such — the
+    // not strictly "private", but conventionally treated as such — the
     // _ prefix marks them as implementation detail. Free functions in
     // sibling headers reach in through these.
 
@@ -539,11 +555,11 @@ private:
     // =================================================================
     // INTERNAL HELPERS — index-dispatched lifetime ops
     // =================================================================
-    // We need to destroy / copy / move / swap the alternative at a
+    // we need to destroy / copy / move / swap the alternative at a
     // RUNTIME index. The dispatch is a compile-time unrolled if-else
     // chain over the index range [0, sizeof...(Types)).
 
-    // Index sequence helper (avoids depending on full integer_sequence).
+    // index sequence helper (avoids depending on full integer_sequence).
     template<std::size_t...> struct _idx_seq {};
 
     template<std::size_t N, std::size_t... Acc>
@@ -558,20 +574,21 @@ private:
     typedef typename _make_idx_seq<sizeof...(Types)>::type _index_seq_type;
     static _index_seq_type _index_seq() { return _index_seq_type(); }
 
-    // Destroy the active alternative.
+    // destroy the active alternative.
     void _destroy()
     {
         if (m_index != variant_npos)
         {
             _destroy_dispatch(m_index, _index_seq());
         }
+
         m_index = variant_npos;
     }
 
     template<std::size_t... Is>
     void _destroy_dispatch(std::size_t _i, _idx_seq<Is...>)
     {
-        // Evaluate left-to-right; calls _destroy_one<I>() exactly once
+        // evaluate left-to-right; calls _destroy_one<I>() exactly once
         // for the matching I via an initializer-list expansion.
         // Cast to void array to discard the result and ensure ordering.
         using _expander = int[];
@@ -588,7 +605,7 @@ private:
         }
     }
 
-    // Copy-construct from another variant's storage at the active index.
+    // copy-construct from another variant's storage at the active index.
     template<std::size_t... Is>
     void _copy_construct_from(std::size_t _i,
                               internal::variant_storage<Types...> const& _src,
@@ -610,7 +627,7 @@ private:
         }
     }
 
-    // Move-construct from another variant's storage at the active index.
+    // move-construct from another variant's storage at the active index.
     template<std::size_t... Is>
     void _move_construct_from(std::size_t _i,
                               internal::variant_storage<Types...>& _src,
@@ -632,7 +649,7 @@ private:
         }
     }
 
-    // Swap when both variants hold the SAME alternative — ADL swap on
+    // swap when both variants hold the SAME alternative — ADL swap on
     // the held alternative.
     template<std::size_t... Is>
     void _swap_same_index(std::size_t _i,
@@ -662,4 +679,4 @@ private:
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_HPP
+#endif  // RE_STD_VARIANT_HPP

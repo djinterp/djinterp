@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                        mariadb_tests_runner.c
+* djinterp [db]                                           mariadb_tests_runner.c
 *
 * The runner for modules/db/c/mariadb's suite, the layer against a MariaDB or
 * MySQL server: options, then the suite's one section, d_tests_mariadb, which

@@ -18,11 +18,24 @@
 *
 *   marked constexpr on C++11+ (single-statement bodies).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::forward, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/forward.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_FORWARD_HPP
@@ -33,8 +46,8 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../type_traits/remove_reference.hpp"
-#include "../type_traits/is_lvalue_reference.hpp"
+#include "../type_traits/remove_reference.hpp"     // remove_reference
+#include "../type_traits/is_lvalue_reference.hpp"  // is_lvalue_reference
 
 
 namespace re_std
@@ -46,7 +59,7 @@ namespace re_std
 
 // forward (lvalue overload)
 //   function: forwards an lvalue as either an lvalue or an rvalue,
-//   depending on the deduced template argument Type.
+// depending on the deduced template argument Type.
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&& forward(typename remove_reference<Type>::type& _value) noexcept
@@ -56,8 +69,8 @@ Type&& forward(typename remove_reference<Type>::type& _value) noexcept
 
 // forward (rvalue overload)
 //   function: forwards an rvalue. static_asserts that Type is not an
-//   lvalue reference - forwarding an rvalue as an lvalue would yield
-//   a dangling reference.
+// lvalue reference - forwarding an rvalue as an lvalue would yield
+// a dangling reference.
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&& forward(typename remove_reference<Type>::type&& _value) noexcept

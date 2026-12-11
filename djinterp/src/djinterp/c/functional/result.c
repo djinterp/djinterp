@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                              result.c
+* djinterp [functional]                                                 result.c
 *
 * TBA
 *

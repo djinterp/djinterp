@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.compress]                       test_compress_tests_verify.c
+* djinterp [test.compress]                          test_compress_tests_verify.c
 *
 * The verification block: the framing by codec, the round trip on store and
 * on every codec, the two verdicts, and the checks of another module's

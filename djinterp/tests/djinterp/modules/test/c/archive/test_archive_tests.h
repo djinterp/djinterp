@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.archive]                                test_archive_tests.h
+* djinterp [test.archive]                                   test_archive_tests.h
 *
 * The suite of DTest's C archive helpers, test_archive.h: making, finding and
 * counting entries, their payloads, the sniffers over containers the kernel

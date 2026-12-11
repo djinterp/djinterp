@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse.expr]                                 expr_face_tests.hpp
+* djinterp [parse.expr]                                      expr_face_tests.hpp
 *
 * Expression core v2's C++ face (modules/parse/cpp/expr/) in DTest's C face
 * (modules/test/c/test_suite.h), at every C++ level from C++98, in three

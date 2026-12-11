@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_seek.c
+* djinterp [filesys]                                           file_tests_seek.c
 *
 *   V. Position (file_seek) - 64-bit positioning and truncation. The stream
 * positioners run on every backend; truncation is descriptor-based and reports

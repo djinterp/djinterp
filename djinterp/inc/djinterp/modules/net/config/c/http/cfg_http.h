@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                   cfg_http.h
+* djinterp [net]                                                      cfg_http.h
 *
 * Configuration of HTTP.
 *   The limits HTTP/1.1's head parser enforces by default, resolved into
@@ -57,7 +57,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOBS
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins.
+// each is #ifndef-guarded, so a value defined earlier wins.
 
 // 1.1    Head limits
 //------------------------------------------------------------------------------
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  RESOLVED VALUES
 //==============================================================================
-// What the module reads; never set by users.
+// what the module reads; never set by users.
 
 // 2.1    Read by the module
 //------------------------------------------------------------------------------

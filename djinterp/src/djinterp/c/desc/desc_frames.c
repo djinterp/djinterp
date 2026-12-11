@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_frames.c
+* djinterp [desc]                                                  desc_frames.c
 *
 *   desc's verb frames (DS26 A; L31 B, L32 B, L59 B): a verb's frame= fields
 * read, a construction planned for them when its grammar is compiled, and a

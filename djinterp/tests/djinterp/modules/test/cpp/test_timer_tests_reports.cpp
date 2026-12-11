@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                              test_timer_tests_reports.cpp
+* djinterp [test]                                   test_timer_tests_reports.cpp
 *
 * The test_timer suite, block "reports": DTest's addition to the generic
 * timer, elapsed_ms().

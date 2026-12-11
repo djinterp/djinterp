@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                pattern_tests_base.cpp
+* djinterp [paradigm]                                     pattern_tests_base.cpp
 *
 *   The CRTP base (section 4): the four public faces - match / operator()
 * (predicate), extract, render, rewrite - exercised through the shared
@@ -76,10 +76,10 @@ bool tests_base_extract_matched()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.status == DPatternStatusOk);
-    ok = ok &&
-         (r.captures.find("key") != nullptr && *r.captures.find("key") == 5);
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_status == DPatternStatusOk);
+    ok = ok && (r.m_captures.find("key") != nullptr &&
+                *r.m_captures.find("key") == 5);
 
     return ok;
 }
@@ -98,8 +98,8 @@ bool tests_base_extract_unmatched()
 
     bool ok = true;
 
-    ok = ok && (!r.matched);
-    ok = ok && (r.captures.empty());
+    ok = ok && (!r.m_matched);
+    ok = ok && (r.m_captures.empty());
 
     return ok;
 }

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmsvs_doc.h
+* djinterp [tools]                                                   dmsvs_doc.h
 *
 * A Visual Studio file held for change.
 *   A document is a file's text and its records, read by dmsvs. A change is
@@ -22,11 +22,28 @@
 * to its own path or another; saving writes only a file that would change,
 * and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dmsvs reads it, and saved:
+*     struct dj_msvs_doc* d = d_msvs_doc_read(path, problem, cap);
+*     d_msvs_doc_set_attribute(d, element, "Include", "dawk.c");
+*     d_msvs_doc_save(d, path);
+*     d_msvs_doc_free(d);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -108,11 +125,13 @@ enum dj_msvs_saved
  * @post   The caller frees the document with d_msvs_doc_free.
  * @return the document, or `NULL`.
  */
-struct dj_msvs_doc* d_msvs_doc_read(
+struct dj_msvs_doc*
+d_msvs_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
+
 /**
  * @brief Makes a document from a text, as if read from a path it is not yet
  *        saved to.
@@ -125,14 +144,22 @@ struct dj_msvs_doc* d_msvs_doc_read(
  * @post   The caller frees the document with d_msvs_doc_free.
  * @return the document, or `NULL`.
  */
-struct dj_msvs_doc* d_msvs_doc_make(
+struct dj_msvs_doc*
+d_msvs_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
     char*       _problem,
     size_t      _capacity
 );
-void d_msvs_doc_free(
+
+/**
+ * @brief Releases a document.
+ *
+ * @param[in,out] _doc  the document; NULL is accepted.
+ */
+void
+d_msvs_doc_free(
     struct dj_msvs_doc* _doc
 );
 
@@ -140,19 +167,59 @@ void d_msvs_doc_free(
 // path it saves to; its kind; how many changes it has taken since it was
 // read, made or saved; and why its last change or save failed, "" when
 // none has
-const struct dj_msvs* d_msvs_doc_records(
+/**
+ * @brief A document's records, read from its text as it is now.
+ *
+ * @param[in] _doc  the document.
+ * @return the records; NULL for a missing document.
+ */
+const struct dj_msvs*
+d_msvs_doc_records(
     const struct dj_msvs_doc* _doc
 );
-const char* d_msvs_doc_path(
+
+/**
+ * @brief The path a document saves to.
+ *
+ * @param[in] _doc  the document.
+ * @return the path; NULL for a missing document.
+ */
+const char*
+d_msvs_doc_path(
     const struct dj_msvs_doc* _doc
 );
-enum dj_msvs_kind d_msvs_doc_kind(
+
+/**
+ * @brief A document's kind.
+ *
+ * @param[in] _doc  the document.
+ * @return the kind; D_MSVS_OTHER for a missing document.
+ */
+enum dj_msvs_kind
+d_msvs_doc_kind(
     const struct dj_msvs_doc* _doc
 );
-size_t d_msvs_doc_changes(
+
+/**
+ * @brief How many changes a document has taken since it was read, made or
+ *        saved.
+ *
+ * @param[in] _doc  the document.
+ * @return the count; 0 for a missing document.
+ */
+size_t
+d_msvs_doc_changes(
     const struct dj_msvs_doc* _doc
 );
-const char* d_msvs_doc_problem(
+
+/**
+ * @brief Why the last change or save failed.
+ *
+ * @param[in] _doc  the document.
+ * @return the reason; "" when none has.
+ */
+const char*
+d_msvs_doc_problem(
     const struct dj_msvs_doc* _doc
 );
 
@@ -161,18 +228,35 @@ const char* d_msvs_doc_problem(
 // d_msvs_doc_handle is the handle of the element at an index, and 0 for an
 // index past the last; d_msvs_doc_element is the index of the element a
 // handle names now, and D_MSVS_NONE for a handle no element has.
-size_t d_msvs_doc_handle(
+/**
+ * @brief The handle of the element at an index.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _element  the element's index.
+ * @return the handle; 0 for an index past the last.
+ */
+size_t
+d_msvs_doc_handle(
     const struct dj_msvs_doc* _doc,
     size_t                    _element
 );
-size_t d_msvs_doc_element(
+
+/**
+ * @brief The index of the element a handle names now.
+ *
+ * @param[in] _doc     the document.
+ * @param[in] _handle  the handle.
+ * @return the element's index; D_MSVS_NONE for a handle no element has.
+ */
+size_t
+d_msvs_doc_element(
     const struct dj_msvs_doc* _doc,
     size_t                    _handle
 );
 
 // 2.3    Changes
 //------------------------------------------------------------------------------
-// Each change is made whole or not at all; one that fails leaves the
+// each change is made whole or not at all; one that fails leaves the
 // document as it was, and says why in d_msvs_doc_problem.  Elements are
 // named by their index, as it is when the change is asked for.
 /**
@@ -188,34 +272,71 @@ size_t d_msvs_doc_element(
  * @param[in]     _length  how many.
  * @return `true` if the change was kept.
  */
-bool d_msvs_doc_splice(
+bool
+d_msvs_doc_splice(
     struct dj_msvs_doc* _doc,
     size_t              _start,
     size_t              _end,
     const char*         _text,
     size_t              _length
 );
+
 // d_msvs_doc_set_attribute gives an element's attribute a value, decoded,
 // adding the attribute after the last when it has none of that name;
 // d_msvs_doc_remove_attribute removes one, and is true when it was there.
-bool d_msvs_doc_set_attribute(
+/**
+ * @brief Gives an element's attribute a value, adding the attribute after the
+ *        last when it has none of that name.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @param[in]     _name     the attribute's name.
+ * @param[in]     _value    the value, decoded.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
+bool
+d_msvs_doc_set_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name,
     const char*         _value
 );
-bool d_msvs_doc_remove_attribute(
+
+/**
+ * @brief Removes an element's attribute.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @param[in]     _name     the attribute's name.
+ * @return true when it was there and is gone; false otherwise.
+ */
+bool
+d_msvs_doc_remove_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name
 );
+
 // d_msvs_doc_set_text gives an element that holds no element a text,
 // decoded, in place of its content.
-bool d_msvs_doc_set_text(
+/**
+ * @brief Gives an element that holds no element a text, in place of its
+ *        content.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @param[in]     _text     the text, decoded.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.
+ */
+bool
+d_msvs_doc_set_text(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _text
 );
+
 /**
  * @brief Adds an element beneath another.
  *
@@ -226,16 +347,29 @@ bool d_msvs_doc_set_text(
  * @param[in]     _element  the element.
  * @return the new element's index, or D_MSVS_NONE when it was not added.
  */
-size_t d_msvs_doc_insert(
+size_t
+d_msvs_doc_insert(
     struct dj_msvs_doc*               _doc,
     size_t                            _parent,
     size_t                            _before,
     const struct dj_msvs_new_element* _element
 );
+
 // d_msvs_doc_remove removes an element and everything in it, with the line
 // it stood on when it stood alone there; a parent left holding nothing is
 // closed up, <ItemGroup />.  The root cannot be removed.
-bool d_msvs_doc_remove(
+/**
+ * @brief Removes an element and everything in it, with the line it stood on
+ *        when it stood alone there; a parent left holding nothing is closed up,
+ *        <ItemGroup />.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @return true if the change was kept; false otherwise, the document's problem
+ *         saying why.  The root cannot be removed.
+ */
+bool
+d_msvs_doc_remove(
     struct dj_msvs_doc* _doc,
     size_t              _element
 );
@@ -254,7 +388,8 @@ bool d_msvs_doc_remove(
  *                       for its own.
  * @return what was done.
  */
-enum dj_msvs_saved d_msvs_doc_save(
+enum dj_msvs_saved
+d_msvs_doc_save(
     struct dj_msvs_doc* _doc,
     const char*         _path
 );

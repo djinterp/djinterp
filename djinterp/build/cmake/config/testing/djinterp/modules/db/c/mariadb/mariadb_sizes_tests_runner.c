@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                  mariadb_sizes_tests_runner.c
+* djinterp [db]                                     mariadb_sizes_tests_runner.c
 *
 * The runner for modules/db/c/mariadb's suite of checked sizes, the white-box
 * suite over mariadb_query.c: options, then the suite's one section,

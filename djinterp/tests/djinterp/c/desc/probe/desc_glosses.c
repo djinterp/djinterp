@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_glosses.c
+* djinterp [desc]                                                 desc_glosses.c
 *
 *   L23 A's gate: every gloss of every lexicon named, read into one English
 * session with its core, held to the rule the word form holds a gloss typed to

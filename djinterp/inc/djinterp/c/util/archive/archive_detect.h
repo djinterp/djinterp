@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                         archive_detect.h
+* djinterp [utility]                                            archive_detect.h
 *
 * Probes of a container's structure, over its bytes alone: whether a blob is a
 * whole zip (its front signature and a findable end-of-central-directory), how

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                        functional_common_tests_fold.c
+* djinterp [functional]                           functional_common_tests_fold.c
 *
 *
 * path:      /tests/djinterp/c/functional/functional_common_tests_fold.c

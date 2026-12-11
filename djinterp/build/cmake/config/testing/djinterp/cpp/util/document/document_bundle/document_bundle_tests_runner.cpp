@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                       document_bundle_tests_runner.cpp
+* djinterp [utility]                            document_bundle_tests_runner.cpp
 *
 * The runner for cpp/util/document/document_bundle.hpp: one module spec, the
 * suite's own.

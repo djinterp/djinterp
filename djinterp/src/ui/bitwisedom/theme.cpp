@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                theme.cpp
+* djinterp [tools]                                                     theme.cpp
 *
 * Dear ImGui's look, by theme and scheme.
 *   Each theme starts from one of ImGui's own and replaces the surfaces -

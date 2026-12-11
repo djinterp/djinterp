@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          text_buffer.h
+* djinterp [container]                                             text_buffer.h
 *
 * Text buffer implementation optimized for string operations with automatic
 * null-termination and capacity management for temporary text processing.
@@ -170,6 +170,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
                                                    // floor
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

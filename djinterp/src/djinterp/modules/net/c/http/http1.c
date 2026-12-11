@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                      http1.c
+* djinterp [net]                                                         http1.c
 *
 * HTTP/1.1's message heads: http1.h's definitions.
 *   Scanning and parsing are separate passes. The scan finds the head's end a
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/http/http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // corresponding header
 // std
@@ -23,10 +23,14 @@
 #include "../../../../../../inc/djinterp/modules/net/c/net_url.h"  // targets, Host
 
 
-/*
-d_http1_view
-  The bytes of a text between two offsets.
-*/
+/**
+ * @brief Gives the bytes of a text between two offsets.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the first offset.
+ * @param[in] _end    the offset after the last.
+ * @return the view, inside the text.
+ */
 static
 struct dj_pack_text
 d_http1_view(
@@ -41,10 +45,14 @@ d_http1_view(
     return view;
 }
 
-/*
-d_http1_find
-  The offset of a byte at or after _from, or the text's length.
-*/
+/**
+ * @brief Finds a byte at or after an offset.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _from  where to start.
+ * @param[in] _c     the byte.
+ * @return its offset; the text's length if it is not there.
+ */
 static
 size_t
 d_http1_find(
@@ -261,11 +269,16 @@ d_http1_scan(
                                _data.length);
 }
 
-/*
-d_http1_next_line
-  The line beginning at *_pos, without its CRLF, and *_pos moved past it.
-Only lines the scan has seen end are read this way.
-*/
+/**
+ * @brief Gives the line at a position, without its CRLF, and moves the position
+ *        past it.
+ *
+ * @note Only lines the scan has seen end are read this way.
+ *
+ * @param[in]     _data  the bytes.
+ * @param[in,out] _pos   the position.
+ * @return the line, inside the bytes.
+ */
 static
 struct dj_pack_text
 d_http1_next_line(
@@ -273,9 +286,9 @@ d_http1_next_line(
     size_t*             _pos
 )
 {
-    const size_t             lf   = d_http1_find(_data,
-                                                 *_pos,
-                                                 '\n');
+    const size_t              lf   = d_http1_find(_data,
+                                                  *_pos,
+                                                  '\n');
     const struct dj_pack_text line = d_http1_view(_data,
                                                   *_pos,
                                                   lf - 1u);
@@ -365,7 +378,7 @@ d_http1_parse_fields(
     struct dj_http1_fields* _fields
 )
 {
-    size_t             pos  = _pos;
+    size_t              pos  = _pos;
     struct dj_pack_text line = d_http1_next_line(_data,
                                                  &pos);
 
@@ -549,16 +562,16 @@ d_http1_check_host(
 {
     const struct dj_pack_text name   = { D_HTTP_FIELD_HOST,
                                         sizeof(D_HTTP_FIELD_HOST) - 1u };
-    const size_t             count  = _out->fields.count;
-    const size_t             first  = d_http1_fields_index(&_out->fields,
-                                                           name,
-                                                           0u);
-    const size_t             second = (first < count)
-                                          ? d_http1_fields_index(
-                                                &_out->fields,
-                                                name,
-                                                first + 1u)
-                                          : count;
+    const size_t              count  = _out->fields.count;
+    const size_t              first  = d_http1_fields_index(&_out->fields,
+                                                            name,
+                                                            0u);
+    const size_t              second = (first < count)
+                                           ? d_http1_fields_index(
+                                                 &_out->fields,
+                                                 name,
+                                                 first + 1u)
+                                           : count;
     struct dj_net_url         url    = { .port = 0u };
 
     // two in any version, or none in 1.1
@@ -723,12 +736,12 @@ d_http1_parse_request(
         return D_HTTP_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t            end    = 0u;
+    size_t             end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
                                              _data,
                                              true,
                                              &end);
-    size_t            pos    = _parser->start;
+    size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
     if (result == D_HTTP_ERROR_INCOMPLETE)
@@ -794,12 +807,12 @@ d_http1_parse_response(
         return D_HTTP_ERROR_INVALID_ARGUMENT;
     }
 
-    size_t            end    = 0u;
+    size_t             end    = 0u;
     enum dj_http_error result = d_http1_scan(_parser,
                                              _data,
                                              false,
                                              &end);
-    size_t            pos    = _parser->start;
+    size_t             pos    = _parser->start;
 
     // not ended yet: the scan keeps its place
     if (result == D_HTTP_ERROR_INCOMPLETE)

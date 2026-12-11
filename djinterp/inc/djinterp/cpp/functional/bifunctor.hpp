@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                       bifunctor.hpp
+* djinterp [functional]                                            bifunctor.hpp
 *
 * Bifunctor protocol: map over both type parameters at once (C++).
 *   A bifunctor is a two-parameter type constructor F<A, B> that is a functor in
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -115,19 +115,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename bifunctor_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal

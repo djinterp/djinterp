@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_grammar.c
+* djinterp [desc]                                                 desc_grammar.c
 *
 *   desc's grammar: a grammar's text compiled into constructions. A
 * construction is a line - CAT name [tone] [read|say] [rank=N] : pattern =>

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          radix_tree_tests_runner.cpp
+* djinterp [container]                               radix_tree_tests_runner.cpp
 *
 *   The runner for radix_tree_tests.hpp: its spec, run as one module.
 *

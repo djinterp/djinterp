@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        interpolate_tests_parity.cpp
+* djinterp [functional]                             interpolate_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - c/functional/interpolate.h against interpolate.hpp

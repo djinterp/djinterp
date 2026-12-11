@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       complex_functions_f.h
+* djinterp [math]                                          complex_functions_f.h
 *
 * One part of complex_number.h (S436): C99's complex functions, the float
 * family.
@@ -63,6 +63,7 @@ TABLE OF CONTENTS
 #include "./complex_kernels_pure.h"
 #include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_f.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

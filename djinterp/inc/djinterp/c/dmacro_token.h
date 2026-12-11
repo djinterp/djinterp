@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                    dmacro_token.h
+* djinterp [core]                                                 dmacro_token.h
 *
 * The framework's token macros: pasting, stringification, expansion control
 * and separators.

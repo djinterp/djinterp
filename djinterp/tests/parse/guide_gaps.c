@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                               guide_gaps.c
+* djinterp [parse]                                                  guide_gaps.c
 *
 * Dogfood: measure the style guide's function tripwires on the bundle's own.
 *

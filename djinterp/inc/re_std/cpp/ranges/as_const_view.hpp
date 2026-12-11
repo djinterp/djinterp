@@ -6,10 +6,9 @@
 * presents an underlying view V with each element exposed as a
 * const reference.
 *
-*   This R22 rewrite delegates to re_std::basic_const_iterator
-* (shipped as part of the R22 internal-utilities batch); the R19
-* original used a hand-rolled iterator with direct static_cast and
-* duplicated the full iterator surface. The new implementation is
+*   The view delegates to re_std::basic_const_iterator; an earlier
+* version used a hand-rolled iterator with a direct static_cast
+* and duplicated the full iterator surface. The implementation is
 * a thin wrapper — begin returns basic_const_iterator<iterator_t<V>>;
 * end returns the underlying sentinel directly (the
 * basic_const_iterator template has cross-type == / != with
@@ -24,11 +23,26 @@
 *   COLOCATED:
 *   re_std::views::as_const(r).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::as_const_view, re_std::views::as_const_fn
+* and re_std::views::as_const, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/as_const_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,7 +52,7 @@ TABLE OF CONTENTS
     -------------
 2.  ENABLE_BORROWED_RANGE OPT-IN
     ----------------------------
-3.  VIEWS::AS_CONST (pipe-enabled closure-fn)
+3.  VIEWS::AS_CONST (PIPE-ENABLED CLOSURE-FN)
     -----------------------------------------
 */
 
@@ -50,13 +64,14 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/basic_const_iterator.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
-#include "./enable_borrowed_range.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../iterator/basic_const_iterator.hpp"  // basic_const_iterator
+#include "../utility/declval.hpp"                // declval
+#include "./view_interface.hpp"                  // view_interface
+#include "./iterator_t.hpp"                      // iterator_t
+#include "./sentinel_t.hpp"                      // sentinel_t
+#include "./enable_borrowed_range.hpp"           // enable_borrowed_range
+#include "./all.hpp"                             // all_dispatch
+#include "./range_adaptor_closure.hpp"           // range_adaptor_closure
 
 
 namespace re_std
@@ -75,80 +90,124 @@ template<typename View>
 class as_const_view : public view_interface<as_const_view<View> >
 {
 public:
-    typedef View                                           base_view;
-    typedef basic_const_iterator<iterator_t<View> >        iterator;
-    typedef sentinel_t<View>                               sentinel;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-private:
-    View   m_base;
+    // iterator
+    //   type: a basic_const_iterator over the underlying view's iterator.
+    typedef basic_const_iterator<iterator_t<View> > iterator;
 
-public:
-    // -------- ctors --------
+    // sentinel
+    //   type: the underlying view's sentinel, which basic_const_iterator
+    // compares with.
+    typedef sentinel_t<View> sentinel;
+
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     as_const_view()
         : m_base()
     {}
 
+    /**
+     * @brief Constructs the view over _base.
+     *
+     * @param[in] _base  the view whose elements to make read-only.
+     */
     RE_STD_CONSTEXPR
     as_const_view(
-        View  _base
+        View _base
     )
         : m_base(static_cast<View&&>(_base))
     {}
 
-    // -------- base accessor --------
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // -------- begin / end --------
-    //   function: begin() wraps the underlying begin in a
-    // basic_const_iterator. end() returns the underlying sentinel
-    // directly. The cross-type == / != on basic_const_iterator
-    // makes this work whether or not the underlying view is a
-    // common_range.
-    RE_STD_CONSTEXPR_CPP14 iterator
-    begin()
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR iterator
-    begin() const
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
-    {
-        return re_std::end(m_base);
-    }
-
-    RE_STD_CONSTEXPR sentinel
-    end() const
-    {
-        return re_std::end(m_base);
-    }
-
-    // -------- size --------
+    /**
+     * @brief Returns a basic_const_iterator over the underlying view's first
+     *        element.
+     *
+     * @note end() gives the underlying sentinel itself: basic_const_iterator
+     *       compares with it, whether or not the underlying view is a
+     *       common_range.
+     *
+     * @return a const iterator to the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size()
-        -> decltype(re_std::size(m_base))
+    iterator begin()
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns a basic_const_iterator over the underlying view's first
+     *        element.
+     *
+     * @return a const iterator to the first element.
+     */
+    RE_STD_CONSTEXPR
+    iterator begin() const
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns the underlying view's sentinel.
+     *
+     * @return the underlying end.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
+    {
+        return re_std::end(m_base);
+    }
+
+    /**
+     * @brief Returns the underlying view's sentinel.
+     *
+     * @return the underlying end.
+     */
+    RE_STD_CONSTEXPR
+    sentinel end() const
+    {
+        return re_std::end(m_base);
+    }
+
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
 
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(m_base))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View m_base;
 };
 
 
@@ -156,6 +215,8 @@ public:
 // 2.  ENABLE_BORROWED_RANGE OPT-IN
 //==============================================================================
 
+// enable_borrowed_range<as_const_view<View> >
+//   struct: an as_const_view is a borrowed range where its view is.
 template<typename View>
 struct enable_borrowed_range<as_const_view<View> >
     : enable_borrowed_range<View>
@@ -163,21 +224,29 @@ struct enable_borrowed_range<as_const_view<View> >
 
 
 //==============================================================================
-// 3.  VIEWS::AS_CONST (pipe-enabled closure-fn)
+// 3.  VIEWS::AS_CONST (PIPE-ENABLED CLOSURE-FN)
 //==============================================================================
 
 namespace views
 {
+    // as_const_fn
+    //   struct: the function object behind views::as_const.
     struct as_const_fn : range_adaptor_closure<as_const_fn>
     {
+        /**
+         * @brief Makes the elements of _r read-only, as views::as_const does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return an as_const_view over _r.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        as_const_view<typename internal::all_dispatch<R>::type>
-        operator()(
-            R&&  _r
+        as_const_view<typename internal::all_dispatch<R>::type> operator()(
+            R&& _r
         ) const
         {
             typedef typename internal::all_dispatch<R>::type view_type;
+
             return as_const_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

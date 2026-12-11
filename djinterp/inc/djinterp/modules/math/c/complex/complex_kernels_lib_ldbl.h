@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                  complex_kernels_lib_ldbl.h
+* djinterp [math]                                     complex_kernels_lib_ldbl.h
 *
 * One part of complex_number.h (S436): the functions' kernels on the C
 * library, in long double.
@@ -52,6 +52,7 @@
 #include "./complex_arith.h"
 #include "./complex_kernels_pure.h"
 #include "./complex_kernels_pure_functions.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

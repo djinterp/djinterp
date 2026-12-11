@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                          test_defaults_tests_settings.cpp
+* djinterp [test]                               test_defaults_tests_settings.cpp
 *
 *   The settings tier - the run's settings in the C++ face, as the C face runs
 * them: the defaults the knobs give, the C face's flags read by

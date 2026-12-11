@@ -32,31 +32,45 @@
 *   - accumulate() is a strict left-fold; its op need NOT be
 *     associative. Use accumulate when iteration order matters.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <numeric> at once: it
+* includes each header of its folder, numeric/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/numeric.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_NUMERIC_NUMERIC_HPP
-#define RE_STD_NUMERIC_NUMERIC_HPP 1
+#ifndef RE_STD_NUMERIC_HPP
+#define RE_STD_NUMERIC_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/numeric/accumulate.hpp"
-#include "re_std/cpp/numeric/inner_product.hpp"
-#include "re_std/cpp/numeric/partial_sum.hpp"
-#include "re_std/cpp/numeric/adjacent_difference.hpp"
-#include "re_std/cpp/numeric/iota.hpp"
-#include "re_std/cpp/numeric/gcd.hpp"
-#include "re_std/cpp/numeric/lcm.hpp"
-#include "re_std/cpp/numeric/midpoint.hpp"
-#include "re_std/cpp/numeric/reduce.hpp"
-#include "re_std/cpp/numeric/transform_reduce.hpp"
-#include "re_std/cpp/numeric/inclusive_scan.hpp"
-#include "re_std/cpp/numeric/exclusive_scan.hpp"
-#include "re_std/cpp/numeric/transform_inclusive_scan.hpp"
-#include "re_std/cpp/numeric/transform_exclusive_scan.hpp"
+#include "../../config.hpp"                // RE_STD_* configuration
+#include "./accumulate.hpp"                // accumulate
+#include "./inner_product.hpp"             // inner_product
+#include "./partial_sum.hpp"               // partial_sum
+#include "./adjacent_difference.hpp"       // adjacent_difference
+#include "./iota.hpp"                      // iota
+#include "./gcd.hpp"                       // gcd
+#include "./lcm.hpp"                       // lcm
+#include "./midpoint.hpp"                  // midpoint
+#include "./reduce.hpp"                    // reduce
+#include "./transform_reduce.hpp"          // transform_reduce
+#include "./inclusive_scan.hpp"            // inclusive_scan
+#include "./exclusive_scan.hpp"            // exclusive_scan
+#include "./transform_inclusive_scan.hpp"  // transform_inclusive_scan
+#include "./transform_exclusive_scan.hpp"  // transform_exclusive_scan
 
-#endif  // RE_STD_NUMERIC_NUMERIC_HPP
+#endif  // RE_STD_NUMERIC_HPP

@@ -30,11 +30,25 @@
 * partial_ordering requires partial_ordering's complete type, which
 * this header includes.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::weak_ordering and re_std::internal, part of
+* re_std's <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/weak_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -53,8 +67,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./literal_zero_helper.hpp"
-#include "./partial_ordering.hpp"
+#include "./literal_zero_helper.hpp"  // literal_zero_helper
+#include "./partial_ordering.hpp"     // partial_ordering, internal, _value_type
 
 
 namespace re_std
@@ -130,9 +144,9 @@ public:
 #endif  // below C++17 they are inherited; see weak_ordering_values
 
     // ---------------------------------------------------------------
-    // Conversion to partial_ordering (the weaker category)
+    // conversion to partial_ordering (the weaker category)
     // ---------------------------------------------------------------
-    //   Per [cmp.weakord.conv]: weak_ordering converts to
+    //   per [cmp.weakord.conv]: weak_ordering converts to
     // partial_ordering, mapping less / equivalent / greater to
     // their same-named counterparts. Never yields unordered.
 
@@ -146,7 +160,7 @@ public:
     }
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
 
     friend RE_STD_CONSTEXPR bool
@@ -203,7 +217,7 @@ public:
         return (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

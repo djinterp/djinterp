@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                        pop.c
+* djinterp [net]                                                           pop.c
 *
 * Implementation of the shared POP3 kernel declared in pop.h.
 *   Pure computation over caller-owned memory: table lookups, the line and
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/pop/pop.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/pop/pop.h"  // corresponding header
 // std
@@ -31,11 +31,15 @@
 // 1.  TEXT HELPERS
 //==============================================================================
 
-/*
-d_internal_pop_text
-  Builds a span. Exists so every span in this file is spelled one way, and so a
-zero-length span never carries arithmetic on a NULL base.
-*/
+/**
+ * @brief Builds a span, never with arithmetic on a NULL base.
+ *
+ * @param[in] _data    the bytes.
+ * @param[in] _length  how many.
+ * @return the span.
+ *
+ * Every span in this file is spelled this one way.
+ */
 static
 struct dj_pack_text
 d_internal_pop_text(
@@ -48,12 +52,13 @@ d_internal_pop_text(
     return text;
 }
 
-/*
-d_internal_pop_text_ok
-  A span is usable when it has storage or is empty. A NULL base with a non-zero
-length is a caller bug, and every public entry point rejects it here rather
-than dereferencing it later.
-*/
+/**
+ * @brief Whether a span is usable: it has storage, or is empty.
+ *
+ * @param[in] _text  the span.
+ * @return true if it is; false for a NULL base with a length, a caller's bug
+ *         that every public entry point rejects here.
+ */
 static
 bool
 d_internal_pop_text_ok(
@@ -64,11 +69,13 @@ d_internal_pop_text_ok(
              (_text.length == 0) );
 }
 
-/*
-d_internal_pop_text_after
-  The part of a span past its first `_count` bytes. `_count` never exceeds the
-length at any call site; the guard keeps a zero-length result off a NULL base.
-*/
+/**
+ * @brief Gives the part of a span past its first bytes.
+ *
+ * @param[in] _text   the span.
+ * @param[in] _count  how many to skip, never more than its length.
+ * @return the rest; an empty span keeps off a NULL base.
+ */
 static
 struct dj_pack_text
 d_internal_pop_text_after(
@@ -87,12 +94,15 @@ d_internal_pop_text_after(
                                _text.length - _count);
 }
 
-/*
-d_internal_pop_skip_space
-  Drops exactly one leading SP, if present. The grammar separates fields with a
-single SP, and PASS's argument may itself begin with a space, so this never
-drops more than one.
-*/
+/**
+ * @brief Drops exactly one leading SP, if present.
+ *
+ * @param[in] _text  the span.
+ * @return the rest.
+ *
+ * Never more than one: the grammar separates fields with a single SP, and
+ * PASS's argument may itself begin with a space.
+ */
 static
 struct dj_pack_text
 d_internal_pop_skip_space(
@@ -110,11 +120,15 @@ d_internal_pop_skip_space(
     return _text;
 }
 
-/*
-d_internal_pop_next_token
-  Splits the next SP-delimited token off `*_rest`. Runs of SP are tolerated as
-one separator: RFC 1939 forbids them, but refusing them buys nothing.
-*/
+/**
+ * @brief Splits the next SP-delimited token off a span.
+ *
+ * @param[in,out] _rest  the span; left after the token.
+ * @return the token; empty when none is left.
+ *
+ * Runs of SP are taken as one separator: RFC 1939 forbids them, but refusing
+ * them buys nothing.
+ */
 static
 struct dj_pack_text
 d_internal_pop_next_token(
@@ -155,11 +169,14 @@ d_internal_pop_next_token(
     return token;
 }
 
-/*
-d_internal_pop_text_has
-  True when a span contains `_c`. Guards the empty span, whose base may be
-NULL and so may not reach memchr.
-*/
+/**
+ * @brief Whether a span holds a character.
+ *
+ * @param[in] _text  the span.
+ * @param[in] _c     the character.
+ * @return true if it does; false otherwise, and for an empty span, whose base
+ *         may be NULL and so never reaches memchr.
+ */
 static
 bool
 d_internal_pop_text_has(
@@ -173,12 +190,15 @@ d_internal_pop_text_has(
                      _text.length) != NULL) );
 }
 
-/*
-d_internal_pop_text_is_clean
-  True when a span holds no CR, LF, or NUL - the three bytes that would split
-or truncate a line - and, unless `_allow_space`, no SP, which would split an
-argument in two.
-*/
+/**
+ * @brief Whether a span holds no CR, LF or NUL, the bytes that would split or
+ *        truncate a line.
+ *
+ * @param[in] _text         the span.
+ * @param[in] _allow_space  whether SP is allowed; else it is refused, as it
+ *                          would split an argument in two.
+ * @return true if it holds none; false otherwise.
+ */
 static
 bool
 d_internal_pop_text_is_clean(
@@ -240,11 +260,15 @@ d_internal_pop_copy_text(
 // 2.  OUTPUT HELPERS
 //==============================================================================
 
-/*
-d_internal_pop_out_args_ok
-  The two-call protocol's argument check, shared by every formatter: a size
-pointer is mandatory, and a NULL buffer is only legal with zero capacity.
-*/
+/**
+ * @brief Checks a formatter's arguments under the two-call protocol.
+ *
+ * @param[in] _out       the buffer.
+ * @param[in] _capacity  its size.
+ * @param[in] _out_size  where the size needed goes.
+ * @return true if `_out_size` is set and `_out` is NULL only with zero
+ *         capacity; false otherwise.
+ */
 static
 bool
 d_internal_pop_out_args_ok(
@@ -300,11 +324,14 @@ d_internal_pop_out_check(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_put
-  Appends bytes at `*_pos`. Only called after d_internal_pop_out_check has
-proven the whole line fits.
-*/
+/**
+ * @brief Appends bytes to a line already proven to fit.
+ *
+ * @param[out]    _out     the buffer.
+ * @param[in,out] _pos     where to write; moved past the bytes.
+ * @param[in]     _data    the bytes.
+ * @param[in]     _length  how many.
+ */
 static
 void
 d_internal_pop_put(
@@ -584,6 +611,8 @@ d_pop_error_from_net(
 // D_INTERNAL_POP_IN_AUTH / D_INTERNAL_POP_IN_TRANS
 //   constant: the state masks the command table is written in.
 #define D_INTERNAL_POP_IN_AUTH  D_POP_STATE_BIT(D_POP_STATE_AUTHORIZATION)
+// D_INTERNAL_POP_IN_TRANS
+//   constant: the transaction state's mask.
 #define D_INTERNAL_POP_IN_TRANS D_POP_STATE_BIT(D_POP_STATE_TRANSACTION)
 
 // d_internal_pop_commands
@@ -970,10 +999,12 @@ d_pop_capability_keyword(
     return NULL;
 }
 
-/*
-d_internal_pop_capability_lookup
-  Keyword to bit, or 0 for a keyword this module does not know.
-*/
+/**
+ * @brief Gives the bit a capability keyword names.
+ *
+ * @param[in] _keyword  the keyword.
+ * @return the bit; 0 for a keyword this module does not know.
+ */
 static
 uint32_t
 d_internal_pop_capability_lookup(
@@ -1069,10 +1100,10 @@ d_pop_capabilities_parse_line(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    struct dj_pack_text rest       = _line;
-    const uint32_t     capability =
+    struct dj_pack_text       rest       = _line;
+    const uint32_t            capability =
         d_internal_pop_capability_lookup(d_internal_pop_next_token(&rest));
-    const struct dj_pack_text params = d_internal_pop_skip_space(rest);
+    const struct dj_pack_text params     = d_internal_pop_skip_space(rest);
 
     _caps->flags |= capability;
 
@@ -1136,11 +1167,15 @@ d_pop_build_features(void)
 // 6.  LINE CODEC
 //==============================================================================
 
-/*
-d_internal_pop_keyword_is_valid
-  RFC 2449 section 3: three or four characters. Letters and digits are
-accepted, since UTF8 is a keyword.
-*/
+/**
+ * @brief Whether a text is a command keyword (RFC 2449, section 3): three or
+ *        four letters or digits.
+ *
+ * @param[in] _keyword  the text.
+ * @return true if it is; false otherwise.
+ *
+ * Digits are accepted, since UTF8 is a keyword.
+ */
 static
 bool
 d_internal_pop_keyword_is_valid(
@@ -1166,12 +1201,16 @@ d_internal_pop_keyword_is_valid(
     return true;
 }
 
-/*
-d_internal_pop_split_args
-  Splits the text after the keyword into arguments. A rest-of-line command
-takes everything after the single separating SP, spaces and all. Returns true
-when more tokens remain than `_max` allows.
-*/
+/**
+ * @brief Splits the text after a keyword into arguments.
+ *
+ * @param[in]     _rest          the text.
+ * @param[in]     _max           the most arguments the command takes.
+ * @param[in]     _rest_of_line  whether it takes everything after the single
+ *                               separating SP, spaces and all.
+ * @param[in,out] _out           the command line, whose arguments are set.
+ * @return true when more tokens remain than `_max` allows; false otherwise.
+ */
 static
 bool
 d_internal_pop_split_args(
@@ -1252,7 +1291,7 @@ d_pop_command_parse(
     _out->command = d_pop_command_from_keyword(keyword);
 
     const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                _out->command);
+                                                 _out->command);
 
     // an extension command: split generically, tolerate extra tokens
     if (info == NULL)
@@ -1300,7 +1339,7 @@ d_internal_pop_command_measure(
 )
 {
     const struct dj_pop_command_info* info = d_pop_command_info_of(
-                                                _command->command);
+                                                 _command->command);
     const bool rest_of_line = ( (info != NULL) &&
                                 (info->rest_of_line != 0) );
 
@@ -1343,11 +1382,14 @@ d_internal_pop_command_measure(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_command_write
-  Writes the command line d_pop_command_format measured and made room for:
-the keyword, each argument after its single separator, and CRLF.
-*/
+/**
+ * @brief Writes the command line d_pop_command_format() measured: the keyword,
+ *        each argument after its separator, and CRLF.
+ *
+ * @param[in]  _command  the command line.
+ * @param[in]  _keyword  its keyword.
+ * @param[out] _out      the buffer, made room for.
+ */
 static
 void
 d_internal_pop_command_write(
@@ -1408,7 +1450,7 @@ d_pop_command_format(
     }
 
     struct dj_pack_text keyword = { NULL, 0 };
-    size_t             size     = 0;
+    size_t              size    = 0;
     enum dj_pop_error   status  = d_internal_pop_command_measure(_command,
                                                                  &keyword,
                                                                  &size);
@@ -1446,12 +1488,14 @@ d_pop_command_format(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_parse_resp_code
-  Splits "[CODE] text" on a -ERR line. A `[` with no closing `]` is left as
-text: the code grammar did not match, and guessing where it ends would
-misreport the server's words.
-*/
+/**
+ * @brief Splits "[CODE] text" off a -ERR line's text.
+ *
+ * @param[in,out] _out  the response, whose code and text are set.
+ *
+ * A '[' without its ']' is left as text: the code's grammar did not match, and
+ * guessing where it ends would misreport the server's words.
+ */
 static
 void
 d_internal_pop_parse_resp_code(
@@ -1612,12 +1656,13 @@ d_internal_pop_response_parts(
     return D_POP_OK;
 }
 
-/*
-d_internal_pop_response_spaced
-  Whether a status line carries a SP after its indicator: a continuation
-always does (RFC 5034 section 4 spells an empty challenge "+ "), other
-indicators only when text follows.
-*/
+/**
+ * @brief Whether a status line carries a SP after its indicator.
+ *
+ * @param[in] _response  the response.
+ * @return true for a continuation, always (RFC 5034, section 4 spells an empty
+ *         challenge "+ "), and for others when text follows; false otherwise.
+ */
 static
 bool
 d_internal_pop_response_spaced(
@@ -1628,12 +1673,16 @@ d_internal_pop_response_spaced(
              (_response->indicator == D_POP_INDICATOR_CONTINUE) );
 }
 
-/*
-d_internal_pop_response_write
-  Writes the status line d_pop_response_format measured and made room for:
-the indicator, the bracketed code when there is one, the separator and the
-text when either is due, and CRLF.
-*/
+/**
+ * @brief Writes the status line d_pop_response_format() measured: the
+ *        indicator, any bracketed code, the separator and text when due, and
+ *        CRLF.
+ *
+ * @param[in]  _response  the response.
+ * @param[in]  _token     its indicator's text.
+ * @param[in]  _code      its code's text, empty for none.
+ * @param[out] _out       the buffer, made room for.
+ */
 static
 void
 d_internal_pop_response_write(
@@ -1710,7 +1759,7 @@ d_pop_response_format(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*        token   = NULL;
+    const char*         token  = NULL;
     struct dj_pack_text code   = { NULL, 0 };
     enum dj_pop_error   status = d_internal_pop_response_parts(_response,
                                                                &token,
@@ -1840,8 +1889,8 @@ d_internal_pop_parse_pair(
     struct dj_pack_text       rest   = _text;
     const struct dj_pack_text first  = d_internal_pop_next_token(&rest);
     const struct dj_pack_text second = d_internal_pop_next_token(&rest);
-    uint64_t                 a      = 0;
-    uint64_t                 b      = 0;
+    uint64_t                  a      = 0;
+    uint64_t                  b      = 0;
 
     // both fields must be in range
     if ( (d_pop_parse_decimal(first,
@@ -1960,7 +2009,7 @@ d_pop_uid_listing_parse(
     struct dj_pack_text       rest   = _text;
     const struct dj_pack_text number = d_internal_pop_next_token(&rest);
     const struct dj_pack_text uid    = d_internal_pop_next_token(&rest);
-    uint64_t                 value  = 0;
+    uint64_t                  value  = 0;
 
     // a positive message number and a well-formed uid
     if ( (d_pop_parse_decimal(number,
@@ -2085,8 +2134,8 @@ d_pop_uid_listing_format(
     if ( (_listing->number == 0)                                      ||
          (terminator == NULL)                                         ||
          (!d_pop_uid_is_valid(
-              d_internal_pop_text(_listing->uid,
-                                  (size_t)(terminator - _listing->uid)))) )
+               d_internal_pop_text(_listing->uid,
+                                   (size_t)(terminator - _listing->uid)))) )
     {
         return D_POP_ERROR_MALFORMED;
     }
@@ -2122,8 +2171,8 @@ d_pop_send_command(
     const struct dj_pop_command_line* _command
 )
 {
-    char                   line[D_POP_COMMAND_MAX] = { 0 };
-    size_t                 size                    = 0;
+    char                    line[D_POP_COMMAND_MAX] = { 0 };
+    size_t                  size                    = 0;
     const enum dj_pop_error status                  =
         d_pop_command_format(_command,
                              line,
@@ -2153,8 +2202,8 @@ d_pop_send_response(
     const struct dj_pop_response* _response
 )
 {
-    char                   line[D_POP_RESPONSE_MAX] = { 0 };
-    size_t                 size                     = 0;
+    char                    line[D_POP_RESPONSE_MAX] = { 0 };
+    size_t                  size                     = 0;
     const enum dj_pop_error status                   =
         d_pop_response_format(_response,
                               line,
@@ -2203,13 +2252,18 @@ enum dj_internal_pop_decode_action
     D_INTERNAL_POP_DECODE_REPLAY_CR = 3
 };
 
-/*
-d_internal_pop_decode_step
-  The transition function, kept free of I/O so the state machine can be read
-on its own. A bare LF ends a line only when not strict. A "." at line start is
-always dropped: RFC 1939 strips the termination octet whenever anything other
-than CRLF follows, stuffed or not.
-*/
+/**
+ * @brief Takes a body decoder one character on: its transition function, free
+ *        of I/O.
+ *
+ * @param[in,out] _decoder  the decoder.
+ * @param[in]     _c        the character.
+ * @return what to do with it: keep it, drop it, or replay what was held.
+ *
+ * A bare LF ends a line only when not strict. A '.' at a line's start is always
+ * dropped: RFC 1939 strips the termination octet whenever anything other than
+ * CRLF follows, stuffed or not.
+ */
 static
 enum dj_internal_pop_decode_action
 d_internal_pop_decode_step(
@@ -2238,8 +2292,9 @@ d_internal_pop_decode_step(
                             : lf_ends      ? D_INTERNAL_POP_DECODE_DONE
                                            : D_INTERNAL_POP_DECODE_IN_LINE;
 
-            return ( (_c == '\r') || lf_ends ) ? D_INTERNAL_POP_DECODE_DROP
-                                               : D_INTERNAL_POP_DECODE_REPLAY;
+            return ( (_c == '\r') ||
+                     (lf_ends) ) ? D_INTERNAL_POP_DECODE_DROP
+                                 : D_INTERNAL_POP_DECODE_REPLAY;
         }
         case D_INTERNAL_POP_DECODE_DOT_CR:
         {
@@ -2360,9 +2415,9 @@ d_pop_body_decode(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*      bytes  = _data;
-    size_t           run    = 0;
-    size_t           i      = 0;
+    const char*       bytes  = _data;
+    size_t            run    = 0;
+    size_t            i      = 0;
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk until it ends or the body does
@@ -2491,8 +2546,8 @@ d_pop_body_encode(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    const char*      bytes  = _data;
-    size_t           run    = 0;
+    const char*       bytes  = _data;
+    size_t            run    = 0;
     enum dj_pop_error status = D_POP_OK;
 
     // walk the chunk, ending the run wherever an edit is due
@@ -2653,8 +2708,8 @@ d_internal_pop_reader_fill(
     struct dj_net_connection* _connection
 )
 {
-    size_t                       room   = 0;
-    char* const                  into   =
+    size_t                        room   = 0;
+    char* const                   into   =
         d_net_line_buffer_room(&_reader->lines,
                                _reader->buffer,
                                &room);
@@ -2677,12 +2732,13 @@ d_internal_pop_reader_fill(
                                       : d_pop_error_from_net(result.error);
 }
 
-/*
-d_internal_pop_reader_drop
-  Drops what is held of a line too long for the buffer, as it arrives. The
-first drop of a line reports the overflow; the rest of the line goes
-quietly, until its LF.
-*/
+/**
+ * @brief Drops what is held of a line too long for the buffer, as it arrives.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true for the line's first drop, which reports the overflow; false for
+ *         the rest, which go quietly until its LF.
+ */
 static
 bool
 d_internal_pop_reader_drop(
@@ -2799,7 +2855,7 @@ d_pop_reader_read_body(
 
         if (held.length > 0)
         {
-            size_t                 consumed = 0;
+            size_t                  consumed = 0;
             const enum dj_pop_error status   =
                 d_pop_body_decode(_decoder,
                                   held.data,
@@ -2906,11 +2962,14 @@ d_pop_apop_timestamp(
 D_STATIC_ASSERT(D_POP_APOP_DIGEST_LENGTH == (2 * D_NET_DIGEST_MD5_SIZE),
                 "pop: the APOP digest is an MD5 digest in hex");
 
-/*
-d_internal_pop_apop_args_ok
-  What the digest needs: a timestamp, which cannot be empty, and a secret,
-which can, each a usable span.
-*/
+/**
+ * @brief Checks what the APOP digest needs.
+ *
+ * @param[in] _timestamp  the timestamp, which cannot be empty.
+ * @param[in] _secret     the secret, which can.
+ * @return true if both are usable spans and the timestamp is not empty; false
+ *         otherwise.
+ */
 static
 bool
 d_internal_pop_apop_args_ok(
@@ -2923,12 +2982,16 @@ d_internal_pop_apop_args_ok(
              (d_internal_pop_text_ok(_secret)) );
 }
 
-/*
-d_internal_pop_apop_md5
-  MD5 over the timestamp immediately followed by the secret, with no
-separator (RFC 1939 section 7). The digest refuses only missing data, which
-the callers' validation has already refused.
-*/
+/**
+ * @brief Takes MD5 over the timestamp followed by the secret, with no separator
+ *        (RFC 1939, section 7).
+ *
+ * @param[in]  _timestamp  the timestamp.
+ * @param[in]  _secret     the secret.
+ * @param[out] _md5        the digest.
+ * @return true if made; false only for missing data, which the callers' checks
+ *         have refused.
+ */
 static
 bool
 d_internal_pop_apop_md5(
@@ -2971,7 +3034,8 @@ d_pop_apop_digest(
         return D_POP_ERROR_INVALID_ARGUMENT;
     }
 
-    uint8_t                   digest[D_NET_DIGEST_MD5_SIZE] = { 0 };
+    uint8_t digest[D_NET_DIGEST_MD5_SIZE] = { 0 };
+
     const struct dj_pack_bytes octets = { digest,
                                          sizeof(digest) };
 

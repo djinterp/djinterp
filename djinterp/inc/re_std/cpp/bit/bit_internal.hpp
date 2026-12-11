@@ -33,15 +33,29 @@
 * statement. Depth is bounded by the operand width, so 64 frames at
 * worst, all evaluated at compile time.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_internal, part of re_std's <bit>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_internal.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_BIT_BIT_INTERNAL_HPP
-#define RE_STD_BIT_BIT_INTERNAL_HPP 1
+#ifndef RE_STD_BIT_INTERNAL_HPP
+#define RE_STD_BIT_INTERNAL_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -49,11 +63,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/true_type.hpp"
-#include "../type_traits/false_type.hpp"
-#include "../type_traits/remove_cv.hpp"
-#include "../limits/numeric_limits.hpp"
+#include "../type_traits/enable_if.hpp"   // enable_if
+#include "../type_traits/true_type.hpp"   // true_type
+#include "../type_traits/false_type.hpp"  // false_type
+#include "../type_traits/remove_cv.hpp"   // remove_cv
+#include "../limits/numeric_limits.hpp"   // numeric_limits, digits
 
 
 namespace re_std
@@ -139,4 +153,4 @@ namespace internal
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_BIT_BIT_INTERNAL_HPP
+#endif  // RE_STD_BIT_INTERNAL_HPP

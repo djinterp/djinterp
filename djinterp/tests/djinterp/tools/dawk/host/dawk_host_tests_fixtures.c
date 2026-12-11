@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                 dawk_host_tests_fixtures.c
+* djinterp [tools]                                    dawk_host_tests_fixtures.c
 *
 * The dawk host suite's fixtures: a sink that keeps what it is given, and a
 * run that writes to one.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_fixtures.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
@@ -47,7 +47,9 @@ d_tests_dawk_sink_write(
         return false;
     }
 
-    memcpy(&sink->bytes[sink->length], _text, _length);
+    memcpy(&sink->bytes[sink->length],
+           _text,
+           _length);
     sink->length              += _length;
     sink->bytes[sink->length]  = '\0';
 
@@ -70,18 +72,28 @@ d_tests_dawk_sink_flush(
     return !sink->flush_fails;
 }
 
+/*
+d_tests_dawk_open
+  The program is parsed, then run against the sink inside the run; a parse that
+fails leaves nothing to close.
+*/
 bool
 d_tests_dawk_open(
     struct d_tests_dawk_run* _run,
     const char*              _source
 )
 {
-    struct dj_awk_sink sink;
+    struct dj_awk_sink sink = {0};
 
-    memset(_run, 0, sizeof(*_run));
+    memset(_run,
+           0,
+           sizeof(*_run));
 
-    _run->program = d_awk_parse(_source, strlen(_source), "test");
+    _run->program = d_awk_parse(_source,
+                                strlen(_source),
+                                "test");
 
+    // a program that does not compile
     if (_run->program == NULL)
     {
         return false;
@@ -89,6 +101,7 @@ d_tests_dawk_open(
 
     _run->interp = d_awk_interp_new(_run->program);
 
+    // no interpreter for it
     if (_run->interp == NULL)
     {
         d_tests_dawk_close(_run);
@@ -100,7 +113,8 @@ d_tests_dawk_open(
     sink.write = d_tests_dawk_sink_write;
     sink.flush = d_tests_dawk_sink_flush;
 
-    if (!d_awk_interp_set_output(_run->interp, &sink))
+    if (!d_awk_interp_set_output(_run->interp,
+                                 &sink))
     {
         d_tests_dawk_close(_run);
 
@@ -110,6 +124,10 @@ d_tests_dawk_open(
     return true;
 }
 
+/*
+d_tests_dawk_close
+  The interpreter, then the program; the sink owns nothing.
+*/
 void
 d_tests_dawk_close(
     struct d_tests_dawk_run* _run
@@ -127,6 +145,10 @@ d_tests_dawk_close(
     return;
 }
 
+/*
+d_tests_dawk_wrote
+  The sink's bytes, compared whole.
+*/
 bool
 d_tests_dawk_wrote(
     const struct d_tests_dawk_run* _run,
@@ -137,9 +159,15 @@ d_tests_dawk_wrote(
 
     return ( (!_run->out.overflowed)                           &&
              (_run->out.length == length)                      &&
-             (memcmp(_run->out.bytes, _expected, length) == 0) );
+             (memcmp(_run->out.bytes,
+                     _expected,
+                     length) == 0) );
 }
 
+/*
+d_tests_dawk_error_has
+  The interpreter's error text, searched.
+*/
 bool
 d_tests_dawk_error_has(
     const struct d_tests_dawk_run* _run,
@@ -149,5 +177,6 @@ d_tests_dawk_error_has(
     const char* const error = d_awk_interp_error(_run->interp);
 
     return ( (error != NULL) &&
-             (strstr(error, _part) != NULL) );
+             (strstr(error,
+                     _part) != NULL) );
 }

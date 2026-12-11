@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             net_url_scheme.c
+* djinterp [net]                                                net_url_scheme.c
 *
 * Schemes and endpoints: net_url.h's section 5.
 *   One table holds every scheme with a registered default port, whether it
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_scheme.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -27,7 +27,7 @@
 struct dj_net_url_scheme_entry
 {
     const char* name;
-    dj_net_port  port;
+    dj_net_port port;
     bool        tls;
     bool        web;
 };
@@ -57,10 +57,12 @@ static const struct dj_net_url_scheme_entry SCHEMES[] =
     { "ldaps",  636u, true,  false }
 };
 
-/*
-d_net_url_scheme_entry_of
-  The registered entry for a scheme, compared without case, or NULL.
-*/
+/**
+ * @brief Finds a scheme's registered entry, compared without case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the entry, static; NULL for an unregistered scheme.
+ */
 static
 const struct dj_net_url_scheme_entry*
 d_net_url_scheme_entry_of(
@@ -235,11 +237,11 @@ d_net_url_endpoint(
         return D_NET_ERROR_INVALID_ARGUMENT;
     }
 
-    const dj_net_port port = ( (_url->has_port) &&
-                              (_url->port_text.length > 0u) )
-                                ? _url->port
-                                : d_net_url_default_port(_url->scheme);
-    size_t           length = 0u;
+    const dj_net_port port   = ( (_url->has_port) &&
+                                 (_url->port_text.length > 0u) )
+                                  ? _url->port
+                                  : d_net_url_default_port(_url->scheme);
+    size_t            length = 0u;
 
     // the host, decoded; room for the longest a record holds
     char host[D_NET_HOST_MAX + 1] = { 0 };

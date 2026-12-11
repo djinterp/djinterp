@@ -21,11 +21,25 @@
 * views::empty<T> (no parens); the function form is portable across
 * C++11–17 and equally cheap (returns an empty class by value).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::empty_view and re_std::views::empty, part of
+* re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/empty_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,7 +49,7 @@ TABLE OF CONTENTS
     ----------
 2.  ENABLE_BORROWED_RANGE OPT-IN
     ----------------------------
-3.  VIEWS::EMPTY (colocated CPO-like helper)
+3.  VIEWS::EMPTY (COLOCATED CPO-LIKE HELPER)
     ----------------------------------------
 */
 
@@ -50,8 +64,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "./view_interface.hpp"         // view_interface
+#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
 
 
 namespace re_std
@@ -69,52 +83,60 @@ template<typename Type>
 class empty_view : public view_interface<empty_view<Type> >
 {
 public:
-    // begin
-    //   function: returns nullptr-cast-to-Type*. Static — no
-    // instance required.
-    static RE_STD_CONSTEXPR Type*
-    begin()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a null pointer, the view having no elements. Static: no
+     *        instance is needed.
+     *
+     * @return a null Type*.
+     */
+    static RE_STD_CONSTEXPR
+    Type* begin() RE_STD_NOEXCEPT
     {
         return RE_STD_NULLPTR;
     }
 
-    // end
-    //   function: returns nullptr-cast-to-Type*. begin() == end()
-    // is the empty invariant.
-    static RE_STD_CONSTEXPR Type*
-    end()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a null pointer, equal to begin(): the view is empty.
+     *
+     * @return a null Type*.
+     */
+    static RE_STD_CONSTEXPR
+    Type* end() RE_STD_NOEXCEPT
     {
         return RE_STD_NULLPTR;
     }
 
-    // data
-    //   function: returns nullptr. Defined so contiguous-range users
-    // get a valid (if degenerate) pointer.
-    static RE_STD_CONSTEXPR Type*
-    data()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a null pointer, so that code over contiguous ranges gets a
+     *        valid, if degenerate, pointer.
+     *
+     * @return a null Type*.
+     */
+    static RE_STD_CONSTEXPR
+    Type* data() RE_STD_NOEXCEPT
     {
         return RE_STD_NULLPTR;
     }
 
-    // size
-    //   function: always 0. Type matches std::size_t for symmetry
-    // with the C++20 contract.
-    static RE_STD_CONSTEXPR std::size_t
-    size()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns 0, as a std::size_t, as the C++20 empty_view does.
+     *
+     * @return 0.
+     */
+    static RE_STD_CONSTEXPR
+    std::size_t size() RE_STD_NOEXCEPT
     {
         return 0;
     }
 
-    // empty
-    //   function: always true. Shadows view_interface::empty for the
-    // trivial answer.
-    static RE_STD_CONSTEXPR bool
-    empty()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns true. Hides view_interface's empty() with the constant
+     *        answer.
+     *
+     * @return true.
+     */
+    static RE_STD_CONSTEXPR
+    bool empty() RE_STD_NOEXCEPT
     {
         return true;
     }
@@ -135,22 +157,25 @@ struct enable_borrowed_range<empty_view<Type> >
 
 
 //==============================================================================
-// 3.  VIEWS::EMPTY (colocated CPO-like helper)
+// 3.  VIEWS::EMPTY (COLOCATED CPO-LIKE HELPER)
 //==============================================================================
 
 namespace views
 {
-    // views::empty<Type>()
-    //   function: returns an empty_view<Type> instance. Function-
-    // template form for portability across C++11+; the C++20
-    // variable-template spelling 'views::empty<int>' is not provided
-    // here because variable templates are C++14+ AND because the
-    // value-initialised return is identical in cost.
+    /**
+     * @brief Returns an empty_view of Type.
+     *
+     * @note A function template, portable to C++11; C++20 spells it as the
+     *       variable template views::empty<Type>, without the parentheses,
+     *       which needs C++14, and returns the same empty object at the same
+     *       cost.
+     *
+     * @return an empty_view<Type>.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR_INLINE
     empty_view<Type>
-    empty()
-    RE_STD_NOEXCEPT
+    empty() RE_STD_NOEXCEPT
     {
         return empty_view<Type>();
     }

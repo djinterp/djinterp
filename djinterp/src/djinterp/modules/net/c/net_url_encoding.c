@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           net_url_encoding.c
+* djinterp [net]                                              net_url_encoding.c
 *
 * Percent-encoding and decoding: net_url.h's section 4.
 *   Each component leaves its own class of characters unencoded; a '%' is
@@ -18,10 +18,13 @@
 #include "./net_url_internal.h"  // shared helpers
 
 
-/*
-d_net_url_part_class
-  The characters a component keeps unencoded; '%' is always encoded.
-*/
+/**
+ * @brief Gives the test for the characters a component keeps unencoded; '%' is
+ *        always encoded.
+ *
+ * @param[in] _part  the component.
+ * @return the test; NULL for a value outside the enum.
+ */
 static
 dj_net_url_allows
 d_net_url_part_class(

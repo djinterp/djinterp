@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                      file_expected.hpp
+* djinterp [filesys]                                           file_expected.hpp
 *
 * The C++ return surface by value (roadmap Phase 10).
 *   re_std::expected<T, DError> carries either a value or the error that

@@ -995,7 +995,7 @@ geometry ending on character 80.</p>
 <p><strong>Format:</strong></p>
 <div class="sourceCode" id="cb11"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">/*******************************************************************************</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">* djinterp [cpp][meta]                                          trait_detect.hpp</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co">* djinterp [meta]                                               trait_detect.hpp</span></span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">*</span></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">* Detection of a type&#39;s members, the probes the trait engine builds on.</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co">*   Extended description providing more details about the purpose and contents</span></span>
@@ -1051,23 +1051,23 @@ characters like any other line.</li>
 <li><p>It reads <code>* djinterp</code>, the tag, then the filename. Its
 first word is <code>djinterp</code> in every file of the tree, the
 tools' and the interface's included (ruled 2026.11.17).</p></li>
-<li><p>The tag is <code>[&lt;language&gt;][&lt;module&gt;]</code>,
-derived from the file's path, not chosen (ruled 2026.11.10, 2026.11.11
-and 2026.11.17), so it can be checked:</p>
+<li><p>The tag is <code>[&lt;module&gt;]</code>, derived from the
+file's path, not chosen (ruled 2026.11.10, 2026.11.11 and 2026.11.17;
+decision 102 of 2026.12.11 dropped the language the tag began with, which
+the extension already says), so it can be checked:</p>
 <ul>
-<li>The language is the <code>c</code> or <code>cpp</code> folder in the
-path (<code>config/c/</code> and <code>config/cpp/</code> count); a path
-with neither takes its extension's (<code>.h</code> and <code>.c</code>
-are <code>c</code>, <code>.hpp</code> and <code>.cpp</code> are
-<code>cpp</code>).</li>
-<li>The module is the first folder under the language folder, with
-<code>modules/</code> and <code>core/</code> skipped and
-<code>util/</code> written <code>utility</code>.</li>
+<li>The module is the first folder under the path's <code>c</code> or
+<code>cpp</code> folder (<code>config/c/</code> and
+<code>config/cpp/</code> count), with <code>modules/</code> and
+<code>core/</code> skipped and <code>util/</code> written
+<code>utility</code>; a nested module's folder takes the nested module,
+<code>[net.http.http3]</code>.</li>
 <li><code>env/</code>, <code>tools/</code> (every tool, and
 <code>inc/ui/</code>) and <code>config/</code>'s own files, outside its
 language folders, are modules of their own.</li>
-<li>A file directly in a language folder takes its language alone, and
-<code>re_std</code>'s files take <code>[re_std]</code>.</li>
+<li>A file directly in a language folder, the framework's root among
+them, takes <code>[core]</code>, and <code>re_std</code>'s files take
+<code>[re_std]</code>.</li>
 <li>Sources, tests, runners, <code>tests/unintegrated/</code> and
 benchmarks take the tag of the path they mirror under
 <code>inc/</code>.</li>
@@ -1082,43 +1082,43 @@ benchmarks take the tag of the path they mirror under
 <tbody>
 <tr class="odd">
 <td><code>inc/djinterp/c/djinterp.h</code></td>
-<td><code>[c]</code></td>
+<td><code>[core]</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/c/container/vector/vector.h</code></td>
-<td><code>[c][container]</code></td>
+<td><code>[container]</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/modules/parse/cpp/expression/expression.hpp</code></td>
-<td><code>[cpp][parse]</code></td>
+<td><code>[parse]</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/cpp/core/meta/trait_detect.hpp</code></td>
-<td><code>[cpp][meta]</code></td>
+<td><code>[meta]</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/c/util/macro/for_each64.h</code></td>
-<td><code>[c][utility]</code></td>
+<td><code>[utility]</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/env/os/env_linux.h</code></td>
-<td><code>[c][env]</code></td>
+<td><code>[env]</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/config/dconfig.h</code></td>
-<td><code>[c][config]</code></td>
+<td><code>[config]</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/djinterp/config/c/util/cfg_dmacro.h</code></td>
-<td><code>[c][utility]</code></td>
+<td><code>[utility]</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/djinterp/tools/dawk/dlex.h</code></td>
-<td><code>[c][tools]</code></td>
+<td><code>[tools]</code></td>
 </tr>
 <tr class="even">
 <td><code>inc/ui/vparse/view.hpp</code></td>
-<td><code>[cpp][tools]</code></td>
+<td><code>[tools]</code></td>
 </tr>
 <tr class="odd">
 <td><code>inc/re_std/cpp/cstdint/cstdint.hpp</code></td>
@@ -1126,7 +1126,7 @@ benchmarks take the tag of the path they mirror under
 </tr>
 <tr class="even">
 <td><code>tests/djinterp/c/container/vector/vector_tests.c</code></td>
-<td><code>[c][container]</code></td>
+<td><code>[container]</code></td>
 </tr>
 </tbody>
 </table></li>
@@ -1320,7 +1320,7 @@ metadata header block. The corresponding header is included immediately
 after it.</p>
 <p><strong>Format:</strong></p>
 <div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">/*******************************************************************************</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">* djinterp [c]                                                        djinterp.c</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">* djinterp [core]                                                     djinterp.c</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="co">*</span></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="co">* Brief description of the source file.</span></span>
 <span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">*   Extended description providing more details about the implementation</span></span>

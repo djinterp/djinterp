@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          lmtp_tests_client.c
+* djinterp [net]                                             lmtp_tests_client.c
 *
 * LMTP's client over a scripted peer: LHLO and a pipelined transaction with
 * a reply for each recipient; every recipient refused; a server that hangs
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -33,10 +33,12 @@ static const char* const RECIPIENTS[] = { "bob@example.com",
     "250-lmtp.example\r\n250-PIPELINING\r\n250-ENHANCEDSTATUSCODES\r\n"        \
     "250 8BITMIME\r\n"
 
-/*
-d_tests_lmtp_envelope
-  An envelope from alice to `_count` of RECIPIENTS.
-*/
+/**
+ * @brief An envelope from alice to `_count` of RECIPIENTS.
+ *
+ * @param[in] _count  how many recipients.
+ * @return the envelope.
+ */
 static
 struct dj_smtp_envelope
 d_tests_lmtp_envelope(
@@ -67,25 +69,26 @@ d_tests_lmtp_client_pipelined(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST          =
+    const char* const               TEST        =
         "dj_lmtp_client (pipelined)";
-    const struct dj_smtp_envelope   envelope      = d_tests_lmtp_envelope(3u);
-    struct dj_smtp_recipient_status rcpt[3]       = { { .code = 0u } };
-    struct dj_smtp_recipient_status delivery[3]   = { { .code = 0u } };
-    struct dj_smtp_send_report      report        = { .recipients = rcpt,
-                                                     .deliveries = delivery };
-    struct dj_lmtp_client           client = {0};
-    struct dj_tests_net_peer*       peer   = d_tests_lmtp_peer(
+    const struct dj_smtp_envelope   envelope    = d_tests_lmtp_envelope(3u);
+    struct dj_smtp_recipient_status rcpt[3]     = { { .code = 0u } };
+    struct dj_smtp_recipient_status delivery[3] = { { .code = 0u } };
+    struct dj_smtp_send_report      report      = { .recipients = rcpt,
+                                                   .deliveries = delivery };
+    struct dj_lmtp_client           client      = {0};
+    struct dj_tests_net_peer*       peer        = d_tests_lmtp_peer(
         D_TESTS_LMTP_GREETING
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n550 5.1.1 No such user\r\n"
         "250 2.1.5 OK\r\n354 OK\r\n"
         "250 2.0.0 <bob@example.com> Saved\r\n"
         "452 4.2.2 <full@example.com> Mailbox full\r\n"
         "221 2.0.0 Bye\r\n");
-    enum dj_smtp_error              step          = D_SMTP_ERROR_STATE;
-    enum dj_smtp_error              sent          = D_SMTP_ERROR_STATE;
-    bool                            result        = true;
+    enum dj_smtp_error              step        = D_SMTP_ERROR_STATE;
+    enum dj_smtp_error              sent        = D_SMTP_ERROR_STATE;
+    bool                            result      = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -99,6 +102,7 @@ d_tests_lmtp_client_pipelined(
                              d_tests_net_peer_connection(peer,
                                                          true));
 
+    // the delivery only once the session is open
     if (step == D_SMTP_OK)
     {
         sent = d_lmtp_client_send(&client,
@@ -168,9 +172,9 @@ d_tests_lmtp_client_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST        = "dj_lmtp_client (refused)";
-    static const char* const        PAIR[]      = { "bob@example.com",
-                                                    "carol@example.com" };
+    const char* const               TEST    = "dj_lmtp_client (refused)";
+    static const char* const        PAIR[]  = { "bob@example.com",
+                                                "carol@example.com" };
     struct dj_smtp_envelope         two     = d_tests_lmtp_envelope(1u);
     struct dj_smtp_recipient_status pair[2] = { { .code = 0u } };
     struct dj_smtp_send_report      report  = { .deliveries = pair };
@@ -180,10 +184,11 @@ d_tests_lmtp_client_refused(
         "250 2.1.0 OK\r\n250 2.1.5 OK\r\n250 2.1.5 OK\r\n354 OK\r\n"
         "452 4.2.2 Mailbox full\r\n550 5.7.1 Refused\r\n"
         "221 2.0.0 Bye\r\n");
-    enum dj_smtp_error              sent        = D_SMTP_OK;
-    enum dj_smtp_error              quit        = D_SMTP_ERROR_STATE;
-    bool                            result      = true;
+    enum dj_smtp_error              sent    = D_SMTP_OK;
+    enum dj_smtp_error              quit    = D_SMTP_ERROR_STATE;
+    bool                            result  = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -195,6 +200,7 @@ d_tests_lmtp_client_refused(
     two.recipients      = PAIR;
     two.recipient_count = 2u;
 
+    // the delivery only once the session is open
     if (d_tests_lmtp_open(&client,
                           d_tests_net_peer_connection(peer,
                                                       true)) == D_SMTP_OK)
@@ -250,6 +256,7 @@ d_tests_lmtp_client_hang_up(
         "250 2.0.0 <bob@example.com> Saved\r\n");
     enum dj_smtp_error              sent        = D_SMTP_OK;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -261,6 +268,7 @@ d_tests_lmtp_client_hang_up(
     envelope.recipients      = PAIR;
     envelope.recipient_count = 2u;
 
+    // the delivery only once the session is open
     if (d_tests_lmtp_open(&client,
                           d_tests_net_peer_connection(peer,
                                                       true)) == D_SMTP_OK)
@@ -313,6 +321,7 @@ d_tests_lmtp_client_no_helo(
     enum dj_smtp_error        fell   = D_SMTP_ERROR_STATE;
     bool                      result = true;
 
+    // without both peers the test ends here
     if (!D_TESTS_NET_ASSERT( ( (lmtp != NULL) &&
                                (esmtp != NULL) ),
                              TEST,
@@ -330,6 +339,7 @@ d_tests_lmtp_client_no_helo(
                                                          true));
     d_smtp_client_init(&smtp);
 
+    // an SMTP client, refused EHLO the same way, for the contrast
     if (d_smtp_client_attach(&smtp,
                              d_tests_net_peer_connection(esmtp,
                                                          true),

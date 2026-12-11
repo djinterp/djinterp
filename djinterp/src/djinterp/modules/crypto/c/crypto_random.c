@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                           crypto_random.c
+* djinterp [crypto]                                              crypto_random.c
 *
 *   The operating system's random bytes (crypto_internal.h, 3.1): one
 * implementation for each source env_crypto.h can choose, selected at the

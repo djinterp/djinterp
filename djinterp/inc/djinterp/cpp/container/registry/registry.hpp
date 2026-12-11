@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                         registry.hpp
+* djinterp [container]                                              registry.hpp
 *
 *   registry - a key-lookup-optimised map/multimap over a contiguous record
 * store, the runtime, dynamic generalisation of the value-carrying option_set.
@@ -454,7 +454,7 @@ public:
     // write); returns whether the key was present (models A/B).
     template<bool KD = KeyDisjoint,
              typename std::enable_if<KD, int>::type = 0>
-    bool DSet(
+    bool set(
         const key_type&    _k,
         const mapped_type& _v
     )

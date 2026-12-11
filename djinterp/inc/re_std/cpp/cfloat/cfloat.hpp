@@ -35,11 +35,24 @@
 * every floating-point type including ones that have no macro family
 * here. These macros are for preprocessor conditionals.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cfloat, part of re_std's <cfloat>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cfloat/cfloat.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -55,12 +68,12 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_CFLOAT_CFLOAT_HPP
-#define RE_STD_CFLOAT_CFLOAT_HPP 1
+#ifndef RE_STD_CFLOAT_HPP
+#define RE_STD_CFLOAT_HPP 1
 
 // std
 //   the macros themselves - the whole payload of the header.
-#include <cfloat>
+#include <cfloat>  // FLT_MAX
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
@@ -163,4 +176,4 @@ TABLE OF CONTENTS
     #define FLT_EVAL_METHOD     __FLT_EVAL_METHOD__
 #endif
 
-#endif  // RE_STD_CFLOAT_CFLOAT_HPP
+#endif  // RE_STD_CFLOAT_HPP

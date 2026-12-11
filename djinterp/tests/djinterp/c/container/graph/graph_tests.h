@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          graph_tests.h
+* djinterp [container]                                             graph_tests.h
 *
 * The graph family's suite in DTest's C face (modules/test/c/test_suite.h):
 * graph.h's handles, lifetime, vertices, edges and walks, graph_traverse.h's

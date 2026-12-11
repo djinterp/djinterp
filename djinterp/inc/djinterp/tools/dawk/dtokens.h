@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dtokens.h
+* djinterp [tools]                                                     dtokens.h
 *
 * A file's tokens as the fixer reads them, and the fixer's two safety checks
 * over a file before and after a repair (dawk's decision 45).
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/tools/dawk/dtokens.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.11.19
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -68,7 +68,8 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  dj_tokens_file
+    1.  The file
+         1.  dj_tokens_file
 2.  OPERATIONS
     ----------
     1.  Reading
@@ -84,7 +85,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 #include <stdio.h>    // FILE
 // djinterp
-#include "../../modules/parse/c/lex/lex_token.h"          // dj_token
+#include "../../modules/parse/c/lex/lex_token.h"         // dj_token
 #include "../../modules/parse/c/source/source_reader.h"  // dj_source
 
 
@@ -92,7 +93,9 @@ TABLE OF CONTENTS
 // 1.  TYPES
 //==============================================================================
 
-// 1.1
+// 1.1    The file
+//------------------------------------------------------------------------------
+// 1.1.1
 // dj_tokens_file
 //   struct: a file read whole, and every token the fixer's lexer finds in it,
 // comments included and the end left out. `text` is the file's bytes and
@@ -125,12 +128,20 @@ struct dj_tokens_file
  * @return `true` if read and lexed; `false`, with `_file` empty, when it
  *         can't be read or memory runs out.
  */
-bool d_tokens_read(
+bool
+d_tokens_read(
     struct dj_tokens_file* _file,
     const char*            _path,
     FILE*                  _report
 );
-void d_tokens_free(
+
+/**
+ * @brief Releases everything d_tokens_read made.
+ *
+ * @param[in,out] _file  the file; its fields are left empty.
+ */
+void
+d_tokens_free(
     struct dj_tokens_file* _file
 );
 
@@ -146,31 +157,77 @@ void d_tokens_free(
  * @param[in] _token  one of its tokens.
  * @return the name; `unknown` for ill-formed text and stray characters.
  */
-const char* d_tokens_clang_name(
+const char*
+d_tokens_clang_name(
     const struct dj_tokens_file* _file,
     const struct dj_token*       _token
 );
 
 // 2.3    The checks
 //------------------------------------------------------------------------------
-// Each returns 0 when what it checks holds, 1 when it doesn't, having said why
+// each returns 0 when what it checks holds, 1 when it doesn't, having said why
 // on `_report`, and 2 when a file can't be read.
-int d_tokens_dump(
+/**
+ * @brief Writes a file's tokens, one a line: its name, its spelling and where
+ *        it stands.
+ *
+ * @param[in]     _path    the file's path.
+ * @param[in,out] _out     the stream the tokens are written to.
+ * @param[in,out] _report  the stream a failure is said on.
+ * @return 0 when written; 2 when the file cannot be read.
+ */
+int
+d_tokens_dump(
     const char* _path,
     FILE*       _out,
     FILE*       _report
 );
-int d_tokens_agree(
+
+/**
+ * @brief Checks that the fixer's lexer and Clang's agree on where each token of
+ *        a file stands.
+ *
+ * @param[in]     _path        the file's path.
+ * @param[in]     _clang_dump  the path of Clang's token dump of it.
+ * @param[in,out] _report      the stream a disagreement is said on.
+ * @return 0 when they agree; 1 when they don't, having said where; 2 when a
+ *         file can't be read.
+ */
+int
+d_tokens_agree(
     const char* _path,
     const char* _clang_dump,
     FILE*       _report
 );
-int d_tokens_same(
+
+/**
+ * @brief Checks that two files hold the same tokens.
+ *
+ * @param[in]     _before  the first file's path.
+ * @param[in]     _after   the second's.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return 0 when they hold the same tokens; 1 when they don't, having said
+ *         where; 2 when a file can't be read.
+ */
+int
+d_tokens_same(
     const char* _before,
     const char* _after,
     FILE*       _report
 );
-int d_tokens_moved(
+
+/**
+ * @brief Checks that the second of two files moves only whole lines of the
+ *        first.
+ *
+ * @param[in]     _before  the first file's path.
+ * @param[in]     _after   the second's.
+ * @param[in,out] _report  the stream a difference is said on.
+ * @return 0 when it holds; 1 when it doesn't, having said where; 2 when a file
+ *         can't be read.
+ */
+int
+d_tokens_moved(
     const char* _before,
     const char* _after,
     FILE*       _report

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    net_url.h
+* djinterp [net]                                                       net_url.h
 *
 * URI references as RFC 3986 defines them.
 *   Parsing into views of the caller's text, recomposition, resolution against
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/net/c/net_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -91,7 +91,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  VOCABULARY
 //==============================================================================
-// Why a URL was refused, what kind of host it names, which component an
+// why a URL was refused, what kind of host it names, which component an
 // encoding is for, and the parsed URL itself.
 
 // 1.1    Enumerations
@@ -164,18 +164,18 @@ struct dj_net_url
     struct dj_pack_text  fragment;       // after the '#'
     dj_net_port          port;           // the explicit port, or 0
     enum dj_net_url_host host_kind;      // D_NET_URL_HOST_NONE without "//"
-    bool                has_authority;  // "//" present
-    bool                has_userinfo;   // '@' present
-    bool                has_port;       // ':' after the host present
-    bool                has_query;      // '?' present
-    bool                has_fragment;   // '#' present
+    bool                 has_authority;  // "//" present
+    bool                 has_userinfo;   // '@' present
+    bool                 has_port;       // ':' after the host present
+    bool                 has_query;      // '?' present
+    bool                 has_fragment;   // '#' present
 };
 
 
 //==============================================================================
 // 2.  PARSING AND RECOMPOSITION
 //==============================================================================
-// Any URI reference in, its components out, and back again. A parsed URL
+// any URI reference in, its components out, and back again. A parsed URL
 // recomposes to the text it was parsed from.
 
 // 2.1    Parsing
@@ -216,7 +216,12 @@ d_net_url_parse_authority(
     size_t*             _error_at
 );
 
-// d_net_url_is_absolute - whether a parsed reference has a scheme
+/**
+ * @brief Whether a parsed reference has a scheme.
+ *
+ * @param[in] _url  the reference.
+ * @return true if it has one; false otherwise, and for NULL.
+ */
 bool
 d_net_url_is_absolute(
     const struct dj_net_url* _url
@@ -247,7 +252,7 @@ d_net_url_format(
 //==============================================================================
 // 3.  RESOLUTION AND NORMALIZATION
 //==============================================================================
-// Where a link or a redirect leads, and the one text a URL has for
+// where a link or a redirect leads, and the one text a URL has for
 // comparison.
 
 // 3.1    Resolution
@@ -307,7 +312,7 @@ d_net_url_normalize(
 //==============================================================================
 // 4.  PERCENT-ENCODING
 //==============================================================================
-// Raw bytes to the text a component may hold, and back.
+// raw bytes to the text a component may hold, and back.
 
 // 4.1    Encoding and decoding
 //------------------------------------------------------------------------------
@@ -357,7 +362,7 @@ d_net_url_decode(
 //==============================================================================
 // 5.  SCHEMES AND ENDPOINTS
 //==============================================================================
-// What a scheme implies, and what a URL names on the network.
+// what a scheme implies, and what a URL names on the network.
 
 // 5.1    Schemes
 //------------------------------------------------------------------------------
@@ -365,21 +370,47 @@ d_net_url_decode(
 // others, and whether it runs over TLS from its first byte (https, wss,
 // ftps, smtps, imaps, pop3s, ldaps); each error's name; and the dj_net_error
 // an error maps to, by the rules net.h gives with it
+/**
+ * @brief Gives the port a registered scheme implies, the scheme read in any
+ *        case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return the port; 0 for an unregistered scheme.
+ */
 dj_net_port
 d_net_url_default_port(
     struct dj_pack_text _scheme
 );
 
+/**
+ * @brief Whether a scheme runs over TLS from its first byte, read in any case.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return true for https, wss, ftps, smtps, imaps, pop3s and ldaps; false
+ *         otherwise.
+ */
 bool
 d_net_url_scheme_is_tls(
     struct dj_pack_text _scheme
 );
 
+/**
+ * @brief Gives a short phrase for an error, for messages.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, static; never NULL.
+ */
 const char*
 d_net_url_error_name(
     enum dj_net_url_error _error
 );
 
+/**
+ * @brief Maps an error to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the error.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_net_url_error_to_net(
     enum dj_net_url_error _error

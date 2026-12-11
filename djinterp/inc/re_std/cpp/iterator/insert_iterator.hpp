@@ -17,11 +17,25 @@
 * this is the only one of the three insert iterator adaptors whose
 * internal state is non-trivial.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::insert_iterator and re_std::container_type,
+* part of re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/insert_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_INSERT_ITERATOR_HPP
@@ -33,10 +47,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
-    #include "re_std/cpp/iterator/output_iterator_tag.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./output_iterator_tag.hpp"  // output_iterator_tag
+    #include "../utility/move.hpp"        // move
 
 
 namespace re_std
@@ -65,7 +79,7 @@ public:
     insert_iterator&
     operator=(const typename Container::value_type& _value)
     {
-        // The standard says: iter = container->insert(iter, value);
+        // the standard says: iter = container->insert(iter, value);
         // followed by ++iter. The simpler form is to assign to
         // post-increment of insert's return.
         iter = container->insert(iter, _value);

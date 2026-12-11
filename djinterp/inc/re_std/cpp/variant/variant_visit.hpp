@@ -33,11 +33,25 @@
 *
 *   STD IS C++17; re_std IS C++11 - a six-year back-port.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <variant> at once: it
+* includes each header of its folder, variant/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_visit.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_VARIANT_VARIANT_VISIT_HPP
@@ -48,13 +62,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../functional/invoke.hpp"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
-#include "./variant_size.hpp"
-#include "./bad_variant_access.hpp"
+#include "../type_traits/type_traits.hpp"  // apply, remove_reference
+#include "../utility/utility.hpp"          // operator
+#include "../functional/invoke.hpp"        // invoke
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
+#include "./variant_size.hpp"              // variant_size
+#include "./bad_variant_access.hpp"        // bad_variant_access
 
 
 namespace re_std
@@ -101,7 +115,7 @@ namespace internal
         {
             if (variant.index() == Index)
             {
-                //   Bind this alternative and recurse on what is left.
+                //   bind this alternative and recurse on what is left.
                 visit_bound<
                     typename remove_reference<Visitor>::type,
                     typename remove_reference<
@@ -111,6 +125,7 @@ namespace internal
                 return visit_multi<Result>(bound,
                                             static_cast<Rest&&>(rest)...);
             }
+
             return visit_dispatch<Index + 1, Size>::template apply<Result>(
                 static_cast<Visitor&&>(visitor),
                 static_cast<Variant&&>(variant),
@@ -137,7 +152,7 @@ namespace internal
         template<typename Result>
         static Result visit_dispatch_unreachable()
         {
-            //   Never executed; throw_bad_variant_access does not return.
+            //   never executed; throw_bad_variant_access does not return.
             internal::throw_bad_variant_access();
         }
     };
@@ -150,7 +165,7 @@ namespace internal
         return static_cast<Result>(re_std::invoke(visitor));
     }
 
-    //   Recursive case: dispatch on the first variant, recurse on the rest.
+    //   recursive case: dispatch on the first variant, recurse on the rest.
     template<typename Result, typename Visitor,
              typename Variant, typename... Rest>
     Result visit_multi(Visitor&& visitor, Variant&& variant,
@@ -189,14 +204,14 @@ auto visit(Visitor&& visitor, Variants&&... variants)
 {
     typedef decltype(re_std::invoke(
         visitor,
-        re_std::get<0>(
-            static_cast<typename remove_reference<Variants>::type&>(
-                variants))...)) Result;
+        re_std::get<0>(static_cast<typename remove_reference<Variants>::type&>(
+                           variants))...)) Result;
 
     if (internal::any_valueless(variants...))
     {
         internal::throw_bad_variant_access();
     }
+
     return internal::visit_multi<Result>(visitor,
                                           static_cast<Variants&&>(variants)...);
 }
@@ -211,6 +226,7 @@ Result visit(Visitor&& visitor, Variants&&... variants)
     {
         internal::throw_bad_variant_access();
     }
+
     return internal::visit_multi<Result>(visitor,
                                           static_cast<Variants&&>(variants)...);
 }

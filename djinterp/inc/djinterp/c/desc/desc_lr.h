@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                   desc_lr.h
+* djinterp [desc]                                                      desc_lr.h
 *
 *   desc's grammar as parsegen's, and its LR tables (desc's parser plan,
 * steps 3 and 4). Each category is a rule and each construction a production

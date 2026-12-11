@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                    file_tests_util.cpp
+* djinterp [filesys]                                         file_tests_util.cpp
 *
 *   Shared environment for the core/filesys C++ suite: an isolated, absolute-pathed
 * scratch directory with one standard fixture, stood up before run() and torn

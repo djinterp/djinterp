@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                     graph_tests_walk.c
+* djinterp [container]                                        graph_tests_walk.c
 *
 * The graph suite, block "walk": iteration over a graph's vertices and edges
 * in the order they were added, and over a vertex's edges, directed and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                 file_link_tests_sa.cpp
+* djinterp [filesys]                                      file_link_tests_sa.cpp
 *
 *   Unit tests for the symlink operations in inc/djinterp/cpp/filesys/file_link.hpp -
 * create_symlink, read_symlink, is_symlink - and, because this suite can

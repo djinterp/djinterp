@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                 desc_session_tests_runner.c
+* djinterp [desc]                                    desc_session_tests_runner.c
 *
 *   The runner for c/desc's suite: options, then its sections, d_tests_desc
 * over the engine, d_tests_desc_data over its data, d_tests_desc_lr over its

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                   desc_session_tests_data.c
+* djinterp [desc]                                      desc_session_tests_data.c
 *
 *   desc's data, tested: what desc_gen makes of res/desc/ and
 * the engine reads. The feature layout (English's two octets, and agreement

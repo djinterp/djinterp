@@ -23,26 +23,40 @@
 *   COMPLEXITY: O(n*m) worst case, and that is by design - the constant factor
 * is tiny and no memory is allocated.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::default_searcher, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/default_searcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP
 #define RE_STD_FUNCTIONAL_DEFAULT_SEARCHER_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "../utility/pair.hpp"
-#include "./equal_to.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../utility/pair.hpp"             // pair, operator
+#include "./equal_to.hpp"                  // equal_to
 
 
 namespace re_std
@@ -64,7 +78,7 @@ public:
         : m_first(pat_first), m_last(pat_last), m_pred(pred)
     {}
 
-    //   Returns [begin, end) of the first match, or [last, last) when there
+    //   returns [begin, end) of the first match, or [last, last) when there
     // is none.  Note an EMPTY pattern matches at first, returning
     // [first, first) - std specifies that and callers rely on it.
     template<typename ForwardIt2>
@@ -81,10 +95,12 @@ public:
                 {
                     return pair<ForwardIt2, ForwardIt2>(first, hay);
                 }
+
                 if (hay == last)
                 {
                     return pair<ForwardIt2, ForwardIt2>(last, last);
                 }
+
                 if (!m_pred(*hay, *pat))
                 {
                     break;

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         curl_tests_version.c
+* djinterp [net]                                            curl_tests_version.c
 *
 * Tests of the HTTP version a transfer asks for, and the one its response
 * came in.
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_version.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -41,12 +41,15 @@ struct dj_tests_curl_take
     char   peer[8];
 };
 
-/*
-d_tests_curl_setting
-  An environment variable's value in _out, or false when it is unset, empty
-or longer than _capacity allows: through dstdlib.h's d_getenv_copy, the
-same on every platform.
-*/
+/**
+ * @brief An environment variable's value, through dstdlib.h's d_getenv_copy,
+ *        the same on every platform.
+ *
+ * @param[in]  _name      the variable's name.
+ * @param[out] _out       receives the value, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when set; false when it is unset, empty, or too long.
+ */
 static
 bool
 d_tests_curl_setting(
@@ -65,11 +68,15 @@ d_tests_curl_setting(
              (length != 0u) );
 }
 
-/*
-d_tests_curl_on_body
-  Keeps the body's first bytes; a body longer than the record is refused,
-which the tests would see as a SINK failure.
-*/
+/**
+ * @brief Keeps the body's first bytes; a body longer than the record is
+ *        refused, which the tests would see as a SINK failure.
+ *
+ * @param[in,out] _context  the record.
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return true when kept; false when the body is longer than the record.
+ */
 static
 bool
 d_tests_curl_on_body(
@@ -96,10 +103,14 @@ d_tests_curl_on_body(
     return true;
 }
 
-/*
-d_tests_curl_on_header
-  Keeps x-peer's value; every other field passes.
-*/
+/**
+ * @brief Keeps x-peer's value; every other field passes.
+ *
+ * @param[in,out] _context  the record.
+ * @param[in]     _name     the field's name.
+ * @param[in]     _value    its value.
+ * @return true, always.
+ */
 static
 bool
 d_tests_curl_on_header(
@@ -127,11 +138,16 @@ d_tests_curl_on_header(
     return true;
 }
 
-/*
-d_tests_curl_get
-  GETs _url asking for _version, within D_TESTS_CURL_TIMEOUT_MS and with no
-proxy, whatever the environment says; fills _out and _take.
-*/
+/**
+ * @brief GETs _url asking for _version, within D_TESTS_CURL_TIMEOUT_MS and with
+ *        no proxy, whatever the environment says; fills _out and _take.
+ *
+ * @param[in]  _url      the URL.
+ * @param[in]  _version  the version asked.
+ * @param[out] _out      receives the result.
+ * @param[out] _take     receives what the callbacks kept.
+ * @return the request's result.
+ */
 static
 enum dj_curl_error
 d_tests_curl_get(
@@ -193,12 +209,19 @@ d_tests_curl_has_http2(
     return true;
 }
 
-/*
-d_tests_curl_exchange
-  The common shape of a version test: a peer that speaks HTTP/2 or not, one
-GET asking for _version, and the peer joined. Returns false, with a failed
-check, if the peer couldn't start.
-*/
+/**
+ * @brief The common shape of a version test: a peer that speaks HTTP/2 or not,
+ *        one GET asking for _version, and the peer joined.
+ *
+ * @param[in,out] _suite      the suite the checks are counted in.
+ * @param[in]     _test       the test's name, for its report.
+ * @param[in]     _speaks_h2  whether the peer speaks HTTP/2.
+ * @param[in]     _version    the version asked.
+ * @param[out]    _peer       the peer.
+ * @param[out]    _out        receives the result.
+ * @param[out]    _take       receives what the callbacks kept.
+ * @return true when the peer started; false, with a failed check, otherwise.
+ */
 static
 bool
 d_tests_curl_exchange(
@@ -269,11 +292,11 @@ d_tests_curl_version_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_curl_perform";
+    const char* const      TEST    = "d_curl_perform";
     struct dj_curl_request request = {0};
     struct dj_curl_options options = {0};
     struct dj_curl_result  result  = {0};
-    bool                  passed   = true;
+    bool                   passed  = true;
 
     memset(&request,
            0,
@@ -321,7 +344,7 @@ d_tests_curl_without_http2(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "d_curl_perform";
+    const char* const         TEST   = "d_curl_perform";
     struct dj_curl_result     result = {0};
     struct dj_tests_curl_take take   = {0};
 
@@ -810,11 +833,11 @@ d_tests_curl_without_http3(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST    = "d_curl_perform";
-    const char* const        URL     = "https://127.0.0.1:9/hello";
+    const char* const         TEST   = "d_curl_perform";
+    const char* const         URL    = "https://127.0.0.1:9/hello";
     struct dj_curl_result     result = {0};
     struct dj_tests_curl_take take   = {0};
-    bool                     passed  = true;
+    bool                      passed = true;
 
     // a libcurl that speaks HTTP/3: the other test's case
     if (d_curl_supports(D_CURL_FEATURE_HTTP3))
@@ -870,14 +893,14 @@ d_tests_curl_http3_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST      = "HTTP_3, to a named server";
-    char                     url[512]  = {0};
-    char                     verify[8] = {0};
-    struct dj_curl_request    request  = {0};
-    struct dj_curl_options    options  = {0};
-    struct dj_curl_result     only     = {0};
-    struct dj_curl_result     either   = {0};
-    bool                     passed    = true;
+    const char* const      TEST      = "HTTP_3, to a named server";
+    char                   url[512]  = {0};
+    char                   verify[8] = {0};
+    struct dj_curl_request request   = {0};
+    struct dj_curl_options options   = {0};
+    struct dj_curl_result  only      = {0};
+    struct dj_curl_result  either    = {0};
+    bool                   passed    = true;
 
     // a libcurl with HTTP/3, and a server to ask
     if (!d_curl_supports(D_CURL_FEATURE_HTTP3))

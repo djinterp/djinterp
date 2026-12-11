@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_git.h
+* djinterp [tools]                                                   dhost_git.h
 *
 * The git extension: git's own files read and changed from awk, and a
 * repository read.
@@ -18,11 +18,31 @@
 * git run. A function that takes a handle to either reads the one it is
 * given: git_config, git_ignored, git_attr.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x git -f git_survey.awk .
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_git* h = d_host_git_new();
+*     d_host_git_install(h, interp);
+*     d_host_git_free(h);
+*
+* OPTIONS
+* -------
+*   The kind each file is opened as, which git_open and git_new take after the
+* path; by default its name's.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dhost_git.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -190,11 +210,34 @@ struct dj_host_git;
 //   git_status(r[, options])       as git status --porcelain --no-renames,
 //                                  "XY path" a line; options -uno, -uall,
 //                                  --ignored
-struct dj_host_git* d_host_git_new(void);
-void d_host_git_free(
+/**
+ * @brief Makes the git extension's state: no repository or file open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_git*
+d_host_git_new(void);
+
+/**
+ * @brief Releases the git extension's state and every repository or file it
+ *        holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_git_free(
     struct dj_host_git* _host
 );
-bool d_host_git_install(
+
+/**
+ * @brief Installs the git extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_git_install(
     struct dj_host_git*   _host,
     struct dj_awk_interp* _interp
 );

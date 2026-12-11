@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                           desc_book_tests.c
+* djinterp [desc]                                              desc_book_tests.c
 *
 *   The workbook's tabs of desc_book.h (DS40 A), on three packages written
 * here as the tools write them, each zipped by the archive module: as

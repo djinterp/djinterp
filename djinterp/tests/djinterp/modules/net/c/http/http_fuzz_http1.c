@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            http_fuzz_http1.c
+* djinterp [net]                                               http_fuzz_http1.c
 *
 * A libFuzzer harness for http1.h's head parsers.
 *   An input's first three bytes choose the piece size and the two limits,
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/http/http_fuzz_http1.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/http/http1.h"  // the parsers
 // std
@@ -27,16 +27,18 @@
 //   struct: what an input's first bytes chose.
 struct dj_fuzz_http1_setup
 {
-    size_t             piece;
-    size_t             start_line_max;
-    size_t             head_max;
+    size_t              piece;
+    size_t              start_line_max;
+    size_t              head_max;
     struct dj_pack_text message;
 };
 
-/*
-d_fuzz_http1_parser
-  A parser with the setup's limits.
-*/
+/**
+ * @brief A parser with the setup's limits.
+ *
+ * @param[in]  _setup   the fuzzer's setup.
+ * @param[out] _parser  the parser.
+ */
 static
 void
 d_fuzz_http1_parser(
@@ -51,10 +53,14 @@ d_fuzz_http1_parser(
     return;
 }
 
-/*
-d_fuzz_http1_inside
-  Whether a view lies within the first _length bytes of a message.
-*/
+/**
+ * @brief Whether a view lies within the first _length bytes of a message.
+ *
+ * @param[in] _view     the view.
+ * @param[in] _message  the message.
+ * @param[in] _length   how many of its bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_fuzz_http1_inside(
@@ -68,10 +74,17 @@ d_fuzz_http1_inside(
                (_view.data + _view.length <= _message.data + _length) ) );
 }
 
-/*
-d_fuzz_http1_parse
-  One parse of a prefix, as a request or a response, into fields.
-*/
+/**
+ * @brief One parse of a prefix, as a request or a response, into fields.
+ *
+ * @param[in,out] _parser    the parser.
+ * @param[in]     _data      the prefix.
+ * @param[in]     _request   whether it is a request, not a response.
+ * @param[out]    _out       receives the head; a response's through the
+ *                           request's fields.
+ * @param[out]    _consumed  receives how many bytes the head took.
+ * @return the parse's result.
+ */
 static
 enum dj_http_error
 d_fuzz_http1_parse(
@@ -106,11 +119,15 @@ d_fuzz_http1_parse(
     return result;
 }
 
-/*
-d_fuzz_http1_views_inside
-  Whether a head's length lies within the message, and every view within
-the head.
-*/
+/**
+ * @brief Whether a head's length lies within the message, and every view within
+ *        the head.
+ *
+ * @param[in]  _setup  the fuzzer's setup.
+ * @param[out] _out    the head parsed.
+ * @param[in]  _whole  the head's length.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_fuzz_http1_views_inside(
@@ -120,15 +137,15 @@ d_fuzz_http1_views_inside(
 )
 {
     const struct dj_pack_text message = _setup->message;
-    bool                     inside  = ( (_whole <= message.length) &&
-                                         (d_fuzz_http1_inside(
-                                              _out->method_name,
-                                              message,
-                                              _whole))              &&
-                                         (d_fuzz_http1_inside(
-                                              _out->target,
-                                              message,
-                                              _whole)) );
+    bool                      inside  = ( (_whole <= message.length) &&
+                                          (d_fuzz_http1_inside(
+                                               _out->method_name,
+                                               message,
+                                               _whole))              &&
+                                          (d_fuzz_http1_inside(
+                                               _out->target,
+                                               message,
+                                               _whole)) );
 
     // each field's name and value
     for (size_t i = 0u; i < _out->fields.count; ++i)
@@ -145,11 +162,16 @@ d_fuzz_http1_views_inside(
     return inside;
 }
 
-/*
-d_fuzz_http1_pieces
-  The message fed in the setup's pieces, into a fresh parser, until a
-verdict or the end: that verdict, and the head's length.
-*/
+/**
+ * @brief The message fed in the setup's pieces, into a fresh parser, until a
+ *        verdict or the end: that verdict, and the head's length.
+ *
+ * @param[in]  _setup    the fuzzer's setup.
+ * @param[in]  _request  whether it is a request, not a response.
+ * @param[out] _out      receives the head.
+ * @param[out] _fed      receives the head's length.
+ * @return the verdict.
+ */
 static
 enum dj_http_error
 d_fuzz_http1_pieces(
@@ -162,7 +184,7 @@ d_fuzz_http1_pieces(
     const struct dj_pack_text message = _setup->message;
     struct dj_http1_parser    parser  = { .line = 0u };
     enum dj_http_error        verdict = D_HTTP_ERROR_INCOMPLETE;
-    size_t                   length  = 0u;
+    size_t                    length  = 0u;
 
     d_fuzz_http1_parser(_setup,
                         &parser);
@@ -193,11 +215,13 @@ d_fuzz_http1_pieces(
     return verdict;
 }
 
-/*
-d_fuzz_http1_check
-  Parses the message whole and in pieces, and aborts on any disagreement,
-or on a length or view outside the head.
-*/
+/**
+ * @brief Parses the message whole and in pieces, and aborts on any
+ *        disagreement, or on a length or view outside the head.
+ *
+ * @param[in] _setup    the fuzzer's setup.
+ * @param[in] _request  whether it is a request, not a response.
+ */
 static
 void
 d_fuzz_http1_check(
@@ -206,12 +230,12 @@ d_fuzz_http1_check(
 )
 {
     struct dj_http1_field   items[16];  // filled before it is read
-    struct dj_http1_request out   = { .fields = { items,
-                                                  16u,
-                                                  0u } };
-    struct dj_http1_parser parser = { .line = 0u };
-    size_t                whole   = 0u;
-    size_t                fed     = 0u;
+    struct dj_http1_request out       = { .fields = { items,
+                                                      16u,
+                                                      0u } };
+    struct dj_http1_parser  parser    = { .line = 0u };
+    size_t                  whole     = 0u;
+    size_t                  fed       = 0u;
 
     d_fuzz_http1_parser(_setup,
                         &parser);

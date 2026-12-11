@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                  math_tests_circular_refs.h
+* djinterp [math]                                     math_tests_circular_refs.h
 *
 *   The double family's reduction by pi/2 and wraps' references (S511 to
 * S513), for t_circular.c: arguments x, each a finite double, with x's angle

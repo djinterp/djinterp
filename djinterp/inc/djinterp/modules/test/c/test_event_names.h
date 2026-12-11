@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          test_event_names.h
+* djinterp [test]                                             test_event_names.h
 *
 *   The names of DTest's thirteen built-in events, in the one table both faces
 * read.  C's alphabet (test_event.c) returns them from d_test_event_kind_name,

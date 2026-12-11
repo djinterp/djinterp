@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                       file_tests_space.c
+* djinterp [filesys]                                          file_tests_space.c
 *
 *   XV. Capacity (file_space) - how much room the filesystem behind a path
 * has. The success case sanity-checks the relationships that must hold on any

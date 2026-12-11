@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                     coord.h
+* djinterp [math]                                                        coord.h
 *
 * Coordinate systems: the C core of the math/coordinate headers - polar,
 * cylindrical and spherical conversions, distances, measures and canonical

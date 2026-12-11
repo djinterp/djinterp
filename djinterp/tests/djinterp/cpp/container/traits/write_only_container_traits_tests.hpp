@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                write_only_container_traits_tests.hpp
+* djinterp [container]                     write_only_container_traits_tests.hpp
 *
 * Unit tests for write_only_container_traits.hpp:
 *   Declarations, fixtures and assertion plumbing for the write_only corner of
@@ -40,7 +40,7 @@
 *                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -313,7 +313,7 @@ struct DWoBoth
 //   struct: neither surface - not access-classifiable.
 struct DWoInert
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // ===========================================================================

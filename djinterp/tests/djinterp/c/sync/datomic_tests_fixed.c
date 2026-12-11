@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                       datomic_tests_fixed.c
+* djinterp [sync]                                          datomic_tests_fixed.c
 *
 *   The fixed-width rows, uint8 to uint64: every operation once, the
 * explicit orders, the width each wraps at, and a count two threads keep at

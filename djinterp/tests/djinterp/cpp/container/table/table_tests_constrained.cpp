@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          table_tests_constrained.cpp
+* djinterp [container]                               table_tests_constrained.cpp
 *
 * constrained_table.hpp: the table under a row cap and an optional closed
 * domain - the cap, the domain, the read-only face, and removal.

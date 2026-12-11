@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                            sftp_client.hpp
+* djinterp [net]                                                 sftp_client.hpp
 *
 * The C++ interface to the SFTP client.
 *   A zero-cost view of sftp_client.h: `client` holds a dj_sftp_client, and
@@ -11,7 +11,7 @@
 * operation that produces a value also returns it as re_std::expected,
 * beside the form that writes it through a reference, at every level. The
 * error is scoped in a struct at every level (decision 3.4):
-* sftp::error::no_such_file names a value whose type is sftp::error::value.
+* sftp::DError::no_such_file names a value whose type is sftp::DError::value.
 *   Errors are values, never exceptions. A callback must not throw; one that
 * does terminates the program rather than unwind through the C client.
 * Beneath a failed stream, net_error() is the connection's error and
@@ -24,11 +24,10 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/sftp/sftp_client.hpp"
-*     sftp::client c;
+*     sftp::DClient c;
 *     std::string text;
-*     sftp::string_sink sink(text);
-*     if (c.open(session) == sftp::error::none)  // an authenticated
-*         c.get("/srv/file", sink);              // dj_ssh_session
+*     if (c.open(session) == sftp::DError::none)  // an authenticated
+*         c.get("/srv/file", text);              // dj_ssh_session
 *   or open over any net.h connection to an SFTP server. Each call that produces
 * a value also returns it as re_std::expected.
 *
@@ -46,7 +45,7 @@
 * path:      /inc/djinterp/modules/net/cpp/sftp/sftp_client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -55,26 +54,26 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Errors
-         1.  error
+         1.  DError
          2.  Conversions
     2.  Records
-         1.  attributes
-         2.  handle
-         3.  name
+         1.  DAttributes
+         2.  DHandle
+         3.  DName
     3.  Constants
          1.  Open flags
          2.  Attribute flags
 2.  CLIENT
     ------
     1.  Callbacks
-         1.  internal::string_sink
-         2.  internal::string_source
+         1.  internal::DStringSink
+         2.  internal::DStringSource
          3.  internal::context_of
          4.  internal::sink_call
          5.  internal::source_call
          6.  internal::entry_call
     2.  Sessions
-         1.  client
+         1.  DClient
 */
 
 #ifndef DJINTERP_NET_SFTP_CLIENT_HPP
@@ -88,7 +87,7 @@ TABLE OF CONTENTS
 #include <utility>    // std::swap (C++11)
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../net_common.hpp"             // io_error
+#include "../net_common.hpp"             // DIoError
 #include "../../c/ssh/ssh_common.h"      // dj_ssh_error
 #include "../../c/ssh/ssh_session.h"     // dj_ssh_session
 #include "../../c/sftp/sftp_client.h"    // the C client
@@ -126,12 +125,12 @@ namespace sftp
 // 1.1    Errors
 //------------------------------------------------------------------------------
 // 1.1.1
-// error
+// DError
 //   enum: why an operation failed; `none` is success. An enum class from
 // C++11, and below it a class scoping a plain enumeration, which converts to
 // it for `switch` and comparison. The values are dj_sftp_error's, whose
 // documentation in sftp_common.h describes each.
-struct error
+struct DError
 {
     enum value
     {
@@ -157,39 +156,64 @@ struct error
 // 1.1.2
 // Conversions
 //   to_c and from_c cross to and from dj_sftp_error; error_string describes
-// an error in a short static English phrase; to_net gives the io_error it
+// an error in a short static English phrase; to_net gives the DIoError it
 // maps to, by the rules net.h gives with dj_net_error.
+/**
+ * @brief An error as the C kernel spells it.
+ *
+ * @param[in] _error  the error.
+ * @return the dj_sftp_error of the same value.
+ */
 inline
 ::dj_sftp_error
 to_c(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_sftp_error>(static_cast<int>(_error));
 }
 
+/**
+ * @brief A C kernel's error under its C++ name.
+ *
+ * @param[in] _error  the error.
+ * @return the DError::value of the same value.
+ */
 inline
-error::value
+DError::value
 from_c(
     ::dj_sftp_error _error
 ) D_NOEXCEPT
 {
-    return static_cast<error::value>(_error);
+    return static_cast<DError::value>(_error);
 }
 
+/**
+ * @brief Describes an error in a short, static English phrase.
+ *
+ * @param[in] _error  the error.
+ * @return the phrase, never NULL.
+ */
 inline
 const char*
 error_string(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return ::d_sftp_error_string(to_c(_error));
 }
 
+/**
+ * @brief The DIoError an error maps to, by the rules net.h gives with
+ *        dj_net_error.
+ *
+ * @param[in] _error  the error.
+ * @return the DIoError.
+ */
 inline
-io_error::value
+DIoError::value
 to_net(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return net::from_c(::d_sftp_error_to_net(to_c(_error)));
@@ -197,23 +221,23 @@ to_net(
 
 // 1.2    Records
 //------------------------------------------------------------------------------
-// The C records themselves: plain data, with nothing a wrapper would add.
+// the C records themselves: plain data, with nothing a wrapper would add.
 
 // 1.2.1
-// attributes
+// DAttributes
 //   type: a file's attributes; `flags` says which fields are present.
-typedef ::dj_sftp_attributes attributes;
+typedef ::dj_sftp_attributes DAttributes;
 
 // 1.2.2
-// handle
+// DHandle
 //   type: an open file or directory, as the server names it.
-typedef ::dj_sftp_handle handle;
+typedef ::dj_sftp_handle DHandle;
 
 // 1.2.3
-// name
+// DName
 //   type: a directory entry: its name, a display line, and its attributes;
 // its text is borrowed, valid only during the callback that receives it.
-typedef ::dj_sftp_name name;
+typedef ::dj_sftp_name DName;
 
 // 1.3    Constants
 //------------------------------------------------------------------------------
@@ -246,27 +270,38 @@ const uint32_t ATTR_ACMODTIME   = D_SFTP_ATTR_ACMODTIME;
 // each piece of a download, in file order; a source as `error source(char*
 // buffer, std::size_t capacity, std::size_t& size)`, setting `size` to the
 // bytes written and 0 at the end; a directory walker as `error walk(const
-// sftp::name& entry)`. Each returns error::none to go on. Every member
+// sftp::DName& entry)`. Each returns DError::none to go on. Every member
 // taking one has a `const` overload too, so a callback written in place
 // binds as well as a named one.
 namespace internal
 {
 
     // 2.1.1
-    // internal::string_sink
+    // internal::DStringSink
     //   class: a sink that appends to a string.
-    class string_sink
+    class DStringSink
     {
     public:
+        /**
+         * @brief Makes a sink that appends what it is given to a string.
+         *
+         * @param[in,out] _out  the string, borrowed for the sink's lifetime.
+         */
         explicit
-        string_sink(
+        DStringSink(
             std::string& _out
         ) D_NOEXCEPT
             : m_out(&_out)
         {}
 
-        // operator() - appends the data
-        error::value operator()(
+        /**
+         * @brief Appends the data to the string.
+         *
+         * @param[in] _data  the data.
+         * @param[in] _size  the data's length, in bytes.
+         * @return DError::none.
+         */
+        DError::value operator()(
             const char* _data,
             std::size_t _size
         )
@@ -274,7 +309,7 @@ namespace internal
             m_out->append(_data,
                           _size);
 
-            return error::none;
+            return DError::none;
         }
 
     private:
@@ -282,21 +317,34 @@ namespace internal
     };
 
     // 2.1.2
-    // internal::string_source
+    // internal::DStringSource
     //   class: a source that supplies a string's bytes, in order.
-    class string_source
+    class DStringSource
     {
     public:
+        /**
+         * @brief Makes a source that supplies a string's bytes, in order, from
+         *        the first.
+         *
+         * @param[in] _data  the string, borrowed for the source's lifetime.
+         */
         explicit
-        string_source(
+        DStringSource(
             const std::string& _data
         ) D_NOEXCEPT
             : m_data(&_data),
               m_offset(0u)
         {}
 
-        // operator() - supplies the next bytes, and 0 at the end
-        error::value operator()(
+        /**
+         * @brief Supplies the next bytes, as many as fit.
+         *
+         * @param[out] _buffer    receives the bytes.
+         * @param[in]  _capacity  the buffer's capacity, in bytes.
+         * @param[out] _size      receives how many were supplied; 0 at the end.
+         * @return DError::none.
+         */
+        DError::value operator()(
             char*        _buffer,
             std::size_t  _capacity,
             std::size_t& _size
@@ -316,7 +364,7 @@ namespace internal
 
             m_offset += _size;
 
-            return error::none;
+            return DError::none;
         }
 
     private:
@@ -325,9 +373,13 @@ namespace internal
     };
 
     // 2.1.3
-    // internal::context_of
-    //   function: a callback's address as the C client's context, which is
-    // never written through; const is restored by the trampoline's type.
+    /**
+     * @brief A callback's address as the C client's context, which is never
+     *        written through; const is restored by the trampoline's type.
+     *
+     * @param[in] _callback  the callback.
+     * @return its address.
+     */
     template<typename Callback>
     void*
     context_of(
@@ -420,23 +472,36 @@ namespace internal
 // 2.2    Sessions
 //------------------------------------------------------------------------------
 // 2.2.1
-// client
+// DClient
 //   class: an SFTP session over an SSH session, or over any net.h
-// connection - a C++ net::connection through net.hpp's
-// c_connection_adapter. Every member blocks, as the C client does,
+// connection - a C++ net::DConnection through net.hpp's
+// DCConnectionAdapter. Every member blocks, as the C client does,
 // and reports its outcome as an error; the destructor closes the session.
 // The C client holds pointers into itself, so a client can be neither
 // copied nor moved: hold it where it is made, or on the heap.
-class client
+class DClient
 {
-public:
+private:
+    // text_fn
+    //   type: the C form of realpath and readlink.
+    typedef ::dj_sftp_error (*text_fn)(::dj_sftp_client*,
+                                       const char*,
+                                       char*,
+                                       size_t);
 
-    client() D_NOEXCEPT
+public:
+    /**
+     * @brief Makes a closed client.
+     */
+    DClient() D_NOEXCEPT
     {
         ::d_sftp_client_init(&m_client);
     }
 
-    ~client()
+    /**
+     * @brief Ends the session, if one is open.
+     */
+    ~DClient()
     {
         ::d_sftp_client_close(&m_client);
     }
@@ -445,9 +510,9 @@ public:
      * @brief Starts SFTP on an authenticated SSH session.
      *
      * @param[in,out] _session  the session, which must outlive the client.
-     * @return error::none, or the error, as d_sftp_client_open's.
+     * @return DError::none, or the error, as d_sftp_client_open's.
      */
-    error::value open(
+    DError::value open(
         ::dj_ssh_session& _session
     ) D_NOEXCEPT
     {
@@ -460,9 +525,9 @@ public:
      *
      * @param[in,out] _connection  the connection, which must outlive the
      *                             client's use of it.
-     * @return error::none, or the error, as d_sftp_client_open_connection's.
+     * @return DError::none, or the error, as d_sftp_client_open_connection's.
      */
-    error::value open(
+    DError::value open(
         ::dj_net_connection* _connection
     ) D_NOEXCEPT
     {
@@ -470,7 +535,9 @@ public:
                                                       _connection));
     }
 
-    // close - ends the session, closing a channel it opened
+    /**
+     * @brief Ends the session, closing a channel it opened.
+     */
     void close() D_NOEXCEPT
     {
         ::d_sftp_client_close(&m_client);
@@ -483,9 +550,9 @@ public:
      *
      * @param[in]  _path  the path.
      * @param[out] _out   the form.
-     * @return error::none, or the error, as d_sftp_client_realpath's.
+     * @return DError::none, or the error, as d_sftp_client_realpath's.
      */
-    error::value realpath(
+    DError::value realpath(
         const char*  _path,
         std::string& _out
     )
@@ -500,11 +567,11 @@ public:
      *
      * @param[in]  _path  the path.
      * @param[out] _out   the attributes.
-     * @return error::none, or the error, as d_sftp_client_stat's.
+     * @return DError::none, or the error, as d_sftp_client_stat's.
      */
-    error::value stat(
-        const char* _path,
-        attributes& _out
+    DError::value stat(
+        const char*  _path,
+        DAttributes& _out
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_stat(&m_client,
@@ -517,11 +584,11 @@ public:
      *
      * @param[in]  _path  the path.
      * @param[out] _out   the attributes.
-     * @return error::none, or the error, as d_sftp_client_lstat's.
+     * @return DError::none, or the error, as d_sftp_client_lstat's.
      */
-    error::value lstat(
-        const char* _path,
-        attributes& _out
+    DError::value lstat(
+        const char*  _path,
+        DAttributes& _out
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_lstat(&m_client,
@@ -534,11 +601,11 @@ public:
      *
      * @param[in] _path        the path.
      * @param[in] _attributes  the attributes.
-     * @return error::none, or the error, as d_sftp_client_setstat's.
+     * @return DError::none, or the error, as d_sftp_client_setstat's.
      */
-    error::value setstat(
-        const char*       _path,
-        const attributes& _attributes
+    DError::value setstat(
+        const char*        _path,
+        const DAttributes& _attributes
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_setstat(&m_client,
@@ -550,9 +617,9 @@ public:
      * @brief Deletes a file.
      *
      * @param[in] _path  the path.
-     * @return error::none, or the error, as d_sftp_client_remove's.
+     * @return DError::none, or the error, as d_sftp_client_remove's.
      */
-    error::value remove(
+    DError::value remove(
         const char* _path
     ) D_NOEXCEPT
     {
@@ -567,9 +634,9 @@ public:
      * @param[in] _to       its new path.
      * @param[in] _replace  whether to overwrite an existing target, where the
      *                      server offers posix-rename@openssh.com.
-     * @return error::none, or the error, as d_sftp_client_rename's.
+     * @return DError::none, or the error, as d_sftp_client_rename's.
      */
-    error::value rename(
+    DError::value rename(
         const char* _from,
         const char* _to,
         bool        _replace = false
@@ -586,9 +653,9 @@ public:
      *
      * @param[in]  _path  the path.
      * @param[out] _out   the target.
-     * @return error::none, or the error, as d_sftp_client_readlink's.
+     * @return DError::none, or the error, as d_sftp_client_readlink's.
      */
-    error::value readlink(
+    DError::value readlink(
         const char*  _path,
         std::string& _out
     )
@@ -603,9 +670,9 @@ public:
      *
      * @param[in] _target  the link's target.
      * @param[in] _link    the link's path.
-     * @return error::none, or the error, as d_sftp_client_symlink's.
+     * @return DError::none, or the error, as d_sftp_client_symlink's.
      */
-    error::value symlink(
+    DError::value symlink(
         const char* _target,
         const char* _link
     ) D_NOEXCEPT
@@ -621,11 +688,11 @@ public:
      * @param[in] _path        the path.
      * @param[in] _attributes  its attributes, or NULL for the server's
      *                         defaults.
-     * @return error::none, or the error, as d_sftp_client_mkdir's.
+     * @return DError::none, or the error, as d_sftp_client_mkdir's.
      */
-    error::value mkdir(
-        const char*       _path,
-        const attributes* _attributes = NULL
+    DError::value mkdir(
+        const char*        _path,
+        const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_mkdir(&m_client,
@@ -637,9 +704,9 @@ public:
      * @brief Removes an empty directory.
      *
      * @param[in] _path  the path.
-     * @return error::none, or the error, as d_sftp_client_rmdir's.
+     * @return DError::none, or the error, as d_sftp_client_rmdir's.
      */
-    error::value rmdir(
+    DError::value rmdir(
         const char* _path
     ) D_NOEXCEPT
     {
@@ -653,10 +720,10 @@ public:
      *
      * @param[in]     _path    the path.
      * @param[in,out] _walker  takes each entry; its error stops the listing.
-     * @return error::none, or the error, as d_sftp_client_list's.
+     * @return DError::none, or the error, as d_sftp_client_list's.
      */
     template<typename Walker>
-    error::value list(
+    DError::value list(
         const char* _path,
         Walker&     _walker
     ) D_NOEXCEPT
@@ -673,19 +740,19 @@ public:
      *
      * @param[in] _path    the path.
      * @param[in] _walker  takes each entry; its error stops the listing.
-     * @return error::none, or the error, as d_sftp_client_list's.
+     * @return DError::none, or the error, as d_sftp_client_list's.
      */
     template<typename Walker>
-    error::value list(
+    DError::value list(
         const char*   _path,
         const Walker& _walker
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_list(
-                          &m_client,
-                          _path,
-                          &internal::entry_call<const Walker>,
-                          internal::context_of(_walker)));
+                            &m_client,
+                            _path,
+                            &internal::entry_call<const Walker>,
+                            internal::context_of(_walker)));
     }
 
     /**
@@ -696,13 +763,13 @@ public:
      * @param[in]  _attributes  for a file OPEN_CREATE makes, its attributes, or
      *                          NULL.
      * @param[out] _out         the handle, which close_file must close.
-     * @return error::none, or the error, as d_sftp_client_open_file's.
+     * @return DError::none, or the error, as d_sftp_client_open_file's.
      */
-    error::value open_file(
-        const char*       _path,
-        uint32_t          _flags,
-        const attributes* _attributes,
-        handle&           _out
+    DError::value open_file(
+        const char*        _path,
+        uint32_t           _flags,
+        const DAttributes* _attributes,
+        DHandle&           _out
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_open_file(&m_client,
@@ -716,10 +783,10 @@ public:
      * @brief Closes an open file.
      *
      * @param[in] _handle  the handle.
-     * @return error::none, or the error, as d_sftp_client_close_file's.
+     * @return DError::none, or the error, as d_sftp_client_close_file's.
      */
-    error::value close_file(
-        const handle& _handle
+    DError::value close_file(
+        const DHandle& _handle
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_close_file(&m_client,
@@ -734,15 +801,15 @@ public:
      * @param[out] _buffer    where the bytes go.
      * @param[in]  _capacity  its room.
      * @param[out] _out_read  how many came.
-     * @return error::none; error::eof past the end; or the error, as
+     * @return DError::none; DError::eof past the end; or the error, as
      *         d_sftp_client_read's.
      */
-    error::value read(
-        const handle& _handle,
-        uint64_t      _offset,
-        void*         _buffer,
-        std::size_t   _capacity,
-        std::size_t&  _out_read
+    DError::value read(
+        const DHandle& _handle,
+        uint64_t       _offset,
+        void*          _buffer,
+        std::size_t    _capacity,
+        std::size_t&   _out_read
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_read(&m_client,
@@ -760,13 +827,13 @@ public:
      * @param[in] _offset  where to write.
      * @param[in] _data    the bytes.
      * @param[in] _size    how many.
-     * @return error::none, or the error, as d_sftp_client_write's.
+     * @return DError::none, or the error, as d_sftp_client_write's.
      */
-    error::value write(
-        const handle& _handle,
-        uint64_t      _offset,
-        const void*   _data,
-        std::size_t   _size
+    DError::value write(
+        const DHandle& _handle,
+        uint64_t       _offset,
+        const void*    _data,
+        std::size_t    _size
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_write(&m_client,
@@ -781,11 +848,11 @@ public:
      *
      * @param[in]  _handle  the handle.
      * @param[out] _out     the attributes.
-     * @return error::none, or the error, as d_sftp_client_fstat's.
+     * @return DError::none, or the error, as d_sftp_client_fstat's.
      */
-    error::value fstat(
-        const handle& _handle,
-        attributes&   _out
+    DError::value fstat(
+        const DHandle& _handle,
+        DAttributes&   _out
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_fstat(&m_client,
@@ -798,10 +865,10 @@ public:
      *        fsync@openssh.com.
      *
      * @param[in] _handle  the handle.
-     * @return error::none, or the error, as d_sftp_client_fsync's.
+     * @return DError::none, or the error, as d_sftp_client_fsync's.
      */
-    error::value fsync(
-        const handle& _handle
+    DError::value fsync(
+        const DHandle& _handle
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_fsync(&m_client,
@@ -813,10 +880,10 @@ public:
      *
      * @param[in]     _path  the path.
      * @param[in,out] _sink  takes the data, in order.
-     * @return error::none, or the error, as d_sftp_client_get's.
+     * @return DError::none, or the error, as d_sftp_client_get's.
      */
     template<typename Sink>
-    error::value get(
+    DError::value get(
         const char* _path,
         Sink&       _sink
     ) D_NOEXCEPT
@@ -832,10 +899,10 @@ public:
      *
      * @param[in] _path  the path.
      * @param[in] _sink  takes the data, in order.
-     * @return error::none, or the error, as d_sftp_client_get's.
+     * @return DError::none, or the error, as d_sftp_client_get's.
      */
     template<typename Sink>
-    error::value get(
+    DError::value get(
         const char* _path,
         const Sink& _sink
     ) D_NOEXCEPT
@@ -851,14 +918,14 @@ public:
      *
      * @param[in]     _path  the path.
      * @param[in,out] _out   appended to.
-     * @return error::none, or the error, as d_sftp_client_get's.
+     * @return DError::none, or the error, as d_sftp_client_get's.
      */
-    error::value get(
+    DError::value get(
         const char*  _path,
         std::string& _out
     ) D_NOEXCEPT
     {
-        internal::string_sink sink(_out);
+        internal::DStringSink sink(_out);
 
         return get(_path,
                    sink);
@@ -872,13 +939,13 @@ public:
      * @param[in,out] _source      gives the data, in order.
      * @param[in]     _attributes  for a file it creates, its attributes, or
      *                             NULL.
-     * @return error::none, or the error, as d_sftp_client_put's.
+     * @return DError::none, or the error, as d_sftp_client_put's.
      */
     template<typename Source>
-    error::value put(
-        const char*       _path,
-        Source&           _source,
-        const attributes* _attributes = NULL
+    DError::value put(
+        const char*        _path,
+        Source&            _source,
+        const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_put(&m_client,
@@ -895,21 +962,21 @@ public:
      * @param[in] _path        the path.
      * @param[in] _source      gives the data, in order.
      * @param[in] _attributes  for a file it creates, its attributes, or NULL.
-     * @return error::none, or the error, as d_sftp_client_put's.
+     * @return DError::none, or the error, as d_sftp_client_put's.
      */
     template<typename Source>
-    error::value put(
-        const char*       _path,
-        const Source&     _source,
-        const attributes* _attributes = NULL
+    DError::value put(
+        const char*        _path,
+        const Source&      _source,
+        const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
         return from_c(::d_sftp_client_put(
-                          &m_client,
-                          _path,
-                          _attributes,
-                          &internal::source_call<const Source>,
-                          internal::context_of(_source)));
+                            &m_client,
+                            _path,
+                            _attributes,
+                            &internal::source_call<const Source>,
+                            internal::context_of(_source)));
     }
 
     /**
@@ -918,15 +985,15 @@ public:
      * @param[in] _path        the path.
      * @param[in] _data        the bytes.
      * @param[in] _attributes  for a file it creates, its attributes, or NULL.
-     * @return error::none, or the error, as d_sftp_client_put's.
+     * @return DError::none, or the error, as d_sftp_client_put's.
      */
-    error::value put(
+    DError::value put(
         const char*        _path,
         const std::string& _data,
-        const attributes*  _attributes = NULL
+        const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
-        internal::string_source source(_data);
+        internal::DStringSource source(_data);
 
         return put(_path,
                    source,
@@ -942,12 +1009,12 @@ public:
      * @param[in] _path        the path.
      * @param[in] _data        the bytes.
      * @param[in] _attributes  for a file it creates, its attributes, or NULL.
-     * @return error::none, or the error, as d_sftp_client_put's.
+     * @return DError::none, or the error, as d_sftp_client_put's.
      */
-    error::value put(
-        const char*       _path,
-        std::string&      _data,
-        const attributes* _attributes = NULL
+    DError::value put(
+        const char*        _path,
+        std::string&       _data,
+        const DAttributes* _attributes = NULL
     ) D_NOEXCEPT
     {
         return put(_path,
@@ -963,7 +1030,7 @@ public:
      * @param[in] _path  the path.
      * @return what the reference form writes, or its error.
      */
-    re_std::expected<std::string, error::value> realpath(
+    re_std::expected<std::string, DError::value> realpath(
         const char* _path
     )
     {
@@ -980,11 +1047,11 @@ public:
      * @param[in] _path  the path.
      * @return what the reference form writes, or its error.
      */
-    re_std::expected<attributes, error::value> stat(
+    re_std::expected<DAttributes, DError::value> stat(
         const char* _path
     ) D_NOEXCEPT
     {
-        attributes out = attributes();
+        DAttributes out = DAttributes();
 
         return value_or_error(stat(_path,
                                    out),
@@ -997,11 +1064,11 @@ public:
      * @param[in] _path  the path.
      * @return what the reference form writes, or its error.
      */
-    re_std::expected<attributes, error::value> lstat(
+    re_std::expected<DAttributes, DError::value> lstat(
         const char* _path
     ) D_NOEXCEPT
     {
-        attributes out = attributes();
+        DAttributes out = DAttributes();
 
         return value_or_error(lstat(_path,
                                     out),
@@ -1014,7 +1081,7 @@ public:
      * @param[in] _path  the path.
      * @return what the reference form writes, or its error.
      */
-    re_std::expected<std::string, error::value> readlink(
+    re_std::expected<std::string, DError::value> readlink(
         const char* _path
     )
     {
@@ -1034,13 +1101,13 @@ public:
      *                         NULL.
      * @return the handle, which close_file must close; or the error.
      */
-    re_std::expected<handle, error::value> open_file(
-        const char*       _path,
-        uint32_t          _flags,
-        const attributes* _attributes = D_NULLPTR
+    re_std::expected<DHandle, DError::value> open_file(
+        const char*        _path,
+        uint32_t           _flags,
+        const DAttributes* _attributes = D_NULLPTR
     ) D_NOEXCEPT
     {
-        handle out = handle();
+        DHandle out = DHandle();
 
         return value_or_error(open_file(_path,
                                         _flags,
@@ -1056,13 +1123,13 @@ public:
      * @param[in]  _offset    where to read.
      * @param[out] _buffer    where the bytes go.
      * @param[in]  _capacity  its room.
-     * @return how many came, or the error: error::eof past the end.
+     * @return how many came, or the error: DError::eof past the end.
      */
-    re_std::expected<std::size_t, error::value> read(
-        const handle& _handle,
-        uint64_t      _offset,
-        void*         _buffer,
-        std::size_t   _capacity
+    re_std::expected<std::size_t, DError::value> read(
+        const DHandle& _handle,
+        uint64_t       _offset,
+        void*          _buffer,
+        std::size_t    _capacity
     ) D_NOEXCEPT
     {
         std::size_t count = 0u;
@@ -1081,11 +1148,11 @@ public:
      * @param[in] _handle  the handle.
      * @return what the reference form writes, or its error.
      */
-    re_std::expected<attributes, error::value> fstat(
-        const handle& _handle
+    re_std::expected<DAttributes, DError::value> fstat(
+        const DHandle& _handle
     ) D_NOEXCEPT
     {
-        attributes out = attributes();
+        DAttributes out = DAttributes();
 
         return value_or_error(fstat(_handle,
                                     out),
@@ -1093,65 +1160,111 @@ public:
     }
 
     // state - O(1) reads of the session
+    /**
+     * @brief Whether a session is open.
+     *
+     * @return true while one is.
+     */
     bool is_open() const D_NOEXCEPT
     {
         return m_client.open;
     }
 
+    /**
+     * @brief The protocol version the session speaks.
+     *
+     * @return 3, once the version exchange is done.
+     */
     uint32_t version() const D_NOEXCEPT
     {
         return m_client.version;
     }
 
+    /**
+     * @brief The extensions the server announced.
+     *
+     * @return their D_SFTP_EXT_* bits.
+     */
     uint32_t extensions() const D_NOEXCEPT
     {
         return m_client.extensions;
     }
 
+    /**
+     * @brief The code of the last status the server sent.
+     *
+     * @return the code.
+     */
     uint32_t status_code() const D_NOEXCEPT
     {
         return m_client.status_code;
     }
 
+    /**
+     * @brief The message of the last status the server sent.
+     *
+     * @return the message, held by the client.
+     */
     const char* status_message() const D_NOEXCEPT
     {
         return m_client.status_message;
     }
 
+    /**
+     * @brief The connection's error behind ERROR_TRANSPORT and
+     *        ERROR_CONNECTION_LOST.
+     *
+     * @return the dj_net_error.
+     */
     ::dj_net_error net_error() const D_NOEXCEPT
     {
         return m_client.net_error;
     }
 
+    /**
+     * @brief The client's own channel's status, behind the connection's error.
+     *
+     * @return the dj_ssh_error.
+     */
     ::dj_ssh_error ssh_status() const D_NOEXCEPT
     {
         return m_client.ssh_status;
     }
 
-    // c_client - the dj_sftp_client beneath, for what has no member here
+    /**
+     * @brief The dj_sftp_client beneath, for what has no member here.
+     *
+     * @return the C client, valid as long as this one.
+     */
     ::dj_sftp_client& c_client() D_NOEXCEPT
     {
         return m_client;
     }
 
+    /**
+     * @brief The dj_sftp_client beneath, read-only.
+     *
+     * @return the C client, valid as long as this one.
+     */
     const ::dj_sftp_client& c_client() const D_NOEXCEPT
     {
         return m_client;
     }
 
 private:
-    D_DELETED_FN(client(const client&))
-    D_DELETED_FN(client& operator=(const client&))
+    D_DELETED_FN(DClient(const DClient&))
+    D_DELETED_FN(DClient& operator=(const DClient&))
 
-    // text_fn - the C form of realpath and readlink
-    typedef ::dj_sftp_error (*text_fn)(::dj_sftp_client*,
-                                      const char*,
-                                      char*,
-                                      size_t);
-
-    // text_of - runs a text-producing call into a string, doubling the
-    // room from 4 KiB while the answer does not fit, up to 1 MiB
-    error::value text_of(
+    /**
+     * @brief Runs a text-producing call into a string, doubling the room from 4
+     *        KiB while the answer does not fit, up to 1 MiB.
+     *
+     * @param[in]  _call  the C call: realpath or readlink.
+     * @param[in]  _path  the path it is given.
+     * @param[out] _out   receives the answer, up to its terminator.
+     * @return DError::none, or the error the call ended with.
+     */
+    DError::value text_of(
         text_fn      _call,
         const char*  _path,
         std::string& _out
@@ -1193,18 +1306,18 @@ private:
      */
     template<typename Value>
     static
-    re_std::expected<Value, error::value> value_or_error(
-        error::value _error,
-        Value&       _value
+    re_std::expected<Value, DError::value> value_or_error(
+        DError::value _error,
+        Value&        _value
     )
     {
         // a failure carries only its error
-        if (_error != error::none)
+        if (_error != DError::none)
         {
-            return re_std::unexpected<error::value>(_error);
+            return re_std::unexpected<DError::value>(_error);
         }
 
-        re_std::expected<Value, error::value> result;
+        re_std::expected<Value, DError::value> result;
 
         using std::swap;
         swap(*result,

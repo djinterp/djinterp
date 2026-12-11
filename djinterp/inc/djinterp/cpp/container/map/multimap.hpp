@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                         multimap.hpp
+* djinterp [container]                                              multimap.hpp
 *
 * link(s):   TBA
 *

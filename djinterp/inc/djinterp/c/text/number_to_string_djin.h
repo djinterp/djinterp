@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                     number_to_string_djin.h
+* djinterp [text]                                        number_to_string_djin.h
 *
 * The number modules' djins: nts_en, nts_es, nts_fr, nts_it, nts_pt and
 * nts_la, one per module, each declaring the module's flags by name, and nts_la

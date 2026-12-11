@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                         text_buffer_tests_comparison.c
+* djinterp [container]                            text_buffer_tests_comparison.c
 *
 *
 * path:      /tests/djinterp/c/container/buffer/text_buffer_tests_comparison.c

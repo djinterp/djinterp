@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               rename.cpp
+* djinterp [tools]                                                    rename.cpp
 *
 * Renaming a row, and everything that refers to it.
 *   The sheet is resolved once, before the rename, and every reference is
@@ -11,9 +11,9 @@
 * path:      /src/djinterp/tools/bitwisedom/rename.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/rename.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/rename.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -22,10 +22,13 @@
 #include <cctype>      // std::isalnum, std::isalpha, std::isdigit
 #include <cstddef>     // std::size_t
 #include <functional>  // std::function
+#include <string>      // std::string
+#include <vector>      // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cenv.hpp>     // read_params
-#include <djinterp/tools/bitwisedom/clex.hpp>     // lex_c
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // resolve, find_name
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"     // read_params
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"     // lex_c
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve,
+                                                                  // find_name
 
 
 namespace bitwisedom
@@ -280,8 +283,6 @@ body_edits(
  *
  * @param[in,out] _group  the group.
  * @param[in]     _visit  called with each row.
- *
- * every row below a group, depth first.
  */
 void
 each_row(

@@ -11,11 +11,24 @@
 * own ::iterator member typedef directly, or include
 * <iterator/iterator_traits.hpp> and write iterator_traits<R::iterator>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iterator_t, part of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/iterator_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,8 +47,8 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../utility/declval.hpp"
-#include "../iterator/begin.hpp"
+#include "../utility/declval.hpp"  // declval
+#include "../iterator/begin.hpp"   // begin
 
 namespace re_std
 {

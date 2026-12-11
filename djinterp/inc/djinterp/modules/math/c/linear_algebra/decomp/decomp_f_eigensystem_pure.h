@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                 decomp_f_eigensystem_pure.h
+* djinterp [math]                                    decomp_f_eigensystem_pure.h
 *
 * One part of decomp.h (S436): the float family's general eigensolver in
 * pure arithmetic.
@@ -50,6 +50,7 @@
 // the parts before this one whose names it uses
 #include "./decomp_f.h"
 #include "./decomp_f_hessenberg_pure.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

@@ -14,11 +14,25 @@
 *   DEPENDENCIES:
 *   is_nothrow_swappable_with, add_lvalue_reference.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_nothrow_swappable, part of re_std's
+* <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_swappable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_SWAPPABLE_HPP
@@ -30,8 +44,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./is_nothrow_swappable_with.hpp"
-#include "./add_lvalue_reference.hpp"
+#include "./is_nothrow_swappable_with.hpp"  // is_nothrow_swappable_with
+#include "./add_lvalue_reference.hpp"       // add_lvalue_reference
 
 
 namespace re_std

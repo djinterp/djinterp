@@ -33,11 +33,25 @@
 *   PORTABILITY:
 *   C++11+ (constexpr ctors and static members).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partial_ordering and re_std::internal, part
+* of re_std's <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/partial_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,7 +70,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./literal_zero_helper.hpp"
+#include "./literal_zero_helper.hpp"  // literal_zero_helper
 
 
 namespace re_std
@@ -147,9 +161,9 @@ public:
 #endif  // below C++17 they are inherited; see partial_ordering_values
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
-    // Each operator is provided in both directions (cmp OP 0 and
+    // each operator is provided in both directions (cmp OP 0 and
     // 0 OP cmp) per [cmp.partialord] and [cmp.alg] requirements.
 
     friend RE_STD_CONSTEXPR bool
@@ -207,7 +221,7 @@ public:
         return _v._is_ordered() && (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

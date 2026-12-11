@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                       numeric_compare.cpp
+* djinterp [math]                                            numeric_compare.cpp
 *
 * math/numeric_compare.hpp compiled on its own. The header defines all it
 * declares, so this file adds nothing: like its neighbours here, it is a

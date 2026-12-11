@@ -39,11 +39,25 @@
 * back-port, because intmax_t and the template machinery both arrive
 * with C++11 and there is nothing below it to reach.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ratio, part of re_std's <ratio>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -55,8 +69,8 @@ TABLE OF CONTENTS
     -----
 */
 
-#ifndef RE_STD_RATIO_RATIO_HPP
-#define RE_STD_RATIO_RATIO_HPP 1
+#ifndef RE_STD_RATIO_HPP
+#define RE_STD_RATIO_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -64,7 +78,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <climits>
+#include <climits>  // CHAR_BIT
 
 // re_std
 #include "../cstdint/cstdint.hpp"  // intmax_t, INTMAX_MIN, INTMAX_MAX
@@ -143,7 +157,7 @@ public:
     static_assert(Den != 0,
         "re_std::ratio: denominator may not be zero");
 
-    // The most-negative intmax_t has no representable negation, so it
+    // the most-negative intmax_t has no representable negation, so it
     // cannot be normalised. Rejecting it here is what lets ratio_abs and
     // the sign flip in ratio_subtract stay honest everywhere else.
     static_assert(Num != INTMAX_MIN && Den != INTMAX_MIN,
@@ -158,7 +172,7 @@ public:
     typedef ratio<num, den> type;
 };
 
-// Out-of-class definitions. Before C++17 a static const data member that
+// out-of-class definitions. Before C++17 a static const data member that
 // is odr-used - bound to a reference, or address-taken - still needs
 // one, and duration/time_point in <chrono> will do exactly that. From
 // C++17 the in-class initialiser is itself the definition and repeating
@@ -177,4 +191,4 @@ public:
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_HPP
+#endif  // RE_STD_RATIO_HPP

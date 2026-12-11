@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                               mongodb_tests.c
+* djinterp [db]                                                  mongodb_tests.c
 *
 *   Conformance tests for djinterp's MongoDB convenience layer: every
 * function in modules/db/c/mongodb/mongodb_*.h, its success paths, its

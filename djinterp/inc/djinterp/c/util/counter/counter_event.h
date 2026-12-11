@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                          counter_event.h
+* djinterp [utility]                                             counter_event.h
 *
 * The event tie-in for counters: a handler that moves a counter each time an
 * event fires. It couples an event core handler (c/event's struct

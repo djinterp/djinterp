@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            lmtp_tests_live.c
+* djinterp [net]                                               lmtp_tests_live.c
 *
 * LMTP's client against a real LMTP server the environment names, such as
 * Dovecot's: one session to each transport named, delivering to a mailbox
@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_live.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -43,10 +43,12 @@ struct dj_tests_lmtp_live
     size_t      full_at;     // the full one's place, or count
 };
 
-/*
-d_tests_lmtp_live_names
-  The mailboxes, from the environment; false without ACCEPTS.
-*/
+/**
+ * @brief The mailboxes, from the environment; false without ACCEPTS.
+ *
+ * @param[out] _live  the mailboxes.
+ * @return true when ACCEPTS is set; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_live_names(
@@ -55,6 +57,7 @@ d_tests_lmtp_live_names(
 {
     _live->count = 0u;
 
+    // without a mailbox that accepts, there is nothing to deliver
     if (!d_tests_lmtp_setting("DJINTERP_TEST_LMTP_ACCEPTS",
                               _live->accepts,
                               sizeof(_live->accepts)))
@@ -66,6 +69,7 @@ d_tests_lmtp_live_names(
     _live->refuses_at                 = 3u;
     _live->full_at                    = 3u;
 
+    // a mailbox that refuses, and a full one, are optional
     if (d_tests_lmtp_setting("DJINTERP_TEST_LMTP_REFUSES",
                              _live->refuses,
                              sizeof(_live->refuses)))
@@ -85,13 +89,18 @@ d_tests_lmtp_live_names(
     return true;
 }
 
-/*
-d_tests_lmtp_live_round
-  One session: connect, send to the named mailboxes, and quit; whether the
-replies are what the names say - the accepting one delivered, the refused
-one refused at RCPT and given no final reply, the full one accepted at RCPT
-and refused after the data.
-*/
+/**
+ * @brief One session: connect, send to the named mailboxes, and quit; whether
+ *        the replies are what the names say - the accepting one delivered, the
+ *        refused one refused at RCPT and given no final reply, the full one
+ *        accepted at RCPT and refused after the data.
+ *
+ * @param[in,out] _suite    the suite the checks are counted in.
+ * @param[in]     _test     the test's name, for its report.
+ * @param[in]     _options  the client's options.
+ * @param[in]     _live     the mailboxes.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_live_round(
@@ -111,7 +120,7 @@ d_tests_lmtp_live_round(
         .recipients      = _live->recipients,
         .recipient_count = _live->count
     };
-    struct dj_lmtp_client           client = {0};
+    struct dj_lmtp_client           client      = {0};
     static const char               MESSAGE[]   =
         "From: djinterp-tests@example.org\r\n"
         "Subject: djinterp's LMTP test\r\n\r\n"
@@ -124,6 +133,7 @@ d_tests_lmtp_live_round(
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
                                                             _options);
 
+    // a message only over a connection made
     if (opened == D_SMTP_OK)
     {
         sent = d_lmtp_client_send(&client,
@@ -142,6 +152,7 @@ d_tests_lmtp_live_round(
                             client.smtp.reply.code,
                             client.smtp.reply.text);
 
+    // QUIT only where there is a session to end
     if (opened == D_SMTP_OK)
     {
         (void)d_smtp_client_quit(&client.smtp);

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_object.hpp
+* djinterp [test]                                                test_object.hpp
 *
 * The test object: one test element, as a single flat struct.
 *   A DTestObject holds one element's own state: its type id, its status, the
@@ -132,6 +132,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t,
                                                        //   re_std::int32_t
+
 
 NS_DJINTERP
 NS_TEST

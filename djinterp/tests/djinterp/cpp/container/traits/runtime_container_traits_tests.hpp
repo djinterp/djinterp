@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                   runtime_container_traits_tests.hpp
+* djinterp [container]                        runtime_container_traits_tests.hpp
 *
 * Unit tests for runtime_container_traits.hpp:
 *   Declarations, fixtures and assertion plumbing for the runtime end of the
@@ -40,7 +40,7 @@
 *                                          runtime_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -245,7 +245,7 @@ struct DRtNoSize
 {
     ~DRtNoSize() {}
 
-    int unrelated;
+    int m_unrelated;
 };
 
 // DRtSizeNonconst

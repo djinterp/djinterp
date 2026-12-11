@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                             passthrough_tests_concept.cpp
+* djinterp [meta]                                  passthrough_tests_concept.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/passthrough_tests_concept.cpp

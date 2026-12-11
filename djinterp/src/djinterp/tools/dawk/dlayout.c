@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dlayout.c
+* djinterp [tools]                                                     dlayout.c
 *
 * Layout:
 *   The computed-value lookup is first match wins, in sheet order, which is
@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/dawk/dlayout.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlayout.h"  // corresponding header
 // std
@@ -40,13 +40,19 @@
 // a formatting table and is refused rather than truncated.
 #define D_LAYOUT_COLUMN_MAX 16
 
-/*
-d_internal_first_value
-  Returns the first value term of the first declaration of `_property` in the
-first rule that matches `_node`, or NULL.
-*/
+/**
+ * @brief The first value of the first declaration of a property in the first
+ *        rule that matches a node.
+ *
+ * @param[in] _sheet     the sheet.
+ * @param[in] _tree      the node tree.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property.
+ * @return the value; NULL when no matching rule declares the property.
+ */
 static
-const struct dj_dss_value* d_internal_first_value(
+const struct dj_dss_value*
+d_internal_first_value(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -54,19 +60,27 @@ const struct dj_dss_value* d_internal_first_value(
 )
 {
     const struct dj_dss_value* found = NULL;
-    size_t                    best  = 0;
+    size_t                     best  = 0;
 
+    // the first rule that sets the property for the node
     for (size_t at = 0; at < d_dss_rule_count(_sheet); ++at)
     {
-        const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet, at);
+        const struct dj_dss_rule* const rule = d_dss_rule_at(_sheet,
+                                                             at);
 
         // a rule that cannot beat the one already found is not matched at all
-        if ((found) && (!d_dss_outranks(_sheet, at, best)))
+        if ( (found)                 &&
+             (!d_dss_outranks(_sheet,
+                              at,
+                              best)) )
         {
             continue;
         }
 
-        if (!d_match_rule(_sheet, _tree, _node, rule))
+        if (!d_match_rule(_sheet,
+                          _tree,
+                          _node,
+                          rule))
         {
             continue;
         }
@@ -74,9 +88,12 @@ const struct dj_dss_value* d_internal_first_value(
         for (uint32_t which = 0; which < rule->declaration_count; ++which)
         {
             const struct dj_dss_declaration* const declaration =
-                d_dss_declaration_at(_sheet, rule->first_declaration + which);
+                d_dss_declaration_at(_sheet,
+                                     rule->first_declaration + which);
 
-            if (strcmp(d_dss_text(_sheet, declaration->property),
+            // only the property asked for
+            if (strcmp(d_dss_text(_sheet,
+                                  declaration->property),
                        _property) != 0)
             {
                 continue;
@@ -84,7 +101,8 @@ const struct dj_dss_value* d_internal_first_value(
 
             // the best-ranked rule to say anything is the answer; without
             // layers that is the first
-            found = d_dss_value_at(_sheet, declaration->first_value);
+            found = d_dss_value_at(_sheet,
+                                   declaration->first_value);
             best  = at;
             break;
         }
@@ -93,7 +111,13 @@ const struct dj_dss_value* d_internal_first_value(
     return found;
 }
 
-const char* d_layout_computed(
+/*
+d_layout_computed
+  The first value of the winning declaration, as d_internal_first_value finds
+it, said as its text.
+*/
+const char*
+d_layout_computed(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -101,17 +125,29 @@ const char* d_layout_computed(
 )
 {
     const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet, _tree, _node, _property);
+        d_internal_first_value(_sheet,
+                               _tree,
+                               _node,
+                               _property);
 
-    if ((!value) || (value->text == D_DSS_NO_INDEX))
+    // no value, or one with no text
+    if ( (!value)                        ||
+         (value->text == D_DSS_NO_INDEX) )
     {
         return NULL;
     }
 
-    return d_dss_text(_sheet, value->text);
+    return d_dss_text(_sheet,
+                      value->text);
 }
 
-double d_layout_computed_number(
+/*
+d_layout_computed_number
+  The first value of the winning declaration, as d_internal_first_value finds
+it, when it is a number.
+*/
+double
+d_layout_computed_number(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
@@ -120,9 +156,14 @@ double d_layout_computed_number(
 )
 {
     const struct dj_dss_value* const value =
-        d_internal_first_value(_sheet, _tree, _node, _property);
+        d_internal_first_value(_sheet,
+                               _tree,
+                               _node,
+                               _property);
 
-    if ((!value) || (value->kind != D_DSS_VALUE_NUMBER))
+    // no number: the default
+    if ( (!value)                            ||
+         (value->kind != D_DSS_VALUE_NUMBER) )
     {
         return _default;
     }
@@ -130,25 +171,35 @@ double d_layout_computed_number(
     return value->number;
 }
 
-/*
-d_internal_is
-  Reports whether a node's computed `display` is `_want`.
-*/
+/**
+ * @brief Reports whether a node's computed `display` is `_want`.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _tree   the node tree.
+ * @param[in] _node   the node's index.
+ * @param[in] _want   what is wanted.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is(
+bool
+d_internal_is(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
     const char*                _want
 )
 {
-    const char* const display = d_layout_computed(_sheet, _tree, _node,
+    const char* const display = d_layout_computed(_sheet,
+                                                  _tree,
+                                                  _node,
                                                   "display");
 
-    return ((display) && (strcmp(display, _want) == 0));
+    return ( (display)            &&
+             (strcmp(display,
+                     _want) == 0) );
 }
 
-// d_internal_row
+// dj_internal_row
 //   struct: one row's cells, in order, as node indices.
 struct dj_internal_row
 {
@@ -157,24 +208,36 @@ struct dj_internal_row
     uint32_t  cell_count;
 };
 
-/*
-d_internal_collect
-  Gathers the rows of a table and the present cells of each row.  Returns the
-row count, or zero when the table is empty or too wide to lay out.  The
-caller frees `*_out_rows`.
-*/
+/**
+ * @brief Gathers the rows of a table and the present cells of each row.
+ *
+ * @param[in]  _sheet     the sheet.
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _table     the table node's index.
+ * @param[out] _out_rows  receives the rows.
+ * @return how many rows there are; 0 when the table is empty or too wide to lay
+ *         out.
+ *
+ * The caller frees `*_out_rows`.
+ *
+ * Long as the nodes are gathered by line, groups made transparent where asked,
+ * and ordered in one pass.
+ */
 static
-size_t d_internal_collect(
+size_t
+d_internal_collect(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _table,
     struct dj_internal_row**   _out_rows
 )
 {
-    struct dj_node* const table = d_node_at(_tree, _table);
+    struct dj_node* const table = d_node_at(_tree,
+                                            _table);
 
     *_out_rows = NULL;
 
+    // no table node, no rows
     if (!table)
     {
         return 0;
@@ -183,34 +246,46 @@ size_t d_internal_collect(
     // `display: contents` makes a node transparent: its children are laid
     // out as if they were its parent's.  That is what lets a sheet choose
     // whether alignment is scoped to a group or to the block around it.
-    uint32_t stack[64];
-    size_t   depth = 0;
-    size_t   count = 0;
+    uint32_t stack[64] = {0};
+    size_t   depth     = 0;
+    size_t   count     = 0;
 
-    uint32_t found[4096];
+    uint32_t found[4096] = {0};
 
     stack[depth++] = table->first_child;
 
+    // a depth-first walk of the table's contents
     while (depth > 0)
     {
         uint32_t row = stack[--depth];
 
         while (row != D_DSS_NO_INDEX)
         {
-            const uint32_t next = d_node_at(_tree, row)->next_sibling;
+            const uint32_t next = d_node_at(_tree,
+                                            row)->next_sibling;
 
-            if (d_internal_is(_sheet, _tree, row, "contents"))
+            // contents are descended into
+            if (d_internal_is(_sheet,
+                              _tree,
+                              row,
+                              "contents"))
             {
-                if ((next != D_DSS_NO_INDEX) && (depth < 64u))
+                if ( (next != D_DSS_NO_INDEX) &&
+                     (depth < 64u) )
                 {
                     stack[depth++] = next;
                 }
 
-                row = d_node_at(_tree, row)->first_child;
+                row = d_node_at(_tree,
+                                row)->first_child;
                 continue;
             }
 
-            if ( (d_internal_is(_sheet, _tree, row, "table-row")) &&
+            // rows are kept, while the record has room
+            if ( (d_internal_is(_sheet,
+                                _tree,
+                                row,
+                                "table-row")) &&
                  (count < (sizeof(found) / sizeof(found[0]))) )
             {
                 found[count] = row;
@@ -221,13 +296,14 @@ size_t d_internal_collect(
         }
     }
 
+    // no rows
     if (count == 0)
     {
         return 0;
     }
 
     struct dj_internal_row* const rows = calloc(count,
-                                               sizeof(struct dj_internal_row));
+                                                sizeof(struct dj_internal_row));
 
     if (!rows)
     {
@@ -240,9 +316,12 @@ size_t d_internal_collect(
         const uint32_t key = found[i];
         size_t         j   = i;
 
+        // rows in order of their lines
         while ( (j > 0) &&
-                (d_node_at(_tree, found[j - 1u])->line
-                 > d_node_at(_tree, key)->line) )
+                (d_node_at(_tree,
+                           found[j - 1u])->line
+                 > d_node_at(_tree,
+                             key)->line) )
         {
             found[j] = found[j - 1u];
             --j;
@@ -251,21 +330,28 @@ size_t d_internal_collect(
         found[j] = key;
     }
 
+    // each row's cells
     for (size_t at = 0; at < count; ++at)
     {
         const uint32_t row = found[at];
 
         rows[at].node = row;
 
-        for (uint32_t cell = d_node_at(_tree, row)->first_child;
+        for (uint32_t cell = d_node_at(_tree,
+                                       row)->first_child;
              cell != D_DSS_NO_INDEX;
-             cell = d_node_at(_tree, cell)->next_sibling)
+             cell = d_node_at(_tree,
+                              cell)->next_sibling)
         {
-            const struct dj_node* const cell_node = d_node_at(_tree, cell);
+            const struct dj_node* const cell_node = d_node_at(_tree,
+                                                              cell);
 
             // an absent cell has no geometry to align
             if ((!cell_node->present) ||
-                (!d_internal_is(_sheet, _tree, cell, "table-cell")))
+                (!d_internal_is(_sheet,
+                                _tree,
+                                cell,
+                                "table-cell")))
             {
                 continue;
             }
@@ -273,6 +359,7 @@ size_t d_internal_collect(
             if (rows[at].cell_count == D_LAYOUT_COLUMN_MAX)
             {
                 free(rows);
+
                 return 0;
             }
 
@@ -286,15 +373,26 @@ size_t d_internal_collect(
     return count;
 }
 
-/*
-d_internal_columns
-  Computes each column's start.  Column zero starts where the rightmost first
-cell does; column k starts at the largest (start of k-1 plus width of the
-cell in k-1 plus gap of k), over the rows that have a cell in column k.
-Returns the column count.
-*/
+/**
+ * @brief Computes each column's start.
+ *
+ * @param[in]  _sheet      the sheet.
+ * @param[in]  _tree       the node tree.
+ * @param[in]  _rows       the rows.
+ * @param[in]  _row_count  how many `_rows` holds.
+ * @param[out] _out_start  receives each column's start.
+ * @return how many columns there are.
+ *
+ * Column zero starts where the rightmost first cell does; column k starts at
+ * the largest (start of k-1 plus width of the cell in k-1 plus gap of k), over
+ * the rows that have a cell in column k. Returns the column count.
+ *
+ * Long as each group's column is chosen under an exact or an at-least gap, and
+ * each row checked against it.
+ */
 static
-uint32_t d_internal_columns(
+uint32_t
+d_internal_columns(
     const struct dj_dss_sheet*    _sheet,
     struct dj_node_tree*          _tree,
     const struct dj_internal_row* _rows,
@@ -304,6 +402,7 @@ uint32_t d_internal_columns(
 {
     uint32_t columns = 0;
 
+    // the widest row sets the column count
     for (size_t row = 0; row < _row_count; ++row)
     {
         if (_rows[row].cell_count > columns)
@@ -312,8 +411,11 @@ uint32_t d_internal_columns(
         }
     }
 
-    memset(_out_start, 0, sizeof(uint32_t) * D_LAYOUT_COLUMN_MAX);
+    memset(_out_start,
+           0,
+           sizeof(uint32_t) * D_LAYOUT_COLUMN_MAX);
 
+    // the first column starts where the furthest first cell does
     for (size_t row = 0; row < _row_count; ++row)
     {
         if (_rows[row].cell_count == 0)
@@ -322,7 +424,7 @@ uint32_t d_internal_columns(
         }
 
         const struct dj_node* const first = d_node_at(_tree,
-                                                     _rows[row].cells[0]);
+                                                      _rows[row].cells[0]);
 
         if (first->start_column > _out_start[0])
         {
@@ -330,11 +432,13 @@ uint32_t d_internal_columns(
         }
     }
 
+    // each later column
     for (uint32_t column = 1; column < columns; ++column)
     {
-        uint32_t minimum = 0;
+        uint32_t minimum  = 0;
         bool     at_least = false;
 
+        // the least start every row's previous cell leaves room for
         for (size_t row = 0; row < _row_count; ++row)
         {
             if (_rows[row].cell_count <= column)
@@ -345,11 +449,15 @@ uint32_t d_internal_columns(
             const uint32_t cell = _rows[row].cells[column];
 
             const struct dj_node* const previous =
-                d_node_at(_tree, _rows[row].cells[column - 1u]);
+                d_node_at(_tree,
+                          _rows[row].cells[column - 1u]);
 
             // `min-gap` is the guide's "at least"; `gap` is CSS's exact gap
-            double gap = d_layout_computed_number(_sheet, _tree, cell,
-                                                  "min-gap", -1.0);
+            double gap = d_layout_computed_number(_sheet,
+                                                  _tree,
+                                                  cell,
+                                                  "min-gap",
+                                                  -1.0);
 
             if (gap >= 0.0)
             {
@@ -357,7 +465,10 @@ uint32_t d_internal_columns(
             }
             else
             {
-                gap = d_layout_computed_number(_sheet, _tree, cell, "gap",
+                gap = d_layout_computed_number(_sheet,
+                                               _tree,
+                                               cell,
+                                               "gap",
                                                1.0);
             }
 
@@ -372,18 +483,20 @@ uint32_t d_internal_columns(
 
         _out_start[column] = minimum;
 
+        // an exact gap needs no search
         if (!at_least)
         {
             continue;
         }
 
-        // Under an at-least gap the group already chose its column; keep the
+        // under an at-least gap the group already chose its column; keep the
         // choice the most rows made, so a repair moves the outliers rather
         // than the group.  Ties go to the smaller column, so excess spacing
         // is removed rather than propagated.
         uint32_t best       = 0;
         size_t   best_count = 0;
 
+        // the start the most rows already use, at or past that
         for (size_t row = 0; row < _row_count; ++row)
         {
             if (_rows[row].cell_count <= column)
@@ -392,8 +505,10 @@ uint32_t d_internal_columns(
             }
 
             const uint32_t candidate =
-                d_node_at(_tree, _rows[row].cells[column])->start_column;
+                d_node_at(_tree,
+                          _rows[row].cells[column])->start_column;
 
+            // a start that leaves too little room
             if (candidate < minimum)
             {
                 continue;
@@ -404,21 +519,25 @@ uint32_t d_internal_columns(
             for (size_t other = 0; other < _row_count; ++other)
             {
                 if ( (_rows[other].cell_count > column) &&
-                     (d_node_at(_tree, _rows[other].cells[column])
+                     (d_node_at(_tree,
+                                _rows[other].cells[column])
                           ->start_column == candidate) )
                 {
                     ++count;
                 }
             }
 
-            if ( (count > best_count) ||
-                 ((count == best_count) && (candidate < best)) )
+            // more rows, or as many and further left
+            if ( (count > best_count)   ||
+                 ( (count == best_count) &&
+                   (candidate < best) ) )
             {
                 best       = candidate;
                 best_count = count;
             }
         }
 
+        // a column no row reaches keeps its start
         if (best_count > 0)
         {
             _out_start[column] = best;
@@ -428,7 +547,13 @@ uint32_t d_internal_columns(
     return columns;
 }
 
-bool d_layout_table_holds(
+/*
+d_layout_table_holds
+  The table's rows are collected and its columns computed; the first cell not at
+its column's start ends the check.
+*/
+bool
+d_layout_table_holds(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _table,
@@ -436,27 +561,37 @@ bool d_layout_table_holds(
 )
 {
     struct dj_internal_row* rows  = NULL;
-    const size_t           count = d_internal_collect(_sheet, _tree, _table,
-                                                      &rows);
+    const size_t            count = d_internal_collect(_sheet,
+                                                       _tree,
+                                                       _table,
+                                                       &rows);
 
     *_out_evaluated = (count > 0);
 
+    // a table with no rows holds
     if (count == 0)
     {
         return true;
     }
 
-    uint32_t start[D_LAYOUT_COLUMN_MAX];
+    uint32_t start[D_LAYOUT_COLUMN_MAX] = {0};
 
-    (void)d_internal_columns(_sheet, _tree, rows, count, start);
+    (void)d_internal_columns(_sheet,
+                             _tree,
+                             rows,
+                             count,
+                             start);
 
     bool holds = true;
 
-    for (size_t row = 0; (holds) && (row < count); ++row)
+    // every cell where its column starts
+    for (size_t row = 0; ( (holds)       &&
+                           (row < count) ); ++row)
     {
         for (uint32_t cell = 0; cell < rows[row].cell_count; ++cell)
         {
-            if (d_node_at(_tree, rows[row].cells[cell])->start_column
+            if (d_node_at(_tree,
+                          rows[row].cells[cell])->start_column
                 != start[cell])
             {
                 holds = false;
@@ -470,14 +605,22 @@ bool d_layout_table_holds(
     return holds;
 }
 
-/*
-d_internal_rebuild
-  Builds a row's line with each cell at its column, after proving that the
-original line is exactly its cells separated by whitespace.  Returns false
-when the proof fails or the result would not fit.
-*/
+/**
+ * @brief Builds a row's line with each cell at its column, after proving that
+ *        the original line is exactly its cells separated by whitespace.
+ *
+ * @param[in]  _tree      the node tree.
+ * @param[in]  _row       the row.
+ * @param[in]  _start     each column's start.
+ * @param[in]  _line      the line's text.
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _out_size  the size of `_out`.
+ * @return true when the line was built; false when the line is not exactly its
+ *         cells separated by whitespace, or the result does not fit.
+ */
 static
-bool d_internal_rebuild(
+bool
+d_internal_rebuild(
     struct dj_node_tree*          _tree,
     const struct dj_internal_row* _row,
     const uint32_t                _start[D_LAYOUT_COLUMN_MAX],
@@ -491,20 +634,26 @@ bool d_internal_rebuild(
     // the proof: outside the cells there is only whitespace
     size_t covered = 0;
 
+    // each cell's place on the line
     for (uint32_t cell = 0; cell < _row->cell_count; ++cell)
     {
-        const struct dj_node* const node = d_node_at(_tree, _row->cells[cell]);
+        const struct dj_node* const node = d_node_at(_tree,
+                                                     _row->cells[cell]);
 
         const size_t from = node->start_column - 1u;
 
-        if ((from < covered) || ((from + node->width) > length))
+        // cells in order, within the line
+        if ( (from < covered)                ||
+             ((from + node->width) > length) )
         {
             return false;
         }
 
+        // nothing but blanks between them
         for (size_t at = covered; at < from; ++at)
         {
-            if ((_line[at] != ' ') && (_line[at] != '\t'))
+            if ( (_line[at] != ' ')  &&
+                 (_line[at] != '\t') )
             {
                 return false;
             }
@@ -513,9 +662,11 @@ bool d_internal_rebuild(
         covered = from + node->width;
     }
 
+    // nor after the last
     for (size_t at = covered; at < length; ++at)
     {
-        if ((_line[at] != ' ') && (_line[at] != '\t'))
+        if ( (_line[at] != ' ')  &&
+             (_line[at] != '\t') )
         {
             return false;
         }
@@ -523,9 +674,11 @@ bool d_internal_rebuild(
 
     size_t used = 0;
 
+    // the cells again, each at its column's start
     for (uint32_t cell = 0; cell < _row->cell_count; ++cell)
     {
-        const struct dj_node* const node = d_node_at(_tree, _row->cells[cell]);
+        const struct dj_node* const node = d_node_at(_tree,
+                                                     _row->cells[cell]);
 
         const size_t to = _start[cell] - 1u;
 
@@ -540,7 +693,8 @@ bool d_internal_rebuild(
             ++used;
         }
 
-        (void)memcpy(_out + used, _line + (node->start_column - 1u),
+        (void)memcpy(_out + used,
+                     _line + (node->start_column - 1u),
                      node->width);
 
         used += node->width;
@@ -551,7 +705,15 @@ bool d_internal_rebuild(
     return true;
 }
 
-bool d_layout_table_repair(
+/*
+d_layout_table_repair
+  Each row is proved to be exactly its cells separated by whitespace before its
+line is rebuilt; a row that fails the proof refuses the repair, and nothing is
+written.
+  Long as every row is rebuilt and proved before any is written.
+*/
+bool
+d_layout_table_repair(
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _table,
@@ -565,51 +727,75 @@ bool d_layout_table_repair(
     }
 
     struct dj_internal_row* rows  = NULL;
-    const size_t           count = d_internal_collect(_sheet, _tree, _table,
-                                                      &rows);
+    const size_t            count = d_internal_collect(_sheet,
+                                                       _tree,
+                                                       _table,
+                                                       &rows);
 
     if (count == 0)
     {
         return false;
     }
 
-    uint32_t start[D_LAYOUT_COLUMN_MAX];
+    uint32_t start[D_LAYOUT_COLUMN_MAX] = {0};
 
-    (void)d_internal_columns(_sheet, _tree, rows, count, start);
+    (void)d_internal_columns(_sheet,
+                             _tree,
+                             rows,
+                             count,
+                             start);
 
-    // Every row is rebuilt before any is written.  If one row cannot prove
+    // every row is rebuilt before any is written.  If one row cannot prove
     // its rebuild lossless, nothing in the table is touched.
-    char (*built)[D_BANNER_LINE_MAX] = calloc(count, D_BANNER_LINE_MAX);
+    char (*built)[D_BANNER_LINE_MAX] = calloc(count,
+                                              D_BANNER_LINE_MAX);
 
     if (!built)
     {
         free(rows);
+
         return false;
     }
 
     bool ok = true;
 
-    for (size_t row = 0; (ok) && (row < count); ++row)
+    for (size_t row = 0; ( (ok)          &&
+                           (row < count) ); ++row)
     {
-        char line[D_BANNER_LINE_MAX];
+        char line[D_BANNER_LINE_MAX] = {0};
 
-        const uint32_t line_number = d_node_at(_tree, rows[row].node)->line;
+        const uint32_t line_number = d_node_at(_tree,
+                                               rows[row].node)->line;
 
         ok = ( (line_number != 0) &&
-               (d_edit_read_line(_path, line_number, line, sizeof(line))) &&
-               (d_internal_rebuild(_tree, &rows[row], start, line,
-                                   built[row], sizeof(built[row]))) );
+               (d_edit_read_line(_path,
+                                 line_number,
+                                 line,
+                                 sizeof(line))) &&
+               (d_internal_rebuild(_tree,
+                                   &rows[row],
+                                   start,
+                                   line,
+                                   built[row],
+                                   sizeof(built[row]))) );
 
 #ifndef D_AUDIT_DISABLED
         // the rebuild proved the input lossless; this checks the output
         // independently - a table may move text and may not change it
-        struct dj_audit_claim audit;
-        const char*          why = NULL;
+        struct dj_audit_claim audit = {0};
+        const char*           why   = NULL;
 
-        memset(&audit, 0, sizeof(audit));
+        memset(&audit,
+               0,
+               sizeof(audit));
         audit.kind = D_AUDIT_GEOMETRY;
 
-        if ((ok) && (!d_audit_verify(line, built[row], &audit, &why)))
+        // every rebuilt row must pass the audit
+        if ( (ok)                    &&
+             (!d_audit_verify(line,
+                              built[row],
+                              &audit,
+                              &why)) )
         {
             ok = false;
 
@@ -618,26 +804,35 @@ bool d_layout_table_repair(
                 *_out_refusal = why;
             }
         }
+
 #endif
     }
 
     bool wrote = false;
 
-    for (size_t row = 0; (ok) && (row < count); ++row)
+    for (size_t row = 0; ( (ok)          &&
+                           (row < count) ); ++row)
     {
-        char line[D_BANNER_LINE_MAX];
+        char line[D_BANNER_LINE_MAX] = {0};
 
-        const uint32_t line_number = d_node_at(_tree, rows[row].node)->line;
+        const uint32_t line_number = d_node_at(_tree,
+                                               rows[row].node)->line;
 
-        (void)d_edit_read_line(_path, line_number, line, sizeof(line));
+        (void)d_edit_read_line(_path,
+                               line_number,
+                               line,
+                               sizeof(line));
 
         // lines already in place are left alone, byte for byte
-        if (strcmp(line, built[row]) == 0)
+        if (strcmp(line,
+                   built[row]) == 0)
         {
             continue;
         }
 
-        if (d_edit_rewrite_line(_path, line_number, built[row]))
+        if (d_edit_rewrite_line(_path,
+                                line_number,
+                                built[row]))
         {
             wrote = true;
         }

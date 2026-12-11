@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                   desc_session_tests_calc.c
+* djinterp [desc]                                      desc_session_tests_calc.c
 *
 *   Sums in sentences tested (desc_calc.h; the parser plan's step 6): a sum
 * reads where a number stands, as (calc TREE) in expr's operator names, each

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              abnf_readers.c
+* djinterp [desc]                                                 abnf_readers.c
 *
 *   Hands a text to the engine's own reader for its kind, to see whether the
 * reader takes it. term: d_desc_term_read, with an English session; gram:

@@ -26,11 +26,25 @@
 *   STD IS C++20; re_std IS C++20 - a hard ceiling, since the return type is a
 * comparison category and those do not exist below C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::lexicographical_compare_three_way, part of
+* re_std's <algorithm>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/lexicographical_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_LEXICOGRAPHICAL_COMPARE_THREE_WAY_HPP
@@ -41,9 +55,9 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "../compare/compare_three_way.hpp"
+#include "../type_traits/type_traits.hpp"    // is_convertible
+#include "../compare/compare"                // compare
+#include "../compare/compare_three_way.hpp"  // compare_three_way
 
 
 namespace re_std
@@ -62,11 +76,10 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
 {
     typedef decltype(comp(*first1, *first2)) _Category;
 
-    static_assert(
-        is_convertible<_Category, strong_ordering>::value
-            || is_convertible<_Category, weak_ordering>::value
-            || is_convertible<_Category, partial_ordering>::value,
-        "the comparator must return a comparison category type");
+    static_assert(is_convertible<_Category, strong_ordering>::value
+                      || is_convertible<_Category, weak_ordering>::value
+                      || is_convertible<_Category, partial_ordering>::value,
+                  "the comparator must return a comparison category type");
 
     for (; first1 != last1 && first2 != last2; ++first1, ++first2)
     {
@@ -77,7 +90,7 @@ RE_STD_CONSTEXPR auto lexicographical_compare_three_way(InputIt1 first1,
         }
     }
 
-    //   Both ranges agree as far as the shorter one goes, so length decides.
+    //   both ranges agree as far as the shorter one goes, so length decides.
     // These strong_ordering values convert to whatever _Category is.
     return first1 != last1 ? static_cast<_Category>(strong_ordering::greater)
          : first2 != last2 ? static_cast<_Category>(strong_ordering::less)

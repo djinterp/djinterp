@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                   trait_detect_parity.cpp
+* djinterp [meta]                                        trait_detect_parity.cpp
 *
 * Parity test for trait_detect.hpp's engines (decision 4.8): the C++98 sizeof
 * engine, the void_t engine (C++11 and up) and the requires engine (C++20 with
@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/meta/trait_detect_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/cpp/meta/trait_detect.hpp"  // the engines
 // std
@@ -213,7 +213,7 @@ NS_INTERNAL
 
     struct parity_flag_member
     {
-        bool flag;
+        bool m_flag;
     };
 
     struct parity_flag_type

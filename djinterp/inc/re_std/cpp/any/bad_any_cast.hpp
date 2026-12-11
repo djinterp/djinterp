@@ -9,11 +9,24 @@
 *   - <exception> available -> inherits std::exception
 *   - neither               -> standalone class (no base, non-virtual what())
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_any_cast, part of re_std's <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/bad_any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,10 +51,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_HAS_RTTI
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // bad_cast
 #elif RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 namespace re_std

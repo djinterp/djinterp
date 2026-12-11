@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                 stage.c
+* djinterp [parsegen]                                                    stage.c
 *
 *   Definitions for the non-inline declarations in stage.h.
 *

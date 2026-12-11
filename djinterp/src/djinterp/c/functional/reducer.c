@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                             reducer.c
+* djinterp [functional]                                                reducer.c
 *
 * TBA
 *

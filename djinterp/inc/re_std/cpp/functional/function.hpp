@@ -44,11 +44,25 @@
 * provided. `operator==`/`operator!=` against `nullptr_t` are provided
 * for parity even though std deprecated them in C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::function, re_std::Fd and re_std::swap, part
+* of re_std's <functional>; it needs C++98 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/function.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_FUNCTION_HPP
@@ -60,10 +74,11 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/functional/invoke.hpp"
-#include "re_std/cpp/functional/bad_function_call.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type, false_type,
+                                           // integral_constant, is_same
+#include "../utility/forward.hpp"          // forward
+#include "./invoke.hpp"                    // invoke
+#include "./bad_function_call.hpp"         // bad_function_call
 
 // std
 #include <cstddef>   // std::nullptr_t
@@ -75,7 +90,7 @@
 
 #if RE_STD_HAS_RTTI
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // type_info, typeid
 #endif
 
 namespace re_std
@@ -301,8 +316,7 @@ namespace internal
 
         Ret do_call(Args... _a)
         {
-            return fn_call_impl<Ret>::call(
-                m_f, re_std::forward<Args>(_a)...);
+            return fn_call_impl<Ret>::call(m_f, re_std::forward<Args>(_a)...);
         }
 
         fn_base<Ret, Args...>* clone() const
@@ -459,7 +473,7 @@ public:
     void
     swap(function& _other) noexcept
     {
-        internal::fn_base<Ret, Args...>* _tmp = m_ptr;
+        internal::fn_base<Ret, Args...>* const _tmp = m_ptr;
         m_ptr        = _other.m_ptr;
         _other.m_ptr = _tmp;
     }
@@ -500,6 +514,7 @@ public:
             std::abort();
         #endif
         }
+
         return m_ptr->do_call(re_std::forward<Args>(_a)...);
     }
 
@@ -525,6 +540,7 @@ public:
         {
             return static_cast<Tp*>(m_ptr->target_ptr());
         }
+
         return 0;
     }
 
@@ -538,6 +554,7 @@ public:
         {
             return static_cast<const Tp*>(m_ptr->target_ptr());
         }
+
         return 0;
     }
 
@@ -598,7 +615,7 @@ operator!=(std::nullptr_t, const function<Ret(Args...)>& _f) noexcept
     #include <typeinfo>  // std::type_info, for target_type
 #endif
 // re_std
-#include "re_std/cpp/functional/bad_function_call.hpp"
+#include "./bad_function_call.hpp"  // bad_function_call
 
 namespace re_std
 {

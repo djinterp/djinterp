@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          sftp_tests_runner.c
+* djinterp [net]                                             sftp_tests_runner.c
 *
 * The runner for net's SFTP suite: options, then its one section,
 * d_tests_sftp, which opens its module and builds it call by call

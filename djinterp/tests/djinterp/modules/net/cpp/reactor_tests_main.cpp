@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                     reactor_tests_main.cpp
+* djinterp [net]                                          reactor_tests_main.cpp
 *
 * Runs net/reactor.hpp's tests; without epoll there are none.
 *
@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./reactor_tests.hpp"  // the suite
 // std
@@ -31,10 +31,12 @@ tests_reactor_without_epoll()
     D_TEST_SKIP("no epoll: nothing to test");
 }
 
-/*
-tests_reactor_without_epoll_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without epoll runs, which says
+ *        there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_reactor_without_epoll_spec()

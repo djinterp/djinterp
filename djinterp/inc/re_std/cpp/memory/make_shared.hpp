@@ -12,11 +12,25 @@
 *
 * see make_shared_for_overwrite.hpp for the default-init variants.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cb_t, part of re_std's <memory>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/make_shared.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_MAKE_SHARED_HPP
@@ -28,17 +42,17 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <new>
+    #include <cstddef>  // size_t
+    #include <new>      // placement new
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/sp_control_block.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_bounded_array.hpp"
-    #include "re_std/cpp/type_traits/is_unbounded_array.hpp"
-    #include "re_std/cpp/type_traits/remove_extent.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr, cb_t
+    #include "./sp_control_block.hpp"  // sp_cb_inplace, sp_cb_inplace_array
+    #include "../type_traits/enable_if.hpp"  // enable_if
+    #include "../type_traits/is_array.hpp"  // is_array
+    #include "../type_traits/is_bounded_array.hpp"  // is_bounded_array
+    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
+    #include "../type_traits/remove_extent.hpp"  // remove_extent
+    #include "../utility/forward.hpp"  // forward
 
 
 namespace re_std
@@ -46,7 +60,7 @@ namespace re_std
 namespace internal
 {
 
-    // Extracts the extent N of an array type. Yields 0 for non-arrays
+    // extracts the extent N of an array type. Yields 0 for non-arrays
     // and unbounded arrays. Used by the bounded-make_shared overloads.
     template<typename T>
     struct array_extent
@@ -92,7 +106,7 @@ make_shared(std::size_t _n)
     typedef internal::sp_cb_inplace_array<_U> cb_t;
 
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -142,7 +156,7 @@ make_shared(std::size_t _n, const typename remove_extent<T>::type& _u)
     typedef internal::sp_cb_inplace_array<_U> cb_t;
 
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -193,7 +207,7 @@ make_shared()
 
     const std::size_t _n = internal::array_extent<T>::value;
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;
@@ -244,7 +258,7 @@ make_shared(const typename remove_extent<T>::type& _u)
 
     const std::size_t _n = internal::array_extent<T>::value;
     const std::size_t _bytes = cb_t::total_bytes(_n);
-    void* _mem = ::operator new(_bytes);
+    void* const _mem = ::operator new(_bytes);
 
     cb_t*       _cb  = 0;
     _U*         _arr = 0;

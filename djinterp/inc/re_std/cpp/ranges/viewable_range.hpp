@@ -23,21 +23,35 @@
 *   - constructible_from is approximated with is_constructible.
 *
 *   PORTABILITY:
-*   - C++11+; depends on range<R> (Phase R2), view<R> (Phase R2),
+*   - C++11+; depends on range<R>, view<R>,
 *     std::initializer_list (always available C++11+).
 *   - viewable_range_v variable template on C++14+.
+*
+* HOW TO USE
+* ----------
+*   Include this header for re_std::viewable_range and re_std::viewable_range_v,
+* part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/viewable_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  IS_INITIALIZER_LIST (internal)
+1.  IS_INITIALIZER_LIST (INTERNAL)
     ------------------------------
 2.  VIEWABLE_RANGE
     --------------
@@ -52,26 +66,31 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <initializer_list>
+#include <initializer_list>  // initializer_list
 
-#include "../type_traits/type_traits.hpp"
-#include "./range.hpp"
-#include "./view.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, U, true_type,
+                                           // remove_cv
+#include "./range.hpp"                     // range
+#include "./view.hpp"                      // view
 
 
 namespace re_std
 {
 //==============================================================================
-// 1.  IS_INITIALIZER_LIST (internal)
+// 1.  IS_INITIALIZER_LIST (INTERNAL)
 //==============================================================================
 
 namespace internal
 {
 
+// is_initializer_list_raw
+//   trait: false: T is not a std::initializer_list.
 template<typename T>
 struct is_initializer_list_raw : false_type
 {};
 
+// is_initializer_list_raw<std::initializer_list<U> >
+//   trait: true: T is a std::initializer_list.
 template<typename U>
 struct is_initializer_list_raw<std::initializer_list<U> > : true_type
 {};
@@ -102,29 +121,25 @@ namespace internal
     struct viewable_range_compute
     {
     private:
+        // cvref_stripped
+        //   type: T without its reference and cv-qualifiers.
         typedef typename remove_cv<
                               typename remove_reference<T>::type
                           >::type                                cvref_stripped;
-        typedef typename remove_reference<T>::type              ref_stripped;
 
-        static const bool _is_range   = range<T>::value;
-        static const bool _is_view    = view<cvref_stripped>::value;
-        static const bool _ctor_ok    = is_constructible<cvref_stripped, T>::value;
-        static const bool _is_lref    = is_lvalue_reference<T>::value;
-        static const bool _is_movable = is_move_constructible<ref_stripped>::value;
-        static const bool _is_init_list = is_initializer_list<cvref_stripped>::value;
+        // ref_stripped
+        //   type: T without its reference.
+        typedef typename remove_reference<T>::type ref_stripped;
 
     public:
         static const bool value =
-            _is_range
-            && (
-                ( _is_view && _ctor_ok)
-                ||
-                (!_is_view && (
-                    _is_lref
-                    || (_is_movable && !_is_init_list)
-                ))
-            );
+            ( (range<T>::value) &&
+              ( ( (view<cvref_stripped>::value) &&
+                  (is_constructible<cvref_stripped, T>::value) ) ||
+                ( (!view<cvref_stripped>::value) &&
+                  ( (is_lvalue_reference<T>::value) ||
+                    ( (is_move_constructible<ref_stripped>::value) &&
+                      (!is_initializer_list<cvref_stripped>::value) ) ) ) ) );
     };
 }  // internal
 // viewable_range<T>

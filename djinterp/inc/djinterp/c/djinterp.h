@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                        djinterp.h
+* djinterp [core]                                                     djinterp.h
 *
 * djinterp framework root header for C/C++.
 *   Targets a tentative C99 language floor and supplies the common facilities

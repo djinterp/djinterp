@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                             dio.h
+* djinterp [core]                                                          dio.h
 *
 * Cross-platform variants of certain `stdio.h` functions.
 *   Portable, safer wrappers for standard I/O: the secure formatted-input and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        ostream_console.c
+* djinterp [utility]                                           ostream_console.c
 *
 *   The console destination's backends. Each defines the same file-local
 * functions - open, write, flush, close, query and vt - and everything after
@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_console.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // corresponding header
 // std
@@ -915,7 +915,7 @@ d_internal_console_query(
 {
     const struct dj_ostream_console* const console =
         (const struct dj_ostream_console*)_context;
-    DWORD                                 mode    = 0;
+    DWORD                                  mode    = 0;
 
     if ((console->state & D_INTERNAL_CONSOLE_DEVICE) != 0)
     {
@@ -1022,9 +1022,9 @@ d_internal_console_close(
     return d_internal_console_flush(_context);
 }
 
-// d_internal_console_ops
+// dj_internal_console_ops
 //   table: the console's operations; a transport, so no grow slot.
-static const struct dj_ostream_ops d_internal_console_ops =
+static const struct dj_ostream_ops dj_internal_console_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -1063,9 +1063,9 @@ d_ostream_init_console(
         opened = d_internal_console_open(_console);
     }
 
-    const int          reason = errno;
-    int32_t            flags  = _flags & (D_OSTREAM_BINARY |
-                                          D_OSTREAM_LINE_BUFFERED);
+    const int           reason = errno;
+    int32_t             flags  = _flags & (D_OSTREAM_BINARY |
+                                           D_OSTREAM_LINE_BUFFERED);
     struct dj_pack_sink sink;
 
     sink.write   = NULL;
@@ -1084,7 +1084,7 @@ d_ostream_init_console(
 
     if (d_ostream_init(_os,
                        sink,
-                       &d_internal_console_ops,
+                       &dj_internal_console_ops,
                        flags) != 0)
     {
         return 1;

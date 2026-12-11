@@ -17,6 +17,20 @@
 *     constructor uses the array-of-pointer-to-array form
 *     (U(*)[] -> T(*)[]) per [unique.ptr.dltr.dflt1]/2.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::default_delete, part of re_std's <memory>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/default_delete.hpp
 *   The class itself ships, but the converting constructor is omitted
@@ -25,10 +39,10 @@
 * are a C++11+ feature.
 *
 *
-* path:      /inc/re_std/memory/default_delete.hpp
+* path:      /inc/re_std/cpp/memory/default_delete.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DEFAULT_DELETE_HPP
@@ -38,8 +52,8 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
+    #include "../type_traits/enable_if.hpp"       // enable_if
+    #include "../type_traits/is_convertible.hpp"  // is_convertible
 #endif
 
 
@@ -55,14 +69,14 @@ namespace re_std
 template<typename T>
 struct default_delete
 {
-    // Default ctor.
+    // default ctor.
     RE_STD_CONSTEXPR default_delete() RE_STD_NOEXCEPT
     {
     }
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-        // Converting ctor: enabled when U* is convertible to T*.
+        // converting ctor: enabled when U* is convertible to T*.
         // This is what lets you build a default_delete<Base> from a
         // default_delete<Derived>.
         template<typename U>
@@ -84,7 +98,7 @@ struct default_delete
     //   function: calls `delete _p`. T must be complete here.
     void operator()(T* _p) const
     {
-        // Force a hard error if T is incomplete. The sizeof check
+        // force a hard error if T is incomplete. The sizeof check
         // is the canonical idiom: incomplete types have no size, so
         // the array-bound expression is ill-formed.
         typedef char _T_must_be_complete_type[sizeof(T) ? 1 : -1];
@@ -100,11 +114,11 @@ struct default_delete
 
 // default_delete<T[]>
 //   class: invokes `delete[] _p` on its argument. The converting
-//   ctor and operator() are SFINAE-restricted to types that are
-//   array-of-pointer-to-array convertible to T[], not merely
-//   convertible to T*. This is what makes the array form refuse
-//   covariant Derived[] -> Base[] conversion (which would be a
-//   violation of C-style array layout invariants).
+// ctor and operator() are SFINAE-restricted to types that are
+// array-of-pointer-to-array convertible to T[], not merely
+// convertible to T*. This is what makes the array form refuse
+// covariant Derived[] -> Base[] conversion (which would be a
+// violation of C-style array layout invariants).
 template<typename T>
 struct default_delete<T[]>
 {

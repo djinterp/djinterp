@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                               desc_en.hpp
+* djinterp [desc]                                                    desc_en.hpp
 *
 *   English in C++: DEnglish, the language as an object; DBritishEnglish,
 * English but for one hook; English's features, constructions and numbers.

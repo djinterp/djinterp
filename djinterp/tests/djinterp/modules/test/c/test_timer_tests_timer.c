@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                    test_timer_tests_timer.c
+* djinterp [test]                                       test_timer_tests_timer.c
 *
 * The test_timer suite, block "timer": the test timer, timer.h's timer as
 * DTest's.

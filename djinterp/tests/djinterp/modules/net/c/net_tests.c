@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  net_tests.c
+* djinterp [net]                                                     net_tests.c
 *
 * The section of net's foundation suite, in DTest's C face: every test, in
 * the order run, each a test of its own in module net. The tests are in
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 
@@ -77,6 +77,7 @@ d_tests_net(
                                 "endpoints, connections, the algorithms over "
                                 "them, framing and URLs");
 
+    // each part of net's foundation, as a test of its own
     for (size_t i = 0u; i < (sizeof(CASES) / sizeof(CASES[0])); ++i)
     {
         (void)d_test_suite_test(_suite,

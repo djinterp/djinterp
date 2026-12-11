@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        contravariant_tests_laws.cpp
+* djinterp [functional]                             contravariant_tests_laws.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_laws.cpp

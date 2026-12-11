@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                           semigroup.c
+* djinterp [functional]                                              semigroup.c
 *
 * TBA
 *

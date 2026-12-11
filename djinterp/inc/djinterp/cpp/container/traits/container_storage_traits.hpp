@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                         container_storage_traits.hpp
+* djinterp [container]                              container_storage_traits.hpp
 *
 *   Container-side classification on the STORAGE axis: given a container type,
 * is its storage STATIC (cells inline, in-object) or DYNAMIC (cells out of
@@ -125,6 +125,7 @@ TABLE OF CONTENTS
                                                // has_constexpr_extent,
                                                //   has_tuple_size,
                                                // DSizeLifetime
+
 
 NS_DJINTERP
 

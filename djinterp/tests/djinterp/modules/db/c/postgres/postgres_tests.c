@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                              postgres_tests.c
+* djinterp [db]                                                 postgres_tests.c
 *
 *   Conformance tests for djinterp's PostgreSQL convenience layer: every
 * function in modules/db/c/postgres/postgres_*.h, its success paths, its

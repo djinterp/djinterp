@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                     database_connection.hpp
+* djinterp [db]                                          database_connection.hpp
 *
 * The connection every djinterp C++17 database connection derives from, its
 * operations written once for every vendor.
@@ -96,6 +96,7 @@ TABLE OF CONTENTS
                                                // prepared_statement
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+
 
 NS_DJINTERP
 NS_DB

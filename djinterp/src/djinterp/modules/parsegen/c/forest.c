@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                forest.c
+* djinterp [parsegen]                                                   forest.c
 *
 *   Evaluation of a parse forest: whether it parsed, how many
 * parses, a caller's semiring, and lazy k-best - Huang and Chiang's third

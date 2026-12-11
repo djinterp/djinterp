@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_builder.hpp
+* djinterp [test]                                               test_builder.hpp
 *
 * DTestBuilder, the fluent and functional builder over a DTestTree.
 *   test_tree.hpp is the storage and test_object.hpp the node; this header is

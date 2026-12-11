@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       min_stack_desc.c
+* djinterp [container]                                          min_stack_desc.c
 *
 *   min_stack in words: the receiver. It reads desc's intermediate form, not
 * English: a command is (command (clause push (obj ...))), a question (question

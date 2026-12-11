@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               text_region.c
+* djinterp [text]                                                  text_region.c
 *
 * Implementation of the text regions declared in text_region.h: the name rule,
 * the two markers, and a whole region.

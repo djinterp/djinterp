@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                               kv_pair.hpp
+* djinterp [meta]                                                    kv_pair.hpp
 *
 *
 * path:      /inc/djinterp/cpp/meta/kv_pair.hpp

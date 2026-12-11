@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_object.c
+* djinterp [desc]                                                  desc_object.c
 *
 *   desc's root in C (T1, DS50 C), declared in desc_object.h: desc's classes,
 * each a name and its base's class, and what an object's root says of it: its

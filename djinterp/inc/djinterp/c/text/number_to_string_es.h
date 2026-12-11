@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                       number_to_string_es.h
+* djinterp [text]                                          number_to_string_es.h
 *
 * Spanish number words: cardinals, ordinal words and abbreviated ordinals for
 * every signed 64-bit value.

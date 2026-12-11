@@ -19,11 +19,25 @@
 *   PORTABILITY:
 *   C++11 baseline. The _v spelling is C++14+, as elsewhere.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_scoped_enum and re_std::is_scoped_enum_v,
+* part of re_std's <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_scoped_enum.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -40,19 +54,19 @@ TABLE OF CONTENTS
 #ifndef RE_STD_TYPE_TRAITS_IS_SCOPED_ENUM_HPP
 #define RE_STD_TYPE_TRAITS_IS_SCOPED_ENUM_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_enum.hpp"
-#include "./is_convertible.hpp"
-#include "./underlying_type.hpp"
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_enum.hpp"            // is_enum
+#include "./is_convertible.hpp"     // is_convertible
+#include "./underlying_type.hpp"    // underlying_type
 
 
 //==============================================================================

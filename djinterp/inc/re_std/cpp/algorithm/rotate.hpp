@@ -16,11 +16,24 @@
 *     is tail-recursive; re_std converts to an outer while(true) loop to
 *     avoid relying on the compiler's TCO.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rotate, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/rotate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,7 +51,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
+#include "./iter_swap.hpp"  // iter_swap
 
 
 //==============================================================================
@@ -70,6 +83,7 @@ rotate(
     {
         return _last;
     }
+
     if (_middle == _last)
     {
         return _first;
@@ -87,6 +101,7 @@ rotate(
         {
             return _result;
         }
+
         if (_middle == _last)
         {
             return _result;
@@ -102,12 +117,13 @@ rotate(
             {
                 _next_read = _read;
             }
+
             iter_swap(_write, _read);
             ++_write;
             ++_read;
         }
 
-        // After the first pass, _write points to the new position of
+        // after the first pass, _write points to the new position of
         // the element formerly at _first. Capture it once.
         if (!_result_set)
         {

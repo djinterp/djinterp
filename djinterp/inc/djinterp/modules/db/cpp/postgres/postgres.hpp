@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                                postgres.hpp
+* djinterp [db]                                                     postgres.hpp
 *
 * djinterp PostgreSQL connection module:
 *   The PostgreSQL connection, pg_connection, over the PostgreSQL layer's C++
@@ -141,6 +141,7 @@ TABLE OF CONTENTS
 #include "../database_statement.hpp"                 // prepared_statement,
                                                      // failure_kind,
                                                      // buffered_result_set
+
 
 NS_DJINTERP
 NS_DB

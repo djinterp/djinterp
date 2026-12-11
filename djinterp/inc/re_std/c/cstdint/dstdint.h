@@ -57,11 +57,30 @@
 * c/re_std/, with the backend selection of cfg_dstdint.h folded into section
 * 1 and every djinterp name spelled RE_STD_.
 *
+* HOW TO USE
+* ----------
+*   Include this header for the fixed-width integer types, their limits and
+* constant macros, and the <inttypes.h> format macros, in C or C++ at any level
+* re_std supports: int8_t to uint64_t, intmax_t, intptr_t, INT32_C, PRId64 and
+* the rest, as <stdint.h> names them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_CFG_STDINT_BACKEND chooses where the types come from:
+* RE_STD_CFG_STDINT_BACKEND_PLATFORM, the platform's headers;
+* RE_STD_CFG_STDINT_BACKEND_OWN, this header's own definitions; or
+* RE_STD_CFG_STDINT_BACKEND_AUTO, the default, the platform's where it has them.
+* RE_STD_CFG_ISO_STRICT keeps a C++98 build to its own definitions.
+*
 *
 * path:      /inc/re_std/c/cstdint/dstdint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -144,17 +163,17 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.h"  // RE_STD_CFG_ISO_STRICT, RE_STD_HAS_HEADER_STDINT,
-                        // RE_STD_HAS_HEADER_INTTYPES, RE_STD_HAS_LONG_LONG,
-                        // RE_STD_LANG_*, RE_STD_COMPILER_*,
-                        // RE_STD_POINTER_BITS,
-                        // RE_STD_INTERNAL_CFG_IS_LITERAL,
-                        // RE_STD_INTERNAL_HEADER_INTTYPES_STATED
+                           // RE_STD_HAS_HEADER_INTTYPES, RE_STD_HAS_LONG_LONG,
+                           // RE_STD_LANG_*, RE_STD_COMPILER_*,
+                           // RE_STD_POINTER_BITS,
+                           // RE_STD_INTERNAL_CFG_IS_LITERAL,
+                           // RE_STD_INTERNAL_HEADER_INTTYPES_STATED
 
 
 //==============================================================================
 // 1.  BACKEND
 //==============================================================================
-//   The platform's headers where config.h finds them, this header's own
+//   the platform's headers where config.h finds them, this header's own
 // definitions where it does not, unless RE_STD_CFG_STDINT_BACKEND pins one.
 // <inttypes.h> is preferred to <stdint.h> because it also carries the format
 // macros, and it includes <stdint.h> itself.
@@ -325,7 +344,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  TYPE DESCRIPTIONS
 //==============================================================================
-//   Each family of types - 8, 16, 32 and 64 exact-width, LEAST8 to LEAST64,
+//   each family of types - 8, 16, 32 and 64 exact-width, LEAST8 to LEAST64,
 // PTR and MAX - is described by four internal macros: its signed and unsigned
 // types (RE_STD_INTERNAL_STDINT_<F>_S / _U) and their maxima (_SMAX / _UMAX).
 // The maxima are the compiler's own literals, and a literal's suffix names the
@@ -778,7 +797,7 @@ TABLE OF CONTENTS
 
 // 2.4    Descriptions of the fastest minimum-width families
 //------------------------------------------------------------------------------
-//   These types are not the ABI's to fix, as the other families' are: each
+//   these types are not the ABI's to fix, as the other families' are: each
 // <stdint.h> chooses them, and a compiler's predefined macros speak for the
 // compiler's own header only (Clang predefines `short` for int_fast16_t on
 // Linux, where glibc declares `long`). So they are described only where it
@@ -1234,7 +1253,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  TYPES
 //==============================================================================
-//   Only on the self-defined path; the platform's headers declared them
+//   only on the self-defined path; the platform's headers declared them
 // otherwise. Where `long long` is an extension (C++98), GCC and Clang would
 // flag each typedef that names it under -pedantic, although the build asked
 // for the extension, so those typedefs are declared with -Wlong-long off.
@@ -1356,7 +1375,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  LIMITS
 //==============================================================================
-//   Defined wherever a family exists and its macros do not: the whole
+//   defined wherever a family exists and its macros do not: the whole
 // self-defined path, and on the platform path the limits an older C++ library
 // withheld because it was included, before this header, without the request
 // that section 1.3 makes. Every value is the compiler's own literal, so each
@@ -1481,7 +1500,7 @@ TABLE OF CONTENTS
 
 // 4.2    Limits of other integer types
 //------------------------------------------------------------------------------
-//   From the compiler's predefined macros only; <limits.h> cannot tell which
+//   from the compiler's predefined macros only; <limits.h> cannot tell which
 // type size_t or ptrdiff_t is. ptrdiff_t, size_t and wchar_t are the
 // compiler's own types, and it is to be believed about them. sig_atomic_t
 // and wint_t are a C library's, declared in <signal.h> and <wchar.h>: there
@@ -1641,7 +1660,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 5.  INTEGER CONSTANT MACROS
 //==============================================================================
-//   Defined, like the limits, wherever a family exists and its macros do not.
+//   defined, like the limits, wherever a family exists and its macros do not.
 // Each takes its suffix from the family's description rather than from the
 // public limit macro, which a platform header may spell another way.
 
@@ -1716,7 +1735,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 6.  FORMAT MACROS
 //==============================================================================
-//   The fprintf and fscanf conversion specifiers of <inttypes.h>, defined
+//   the fprintf and fscanf conversion specifiers of <inttypes.h>, defined
 // wherever a family exists and its macros do not: the self-defined path, a
 // freestanding build, which has <stdint.h> alone, and an older C++ library
 // that withheld them. Each expands to string literals that concatenate into

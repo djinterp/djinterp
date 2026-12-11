@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      time.h
+* djinterp [wasm]                                                         time.h
 *
 * Time for a wasm32 build: C11's <time.h>, and POSIX's clock_gettime,
 * clock_getres, timegm, tzset and the reentrant conversions.

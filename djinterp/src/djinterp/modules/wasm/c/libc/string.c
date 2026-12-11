@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    string.c
+* djinterp [wasm]                                                       string.c
 *
 * The <string.h> functions. memcpy, memmove and memset lower to
 * bulk-memory instructions; the rest are loops over bytes.

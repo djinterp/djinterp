@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              adapter_tests_traits.cpp
+* djinterp [paradigm]                                   adapter_tests_traits.cpp
 *
 *   The adaptation-trait layer (section 3): the internal structural probes
 * (has_value_type / has_size_method / has_begin_end / has_push_back /

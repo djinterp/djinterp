@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                            t_mem_desc.cpp
+* djinterp [desc]                                                 t_mem_desc.cpp
 *
 *   The harness of the C++ face of desc's describers of memory's types
 * (cpp/desc/of/mem_desc.hpp), at every level from C++98: each type's units

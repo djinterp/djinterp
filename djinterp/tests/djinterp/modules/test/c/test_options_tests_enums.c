@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                  test_options_tests_enums.c
+* djinterp [test]                                     test_options_tests_enums.c
 *
 * test_options.h's suite, block "config_enum_all": the values of
 * dj_test_message_flag, dj_test_settings_flag, dj_test_config_key,

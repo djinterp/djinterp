@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                         dstdlib.h
+* djinterp [core]                                                      dstdlib.h
 *
 * Cross-platform variants of certain `stdlib.h` functions: the environment.
 *   A variable's value is copied out, into the caller's buffer or into storage

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                 registry_tests_batch.c
+* djinterp [container]                                    registry_tests_batch.c
 *
 *   Unit tests for how a registry's batch that fails partway ends: all or
 * nothing, the default (the knob D_CFG_CONTAINER_BATCH_ATOMIC is 1), checks

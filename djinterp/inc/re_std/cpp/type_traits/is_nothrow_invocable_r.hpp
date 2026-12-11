@@ -27,11 +27,25 @@
 *   is_invocable_r, invoke_result (for the dispatcher), is_void,
 * is_nothrow_convertible (Group B), re_std::declval, integral_constant.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_nothrow_invocable_r, part of re_std's
+* <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_invocable_r.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_INVOCABLE_R_HPP
@@ -43,14 +57,14 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./integral_constant.hpp"
-#include "./is_void.hpp"
-#include "./is_invocable_r.hpp"
-#include "./is_nothrow_convertible.hpp"
+#include "./true_type.hpp"  // true_type
+#include "./false_type.hpp"  // false_type
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_void.hpp"  // is_void
+#include "./is_invocable_r.hpp"  // is_invocable_r
+#include "./is_nothrow_convertible.hpp"  // is_nothrow_convertible
 #include "./invoke_result.hpp"  // for internal::invoker and invoke_result
-#include "../utility/declval.hpp"
+#include "../utility/declval.hpp"  // declval
 
 
 namespace re_std
@@ -120,9 +134,8 @@ namespace re_std
             : integral_constant<
                   bool,
                   (    noexcept(
-                           invoker::do_invoke(
-                               re_std::declval<F>(),
-                               re_std::declval<Args>()... ) )
+                           invoker::do_invoke(re_std::declval<F>(),
+                                              re_std::declval<Args>()... ) )
                     && is_nothrow_invocable_r_conv<
                            is_void<R>::value,
                            R, F, Args... >::value ) >

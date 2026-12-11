@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                  dtime_tests_tz.c
+* djinterp [core]                                               dtime_tests_tz.c
 *
 *   Tests for timezone utility functions (timegm, tzset).
 *

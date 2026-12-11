@@ -5,11 +5,25 @@
 * non-member ADL swap overload for weak_ptr. Delegates to the
 * member swap.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/weak_ptr_swap.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_WEAK_PTR_SWAP_HPP
@@ -20,7 +34,7 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/weak_ptr.hpp"
+    #include "./weak_ptr.hpp"  // weak_ptr
 
 
 namespace re_std

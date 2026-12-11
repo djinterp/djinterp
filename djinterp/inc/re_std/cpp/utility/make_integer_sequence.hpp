@@ -22,11 +22,25 @@
 * by RE_STD_LANG_HAS_ALIAS_TEMPLATES because the std spec
 * forms the generators as alias templates and we mirror that exactly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::make_index_sequence and
+* re_std::index_sequence_for, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/make_integer_sequence.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MAKE_INTEGER_SEQUENCE_HPP
@@ -38,8 +52,8 @@
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES \
     && RE_STD_LANG_HAS_ALIAS_TEMPLATES
 
-#include <cstddef>  // std::size_t
-#include "integer_sequence.hpp"
+#include <cstddef>               // std::size_t
+#include "integer_sequence.hpp"  // integer_sequence
 
 // =============================================================================
 // INTRINSIC DETECTION
@@ -47,8 +61,8 @@
 
 // RE_STD_HAS_MAKE_INTEGER_SEQ
 //   constant: 1 if the compiler provides a builtin that produces an
-//   integer_sequence in a single instantiation. Recognises Clang's
-//   __make_integer_seq and GCC's __integer_pack.
+// integer_sequence in a single instantiation. Recognises Clang's
+// __make_integer_seq and GCC's __integer_pack.
 #ifndef RE_STD_HAS_MAKE_INTEGER_SEQ
     #if defined(__has_builtin)
         #if __has_builtin(__make_integer_seq)
@@ -98,7 +112,7 @@ namespace re_std
     namespace internal
     {
 
-        // The recursion runs on std::size_t, which depends on no template
+        // the recursion runs on std::size_t, which depends on no template
         // parameter, and the values take the requested type once, at the
         // end. A partial specialization may not fix a non-type argument
         // whose type is one of its own parameters (C++11 [temp.class.spec]
@@ -108,9 +122,9 @@ namespace re_std
 
         // make_int_seq_concat_
         //   trait: concatenates two index sequences. The right-hand
-        //   sequence has each of its values bumped by Offset before
-        //   joining, so make_int_seq_concat_<seq<0,1>, seq<0,1,2>, 2>
-        //   yields seq<0,1,2,3,4>.
+        // sequence has each of its values bumped by Offset before
+        // joining, so make_int_seq_concat_<seq<0,1>, seq<0,1,2>, 2>
+        // yields seq<0,1,2,3,4>.
         template<typename    Lhs,
                  typename    Rhs,
                  std::size_t Offset>
@@ -130,7 +144,7 @@ namespace re_std
 
         // make_int_seq_helper_
         //   trait: log-N recursive halving. The size-N sequence is
-        //   built from two ~N/2 sequences. Bottom cases at N=0, N=1.
+        // built from two ~N/2 sequences. Bottom cases at N=0, N=1.
         template<std::size_t Count>
         struct make_int_seq_helper_
         {
@@ -154,7 +168,7 @@ namespace re_std
 
         // make_int_seq_cast_
         //   trait: an index sequence's values as an integer_sequence of
-        //   Type, each converted once.
+        // Type, each converted once.
         template<typename Type,
                  typename Seq>
         struct make_int_seq_cast_;
@@ -189,8 +203,8 @@ using make_index_sequence = make_integer_sequence<std::size_t, Count>;
 
 // index_sequence_for
 //   alias: an index_sequence whose length matches a parameter pack.
-//   Idiomatic in destructuring code: function templates often take
-//   an index_sequence_for<Args...> to enumerate Args by index.
+// Idiomatic in destructuring code: function templates often take
+// an index_sequence_for<Args...> to enumerate Args by index.
 template<typename... Types>
 using index_sequence_for = make_index_sequence<sizeof...(Types)>;
 

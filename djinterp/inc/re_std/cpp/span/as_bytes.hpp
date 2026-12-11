@@ -10,11 +10,25 @@
 *   Not constexpr on any tier: the implementation relies on
 * reinterpret_cast, which is never a constant expression.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <span> at once: it
+* includes each header of its folder, span/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/as_bytes.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_AS_BYTES_HPP
@@ -28,8 +42,8 @@
 // std
 #include <cstddef>  // size_t, byte
 
-#include "re_std/cpp/span/dynamic_extent.hpp"
-#include "re_std/cpp/span/span.hpp"
+#include "./dynamic_extent.hpp"  // dynamic_extent
+#include "./span.hpp"            // span
 
 
 namespace re_std
@@ -37,8 +51,8 @@ namespace re_std
 
     // as_bytes
     //   function: view the elements of _s as immutable bytes. The result
-    //   extent is (Extent * sizeof(element_type)) when fixed, else
-    //   dynamic_extent.
+    // extent is (Extent * sizeof(element_type)) when fixed, else
+    // dynamic_extent.
     template<typename Type, std::size_t Extent>
     span<const std::byte,
          (Extent == dynamic_extent ? dynamic_extent

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                     write_only_container_tests_append.cpp
+* djinterp [test]                          write_only_container_tests_append.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/write_only_container_tests_append.cpp

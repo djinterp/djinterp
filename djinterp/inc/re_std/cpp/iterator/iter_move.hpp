@@ -25,11 +25,26 @@
 *   - Priority-based overload resolution uses a small priority<N>
 *     class-hierarchy idiom (no concepts required).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iter_move, re_std::iter_rvalue_reference and
+* re_std::iter_rvalue_reference_t, part of re_std's <iterator>; it needs C++11
+* or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/iter_move.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -49,8 +64,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // conditional, is_lvalue_reference,
+                                           // add_rvalue_reference,
+                                           // remove_reference
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std

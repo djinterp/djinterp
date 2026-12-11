@@ -36,11 +36,25 @@
 * with the C++20 iterator concepts, but the adaptor itself needs only
 * iterator_traits and a union, both available at C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::common_iterator, part of re_std's
+* <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/common_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_COMMON_ITERATOR_HPP
@@ -51,10 +65,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std
@@ -111,12 +125,13 @@ public:
             destroy();
             construct_from(other);
         }
+
         return *this;
     }
 
     ~common_iterator() { destroy(); }
 
-    //   Undefined while holding the sentinel - see the header note.
+    //   undefined while holding the sentinel - see the header note.
     reference operator*()        { return *m_iter; }
     reference operator*()  const { return *m_iter; }
     pointer   operator->() const { return m_iter; }
@@ -151,11 +166,13 @@ bool operator==(const common_iterator<Iter, Sent>& a,
     {
         return a.iter() == b.iter();
     }
+
     if (!a.holds_iterator() && !b.holds_iterator())
     {
-        //   Both denote the end. S need not even be comparable with itself.
+        //   both denote the end. S need not even be comparable with itself.
         return true;
     }
+
     return a.holds_iterator() ? (a.iter() == b.sent())
                               : (b.iter() == a.sent());
 }

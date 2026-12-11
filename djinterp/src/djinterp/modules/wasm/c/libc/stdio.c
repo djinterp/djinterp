@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     stdio.c
+* djinterp [wasm]                                                        stdio.c
 *
 * Formatting, and the two streams, for a wasm32 build.
 *   One formatter serves both. Into a string, it writes what fits and counts

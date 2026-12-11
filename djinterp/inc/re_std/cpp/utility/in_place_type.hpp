@@ -18,11 +18,25 @@
 *   Introduced in C++17 alongside <variant>. re_std back-ports to C++11+
 * since variant itself is planned at C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::in_place_type and re_std::in_place_type_t,
+* part of re_std's <utility>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/in_place_type.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_IN_PLACE_TYPE_HPP
@@ -43,9 +57,9 @@ namespace re_std
 
 // in_place_type_t
 //   struct: tag type for type-tagged in-place construction. Has an
-//   explicit constexpr default constructor so brace-initialisation of
-//   a variant from {} cannot accidentally select an in_place_type_t
-//   constructor.
+// explicit constexpr default constructor so brace-initialisation of
+// a variant from {} cannot accidentally select an in_place_type_t
+// constructor.
 template<typename Type>
 struct in_place_type_t
 {
@@ -55,9 +69,9 @@ struct in_place_type_t
 
 // in_place_type
 //   variable: template variable yielding a default-constructed
-//   in_place_type_t<Type>. Inline on C++17+ for single-instance
-//   linkage; on C++14 each TU gets its own copy (harmless because
-//   in_place_type_t is stateless).
+// in_place_type_t<Type>. Inline on C++17+ for single-instance
+// linkage; on C++14 each TU gets its own copy (harmless because
+// in_place_type_t is stateless).
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
 
     template<typename Type>

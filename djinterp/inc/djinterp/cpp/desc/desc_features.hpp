@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                         desc_features.hpp
+* djinterp [desc]                                              desc_features.hpp
 *
 *   desc's features in C++: features<L>, a word's grammatical features in
 * language L, as narrow as L's word is (two octets for English) and checked at

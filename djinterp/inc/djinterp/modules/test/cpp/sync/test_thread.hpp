@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                                      test_thread.hpp
+* djinterp [test.sync]                                           test_thread.hpp
 *
 * DTest's test thread: a managed thread that captures exceptions.
 *   A thread wrapper for the DTest framework that captures exceptions, records

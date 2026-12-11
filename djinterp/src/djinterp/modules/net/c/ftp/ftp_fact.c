@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                   ftp_fact.c
+* djinterp [net]                                                      ftp_fact.c
 *
 * Implementation of the file facts declared in ftp_fact.h.
 *   Calendar arithmetic follows Howard Hinnant's civil-date algorithms, so the
@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_fact.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_fact.h"  // corresponding header
 // std
@@ -246,8 +246,8 @@ d_ftp_time_format(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    static const size_t WIDTHS[6] = { 4u, 2u, 2u, 2u, 2u, 2u };
-    const unsigned      fields[6] =
+    static const size_t  WIDTHS[6]             = { 4u, 2u, 2u, 2u, 2u, 2u };
+    const unsigned       fields[6]             =
     {
         _time->year,
         _time->month,
@@ -256,8 +256,8 @@ d_ftp_time_format(
         _time->minute,
         _time->second
     };
-    char                text[D_FTP_TIME_SIZE] = { 0 };
-    struct dj_ftp_buffer local = { text, sizeof(text), 0u };
+    char                 text[D_FTP_TIME_SIZE] = { 0 };
+    struct dj_ftp_buffer local                 = { text, sizeof(text), 0u };
 
     // YYYYMMDDHHMMSS
     for (size_t index = 0; index < 6u; index++)
@@ -386,11 +386,11 @@ d_ftp_parse_size(
 
     const struct dj_pack_text text   = d_ftp_internal_trim(_text,
                                                            _length);
-    uint64_t                 value  = 0;
-    const bool               parsed = d_ftp_internal_parse_uint(text.data,
-                                                                text.length,
-                                                                UINT64_MAX,
-                                                                &value);
+    uint64_t                  value  = 0;
+    const bool                parsed = d_ftp_internal_parse_uint(text.data,
+                                                                 text.length,
+                                                                 UINT64_MAX,
+                                                                 &value);
 
     // digits only, and in range
     if (!parsed)

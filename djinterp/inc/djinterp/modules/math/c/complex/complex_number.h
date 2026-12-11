@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                            complex_number.h
+* djinterp [math]                                               complex_number.h
 *
 * Complex numbers: the C core's complex type and C99's complex
 * functions, for float, double and long double.

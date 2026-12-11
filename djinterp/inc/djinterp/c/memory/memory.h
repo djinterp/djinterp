@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                                  memory.h
+* djinterp [memory]                                                     memory.h
 *
 * The memory subframework's C face in one header: the shared vocabulary and
 * every allocator, in the order they depend on each other. Include it when a

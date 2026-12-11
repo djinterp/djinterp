@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                              complex_matrix_f_eigensystem.h
+* djinterp [math]                                 complex_matrix_f_eigensystem.h
 *
 * One part of complex_matrix.h (S436): the float family's general
 * eigensolver on the C library, and its names.
@@ -55,6 +55,7 @@
 // the parts before this one whose names it uses
 #include "./complex_matrix_f.h"
 #include "./complex_matrix_f_eigensystem_pure.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

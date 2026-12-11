@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                  cfg_test.h
+* djinterp [test]                                                     cfg_test.h
 *
 *   The DTest config umbrella. It includes the per-module config headers of
 * the object, metadata and event modules, and declares nothing of its own.

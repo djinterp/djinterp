@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                    crypto_tests_vectors.c
+* djinterp [crypto]                                       crypto_tests_vectors.c
 *
 *   Known answers from the standards, under every backend: FIPS 180-4's
 * SHA-256 and SHA-512 examples (one block, two blocks, empty, a million

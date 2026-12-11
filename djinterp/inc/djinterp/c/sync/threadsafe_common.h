@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                         threadsafe_common.h
+* djinterp [sync]                                            threadsafe_common.h
 *
 * The thread-safety vocabulary C shares with C++, and a spinlock. datomic.h
 * has the atomic flag and dmutex.h the full mutexes, but neither has a

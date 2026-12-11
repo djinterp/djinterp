@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                         dstring.h
+* djinterp [core]                                                      dstring.h
 *
 * Safe string type containing a textual value and its length.
 *   Distinguished from `text_buffer.h` in that `dj_string` is optimized for

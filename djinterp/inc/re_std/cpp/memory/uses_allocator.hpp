@@ -16,11 +16,25 @@
 * is_convertible. Both are C++11+ in re_std. On C++98/03 the header is
 * empty; code that needs uses_allocator must itself be gated.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::uses_allocator and re_std::uses_allocator_v,
+* part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uses_allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_USES_ALLOCATOR_HPP
@@ -31,9 +45,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
-    #include "re_std/cpp/type_traits/void_t.hpp"
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../type_traits/is_convertible.hpp"     // is_convertible
+    #include "../type_traits/void_t.hpp"             // void_t
 
 
 namespace re_std

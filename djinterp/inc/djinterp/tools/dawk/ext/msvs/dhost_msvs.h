@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_msvs.h
+* djinterp [tools]                                                  dhost_msvs.h
 *
 * The msvs extension: Visual Studio's files, all of them, from awk.
 *   An umbrella over two parts: sln, for solutions, and vcxproj, for MSBuild's
@@ -9,11 +9,31 @@
 * solutions can install sln alone, and one that only edits projects,
 * vcxproj alone.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x msvs -f msvs_survey.awk app.slnx
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_msvs* h = d_host_msvs_new();
+*     d_host_msvs_install(h, interp);
+*     d_host_msvs_free(h);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; it installs sln and
+* vcxproj both.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dhost_msvs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -72,11 +92,34 @@ struct dj_host_msvs;
 //   msvs_kind(path)              what Visual Studio file its name says it
 //                                is: solution, project, filters, user,
 //                                props or other
-struct dj_host_msvs* d_host_msvs_new(void);
-void d_host_msvs_free(
+/**
+ * @brief Makes the msvs extension's state: no solution or project open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_msvs*
+d_host_msvs_new(void);
+
+/**
+ * @brief Releases the msvs extension's state and every solution or project it
+ *        holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_msvs_free(
     struct dj_host_msvs* _host
 );
-bool d_host_msvs_install(
+
+/**
+ * @brief Installs the msvs extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_msvs_install(
     struct dj_host_msvs*  _host,
     struct dj_awk_interp* _interp
 );

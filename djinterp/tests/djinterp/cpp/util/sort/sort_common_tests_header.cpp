@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                           sort_common_tests_header.cpp
+* djinterp [utility]                                sort_common_tests_header.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/sort_common_tests_header.cpp
@@ -9,14 +9,15 @@
 *******************************************************************************/
 // djinterp
 // djinterp [test]
-#include "sort_common_tests.hpp"
+#include "./sort_common_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_sort_common_include_guard
-bool tests_sort_common_include_guard()
+bool
+tests_sort_common_include_guard()
 {
     verdict result;
 

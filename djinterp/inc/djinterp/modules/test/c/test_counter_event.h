@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                        test_counter_event.h
+* djinterp [test]                                           test_counter_event.h
 *
 * The event tie-in for DTest's counters: handlers that record an occurrence
 * into a tally key, or move a test counter by its step, each time an event

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                   ftp_path.c
+* djinterp [net]                                                      ftp_path.c
 *
 * Implementation of the pathname handling declared in ftp_path.h.
 *   Resolution clamps ".." at the root; that clamp is the whole security
@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_path.h"  // corresponding header
 // std
@@ -45,7 +45,7 @@ d_ftp_pathname_quote(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t             length = strlen(_path);
+    const size_t              length = strlen(_path);
     const struct dj_pack_text path   = { _path,
                                         length };
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 view.hpp
+* djinterp [tools]                                                      view.hpp
 *
 * The workbench: its state, the view of that state, and how events change it.
 *   The shape is model-view-update. workbench holds everything the screen shows

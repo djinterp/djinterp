@@ -10,15 +10,14 @@
 *   PORTABILITY:
 *   - C++11+; CRTP + view_interface + custom iterator.
 *   - The iterator carries (outer_iter, inner_iter) plus a back-pointer
-*     to the parent join_view. For prvalue inner ranges (R25
-*     upgrade), the view holds a mutable non_propagating_cache used
+*     to the parent join_view. For prvalue inner ranges, the
+*     view holds a mutable non_propagating_cache used
 *     to materialise the current inner range so iterators into it
 *     remain valid for the duration of inner iteration.
 *
 *   SCOPE LIMITATIONS RELATIVE TO C++20:
-*   - The R25 upgrade lifts the original prvalue-inner restriction.
-*     Both lvalue-reference AND prvalue inner ranges are now
-*     supported. Tag-dispatched _get_inner switches between direct-
+*   - Both lvalue-reference and prvalue inner ranges are
+*     supported. Tag-dispatched m_current_inner switches between direct-
 *     access (reference) and cache-materialisation (prvalue) paths.
 *   - Iterator category is clamped at most to forward_iterator_tag.
 *     C++20 allows bidirectional under specific conditions (both
@@ -34,12 +33,37 @@
 *   COLOCATED:
 *   re_std::views::join(r).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::join_view, re_std::views::join_fn and
+* re_std::views::join, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/join_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  JOIN_VIEW
+    ---------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  VIEWS::JOIN
+    -----------
+*/
 
 #ifndef RE_STD_RANGES_JOIN_VIEW_HPP
 #define RE_STD_RANGES_JOIN_VIEW_HPP 1
@@ -49,23 +73,27 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
-#include "./range_reference_t.hpp"
-#include "./non_propagating_cache.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"   // remove_reference, conditional,
+                                            // is_lvalue_reference,
+                                            // is_rvalue_reference, is_base_of
+#include "../iterator/iterator_traits.hpp"  // iterator_traits,
+                                            // bidirectional_iterator_tag
+#include "./view_interface.hpp"             // view_interface
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./range_reference_t.hpp"          // range_reference_t
+#include "./non_propagating_cache.hpp"      // non_propagating_cache
+#include "./all.hpp"                        // all_dispatch
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
 
 
 namespace re_std
 {
 
-// ===========================================================================
-// I.   JOIN_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  JOIN_VIEW
+//==============================================================================
 
 // join_view<View>
 //   class: flattens a range-of-ranges View by one level. View's
@@ -73,15 +101,16 @@ namespace re_std
 template<typename View>
 class join_view : public view_interface<join_view<View> >
 {
-public:
-    typedef View   base_view;
-
 private:
-    // ---- inner-range plumbing ----
+    // inner_range
+    //   type: the inner range type: what the outer iterator gives, references
+    // removed.
     typedef typename remove_reference<
                           range_reference_t<View>
-                      >::type                              inner_range;
+                      >::type inner_range;
 
+    // outer_reference
+    //   type: what dereferencing the outer iterator gives: an inner range.
     typedef typename iterator_traits<
                           iterator_t<View>
                       >::reference                         outer_reference;
@@ -92,25 +121,19 @@ private:
     // for prvalue inners (which need to be materialised into the
     // mutable m_inner_cache below).
     typedef typename conditional<
-                          is_lvalue_reference<outer_reference>::value
-                          || is_rvalue_reference<outer_reference>::value,
+                          ( (is_lvalue_reference<outer_reference>::value) ||
+                            (is_rvalue_reference<outer_reference>::value) ),
                           true_type,
                           false_type
-                      >::type                              is_ref_inner_t;
-
-    View                                                  m_base;
-
-    // m_inner_cache
-    //   variable: mutable cache for prvalue inner ranges. Unused (left
-    // empty) for the reference-inner case. Mutable so that const
-    // iterators (via const join_view* back-pointer) can populate it.
-    mutable internal::non_propagating_cache<inner_range>   m_inner_cache;
+                      >::type is_ref_inner_t;
 
 public:
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: pairs an outer iterator with the current inner
     // iterator. operator++ advances the inner; when the inner
@@ -119,118 +142,59 @@ public:
     class iterator
     {
     private:
-        // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
-        // For join_view, the category is also constrained by the
-        // inner range's category; here we use the outer's and rely
-        // on SFINAE-lazy operator-- to refuse to compile when the
-        // inner iterator lacks --. Practical implication: bidi
-        // join_view requires both outer AND inner to be bidirectional
-        // AND outer to be a common_range (so iterator_t<V> can step
-        // back from end).
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional. The inner range's category limits it
+        // further, in iterator_category.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
-            typedef Cat type;
+            // type
+            //   type: bidirectional_iterator_tag where Cat derives from it,
+            // Cat otherwise.
+            typedef typename conditional<
+                is_base_of<bidirectional_iterator_tag, Cat>::value,
+                bidirectional_iterator_tag,
+                Cat
+            >::type type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
-                          >::type                               iterator_category;
+                          >::type iterator_category;
 
+        // value_type
+        //   type: the type of an element.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::value_type                         value_type;
 
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::difference_type                    difference_type;
 
+        // reference
+        //   type: what dereferencing an iterator gives.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::reference                          reference;
 
+        // pointer
+        //   type: what operator-> gives.
         typedef typename iterator_traits<
                               iterator_t<inner_range>
                           >::pointer                            pointer;
 
-    private:
-        iterator_t<View>           m_outer;
-        iterator_t<inner_range>     m_inner;
-        join_view const*            m_parent;
-
-        // _materialize_inner — tag-dispatched cache population.
-        //   reference case: no-op (the inner range is already live
-        //                    in the outer's iteration).
-        //   prvalue case:   emplace the current *m_outer prvalue
-        //                    into the view's mutable cache. Called
-        //                    ONLY when m_outer advances (otherwise
-        //                    m_inner iterators into the cache would
-        //                    be invalidated).
-        void
-        _materialize_inner(
-            true_type /* reference inner */
-        ) const
-        {
-            // no-op
-        }
-
-        void
-        _materialize_inner(
-            false_type /* prvalue inner */
-        ) const
-        {
-            m_parent->m_inner_cache.emplace_deref(*m_outer);
-        }
-
-        // _current_inner — read-only inner-range accessor.
-        //   reference case: *m_outer.
-        //   prvalue case:   *cache (assumes _materialize_inner has
-        //                    populated it, which satisfy() arranges).
-        inner_range&
-        _current_inner(
-            true_type
-        ) const
-        {
-            return *m_outer;
-        }
-
-        inner_range&
-        _current_inner(
-            false_type
-        ) const
-        {
-            return *(m_parent->m_inner_cache);
-        }
-
-        // satisfy
-        //   function: advances m_outer past empty inner ranges and
-        // sets m_inner to the start of the first non-empty inner
-        // range. If no non-empty inner remains, m_outer ends at the
-        // outer end (and m_inner is irrelevant). For the prvalue
-        // case, materialises the cache on each outer step before
-        // taking m_inner.
-        void
-        satisfy()
-        {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
-            while (m_outer != outer_end)
-            {
-                _materialize_inner(is_ref_inner_t());
-                inner_range& inner = _current_inner(is_ref_inner_t());
-                m_inner = re_std::begin(inner);
-                if (m_inner != re_std::end(inner))
-                {
-                    return;
-                }
-                ++m_outer;
-            }
-        }
-
-    public:
-        // default ctor
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_outer(),
@@ -238,301 +202,515 @@ public:
               m_parent(RE_STD_NULLPTR)
         {}
 
-        // value ctor (begin)
-        //   function: constructs an iterator at the start of the
-        // join. Caller must invoke satisfy() — the begin() function
-        // on join_view does so before handing the iterator out.
+        /**
+         * @brief Constructs an iterator at the first element of _parent's first
+         *        non-empty inner range.
+         *
+         * @note It skips the empty inner ranges itself, by m_satisfy(), before
+         *       begin() hands it out.
+         *
+         * @param[in] _parent  the join_view the iterator walks; it must outlive
+         *                     the iterator.
+         */
         iterator(
-            join_view const*  _parent
+            join_view const* _parent
         )
             : m_outer(re_std::begin(_parent->m_base)),
               m_inner(),
               m_parent(_parent)
         {
-            satisfy();
+            m_satisfy();
         }
 
-        // operator*
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the element of the current inner range.
+         *
+         * @return the current element.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
             return *m_inner;
         }
 
-        // operator++
-        //   function: advances m_inner; on inner exhaustion advances
-        // m_outer and satisfies forward. Uses _current_inner so we
-        // do not re-materialise the prvalue cache mid-inner-iteration
-        // (which would invalidate m_inner).
-        iterator&
-        operator++()
+        /**
+         * @brief Advances in the inner range, and at its end moves to the next
+         *        non-empty inner range.
+         *
+         * @note It reads the inner range through m_current_inner(), so a cached
+         *       inner range is not rebuilt in the middle of it, which would
+         *       invalidate the inner iterator.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
         {
-            inner_range& inner = _current_inner(is_ref_inner_t());
+            inner_range& inner = m_current_inner(is_ref_inner_t());
             ++m_inner;
+            // the inner range is spent: move to the next non-empty one
             if (m_inner == re_std::end(inner))
             {
                 ++m_outer;
-                satisfy();
+                m_satisfy();
             }
+
             return *this;
         }
 
-        iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
-        // _back_up_to_non_empty
-        //   function: steps m_outer backward (one position at a time)
-        // until it lands on an outer whose inner range is non-empty.
-        // For each step, re-materialises the prvalue cache (if
-        // applicable). On exit, m_inner is positioned at the last
-        // element of the chosen inner range (one before end).
-        //
-        //   Precondition: the caller has already confirmed that
-        // m_outer is not at the base begin (else there is nothing
-        // to back up to — UB). For the at-outer-end case the caller
-        // must pass m_outer in its past-end state; this function
-        // does the first --m_outer.
-        void
-        _back_up_to_non_empty()
-        {
-            // Step back through outers, skipping empty inners.
-            while (true)
-            {
-                --m_outer;
-                _materialize_inner(is_ref_inner_t());
-                inner_range& inner = _current_inner(is_ref_inner_t());
-                iterator_t<inner_range> inner_begin = re_std::begin(inner);
-                iterator_t<inner_range> inner_end   = re_std::end(inner);
-                if (inner_begin != inner_end)
-                {
-                    // Non-empty — position at last element.
-                    m_inner = inner_end;
-                    --m_inner;
-                    return;
-                }
-                // Else: empty inner — continue backing up. The
-                // caller is responsible for not letting us run off
-                // the front of the outer range.
-            }
-        }
-
-        // operator-- (pre, bidirectional path)
-        //   function: retreats one logical element. Three cases:
-        // (a) past-end state: back up to the last non-empty inner's
-        //     last element.
-        // (b) m_inner is at the begin of the current inner range:
-        //     back up to the previous non-empty inner's last
-        //     element.
-        // (c) m_inner is past begin: just --m_inner.
-        //
-        //   Compiles only when iterator_t<View>, iterator_t<inner_range>
-        // both support operator-- AND V is a common_range (so the
-        // past-end m_outer can be decremented). Undefined if invoked
-        // at the join_view's first element.
-        iterator&
-        operator--()
+        /**
+         * @brief Moves back to the previous element.
+         *
+         * @note From the end, or from an inner range's first element, it backs
+         *       up to the last element of the previous non-empty inner range;
+         *       otherwise one inner element back.
+         *
+         * @note It compiles only where the outer and inner iterators can step
+         *       back and the outer range is a common_range, and must not be
+         *       called at the first element.
+         *
+         * @return *this.
+         */
+        iterator& operator--()
         {
             sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
 
-            // Case (a): past-end. Back up.
+            // case (a): past-end. Back up.
             if (m_outer == outer_end)
             {
-                _back_up_to_non_empty();
+                m_back_up_to_non_empty();
+
                 return *this;
             }
 
-            // Case (b): at begin of current inner.
-            inner_range& inner = _current_inner(is_ref_inner_t());
+            // case (b): at begin of current inner.
+            inner_range& inner = m_current_inner(is_ref_inner_t());
+            // at an inner range's start: back to the previous non-empty one
             if (m_inner == re_std::begin(inner))
             {
-                _back_up_to_non_empty();
+                m_back_up_to_non_empty();
+
                 return *this;
             }
 
-            // Case (c): general retreat within current inner.
+            // case (c): general retreat within current inner.
             --m_inner;
+
             return *this;
         }
 
-        iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
-        // outer_base / inner_base — diagnostic accessors.
-        RE_STD_CONSTEXPR iterator_t<View>
-        outer_base() const
+        /**
+         * @brief Returns the position in the outer range. A diagnostic
+         *        accessor.
+         *
+         * @return the outer iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> outer_base() const
         {
             return m_outer;
         }
 
-        RE_STD_CONSTEXPR iterator_t<inner_range>
-        inner_base() const
+        /**
+         * @brief Returns the position in the current inner range. A diagnostic
+         *        accessor.
+         *
+         * @return the inner iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<inner_range> inner_base() const
         {
             return m_inner;
         }
 
-        // operator== / !=
-        //   function: equal iff both outer iterators match AND
-        // either (a) outer is at end (inner is then irrelevant),
-        // or (b) both inner iterators match.
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators: equal when their outer positions are,
+         *        and, short of the outer end, their inner positions too.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same element, or both are at the
+         *         end.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
-            return (m_outer == _rhs.m_outer)
-                && ( (m_parent == RE_STD_NULLPTR)
-                  || (m_outer == re_std::end(m_parent->m_base))
-                  || (m_inner == _rhs.m_inner) );
+            return ( (m_outer == _rhs.m_outer) &&
+                     ( (m_parent == RE_STD_NULLPTR) ||
+                       (m_outer == re_std::end(m_parent->m_base)) ||
+                       (m_inner == _rhs.m_inner) ) );
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
             return !(*this == _rhs);
         }
 
-        // friend: comparison against the join_view's sentinel.
-        // Defined below the sentinel class (forward-declared
-        // friend access).
+    private:
+        /**
+         * @brief Steps the outer iterator back to the nearest inner range that
+         *        is not empty, and sets the inner iterator to its last element.
+         *
+         * @note A cached inner range is rebuilt at each step. The outer
+         *       iterator must not be at the first position; from the end it
+         *       takes the end, and this function makes the first step back.
+         */
+        void m_back_up_to_non_empty()
+        {
+            // step back through outers, skipping empty inners.
+            while (true)
+            {
+                --m_outer;
+                m_materialize_inner(is_ref_inner_t());
+                inner_range& inner = m_current_inner(is_ref_inner_t());
+                iterator_t<inner_range> inner_begin = re_std::begin(inner);
+                iterator_t<inner_range> inner_end   = re_std::end(inner);
+                // a non-empty inner range: stand at its last element
+                if (inner_begin != inner_end)
+                {
+                    // non-empty — position at last element.
+                    m_inner = inner_end;
+                    --m_inner;
+
+                    return;
+                }
+
+                // else: empty inner — continue backing up. The
+                // caller is responsible for not letting us run off
+                // the front of the outer range.
+            }
+
+            return;
+        }
+
+        /**
+         * @brief Does nothing: the inner ranges are references, alive in the
+         *        outer range.
+         */
+        void m_materialize_inner(
+            true_type
+        ) const
+        {
+            // no-op
+
+            return;
+        }
+
+        /**
+         * @brief Caches the inner range the outer iterator gives, a temporary,
+         *        in the view.
+         *
+         * @note Called only when the outer iterator moves; otherwise the inner
+         *       iterator into the cache would be invalidated.
+         */
+        void m_materialize_inner(
+            false_type
+        ) const
+        {
+            m_parent->m_inner_cache.emplace_deref(*m_outer);
+
+            return;
+        }
+
+        /**
+         * @brief Returns the current inner range, a reference the outer
+         *        iterator gives.
+         *
+         * @return *m_outer.
+         */
+        inner_range& m_current_inner(
+            true_type
+        ) const
+        {
+            return *m_outer;
+        }
+
+        /**
+         * @brief Returns the current inner range from the cache, which
+         *        m_materialize_inner() has filled.
+         *
+         * @return the cached inner range.
+         */
+        inner_range& m_current_inner(
+            false_type
+        ) const
+        {
+            return *(m_parent->m_inner_cache);
+        }
+
+        /**
+         * @brief Moves the outer iterator past empty inner ranges, and sets the
+         *        inner iterator to the first element of the first non-empty
+         *        one.
+         *
+         * @note If none is left, the outer iterator ends at the outer end and
+         *       the inner one is not used. A cached inner range is rebuilt at
+         *       each outer step.
+         */
+        void m_satisfy()
+        {
+            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            // walk the outer range to the first non-empty inner range
+            while (m_outer != outer_end)
+            {
+                m_materialize_inner(is_ref_inner_t());
+                inner_range& inner = m_current_inner(is_ref_inner_t());
+                m_inner = re_std::begin(inner);
+                // this inner range has an element: stop here
+                if (m_inner != re_std::end(inner))
+                {
+                    return;
+                }
+
+                ++m_outer;
+            }
+
+            return;
+        }
+
+        iterator_t<View>        m_outer;
+        iterator_t<inner_range> m_inner;
+        join_view const*        m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
     // sentinel
     //   class: wraps the outer end. Iterator-vs-sentinel comparison
     // checks only the outer position; the inner iterator is
     // irrelevant at the end.
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_outer_end;
-
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
             : m_outer_end()
         {}
 
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the outer range's sentinel.
+         */
         RE_STD_CONSTEXPR explicit
         sentinel(
-            sentinel_t<View>  _e
+            sentinel_t<View> _e
         )
             : m_outer_end(_e)
         {}
 
-        RE_STD_CONSTEXPR sentinel_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        RE_STD_CONSTEXPR
+        sentinel_t<View> base() const
         {
             return m_outer_end;
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has reached the end of the outer
+         *        range.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return (_it.outer_base() == _s.m_outer_end);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the end of the outer
+         *        range.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View> m_outer_end;
     };
 
-public:
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     join_view()
         : m_base()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that joins the inner ranges of _base.
+     *
+     * @param[in] _base  the view of ranges to join.
+     */
     RE_STD_CONSTEXPR
     join_view(
-        View  _base
+        View _base
     )
         : m_base(static_cast<View&&>(_base))
     {}
 
-    // base
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin
-    //   function: constructs an iterator at the start of the join.
-    // The iterator's value ctor performs satisfy() — i.e. skips
-    // leading empty inner ranges — before returning.
-    iterator
-    begin()
+    /**
+     * @brief Returns an iterator to the first element of the first non-empty
+     *        inner range.
+     *
+     * @return that iterator, or the end.
+     */
+    iterator begin()
     {
         return iterator(this);
     }
 
-    iterator
-    begin() const
+    /**
+     * @brief Returns an iterator to the first element of the first non-empty
+     *        inner range.
+     *
+     * @return that iterator, or the end.
+     */
+    iterator begin() const
     {
         return iterator(this);
     }
 
-    // end
-    //   function: sentinel at the outer end.
-    RE_STD_CONSTEXPR_CPP14 sentinel
-    end()
+    /**
+     * @brief Returns a sentinel at the outer range's end.
+     *
+     * @return the sentinel.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    sentinel end()
     {
         return sentinel(re_std::end(m_base));
     }
 
-    RE_STD_CONSTEXPR sentinel
-    end() const
+    /**
+     * @brief Returns a sentinel at the outer range's end.
+     *
+     * @return the sentinel.
+     */
+    RE_STD_CONSTEXPR
+    sentinel end() const
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View m_base;
+
+    // m_inner_cache
+    //   variable: mutable cache for prvalue inner ranges. Unused (left
+    // empty) for the reference-inner case. Mutable so that const
+    // iterators (via const join_view* back-pointer) can populate it.
+    mutable internal::non_propagating_cache<inner_range> m_inner_cache;
 };
 
-// ===========================================================================
-// II.  VIEWS::JOIN
-// ===========================================================================
+
+//==============================================================================
+// 2.  VIEWS::JOIN
+//==============================================================================
 
 namespace views
 {
@@ -541,14 +719,21 @@ namespace views
     // range_adaptor_closure base.
     struct join_fn : range_adaptor_closure<join_fn>
     {
+        /**
+         * @brief Joins the inner ranges of _r, as views::join does.
+         *
+         * @param[in] _r  the range of ranges: a view, or a range views::all can
+         *                wrap.
+         * @return a join_view over _r.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        join_view<typename internal::all_dispatch<R>::type>
-        operator()(
-            R&&  _r
+        join_view<typename internal::all_dispatch<R>::type> operator()(
+            R&& _r
         ) const
         {
-            typedef typename internal::all_dispatch<R>::type  view_type;
+            typedef typename internal::all_dispatch<R>::type view_type;
+
             return join_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

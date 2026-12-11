@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_security.c
+* djinterp [net]                                                  ftp_security.c
 *
 * Implementation of the security settings declared in ftp_security.h.
 *
@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_security.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_security.h"  // corresponding header
 // std
@@ -36,6 +36,7 @@ d_ftp_protection_from_code(
         return false;
     }
 
+    // PROT's level letters, in either case
     switch (d_net_ascii_lower(_code))
     {
         case 'c':

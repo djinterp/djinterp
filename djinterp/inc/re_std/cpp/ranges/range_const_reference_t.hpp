@@ -8,14 +8,28 @@
 * iter_const_reference_t<iterator_t<R>>.
 *
 *   PORTABILITY:
-*   - C++11+; depends on iterator_t (Phase R1) and
-*     iter_const_reference_t (Phase R22).
+*   - C++11+; depends on iterator_t and iter_const_reference_t.
+*
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range_const_reference and
+* re_std::range_const_reference_t, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/range_const_reference_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGE_CONST_REFERENCE_T_HPP
@@ -26,8 +40,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/basic_const_iterator.hpp"
-#include "./iterator_t.hpp"
+#include "../iterator/basic_const_iterator.hpp"  // iter_const_reference
+#include "./iterator_t.hpp"                      // iterator_t
 
 
 namespace re_std
@@ -38,10 +52,14 @@ namespace re_std
 template<typename R>
 struct range_const_reference
 {
+    // type
+    //   type: iter_const_reference of the range's iterator.
     typedef typename iter_const_reference<iterator_t<R> >::type type;
 };
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+// range_const_reference_t
+//   type: the reference type of the range seen through a const iterator.
 template<typename R>
 using range_const_reference_t = typename range_const_reference<R>::type;
 #endif

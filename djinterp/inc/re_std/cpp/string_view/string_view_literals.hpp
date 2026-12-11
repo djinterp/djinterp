@@ -15,15 +15,29 @@
 * a compiler-diagnostic suppression to keep -Wall -Wextra clean while
 * still matching the standard spelling users expect.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <string_view> at once: it
+* includes each header of its folder, string_view/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/string_view_literals.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP
-#define RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP 1
+#ifndef RE_STD_STRING_VIEW_LITERALS_HPP
+#define RE_STD_STRING_VIEW_LITERALS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -31,13 +45,14 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./basic_string_view.hpp"
-#include "./string_view_typedefs.hpp"
+#include "./basic_string_view.hpp"     // basic_string_view
+#include "./string_view_typedefs.hpp"  // string_view, wstring_view,
+                                       // u16string_view, u32string_view
 
 
 // std (fundamental types only)
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
 namespace re_std
 {
@@ -47,7 +62,7 @@ inline namespace literals
 inline namespace string_view_literals
 {
 
-// The "sv" suffix lacks the leading underscore reserved for user code;
+// the "sv" suffix lacks the leading underscore reserved for user code;
 // it is the standard-mandated spelling. Suppress the reserved-suffix
 // diagnostic around these definitions only. The space in `operator"" sv` is
 // C++11's required spelling (C++14 made it optional, CWG 1473); every later
@@ -130,4 +145,4 @@ operator"" sv(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_STRING_VIEW_STRING_VIEW_LITERALS_HPP
+#endif  // RE_STD_STRING_VIEW_LITERALS_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               codec_base64.h
+* djinterp [net]                                                  codec_base64.h
 *
 * Base64 (RFC 4648 section 4) for net's protocols, in each variant they use.
 *   One codec serves every module that encodes or decodes base64: SASL's,
@@ -91,7 +91,7 @@ enum dj_net_base64_flag
 //==============================================================================
 // 2.  BASE64
 //==============================================================================
-// The flags each function reads are named in its contract; it ignores the
+// the flags each function reads are named in its contract; it ignores the
 // others, but refuses a bit that names no flag at all.
 
 // 2.1    Lengths
@@ -180,6 +180,14 @@ d_net_base64_decode(
 //   d_net_base64_digit gives the character for a six-bit value, or '\0' for a
 // value past 63; d_net_base64_value gives a character's six-bit value, or -1
 // for a character outside the alphabet, '=' included.
+/**
+ * @brief Gives the character for a six-bit value.
+ *
+ * @param[in] _sextet  the value, 0 to 63.
+ * @param[in] _flags   the encoding's flags; only D_NET_BASE64_MODIFIED is read,
+ *                     for IMAP's alphabet.
+ * @return the character, or '\0' for a value past 63.
+ */
 D_NODISCARD
 char
 d_net_base64_digit(
@@ -187,6 +195,14 @@ d_net_base64_digit(
     unsigned int _flags
 );
 
+/**
+ * @brief Gives a character's six-bit value.
+ *
+ * @param[in] _c      the character.
+ * @param[in] _flags  the encoding's flags; only D_NET_BASE64_MODIFIED is read.
+ * @return the value, 0 to 63, or -1 for a character outside the alphabet, '='
+ *         included.
+ */
 D_NODISCARD
 int
 d_net_base64_value(

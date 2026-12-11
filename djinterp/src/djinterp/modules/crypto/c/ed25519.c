@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                 ed25519.c
+* djinterp [crypto]                                                    ed25519.c
 *
 *   djinterp's own Ed25519 (ed25519.h), written from RFC 8032.
 *   The field. An element of GF(2^255 - 19) is sixteen signed 64-bit limbs

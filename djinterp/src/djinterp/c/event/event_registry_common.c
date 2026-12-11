@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                    event_registry_common.c
+* djinterp [event]                                       event_registry_common.c
 *
 * The registry and its folds - tier 0 definitions.
 *   Implements event_registry_common.h. The registry is one table, so most of
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/event/event_registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_registry_common.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // SIZE_MAX
+
 
 /*
 d_event_registry_init_fixed
@@ -260,7 +261,7 @@ d_event_registry_dispatch(
         {
             // copy the step: the arena may move while it runs
             const struct dj_event_step step    = entry->step;
-            size_t                    invoked = 0u;
+            size_t                     invoked = 0u;
             const int32_t             verdict =
                 d_event_step_fold(&step,
                                   1u,

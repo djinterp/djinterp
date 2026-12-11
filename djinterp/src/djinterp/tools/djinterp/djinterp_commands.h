@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                        djinterp_commands.h
+* djinterp [tools]                                           djinterp_commands.h
 *
 * The djinterp program's 0.8 preview: a program on the command-line kit
 * whose commands read the djins and the settings of the program's registry
@@ -28,7 +28,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.11.27
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DJINTERP_COMMANDS_H
@@ -37,7 +37,7 @@
 // std
 #include <stdbool.h>  // bool
 // djinterp
-#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/djinterp.h"               // framework root
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // dj_cli_program
 

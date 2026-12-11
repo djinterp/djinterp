@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                          test_thread.h
+* djinterp [test.sync]                                             test_thread.h
 *
 * Managed threads for C suites: a thread that records its own life, and a
 * group started and joined together.

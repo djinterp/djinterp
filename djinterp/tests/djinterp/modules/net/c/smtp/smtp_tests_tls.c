@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             smtp_tests_tls.c
+* djinterp [net]                                                smtp_tests_tls.c
 *
 * djinterp SMTP kernel tests - STARTTLS.
 *   Tests of STARTTLS on both sides, with net_tests_peer.h's
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -39,15 +39,18 @@ struct dj_tests_smtp_world
     struct dj_smtp_client        client;
     struct dj_smtp_server_config config;
     struct dj_tests_smtp_inbox   inbox;
-    bool                        made;
+    bool                         made;
 };
 
-/*
-d_tests_smtp_world_open
-  A peer, and a toy context in `_role`, verifying as asked; the client is
-initialized, and the settings use the context. False when either could not
-be made.
-*/
+/**
+ * @brief A peer, and a toy context in `_role`, verifying as asked; the client
+ *        is initialized, and the settings use the context.
+ *
+ * @param[out] _world   the world.
+ * @param[in]  _role    the context's role.
+ * @param[in]  _verify  whether it verifies.
+ * @return true when made; false when the peer or the context could not be.
+ */
 static
 bool
 d_tests_smtp_world_open(
@@ -75,10 +78,11 @@ d_tests_smtp_world_open(
     return _world->made;
 }
 
-/*
-d_tests_smtp_world_close
-  Closes the client, then destroys the context and frees the peer.
-*/
+/**
+ * @brief Closes the client, then destroys the context and frees the peer.
+ *
+ * @param[in,out] _world  the world.
+ */
 static
 void
 d_tests_smtp_world_close(
@@ -101,11 +105,14 @@ d_tests_smtp_world_close(
 }
 
 // the client
-/*
-d_tests_smtp_preface
-  The plaintext part of a client's upgrade: a greeting, an EHLO list that
-offers STARTTLS and SIZE, and `_go_ahead` once STARTTLS is sent.
-*/
+/**
+ * @brief The plaintext part of a client's upgrade: a greeting, an EHLO list
+ *        that offers STARTTLS and SIZE, and `_go_ahead` once STARTTLS is sent.
+ *
+ * @param[in,out] _peer      the peer.
+ * @param[in]     _go_ahead  the reply to STARTTLS.
+ * @return true when scripted; false otherwise.
+ */
 static
 bool
 d_tests_smtp_preface(
@@ -125,11 +132,13 @@ d_tests_smtp_preface(
                                    _go_ahead)) );
 }
 
-/*
-d_tests_smtp_handshake
-  The toy's handshake answered, and the EHLO that follows it answered under
-TLS with AUTH PLAIN alone.
-*/
+/**
+ * @brief The toy's handshake answered, and the EHLO that follows it answered
+ *        under TLS with AUTH PLAIN alone.
+ *
+ * @param[in,out] _peer  the peer.
+ * @return true when scripted; false otherwise.
+ */
 static
 bool
 d_tests_smtp_handshake(
@@ -145,11 +154,14 @@ d_tests_smtp_handshake(
                                           "250 AUTH PLAIN\r\n")) );
 }
 
-/*
-d_tests_smtp_upgrade
-  Opens the world's client in plaintext and upgrades it, checking the
-server's certificate against `_name`.
-*/
+/**
+ * @brief Opens the world's client in plaintext and upgrades it, checking the
+ *        server's certificate against `_name`.
+ *
+ * @param[in,out] _world  the world.
+ * @param[in]     _name   the name the server's certificate is checked against.
+ * @return the upgrade's result.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_upgrade(
@@ -169,12 +181,15 @@ d_tests_smtp_upgrade(
                                  : opened;
 }
 
-/*
-d_tests_smtp_upgraded
-  Whether the client came through the upgrade as RFC 3207 asks: secure,
-ready, its plaintext capabilities forgotten for those EHLO listed under
-TLS, with the TLS session it made, named as asked.
-*/
+/**
+ * @brief Whether the client came through the upgrade as RFC 3207 asks: secure,
+ *        ready, its plaintext capabilities forgotten for those EHLO listed
+ *        under TLS, with the TLS session it made, named as asked.
+ *
+ * @param[in] _world     the world.
+ * @param[in] _upgraded  the upgrade's result.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_upgraded(
@@ -199,11 +214,14 @@ d_tests_smtp_upgraded(
                      D_TESTS_NET_TOY_SERVER_NAME) == 0) );
 }
 
-/*
-d_tests_smtp_full_script
-  Opens a client's world and scripts a whole upgraded session: the
-plaintext preface, the handshake, then AUTH's 235 and QUIT's 221 sealed.
-*/
+/**
+ * @brief Opens a client's world and scripts a whole upgraded session: the
+ *        plaintext preface, the handshake, then AUTH's 235 and QUIT's 221
+ *        sealed.
+ *
+ * @param[in,out] _world  the world.
+ * @return true when scripted; false otherwise.
+ */
 static
 bool
 d_tests_smtp_full_script(
@@ -240,19 +258,19 @@ d_tests_smtp_starttls_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST          = "d_smtp_client_starttls";
+    const char* const                TEST          = "d_smtp_client_starttls";
     const struct dj_smtp_credentials credentials   = { .user      = "alice",
                                                       .secret    = "s3cret",
                                                       .mechanism = 0u };
     struct dj_tests_smtp_world       world         = { .peer = NULL };
-    char                            expected[512] = { 0 };
+    char                             expected[512] = { 0 };
     struct dj_smtp_buffer            wire          =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                            result        = true;
+    bool                             result        = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_smtp_full_script(&world),
                             TEST,
@@ -265,11 +283,11 @@ d_tests_smtp_starttls_client(
     }
 
     const enum dj_smtp_error upgraded = d_tests_smtp_upgrade(
-                                           &world,
-                                           D_TESTS_NET_TOY_SERVER_NAME);
-    const bool              secured  = d_tests_smtp_upgraded(&world,
-                                                             upgraded);
-    const bool              spoke    =
+                                            &world,
+                                            D_TESTS_NET_TOY_SERVER_NAME);
+    const bool               secured  = d_tests_smtp_upgraded(&world,
+                                                              upgraded);
+    const bool               spoke    =
         ( (d_smtp_client_authenticate(&world.client,
                                       &credentials) == D_SMTP_OK) &&
           (d_smtp_client_quit(&world.client) == D_SMTP_OK) );
@@ -323,14 +341,14 @@ d_tests_smtp_starttls_unnamed(
 )
 {
     struct dj_tests_smtp_world world    = { .peer = NULL };
-    const bool                scripted =
+    const bool                 scripted =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
                                    false))              &&
           (d_tests_smtp_preface(world.peer,
                                 "220 2.0.0 Ready\r\n")) &&
           (d_tests_smtp_handshake(world.peer)) );
-    const bool                upgraded =
+    const bool                 upgraded =
         ( (scripted)                                &&
           (d_tests_smtp_upgrade(&world,
                                 NULL) == D_SMTP_OK) &&
@@ -348,12 +366,15 @@ d_tests_smtp_starttls_unnamed(
                               _suite);
 }
 
-/*
-d_tests_smtp_refusals_before
-  Over a client ready in plaintext, every STARTTLS refused before a byte is
-sent: no client, no context, a server's, one never made, and no name or a
-malformed one when the context checks names.
-*/
+/**
+ * @brief Over a client ready in plaintext, every STARTTLS refused before a byte
+ *        is sent: no client, no context, a server's, one never made, and no
+ *        name or a malformed one when the context checks names.
+ *
+ * @param[in,out] _world   the world.
+ * @param[in]     _server  a server's context.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refusals_before(
@@ -361,10 +382,10 @@ d_tests_smtp_refusals_before(
     const struct dj_tls_context* _server
 )
 {
-    const char* const           NAME   = D_TESTS_NET_TOY_SERVER_NAME;
+    const char* const            NAME   = D_TESTS_NET_TOY_SERVER_NAME;
     const struct dj_tls_context  empty  = { .engine = NULL };
     struct dj_smtp_client* const client = &_world->client;
-    const size_t                sent   = _world->peer->sent;
+    const size_t                 sent   = _world->peer->sent;
 
     return ( (d_smtp_client_starttls(NULL,
                                      &_world->tls,
@@ -394,12 +415,16 @@ d_tests_smtp_refusals_before(
              (client->state == D_SMTP_CLIENT_READY) );
 }
 
-/*
-d_tests_smtp_refused_states
-  STARTTLS out of sequence: over a channel already secure, and before EHLO;
-then STARTTLS a server does not offer. The peer greets twice, answering
-each EHLO, so that two sessions run over it in turn.
-*/
+/**
+ * @brief STARTTLS out of sequence: over a channel already secure, and before
+ *        EHLO; then STARTTLS a server does not offer.
+ *
+ * @param[in,out] _world  the world.
+ * @return true when it held; false otherwise.
+ *
+ * The peer greets twice, answering each EHLO, so that two sessions run over it
+ * in turn.
+ */
 static
 bool
 d_tests_smtp_refused_states(
@@ -410,8 +435,8 @@ d_tests_smtp_refused_states(
         d_tests_net_peer_connection(_world->peer,
                                     true);
     struct dj_smtp_client* const    client     = &_world->client;
-    const char* const              NAME       = D_TESTS_NET_TOY_SERVER_NAME;
-    const bool                     secure     =
+    const char* const               NAME       = D_TESTS_NET_TOY_SERVER_NAME;
+    const bool                      secure     =
         ( (d_tests_net_peer_say(_world->peer,
                                 "",
                                 "220 x\r\n"))    &&
@@ -468,12 +493,12 @@ d_tests_smtp_starttls_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST   = "d_smtp_client_starttls (refusals)";
+    const char* const          TEST   = "d_smtp_client_starttls (refusals)";
     struct dj_tests_net_toy    toy    = { .create_status = D_TLS_OK };
     struct dj_tls_context      server = { .engine = NULL };
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      result = true;
-    const bool                ready  =
+    bool                       result = true;
+    const bool                 ready  =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_CLIENT,
                                    true))                 &&
@@ -487,6 +512,7 @@ d_tests_smtp_starttls_refusals(
                              d_tests_net_peer_connection(world.peer,
                                                          true),
                              false) == D_SMTP_OK) );
+
     const bool before = ( (ready) &&
                           (d_tests_smtp_refusals_before(&world,
                                                         &server)) );
@@ -527,21 +553,23 @@ d_tests_smtp_starttls_refusals(
 //   struct: plaintext behind a go-ahead, and what STARTTLS must make of it.
 struct dj_tests_smtp_injection
 {
-    const char*       go_ahead;    // the 220, and what comes with it
-    const char*       behind;      // a turn of its own after it, or NULL
-    bool              uncounted;   // the connection cannot count what waits
+    const char*        go_ahead;    // the 220, and what comes with it
+    const char*        behind;      // a turn of its own after it, or NULL
+    bool               uncounted;   // the connection cannot count what waits
     enum dj_smtp_error status;      // what STARTTLS reports
     enum dj_tls_error  tls_status;  // what the client keeps
-    int               creates;     // TLS sessions asked of the engine
+    int                creates;     // TLS sessions asked of the engine
 };
 
-/*
-d_tests_smtp_injected
-  A go-ahead as `_case` has it, with what it puts behind it - in its own
-turn, which only a connection that counts what waits can see - over a
-peer that counts or not: STARTTLS must end as the case expects, leaving
-the client to be closed.
-*/
+/**
+ * @brief A go-ahead as `_case` has it, with what it puts behind it - in its own
+ *        turn, which only a connection that counts what waits can see - over a
+ *        peer that counts or not: STARTTLS must end as the case expects,
+ *        leaving the client to be closed.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_injected(
@@ -549,7 +577,7 @@ d_tests_smtp_injected(
 )
 {
     struct dj_tests_smtp_world world   = { .peer = NULL };
-    bool                      refused = false;
+    bool                       refused = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -634,22 +662,25 @@ struct dj_tests_smtp_breach
 {
     enum dj_tls_error  create_status;     // what session_create reports
     enum dj_tls_error  handshake_status;  // a failure the toy reports
-    uint32_t          verdict;           // the chain, as the toy saw it
-    const char*       cert_name;         // the certificate's name, or NULL
-    bool              replies;           // the peer answers the hello
-    bool              hangs_up;          // it hangs up, when it does not
-    bool              resets;            // the hello's write is reset
+    uint32_t           verdict;           // the chain, as the toy saw it
+    const char*        cert_name;         // the certificate's name, or NULL
+    bool               replies;           // the peer answers the hello
+    bool               hangs_up;          // it hangs up, when it does not
+    bool               resets;            // the hello's write is reset
     enum dj_smtp_error status;            // what STARTTLS reports
     enum dj_tls_error  tls_status;        // what the client keeps
     enum dj_net_error  cause;             // what the reader keeps
 };
 
-/*
-d_tests_smtp_breached
-  STARTTLS through a handshake that fails as `_case` says: the client ends
-in QUIT, keeping the kernel's status and the connection's cause, and the
-TLS session it made - if it made one - until close releases it.
-*/
+/**
+ * @brief STARTTLS through a handshake that fails as `_case` says: the client
+ *        ends in QUIT, keeping the kernel's status and the connection's cause,
+ *        and the TLS session it made - if it made one - until close releases
+ *        it.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_breached(
@@ -657,7 +688,7 @@ d_tests_smtp_breached(
 )
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -774,21 +805,23 @@ d_tests_smtp_starttls_failures(
 // it.
 struct dj_tests_smtp_aftermath
 {
-    bool              corrupt;     // the engine fails every read
-    bool              answers;     // the peer answers NOOP...
-    bool              closes;      // ...with its close_notify alone
-    bool              hangs_up;    // it hangs up, when it does not answer
-    bool              resets;      // writes are reset from here on
+    bool               corrupt;     // the engine fails every read
+    bool               answers;     // the peer answers NOOP...
+    bool               closes;      // ...with its close_notify alone
+    bool               hangs_up;    // it hangs up, when it does not answer
+    bool               resets;      // writes are reset from here on
     enum dj_smtp_error status;      // what NOOP reports
     enum dj_tls_error  tls_status;  // what the client keeps
     enum dj_net_error  cause;       // what the reader keeps
 };
 
-/*
-d_tests_smtp_after_upgrade
-  Upgrades a client cleanly, breaks the channel as `_case` says, and sends
-NOOP, which must fail as the case expects.
-*/
+/**
+ * @brief Upgrades a client cleanly, breaks the channel as `_case` says, and
+ *        sends NOOP, which must fail as the case expects.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_after_upgrade(
@@ -796,7 +829,7 @@ d_tests_smtp_after_upgrade(
 )
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -829,19 +862,20 @@ d_tests_smtp_after_upgrade(
     return failed;
 }
 
-/*
-d_tests_smtp_corrupt_hello
-  An engine that fails every read under TLS fails the EHLO that follows the
-handshake: STARTTLS reports TLS, as it would for the handshake itself, the
-client stays where a failed EHLO leaves it, and what EHLO said in plaintext
-is forgotten all the same.
-*/
+/**
+ * @brief An engine that fails every read under TLS fails the EHLO that follows
+ *        the handshake: STARTTLS reports TLS, as it would for the handshake
+ *        itself, the client stays where a failed EHLO leaves it, and what EHLO
+ *        said in plaintext is forgotten all the same.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_corrupt_hello(void)
 {
     struct dj_tests_smtp_world world  = { .peer = NULL };
-    bool                      failed = false;
+    bool                       failed = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -899,7 +933,7 @@ d_tests_smtp_starttls_after(
         { false, true,  true,  false, false, D_SMTP_ERROR_CLOSED,
           D_TLS_OK,              D_NET_OK }
     };
-    static const char* const WHAT[] =
+    static const char* const                    WHAT[]  =
     {
         "a record the engine refuses: TLS, PROTOCOL kept",
         "a peer gone without close_notify: CLOSED, TRUNCATED kept",
@@ -907,6 +941,7 @@ d_tests_smtp_starttls_after(
         "a write the connection resets: CLOSED, the reset kept",
         "the peer's close_notify: CLOSED, and nothing failed"
     };
+
     const char* const TEST   = "dj_smtp_client (after STARTTLS)";
     bool              result = D_TESTS_NET_ASSERT(
                                    d_tests_smtp_corrupt_hello(),
@@ -926,11 +961,15 @@ d_tests_smtp_starttls_after(
     return result;
 }
 
-/*
-d_tests_smtp_failed_session
-  A client TLS session over a peer, failed as asked: by its engine in the
-handshake, or by a peer that stalls.
-*/
+/**
+ * @brief A client TLS session over a peer, failed as asked: by its engine in
+ *        the handshake, or by a peer that stalls.
+ *
+ * @param[in,out] _world      the world.
+ * @param[out]    _session    the session.
+ * @param[in]     _by_engine  whether its engine fails it, not a stalled peer.
+ * @return true when made and failed; false otherwise.
+ */
 static
 bool
 d_tests_smtp_failed_session(
@@ -942,6 +981,7 @@ d_tests_smtp_failed_session(
     const struct dj_pack_text host = { D_TESTS_NET_TOY_SERVER_NAME,
                                       strlen(D_TESTS_NET_TOY_SERVER_NAME) };
 
+    // without the world, no session to fail
     if (!d_tests_smtp_world_open(_world,
                                  D_TLS_ROLE_CLIENT,
                                  true))
@@ -973,13 +1013,19 @@ d_tests_smtp_failed_session(
     return true;
 }
 
-/*
-d_tests_smtp_judged
-  d_smtp_error_from_tls_session over a session failed as asked: `_result` must
-become `_status`, writing `_tls_status` and `_cause` - `_cause` left alone
-when it is the sentinel D_NET_ERROR_ADDRESS_IN_USE - and the call must
-take NULL for both places too.
-*/
+/**
+ * @brief d_smtp_error_from_tls_session over a session failed as asked:
+ *        `_result` must become `_status`, writing `_tls_status` and `_cause` -
+ *        `_cause` left alone when it is the sentinel D_NET_ERROR_ADDRESS_IN_USE
+ *        - and the call must take NULL for both places too.
+ *
+ * @param[in] _by_engine   whether its engine failed it, not a stalled peer.
+ * @param[in] _result      the result given.
+ * @param[in] _status      the result expected.
+ * @param[in] _tls_status  the TLS status expected.
+ * @param[in] _cause       the cause expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_judged(
@@ -994,7 +1040,7 @@ d_tests_smtp_judged(
     struct dj_tls_session      session = { .base = { .vtable = NULL } };
     enum dj_tls_error          status  = D_TLS_OK;
     enum dj_net_error          cause   = D_NET_ERROR_ADDRESS_IN_USE;
-    bool                      judged  = false;
+    bool                       judged  = false;
 
     if (d_tests_smtp_failed_session(&world,
                                     &session,
@@ -1022,12 +1068,13 @@ d_tests_smtp_judged(
     return judged;
 }
 
-/*
-d_tests_smtp_unjudged
-  d_smtp_error_from_tls_session where nothing is judged: no session, and a
-session that has not failed, each leaving the result as given and writing
-nothing.
-*/
+/**
+ * @brief d_smtp_error_from_tls_session where nothing is judged: no session, and
+ *        a session that has not failed, each leaving the result as given and
+ *        writing nothing.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_unjudged(void)
@@ -1038,7 +1085,7 @@ d_tests_smtp_unjudged(void)
     struct dj_tls_session      session = { .base = { .vtable = NULL } };
     enum dj_tls_error          status  = D_TLS_ERROR_STATE;
     enum dj_net_error          cause   = D_NET_ERROR_ADDRESS_IN_USE;
-    bool                      left    = false;
+    bool                       left    = false;
 
     if ( (d_tests_smtp_world_open(&world,
                                   D_TLS_ROLE_CLIENT,
@@ -1124,12 +1171,16 @@ d_tests_smtp_errors_from_tls_session(
     "250-SIZE 10485760\r\n250-8BITMIME\r\n250-ENHANCEDSTATUSCODES\r\n"         \
     "250-SMTPUTF8\r\n"
 
-/*
-d_tests_smtp_server_world
-  A server's world, scripted as a client that says `_plaintext`, answers
-the go-ahead with the toy's hello, and says `_sealed` under TLS once the
-toy's reply has come; NULL for either part leaves it out.
-*/
+/**
+ * @brief A server's world, scripted as a client that says `_plaintext`, answers
+ *        the go-ahead with the toy's hello, and says `_sealed` under TLS once
+ *        the toy's reply has come; NULL for either part leaves it out.
+ *
+ * @param[out] _world      the world.
+ * @param[in]  _plaintext  what the client says first.
+ * @param[in]  _sealed     what it says under TLS.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_smtp_server_world(
@@ -1140,6 +1191,7 @@ d_tests_smtp_server_world(
 {
     char sealed[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
 
+    // what the client says under TLS, sealed as the toy would
     if (_sealed)
     {
         d_tests_net_toy_seal(sealed,
@@ -1162,10 +1214,12 @@ d_tests_smtp_server_world(
                                      sealed)) ) );
 }
 
-/*
-d_tests_smtp_serve_world
-  One session over the world's peer with its settings, AUTH included.
-*/
+/**
+ * @brief One session over the world's peer with its settings, AUTH included.
+ *
+ * @param[in,out] _world  the world.
+ * @return the session's result.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_serve_world(
@@ -1179,12 +1233,14 @@ d_tests_smtp_serve_world(
                               true);
 }
 
-/*
-d_tests_smtp_upgraded_wire
-  What the server must write to a client that upgrades, authenticates,
-sends one message and quits: the plaintext list with STARTTLS, the
-go-ahead, the toy's reply, then sealed the list with AUTH and each reply.
-*/
+/**
+ * @brief What the server must write to a client that upgrades, authenticates,
+ *        sends one message and quits: the plaintext list with STARTTLS, the
+ *        go-ahead, the toy's reply, then sealed the list with AUTH and each
+ *        reply.
+ *
+ * @param[out] _wire  receives the bytes.
+ */
 static
 void
 d_tests_smtp_upgraded_wire(
@@ -1212,18 +1268,19 @@ d_tests_smtp_upgraded_wire(
     return;
 }
 
-/*
-d_tests_smtp_dropped_sealed
-  A client that upgrades, then under TLS makes one error more than the
-server tolerates: the session must end PROTOCOL with a sealed 421, and its
-TLS session, still sound, must say close_notify all the same.
-*/
+/**
+ * @brief A client that upgrades, then under TLS makes one error more than the
+ *        server tolerates: the session must end PROTOCOL with a sealed 421, and
+ *        its TLS session, still sound, must say close_notify all the same.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_dropped_sealed(void)
 {
-    char                      script[256] = { 0 };
-    char                      sealed[96]  = { 0 };
+    char                       script[256] = { 0 };
+    char                       sealed[96]  = { 0 };
     struct dj_smtp_buffer      text        =
     {
         .data     = script,
@@ -1231,7 +1288,7 @@ d_tests_smtp_dropped_sealed(void)
         .length   = 0
     };
     struct dj_tests_smtp_world world       = { .peer = NULL };
-    bool                      dropped     = false;
+    bool                       dropped     = false;
 
     (void)d_smtp_buffer_append_text(&text,
                                     "EHLO c.example\r\n");
@@ -1284,17 +1341,17 @@ d_tests_smtp_starttls_server(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST           =
+    const char* const          TEST           =
         "d_smtp_server_session (STARTTLS)";
     struct dj_tests_smtp_world world          = { .peer = NULL };
-    char                      expected[1024] = { 0 };
+    char                       expected[1024] = { 0 };
     struct dj_smtp_buffer      wire           =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                      result         = true;
+    bool                       result         = true;
 
     if (!D_TESTS_NET_ASSERT(
              d_tests_smtp_server_world(
@@ -1347,12 +1404,16 @@ d_tests_smtp_starttls_server(
     return result;
 }
 
-/*
-d_tests_smtp_refused_upgrade
-  A server session over a client that says `_script` then QUIT, with a
-context unless `_without`: it must end at QUIT, having written `_reply`
-and nothing about STARTTLS in its EHLO list.
-*/
+/**
+ * @brief A server session over a client that says `_script` then QUIT, with a
+ *        context unless `_without`: it must end at QUIT, having written
+ *        `_reply` and nothing about STARTTLS in its EHLO list.
+ *
+ * @param[in] _script   what the client says.
+ * @param[in] _without  whether the server has no context.
+ * @param[in] _reply    the reply expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_upgrade(
@@ -1362,7 +1423,7 @@ d_tests_smtp_refused_upgrade(
 )
 {
     struct dj_tests_smtp_world world   = { .peer = NULL };
-    bool                      refused = false;
+    bool                       refused = false;
 
     if (d_tests_smtp_server_world(&world,
                                   _script,
@@ -1386,22 +1447,24 @@ d_tests_smtp_refused_upgrade(
     return refused;
 }
 
-/*
-d_tests_smtp_sealed_refusal
-  A client that upgrades, then says `_sealed` under TLS and QUIT: the
-session must end at QUIT, having answered something out of sequence with
-a sealed 503.
-*/
+/**
+ * @brief A client that upgrades, then says `_sealed` under TLS and QUIT: the
+ *        session must end at QUIT, having answered something out of sequence
+ *        with a sealed 503.
+ *
+ * @param[in] _sealed  what the client says under TLS.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_sealed_refusal(
     const char* _sealed
 )
 {
-    char                      script[256] = { 0 };
-    char                      sealed[64]  = { 0 };
+    char                       script[256] = { 0 };
+    char                       sealed[64]  = { 0 };
     struct dj_tests_smtp_world world       = { .peer = NULL };
-    bool                      refused     = false;
+    bool                       refused     = false;
 
     d_tests_net_toy_seal(sealed,
                          sizeof(sealed),
@@ -1489,20 +1552,22 @@ struct dj_tests_smtp_server_breach
     enum dj_tls_error  create_status;     // what session_create reports
     enum dj_tls_error  handshake_status;  // a failure the toy reports
     enum dj_tls_error  read_status;       // a failure reads report
-    bool              hello;             // the client says its hello
-    bool              hangs_up;          // it hangs up after its script
-    bool              replies;           // the toy's reply goes out
+    bool               hello;             // the client says its hello
+    bool               hangs_up;          // it hangs up after its script
+    bool               replies;           // the toy's reply goes out
     enum dj_smtp_error status;            // how the session ends
-    int               sessions;          // TLS sessions made, and released
+    int                sessions;          // TLS sessions made, and released
 };
 
-/*
-d_tests_smtp_server_breached
-  A server session whose TLS fails as `_case` says: it must end as the case
-expects, having asked the engine for one TLS session, written nothing after
-the toy's reply, if it got that far, and released the session if it was
-made.
-*/
+/**
+ * @brief A server session whose TLS fails as `_case` says: it must end as the
+ *        case expects, having asked the engine for one TLS session, written
+ *        nothing after the toy's reply, if it got that far, and released the
+ *        session if it was made.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_server_breached(
@@ -1510,15 +1575,15 @@ d_tests_smtp_server_breached(
 )
 {
     struct dj_tests_smtp_world world         = { .peer = NULL };
-    char                      expected[512] = { 0 };
+    char                       expected[512] = { 0 };
     struct dj_smtp_buffer      wire          =
     {
         .data     = expected,
         .capacity = sizeof(expected),
         .length   = 0
     };
-    bool                      failed        = false;
-    const bool                scripted      =
+    bool                       failed        = false;
+    const bool                 scripted      =
         ( (d_tests_smtp_world_open(&world,
                                    D_TLS_ROLE_SERVER,
                                    false))                         &&

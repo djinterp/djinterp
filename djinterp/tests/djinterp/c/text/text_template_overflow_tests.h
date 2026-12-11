@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                              text_template_overflow_tests.h
+* djinterp [text]                                 text_template_overflow_tests.h
 *
 * text_template.c's overflow suite in DTest's C face
 * (modules/test/c/test_suite.h).

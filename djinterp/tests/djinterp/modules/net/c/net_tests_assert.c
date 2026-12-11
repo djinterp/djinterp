@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           net_tests_assert.c
+* djinterp [net]                                              net_tests_assert.c
 *
 * The check net's suites make, in DTest's C face: definitions for
 * net_tests_assert.h.

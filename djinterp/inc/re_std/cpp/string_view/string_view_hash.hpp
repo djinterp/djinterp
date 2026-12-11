@@ -18,11 +18,24 @@
 *   ../functional/hash.hpp for the primary re_std::hash template that
 * these specialise, plus the view aliases from this module.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/string_view_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,21 +47,22 @@ TABLE OF CONTENTS
     ---------------
 */
 
-#ifndef RE_STD_STRING_VIEW_STRING_VIEW_HASH_HPP
-#define RE_STD_STRING_VIEW_STRING_VIEW_HASH_HPP 1
+#ifndef RE_STD_STRING_VIEW_HASH_HPP
+#define RE_STD_STRING_VIEW_HASH_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./basic_string_view.hpp"
-#include "./string_view_typedefs.hpp"
-#include "../functional/hash.hpp"
+#include "./basic_string_view.hpp"     // basic_string_view
+#include "./string_view_typedefs.hpp"  // string_view, wstring_view,
+                                       // u16string_view, u32string_view
+#include "../functional/hash.hpp"      // hash
 
 
 // std (fundamental types only)
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
 namespace re_std
 {
@@ -77,8 +91,7 @@ namespace internal
         for (std::size_t _i = 0; _i < _v.size(); ++_i)
         {
             _h = _h * static_cast<std::size_t>(131u)
-                 + static_cast<std::size_t>(
-                       static_cast<unsigned long>(_v[_i]));
+                 + static_cast<std::size_t>(static_cast<unsigned long>(_v[_i]));
         }
         return _h;
     }
@@ -161,4 +174,4 @@ struct hash<u8string_view>
 
 }  // re_std
 
-#endif  // RE_STD_STRING_VIEW_STRING_VIEW_HASH_HPP
+#endif  // RE_STD_STRING_VIEW_HASH_HPP

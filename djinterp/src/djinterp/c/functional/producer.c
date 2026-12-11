@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                            producer.c
+* djinterp [functional]                                               producer.c
 *
 * TBA
 *

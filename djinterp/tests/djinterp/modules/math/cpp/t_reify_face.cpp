@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                          t_reify_face.cpp
+* djinterp [math]                                               t_reify_face.cpp
 *
 *   Tests for math/expr/reify.hpp, the bridge from a compile-time expression
 * to a term of the run-time language (step 32, 5d), at every level from

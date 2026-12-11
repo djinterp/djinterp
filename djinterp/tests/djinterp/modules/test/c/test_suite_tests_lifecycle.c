@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                test_suite_tests_lifecycle.c
+* djinterp [test]                                   test_suite_tests_lifecycle.c
 *
 * test_suite.h's lifecycle: the listeners and what they are told, the hooks
 * and what their failures do, pausing, a test's time limit after it returns,

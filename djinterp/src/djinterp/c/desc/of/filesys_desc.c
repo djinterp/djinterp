@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              filesys_desc.c
+* djinterp [desc]                                                 filesys_desc.c
 *
 *   desc's describers of filesys's types: a file's status and a directory
 * entry, each read at either width into one wide view that a plan and a
@@ -76,14 +76,14 @@
 // plans set beside their own.
 #define D_FS_DESC_KIND_BIT(kind_) (1u << (kind_))
 
-static const char* const D_FS_DESC_KIND_KEYS[] =
+static const char* const dj_internal_fs_desc_kind_keys[] =
 {
     "unknown", "regular", "directory", "symbolic_link", "character_device",
     "block_device", "fifo", "socket"
 };
 
 // a permission triplet, by its three bits
-static const char* const D_FS_DESC_PERMS[] =
+static const char* const dj_internal_fs_desc_perms[] =
 {
     "---", "--x", "-w-", "-wx", "r--", "r-x", "rw-", "rwx"
 };
@@ -392,17 +392,20 @@ d_internal_fs_desc_status_read(
     {
         case D_FS_DESC_STAT_KIND:
             return d_ostream_value_text(
-                       D_FS_DESC_KIND_KEYS[d_internal_fs_desc_mode_kind(mode)]);
+                       dj_internal_fs_desc_kind_keys[
+                           d_internal_fs_desc_mode_kind(mode)]);
         case D_FS_DESC_STAT_SIZE:
             return d_internal_fs_desc_unsigned(_status->size);
         case D_FS_DESC_STAT_MODE:
             return d_ostream_value_ulong((unsigned long)mode);
         case D_FS_DESC_STAT_OWNER:
-            return d_ostream_value_text(D_FS_DESC_PERMS[(mode >> 6) & 7u]);
+            return d_ostream_value_text(
+                       dj_internal_fs_desc_perms[(mode >> 6) & 7u]);
         case D_FS_DESC_STAT_GROUP:
-            return d_ostream_value_text(D_FS_DESC_PERMS[(mode >> 3) & 7u]);
+            return d_ostream_value_text(
+                       dj_internal_fs_desc_perms[(mode >> 3) & 7u]);
         case D_FS_DESC_STAT_OTHER:
-            return d_ostream_value_text(D_FS_DESC_PERMS[mode & 7u]);
+            return d_ostream_value_text(dj_internal_fs_desc_perms[mode & 7u]);
         case D_FS_DESC_STAT_LINKS:
             return d_ostream_value_ulong((unsigned long)_status->nlink);
         case D_FS_DESC_STAT_UID:
@@ -532,47 +535,47 @@ d_internal_fs_desc_stat32_read(
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
 // the nouns, one a kind
-static const struct dj_desc_op D_FS_DESC_OPS_FILE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_file[] =
     { D_DESC_T("file"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_REGULAR[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_regular[] =
     { D_DESC_T("regular file"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_DIRECTORY[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_directory[] =
     { D_DESC_T("directory"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_LINK[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_link[] =
     { D_DESC_T("symbolic link"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_CHARACTER[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_character[] =
     { D_DESC_T("character device"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_BLOCK[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_block[] =
     { D_DESC_T("block device"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_FIFO[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_fifo[] =
     { D_DESC_T("FIFO"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_SOCKET[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_socket[] =
     { D_DESC_T("socket"), D_DESC_END };
 #if D_DESC_BUILT(LINE, STATE)
-static const struct dj_desc_op D_FS_DESC_OPS_EMPTY[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_empty[] =
     { D_DESC_T("empty"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_BYTES[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_bytes[] =
     { D_DESC_F(D_FS_DESC_STAT_SIZE), D_DESC_T(" byte"), D_DESC_PL,
       D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
-static const struct dj_desc_op D_FS_DESC_OPS_PERMS[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_perms[] =
     { D_DESC_T("Its permissions are "), D_DESC_F(D_FS_DESC_STAT_OWNER),
       D_DESC_F(D_FS_DESC_STAT_GROUP), D_DESC_F(D_FS_DESC_STAT_OTHER),
       D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
-static const struct dj_desc_op D_FS_DESC_OPS_OWNERS[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_owners[] =
     { D_DESC_T("It belongs to user "), D_DESC_F(D_FS_DESC_STAT_UID),
       D_DESC_T(" and group "), D_DESC_F(D_FS_DESC_STAT_GID), D_DESC_T("."),
       D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_STAT_INODE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_stat_inode[] =
     { D_DESC_T("Its inode is "), D_DESC_F(D_FS_DESC_STAT_INODE),
       D_DESC_T(" on device "), D_DESC_F(D_FS_DESC_STAT_DEVICE),
       D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, STATE)
-static const struct dj_desc_op D_FS_DESC_OPS_LINKS[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_links[] =
     { D_DESC_T("It has "), D_DESC_F(D_FS_DESC_STAT_LINKS),
       D_DESC_T(" hard link"), D_DESC_PL, D_DESC_T("."), D_DESC_END };
 #endif
@@ -595,23 +598,23 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
                 D_DESC_SLOT_CONDITION,
                 D_FS_DESC_STAT_IF_EMPTY,
                 0u,
-                D_FS_DESC_OPS_EMPTY),
+                dj_internal_fs_desc_ops_empty),
 #endif
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_UNKNOWN,   D_FS_DESC_OPS_FILE),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_REGULAR,   D_FS_DESC_OPS_REGULAR),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_DIRECTORY, D_FS_DESC_OPS_DIRECTORY),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_LINK,      D_FS_DESC_OPS_LINK),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_CHARACTER, D_FS_DESC_OPS_CHARACTER),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_BLOCK,     D_FS_DESC_OPS_BLOCK),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_FIFO,      D_FS_DESC_OPS_FIFO),
-    D_FS_DESC_NOUN(D_FS_DESC_KIND_SOCKET,    D_FS_DESC_OPS_SOCKET),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_UNKNOWN,   dj_internal_fs_desc_ops_file),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_REGULAR,   dj_internal_fs_desc_ops_regular),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_DIRECTORY, dj_internal_fs_desc_ops_directory),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_LINK,      dj_internal_fs_desc_ops_link),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_CHARACTER, dj_internal_fs_desc_ops_character),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_BLOCK,     dj_internal_fs_desc_ops_block),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_FIFO,      dj_internal_fs_desc_ops_fifo),
+    D_FS_DESC_NOUN(D_FS_DESC_KIND_SOCKET,    dj_internal_fs_desc_ops_socket),
 #if D_DESC_BUILT(LINE, STATE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_STATE,
                 D_DESC_SLOT_WITH,
                 D_FS_DESC_KIND_BIT(D_FS_DESC_KIND_REGULAR),
                 D_FS_DESC_STAT_IF_EMPTY,
-                D_FS_DESC_OPS_BYTES),
+                dj_internal_fs_desc_ops_bytes),
 #endif
 #if D_DESC_BUILT(SENTENCE, POLICY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -619,7 +622,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_FS_DESC_OPS_PERMS),
+                dj_internal_fs_desc_ops_perms),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -627,7 +630,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_FS_DESC_OPS_OWNERS),
+                dj_internal_fs_desc_ops_owners),
 #endif
 #if D_DESC_BUILT(DETAILED, STATE)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -635,7 +638,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
                 D_DESC_SLOT_REMARK,
                 0u,
                 0u,
-                D_FS_DESC_OPS_LINKS),
+                dj_internal_fs_desc_ops_links),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -643,7 +646,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_stat_units[] =
                 D_DESC_SLOT_REMARK,
                 D_FS_DESC_STAT_IF_INODE,
                 0u,
-                D_FS_DESC_OPS_STAT_INODE),
+                dj_internal_fs_desc_ops_stat_inode),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -811,8 +814,8 @@ d_internal_fs_desc_entry_read(
                        : d_ostream_value_none();
         case D_FS_DESC_ENTRY_KIND:
             return d_ostream_value_text(
-                       D_FS_DESC_KIND_KEYS[d_internal_fs_desc_entry_kind(
-                                               _entry->type)]);
+                       dj_internal_fs_desc_kind_keys[
+                           d_internal_fs_desc_entry_kind(_entry->type)]);
         case D_FS_DESC_ENTRY_INODE:
             return d_internal_fs_desc_unsigned(_entry->ino);
         default:
@@ -915,32 +918,32 @@ d_internal_fs_desc_dirent32_read(
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-static const struct dj_desc_op D_FS_DESC_OPS_ENTRY[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_entry[] =
     { D_DESC_T("directory entry"), D_DESC_END };
 #if D_DESC_BUILT(LINE, IDENTITY)
-static const struct dj_desc_op D_FS_DESC_OPS_NAMED[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_named[] =
     { D_DESC_T("named "), D_DESC_F(D_FS_DESC_ENTRY_NAME), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, TYPE)
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_UNKNOWN[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_unknown[] =
     { D_DESC_T("Its kind is not known."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_REGULAR[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_regular[] =
     { D_DESC_T("It names a regular file."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_DIRECTORY[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_directory[] =
     { D_DESC_T("It names a directory."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_LINK[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_link[] =
     { D_DESC_T("It names a symbolic link."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_CHARACTER[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_character[] =
     { D_DESC_T("It names a character device."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_BLOCK[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_block[] =
     { D_DESC_T("It names a block device."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_FIFO[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_fifo[] =
     { D_DESC_T("It names a FIFO."), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NAMES_SOCKET[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_names_socket[] =
     { D_DESC_T("It names a socket."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
-static const struct dj_desc_op D_FS_DESC_OPS_ENTRY_INODE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_entry_inode[] =
     { D_DESC_T("Its inode is "), D_DESC_F(D_FS_DESC_ENTRY_INODE),
       D_DESC_T("."), D_DESC_END };
 #endif
@@ -962,26 +965,29 @@ static const struct dj_desc_unit dj_internal_fs_desc_entry_units[] =
                 D_DESC_SLOT_NOUN,
                 0u,
                 0u,
-                D_FS_DESC_OPS_ENTRY),
+                dj_internal_fs_desc_ops_entry),
 #if D_DESC_BUILT(LINE, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_IDENTITY,
                 D_DESC_SLOT_COMPLEMENT,
                 D_FS_DESC_ENTRY_IF_NAMED,
                 0u,
-                D_FS_DESC_OPS_NAMED),
+                dj_internal_fs_desc_ops_named),
 #endif
 #if D_DESC_BUILT(SENTENCE, TYPE)
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_UNKNOWN, D_FS_DESC_OPS_NAMES_UNKNOWN),
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_REGULAR, D_FS_DESC_OPS_NAMES_REGULAR),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_UNKNOWN,
+                    dj_internal_fs_desc_ops_names_unknown),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_REGULAR,
+                    dj_internal_fs_desc_ops_names_regular),
     D_FS_DESC_NAMES(D_FS_DESC_KIND_DIRECTORY,
-                    D_FS_DESC_OPS_NAMES_DIRECTORY),
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_LINK, D_FS_DESC_OPS_NAMES_LINK),
+                    dj_internal_fs_desc_ops_names_directory),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_LINK, dj_internal_fs_desc_ops_names_link),
     D_FS_DESC_NAMES(D_FS_DESC_KIND_CHARACTER,
-                    D_FS_DESC_OPS_NAMES_CHARACTER),
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_BLOCK, D_FS_DESC_OPS_NAMES_BLOCK),
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_FIFO, D_FS_DESC_OPS_NAMES_FIFO),
-    D_FS_DESC_NAMES(D_FS_DESC_KIND_SOCKET, D_FS_DESC_OPS_NAMES_SOCKET),
+                    dj_internal_fs_desc_ops_names_character),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_BLOCK, dj_internal_fs_desc_ops_names_block),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_FIFO, dj_internal_fs_desc_ops_names_fifo),
+    D_FS_DESC_NAMES(D_FS_DESC_KIND_SOCKET,
+                    dj_internal_fs_desc_ops_names_socket),
 #endif
 #if D_DESC_BUILT(DETAILED, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_DETAILED,
@@ -989,7 +995,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_entry_units[] =
                 D_DESC_SLOT_REMARK,
                 D_FS_DESC_ENTRY_IF_INODE,
                 0u,
-                D_FS_DESC_OPS_ENTRY_INODE),
+                dj_internal_fs_desc_ops_entry_inode),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
@@ -1086,7 +1092,7 @@ const struct dj_desc_type dj_desc_type_dj_dirent32_t =
 #define D_FS_DESC_NOTICE_IF_CODE  (1u << 8)
 
 // the levels' words, enum dj_file_notify_level's order
-static const char* const D_FS_DESC_LEVEL_KEYS[] =
+static const char* const dj_internal_fs_desc_level_keys[] =
 {
     "none", "error", "warning", "info", "trace"
 };
@@ -1167,7 +1173,8 @@ d_internal_fs_desc_notice_read(
     {
         case D_FS_DESC_NOTICE_LEVEL:
             return d_ostream_value_text(
-                       D_FS_DESC_LEVEL_KEYS[d_internal_fs_desc_level(notice)]);
+                       dj_internal_fs_desc_level_keys[
+                           d_internal_fs_desc_level(notice)]);
         case D_FS_DESC_NOTICE_FUNCTION:
             return d_ostream_value_text(notice->function);
         case D_FS_DESC_NOTICE_PATH:
@@ -1182,32 +1189,32 @@ d_internal_fs_desc_notice_read(
 }
 
 #if D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS
-static const struct dj_desc_op D_FS_DESC_OPS_NOTICE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_notice[] =
     { D_DESC_T("filesys notice"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_ERROR[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_error[] =
     { D_DESC_T("filesys error"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_WARNING[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_warning[] =
     { D_DESC_T("filesys warning"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_NOTE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_note[] =
     { D_DESC_T("filesys note"), D_DESC_END };
-static const struct dj_desc_op D_FS_DESC_OPS_TRACE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_trace[] =
     { D_DESC_T("filesys trace"), D_DESC_END };
 #if D_DESC_BUILT(LINE, PROVENANCE)
-static const struct dj_desc_op D_FS_DESC_OPS_FROM[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_from[] =
     { D_DESC_T("from "), D_DESC_F(D_FS_DESC_NOTICE_FUNCTION), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
-static const struct dj_desc_op D_FS_DESC_OPS_SAYS[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_says[] =
     { D_DESC_T("It says \""), D_DESC_F(D_FS_DESC_NOTICE_MESSAGE),
       D_DESC_T("\"."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
-static const struct dj_desc_op D_FS_DESC_OPS_PATH[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_path[] =
     { D_DESC_T("Its path is "), D_DESC_F(D_FS_DESC_NOTICE_PATH),
       D_DESC_T("."), D_DESC_END };
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
-static const struct dj_desc_op D_FS_DESC_OPS_CODE[] =
+static const struct dj_desc_op dj_internal_fs_desc_ops_code[] =
     { D_DESC_T("Its error code is "), D_DESC_F(D_FS_DESC_NOTICE_ERROR),
       D_DESC_T("."), D_DESC_END };
 #endif
@@ -1224,18 +1231,18 @@ static const struct dj_desc_op D_FS_DESC_OPS_CODE[] =
 
 static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
 {
-    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_NONE,  D_FS_DESC_OPS_NOTICE),
-    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_ERROR, D_FS_DESC_OPS_ERROR),
-    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_WARN,  D_FS_DESC_OPS_WARNING),
-    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_INFO,  D_FS_DESC_OPS_NOTE),
-    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_TRACE, D_FS_DESC_OPS_TRACE),
+    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_NONE,  dj_internal_fs_desc_ops_notice),
+    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_ERROR, dj_internal_fs_desc_ops_error),
+    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_WARN,  dj_internal_fs_desc_ops_warning),
+    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_INFO,  dj_internal_fs_desc_ops_note),
+    D_FS_DESC_LEVEL_NOUN(D_FILE_NOTIFY_TRACE, dj_internal_fs_desc_ops_trace),
 #if D_DESC_BUILT(LINE, PROVENANCE)
     D_DESC_UNIT(D_DESC_RING_LINE,
                 D_DESC_LAYER_PROVENANCE,
                 D_DESC_SLOT_COMPLEMENT,
                 D_FS_DESC_NOTICE_IF_FUNCTION,
                 0u,
-                D_FS_DESC_OPS_FROM),
+                dj_internal_fs_desc_ops_from),
 #endif
 #if D_DESC_BUILT(SENTENCE, STATE)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1243,7 +1250,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
                 D_DESC_SLOT_REMARK,
                 D_FS_DESC_NOTICE_IF_MESSAGE,
                 0u,
-                D_FS_DESC_OPS_SAYS),
+                dj_internal_fs_desc_ops_says),
 #endif
 #if D_DESC_BUILT(SENTENCE, IDENTITY)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1251,7 +1258,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
                 D_DESC_SLOT_REMARK,
                 D_FS_DESC_NOTICE_IF_PATH,
                 0u,
-                D_FS_DESC_OPS_PATH),
+                dj_internal_fs_desc_ops_path),
 #endif
 #if D_DESC_BUILT(SENTENCE, HEALTH)
     D_DESC_UNIT(D_DESC_RING_SENTENCE,
@@ -1259,7 +1266,7 @@ static const struct dj_desc_unit dj_internal_fs_desc_notice_units[] =
                 D_DESC_SLOT_REMARK,
                 D_FS_DESC_NOTICE_IF_CODE,
                 0u,
-                D_FS_DESC_OPS_CODE),
+                dj_internal_fs_desc_ops_code),
 #endif
 };
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS

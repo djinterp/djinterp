@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       lmtp.h
+* djinterp [net]                                                          lmtp.h
 *
 * djinterp LMTP (RFC 2033).
 *   Umbrella header for LMTP, the Local Mail Transfer Protocol, by which a

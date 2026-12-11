@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                                dynload.h
+* djinterp [dynload]                                                   dynload.h
 *
 *   Loading signed djinterp modules at run time, and unloading them. A
 * loader (struct dj_dynload) holds a program's trusted keys, the directories

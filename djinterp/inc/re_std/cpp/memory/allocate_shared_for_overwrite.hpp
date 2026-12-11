@@ -9,11 +9,25 @@
 * between default-init and value-init. This file pairs that semantic
 * with allocator-supplied storage.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cb_t, re_std::cb_traits and
+* re_std::byte_traits, part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/allocate_shared_for_overwrite.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATE_SHARED_FOR_OVERWRITE_HPP
@@ -25,18 +39,20 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <new>
+    #include <cstddef>  // size_t
+    #include <new>      // placement new
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/allocator_traits.hpp"
-    #include "re_std/cpp/memory/sp_control_block.hpp"
-    #include "re_std/cpp/memory/make_shared.hpp"                        // for array_extent
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_bounded_array.hpp"
-    #include "re_std/cpp/type_traits/is_unbounded_array.hpp"
-    #include "re_std/cpp/type_traits/remove_extent.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr, cb_t, cb_traits
+    #include "./allocator_traits.hpp"  // allocator_traits, rebind_alloc
+    #include "./sp_control_block.hpp"  // sp_cb_alloc_inplace,
+                                       // sp_for_overwrite_t,
+                                       // sp_cb_alloc_inplace_array
+    #include "./make_shared.hpp"                        // for array_extent
+    #include "../type_traits/enable_if.hpp"  // enable_if
+    #include "../type_traits/is_array.hpp"  // is_array
+    #include "../type_traits/is_bounded_array.hpp"  // is_bounded_array
+    #include "../type_traits/is_unbounded_array.hpp"  // is_unbounded_array
+    #include "../type_traits/remove_extent.hpp"  // remove_extent
 
 
 namespace re_std
@@ -122,6 +138,7 @@ allocate_shared_for_overwrite(const Alloc& _alloc, std::size_t _n)
             {
                 _cb->~cb_t();
             }
+
             byte_traits::deallocate(_ba, _mem, _bytes);
             throw;
         }

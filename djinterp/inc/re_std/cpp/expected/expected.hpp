@@ -48,11 +48,26 @@
 *     in_place.hpp                 - in_place_t tag
 *     plus assorted type_traits granular headers (see includes)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::expected, re_std::error_type,
+* re_std::unexpected_type and re_std::emplace, part of re_std's <expected>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/expected/expected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -71,8 +86,8 @@ III.  THE C++98 TIER  — both classes below C++11
       ------------------------------------------
 */
 
-#ifndef RE_STD_EXPECTED_EXPECTED_HPP
-#define RE_STD_EXPECTED_EXPECTED_HPP 1
+#ifndef RE_STD_EXPECTED_HPP
+#define RE_STD_EXPECTED_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -83,26 +98,26 @@ III.  THE C++98 TIER  — both classes below C++11
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <initializer_list>
-#include <new>              // placement new
-#include <utility>          // std::declval (used in trailing return types)
+#include <initializer_list>  // initializer_list
+#include <new>               // placement new
+#include <utility>           // std::declval (used in trailing return types)
 
-#include "./unexpect.hpp"
-#include "./bad_expected_access.hpp"
-#include "./unexpected.hpp"
+#include "./unexpect.hpp"             // unexpect, unexpect_t
+#include "./bad_expected_access.hpp"  // bad_expected_access
+#include "./unexpected.hpp"           // unexpected, error_type, swap
 
-#include "../optional/in_place.hpp"
+#include "../optional/in_place.hpp"  // in_place, in_place_t
 
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/is_void.hpp"
-#include "../type_traits/is_constructible.hpp"
-#include "../type_traits/is_convertible.hpp"
-#include "../type_traits/is_nothrow_move_constructible.hpp"
-#include "../type_traits/is_nothrow_copy_constructible.hpp"
-#include "../type_traits/is_default_constructible.hpp"
-#include "../type_traits/decay.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "../type_traits/enable_if.hpp"         // enable_if
+#include "../type_traits/is_same.hpp"           // is_same
+#include "../type_traits/is_void.hpp"           // is_void
+#include "../type_traits/is_constructible.hpp"  // is_constructible
+#include "../type_traits/is_convertible.hpp"    // is_convertible
+#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+#include "../type_traits/is_nothrow_copy_constructible.hpp"  // is_nothrow_copy_constructible
+#include "../type_traits/is_default_constructible.hpp"  // is_default_constructible
+#include "../type_traits/decay.hpp"             // decay, U
+#include "../type_traits/remove_cv.hpp"         // remove_cv
 
 
 // ===========================================================================
@@ -169,9 +184,8 @@ public:
 
     // (3) move ctor
     RE_STD_CONSTEXPR_CPP20 expected(expected&& _other)
-        RE_STD_NOEXCEPT_IF(
-            re_std::is_nothrow_move_constructible<T>::value &&
-            re_std::is_nothrow_move_constructible<E>::value)
+        RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                           re_std::is_nothrow_move_constructible<E>::value)
         : m_storage(), m_has_value(_other.m_has_value)
     {
         if (_other.m_has_value)
@@ -320,6 +334,7 @@ public:
                     E(_other.m_storage.m_err);
             }
         }
+
         return *this;
     }
 
@@ -328,9 +343,8 @@ public:
     operator=(
         expected&& _other
     )
-    RE_STD_NOEXCEPT_IF(
-        re_std::is_nothrow_move_constructible<T>::value &&
-        re_std::is_nothrow_move_constructible<E>::value)
+    RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
+                       re_std::is_nothrow_move_constructible<E>::value)
     {
         if (this != &_other)
         {
@@ -347,6 +361,7 @@ public:
                     E(static_cast<E&&>(_other.m_storage.m_err));
             }
         }
+
         return *this;
     }
 
@@ -535,6 +550,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return m_storage.m_val;
     }
 
@@ -544,6 +560,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return m_storage.m_val;
     }
 
@@ -553,6 +570,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return static_cast<T&&>(m_storage.m_val);
     }
 
@@ -562,6 +580,7 @@ public:
         {
             _throw_bad_access();
         }
+
         return static_cast<T const&&>(m_storage.m_val);
     }
 
@@ -964,6 +983,7 @@ public:
                     E(_other.m_storage.m_err);
             }
         }
+
         return *this;
     }
 
@@ -983,6 +1003,7 @@ public:
                     E(static_cast<E&&>(_other.m_storage.m_err));
             }
         }
+
         return *this;
     }
 
@@ -1254,11 +1275,11 @@ private:
 #include <cstdlib>    // std::abort, where exceptions are off
 #include <new>        // placement new
 // re_std
-#include "./unexpect.hpp"
-#include "./bad_expected_access.hpp"
-#include "./unexpected.hpp"
-#include "../type_traits/alignment_of.hpp"
-#include "../type_traits/conditional.hpp"
+#include "./unexpect.hpp"                   // unexpect, unexpect_t
+#include "./bad_expected_access.hpp"        // bad_expected_access
+#include "./unexpected.hpp"                 // unexpected, error_type, swap
+#include "../type_traits/alignment_of.hpp"  // alignment_of
+#include "../type_traits/conditional.hpp"   // conditional
 
 
 namespace re_std
@@ -1925,8 +1946,7 @@ private:
     const E*
     m_error() const RE_STD_NOEXCEPT
     {
-        return static_cast<const E*>(
-                   static_cast<const void*>(m_storage.bytes));
+        return static_cast<const E*>(static_cast<const void*>(m_storage.bytes));
     }
 
     // m_destroy -- ends the error's lifetime, if one lives
@@ -1953,4 +1973,4 @@ private:
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
-#endif  // RE_STD_EXPECTED_EXPECTED_HPP
+#endif  // RE_STD_EXPECTED_HPP

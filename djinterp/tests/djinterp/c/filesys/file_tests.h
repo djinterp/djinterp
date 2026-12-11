@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                             file_tests.h
+* djinterp [filesys]                                                file_tests.h
 *
 *   Unit tests for the djinterp fs subframework (c/filesys/file_*), written in
 * DTest's C face (modules/test/c/test_suite.h). The C modules are exercised

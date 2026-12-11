@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dmsvs_doc.c
+* djinterp [tools]                                                   dmsvs_doc.c
 *
 * A Visual Studio file held for change: see dmsvs_doc.h.
 *   Every change is one splice, read again whole. Handles follow the
@@ -13,7 +13,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs_doc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs_doc.h"  // corresponding header
 // std
@@ -25,25 +25,26 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
+
 // dj_msvs_doc
 //   struct: the text, owned; its records; for each element its handle, and
 //   for each handle ever given its element or D_MSVS_NONE.
 struct dj_msvs_doc
 {
-    char*            path;
-    char*            text;
-    size_t           length;
+    char*             path;
+    char*             text;
+    size_t            length;
     enum dj_msvs_kind kind;
     struct dj_msvs    records;
-    size_t*          handles;
-    size_t*          places;
-    size_t           place_count;
-    size_t           place_capacity;
-    size_t           changes;
-    char             problem[320];
+    size_t*           handles;
+    size_t*           places;
+    size_t            place_count;
+    size_t            place_capacity;
+    size_t            changes;
+    char              problem[320];
 };
 
-// d_internal_attribute
+// dj_internal_attribute
 //   struct: one attribute of a tag: the bytes from the space before its name
 //   to past its closing quote, its name, its value raw, and its quote.
 struct dj_internal_attribute
@@ -62,27 +63,38 @@ struct dj_internal_attribute
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_internal_say
-  Records why a change failed.
-*/
+/**
+ * @brief Records why a change failed.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _why  why.
+ * @return false, always.
+ */
 static
-bool d_internal_say(
+bool
+d_internal_say(
     struct dj_msvs_doc* _doc,
     const char*         _why
 )
 {
-    (void)snprintf(_doc->problem, sizeof(_doc->problem), "%s", _why);
+    (void)snprintf(_doc->problem,
+                   sizeof(_doc->problem),
+                   "%s",
+                   _why);
 
     return false;
 }
 
-/*
-d_internal_copy
-  A string of its own.
-*/
+/**
+ * @brief Copies a run of bytes into a string of its own.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -94,7 +106,9 @@ char* d_internal_copy(
     {
         if (_length > 0u)
         {
-            memcpy(copy, _text, _length);
+            memcpy(copy,
+                   _text,
+                   _length);
         }
 
         copy[_length] = '\0';
@@ -103,12 +117,15 @@ char* d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_is_space
-  XML's white space.
-*/
+/**
+ * @brief Whether a byte is XML's white space.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_space(
+bool
+d_internal_is_space(
     char _byte
 )
 {
@@ -118,12 +135,19 @@ bool d_internal_is_space(
              (_byte == '\n') );
 }
 
-/*
-d_internal_give_handles
-  Gives each element from `_from` to `_to` a handle never given before.
-*/
+/**
+ * @brief Gives each element from `_from` to `_to` a handle never given before.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in,out] _handles  each element's handle; given those from `_from` to
+ *                          `_to`.
+ * @param[in]     _from     the first element.
+ * @param[in]     _to       the element past the last.
+ * @return true when given; false when the handles run out.
+ */
 static
-bool d_internal_give_handles(
+bool
+d_internal_give_handles(
     struct dj_msvs_doc* _doc,
     size_t*             _handles,
     size_t              _from,
@@ -158,12 +182,19 @@ bool d_internal_give_handles(
     return true;
 }
 
-/*
-d_internal_new
-  A document owning a text, read as the kind its path names.
-*/
+/**
+ * @brief A document owning a text, read as the kind its path names.
+ *
+ * @param[in]     _path      where it will be saved; its name gives its kind.
+ * @param[in,out] _text      the text, taken: freed on failure.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @param[out]    _problem   receives why the text does not read.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return the document; NULL, the text freed, when it does not read.
+ */
 static
-struct dj_msvs_doc* d_internal_new(
+struct dj_msvs_doc*
+d_internal_new(
     const char* _path,
     char*       _text,
     size_t      _length,
@@ -177,21 +208,30 @@ struct dj_msvs_doc* d_internal_new(
     if (!doc)
     {
         free(_text);
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
 
-    memset(doc, 0, sizeof(*doc));
+    memset(doc,
+           0,
+           sizeof(*doc));
     doc->text   = _text;
     doc->length = _length;
     doc->kind   = d_msvs_kind_of(_path);
-    doc->path   = d_internal_copy(_path, strlen(_path));
+    doc->path   = d_internal_copy(_path,
+                                  strlen(_path));
 
     // the text must read as the kind its path names
-    const bool ok = (doc->path != NULL) &&
-                    (d_msvs_read(&doc->records, doc->text, doc->length,
-                                 doc->kind, _problem, _capacity));
+    const bool ok = ( (doc->path != NULL)      &&
+                      (d_msvs_read(&doc->records,
+                                   doc->text,
+                                   doc->length,
+                                   doc->kind,
+                                   _problem,
+                                   _capacity)) );
 
     // a text that does not read makes no document
     if (!ok)
@@ -217,10 +257,14 @@ struct dj_msvs_doc* d_internal_new(
     // a list that is not there is memory run out
     if ( (!doc->handles) ||
          (!doc->places) ||
-         (!d_internal_give_handles(doc, doc->handles, 0u,
+         (!d_internal_give_handles(doc,
+                                   doc->handles,
+                                   0u,
                                    doc->records.element_count)) )
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
         d_msvs_doc_free(doc);
 
         return NULL;
@@ -238,32 +282,41 @@ struct dj_msvs_doc* d_internal_new(
 d_msvs_doc_read
   The file's text, read whole.
 */
-struct dj_msvs_doc* d_msvs_doc_read(
+struct dj_msvs_doc*
+d_msvs_doc_read(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 )
 {
     size_t length = 0;
-    char*  text   = (_path) ? d_text_read(_path, &length) : NULL;
+    char*  text   = (_path) ? d_text_read(_path,
+                                          &length) : NULL;
 
     // a file that cannot be read makes no document
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "cannot read: %s",
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot read: %s",
                        (_path) ? _path : "(none)");
 
         return NULL;
     }
 
-    return d_internal_new(_path, text, length, _problem, _capacity);
+    return d_internal_new(_path,
+                          text,
+                          length,
+                          _problem,
+                          _capacity);
 }
 
 /*
 d_msvs_doc_make
   A copy of the text, read as if from the path.
 */
-struct dj_msvs_doc* d_msvs_doc_make(
+struct dj_msvs_doc*
+d_msvs_doc_make(
     const char* _path,
     const char* _text,
     size_t      _length,
@@ -275,28 +328,38 @@ struct dj_msvs_doc* d_msvs_doc_make(
     if ( (!_path) ||
          (!_text) )
     {
-        (void)snprintf(_problem, _capacity, "no path or no text");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "no path or no text");
 
         return NULL;
     }
 
-    char* const text = d_internal_copy(_text, _length);
+    char* const text = d_internal_copy(_text,
+                                       _length);
 
     if (!text)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return NULL;
     }
 
-    return d_internal_new(_path, text, _length, _problem, _capacity);
+    return d_internal_new(_path,
+                          text,
+                          _length,
+                          _problem,
+                          _capacity);
 }
 
 /*
 d_msvs_doc_free
   The records, the text, and the document.
 */
-void d_msvs_doc_free(
+void
+d_msvs_doc_free(
     struct dj_msvs_doc* _doc
 )
 {
@@ -317,24 +380,33 @@ void d_msvs_doc_free(
 }
 
 /*
-d_msvs_doc_records, d_msvs_doc_path, d_msvs_doc_kind, d_msvs_doc_changes,
-d_msvs_doc_problem
-  What the document holds.
+d_msvs_doc_records
+  The records read with the last change.
 */
-const struct dj_msvs* d_msvs_doc_records(
+const struct dj_msvs*
+d_msvs_doc_records(
     const struct dj_msvs_doc* _doc
 )
 {
     return (_doc) ? &_doc->records : NULL;
 }
 
-const char* d_msvs_doc_path(
+/*
+d_msvs_doc_path
+  Kept as it was given.
+*/
+const char*
+d_msvs_doc_path(
     const struct dj_msvs_doc* _doc
 )
 {
     return (_doc) ? _doc->path : NULL;
 }
 
+/*
+d_msvs_doc_kind
+  The kind the records were read as.
+*/
 enum dj_msvs_kind
 d_msvs_doc_kind(
     const struct dj_msvs_doc* _doc
@@ -343,14 +415,24 @@ d_msvs_doc_kind(
     return (_doc) ? _doc->records.kind : D_MSVS_OTHER;
 }
 
-size_t d_msvs_doc_changes(
+/*
+d_msvs_doc_changes
+  Counted as each change is kept, and reset by a save.
+*/
+size_t
+d_msvs_doc_changes(
     const struct dj_msvs_doc* _doc
 )
 {
     return (_doc) ? _doc->changes : 0u;
 }
 
-const char* d_msvs_doc_problem(
+/*
+d_msvs_doc_problem
+  Written by the last change or save that failed.
+*/
+const char*
+d_msvs_doc_problem(
     const struct dj_msvs_doc* _doc
 )
 {
@@ -366,7 +448,8 @@ const char* d_msvs_doc_problem(
 d_msvs_doc_handle
   The handle kept for the index.
 */
-size_t d_msvs_doc_handle(
+size_t
+d_msvs_doc_handle(
     const struct dj_msvs_doc* _doc,
     size_t                    _element
 )
@@ -385,7 +468,8 @@ size_t d_msvs_doc_handle(
 d_msvs_doc_element
   The index kept for the handle.
 */
-size_t d_msvs_doc_element(
+size_t
+d_msvs_doc_element(
     const struct dj_msvs_doc* _doc,
     size_t                    _handle
 )
@@ -401,12 +485,18 @@ size_t d_msvs_doc_element(
     return _doc->places[_handle];
 }
 
-/*
-d_internal_same_name
-  Whether two elements, one of each reading, have one name.
-*/
+/**
+ * @brief Whether two elements, one of each reading, have one name.
+ *
+ * @param[in] _old          the one reading.
+ * @param[in] _old_element  its element's index.
+ * @param[in] _new          the other.
+ * @param[in] _new_element  its element's index.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_same_name(
+bool
+d_internal_same_name(
     const struct dj_msvs* _old,
     size_t                _old_element,
     const struct dj_msvs* _new,
@@ -417,18 +507,27 @@ bool d_internal_same_name(
     const struct dj_msvs_element* const now = &_new->elements[_new_element];
 
     return ( (old->name_length == now->name_length) &&
-             (memcmp(&_old->text[old->name], &_new->text[now->name],
+             (memcmp(&_old->text[old->name],
+                     &_new->text[now->name],
                      old->name_length) == 0) );
 }
 
-/*
-d_internal_follow
-  Carries the handles from one reading to the next, across a splice of the
-bytes from `_start` to `_end`: before it, an element keeps its index; in it,
-it is gone; after it, it moves by what the splice added less what it took.
-*/
+/**
+ * @brief Carries the handles from one reading to the next, across a splice of
+ *        the bytes from `_start` to `_end`: before it, an element keeps its
+ *        index; in it, it is gone; after it, it moves by what the splice added
+ *        less what it took.
+ *
+ * @param[in,out] _doc    the document; its handles carried.
+ * @param[in]     _old    the reading before.
+ * @param[in]     _new    the reading after.
+ * @param[in]     _start  the splice's start.
+ * @param[in]     _end    its end.
+ * @return true when carried; false when memory runs out.
+ */
 static
-bool d_internal_follow(
+bool
+d_internal_follow(
     struct dj_msvs_doc*   _doc,
     const struct dj_msvs* _old,
     const struct dj_msvs* _new,
@@ -474,25 +573,33 @@ bool d_internal_follow(
     }
 
     // an element before the splice is where it was
-    for (size_t at = 0; (sound) && (at < before); ++at)
+    for (size_t at = 0; ( (sound)       &&
+                          (at < before) ); ++at)
     {
         handles[at]               = _doc->handles[at];
         _doc->places[handles[at]] = at;
     }
 
     // one after it has moved by what the splice added less what it took
-    for (size_t at = 0; (sound) && (at < after); ++at)
+    for (size_t at = 0; ( (sound)      &&
+                          (at < after) ); ++at)
     {
         const size_t old = before + inside + at;
         const size_t now = before + added + at;
 
         // an element moved is the same element only by the same name
-        if (d_internal_same_name(_old, old, _new, now))
+        if (d_internal_same_name(_old,
+                                 old,
+                                 _new,
+                                 now))
         {
             handles[now]               = _doc->handles[old];
             _doc->places[handles[now]] = now;
         }
-        else if (!d_internal_give_handles(_doc, handles, now, now + 1u))
+        else if (!d_internal_give_handles(_doc,
+                                          handles,
+                                          now,
+                                          now + 1u))
         {
             free(handles);
 
@@ -503,9 +610,13 @@ bool d_internal_follow(
     // what the splice made is new, and so is everything when the count
     // will not add up
     const bool given = (sound)
-                     ? d_internal_give_handles(_doc, handles, before,
+                     ? d_internal_give_handles(_doc,
+                                               handles,
+                                               before,
                                                before + added)
-                     : d_internal_give_handles(_doc, handles, 0u,
+                     : d_internal_give_handles(_doc,
+                                               handles,
+                                               0u,
                                                _new->element_count);
 
     if (!given)
@@ -530,7 +641,8 @@ bool d_internal_follow(
 d_msvs_doc_splice
   Builds the new text, reads it, and keeps it only if it reads whole.
 */
-bool d_msvs_doc_splice(
+bool
+d_msvs_doc_splice(
     struct dj_msvs_doc* _doc,
     size_t              _start,
     size_t              _end,
@@ -545,11 +657,13 @@ bool d_msvs_doc_splice(
     }
 
     // the change must lie within the file
-    if ( (_start > _end) ||
+    if ( (_start > _end)       ||
          (_end > _doc->length) ||
-         ( (!_text) && (_length > 0u) ) )
+         ( (!_text)       &&
+           (_length > 0u) ) )
     {
-        return d_internal_say(_doc, "a change outside the file");
+        return d_internal_say(_doc,
+                              "a change outside the file");
     }
 
     const size_t length = _doc->length - (_end - _start) + _length;
@@ -557,29 +671,42 @@ bool d_msvs_doc_splice(
 
     if (!text)
     {
-        return d_internal_say(_doc, "out of memory");
+        return d_internal_say(_doc,
+                              "out of memory");
     }
 
-    memcpy(text, _doc->text, _start);
+    memcpy(text,
+           _doc->text,
+           _start);
 
     // an insertion of nothing has nothing to copy
     if (_length > 0u)
     {
-        memcpy(&text[_start], _text, _length);
+        memcpy(&text[_start],
+               _text,
+               _length);
     }
 
-    memcpy(&text[_start + _length], &_doc->text[_end], _doc->length - _end);
+    memcpy(&text[_start + _length],
+           &_doc->text[_end],
+           _doc->length - _end);
     text[length] = '\0';
 
-    struct dj_msvs records;
-    char          why[256];
+    struct dj_msvs records  = {0};
+    char           why[256] = {0};
 
     // the new text must read whole, as the kind the file is
-    if (!d_msvs_read(&records, text, length, _doc->kind, why, sizeof(why)))
+    if (!d_msvs_read(&records,
+                     text,
+                     length,
+                     _doc->kind,
+                     why,
+                     sizeof(why)))
     {
         d_msvs_release(&records);
         free(text);
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
                        "the change would leave the file unreadable: %s",
                        why);
 
@@ -587,12 +714,17 @@ bool d_msvs_doc_splice(
     }
 
     // the handles follow their elements into the new reading
-    if (!d_internal_follow(_doc, &_doc->records, &records, _start, _end))
+    if (!d_internal_follow(_doc,
+                           &_doc->records,
+                           &records,
+                           _start,
+                           _end))
     {
         d_msvs_release(&records);
         free(text);
 
-        return d_internal_say(_doc, "out of memory");
+        return d_internal_say(_doc,
+                              "out of memory");
     }
 
     d_msvs_release(&_doc->records);
@@ -606,12 +738,17 @@ bool d_msvs_doc_splice(
     return true;
 }
 
-/*
-d_internal_element_of
-  An element of the document by its index, or NULL with the failure said.
-*/
+/**
+ * @brief An element of the document by its index, or NULL with the failure
+ *        said.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _element  the element's index.
+ * @return the element; NULL, the failure said, when there is none.
+ */
 static
-const struct dj_msvs_element* d_internal_element_of(
+const struct dj_msvs_element*
+d_internal_element_of(
     struct dj_msvs_doc* _doc,
     size_t              _element
 )
@@ -620,7 +757,8 @@ const struct dj_msvs_element* d_internal_element_of(
     if ( (!_doc->records.xml) ||
          (_element >= _doc->records.element_count) )
     {
-        (void)d_internal_say(_doc, "no such element");
+        (void)d_internal_say(_doc,
+                             "no such element");
 
         return NULL;
     }
@@ -628,13 +766,19 @@ const struct dj_msvs_element* d_internal_element_of(
     return &_doc->records.elements[_element];
 }
 
-/*
-d_internal_find_attribute
-  Walks a tag's attributes, which the reading has found sound, for one by
-its name.
-*/
+/**
+ * @brief Walks a tag's attributes, which the reading has found sound, for one
+ *        by its name.
+ *
+ * @param[in]  _doc      the document.
+ * @param[in]  _element  the element.
+ * @param[in]  _name     the attribute's name.
+ * @param[out] _out      receives where the attribute and its value stand.
+ * @return true when found; false otherwise.
+ */
 static
-bool d_internal_find_attribute(
+bool
+d_internal_find_attribute(
     const struct dj_msvs_doc*     _doc,
     const struct dj_msvs_element* _element,
     const char*                   _name,
@@ -700,7 +844,9 @@ bool d_internal_find_attribute(
 
         // the one asked for
         if ( (name_length == name) &&
-             (memcmp(&text[name_start], _name, name) == 0) )
+             (memcmp(&text[name_start],
+                     _name,
+                     name) == 0) )
         {
             _out->start        = space;
             _out->end          = at;
@@ -717,13 +863,19 @@ bool d_internal_find_attribute(
     return false;
 }
 
-/*
-d_internal_escaped
-  A text escaped, allocated: an element's text for no quote, an attribute's
-value for the quote around it.
-*/
+/**
+ * @brief A text escaped, allocated: an element's text for no quote, an
+ *        attribute's value for the quote around it.
+ *
+ * @param[in]  _text        the text.
+ * @param[in]  _quote       the quote around an attribute's value; 0 for an
+ *                          element's text.
+ * @param[out] _out_length  receives the result's length.
+ * @return the text, for the caller to free; NULL when memory runs out.
+ */
 static
-char* d_internal_escaped(
+char*
+d_internal_escaped(
     const char* _text,
     char        _quote,
     size_t*     _out_length
@@ -735,19 +887,26 @@ char* d_internal_escaped(
     // the escaped text needs room of its own
     if (out)
     {
-        *_out_length = d_msvs_escape(_text, length, _quote, out);
+        *_out_length = d_msvs_escape(_text,
+                                     length,
+                                     _quote,
+                                     out);
     }
 
     return out;
 }
 
-/*
-d_internal_tag_end
-  Where the bytes after a tag's last attribute begin: past its name and the
-last byte of its attributes that is not space.
-*/
+/**
+ * @brief Where the bytes after a tag's last attribute begin: past its name and
+ *        the last byte of its attributes that is not space.
+ *
+ * @param[in] _doc      the document.
+ * @param[in] _element  the element.
+ * @return the place.
+ */
 static
-size_t d_internal_tag_end(
+size_t
+d_internal_tag_end(
     const struct dj_msvs_doc*     _doc,
     const struct dj_msvs_element* _element
 )
@@ -764,27 +923,34 @@ size_t d_internal_tag_end(
     return at;
 }
 
-/*
-d_internal_local_name
-  Whether a name is one a change may write: an XML name with no prefix.  A
-prefix needs a namespace bound to it, which MSBuild, reading namespaces,
-requires, and no file Visual Studio writes uses one.
-*/
+/**
+ * @brief Whether a name is one a change may write: an XML name with no prefix.
+ *
+ * @param[in] _name  the name.
+ * @return true if so; false otherwise.
+ *
+ * A prefix needs a namespace bound to it, which MSBuild, reading namespaces,
+ * requires, and no file Visual Studio writes uses one.
+ */
 static
-bool d_internal_local_name(
+bool
+d_internal_local_name(
     const char* _name
 )
 {
     return ( (_name) &&
-             (d_msvs_is_name(_name, strlen(_name))) &&
-             (strchr(_name, ':') == NULL) );
+             (d_msvs_is_name(_name,
+                             strlen(_name))) &&
+             (strchr(_name,
+                     ':') == NULL) );
 }
 
 /*
 d_msvs_doc_set_attribute
   In place of the value it has, or after the last attribute.
 */
-bool d_msvs_doc_set_attribute(
+bool
+d_msvs_doc_set_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name,
@@ -800,7 +966,8 @@ bool d_msvs_doc_set_attribute(
     }
 
     const struct dj_msvs_element* const element =
-        d_internal_element_of(_doc, _element);
+        d_internal_element_of(_doc,
+                              _element);
 
     if (!element)
     {
@@ -810,31 +977,38 @@ bool d_msvs_doc_set_attribute(
     // a name a change writes is one MSBuild reads
     if (!d_internal_local_name(_name))
     {
-        return d_internal_say(_doc, "an attribute's name is not an XML "
-                                    "name without a prefix");
+        return d_internal_say(_doc,
+                              "an attribute's name is not an XML "
+                              "name without a prefix");
     }
 
-    struct dj_internal_attribute attribute;
-    const bool                  held   = d_internal_find_attribute(_doc,
-                                                                  element,
-                                                                  _name,
-                                                                  &attribute);
-    size_t                      length = 0;
-    char* const                 escaped =
-        d_internal_escaped(_value, (held) ? attribute.quote : '"', &length);
-    bool                        ok     = false;
+    struct dj_internal_attribute attribute = {0};
+    const bool                   held      = d_internal_find_attribute(
+        _doc,
+        element,
+        _name,
+        &attribute);
+    size_t                       length    = 0;
+    char* const                  escaped   =
+        d_internal_escaped(_value,
+                           (held) ? attribute.quote : '"',
+                           &length);
+    bool                         ok        = false;
 
     if (!escaped)
     {
-        return d_internal_say(_doc, "out of memory");
+        return d_internal_say(_doc,
+                              "out of memory");
     }
 
     // a value replaced, in its own quotes, or an attribute added
     if (held)
     {
-        ok = d_msvs_doc_splice(_doc, attribute.value,
+        ok = d_msvs_doc_splice(_doc,
+                               attribute.value,
                                attribute.value + attribute.value_length,
-                               escaped, length);
+                               escaped,
+                               length);
     }
     else
     {
@@ -844,16 +1018,25 @@ bool d_msvs_doc_set_attribute(
         if (added)
         {
             const size_t span =
-                (size_t)snprintf(added, name + length + 5u, " %s=\"%s\"",
-                                 _name, escaped);
-            const size_t at   = d_internal_tag_end(_doc, element);
+                (size_t)snprintf(added,
+                                 name + length + 5u,
+                                 " %s=\"%s\"",
+                                 _name,
+                                 escaped);
+            const size_t at = d_internal_tag_end(_doc,
+                                                 element);
 
-            ok = d_msvs_doc_splice(_doc, at, at, added, span);
+            ok = d_msvs_doc_splice(_doc,
+                                   at,
+                                   at,
+                                   added,
+                                   span);
             free(added);
         }
         else
         {
-            (void)d_internal_say(_doc, "out of memory");
+            (void)d_internal_say(_doc,
+                                 "out of memory");
         }
     }
 
@@ -866,7 +1049,8 @@ bool d_msvs_doc_set_attribute(
 d_msvs_doc_remove_attribute
   With the space before it.
 */
-bool d_msvs_doc_remove_attribute(
+bool
+d_msvs_doc_remove_attribute(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _name
@@ -879,9 +1063,10 @@ bool d_msvs_doc_remove_attribute(
         return false;
     }
 
-    const struct dj_msvs_element* const element =
-        d_internal_element_of(_doc, _element);
-    struct dj_internal_attribute        attribute;
+    const struct dj_msvs_element* const element   =
+        d_internal_element_of(_doc,
+                              _element);
+    struct dj_internal_attribute        attribute = {0};
 
     if (!element)
     {
@@ -889,19 +1074,28 @@ bool d_msvs_doc_remove_attribute(
     }
 
     // an attribute not there is not removed
-    if (!d_internal_find_attribute(_doc, element, _name, &attribute))
+    if (!d_internal_find_attribute(_doc,
+                                   element,
+                                   _name,
+                                   &attribute))
     {
-        return d_internal_say(_doc, "no such attribute");
+        return d_internal_say(_doc,
+                              "no such attribute");
     }
 
-    return d_msvs_doc_splice(_doc, attribute.start, attribute.end, "", 0u);
+    return d_msvs_doc_splice(_doc,
+                             attribute.start,
+                             attribute.end,
+                             "",
+                             0u);
 }
 
 /*
 d_msvs_doc_set_text
   An empty element opens to hold it; any other has its content replaced.
 */
-bool d_msvs_doc_set_text(
+bool
+d_msvs_doc_set_text(
     struct dj_msvs_doc* _doc,
     size_t              _element,
     const char*         _text
@@ -915,7 +1109,8 @@ bool d_msvs_doc_set_text(
     }
 
     const struct dj_msvs_element* const element =
-        d_internal_element_of(_doc, _element);
+        d_internal_element_of(_doc,
+                              _element);
 
     if (!element)
     {
@@ -925,7 +1120,8 @@ bool d_msvs_doc_set_text(
     // an element holding elements has no text of its own to set
     if (element->child_count > 0u)
     {
-        return d_internal_say(_doc, "the element holds elements");
+        return d_internal_say(_doc,
+                              "the element holds elements");
     }
 
     // nothing need change for an empty element given no text
@@ -936,11 +1132,14 @@ bool d_msvs_doc_set_text(
     }
 
     size_t      length  = 0;
-    char* const escaped = d_internal_escaped(_text, '\0', &length);
+    char* const escaped = d_internal_escaped(_text,
+                                             '\0',
+                                             &length);
 
     if (!escaped)
     {
-        return d_internal_say(_doc, "out of memory");
+        return d_internal_say(_doc,
+                              "out of memory");
     }
 
     bool ok = false;
@@ -948,8 +1147,11 @@ bool d_msvs_doc_set_text(
     // content is replaced; an empty element opens to hold the text
     if (!element->empty)
     {
-        ok = d_msvs_doc_splice(_doc, element->content_start,
-                               element->content_end, escaped, length);
+        ok = d_msvs_doc_splice(_doc,
+                               element->content_start,
+                               element->content_end,
+                               escaped,
+                               length);
     }
     else
     {
@@ -959,16 +1161,26 @@ bool d_msvs_doc_set_text(
 
         if (opened)
         {
-            const size_t at = d_internal_tag_end(_doc, element);
+            const size_t at = d_internal_tag_end(_doc,
+                                                 element);
 
-            (void)snprintf(opened, span + 1u, ">%s</%.*s>", escaped,
-                           (int)name, &_doc->text[element->name]);
-            ok = d_msvs_doc_splice(_doc, at, element->end, opened, span);
+            (void)snprintf(opened,
+                           span + 1u,
+                           ">%s</%.*s>",
+                           escaped,
+                           (int)name,
+                           &_doc->text[element->name]);
+            ok = d_msvs_doc_splice(_doc,
+                                   at,
+                                   element->end,
+                                   opened,
+                                   span);
             free(opened);
         }
         else
         {
-            (void)d_internal_say(_doc, "out of memory");
+            (void)d_internal_say(_doc,
+                                 "out of memory");
         }
     }
 
@@ -977,12 +1189,16 @@ bool d_msvs_doc_set_text(
     return ok;
 }
 
-/*
-d_internal_line_start
-  Where the line holding a byte begins.
-*/
+/**
+ * @brief Where the line holding a byte begins.
+ *
+ * @param[in] _doc  the document.
+ * @param[in] _at   the place.
+ * @return the place.
+ */
 static
-size_t d_internal_line_start(
+size_t
+d_internal_line_start(
     const struct dj_msvs_doc* _doc,
     size_t                    _at
 )
@@ -999,19 +1215,25 @@ size_t d_internal_line_start(
     return at;
 }
 
-/*
-d_internal_indent
-  The space an element is indented by: what stands before it on its line,
-when that is all space; `NULL` when it shares its line.
-*/
+/**
+ * @brief The space an element is indented by: what stands before it on its
+ *        line, when that is all space; `NULL` when it shares its line.
+ *
+ * @param[in]  _doc         the document.
+ * @param[in]  _element     the element.
+ * @param[out] _out_length  receives the space's length.
+ * @return the space; NULL when the element shares its line.
+ */
 static
-const char* d_internal_indent(
+const char*
+d_internal_indent(
     const struct dj_msvs_doc*     _doc,
     const struct dj_msvs_element* _element,
     size_t*                       _out_length
 )
 {
-    const size_t line = d_internal_line_start(_doc, _element->start);
+    const size_t line = d_internal_line_start(_doc,
+                                              _element->start);
     size_t       from = line;
 
     // a byte-order mark on the first line is not indenting
@@ -1036,22 +1258,29 @@ const char* d_internal_indent(
     return &_doc->text[from];
 }
 
-/*
-d_internal_step
-  The space the file indents a level by: the first element on a line of its
-own beneath the root, less the root's own; two spaces when there is none.
-*/
+/**
+ * @brief The space the file indents a level by: the first element on a line of
+ *        its own beneath the root, less the root's own; two spaces when there
+ *        is none.
+ *
+ * @param[in]     _doc         the document.
+ * @param[in,out] _out         the text being built.
+ * @param[out]    _out_length  receives the length, in bytes.
+ */
 static
-void d_internal_step(
+void
+d_internal_step(
     const struct dj_msvs_doc* _doc,
     const char**              _out,
     size_t*                   _out_length
 )
 {
     const struct dj_msvs* const records = &_doc->records;
-    size_t                     root    = 0;
-    const char* const          base    =
-        d_internal_indent(_doc, &records->elements[0], &root);
+    size_t                      root    = 0;
+    const char* const           base    =
+        d_internal_indent(_doc,
+                          &records->elements[0],
+                          &root);
 
     *_out        = "  ";
     *_out_length = 2u;
@@ -1078,7 +1307,7 @@ void d_internal_step(
     return;
 }
 
-// d_internal_writer
+// dj_internal_writer
 //   struct: a text being built, which grows.
 struct dj_internal_writer
 {
@@ -1088,12 +1317,16 @@ struct dj_internal_writer
     bool   failed;
 };
 
-/*
-d_internal_write
-  Adds bytes to a text being built.
-*/
+/**
+ * @brief Adds bytes to a text being built.
+ *
+ * @param[in,out] _writer  the text being built; failed when memory runs out.
+ * @param[in]     _text    the bytes.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
-void d_internal_write(
+void
+d_internal_write(
     struct dj_internal_writer* _writer,
     const char*                _text,
     size_t                     _length
@@ -1109,7 +1342,8 @@ void d_internal_write(
     if ((_writer->length + _length + 1u) > _writer->capacity)
     {
         const size_t wanted = (_writer->length + _length + 1u) * 2u;
-        char* const  grown  = realloc(_writer->text, wanted);
+        char* const  grown  = realloc(_writer->text,
+                                      wanted);
 
         if (!grown)
         {
@@ -1122,28 +1356,37 @@ void d_internal_write(
         _writer->capacity = wanted;
     }
 
-    memcpy(&_writer->text[_writer->length], _text, _length);
+    memcpy(&_writer->text[_writer->length],
+           _text,
+           _length);
     _writer->length += _length;
     _writer->text[_writer->length] = '\0';
 
     return;
 }
 
-/*
-d_internal_write_element
-  An element's tags: <name a="v" /> with no text, <name a="v">text</name>
-with one.
-*/
+/**
+ * @brief An element's tags: <name a="v" /> with no text, <name
+ *        a="v">text</name> with one.
+ *
+ * @param[in,out] _writer   the text being built; failed when memory runs out.
+ * @param[in]     _element  the element to write.
+ */
 static
-void d_internal_write_element(
+void
+d_internal_write_element(
     struct dj_internal_writer*        _writer,
     const struct dj_msvs_new_element* _element
 )
 {
     const size_t name = strlen(_element->name);
 
-    d_internal_write(_writer, "<", 1u);
-    d_internal_write(_writer, _element->name, name);
+    d_internal_write(_writer,
+                     "<",
+                     1u);
+    d_internal_write(_writer,
+                     _element->name,
+                     name);
 
     // each attribute, as a name and a value in turn
     for (size_t at = 0; (at + 1u) < (_element->attribute_count * 2u);
@@ -1151,7 +1394,8 @@ void d_internal_write_element(
     {
         size_t      length  = 0;
         char* const escaped = d_internal_escaped(_element->attributes[at + 1u],
-                                                 '"', &length);
+                                                 '"',
+                                                 &length);
 
         // each attribute, its value escaped
         if (!escaped)
@@ -1161,25 +1405,38 @@ void d_internal_write_element(
             return;
         }
 
-        d_internal_write(_writer, " ", 1u);
-        d_internal_write(_writer, _element->attributes[at],
+        d_internal_write(_writer,
+                         " ",
+                         1u);
+        d_internal_write(_writer,
+                         _element->attributes[at],
                          strlen(_element->attributes[at]));
-        d_internal_write(_writer, "=\"", 2u);
-        d_internal_write(_writer, escaped, length);
-        d_internal_write(_writer, "\"", 1u);
+        d_internal_write(_writer,
+                         "=\"",
+                         2u);
+        d_internal_write(_writer,
+                         escaped,
+                         length);
+        d_internal_write(_writer,
+                         "\"",
+                         1u);
         free(escaped);
     }
 
     // with no text the tag ends itself
     if (!_element->text)
     {
-        d_internal_write(_writer, " />", 3u);
+        d_internal_write(_writer,
+                         " />",
+                         3u);
 
         return;
     }
 
     size_t      length  = 0;
-    char* const escaped = d_internal_escaped(_element->text, '\0', &length);
+    char* const escaped = d_internal_escaped(_element->text,
+                                             '\0',
+                                             &length);
 
     if (!escaped)
     {
@@ -1188,46 +1445,65 @@ void d_internal_write_element(
         return;
     }
 
-    d_internal_write(_writer, ">", 1u);
-    d_internal_write(_writer, escaped, length);
-    d_internal_write(_writer, "</", 2u);
-    d_internal_write(_writer, _element->name, name);
-    d_internal_write(_writer, ">", 1u);
+    d_internal_write(_writer,
+                     ">",
+                     1u);
+    d_internal_write(_writer,
+                     escaped,
+                     length);
+    d_internal_write(_writer,
+                     "</",
+                     2u);
+    d_internal_write(_writer,
+                     _element->name,
+                     name);
+    d_internal_write(_writer,
+                     ">",
+                     1u);
     free(escaped);
 
     return;
 }
 
-/*
-d_internal_new_element_sound
-  Whether an element to add has names it can have.
-*/
+/**
+ * @brief Whether an element to add has names it can have.
+ *
+ * @param[in] _element  the element.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_new_element_sound(
+bool
+d_internal_new_element_sound(
     const struct dj_msvs_new_element* _element
 )
 {
     bool sound = d_internal_local_name(_element->name);
 
     // every attribute named soundly, with a value
-    for (size_t at = 0; (sound) && (at < _element->attribute_count); ++at)
+    for (size_t at = 0; ( (sound)                          &&
+                          (at < _element->attribute_count) ); ++at)
     {
         const char* const name  = _element->attributes[at * 2u];
         const char* const value = _element->attributes[(at * 2u) + 1u];
 
-        sound = (value) && (d_internal_local_name(name));
+        sound = ( (value)                       &&
+                  (d_internal_local_name(name)) );
     }
 
     return sound;
 }
 
-/*
-d_internal_child_indent
-  The space a new child of `_parent` is indented by: its siblings', when one
-stands on a line of its own; else its parent's and one step more.
-*/
+/**
+ * @brief The space a new child of `_parent` is indented by: its siblings', when
+ *        one stands on a line of its own; else its parent's and one step more.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _parent  the parent's index.
+ * @param[in,out] _out     the text being built.
+ */
 static
-void d_internal_child_indent(
+void
+d_internal_child_indent(
     const struct dj_msvs_doc*  _doc,
     size_t                     _parent,
     struct dj_internal_writer* _out
@@ -1247,7 +1523,9 @@ void d_internal_child_indent(
         // a sibling on a line of its own says how
         if (indent)
         {
-            d_internal_write(_out, indent, length);
+            d_internal_write(_out,
+                             indent,
+                             length);
 
             return;
         }
@@ -1260,47 +1538,63 @@ void d_internal_child_indent(
                                                  &records->elements[_parent],
                                                  &length);
 
-    d_internal_step(_doc, &step, &steps);
+    d_internal_step(_doc,
+                    &step,
+                    &steps);
 
     // the parent's own, or a step for each level when it shares its line
     if (indent)
     {
-        d_internal_write(_out, indent, length);
+        d_internal_write(_out,
+                         indent,
+                         length);
     }
     else
     {
         for (size_t level = 0; level < records->elements[_parent].depth;
              ++level)
         {
-            d_internal_write(_out, step, steps);
+            d_internal_write(_out,
+                             step,
+                             steps);
         }
     }
 
-    d_internal_write(_out, step, steps);
+    d_internal_write(_out,
+                     step,
+                     steps);
 
     return;
 }
 
-/*
-d_internal_parent_indent
-  The space a parent's end tag is indented by, on a line of its own.
-*/
+/**
+ * @brief The space a parent's end tag is indented by, on a line of its own.
+ *
+ * @param[in]     _doc     the document.
+ * @param[in]     _parent  the parent's index.
+ * @param[in,out] _out     the text being built.
+ */
 static
-void d_internal_parent_indent(
+void
+d_internal_parent_indent(
     const struct dj_msvs_doc*  _doc,
     size_t                     _parent,
     struct dj_internal_writer* _out
 )
 {
     const struct dj_msvs* const records = &_doc->records;
-    size_t                     length  = 0;
-    const char* const          indent  =
-        d_internal_indent(_doc, &records->elements[_parent], &length);
+    size_t                      length  = 0;
+    const char* const           indent  =
+        d_internal_indent(_doc,
+                          &records->elements[_parent],
+                          &length);
 
     // its own line's, or a step for each level
     if (indent)
     {
-        d_internal_write(_out, indent, length);
+        d_internal_write(_out,
+                         indent,
+                         length);
 
         return;
     }
@@ -1308,12 +1602,16 @@ void d_internal_parent_indent(
     const char* step  = NULL;
     size_t      steps = 0;
 
-    d_internal_step(_doc, &step, &steps);
+    d_internal_step(_doc,
+                    &step,
+                    &steps);
 
     // a step for each level the parent is deep
     for (size_t level = 0; level < records->elements[_parent].depth; ++level)
     {
-        d_internal_write(_out, step, steps);
+        d_internal_write(_out,
+                         step,
+                         steps);
     }
 
     return;
@@ -1324,8 +1622,10 @@ d_msvs_doc_insert
   Four places an element can go: on the line of the child it goes before;
 after the last child; in place of a content that is only space; or in an
 empty element, which opens to hold it.
+  Long as the names, the place, the text and the new element are each a step.
 */
-size_t d_msvs_doc_insert(
+size_t
+d_msvs_doc_insert(
     struct dj_msvs_doc*               _doc,
     size_t                            _parent,
     size_t                            _before,
@@ -1340,7 +1640,8 @@ size_t d_msvs_doc_insert(
     }
 
     const struct dj_msvs_element* const parent =
-        d_internal_element_of(_doc, _parent);
+        d_internal_element_of(_doc,
+                              _parent);
 
     if (!parent)
     {
@@ -1350,8 +1651,9 @@ size_t d_msvs_doc_insert(
     // the names must be XML's, with no prefix
     if (!d_internal_new_element_sound(_element))
     {
-        (void)d_internal_say(_doc, "a name is not an XML name without a "
-                                   "prefix");
+        (void)d_internal_say(_doc,
+                             "a name is not an XML name without a "
+                             "prefix");
 
         return D_MSVS_NONE;
     }
@@ -1361,18 +1663,19 @@ size_t d_msvs_doc_insert(
          ( (_before >= _doc->records.element_count) ||
            (_doc->records.elements[_before].parent != _parent) ) )
     {
-        (void)d_internal_say(_doc, "not a child of the element");
+        (void)d_internal_say(_doc,
+                             "not a child of the element");
 
         return D_MSVS_NONE;
     }
 
-    const char* const        eol     = (_doc->records.crlf) ? "\r\n" : "\n";
-    const size_t             eols    = strlen(eol);
-    struct dj_internal_writer writer  = { NULL, 0u, 0u, false };
-    size_t                   start   = 0;
-    size_t                   end     = 0;
-    size_t                   offset  = 0;
-    size_t                   last    = parent->first_child;
+    const char* const         eol    = (_doc->records.crlf) ? "\r\n" : "\n";
+    const size_t              eols   = strlen(eol);
+    struct dj_internal_writer writer = { NULL, 0u, 0u, false };
+    size_t                    start  = 0;
+    size_t                    end    = 0;
+    size_t                    offset = 0;
+    size_t                    last   = parent->first_child;
 
     // the parent's last child, which a new one follows
     while ( (last != D_MSVS_NONE) &&
@@ -1386,12 +1689,15 @@ size_t d_msvs_doc_insert(
     {
         const struct dj_msvs_element* const sibling =
             &_doc->records.elements[_before];
-        size_t                             length  = 0;
+        size_t                              length  = 0;
 
         // on a line of its own before the sibling's, or just before it
-        if (d_internal_indent(_doc, sibling, &length))
+        if (d_internal_indent(_doc,
+                              sibling,
+                              &length))
         {
-            start = d_internal_line_start(_doc, sibling->start);
+            start = d_internal_line_start(_doc,
+                                          sibling->start);
 
             // a byte-order mark stays first
             if ( (start == 0u) &&
@@ -1400,16 +1706,21 @@ size_t d_msvs_doc_insert(
                 start = 3u;
             }
 
-            d_internal_write(&writer, &_doc->text[start],
+            d_internal_write(&writer,
+                             &_doc->text[start],
                              sibling->start - start);
             offset = writer.length;
-            d_internal_write_element(&writer, _element);
-            d_internal_write(&writer, eol, eols);
+            d_internal_write_element(&writer,
+                                     _element);
+            d_internal_write(&writer,
+                             eol,
+                             eols);
         }
         else
         {
             start = sibling->start;
-            d_internal_write_element(&writer, _element);
+            d_internal_write_element(&writer,
+                                     _element);
         }
 
         end = start;
@@ -1419,10 +1730,15 @@ size_t d_msvs_doc_insert(
         // after the last child, on a line of its own
         start = _doc->records.elements[last].end;
         end   = start;
-        d_internal_write(&writer, eol, eols);
-        d_internal_child_indent(_doc, _parent, &writer);
+        d_internal_write(&writer,
+                         eol,
+                         eols);
+        d_internal_child_indent(_doc,
+                                _parent,
+                                &writer);
         offset = writer.length;
-        d_internal_write_element(&writer, _element);
+        d_internal_write_element(&writer,
+                                 _element);
     }
     else
     {
@@ -1434,33 +1750,52 @@ size_t d_msvs_doc_insert(
         {
             if (!d_internal_is_space(_doc->text[at]))
             {
-                (void)d_internal_say(_doc, "the element holds text");
+                (void)d_internal_say(_doc,
+                                     "the element holds text");
 
                 return D_MSVS_NONE;
             }
         }
 
-        start = (parent->empty) ? d_internal_tag_end(_doc, parent)
+        start = (parent->empty) ? d_internal_tag_end(_doc,
+                                                     parent)
                                 : parent->content_start;
         end   = (parent->empty) ? parent->end : parent->content_end;
 
         if (parent->empty)
         {
-            d_internal_write(&writer, ">", 1u);
+            d_internal_write(&writer,
+                             ">",
+                             1u);
         }
 
-        d_internal_write(&writer, eol, eols);
-        d_internal_child_indent(_doc, _parent, &writer);
+        d_internal_write(&writer,
+                         eol,
+                         eols);
+        d_internal_child_indent(_doc,
+                                _parent,
+                                &writer);
         offset = writer.length;
-        d_internal_write_element(&writer, _element);
-        d_internal_write(&writer, eol, eols);
-        d_internal_parent_indent(_doc, _parent, &writer);
+        d_internal_write_element(&writer,
+                                 _element);
+        d_internal_write(&writer,
+                         eol,
+                         eols);
+        d_internal_parent_indent(_doc,
+                                 _parent,
+                                 &writer);
 
         if (parent->empty)
         {
-            d_internal_write(&writer, "</", 2u);
-            d_internal_write(&writer, &_doc->text[parent->name], name);
-            d_internal_write(&writer, ">", 1u);
+            d_internal_write(&writer,
+                             "</",
+                             2u);
+            d_internal_write(&writer,
+                             &_doc->text[parent->name],
+                             name);
+            d_internal_write(&writer,
+                             ">",
+                             1u);
         }
     }
 
@@ -1468,18 +1803,23 @@ size_t d_msvs_doc_insert(
     if (writer.failed)
     {
         free(writer.text);
-        (void)d_internal_say(_doc, "out of memory");
+        (void)d_internal_say(_doc,
+                             "out of memory");
 
         return D_MSVS_NONE;
     }
 
-    const bool ok = d_msvs_doc_splice(_doc, start, end, writer.text,
+    const bool ok = d_msvs_doc_splice(_doc,
+                                      start,
+                                      end,
+                                      writer.text,
                                       writer.length);
 
     free(writer.text);
 
     // the new element is the one that starts where it was written
-    for (size_t at = 0; (ok) && (at < _doc->records.element_count); ++at)
+    for (size_t at = 0; ( (ok)                               &&
+                          (at < _doc->records.element_count) ); ++at)
     {
         if (_doc->records.elements[at].start == (start + offset))
         {
@@ -1495,7 +1835,8 @@ d_msvs_doc_remove
   The element's line, when it stands alone on it; else its bytes.  A parent
 that held only it, and space, is closed up into an empty element instead.
 */
-bool d_msvs_doc_remove(
+bool
+d_msvs_doc_remove(
     struct dj_msvs_doc* _doc,
     size_t              _element
 )
@@ -1507,7 +1848,8 @@ bool d_msvs_doc_remove(
     }
 
     const struct dj_msvs_element* const element =
-        d_internal_element_of(_doc, _element);
+        d_internal_element_of(_doc,
+                              _element);
 
     if (!element)
     {
@@ -1517,18 +1859,22 @@ bool d_msvs_doc_remove(
     // the root holds the file, and stays
     if (element->parent == D_MSVS_NONE)
     {
-        return d_internal_say(_doc, "the root cannot be removed");
+        return d_internal_say(_doc,
+                              "the root cannot be removed");
     }
 
     size_t       length = 0;
     size_t       start  = element->start;
     size_t       end    = element->end;
-    const char*  indent = d_internal_indent(_doc, element, &length);
+    const char*  indent = d_internal_indent(_doc,
+                                            element,
+                                            &length);
     size_t       after  = end;
 
     // past the space after it on its line
-    while ( (after < _doc->length) &&
-            ( (_doc->text[after] == ' ') || (_doc->text[after] == '\t') ) )
+    while ( (after < _doc->length)          &&
+            ( (_doc->text[after] == ' ')  ||
+              (_doc->text[after] == '\t') ) )
     {
         after++;
     }
@@ -1551,25 +1897,36 @@ bool d_msvs_doc_remove(
 
     const struct dj_msvs_element* const parent =
         &_doc->records.elements[element->parent];
-    bool                               only   = (parent->child_count == 1u);
+    bool                                only   = (parent->child_count == 1u);
 
     // whether the parent holds anything besides it
-    for (size_t at = parent->content_start; (only) &&
-                                            (at < parent->content_end); ++at)
+    for (size_t at = parent->content_start;
+         ( (only)                     &&
+           (at < parent->content_end) );
+         ++at)
     {
         // the parent holds nothing else but space
-        only = ( (at >= element->start) && (at < element->end) ) ||
-               (d_internal_is_space(_doc->text[at]));
+        only = ( ( (at >= element->start) &&
+                   (at < element->end) )               ||
+                 (d_internal_is_space(_doc->text[at])) );
     }
 
     // a parent left holding nothing closes up, as Visual Studio writes it
     if (only)
     {
-        return d_msvs_doc_splice(_doc, d_internal_tag_end(_doc, parent),
-                                 parent->end, " />", 3u);
+        return d_msvs_doc_splice(_doc,
+                                 d_internal_tag_end(_doc,
+                                                    parent),
+                                 parent->end,
+                                 " />",
+                                 3u);
     }
 
-    return d_msvs_doc_splice(_doc, start, end, "", 0u);
+    return d_msvs_doc_splice(_doc,
+                             start,
+                             end,
+                             "",
+                             0u);
 }
 
 
@@ -1581,11 +1938,12 @@ bool d_msvs_doc_remove(
 d_msvs_doc_save
   Read as the path's kind, compared with the file there, and written only
 where it differs.
+  Long as the kind, the file, its directories and the records are each a step.
 */
 enum dj_msvs_saved
 d_msvs_doc_save(
     struct dj_msvs_doc* _doc,
-    const char*        _path
+    const char*         _path
 )
 {
     // parameter validation first
@@ -1594,38 +1952,51 @@ d_msvs_doc_save(
         return D_MSVS_SAVE_FAILED;
     }
 
-    const char* const target = (_path) ? _path : _doc->path;
-    struct dj_msvs     records;
-    char              why[256];
+    const char* const target   = (_path) ? _path : _doc->path;
+    struct dj_msvs    records  = {0};
+    char              why[256] = {0};
 
     _doc->problem[0] = '\0';
 
     // the text must be the kind the path names
-    if (!d_msvs_read(&records, _doc->text, _doc->length,
-                     d_msvs_kind_of(target), why, sizeof(why)))
+    if (!d_msvs_read(&records,
+                     _doc->text,
+                     _doc->length,
+                     d_msvs_kind_of(target),
+                     why,
+                     sizeof(why)))
     {
         d_msvs_release(&records);
-        (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                       "not a file of the kind %s names: %s", target, why);
+        (void)snprintf(_doc->problem,
+                       sizeof(_doc->problem),
+                       "not a file of the kind %s names: %s",
+                       target,
+                       why);
 
         return D_MSVS_SAVE_FAILED;
     }
 
     d_msvs_release(&records);
 
-    size_t      held   = 0;
-    char* const there  = d_text_read(target, &held);
-    const bool  same   = (there) && (held == _doc->length) &&
-                         (memcmp(there, _doc->text, held) == 0);
+    size_t      held  = 0;
+    char* const there = d_text_read(target,
+                                    &held);
+    const bool  same  = ( (there)                &&
+                          (held == _doc->length) &&
+                          (memcmp(there,
+                                  _doc->text,
+                                  held) == 0) );
 
     free(there);
 
     char* const path = (target == _doc->path)
-                     ? _doc->path : d_internal_copy(target, strlen(target));
+                     ? _doc->path : d_internal_copy(target,
+                                                    strlen(target));
 
     if (!path)
     {
-        (void)d_internal_say(_doc, "out of memory");
+        (void)d_internal_say(_doc,
+                             "out of memory");
 
         return D_MSVS_SAVE_FAILED;
     }
@@ -1634,14 +2005,19 @@ d_msvs_doc_save(
     // not is written where its directories have been made
     if ( (!same) &&
          ( (!d_fs_make_parent(path)) ||
-           (!d_text_write(path, _doc->text, _doc->length, _doc->problem,
+           (!d_text_write(path,
+                          _doc->text,
+                          _doc->length,
+                          _doc->problem,
                           sizeof(_doc->problem))) ) )
     {
         // the problem is the write's, or else the directory's
         if (_doc->problem[0] == '\0')
         {
-            (void)snprintf(_doc->problem, sizeof(_doc->problem),
-                           "cannot make the directory of %s", path);
+            (void)snprintf(_doc->problem,
+                           sizeof(_doc->problem),
+                           "cannot make the directory of %s",
+                           path);
         }
 
         if (path != _doc->path)
@@ -1664,8 +2040,12 @@ d_msvs_doc_save(
     {
         _doc->kind = d_msvs_kind_of(_doc->path);
         d_msvs_release(&_doc->records);
-        (void)d_msvs_read(&_doc->records, _doc->text, _doc->length,
-                          _doc->kind, why, sizeof(why));
+        (void)d_msvs_read(&_doc->records,
+                          _doc->text,
+                          _doc->length,
+                          _doc->kind,
+                          why,
+                          sizeof(why));
     }
 
     _doc->changes    = 0;

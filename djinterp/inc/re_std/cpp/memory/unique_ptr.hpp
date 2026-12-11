@@ -49,11 +49,25 @@
 *      [unique.ptr.single.ctor] is not exhaustively implemented. Use
 *      with caution.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unique_ptr and re_std::deleter_type, part of
+* re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/unique_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNIQUE_PTR_HPP
@@ -67,18 +81,18 @@
     // std
     #include <cstddef>  // size_t, ptrdiff_t, nullptr_t
 
-    #include "re_std/cpp/memory/default_delete.hpp"
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
-    #include "re_std/cpp/type_traits/is_reference.hpp"
-    #include "re_std/cpp/type_traits/is_same.hpp"
-    #include "re_std/cpp/type_traits/remove_reference.hpp"
-    #include "re_std/cpp/type_traits/add_lvalue_reference.hpp"
-    #include "re_std/cpp/type_traits/void_t.hpp"
-    #include "re_std/cpp/utility/move.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "./default_delete.hpp"                     // default_delete
+    #include "../type_traits/integral_constant.hpp"     // integral_constant
+    #include "../type_traits/enable_if.hpp"             // enable_if
+    #include "../type_traits/is_array.hpp"              // is_array
+    #include "../type_traits/is_convertible.hpp"        // is_convertible
+    #include "../type_traits/is_reference.hpp"          // is_reference
+    #include "../type_traits/is_same.hpp"               // is_same
+    #include "../type_traits/remove_reference.hpp"      // remove_reference
+    #include "../type_traits/add_lvalue_reference.hpp"  // add_lvalue_reference
+    #include "../type_traits/void_t.hpp"                // void_t
+    #include "../utility/move.hpp"                      // move
+    #include "../utility/forward.hpp"                   // forward
 
 
 namespace re_std
@@ -93,7 +107,7 @@ namespace internal
 
     // up_pointer<D, T>::type
     //   trait: D::pointer if defined, else T*. Used to compute
-    //   unique_ptr's pointer typedef.
+    // unique_ptr's pointer typedef.
 
     template<typename D, typename T, typename = void>
     struct up_pointer
@@ -114,10 +128,10 @@ namespace internal
 
     // up_safe_array_conversion<From, To>
     //   trait: true if a unique_ptr<From[]> -> unique_ptr<To[]> array
-    //   conversion is allowed. Per [unique.ptr.runtime.ctor], this
-    //   requires that From(*)[] is convertible to To(*)[] — i.e. only
-    //   qualification conversions on the element type, never derived-
-    //   to-base.
+    // conversion is allowed. Per [unique.ptr.runtime.ctor], this
+    // requires that From(*)[] is convertible to To(*)[] — i.e. only
+    // qualification conversions on the element type, never derived-
+    // to-base.
 
     template<typename From, typename To>
     struct up_safe_array_conversion
@@ -157,7 +171,7 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
-    // Default ctor: empty pointer, default-constructed deleter.
+    // default ctor: empty pointer, default-constructed deleter.
     // Disabled when D is a pointer or a reference, per the standard
     // ([unique.ptr.single.ctor]/1), since those cannot be value-init'd
     // into a usable state.
@@ -167,21 +181,21 @@ public:
     {
     }
 
-    // Ctor from nullptr: same as default.
+    // ctor from nullptr: same as default.
     RE_STD_CONSTEXPR unique_ptr(std::nullptr_t) RE_STD_NOEXCEPT
         : m_ptr()
         , m_del()
     {
     }
 
-    // Ctor from raw pointer: takes ownership.
+    // ctor from raw pointer: takes ownership.
     explicit unique_ptr(pointer _p) RE_STD_NOEXCEPT
         : m_ptr(_p)
         , m_del()
     {
     }
 
-    // Ctor from raw pointer + deleter (lvalue ref form).
+    // ctor from raw pointer + deleter (lvalue ref form).
     // Note: when D is a reference type (D = X&), this is the form that
     // binds the reference. Not exhaustively tested for reference D —
     // see header documentation.
@@ -195,7 +209,7 @@ public:
     {
     }
 
-    // Ctor from raw pointer + deleter (rvalue ref form).
+    // ctor from raw pointer + deleter (rvalue ref form).
     // For non-reference D, takes a true rvalue.
     unique_ptr
     (
@@ -207,14 +221,14 @@ public:
     {
     }
 
-    // Move ctor.
+    // move ctor.
     unique_ptr(unique_ptr&& _other) RE_STD_NOEXCEPT
         : m_ptr(_other.release())
         , m_del(re_std::forward<D>(_other.m_del))
     {
     }
 
-    // Converting move ctor: unique_ptr<U, E> -> unique_ptr<T, D>.
+    // converting move ctor: unique_ptr<U, E> -> unique_ptr<T, D>.
     // Constraints (per [unique.ptr.single.ctor]/14):
     //   - unique_ptr<U,E>::pointer is convertible to pointer
     //   - U is not an array type
@@ -355,14 +369,14 @@ public:
 
     void swap(unique_ptr& _other) RE_STD_NOEXCEPT
     {
-        // Manual two-step swap for the pointer; for the deleter we use
+        // manual two-step swap for the pointer; for the deleter we use
         // re_std::swap when it lands. For now this is correct for any
         // movable deleter.
         pointer _tmp_p = m_ptr;
         m_ptr = _other.m_ptr;
         _other.m_ptr = _tmp_p;
 
-        // Deleter swap via move-construct + move-assign.
+        // deleter swap via move-construct + move-assign.
         deleter_type _tmp_d = re_std::move(m_del);
         m_del = re_std::move(_other.m_del);
         _other.m_del = re_std::move(_tmp_d);
@@ -375,7 +389,7 @@ public:
 
 // unique_ptr<T[], D>
 //   class: exclusive-ownership smart pointer for a heap-allocated array
-//   of T. Differs from the single form in:
+// of T. Differs from the single form in:
 //     - operator[] replaces operator* and operator->
 //     - converting ctors use the much stricter qualification-conversion
 //       rule (no derived-to-base array conversions)
@@ -411,7 +425,7 @@ public:
     {
     }
 
-    // Pointer-taking ctor. SFINAE-restricted to types that satisfy the
+    // pointer-taking ctor. SFINAE-restricted to types that satisfy the
     // qualification-conversion rule for arrays. A raw T* always
     // qualifies trivially.
     template
@@ -482,7 +496,7 @@ public:
     {
     }
 
-    // Converting move ctor: stricter rules than the single form.
+    // converting move ctor: stricter rules than the single form.
     template
     <
         typename U,

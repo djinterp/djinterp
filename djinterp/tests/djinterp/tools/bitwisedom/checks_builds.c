@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            checks_builds.c
+* djinterp [tools]                                               checks_builds.c
 *
 * The checks that build what bitwisedom-gen writes, and the round trip:
 *   - a header: bitwisedom-gen writes an example's header and its self-test

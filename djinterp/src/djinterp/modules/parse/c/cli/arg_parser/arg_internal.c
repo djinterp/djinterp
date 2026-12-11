@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                         arg_internal.c
+* djinterp [parse.cli]                                            arg_internal.c
 *
 * Implementation of the private helpers declared in arg_internal.h.
 *   ASCII spans, heap copies, integer and floating-point text in both
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./arg_internal.h"  // corresponding header
 // std
@@ -24,8 +24,7 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, calloc, realloc, free, strtof, strtod, strtold
-#include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strlen,
-                     // strstr
+#include <string.h>  // memcmp, memcpy, memmove, memset, strchr, strlen, strstr
 // djinterp
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/dckdint.h"   // d_ckd_mul

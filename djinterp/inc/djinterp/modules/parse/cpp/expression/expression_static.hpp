@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse]                                    expression_static.hpp
+* djinterp [parse]                                         expression_static.hpp
 *
 *   The compile-time face of an expression: the term encoded in the *type*,
 * for the zero-overhead path.  Where expression.hpp's term is a heap-backed
@@ -89,6 +89,7 @@ VII.  DETECTION                              (is_static_expr / _leaf / _apply)
 // re_std
 #include "../../../../../re_std/cpp/utility/make_integer_sequence.hpp"  // re_std::index_sequence,
                                                                         // make_index_sequence
+
 
 NS_DJINTERP
 

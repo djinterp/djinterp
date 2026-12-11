@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                             desc_session_tests_runner.cpp
+* djinterp [desc]                                  desc_session_tests_runner.cpp
 *
 *   The runner for desc's C++ face: options, then its three sections -
 * d_tests_desc_face over the face itself, d_tests_desc_receiver over a

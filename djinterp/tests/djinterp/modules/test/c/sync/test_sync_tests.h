@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                      test_sync_tests.h
+* djinterp [test.sync]                                         test_sync_tests.h
 *
 * The suite of DTest's C sync helpers: the managed thread and the group,
 * test_thread.h; the concurrent run, its patterns and the pipeline,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          tls_tests_context.c
+* djinterp [net]                                             tls_tests_context.c
 *
 * Tests of the TLS kernel's contexts.
 *   A context is refused in one of two places: the kernel refuses what a
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_context.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -25,10 +25,14 @@
 //   variable: the context_create calls the counting engine has passed on.
 static int d_tests_tls_creates = 0;
 
-/*
-d_tests_tls_counting_create
-  Counts the call, then passes it to the OpenSSL-family engine.
-*/
+/**
+ * @brief Counts the call, then passes it to the OpenSSL-family engine.
+ *
+ * @param[in]  _config       the configuration.
+ * @param[in]  _plan         the kernel's plan.
+ * @param[out] _out_context  receives the context.
+ * @return the engine's result.
+ */
 static
 enum dj_tls_error
 d_tests_tls_counting_create(
@@ -44,10 +48,11 @@ d_tests_tls_counting_create(
                                                   _out_context);
 }
 
-/*
-d_tests_tls_counting_engine
-  The OpenSSL-family engine, with its context_create counted.
-*/
+/**
+ * @brief The OpenSSL-family engine, with its context_create counted.
+ *
+ * @return the engine.
+ */
 static
 struct dj_tls_engine
 d_tests_tls_counting_engine(void)
@@ -59,12 +64,19 @@ d_tests_tls_counting_engine(void)
     return engine;
 }
 
-/*
-d_tests_tls_refused_as
-  Whether a context made by `_engine` from `_config` is refused with
-`_expected`, after `_asked` calls to the engine's context_create, and left
-empty. The context starts out holding values a refusal must clear.
-*/
+/**
+ * @brief Whether a context made by `_engine` from `_config` is refused with
+ *        `_expected`, after `_asked` calls to the engine's context_create, and
+ *        left empty.
+ *
+ * @param[in] _engine    the engine.
+ * @param[in] _config    the configuration.
+ * @param[in] _expected  the error expected.
+ * @param[in] _asked     how many calls to context_create are expected.
+ * @return true if so; false otherwise.
+ *
+ * The context starts out holding values a refusal must clear.
+ */
 static
 bool
 d_tests_tls_refused_as(
@@ -82,8 +94,8 @@ d_tests_tls_refused_as(
     const enum dj_tls_error status = d_tls_context_init(&context,
                                                         _engine,
                                                         _config);
-    const bool             empty  = ( (context.engine == NULL) &&
-                                      (context.handle == NULL) );
+    const bool              empty  = ( (context.engine == NULL) &&
+                                       (context.handle == NULL) );
 
     // a refusal that was not one keeps nothing alive past the test
     if (status == D_TLS_OK)
@@ -96,11 +108,14 @@ d_tests_tls_refused_as(
              (empty) );
 }
 
-/*
-d_tests_tls_context_arguments
-  The argument half of d_tests_tls_contexts: NULLs, and an engine
-without a required operation, are refused before anything is asked.
-*/
+/**
+ * @brief The argument half of d_tests_tls_contexts: NULLs, and an engine
+ *        without a required operation, are refused before anything is asked.
+ *
+ * @param[in]     _counting  the engine whose context_create is counted.
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tls_context_arguments(
@@ -137,11 +152,15 @@ d_tests_tls_context_arguments(
                               _suite);
 }
 
-/*
-d_tests_tls_context_kernel
-  The kernel's half of d_tests_tls_contexts: configurations it refuses
-before the engine is asked.
-*/
+/**
+ * @brief The kernel's half of d_tests_tls_contexts: configurations it refuses
+ *        before the engine is asked.
+ *
+ * @param[in]     _counting  the engine whose context_create is counted.
+ * @param[in]     _world     the world.
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tls_context_kernel(
@@ -197,11 +216,15 @@ d_tests_tls_context_kernel(
                               _suite);
 }
 
-/*
-d_tests_tls_context_engine
-  The engine's half of d_tests_tls_contexts: files it cannot load, and a
-sound configuration it makes once.
-*/
+/**
+ * @brief The engine's half of d_tests_tls_contexts: files it cannot load, and a
+ *        sound configuration it makes once.
+ *
+ * @param[in]     _counting  the engine whose context_create is counted.
+ * @param[in]     _world     the world.
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tls_context_engine(
@@ -210,7 +233,7 @@ d_tests_tls_context_engine(
     struct dj_test_suite*            _suite
 )
 {
-    char                 absent[400] = { 0 };
+    char                  absent[400] = { 0 };
     struct dj_tls_config  trust       = { .verify_hostname = true };
     struct dj_tls_config  mismatch    = { .verify_hostname = false };
     struct dj_tls_context context     = { .engine = NULL };
@@ -282,7 +305,7 @@ d_tests_tls_contexts(
 {
     struct dj_tests_tls_world* const world    = d_tests_tls_world();
     const struct dj_tls_engine       counting = d_tests_tls_counting_engine();
-    bool                            result   = true;
+    bool                             result   = true;
 
     // the run's certificates name the files these tests load
     if (world == NULL)

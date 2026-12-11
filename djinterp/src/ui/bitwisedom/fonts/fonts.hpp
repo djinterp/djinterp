@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                fonts.hpp
+* djinterp [tools]                                                     fonts.hpp
 *
 * The two fonts bitwisedom draws with, as ImGui's compressed TTF data.
 *

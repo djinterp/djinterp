@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                    arg_command_tests.c
+* djinterp [parse.cli]                                       arg_command_tests.c
 *
 * The suite of the argument parser's commands, declared in
 * arg_command_tests.h.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           tls_tests_engine.c
+* djinterp [net]                                              tls_tests_engine.c
 *
 * Tests of what the TLS kernel hands an engine, and of how it holds one to
 * its contract.
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_engine.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -43,8 +43,8 @@ struct dj_tests_tls_switch
 {
     enum dj_tests_tls_switched thrown;
     enum dj_tls_error          answer;
-    char                      host[D_TLS_HOSTNAME_MAX + 2];
-    char                      sni[D_TLS_HOSTNAME_MAX + 2];
+    char                       host[D_TLS_HOSTNAME_MAX + 2];
+    char                       sni[D_TLS_HOSTNAME_MAX + 2];
 };
 
 // dj_tests_tls_switched_set
@@ -69,11 +69,15 @@ static struct dj_tests_tls_switch d_tests_tls_the_switch =
     { '\0' }
 };
 
-/*
-d_tests_tls_switch_throw
-  Throws the switch: `_operation` answers `_answer` until the switch is
-thrown again. NONE resets it.
-*/
+/**
+ * @brief Throws the switch: `_operation` answers `_answer` until the switch is
+ *        thrown again.
+ *
+ * @param[in] _operation  the operation switched.
+ * @param[in] _answer     what it answers.
+ *
+ * NONE resets it.
+ */
 static
 void
 d_tests_tls_switch_throw(
@@ -87,10 +91,13 @@ d_tests_tls_switch_throw(
     return;
 }
 
-/*
-d_tests_tls_switch_note
-  Copies a name session_create was handed, or "(null)" for none.
-*/
+/**
+ * @brief Copies a name session_create was handed, or "(null)" for none.
+ *
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @param[in]  _name      the name.
+ */
 static
 void
 d_tests_tls_switch_note(
@@ -107,11 +114,16 @@ d_tests_tls_switch_note(
     return;
 }
 
-/*
-d_tests_tls_switched_create
-  Notes the names, then answers in the engine's place, making no session,
-or passes the call on.
-*/
+/**
+ * @brief Notes the names, then answers in the engine's place, making no
+ *        session, or passes the call on.
+ *
+ * @param[in]  _context      the context.
+ * @param[in]  _host         the host checked.
+ * @param[in]  _sni          the name sent.
+ * @param[out] _out_session  receives the session.
+ * @return the switch's answer; the engine's otherwise.
+ */
 static
 enum dj_tls_error
 d_tests_tls_switched_create(
@@ -140,11 +152,15 @@ d_tests_tls_switched_create(
                                                   _out_session);
 }
 
-/*
-d_tests_tls_switched_feed
-  Answers in the engine's place, the ciphertext untaken, or passes the call
-on.
-*/
+/**
+ * @brief Answers in the engine's place, the ciphertext untaken, or passes the
+ *        call on.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _data     the ciphertext.
+ * @param[in] _size     how many bytes.
+ * @return the switch's answer; the engine's otherwise.
+ */
 static
 enum dj_tls_error
 d_tests_tls_switched_feed(
@@ -164,11 +180,16 @@ d_tests_tls_switched_feed(
                                         _size);
 }
 
-/*
-d_tests_tls_switched_drain
-  Answers in the engine's place, moving nothing - with OK, it claims a byte
-more than `_capacity` - or passes the call on.
-*/
+/**
+ * @brief Answers in the engine's place, moving nothing - with OK, it claims a
+ *        byte more than `_capacity` - or passes the call on.
+ *
+ * @param[in]  _session   the session.
+ * @param[out] _buffer    receives the bytes.
+ * @param[in]  _capacity  the size of `_buffer`.
+ * @param[out] _out_size  receives how many.
+ * @return the switch's answer; the engine's otherwise.
+ */
 static
 enum dj_tls_error
 d_tests_tls_switched_drain(
@@ -194,10 +215,11 @@ d_tests_tls_switched_drain(
                                          _out_size);
 }
 
-/*
-d_tests_tls_switched_close
-  Each context's destroy accepts one never made.
-*/
+/**
+ * @brief Destroys the switched contexts; each destroy accepts one never made.
+ *
+ * @param[in,out] _set  the switched engine and contexts.
+ */
 static
 void
 d_tests_tls_switched_close(
@@ -211,12 +233,15 @@ d_tests_tls_switched_close(
     return;
 }
 
-/*
-d_tests_tls_switched_open
-  The OpenSSL-family engine with session_create, feed and drain switched,
-then the three contexts over it, configured as the world's are; false,
-leaving none, on any failure.
-*/
+/**
+ * @brief The OpenSSL-family engine with session_create, feed and drain
+ *        switched, then the three contexts over it, configured as the world's
+ *        are; false, leaving none, on any failure.
+ *
+ * @param[out] _set    the switched engine and contexts.
+ * @param[in]  _world  the world, whose configurations they copy.
+ * @return true when made; false, nothing left, otherwise.
+ */
 static
 bool
 d_tests_tls_switched_open(
@@ -225,7 +250,7 @@ d_tests_tls_switched_open(
 )
 {
     struct dj_tls_config config = { .verify_hostname = true };
-    bool                made   = true;
+    bool                 made   = true;
 
     memset(_set,
            0,
@@ -259,11 +284,17 @@ d_tests_tls_switched_open(
     return made;
 }
 
-/*
-d_tests_tls_names_handed
-  Whether a session over `_context` naming `_host` is made, its engine
-handed `_name` as the identity to check and `_sni` as the name to send.
-*/
+/**
+ * @brief Whether a session over `_context` naming `_host` is made, its engine
+ *        handed `_name` as the identity to check and `_sni` as the name to
+ *        send.
+ *
+ * @param[in] _context  the context.
+ * @param[in] _host     the host named.
+ * @param[in] _name     the identity expected.
+ * @param[in] _sni      the name expected to be sent.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_names_handed(
@@ -274,8 +305,8 @@ d_tests_tls_names_handed(
 )
 {
     struct dj_net_pipe        pipe    = { .rings[0].size = 0u };
-    unsigned char            a[64]   = { 0 };
-    unsigned char            b[64]   = { 0 };
+    unsigned char             a[64]   = { 0 };
+    unsigned char             b[64]   = { 0 };
     struct dj_tls_session     session = { .owns_transport = false };
     const struct dj_pack_text host    = { _host,
                                          strlen(_host) };
@@ -360,12 +391,16 @@ d_tests_tls_engine_names(
                               _suite);
 }
 
-/*
-d_tests_tls_create_refused
-  Whether a session over `_context`, its engine's session_create answering
-`_answer`, is refused with `_expected` and left an empty record and a
-closed connection.
-*/
+/**
+ * @brief Whether a session over `_context`, its engine's session_create
+ *        answering `_answer`, is refused with `_expected` and left an empty
+ *        record and a closed connection.
+ *
+ * @param[in] _context   the context.
+ * @param[in] _answer    what session_create answers.
+ * @param[in] _expected  the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_create_refused(
@@ -375,8 +410,8 @@ d_tests_tls_create_refused(
 )
 {
     struct dj_net_pipe        pipe    = { .rings[0].size = 0u };
-    unsigned char            a[64]   = { 0 };
-    unsigned char            b[64]   = { 0 };
+    unsigned char             a[64]   = { 0 };
+    unsigned char             b[64]   = { 0 };
     struct dj_tls_session     session = { .owns_transport = false };
     const struct dj_pack_text host    = { "localhost", 9u };
 
@@ -450,11 +485,17 @@ d_tests_tls_engine_creates(
                               _suite);
 }
 
-/*
-d_tests_tls_fed
-  Whether a server over `_server`, its engine's feed answering `_answer` to
-the hello of a client over `_client`, fails its handshake with `_expected`.
-*/
+/**
+ * @brief Whether a server over `_server`, its engine's feed answering `_answer`
+ *        to the hello of a client over `_client`, fails its handshake with
+ *        `_expected`.
+ *
+ * @param[in] _client    the client's context.
+ * @param[in] _server    the server's context.
+ * @param[in] _answer    what feed answers.
+ * @param[in] _expected  the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_fed(
@@ -489,11 +530,16 @@ d_tests_tls_fed(
     return failed;
 }
 
-/*
-d_tests_tls_drained
-  Whether a client over `_client`, its engine's drain answering `_answer`
-when the hello should go out, fails its handshake with BACKEND.
-*/
+/**
+ * @brief Whether a client over `_client`, its engine's drain answering
+ *        `_answer` when the hello should go out, fails its handshake with
+ *        BACKEND.
+ *
+ * @param[in] _client  the client's context.
+ * @param[in] _server  the server's context.
+ * @param[in] _answer  what drain answers.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_drained(
@@ -541,7 +587,7 @@ d_tests_tls_engine_steps(
 {
     struct dj_tests_tls_world* const world  = d_tests_tls_world();
     struct dj_tests_tls_switched_set set    = { .engine.name = NULL };
-    bool                            result = true;
+    bool                             result = true;
 
     const bool opened  = ( (world) &&
                            (d_tests_tls_switched_open(&set,

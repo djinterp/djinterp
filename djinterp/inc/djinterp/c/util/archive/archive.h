@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                archive.h
+* djinterp [utility]                                                   archive.h
 *
 * The C face of the archive kernel: tier 1a.
 *   Ergonomics only, on the same terms as compress.h: every macro expands to a
@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/util/archive/archive.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -505,9 +505,6 @@ d_archive_encrypted_zip(
  *
  * @param[in] _format  the format.
  * @return _format.
- *
- * the enumerator arm of D_FORMAT - the identity, so both arms are function
- * calls and the macro has one shape.
  */
 D_INLINE
 enum dj_format_id

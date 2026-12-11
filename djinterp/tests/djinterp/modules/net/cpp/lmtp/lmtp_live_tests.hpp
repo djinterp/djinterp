@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        lmtp_live_tests.hpp
+* djinterp [net]                                             lmtp_live_tests.hpp
 *
 * The test of the LMTP C++ facade, net/lmtp/lmtp.hpp, against a real LMTP
 * server, a program of its own, cpp_net_lmtp_live_tests, so that it can
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LIVE_TESTS_HPP
@@ -33,6 +33,12 @@ NS_TESTING
 bool
 tests_lmtp_live();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_lmtp_live_spec();
 

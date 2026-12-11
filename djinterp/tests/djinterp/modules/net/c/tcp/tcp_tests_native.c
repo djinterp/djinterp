@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           tcp_tests_native.c
+* djinterp [net]                                              tcp_tests_native.c
 *
 * The tcp suite's platform layer: what its tests ask of the system - a
 * pause, a clock, a watchdog, a socket's flags, options and limits, native
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_native.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // std
@@ -80,11 +80,13 @@ d_tests_tcp_now_ms(void)
     return (long)(now - origin);
 }
 
-/*
-d_tests_tcp_watchdog_wait
-  The watchdog's thread: ends the process when its time runs out, as
-alarm's signal would.
-*/
+/**
+ * @brief The watchdog's thread: ends the process when its time runs out, as
+ *        alarm's signal would.
+ *
+ * @param[in] _unused  unused.
+ * @return 0, never reached.
+ */
 static
 DWORD WINAPI
 d_tests_tcp_watchdog_wait(

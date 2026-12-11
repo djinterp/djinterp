@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             ui_smoke.cpp
+* djinterp [tools]                                                  ui_smoke.cpp
 *
 * The window, driven headless through Dear ImGui's null backend.
 *   Every frame of every section is checked for ImGui assertions - which

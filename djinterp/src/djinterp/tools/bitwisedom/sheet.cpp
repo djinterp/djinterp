@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                sheet.cpp
+* djinterp [tools]                                                     sheet.cpp
 *
 * The sheet: colours, defaults, and the operations on its tree of rows.
 *   The tree is a value - rows own their children by value - so lookups
@@ -11,17 +11,22 @@
 * path:      /src/djinterp/tools/bitwisedom/sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/sheet.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/sheet.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::clamp, std::find, std::max, std::sort
-#include <cmath>      // std::floor, std::fmod
-#include <cstddef>    // std::size_t
-#include <utility>    // std::move
+#include <algorithm>   // std::clamp, std::find, std::max, std::sort
+#include <cmath>       // std::floor, std::fmod
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <string>      // std::string
+#include <utility>     // std::move
+#include <vector>      // std::vector
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 
 namespace bitwisedom
@@ -45,8 +50,6 @@ const float GOLDEN = 0.61803398875f;
  *
  * @param[in] _channel  the channel.
  * @return the byte.
- *
- * a channel in [0, 1] as a byte.
  */
 re_std::uint32_t
 to_byte(
@@ -102,8 +105,6 @@ hex_value(
  *
  * @param[in,out] _sheet  the sheet, which counts the ids.
  * @param[in,out] _row    the row.
- *
- * gives a row and all of its descendants fresh ids.
  */
 void
 assign_ids(
@@ -162,9 +163,9 @@ find_in(
             return &child;
         }
 
-        DRow* found = find_in(child,
-                              _id,
-                              _parent);
+        DRow* const found = find_in(child,
+                                    _id,
+                                    _parent);
 
         // below the child
         if (found != nullptr)
@@ -294,8 +295,6 @@ open_within(
  * @param[in] _colour     its colour.
  * @param[in] _style      its style.
  * @return the spec.
- *
- * a DLineSpec, for the defaults below.
  */
 DLineSpec
 line(
@@ -324,8 +323,6 @@ line(
  * @param[in] _body     its body.
  * @param[in] _note     its note.
  * @return the template.
- *
- * one macro template, for the defaults below.
  */
 DMacroTemplate
 make_template(
@@ -357,8 +354,7 @@ make_template(
 
 /*
 make_rgba
-  Each channel clamped to [0, 1] and rounded to a byte, red in the top byte and
-alpha in the lowest.
+  to_byte on each channel, each shifted into its place.
 */
 DRgba
 make_rgba(
@@ -561,7 +557,7 @@ or_else(
 
 /*
 theme_name
-  1 is light; anything else is dark, the default.
+  One comparison with 1.
 */
 const char*
 theme_name(
@@ -574,7 +570,7 @@ theme_name(
 
 /*
 scheme_name
-  By index, held to the schemes there are.
+  A table of the names, the index held to it by std::clamp.
 */
 const char*
 scheme_name(
@@ -903,8 +899,7 @@ parse_rgba(
 
 /*
 applies_bit
-  Each kind's bit, by its place in DDefKind, so the kinds a template applies to
-are one int.
+  1 shifted by the kind's place in DDefKind.
 */
 int
 applies_bit(
@@ -916,8 +911,8 @@ applies_bit(
 
 /*
 default_templates
-  The narrow templates a new sheet starts with: a range's shift, width, getter
-and setter; a bit's place and test; a value's test; and a bit's width.
+  A list of make_template's rows, the kinds each applies to as applies_bit's
+bits.
 */
 std::vector<DMacroTemplate>
 default_templates()
@@ -1078,8 +1073,8 @@ word_bits(
 
 /*
 reset_view
-  The grid's lines and the colours as a new sheet has them: every colour
-automatic, so the theme and scheme it is shown with choose them.
+  A default DGridSettings's lines set one by one, the colours a default
+DColourSettings, and the special rows settled again.
 */
 void
 reset_view(
@@ -1124,9 +1119,9 @@ reset_view(
 
 /*
 automatic_colours
-  Gives every colour the sheet sets back to the theme and scheme: the roles,
-the palette and its saturation and brightness, and the lines' colours. The
-rows' own colours, and everything that is not a colour, are left alone.
+  Each colour setting the sheet keeps set to the value that means automatic: -1
+for the palette, its saturation and its brightness, 0 for every other colour.
+The rows' own colours, and everything that is not a colour, are left alone.
 */
 void
 automatic_colours(
@@ -1525,10 +1520,10 @@ move_row(
     int     _index
 )
 {
-    const DRow* moving = find_row(_sheet,
-                                  _id);
-    const DRow* target = find_row(_sheet,
-                                  _parent);
+    const DRow* const moving = find_row(_sheet,
+                                        _id);
+    const DRow* const target = find_row(_sheet,
+                                        _parent);
 
     // nothing moves into itself, nor into its own subtree
     if ( (moving == nullptr)     ||
@@ -2312,8 +2307,8 @@ settle_specials(
         // a group or range it is in
         if (one.parent != 0)
         {
-            const DRow* holder = find_row(_sheet,
-                                          one.parent);
+            const DRow* const holder = find_row(_sheet,
+                                                one.parent);
 
             // gone, or no longer one that holds rows
             if ( (holder == nullptr) ||

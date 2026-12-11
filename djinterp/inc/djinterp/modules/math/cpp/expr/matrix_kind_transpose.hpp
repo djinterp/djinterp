@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                 matrix_kind_transpose.hpp
+* djinterp [math]                                      matrix_kind_transpose.hpp
 *
 * One part of matrix_kind.hpp (S437), its sections 3.3 and 3.4: the
 * transpose and the conjugate transpose, each element's function, and

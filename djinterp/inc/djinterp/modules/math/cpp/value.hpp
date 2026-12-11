@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                                 value.hpp
+* djinterp [math]                                                      value.hpp
 *
 * The generic value in C++: math::value, one number of any kind the math
 * module computes with, over the C core's struct dj_math_value
@@ -114,6 +114,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     #include <compare>           // std::partial_ordering
 #endif
+
 
 NS_DJINTERP
 NS_MATH

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_event_tests_parity.cpp
+* djinterp [test]                                    test_event_tests_parity.cpp
 *
 *   Section V of the DTestEvent suite: the two faces agree on every name.
 *

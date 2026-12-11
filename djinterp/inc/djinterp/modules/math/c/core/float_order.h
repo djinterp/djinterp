@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                               float_order.h
+* djinterp [math]                                                  float_order.h
 *
 * The order of a floating-point type's values: successor, predecessor,
 * ordinal distance and advance, for float, double and long double.

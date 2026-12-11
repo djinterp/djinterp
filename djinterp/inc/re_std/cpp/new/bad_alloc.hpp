@@ -16,11 +16,24 @@
 *   std::bad_alloc has been in <new> since C++98 (was previously
 * xalloc in pre-standard libraries). No back-port needed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_alloc, part of re_std's <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/bad_alloc.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,7 +47,7 @@ TABLE OF CONTENTS
 #define RE_STD_NEW_BAD_ALLOC_HPP 1
 
 // std
-#include <new>
+#include <new>  // bad_alloc
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

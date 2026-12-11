@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dhost_sln.h
+* djinterp [tools]                                                   dhost_sln.h
 *
 * The sln extension: Visual Studio's solutions, read, changed and made from
 * awk.
@@ -22,11 +22,31 @@
 *   One of the two parts of the msvs extension, which adds vcxproj besides;
 * each can be installed alone.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x sln -f prog.awk app.sln
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_sln* h = d_host_sln_new();
+*     d_host_sln_install(h, interp);
+*     d_host_sln_free(h);
+*
+* OPTIONS
+* -------
+*   The form a new solution is written in, .slnx or .sln, by the name sln_new is
+* given.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dhost_sln.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -116,11 +136,33 @@ struct dj_host_sln;
 // and `\` alike; a folder may be written "tools/dawk" or "/tools/dawk/".
 // A number that names nothing reads as "" or 0, and changes nothing,
 // giving -1.
-struct dj_host_sln* d_host_sln_new(void);
-void d_host_sln_free(
+/**
+ * @brief Makes the sln extension's state: no solution open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_sln*
+d_host_sln_new(void);
+
+/**
+ * @brief Releases the sln extension's state and every solution it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_sln_free(
     struct dj_host_sln* _host
 );
-bool d_host_sln_install(
+
+/**
+ * @brief Installs the sln extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_sln_install(
     struct dj_host_sln*   _host,
     struct dj_awk_interp* _interp
 );

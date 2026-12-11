@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                       dfile_tests_path.c
+* djinterp [filesys]                                          dfile_tests_path.c
 *
 *   Tests for path utility operations (getcwd, realpath, dirname, basename).
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_counter.hpp
+* djinterp [test]                                               test_counter.hpp
 *
 * DTest's counters, for the C++ face.
 *   A test counter is the generic counter (cpp/util/counter/counter.hpp) plus

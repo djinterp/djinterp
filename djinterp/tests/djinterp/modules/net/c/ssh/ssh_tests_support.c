@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          ssh_tests_support.c
+* djinterp [net]                                             ssh_tests_support.c
 *
 * The SSH suite's fixture: a session over the toy engine with one channel.
 *

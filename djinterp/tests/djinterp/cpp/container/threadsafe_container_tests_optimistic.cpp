@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]            threadsafe_container_tests_optimistic.cpp
+* djinterp [container]                 threadsafe_container_tests_optimistic.cpp
 *
 *   Layer 4 - optimistic_read, the seqlock read protocol.  A container the
 * seqlock doesn't cover is read under the read lock; a fixed-extent array of

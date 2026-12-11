@@ -15,11 +15,29 @@
 * before the first re_std include to override detection. The two knobs
 * (RE_STD_CFG_*) are what a build may set on purpose.
 *
+* HOW TO USE
+* ----------
+*   Every re_std C++ header includes this one first; it includes config.h and
+* adds what only C++ needs: the RE_STD_LANG_HAS_* language features, the
+* RE_STD_HAS_HEADER_* standard headers, and the qualifiers re_std spells its
+* code with, RE_STD_CONSTEXPR and its kin.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_CFG_ISO_STRICT, through config.h, and RE_STD_CFG_TESTING, which
+* exposes internals to re_std's tests, defined before this header is first
+* included. Every value it defines may be defined first instead, and this header
+* keeps it.
+*
 *
 * path:      /inc/re_std/config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -62,7 +80,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  KNOB
 //==============================================================================
-// The ISO strict knob is config.h's; this is the one only C++ reads.
+// the ISO strict knob is config.h's; this is the one only C++ reads.
 
 // 1.1    Knob
 //------------------------------------------------------------------------------
@@ -87,7 +105,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  LANGUAGE
 //==============================================================================
-// The level tests are config.h's.
+// the level tests are config.h's.
 
 // 2.1    Language features
 //------------------------------------------------------------------------------
@@ -189,7 +207,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 4.  QUALIFIERS
 //==============================================================================
-// Each expands to the keyword where the language has it and to nothing (or
+// each expands to the keyword where the language has it and to nothing (or
 // the C++98 equivalent) where it does not, so one spelling serves every level.
 
 // 4.1    constexpr

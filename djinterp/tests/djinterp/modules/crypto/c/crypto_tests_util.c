@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                       crypto_tests_util.c
+* djinterp [crypto]                                          crypto_tests_util.c
 *
 *   The utilities: comparing in constant time and wiping, hexadecimal both
 * ways and its refusals, the operating system's randomness, and the names

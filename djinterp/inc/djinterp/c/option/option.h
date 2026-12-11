@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][option]                                                  option.h
+* djinterp [option]                                                     option.h
 *
 * The C face of the option module. Tier 1a - C ergonomics over the tier 0
 * core, adding no semantics of its own.

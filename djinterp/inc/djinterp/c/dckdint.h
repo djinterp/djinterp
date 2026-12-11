@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                         dckdint.h
+* djinterp [core]                                                      dckdint.h
 *
 * Checked arithmetic on sizes.
 *   d_ckd_add, d_ckd_sub and d_ckd_mul compute the sum, difference or product

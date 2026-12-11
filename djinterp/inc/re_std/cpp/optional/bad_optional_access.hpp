@@ -26,11 +26,25 @@
 *   PORTABILITY:
 *   Available on C++11 and later.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_optional_access, part of re_std's
+* <optional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/bad_optional_access.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_BAD_OPTIONAL_ACCESS_HPP
@@ -43,11 +57,11 @@
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #else
     // std (std::abort - the only honest action with exceptions off)
     // std
-    #include <cstdlib>
+    #include <cstdlib>  // abort
 #endif
 
 namespace re_std
@@ -64,7 +78,7 @@ namespace re_std
     {
     public:
 
-        //   Not constexpr, as std's is not: on Tier 1 the base's constructor
+        //   not constexpr, as std's is not: on Tier 1 the base's constructor
         // is not constexpr before C++26, and a constexpr constructor that can
         // never produce a constant expression is ill-formed.
         bad_optional_access() RE_STD_NOEXCEPT

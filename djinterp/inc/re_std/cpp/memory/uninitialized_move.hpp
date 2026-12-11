@@ -14,11 +14,25 @@
 * added in std C++17; re_std back-ports to C++11+ (move semantics
 * required).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uninitialized_move.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_MOVE_HPP
@@ -30,12 +44,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_HEADER_NEW
 
     // std
-    #include <new>
+    #include <new>  // placement new
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/memory/iter_value.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./addressof.hpp"      // addressof
+    #include "./destroy_at.hpp"     // destroy_at
+    #include "./iter_value.hpp"     // iter_value
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std

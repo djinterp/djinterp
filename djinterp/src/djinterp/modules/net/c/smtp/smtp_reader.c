@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                smtp_reader.c
+* djinterp [net]                                                   smtp_reader.c
 *
 *   Definitions for smtp_reader.h: the SMTP line reader over a net.h
 * connection, framed by net's line buffer.
@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/smtp/smtp_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/smtp/smtp_reader.h"  // corresponding header
 // std
@@ -58,11 +58,13 @@ struct dj_internal_smtp_line
     bool   overflow;
 };
 
-/*
-d_internal_smtp_keep
-  Stores a piece of a line, keeping room for the NUL; what does not fit is
-counted as overflow and dropped.
-*/
+/**
+ * @brief Stores a piece of a line, keeping room for the NUL.
+ *
+ * @param[in,out] _line   the line.
+ * @param[in]     _piece  the piece; what does not fit is counted as overflow
+ *                        and dropped.
+ */
 static
 void
 d_internal_smtp_keep(
@@ -89,12 +91,13 @@ d_internal_smtp_keep(
     return;
 }
 
-/*
-d_internal_smtp_give_up
-  Ends a read cut short by the connection: the part of the line held, all
-but a CR that may have been the first half of its CR LF, goes into the line,
-and the reader is left empty.
-*/
+/**
+ * @brief Ends a read the connection cut short.
+ *
+ * @param[in,out] _reader  the reader, left empty.
+ * @param[in,out] _line    the line, which takes what was held of it, all but a
+ *                         CR that may have begun its CR LF.
+ */
 static
 void
 d_internal_smtp_give_up(
@@ -129,11 +132,11 @@ d_internal_smtp_pull(
     struct dj_smtp_reader* _reader
 )
 {
-    size_t                       room   = 0;
-    char* const                  into   = d_net_line_buffer_room(
-                                              &_reader->lines,
-                                              _reader->buffer,
-                                              &room);
+    size_t                        room   = 0;
+    char* const                   into   = d_net_line_buffer_room(
+                                               &_reader->lines,
+                                               _reader->buffer,
+                                               &room);
     const struct dj_net_io_result result =
         d_net_connection_read(_reader->connection,
                               into,

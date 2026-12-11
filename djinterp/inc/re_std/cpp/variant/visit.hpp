@@ -34,11 +34,25 @@
 *     heavy; deferred to a follow-up phase.
 *   - visit<R> (C++20 explicit return type)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::visit and re_std::Ret, part of re_std's
+* <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/visit.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,12 +71,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>          // size_t
 #include <utility>          // std::declval
 
-#include "./variant.hpp"
-#include "./variant_get.hpp"
-#include "./bad_variant_access.hpp"
+#include "./variant.hpp"             // variant, va_type_at
+#include "./variant_get.hpp"         // get
+#include "./bad_variant_access.hpp"  // bad_variant_access
 
 
 namespace re_std
@@ -72,7 +86,7 @@ namespace internal
 {
 
     // ---- visit_result<Visitor, V> ----
-    // Deduce the visitor's return type from its invocation on the
+    // deduce the visitor's return type from its invocation on the
     // FIRST alternative of V. All alternatives must agree.
     template<typename Visitor, typename Variant>
     struct visit_result;
@@ -88,7 +102,7 @@ namespace internal
     };
 
     // ---- visit_at_impl ----
-    // Recursive dispatch. Works for non-void AND void return via
+    // recursive dispatch. Works for non-void AND void return via
     // static_cast<Ret>(expr) — `static_cast<void>(any-expr)` is
     // well-formed for any expression. So a single template handles
     // both paths.
@@ -104,12 +118,13 @@ namespace internal
                 return static_cast<Ret>(
                     static_cast<Visitor&&>(_vis)(get<I>(_v)));
             }
+
             return visit_at_impl<I + 1, N>::template apply<Ret>(
                 static_cast<Visitor&&>(_vis), _v);
         }
     };
 
-    // Terminator: all indices exhausted. Only reachable for a
+    // terminator: all indices exhausted. Only reachable for a
     // valueless variant — the public visit guards against that,
     // so this branch is dead in well-formed callers. Defensive
     // throw covers the dead path on builds with exceptions.
@@ -122,7 +137,7 @@ namespace internal
 #if RE_STD_HAS_EXCEPTIONS
             throw bad_variant_access();
 #else
-            // Exceptions disabled: dead path. Return a value-initialised
+            // exceptions disabled: dead path. Return a value-initialised
             // Ret — UB if Ret isn't default-constructible. Documented
             // limitation for -fno-exceptions builds.
             return Ret();
@@ -161,6 +176,7 @@ visit(
         throw bad_variant_access();
 #endif
     }
+
     return internal::visit_at_impl<0, sizeof...(Types)>::template apply<Ret>(
         static_cast<Visitor&&>(_vis), _v);
 }
@@ -180,6 +196,7 @@ visit(
         throw bad_variant_access();
 #endif
     }
+
     return internal::visit_at_impl<0, sizeof...(Types)>::template apply<Ret>(
         static_cast<Visitor&&>(_vis), _v);
 }

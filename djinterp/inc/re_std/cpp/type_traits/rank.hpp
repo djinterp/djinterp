@@ -11,11 +11,25 @@
 *     rank<int[3][5]>::value       -> 2
 *     rank<int[1][2][3][4]>::value -> 4
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rank and re_std::rank_v, part of re_std's
+* <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/rank.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -31,10 +45,10 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_RANK_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
 
 
 namespace re_std

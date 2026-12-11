@@ -17,11 +17,25 @@
 *                                                underlying_type<MyEnum>::type)
 *     is_signed<int*>::value           -> false
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_signed and re_std::is_signed_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_signed.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,13 +51,13 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_SIGNED_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_integral.hpp"
-#include "./is_floating_point.hpp"
-#include "./remove_cv.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_integral.hpp"        // is_integral
+#include "./is_floating_point.hpp"  // is_floating_point
+#include "./remove_cv.hpp"          // remove_cv
 
 
 namespace re_std

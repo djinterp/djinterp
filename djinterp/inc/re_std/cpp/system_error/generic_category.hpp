@@ -7,11 +7,25 @@
 *   runtime-provided object compared by address, so re_std re-exports
 *   std::generic_category to preserve that one true identity.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::generic_category, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/generic_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SYSTEM_ERROR_GENERIC_CATEGORY_HPP
@@ -23,7 +37,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <system_error>
+#include <system_error>  // generic_category
 
 
 namespace re_std

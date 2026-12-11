@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                  file_ops_tests_sa.cpp
+* djinterp [filesys]                                       file_ops_tests_sa.cpp
 *
 *   Unit tests for the whole-file operations in inc/djinterp/cpp/filesys/file_ops.hpp
 * - remove, remove_file, rename, copy_file. One file for the module, sibling to

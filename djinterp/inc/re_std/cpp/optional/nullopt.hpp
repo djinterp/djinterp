@@ -26,11 +26,25 @@
 * copy of nullopt - functionally indistinguishable since nullopt_t is
 * stateless.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::nullopt, re_std::nullopt_t and
+* re_std::construct_tag_, part of re_std's <optional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/nullopt.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_NULLOPT_HPP

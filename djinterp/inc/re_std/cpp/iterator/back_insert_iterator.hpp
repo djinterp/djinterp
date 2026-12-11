@@ -23,11 +23,25 @@
 * an OUTPUT iterator only — algorithms that read the dereferenced value
 * won't compile against it (they shouldn't — there's nothing to read).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::back_insert_iterator and
+* re_std::container_type, part of re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/back_insert_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_BACK_INSERT_ITERATOR_HPP
@@ -39,10 +53,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
-    #include "re_std/cpp/iterator/output_iterator_tag.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./output_iterator_tag.hpp"  // output_iterator_tag
+    #include "../utility/move.hpp"        // move
 
 
 namespace re_std
@@ -52,7 +66,7 @@ template<typename Container>
 class back_insert_iterator
 {
 public:
-    // The standard's six required member typedefs.
+    // the standard's six required member typedefs.
     typedef output_iterator_tag         iterator_category;
     typedef void                        value_type;
     typedef void                        difference_type;
@@ -81,7 +95,7 @@ public:
         return *this;
     }
 
-    // The output-iterator interface hack.
+    // the output-iterator interface hack.
     back_insert_iterator& operator*()       { return *this; }
     back_insert_iterator& operator++()      { return *this; }
     back_insert_iterator  operator++(int)   { return *this; }

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                   curl.hpp
+* djinterp [net]                                                        curl.hpp
 *
 * The C++ face of the libcurl binding: http.hpp's requests, performed through
 * net/curl/curl.h.
@@ -8,7 +8,7 @@
 *   A derived layer. Every transfer runs through d_curl_perform; this header
 * translates http.hpp's vocabulary into the binding's records and back, and
 * adds what C lacks:
-*     - status mapping to net::transport_error                       [2]
+*     - status mapping to net::DTransportError                       [2]
 *     - library queries, and RAII over the global state              [3]
 *     - options, std::function sinks, and the two drivers            [4]
 *   No libcurl type appears here, and the header compiles without libcurl;
@@ -23,7 +23,7 @@
 * anything else as a std::runtime_error saying so. Builds without
 * exceptions compile none of this.
 *   C++98 and later. The sink is a re_std::function at every level, and the
-* enumeration is scoped in a struct (decision 3.4): feature::value. libcurl's
+* enumeration is scoped in a struct (decision 3.4): DFeature::value. libcurl's
 * global state is initialized in a function-local static, which C++11
 * promises is initialized once across threads; below it GCC, Clang and MSVC
 * guard such statics all the same, and elsewhere a C++98 program calls
@@ -32,14 +32,15 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/curl/curl.hpp"
-*     net::curl::scoped_global g;  // once, before the first transfer
-*     net::response r = net::curl::perform(req);
+*     net::curl::DScopedGlobal g;  // once, before the first transfer
+*     net::DResponse r = net::curl::perform(req);
 *   or perform_stream, which hands the body to a sink as it arrives. A failure
-* is a net::transport_error, never an exception of its own.
+* is a net::DTransportError, never an exception of its own. Link curl.cpp, where
+* a sink's exception is carried past libcurl and thrown again.
 *
 * OPTIONS
 * -------
-*   Each transfer's curl::options: timeout_ms and connect_timeout_ms,
+*   Each transfer's curl::DOptions: timeout_ms and connect_timeout_ms,
 * follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
 * user_agent, proxy and bypass_proxy, and http_version.
 *
@@ -52,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -68,19 +69,19 @@ TABLE OF CONTENTS
 3.  LIBRARY
     -------
     1.  Features
-         1.  feature
+         1.  DFeature
     2.  Library queries
     3.  Global state
-         1.  scoped_global
+         1.  DScopedGlobal
          2.  ensure_global
 4.  TRANSFERS
     ---------
     1.  Sinks and options
-         1.  body_sink
-         2.  version_choice
-         3.  options
+         1.  DBodySink
+         2.  DVersionChoice
+         3.  DOptions
     2.  The bridge to C
-         1.  stream_state
+         1.  DStreamState
     3.  Drivers
 */
 
@@ -94,17 +95,12 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/djinterp.hpp"     // framework root
 #include "../../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
-#include "../http/http.hpp"  // request, response, transport_error
+#include "../http/http.hpp"  // DRequest, DResponse, DTransportError
 #include "../../c/curl/curl.h"              // the C binding
-#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+#if ( (D_ENV_CPP98_HAS_EXCEPTION == 1) && \
+      (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     // std
-    #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-        #include <exception>  // std::exception_ptr, std::rethrow_exception
-    #else
-        #include <exception>  // std::exception
-        #include <new>        // std::bad_alloc
-        #include <stdexcept>  // std::runtime_error
-    #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
+    #include <exception>  // std::exception_ptr
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -133,19 +129,23 @@ D_NAMESPACE(D_KEYWORD_CURL)
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// The binding's statuses in http.hpp's vocabulary. The categories match one
+// the binding's statuses in http.hpp's vocabulary. The categories match one
 // for one; the two the binding adds have no counterpart in http.hpp and map
 // to the nearest honest one.
 
 // 2.1    Status mapping
 //------------------------------------------------------------------------------
-// to_transport_error
-//   function: a binding status as a transport_error. UNSUPPORTED - a build
-// without libcurl - is unsupported_protocol, and INVALID_ARGUMENT, a field
-// the binding refuses, is unknown.
+/**
+ * @brief A binding status as a DTransportError.
+ *
+ * @param[in] _status  the binding's status.
+ * @return the DTransportError it stands for: UNSUPPORTED, a build without
+ *         libcurl, is unsupported_protocol, and INVALID_ARGUMENT, a field the
+ *         binding refuses, is unknown.
+ */
 D_NODISCARD
 inline
-transport_error::value
+DTransportError::value
 to_transport_error(
     ::dj_curl_error _status
 ) D_NOEXCEPT
@@ -153,46 +153,46 @@ to_transport_error(
     switch (_status)
     {
         case D_CURL_OK:
-            return transport_error::none;
+            return DTransportError::none;
 
         case D_CURL_ERROR_UNSUPPORTED:
         case D_CURL_ERROR_UNSUPPORTED_PROTOCOL:
-            return transport_error::unsupported_protocol;
+            return DTransportError::unsupported_protocol;
 
         case D_CURL_ERROR_URL_MALFORMED:
-            return transport_error::malformed_url;
+            return DTransportError::malformed_url;
 
         case D_CURL_ERROR_RESOLVE:
-            return transport_error::could_not_resolve_host;
+            return DTransportError::could_not_resolve_host;
 
         case D_CURL_ERROR_CONNECT:
-            return transport_error::could_not_connect;
+            return DTransportError::could_not_connect;
 
         case D_CURL_ERROR_TIMED_OUT:
-            return transport_error::timed_out;
+            return DTransportError::timed_out;
 
         case D_CURL_ERROR_TLS:
-            return transport_error::tls_error;
+            return DTransportError::tls_error;
 
         case D_CURL_ERROR_TOO_MANY_REDIRECTS:
-            return transport_error::too_many_redirects;
+            return DTransportError::too_many_redirects;
 
         case D_CURL_ERROR_SINK:
-            return transport_error::write_error;
+            return DTransportError::write_error;
 
         case D_CURL_ERROR_SOURCE:
-            return transport_error::read_error;
+            return DTransportError::read_error;
 
         case D_CURL_ERROR_CANCELED:
-            return transport_error::canceled;
+            return DTransportError::canceled;
 
         case D_CURL_ERROR_OUT_OF_MEMORY:
-            return transport_error::out_of_memory;
+            return DTransportError::out_of_memory;
 
         case D_CURL_ERROR_INVALID_ARGUMENT:
         case D_CURL_ERROR_UNKNOWN:
         default:
-            return transport_error::unknown;
+            return DTransportError::unknown;
     }
 }
 
@@ -200,16 +200,16 @@ to_transport_error(
 //==============================================================================
 // 3.  LIBRARY
 //==============================================================================
-// What the libcurl this program runs with can do, and its global state. All
+// what the libcurl this program runs with can do, and its global state. All
 // of it answers without libcurl: nothing is available, nothing supported.
 
 // 3.1    Features
 //------------------------------------------------------------------------------
 // 3.1.1
-// feature
+// DFeature
 //   enum: a capability libcurl reports at run time, valued as
 // dj_curl_feature.
-struct feature
+struct DFeature
 {
     enum value
     {
@@ -227,8 +227,11 @@ struct feature
 
 // 3.2    Library queries
 //------------------------------------------------------------------------------
-// available
-//   function: whether this build performs transfers over libcurl.
+/**
+ * @brief Whether this build performs transfers over libcurl.
+ *
+ * @return true when a libcurl is loaded.
+ */
 D_NODISCARD
 inline
 bool
@@ -237,9 +240,11 @@ available() D_NOEXCEPT
     return (::d_curl_version() != D_NULLPTR);
 }
 
-// version_string
-//   function: the loaded libcurl's version text ("8.5.0"), or "" without
-// libcurl.
+/**
+ * @brief The loaded libcurl's version text.
+ *
+ * @return the text, such as "8.5.0"; "" without libcurl.
+ */
 D_NODISCARD
 inline
 const char*
@@ -250,8 +255,12 @@ version_string() D_NOEXCEPT
     return (text != D_NULLPTR) ? text : "";
 }
 
-// version_number
-//   function: the loaded libcurl's version as 0xMMmmpp, or 0 without it.
+/**
+ * @brief The loaded libcurl's version as a number.
+ *
+ * @return 0xMMmmpp: the major, minor and patch versions a byte each; 0 without
+ *         libcurl.
+ */
 D_NODISCARD
 inline
 re_std::uint32_t
@@ -260,42 +269,55 @@ version_number() D_NOEXCEPT
     return ::d_curl_version_number();
 }
 
-// supports
-//   function: whether the loaded libcurl reports _feature; false without
-// libcurl, and for a feature the build's headers predate.
+/**
+ * @brief Whether the loaded libcurl reports a feature.
+ *
+ * @param[in] _feature  the feature.
+ * @return true when it does; false without libcurl, and for a feature the
+ *         build's headers predate.
+ */
 D_NODISCARD
 inline
 bool
 supports(
-    feature::value _feature
+    DFeature::value _feature
 ) D_NOEXCEPT
 {
     return ::d_curl_supports(static_cast< ::dj_curl_feature>(_feature));
 }
 
-// supports_ssl
-//   function: whether the loaded libcurl speaks TLS.
+/**
+ * @brief Whether the loaded libcurl speaks TLS.
+ *
+ * @return true when it does.
+ */
 D_NODISCARD
 inline
 bool
 supports_ssl() D_NOEXCEPT
 {
-    return supports(feature::ssl);
+    return supports(DFeature::ssl);
 }
 
-// supports_http2
-//   function: whether the loaded libcurl speaks HTTP/2.
+/**
+ * @brief Whether the loaded libcurl speaks HTTP/2.
+ *
+ * @return true when it does.
+ */
 D_NODISCARD
 inline
 bool
 supports_http2() D_NOEXCEPT
 {
-    return supports(feature::http2);
+    return supports(DFeature::http2);
 }
 
-// error_message
-//   function: libcurl's text for one of its codes, as dj_curl_result carries
-// them; "" without libcurl.
+/**
+ * @brief libcurl's text for one of its codes, as dj_curl_result carries them.
+ *
+ * @param[in] _code  libcurl's code.
+ * @return the text; "" without libcurl.
+ */
 D_NODISCARD
 inline
 const char*
@@ -311,18 +333,25 @@ error_message(
 // 3.3    Global state
 //------------------------------------------------------------------------------
 // 3.3.1
-// scoped_global
+// DScopedGlobal
 //   class: one initialization of libcurl's global state, held for the
 // object's lifetime and balanced when it ends. Optional: ensure_global
 // covers every transfer. Neither copyable nor movable.
-class scoped_global
+class DScopedGlobal
 {
 public:
-    scoped_global() D_NOEXCEPT
+    /**
+     * @brief Initializes libcurl's global state, for the object's lifetime.
+     */
+    DScopedGlobal() D_NOEXCEPT
         : m_status(::d_curl_global_init())
     {}
 
-    ~scoped_global()
+    /**
+     * @brief Balances a successful initialization of libcurl's global state; a
+     *        failed one leaves nothing to undo.
+     */
+    ~DScopedGlobal()
     {
         // only a successful initialization is balanced
         if (m_status == D_CURL_OK)
@@ -331,25 +360,31 @@ public:
         }
     }
 
-    // ok
-    //   function: whether the initialization succeeded.
+    /**
+     * @brief Whether the initialization succeeded.
+     *
+     * @return true when it did.
+     */
     D_NODISCARD
     bool ok() const D_NOEXCEPT
     {
         return (m_status == D_CURL_OK);
     }
 
-    // error
-    //   function: why the initialization failed, or none.
+    /**
+     * @brief Why the initialization failed.
+     *
+     * @return the DTransportError it stands for; none when it succeeded.
+     */
     D_NODISCARD
-    transport_error::value error() const D_NOEXCEPT
+    DTransportError::value error() const D_NOEXCEPT
     {
         return to_transport_error(m_status);
     }
 
 private:
-    D_DELETED_FN(scoped_global(const scoped_global&))
-    D_DELETED_FN(scoped_global& operator=(const scoped_global&))
+    D_DELETED_FN(DScopedGlobal(const DScopedGlobal&))
+    D_DELETED_FN(DScopedGlobal& operator=(const DScopedGlobal&))
 
     ::dj_curl_error m_status;
 };
@@ -363,15 +398,19 @@ private:
 // the initialization is never balanced, which libcurl permits.
 NS_INTERNAL
 
-    // global_error
-    //   function: the outcome of the one initialization, as a
-    // transport_error.
+    /**
+     * @brief The outcome of the one initialization of libcurl, made on the
+     *        first call, as a DTransportError.
+     *
+     * @return none when libcurl initialized; the failure otherwise, the same on
+     *         every call.
+     */
     D_NODISCARD
     inline
-    transport_error::value
+    DTransportError::value
     global_error() D_NOEXCEPT
     {
-        static const transport_error::value s_error =
+        static const DTransportError::value s_error =
             to_transport_error(::d_curl_global_init());
 
         return s_error;
@@ -379,12 +418,18 @@ NS_INTERNAL
 
 NS_END  // internal
 
+/**
+ * @brief Initializes libcurl's global state once, if it is not already, so that
+ *        a C++98 program can do it before it starts threads.
+ *
+ * @return true when the global state is initialized.
+ */
 D_NODISCARD
 inline
 bool
 ensure_global() D_NOEXCEPT
 {
-    return (internal::global_error() == transport_error::none);
+    return (internal::global_error() == DTransportError::none);
 }
 
 
@@ -392,27 +437,27 @@ ensure_global() D_NOEXCEPT
 // 4.  TRANSFERS
 //==============================================================================
 // A request goes out through the binding, and its response comes back: the
-// status and fields into a net::response, the body into a sink or the
+// status and fields into a net::DResponse, the body into a sink or the
 // response itself. Where redirects are followed, the fields of every
 // response in the chain arrive, in order, and only the last one's body.
 
 // 4.1    Sinks and options
 //------------------------------------------------------------------------------
 // 4.1.1
-// body_sink
+// DBodySink
 //   type: receives each piece of a response body as it arrives; returns
 // false to end the transfer, which then fails as write_error. It may throw;
 // see perform_stream.
 typedef re_std::function<bool(const char*,
-                              std::size_t)> body_sink;
+                              std::size_t)> DBodySink;
 
 // 4.1.2
-// version_choice
+// DVersionChoice
 //   enum: which HTTP version a transfer asks for, valued as
 // dj_curl_http_version, whose comment in curl.h says what each asks. The
 // version a response came in is the response's own, as http.hpp's
-// http_version.
-struct version_choice
+// DHttpVersion.
+struct DVersionChoice
 {
     enum value
     {
@@ -428,7 +473,7 @@ struct version_choice
 };
 
 // 4.1.3
-// options
+// DOptions
 //   struct: how a transfer runs. The defaults are d_curl_options_init's,
 // but for the User-Agent, which is http.hpp's.
 //     timeout_ms          the whole transfer's limit; 0 or less for none.
@@ -447,9 +492,14 @@ struct version_choice
 //                         environment say.
 //     http_version        the HTTP version to ask for; libcurl_default for
 //                         libcurl's choice.
-struct options
+struct DOptions
 {
-    options()
+    /**
+     * @brief Makes libcurl's defaults: no timeouts, redirects followed up to
+     *        the default, TLS verified, quiet, the default user agent, the
+     *        proxy the environment names, and libcurl's own HTTP version.
+     */
+    DOptions()
         : timeout_ms(0),
           connect_timeout_ms(0),
           follow_redirects(true),
@@ -460,7 +510,7 @@ struct options
           user_agent(D_NET_HTTP_DEFAULT_USER_AGENT),
           proxy(),
           bypass_proxy(false),
-          http_version(version_choice::libcurl_default)
+          http_version(DVersionChoice::libcurl_default)
     {}
 
     long                  timeout_ms;
@@ -473,17 +523,17 @@ struct options
     std::string           user_agent;
     std::string           proxy;
     bool                  bypass_proxy;
-    version_choice::value http_version;
+    DVersionChoice::value http_version;
 };
 
 // 4.2    The bridge to C
 //------------------------------------------------------------------------------
-// How a request becomes the binding's records, which borrow from the
+// how a request becomes the binding's records, which borrow from the
 // request, the options, and a field list built beside them, all outliving
 // the transfer; and how the binding's callbacks reach C++ again.
 //
 // 4.2.1
-// stream_state
+// DStreamState
 //   struct: what the binding's callbacks reach through their context: the
 // caller's sink, the header list being filled, and the exception a callback
 // caught, if any.
@@ -492,35 +542,33 @@ NS_INTERNAL
 #if ( (D_ENV_CPP98_HAS_EXCEPTION == 1) && \
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
 
-    // caught_exception
+    // DCaughtException
     //   class: the exception a callback caught, held until libcurl is off
     // the stack: from C++11, the very exception.
-    class caught_exception
+    class DCaughtException
     {
     public:
-        caught_exception()
+        /**
+         * @brief Makes a holder with no exception kept.
+         */
+        DCaughtException()
             : m_error()
         {}
 
-        // keep - holds the exception being handled; call in a handler
-        void keep() D_NOEXCEPT
-        {
-            m_error = std::current_exception();
+        /**
+         * @brief Holds the exception being handled, the very one.
+         *
+         * @note Call it only in a handler; curl.cpp defines it.
+         */
+        void keep() D_NOEXCEPT;
 
-            return;
-        }
-
-        // rethrow - throws it again, if there is one
-        void rethrow() const
-        {
-            // only a kept exception is thrown
-            if (m_error)
-            {
-                std::rethrow_exception(m_error);
-            }
-
-            return;
-        }
+        /**
+         * @brief Throws the kept exception again, if there is one.
+         *
+         * @note With none kept it returns. curl.cpp defines it, as the
+         *       guides keep throws out of headers.
+         */
+        void rethrow() const;
 
     private:
         std::exception_ptr m_error;
@@ -528,71 +576,17 @@ NS_INTERNAL
 
 #elif (D_ENV_CPP98_HAS_EXCEPTION == 1)
 
-    // caught_exception
+    // DCaughtException
     //   class: the exception a callback caught, held until libcurl is off
     // the stack. C++98 cannot carry the exception itself past the C frames,
     // so it keeps the nearest standard kind: std::bad_alloc as itself, any
     // other std::exception as its what(), anything else as the fact.
-    class caught_exception
+    class DCaughtException
     {
-    public:
-        caught_exception()
-            : m_kind(none),
-              m_what()
-        {}
-
-        // keep - classifies the exception being handled; call in a handler
-        void keep() D_NOEXCEPT
-        {
-            try
-            {
-                throw;
-            }
-            catch (const std::bad_alloc&)
-            {
-                m_kind = out_of_memory;
-            }
-            catch (const std::exception& _error)
-            {
-                m_kind = standard;
-                m_what = _error.what();
-            }
-            catch (...)
-            {
-                m_kind = other;
-            }
-
-            return;
-        }
-
-        // rethrow - throws the nearest standard kind, if one was kept
-        void rethrow() const
-        {
-            switch (m_kind)
-            {
-                case out_of_memory:
-                    throw std::bad_alloc();
-
-                case standard:
-                    throw std::runtime_error(m_what);
-
-                case other:
-                    throw std::runtime_error("djinterp::net::curl: a sink "
-                                             "threw an exception that is "
-                                             "not a std::exception");
-
-                case none:
-                default:
-                    break;
-            }
-
-            return;
-        }
-
     private:
-        // kind
+        // DKind
         //   enum: which of the standard kinds was caught, if any.
-        enum kind
+        enum DKind
         {
             none,
             out_of_memory,
@@ -600,41 +594,86 @@ NS_INTERNAL
             other
         };
 
-        kind        m_kind;
+    public:
+        /**
+         * @brief Makes a holder with nothing kept.
+         */
+        DCaughtException()
+            : m_kind(none),
+              m_what()
+        {}
+
+        /**
+         * @brief Keeps the nearest standard kind of the exception being
+         *        handled.
+         *
+         * @note Call it only in a handler; curl.cpp defines it.
+         */
+        void keep() D_NOEXCEPT;
+
+        /**
+         * @brief Throws the nearest standard kind of what was kept, if
+         *        anything was.
+         *
+         * @note It throws std::bad_alloc, or a std::runtime_error with
+         *       the kept what(), or one saying the exception was not a
+         *       std::exception; with nothing kept it returns. curl.cpp
+         *       defines it, as the guides keep throws out of headers.
+         */
+        void rethrow() const;
+
+    private:
+        DKind       m_kind;
         std::string m_what;
     };
 
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
 
-    // stream_state
+    // DStreamState
     //   struct: what a transfer's callbacks share: the caller's sink, the
     // header list being filled, and, with exceptions, what a callback caught.
-    struct stream_state
+    struct DStreamState
     {
-        stream_state(
-            const body_sink* _sink,
-            header_list*     _headers
+        /**
+         * @brief Makes a stream's shared state over the caller's sink and the
+         *        header list to fill.
+         *
+         * @param[in]  _sink     the caller's sink, borrowed for the transfer.
+         * @param[out] _headers  the list the response fields go to, borrowed
+         *                       for the transfer.
+         */
+        DStreamState(
+            const DBodySink* _sink,
+            DHeaderList*     _headers
         )
             : sink(_sink),
               headers(_headers)
         {}
 
-        const body_sink* sink;
-        header_list*     headers;
+        const DBodySink* sink;
+        DHeaderList*     headers;
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-        caught_exception error;
+        DCaughtException error;
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
     };
 
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
 
-    // guarded_body
-    //   function: hands one body piece to the caller's sink, catching what
-    // it throws: the exception waits in _state, and the transfer ends.
+    /**
+     * @brief Hands one body piece to the caller's sink, catching what it
+     *        throws: the exception waits in `_state`, and the transfer ends.
+     *
+     * @param[in,out] _state  the stream's state: its sink, and where a caught
+     *                        exception waits.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return the sink's answer: true to go on; false when it says stop, or
+     *         threw.
+     */
     inline
     bool
     guarded_body(
-        stream_state& _state,
+        DStreamState& _state,
         const char*   _data,
         std::size_t   _size
     ) D_NOEXCEPT
@@ -652,13 +691,21 @@ NS_INTERNAL
         }
     }
 
-    // guarded_field
-    //   function: appends one response field to the header list, catching
-    // what the allocation throws, as guarded_body does.
+    /**
+     * @brief Appends one response field to the header list, catching what the
+     *        allocation throws, as guarded_body does.
+     *
+     * @param[in,out] _state  the stream's state: its header list, and where a
+     *                        caught exception waits.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return true when the field was appended; false when the allocation
+     *         threw.
+     */
     inline
     bool
     guarded_field(
-        stream_state&       _state,
+        DStreamState&       _state,
         const dj_pack_text& _name,
         const dj_pack_text& _value
     ) D_NOEXCEPT
@@ -666,7 +713,7 @@ NS_INTERNAL
         try
         {
             _state.headers->push_back(
-                header_field(std::string(_name.data,
+                DHeaderField(std::string(_name.data,
                                          _name.length),
                              std::string(_value.data,
                                          _value.length)));
@@ -681,13 +728,16 @@ NS_INTERNAL
         }
     }
 
-    // rethrow_caught
-    //   function: resumes the exception a callback caught, now that libcurl
-    // is off the stack.
+    /**
+     * @brief Resumes the exception a callback caught, now that libcurl is off
+     *        the stack.
+     *
+     * @param[in] _state  the stream's state; with nothing kept this returns.
+     */
     inline
     void
     rethrow_caught(
-        const stream_state& _state
+        const DStreamState& _state
     )
     {
         _state.error.rethrow();
@@ -697,13 +747,19 @@ NS_INTERNAL
 
 #else
 
-    // guarded_body
-    //   function: hands one body piece to the caller's sink; without
-    // exceptions there is nothing to guard against.
+    /**
+     * @brief Hands one body piece to the caller's sink; without exceptions
+     *        there is nothing to guard against.
+     *
+     * @param[in,out] _state  the stream's state: its sink.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return the sink's answer: true to go on; false when it says stop.
+     */
     inline
     bool
     guarded_body(
-        stream_state& _state,
+        DStreamState& _state,
         const char*   _data,
         std::size_t   _size
     ) D_NOEXCEPT
@@ -712,18 +768,24 @@ NS_INTERNAL
                               _size);
     }
 
-    // guarded_field
-    //   function: appends one response field to the header list.
+    /**
+     * @brief Appends one response field to the header list.
+     *
+     * @param[in,out] _state  the stream's state: its header list.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return true: the field was appended.
+     */
     inline
     bool
     guarded_field(
-        stream_state&       _state,
+        DStreamState&       _state,
         const dj_pack_text& _name,
         const dj_pack_text& _value
     ) D_NOEXCEPT
     {
         _state.headers->push_back(
-            header_field(std::string(_name.data,
+            DHeaderField(std::string(_name.data,
                                      _name.length),
                          std::string(_value.data,
                                      _value.length)));
@@ -731,12 +793,15 @@ NS_INTERNAL
         return true;
     }
 
-    // rethrow_caught
-    //   function: without exceptions, nothing was caught.
+    /**
+     * @brief Does nothing: without exceptions, nothing was caught.
+     *
+     * @param[in] _state  the stream's state; unused.
+     */
     inline
     void
     rethrow_caught(
-        const stream_state& _state
+        const DStreamState& _state
     ) D_NOEXCEPT
     {
         (void)_state;
@@ -748,9 +813,15 @@ NS_INTERNAL
 
     D_EXTERN_C_BEGIN
 
-    // d_internal_curl_hpp_on_body
-    //   function: the binding's body callback. C linkage, as the binding's
-    // pointer type requires.
+    /**
+     * @brief The binding's body callback. C linkage, as the binding's pointer
+     *        type requires.
+     *
+     * @param[in,out] _state  the stream's state, a DStreamState.
+     * @param[in]     _data   the piece.
+     * @param[in]     _size   the piece's length, in bytes.
+     * @return guarded_body's answer: true to go on; false to stop.
+     */
     inline
     bool
     d_internal_curl_hpp_on_body(
@@ -759,14 +830,20 @@ NS_INTERNAL
         std::size_t _size
     ) D_NOEXCEPT
     {
-        return guarded_body(*static_cast<stream_state*>(_state),
+        return guarded_body(*static_cast<DStreamState*>(_state),
                             static_cast<const char*>(_data),
                             _size);
     }
 
-    // d_internal_curl_hpp_on_field
-    //   function: the binding's header callback. C linkage, as the
-    // binding's pointer type requires.
+    /**
+     * @brief The binding's header callback. C linkage, as the binding's pointer
+     *        type requires.
+     *
+     * @param[in,out] _state  the stream's state, a DStreamState.
+     * @param[in]     _name   the field's name.
+     * @param[in]     _value  the field's value.
+     * @return guarded_field's answer: true to go on; false to stop.
+     */
     inline
     bool
     d_internal_curl_hpp_on_field(
@@ -775,20 +852,24 @@ NS_INTERNAL
         dj_pack_text _value
     ) D_NOEXCEPT
     {
-        return guarded_field(*static_cast<stream_state*>(_state),
+        return guarded_field(*static_cast<DStreamState*>(_state),
                              _name,
                              _value);
     }
 
     D_EXTERN_C_END
 
-    // c_fields
-    //   function: the request's header fields as the binding's records,
-    // each borrowing its strings.
+    /**
+     * @brief The request's header fields as the binding's records, each
+     *        borrowing its strings.
+     *
+     * @param[in] _headers  the fields.
+     * @return the records, in order, valid while `_headers` is unchanged.
+     */
     inline
     std::vector< ::dj_curl_header>
     c_fields(
-        const header_list& _headers
+        const DHeaderList& _headers
     )
     {
         std::vector< ::dj_curl_header> fields;
@@ -798,7 +879,7 @@ NS_INTERNAL
         // each field in order
         for (std::size_t i = 0; i < _headers.size(); ++i)
         {
-            const header_field&   field = _headers[i];
+            const DHeaderField&   field = _headers[i];
             const ::dj_curl_header entry =
             {
                 { field.first.data(), field.first.size() },
@@ -811,14 +892,19 @@ NS_INTERNAL
         return fields;
     }
 
-    // c_request
-    //   function: the request as the binding's record, borrowing from
-    // _request and _fields.
+    /**
+     * @brief The request as the binding's record, borrowing from `_request` and
+     *        `_fields`.
+     *
+     * @param[in] _request  the request.
+     * @param[in] _fields   its fields, as c_fields made them.
+     * @return the record, valid while both are unchanged.
+     */
     D_NODISCARD
     inline
     ::dj_curl_request
     c_request(
-        const request&                        _request,
+        const DRequest&                       _request,
         const std::vector< ::dj_curl_header>& _fields
     ) D_NOEXCEPT
     {
@@ -834,14 +920,19 @@ NS_INTERNAL
         return record;
     }
 
-    // c_options
-    //   function: the options as the binding's record, borrowing their
-    // strings. A timeout of 0 or less reads as none, as it always has here.
+    /**
+     * @brief The options as the binding's record, borrowing their strings.
+     *
+     * @param[in] _options  the options.
+     * @return the record, valid while `_options` is unchanged: a timeout of 0
+     *         or less is none, an empty user agent the default, an empty proxy
+     *         the environment's, and bypass_proxy no proxy at all.
+     */
     D_NODISCARD
     inline
     ::dj_curl_options
     c_options(
-        const options& _options
+        const DOptions& _options
     ) D_NOEXCEPT
     {
         ::dj_curl_options settings = ::dj_curl_options();
@@ -876,14 +967,19 @@ NS_INTERNAL
         return settings;
     }
 
-    // c_sink
-    //   function: the binding's sink for a stream: the header callback
-    // always, the body callback only for a sink that can take a body.
+    /**
+     * @brief The binding's sink for a stream: the header callback always, the
+     *        body callback only for a sink that can take a body.
+     *
+     * @param[in,out] _state  the stream's state, which both callbacks are
+     *                        given.
+     * @return the sink, valid while `_state` is.
+     */
     D_NODISCARD
     inline
     ::dj_curl_sink
     c_sink(
-        stream_state& _state
+        DStreamState& _state
     ) D_NOEXCEPT
     {
         const ::dj_curl_sink sink =
@@ -897,17 +993,29 @@ NS_INTERNAL
         return sink;
     }
 
-    // body_collector
+    // DBodyCollector
     //   struct: perform's sink: appends every piece to a string.
-    struct body_collector
+    struct DBodyCollector
     {
+        /**
+         * @brief Makes a sink that appends every piece to a string.
+         *
+         * @param[in,out] _body  the string, borrowed for the transfer.
+         */
         explicit
-        body_collector(
+        DBodyCollector(
             std::string* _body
         )
             : body(_body)
         {}
 
+        /**
+         * @brief Appends one piece to the string.
+         *
+         * @param[in] _data    the piece.
+         * @param[in] _length  the piece's length, in bytes.
+         * @return true: always go on.
+         */
         bool operator()(
             const char* _data,
             std::size_t _length
@@ -948,20 +1056,20 @@ NS_END  // internal
  */
 D_NODISCARD
 inline
-transport_error::value
+DTransportError::value
 perform_stream(
-    const request&   _request,
-    const body_sink& _sink,
-    response&        _meta,
-    const options&   _options = options()
+    const DRequest&  _request,
+    const DBodySink& _sink,
+    DResponse&       _meta,
+    const DOptions&  _options = DOptions()
 )
 {
-    _meta = response();
+    _meta = DResponse();
 
-    const transport_error::value global = internal::global_error();
+    const DTransportError::value global = internal::global_error();
 
     // libcurl's global state comes first, once per process
-    if (global != transport_error::none)
+    if (global != DTransportError::none)
     {
         _meta.error = global;
 
@@ -975,7 +1083,7 @@ perform_stream(
                             fields);
     const ::dj_curl_options              c_options =
         internal::c_options(_options);
-    internal::stream_state              state(&_sink,
+    internal::DStreamState              state(&_sink,
                                               &_meta.headers);
     const ::dj_curl_sink                 c_sink    =
         internal::c_sink(state);
@@ -990,7 +1098,7 @@ perform_stream(
     _meta.error = to_transport_error(result.status);
 
     // the status and version belong to a completed transfer only
-    if (_meta.error == transport_error::none)
+    if (_meta.error == DTransportError::none)
     {
         _meta.status  = static_cast<int>(result.http_status);
         _meta.version = from_c(result.http_version);
@@ -1010,22 +1118,22 @@ perform_stream(
  */
 D_NODISCARD
 inline
-response
+DResponse
 perform(
-    const request& _request,
-    const options& _options = options()
+    const DRequest& _request,
+    const DOptions& _options = DOptions()
 )
 {
-    response        result;
+    DResponse       result;
     std::string     body;
-    const body_sink sink = internal::body_collector(&body);
-    const transport_error::value error = perform_stream(_request,
+    const DBodySink sink               = internal::DBodyCollector(&body);
+    const DTransportError::value error = perform_stream(_request,
                                                         sink,
                                                         result,
                                                         _options);
 
     // the body belongs to a completed transfer only
-    if (error == transport_error::none)
+    if (error == DTransportError::none)
     {
         result.body.swap(body);
     }

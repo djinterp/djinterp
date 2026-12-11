@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                        traversable_tests_vector.cpp
+* djinterp [functional]                             traversable_tests_vector.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/traversable_tests_vector.cpp

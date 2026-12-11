@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                       test_invariant.c
+* djinterp [test.sync]                                          test_invariant.c
 *
 * The monitor and guards of test_invariant.h.
 *   The monitor's thread checks, then waits on the stopper gate until the

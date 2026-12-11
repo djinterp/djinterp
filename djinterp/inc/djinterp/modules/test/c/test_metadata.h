@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                             test_metadata.h
+* djinterp [test]                                                test_metadata.h
 *
 *   The metadata container: a flat, borrowed, back-insertable row sequence with
 * linear-scan lookup.  Extracted from test_object.h (revision.md §6).

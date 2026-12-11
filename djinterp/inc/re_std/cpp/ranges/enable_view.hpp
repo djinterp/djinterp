@@ -13,38 +13,52 @@
 *   - C++98/03/11: trait-struct fallback. enable_view<T>::value is the
 *     equivalent boolean. The trait works on any conforming compiler.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_view and re_std::enable_view_v, part
+* of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/enable_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  DETECTION MACRO
+1.  DETECTION MACRO
     ---------------
-1.  DETECTION HELPER (derived-from-view_base test)
+2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
     ----------------------------------------------
-2.  ENABLE_VIEW (primary trait)
+3.  ENABLE_VIEW (PRIMARY TRAIT)
     ---------------------------
-3.  ENABLE_VIEW_V (variable template, C++14+)
+4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
     -----------------------------------------
 */
 
 #ifndef RE_STD_RANGES_ENABLE_VIEW_HPP
 #define RE_STD_RANGES_ENABLE_VIEW_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "./view_base.hpp"
+#include "../type_traits/type_traits.hpp"  // integral_constant, remove_cv
+#include "./view_base.hpp"                 // view_base
 
 
 namespace re_std
@@ -52,7 +66,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  DETECTION MACRO
+// 1.  DETECTION MACRO
 //==============================================================================
 
 // RE_STD_HAS_ENABLE_VIEW_VAR
@@ -71,7 +85,7 @@ namespace internal
 
 
 //==============================================================================
-// 1.  DETECTION HELPER (derived-from-view_base test)
+// 2.  DETECTION HELPER (DERIVED-FROM-VIEW_BASE TEST)
 //==============================================================================
 
 // enable_view_base
@@ -85,13 +99,37 @@ template<typename Type>
 class enable_view_base
 {
 private:
+    // yes_type
+    //   type: the probe's answer for a view, one char in size.
     typedef char yes_type;
-    struct       no_type { char pad[2]; };
 
-    static yes_type test(view_base const volatile*);
-    static no_type  test(...);
+    // no_type
+    //   struct: the probe's answer for anything else, two chars in size.
+    struct no_type
+    {
+        char m_pad[2];
+    };
 
 public:
+    /**
+     * @brief Declared only, for sizeof: chosen when Type derives from
+     *        view_base.
+     *
+     * @return a yes_type, by its type alone; the function is never called.
+     */
+    static
+    yes_type test(
+        view_base const volatile*
+    );
+
+    /**
+     * @brief Declared only, for sizeof: chosen for any other Type.
+     *
+     * @return a no_type, by its type alone; the function is never called.
+     */
+    static
+    no_type test(...);
+
     static const bool value =
         (sizeof(test(static_cast<Type*>(0))) == sizeof(yes_type));
 };
@@ -100,7 +138,7 @@ public:
 
 
 //==============================================================================
-// 2.  ENABLE_VIEW (primary trait)
+// 3.  ENABLE_VIEW (PRIMARY TRAIT)
 //==============================================================================
 
 // enable_view (trait)
@@ -119,7 +157,7 @@ struct enable_view
 
 
 //==============================================================================
-// 3.  ENABLE_VIEW_V (variable template, C++14+)
+// 4.  ENABLE_VIEW_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_HAS_ENABLE_VIEW_VAR

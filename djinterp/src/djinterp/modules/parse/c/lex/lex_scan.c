@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.lex]                                             lex_scan.c
+* djinterp [parse.lex]                                                lex_scan.c
 *
 * Definitions for the non-inline declarations in lex_scan.h.
 *   One scanner, driven by a descriptor.  Sections 2 through 5 consult the
@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/lex/lex_scan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"  // corresponding header
 // std
@@ -32,8 +32,7 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint16_t,
-
-                                                     // UINT32_MAX
+                                                             // UINT32_MAX
 
 
 //==============================================================================

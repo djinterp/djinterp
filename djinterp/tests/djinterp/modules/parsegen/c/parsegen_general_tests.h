@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                parsegen_general_tests.h
+* djinterp [parsegen]                                   parsegen_general_tests.h
 *
 * Parsegen's suite for the general products: tokens, stages,
 * lowering, composition, LR generation, the generalized parser and ABNF.

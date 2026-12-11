@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.lex]                                            lex_token.h
+* djinterp [parse.lex]                                               lex_token.h
 *
 * The token record, its flag vocabulary, and the token-kind value space.
 *   Kinds live in one enumeration split into three disjoint ranges: the

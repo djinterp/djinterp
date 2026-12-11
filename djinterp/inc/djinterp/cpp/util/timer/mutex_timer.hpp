@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        mutex_timer.hpp
+* djinterp [utility]                                             mutex_timer.hpp
 *
 * A thread-safe timer behind a lock policy.
 *   DMutexTimer holds a DTimer behind a lock policy from the sync module. Every
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/util/timer/mutex_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -61,6 +61,7 @@ TABLE OF CONTENTS
 
 // the floor, for now: below C++11 this file is empty rather than an error.
 // Every level compiles first; a port down waits until something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

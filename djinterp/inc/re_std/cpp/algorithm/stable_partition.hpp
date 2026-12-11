@@ -34,11 +34,25 @@
 *   - Requires BidirectionalIterator.
 *   - Recursive; stack depth O(log N).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::stable_partition, part of re_std's
+* <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/stable_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,8 +70,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./rotate.hpp"
-#include "../iterator/iterator_traits.hpp"
+#include "./rotate.hpp"                     // rotate
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
 
 
 namespace re_std
@@ -131,6 +145,7 @@ _stable_partition_impl_(
                 {
                     break;
                 }
+
                 _ll = _prev;
                 --_ll_idx;
                 if (_ll == _lf)
@@ -181,6 +196,7 @@ _stable_partition_impl_(
                 {
                     break;
                 }
+
                 _rl = _prev;
                 --_rl_idx;
                 if (_rl == _rf)
@@ -246,6 +262,7 @@ stable_partition(
         {
             break;
         }
+
         _last = _prev;
         if (_first == _last)
         {

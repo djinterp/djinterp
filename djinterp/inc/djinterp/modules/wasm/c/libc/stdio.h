@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     stdio.h
+* djinterp [wasm]                                                        stdio.h
 *
 * Formatting into a buffer, and two streams, for a wasm32 build. Everything
 * is formatted here, reals exactly: every digit of %f, %e, %g and %a is the

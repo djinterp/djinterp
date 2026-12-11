@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                   file_tests_space.cpp
+* djinterp [filesys]                                        file_tests_space.cpp
 *
 *   IX. Capacity (file_space.hpp) - three byte counts, one of which is a trap.
 *

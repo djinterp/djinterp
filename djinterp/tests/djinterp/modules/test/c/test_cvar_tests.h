@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                           test_cvar_tests.h
+* djinterp [test]                                              test_cvar_tests.h
 *
 * test_cvar.h's suite, written against DTest's C face (test_suite.h).
 *   One section a block: the row flags, the value union, the row, the

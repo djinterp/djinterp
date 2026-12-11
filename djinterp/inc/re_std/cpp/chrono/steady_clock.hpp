@@ -33,11 +33,25 @@
 * not apply - an interval clock counts from boot, so int64 nanoseconds
 * covers 292 years of uptime.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::steady_clock, re_std::rep, re_std::period
+* and re_std::duration, part of re_std's <chrono>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/steady_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_STEADY_CLOCK_HPP
@@ -49,18 +63,20 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <ctime>
+#include <ctime>  // time_t
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_arithmetic.hpp"
-#include "./duration_cast.hpp"
-#include "./duration_compare.hpp"
-#include "./duration_typedefs.hpp"
-#include "./time_point.hpp"
-#include "./system_clock.hpp"
-#include "../ratio/ratio_typedefs.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"               // duration, rep, period
+#include "./duration_arithmetic.hpp"    // duration_arithmetic
+#include "./duration_cast.hpp"          // duration_cast
+#include "./duration_compare.hpp"       // duration_compare
+#include "./duration_typedefs.hpp"      // seconds, nanoseconds
+#include "./time_point.hpp"             // time_point, rep, period, duration
+#include "./system_clock.hpp"           // system_clock,
+                                        // RE_STD_HAS_POSIX_CLOCK_GETTIME, rep,
+                                        // period
+#include "../ratio/ratio_typedefs.hpp"  // nano
+#include "../cstdint/cstdint.hpp"       // int_least64_t
 
 
 // RE_STD_HAS_MONOTONIC_CLOCK
@@ -108,29 +124,28 @@ namespace chrono
         {
 #if RE_STD_HAS_MONOTONIC_CLOCK
 
-            ::timespec _ts;
+            ::timespec _ts;  // filled before it is read
             if (::clock_gettime(CLOCK_MONOTONIC, &_ts) != 0)
             {
                 return time_point(duration::zero());
             }
-            return time_point(
-                seconds(static_cast<rep>(_ts.tv_sec)) +
-                nanoseconds(static_cast<rep>(_ts.tv_nsec)));
+
+            return time_point(seconds(static_cast<rep>(_ts.tv_sec)) +
+                              nanoseconds(static_cast<rep>(_ts.tv_nsec)));
 
 #else
 
-            // No monotonic source. is_steady is false to match; the
+            // no monotonic source. is_steady is false to match; the
             // reading is the wall clock's, re-tagged onto this clock's
             // timeline.
-            return time_point(
-                duration_cast<duration>(
-                    system_clock::now().time_since_epoch()));
+            return time_point(duration_cast<duration>(
+                                  system_clock::now().time_since_epoch()));
 
 #endif
         }
     };
 
-    // Out-of-class definition; see system_clock.hpp for the gate.
+    // out-of-class definition; see system_clock.hpp for the gate.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
     const bool steady_clock::is_steady;
 #endif

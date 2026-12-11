@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         codec_tests_digest.c
+* djinterp [net]                                            codec_tests_digest.c
 *
 * Tests of codec_digest.h: MD5, SHA-1 and SHA-256 against their
 * documents' known answers, HMAC against RFC 2202's and RFC 4231's, and what
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -264,11 +264,15 @@ d_tests_codec_span_fill(
     return _span->count;
 }
 
-/*
-d_tests_codec_digest_matches
-  Whether `_kind`'s digest of `_data` renders as `_expected`; prints what it
-got when it does not.
-*/
+/**
+ * @brief Whether `_kind`'s digest of `_data` renders as `_expected`; prints
+ *        what it got when it does not.
+ *
+ * @param[in] _kind      the digest kind.
+ * @param[in] _data      the data.
+ * @param[in] _expected  the hex expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_digest_matches(
@@ -302,11 +306,16 @@ d_tests_codec_digest_matches(
     return true;
 }
 
-/*
-d_tests_codec_known
-  Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its digests
-under `_kind`.
-*/
+/**
+ * @brief Every message of D_TESTS_CODEC_MESSAGES against `_expected`, its
+ *        digests under `_kind`.
+ *
+ * @param[in]     _kind      the digest kind.
+ * @param[in]     _expected  each message's digest, in hex.
+ * @param[in]     _test      the test's name, for its report.
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_codec_known(
@@ -447,9 +456,9 @@ d_tests_codec_digest_million(
         "34aa973cd4c4daa4f61eeb2bdbad27316534016f",
         "cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0"
     };
-    const char* const TEST    = "a million octets";
-    uint8_t           a[1000] = { 0 };
-    bool              result  = true;
+    const char* const        TEST       = "a million octets";
+    uint8_t                  a[1000]    = { 0 };
+    bool                     result     = true;
 
     memset(a,
            'a',
@@ -459,8 +468,8 @@ d_tests_codec_digest_million(
     for (size_t k = 0; k < 3; ++k)
     {
         struct dj_net_digest digest                     = { 0 };
-        uint8_t             out[D_NET_DIGEST_MAX_SIZE] = { 0 };
-        char                hex[D_TESTS_CODEC_HEX_MAX] = { 0 };
+        uint8_t              out[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        char                 hex[D_TESTS_CODEC_HEX_MAX] = { 0 };
 
         d_net_digest_init(&digest,
                           D_TESTS_CODEC_KINDS[k]);
@@ -490,11 +499,15 @@ d_tests_codec_digest_million(
     return result;
 }
 
-/*
-d_tests_codec_pieces_match
-  Whether `_length` octets of `_data`, fed to `_kind` in pieces whose sizes
-cycle through SIZES, digest as they do in one piece.
-*/
+/**
+ * @brief Whether `_length` octets of `_data`, fed to `_kind` in pieces whose
+ *        sizes cycle through SIZES, digest as they do in one piece.
+ *
+ * @param[in] _kind    the digest kind.
+ * @param[in] _data    the octets.
+ * @param[in] _length  how many.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_pieces_match(
@@ -503,13 +516,14 @@ d_tests_codec_pieces_match(
     size_t                  _length
 )
 {
-    static const size_t       SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
-    const struct dj_pack_bytes whole   = { _data,
-                                          _length };
+    static const size_t SIZES[] = { 1, 0, 7, 64, 13, 63, 65, 3, 128, 56 };
+
+    const struct dj_pack_bytes whole                         = { _data,
+                                                                _length };
     struct dj_net_digest       digest                        = { 0 };
-    uint8_t                   once[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-    uint8_t                   pieces[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    size_t                    at                            = 0;
+    uint8_t                    once[D_NET_DIGEST_MAX_SIZE]   = { 0 };
+    uint8_t                    pieces[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    size_t                     at                            = 0;
 
     d_net_digest_init(&digest,
                       _kind);
@@ -583,10 +597,13 @@ d_tests_codec_digest_pieces(
     return result;
 }
 
-/*
-d_tests_codec_refused
-  Whether d_net_digest_final refuses `_digest` and leaves `_out` as it was.
-*/
+/**
+ * @brief Whether d_net_digest_final refuses `_digest` and leaves `_out` as it
+ *        was.
+ *
+ * @param[in] _digest  the digest.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_refused(
@@ -626,10 +643,10 @@ d_tests_codec_digest_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const   TEST                       = "digest refusals";
+    const char* const    TEST                       = "digest refusals";
     struct dj_net_digest digest                     = { 0 };
-    uint8_t             out[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    bool                result                     = true;
+    uint8_t              out[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    bool                 result                     = true;
 
     d_net_digest_init(&digest,
                       D_NET_DIGEST_NONE);
@@ -690,11 +707,17 @@ d_tests_codec_digest_refusals(
     return result;
 }
 
-/*
-d_tests_codec_macs
-  Every case of `_cases` under `_kind`, comparing as much of the MAC as the
-case's expected hex gives.
-*/
+/**
+ * @brief Every case of `_cases` under `_kind`, comparing as much of the MAC as
+ *        the case's expected hex gives.
+ *
+ * @param[in]     _kind   the digest kind.
+ * @param[in]     _cases  the cases.
+ * @param[in]     _count  how many.
+ * @param[in]     _test   the test's name, for its report.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_codec_macs(
@@ -710,26 +733,27 @@ d_tests_codec_macs(
     // each case: key and message built, MAC rendered and compared
     for (size_t i = 0; i < _count; ++i)
     {
-        uint8_t                   key[D_TESTS_CODEC_SPAN_MAX]  = { 0 };
-        uint8_t                   data[D_TESTS_CODEC_SPAN_MAX] = { 0 };
-        uint8_t                   mac[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-        char                      hex[D_TESTS_CODEC_HEX_MAX]   = { 0 };
-        const struct dj_pack_bytes key_bytes  =
+        uint8_t                    key[D_TESTS_CODEC_SPAN_MAX]  = { 0 };
+        uint8_t                    data[D_TESTS_CODEC_SPAN_MAX] = { 0 };
+        uint8_t                    mac[D_NET_DIGEST_MAX_SIZE]   = { 0 };
+        char                       hex[D_TESTS_CODEC_HEX_MAX]   = { 0 };
+        const struct dj_pack_bytes key_bytes                    =
         {
             key,
             d_tests_codec_span_fill(&_cases[i].key,
                                     key)
         };
-        const struct dj_pack_bytes data_bytes =
+        const struct dj_pack_bytes data_bytes                   =
         {
             data,
             d_tests_codec_span_fill(&_cases[i].data,
                                     data)
         };
-        const bool                done       = d_net_hmac(_kind,
-                                                          key_bytes,
-                                                          data_bytes,
-                                                          mac);
+
+        const bool done = d_net_hmac(_kind,
+                                     key_bytes,
+                                     data_bytes,
+                                     mac);
 
         d_tests_codec_hex(mac,
                           d_net_digest_size(_kind),
@@ -804,11 +828,16 @@ d_tests_codec_hmac_sha256_known(
                               _suite);
 }
 
-/*
-d_tests_codec_mac_of
-  The MAC of a fixed message under `_kind`, keyed with `_size` octets of
-`_key`, into `_mac`; false if refused.
-*/
+/**
+ * @brief The MAC of a fixed message under `_kind`, keyed with `_size` octets of
+ *        `_key`, into `_mac`; false if refused.
+ *
+ * @param[in]  _kind  the digest kind.
+ * @param[in]  _key   the key.
+ * @param[in]  _size  how many octets of the key.
+ * @param[out] _mac   receives the MAC.
+ * @return true when made; false when refused.
+ */
 static
 bool
 d_tests_codec_mac_of(
@@ -829,12 +858,16 @@ d_tests_codec_mac_of(
                       _mac);
 }
 
-/*
-d_tests_codec_key_digested
-  Whether `_kind` authenticates with the first `_length` octets of `_key` as it
-does with their digest: what RFC 2104 requires of a key longer than a block,
-and what cannot happen with one that fits.
-*/
+/**
+ * @brief Whether `_kind` authenticates with the first `_length` octets of
+ *        `_key` as it does with their digest: what RFC 2104 requires of a key
+ *        longer than a block, and what cannot happen with one that fits.
+ *
+ * @param[in] _kind    the digest kind.
+ * @param[in] _key     the key.
+ * @param[in] _length  how many octets of the key.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_key_digested(
@@ -843,13 +876,13 @@ d_tests_codec_key_digested(
     size_t                  _length
 )
 {
-    const size_t              size                          =
+    const size_t               size                          =
         d_net_digest_size(_kind);
     const struct dj_pack_bytes key                           = { _key,
                                                                 _length };
-    uint8_t                   digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
-    uint8_t                   a[D_NET_DIGEST_MAX_SIZE]      = { 0 };
-    uint8_t                   b[D_NET_DIGEST_MAX_SIZE]      = { 0 };
+    uint8_t                    digest[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    uint8_t                    a[D_NET_DIGEST_MAX_SIZE]      = { 0 };
+    uint8_t                    b[D_NET_DIGEST_MAX_SIZE]      = { 0 };
 
     return ( (d_net_digest_compute(_kind,
                                    key,
@@ -867,12 +900,15 @@ d_tests_codec_key_digested(
                      size) == 0) );
 }
 
-/*
-d_tests_codec_key_padded
-  Whether `_kind` authenticates with 20 octets of `_key` as it does with the
-same octets followed by zeros to a block's length, as RFC 2104's padding of
-the key makes it.
-*/
+/**
+ * @brief Whether `_kind` authenticates with 20 octets of `_key` as it does with
+ *        the same octets followed by zeros to a block's length, as RFC 2104's
+ *        padding of the key makes it.
+ *
+ * @param[in] _kind  the digest kind.
+ * @param[in] _key   the key.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_key_padded(
@@ -932,8 +968,8 @@ d_tests_codec_hmac_keys(
     {
         const enum dj_net_digest_kind kind                     =
             D_TESTS_CODEC_KINDS[k];
-        uint8_t                      a[D_NET_DIGEST_MAX_SIZE] = { 0 };
-        uint8_t                      b[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        uint8_t                       a[D_NET_DIGEST_MAX_SIZE] = { 0 };
+        uint8_t                       b[D_NET_DIGEST_MAX_SIZE] = { 0 };
 
         result = D_TESTS_NET_ASSERT(
                      ( (d_tests_codec_key_digested(kind,
@@ -985,16 +1021,16 @@ d_tests_codec_hmac_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST                         = "HMAC refusals";
-    const struct dj_pack_bytes none                         = { NULL,
-                                                               0 };
-    const struct dj_pack_bytes missing                      = { NULL,
-                                                               2 };
-    const struct dj_pack_bytes text                         = { "text",
-                                                               4 };
-    uint8_t                   out[D_NET_DIGEST_MAX_SIZE]   = { 0 };
-    uint8_t                   zero[D_NET_DIGEST_MAX_SIZE]  = { 0 };
-    bool                      result                       = true;
+    const char* const          TEST                        = "HMAC refusals";
+    const struct dj_pack_bytes none                        = { NULL,
+                                                              0 };
+    const struct dj_pack_bytes missing                     = { NULL,
+                                                              2 };
+    const struct dj_pack_bytes text                        = { "text",
+                                                              4 };
+    uint8_t                    out[D_NET_DIGEST_MAX_SIZE]  = { 0 };
+    uint8_t                    zero[D_NET_DIGEST_MAX_SIZE] = { 0 };
+    bool                       result                      = true;
 
     const bool hmac = ( (!d_net_hmac(D_NET_DIGEST_NONE,
                                      text,
@@ -1061,16 +1097,17 @@ d_tests_codec_digest_overlap(
     uint8_t           buffer[sizeof(TEXT)]         = { 0 };
     uint8_t           apart[D_NET_DIGEST_MAX_SIZE] = { 0 };
     bool              result                       = true;
-    const struct dj_pack_bytes text                 = { TEXT,
-                                                       sizeof(TEXT) - 1 };
-    const struct dj_pack_bytes in_buffer            = { buffer,
-                                                       sizeof(TEXT) - 1 };
+
+    const struct dj_pack_bytes text      = { TEXT,
+                                            sizeof(TEXT) - 1 };
+    const struct dj_pack_bytes in_buffer = { buffer,
+                                            sizeof(TEXT) - 1 };
 
     // each function, each overlap
     for (size_t k = 0; k < 3; ++k)
     {
         const enum dj_net_digest_kind kind = D_TESTS_CODEC_KINDS[k];
-        const size_t                 size = d_net_digest_size(kind);
+        const size_t                  size = d_net_digest_size(kind);
 
         memcpy(buffer,
                TEXT,

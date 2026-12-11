@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                hyperbolic.h
+* djinterp [math]                                                   hyperbolic.h
 *
 * Hyperbolic functions: the C core's sinh, cosh and tanh, and their
 * inverses asinh, acosh and atanh, for float, double and long double.

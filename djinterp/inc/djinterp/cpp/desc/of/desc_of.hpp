@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                               desc_of.hpp
+* djinterp [desc]                                                    desc_of.hpp
 *
 *   The C++ face of desc's describers of other modules' types: a described C
 * type's units<T> and type_name<T>, made from its struct dj_desc_type, so

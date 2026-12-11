@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                    math_tests_reduce_refs.h
+* djinterp [math]                                       math_tests_reduce_refs.h
 *
 *   The reduction's references to 232 bits (S566), for t_circular.c: for
 * each argument x, r = x - k pi/2, k the integer nearest x 2/pi (0 up to

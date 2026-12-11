@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_pack.h
+* djinterp [desc]                                                    desc_pack.h
 *
 *   Packs (desc's parser plan, step 7): a module's words, constructions,
 * sentences and corpus, carried as one text that a session loads while it

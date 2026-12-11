@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                  iterator_traits.hpp
+* djinterp [container]                                       iterator_traits.hpp
 *
 * djinterp iterator_traits.hpp
 *
@@ -91,6 +91,7 @@ VII.  Combined Classification
 #include "./iterator_category_traits.hpp"  // container-level is_*_iterable,
                                            // iterator_category_of (canonical
                                            // home)
+
 
 NS_DJINTERP
 

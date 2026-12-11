@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                     file_tests_dir.cpp
+* djinterp [filesys]                                          file_tests_dir.cpp
 *
 *   V. Directory (file_dir.hpp) - the RAII directory handle and the range-for
 * built on it.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                         mariadb_stubs_tests.h
+* djinterp [db]                                            mariadb_stubs_tests.h
 *
 *   The suite of modules/db/c/mariadb: the layer built without its client, in
 * DTest's C face. It has one section, its entry point, and the runner in its

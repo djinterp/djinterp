@@ -40,7 +40,7 @@
 * path:      /src/re_std/c/cstdint/dstdint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // the header verified
 // re_std
@@ -52,6 +52,7 @@
 // std
 #include <limits.h>  // CHAR_BIT, LONG_MAX, ULONG_MAX
 #include <stddef.h>  // size_t, ptrdiff_t, wchar_t
+
 
 // sig_atomic_t and wint_t come from <signal.h> and <wchar.h>, which a
 // freestanding build need not have, and which some hosted C libraries leave
@@ -1577,10 +1578,9 @@ everything above them is about the header's definitions, not theirs.
     #include <signal.h>  // sig_atomic_t
 
     #if (RE_STD_INTERNAL_STDINT_OWN_SIG_ATOMIC == 1)
-        D_INTERNAL_STDINT_VERIFY_OTHER(
-            sig_atomic, sig_atomic_t, sig_atomic_t,
-            RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MIN,
-            RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX);
+        D_INTERNAL_STDINT_VERIFY_OTHER(sig_atomic, sig_atomic_t, sig_atomic_t,
+                                       RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MIN,
+                                       RE_STD_INTERNAL_STDINT_SIG_ATOMIC_MAX);
     #endif
 #endif  // D_INTERNAL_STDINT_VERIFY_SIGNAL == 1
 

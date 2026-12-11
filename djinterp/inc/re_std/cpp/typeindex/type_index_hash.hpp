@@ -14,11 +14,24 @@
 *
 *   STD IS C++11; re_std IS C++11 - inherits type_index's own floor.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <typeindex>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/typeindex/type_index_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINDEX_TYPE_INDEX_HASH_HPP
@@ -31,9 +44,9 @@
 #if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                      \
       (RE_STD_HAS_RTTI) )
 
-#include "../type_traits/type_traits.hpp"
-#include "../functional/hash.hpp"
-#include "./type_index.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../functional/hash.hpp"          // hash
+#include "./type_index.hpp"                // type_index
 
 namespace re_std
 {

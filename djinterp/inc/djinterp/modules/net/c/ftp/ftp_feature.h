@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_feature.h
+* djinterp [net]                                                   ftp_feature.h
 *
 * FTP feature negotiation (RFC 2389).
 *   Reads a FEAT reply into capability flags, including the parameters that
@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_feature.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_feature.c.
 D_EXTERN_C_BEGIN
 
@@ -96,7 +96,7 @@ enum dj_ftp_feature
 //   struct: a parsed FEAT reply. The spans point into the parsed text.
 struct dj_ftp_features
 {
-    uint32_t           flags;       // D_FTP_FEATURE_* bits
+    uint32_t            flags;       // D_FTP_FEATURE_* bits
     struct dj_pack_text mlst_facts;  // the MLST argument, e.g. "type*;size*;"
     struct dj_pack_text languages;   // the LANG argument, e.g. "EN*;FR"
 };

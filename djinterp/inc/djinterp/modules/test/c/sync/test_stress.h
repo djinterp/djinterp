@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                          test_stress.h
+* djinterp [test.sync]                                             test_stress.h
 *
 * Stress runs for C suites: an operation run over and over on many threads,
 * a fixed number of times or for a time, or a weighted mix of operations

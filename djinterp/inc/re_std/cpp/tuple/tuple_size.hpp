@@ -18,11 +18,25 @@
 * by user code for any tuple-like type that supports structured
 * bindings.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_size and re_std::tuple_size_v, part of
+* re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -36,8 +50,8 @@ TABLE OF CONTENTS
     ---------------------------------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_SIZE_HPP
-#define RE_STD_TUPLE_TUPLE_SIZE_HPP 1
+#ifndef RE_STD_TUPLE_SIZE_HPP
+#define RE_STD_TUPLE_SIZE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -46,9 +60,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../type_traits/integral_constant.hpp"
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std
@@ -58,7 +72,7 @@ namespace re_std
 //==============================================================================
 // 1.  FORWARD DECLARATION OF TUPLE
 //==============================================================================
-// Forward-declared here so tuple_size can name it in its specialization
+// forward-declared here so tuple_size can name it in its specialization
 // without depending on the full tuple definition.
 
 template<typename... Types>
@@ -116,4 +130,4 @@ struct tuple_size<const volatile Tuple>
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-#endif  // RE_STD_TUPLE_TUPLE_SIZE_HPP
+#endif  // RE_STD_TUPLE_SIZE_HPP

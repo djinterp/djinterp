@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                     extractor_tests_combinators.cpp
+* djinterp [functional]                          extractor_tests_combinators.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/extractor_tests_combinators.cpp

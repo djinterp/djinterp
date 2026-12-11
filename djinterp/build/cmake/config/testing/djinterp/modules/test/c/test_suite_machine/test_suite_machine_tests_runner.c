@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                           test_suite_machine_tests_runner.c
+* djinterp [test]                              test_suite_machine_tests_runner.c
 *
 * The runner for the suite of DTest's test djin: one module spec, the suite's
 * own.

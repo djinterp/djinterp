@@ -25,11 +25,25 @@
 * it exists for, like optional with in-place construction, are themselves
 * C++11+ only).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::in_place and re_std::in_place_t, part of
+* re_std's <optional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/in_place.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_IN_PLACE_HPP

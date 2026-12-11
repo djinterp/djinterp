@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  ssh_tests.h
+* djinterp [net]                                                     ssh_tests.h
 *
 * Tests of SSH channels, and of a channel as a net.h connection.
 *   Each test runs a real session - options, connect, authenticate - over
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -85,21 +85,47 @@ struct dj_tests_ssh_fixture
 // either failed; close frees the channel and ends the session, whatever
 // state either is in; toy is the toy channel behind the fixture's channel;
 // is says whether a result moved `_count` bytes and reported `_error`
+/**
+ * @brief Opens a session and a channel over the toy engine.
+ *
+ * @param[out] _fixture  the fixture; zeroed first, so closing it is safe
+ *                       however far opening got.
+ * @return true when open; false otherwise.
+ */
 bool
 d_tests_ssh_fixture_open(
     struct dj_tests_ssh_fixture* _fixture
 );
 
+/**
+ * @brief Closes the channel, then the session.
+ *
+ * @param[in,out] _fixture  the fixture.
+ */
 void
 d_tests_ssh_fixture_close(
     struct dj_tests_ssh_fixture* _fixture
 );
 
+/**
+ * @brief The toy channel behind a fixture's channel.
+ *
+ * @param[in,out] _fixture  the fixture.
+ * @return the toy channel.
+ */
 struct dj_tests_ssh_toy_channel*
 d_tests_ssh_fixture_toy(
     struct dj_tests_ssh_fixture* _fixture
 );
 
+/**
+ * @brief Whether a result moved a count of bytes and reported an error.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 bool
 d_tests_ssh_is(
     struct dj_net_io_result _result,

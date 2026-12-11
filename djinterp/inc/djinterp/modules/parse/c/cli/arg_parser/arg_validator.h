@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                        arg_validator.h
+* djinterp [parse.cli]                                           arg_validator.h
 *
 * Validators: the checks and transformations an option runs on its values.
 *   A `struct dj_arg_validator` is CLI11's Validator as a C value: a function
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -109,7 +109,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_PARSE_CLI_ARG_PARSER_ARG_VALIDATOR_H 1
 
 // djinterp
-#include "../../../../../c/djinterp.h"     // framework root
+#include "../../../../../c/djinterp.h"       // framework root
 #include "../../../../../c/util/sink_common.h"  // dj_pack_text
 #include "./arg_common.h"                    // dj_arg_buffer, dj_arg_copy_fn,
                                              // dj_arg_release_fn

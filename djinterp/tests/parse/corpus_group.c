@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                             corpus_group.c
+* djinterp [parse]                                                corpus_group.c
 *
 * Grouping over a corpus: balance, depth, and the files that are not balanced.
 *

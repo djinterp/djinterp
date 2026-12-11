@@ -22,11 +22,25 @@
 * C++11+ the std::get_new_handler is properly atomic and we defer
 * to it.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::new_handler and re_std::set_new_handler,
+* part of re_std's <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/new_handler.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,11 +56,11 @@ TABLE OF CONTENTS
     ---------------
 */
 
-#ifndef RE_STD_NEW_NEW_HANDLER_HPP
-#define RE_STD_NEW_NEW_HANDLER_HPP 1
+#ifndef RE_STD_NEW_HANDLER_HPP
+#define RE_STD_NEW_HANDLER_HPP 1
 
 // std
-#include <new>
+#include <new>  // placement new
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
@@ -73,7 +87,7 @@ typedef std::new_handler new_handler;
 namespace internal
 {
 
-    // Single global that mirrors the value last passed to set_new_handler.
+    // single global that mirrors the value last passed to set_new_handler.
     // Function-local static = zero-init at first use, no order-of-init
     // issues. NOT thread-safe — pre-C++11 std isn't thread-aware so this
     // matches the era's overall idioms.
@@ -149,4 +163,4 @@ get_new_handler() throw()
 
 }  // re_std
 
-#endif  // RE_STD_NEW_NEW_HANDLER_HPP
+#endif  // RE_STD_NEW_HANDLER_HPP

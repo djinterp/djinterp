@@ -17,11 +17,24 @@
 *   Requires the same minimum as tuple_size itself (variadic templates,
 * C++11+). Header expands to nothing on C++98/03.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_size, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/pair_tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,11 +54,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../utility/pair.hpp"
-#include "tuple_size.hpp"
-#include "../type_traits/integral_constant.hpp"
+#include "../utility/pair.hpp"                   // pair
+#include "tuple_size.hpp"                        // tuple_size
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std

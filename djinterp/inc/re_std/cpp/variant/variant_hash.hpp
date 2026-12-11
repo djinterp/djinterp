@@ -25,25 +25,39 @@
 *
 *   STD IS C++17; re_std IS C++11 - inherits variant's own floor.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <variant>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_HASH_HPP
-#define RE_STD_VARIANT_VARIANT_HASH_HPP 1
+#ifndef RE_STD_VARIANT_HASH_HPP
+#define RE_STD_VARIANT_HASH_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../functional/hash.hpp"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
+#include "../type_traits/type_traits.hpp"  // apply, remove_cv, remove_reference
+#include "../functional/hash.hpp"          // hash
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
 
 
 namespace re_std
@@ -67,6 +81,7 @@ namespace internal
                         decltype(re_std::get<Index>(value))>::type>::type _Alt;
                 return hash<_Alt>()(re_std::get<Index>(value));
             }
+
             return variant_hash_dispatch<Index + 1, Size>::apply(value, index);
         }
     };
@@ -88,7 +103,7 @@ struct hash<variant<Types...> >
     typedef variant<Types...> argument_type;
     typedef size_t             result_type;
 
-    //   Arbitrary; chosen only to be unlikely to collide with a small hash.
+    //   arbitrary; chosen only to be unlikely to collide with a small hash.
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
 
     size_t operator()(const variant<Types...>& value) const
@@ -97,11 +112,12 @@ struct hash<variant<Types...> >
         {
             return k_valueless_hash;
         }
+
         const size_t index = value.index();
         const size_t inner =
             internal::variant_hash_dispatch<0, sizeof...(Types)>::apply(
                 value, index);
-        //   Mix the index in - see the header note on variant<int,int>.
+        //   mix the index in - see the header note on variant<int,int>.
         return inner ^ (index * static_cast<size_t>(0x9E3779B9u)
                         + (inner << 6) + (inner >> 2));
     }
@@ -111,4 +127,4 @@ struct hash<variant<Types...> >
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_HASH_HPP
+#endif  // RE_STD_VARIANT_HASH_HPP

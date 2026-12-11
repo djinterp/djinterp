@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                     forms.c
+* djinterp [desc]                                                        forms.c
 *
 *   Every entry of English's core lexicon, and the stack's, with every form its
 * category has, as the rules and the entry make them: a line a word, its fields

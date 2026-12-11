@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            desc_gen_main.c
+* djinterp [tools]                                               desc_gen_main.c
 *
 *   desc_gen's run: it reads desc's languages under res/desc/, lays out their
 * features, and makes every file gen_desc.py made, in its order - the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                         dynload_module.h
+* djinterp [dynload]                                            dynload_module.h
 *
 *   What a loadable module is: the one header a module's author needs. A
 * module is a shared library that exports one function,

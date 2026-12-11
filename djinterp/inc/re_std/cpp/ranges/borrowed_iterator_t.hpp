@@ -12,11 +12,25 @@
 *   PORTABILITY:
 *   Requires alias templates, decltype, conditional. Available C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::borrowed_iterator_t, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/borrowed_iterator_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,10 +49,11 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_t.hpp"
-#include "./dangling.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "../type_traits/type_traits.hpp"  // conditional, is_reference,
+                                           // remove_cv, remove_reference
+#include "./iterator_t.hpp"                // iterator_t
+#include "./dangling.hpp"                  // dangling
+#include "./enable_borrowed_range.hpp"     // enable_borrowed_range
 
 namespace re_std
 {
@@ -58,12 +73,12 @@ namespace re_std
 template<typename Range>
 using borrowed_iterator_t =
     typename conditional<
-        is_reference<Range>::value
-            || enable_borrowed_range<
-                   typename remove_cv<
-                       typename remove_reference<Range>::type
-                   >::type
-               >::value,
+        ( (is_reference<Range>::value) ||
+          (enable_borrowed_range<
+               typename remove_cv<
+                   typename remove_reference<Range>::type
+               >::type
+           >::value) ),
         iterator_t<typename remove_reference<Range>::type>,
         dangling
     >::type;

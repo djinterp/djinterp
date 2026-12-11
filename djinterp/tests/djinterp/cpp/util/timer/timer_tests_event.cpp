@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                  timer_tests_event.cpp
+* djinterp [utility]                                       timer_tests_event.cpp
 *
 * The timer suite's event tests: DTimerHandler, bound on a real
 * DEventDispatcher, on the hand-advanced test clock.

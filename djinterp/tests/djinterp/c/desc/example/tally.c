@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                     tally.c
+* djinterp [desc]                                                        tally.c
 *
 *   desc's minimum working example: a running total you talk to in English, a
 * line at a time ("add 5": "The total is 5."; "what is the total?"). All of it

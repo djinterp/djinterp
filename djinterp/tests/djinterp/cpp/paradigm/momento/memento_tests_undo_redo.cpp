@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           memento_tests_undo_redo.cpp
+* djinterp [paradigm]                                memento_tests_undo_redo.cpp
 *
 *   The undo_redo_stack (section 6): a dual-stack undo/redo history over a
 * snapshot policy. Covers checkpoint + undo, the undo/redo round-trip, the
@@ -271,7 +271,7 @@ bool tests_undo_redo_peek()
     int s = 42;
     h.checkpoint(s);
     ok = ok && (h.peek_undo().has_value());
-    ok = ok && (h.peek_undo()->get().state == 42);
+    ok = ok && (h.peek_undo()->get().m_state == 42);
 
     s = 7;
     h.undo(s);

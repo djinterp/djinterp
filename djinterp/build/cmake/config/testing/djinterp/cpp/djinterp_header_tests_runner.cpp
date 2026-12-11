@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp]                                djinterp_header_tests_runner.cpp
+* djinterp [core]                               djinterp_header_tests_runner.cpp
 *
 * The runner for djinterp.hpp's suite: one module spec, the suite's own, run
 * by DTest's C face.

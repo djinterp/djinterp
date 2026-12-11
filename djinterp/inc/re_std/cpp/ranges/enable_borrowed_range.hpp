@@ -14,35 +14,50 @@
 *     is the equivalent boolean. The trait works on any conforming
 *     compiler.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_borrowed_range and
+* re_std::enable_borrowed_range_v, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/enable_borrowed_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  DETECTION MACRO
+1.  DETECTION MACRO
     ---------------
-1.  ENABLE_BORROWED_RANGE (primary trait)
+2.  ENABLE_BORROWED_RANGE (PRIMARY TRAIT)
     -------------------------------------
-2.  ENABLE_BORROWED_RANGE_V (variable template, C++14+)
+3.  ENABLE_BORROWED_RANGE_V (VARIABLE TEMPLATE, C++14+)
     ---------------------------------------------------
 */
 
 #ifndef RE_STD_RANGES_ENABLE_BORROWED_RANGE_HPP
 #define RE_STD_RANGES_ENABLE_BORROWED_RANGE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type
 
 
 namespace re_std
@@ -50,7 +65,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  DETECTION MACRO
+// 1.  DETECTION MACRO
 //==============================================================================
 
 // RE_STD_HAS_ENABLE_BORROWED_VAR
@@ -67,7 +82,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  ENABLE_BORROWED_RANGE (primary trait)
+// 2.  ENABLE_BORROWED_RANGE (PRIMARY TRAIT)
 //==============================================================================
 
 // enable_borrowed_range (trait)
@@ -85,7 +100,7 @@ struct enable_borrowed_range
 
 
 //==============================================================================
-// 2.  ENABLE_BORROWED_RANGE_V (variable template, C++14+)
+// 3.  ENABLE_BORROWED_RANGE_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_HAS_ENABLE_BORROWED_VAR

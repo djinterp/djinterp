@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                    scalar.h
+* djinterp [math]                                                       scalar.h
 *
 * Scalar helpers: abs, copysign, is_finite, min, max, min_num, max_num,
 * clamp, lerp, ldexp and frexp, for float, double and long double, as the

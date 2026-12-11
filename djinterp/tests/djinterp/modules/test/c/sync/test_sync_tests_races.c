@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                test_sync_tests_races.c
+* djinterp [test.sync]                                   test_sync_tests_races.c
 *
 *   Every race here is planted, never left to chance: a test that relied on a
 * real race would pass or fail by luck, and would trip TSan on purpose.

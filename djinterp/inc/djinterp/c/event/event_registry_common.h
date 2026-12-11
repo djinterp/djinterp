@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][event]                                    event_registry_common.h
+* djinterp [event]                                       event_registry_common.h
 *
 *   The registry and its folds - the shared C core (tier 0): the subscription
 * layer: a registry rho is a table read as a family of words indexed by kappa.
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -92,6 +92,7 @@ TABLE OF CONTENTS
                                                       // dj_event_table
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -444,11 +445,11 @@ d_event_registry_run(
 struct dj_event_word
 {
     struct dj_event_step* steps;
-    size_t               count;
-    size_t               capacity;
+    size_t                count;
+    size_t                capacity;
     dj_event_key          key;
-    uint32_t             flags;
-    uint32_t             reserved;   // must be 0
+    uint32_t              flags;
+    uint32_t              reserved;   // must be 0
 };
 
 /**

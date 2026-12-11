@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                             compress_codes.c
+* djinterp [log]                                                compress_codes.c
 *
 *   The log's table for compress, defined (compress_codes.h).
 *

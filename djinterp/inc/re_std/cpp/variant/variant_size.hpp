@@ -9,11 +9,25 @@
 *
 *   Cv-qualified specialisations forward to the unqualified primary.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant_size and re_std::variant_size_v,
+* part of re_std's <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -29,14 +43,14 @@ TABLE OF CONTENTS
     -----------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_SIZE_HPP
-#define RE_STD_VARIANT_VARIANT_SIZE_HPP 1
+#ifndef RE_STD_VARIANT_SIZE_HPP
+#define RE_STD_VARIANT_SIZE_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../type_traits/integral_constant.hpp"
+#include "../../config.hpp"                      // RE_STD_* configuration
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -44,7 +58,7 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-// Forward-declare variant so variant_size can specialise on it
+// forward-declare variant so variant_size can specialise on it
 // without including the (much larger) variant.hpp.
 template<typename... Types> class variant;
 
@@ -53,7 +67,7 @@ template<typename... Types> class variant;
 // 1.  VARIANT_SIZE — primary template
 //==============================================================================
 
-// Primary template: not defined. Specialisations below handle the
+// primary template: not defined. Specialisations below handle the
 // supported cases (variant and its cv-qualified forms). Missing
 // specialisations produce a compile error at instantiation —
 // matches std.
@@ -106,4 +120,4 @@ RE_STD_CONSTEXPR std::size_t variant_size_v = variant_size<V>::value;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_SIZE_HPP
+#endif  // RE_STD_VARIANT_SIZE_HPP

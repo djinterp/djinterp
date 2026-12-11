@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                attrs.hpp
+* djinterp [tools]                                                     attrs.hpp
 *
 * Attribute records in one expression: attrs({ { "width", 0.5 }, ... }).
 *   An option_value is a variant of bool, long, double and string, and a

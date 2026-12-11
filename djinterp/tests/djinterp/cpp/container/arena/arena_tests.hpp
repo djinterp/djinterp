@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                      arena_tests.hpp
+* djinterp [container]                                           arena_tests.hpp
 *
 * The container arena's suite, the floor suite: arena.hpp, arena_traits.hpp
 * and arena_concepts.hpp, and tree/'s arena_tree.hpp, arena_tree_traits.hpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            publisher_tests_traits.cpp
+* djinterp [paradigm]                                 publisher_tests_traits.cpp
 *
 *   Tests of publisher.hpp's conformance traits (section 8) and its C++20
 * concepts (section 9).

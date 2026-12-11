@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         codec_tests_runner.c
+* djinterp [net]                                            codec_tests_runner.c
 *
 * The runner for net's codecs: options, then its one section,
 * d_tests_codec, which opens its module and builds it call by call

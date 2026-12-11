@@ -13,11 +13,25 @@
 * standard intentionally doesn't provide one (you'd be left with a
 * dangling pointer).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get_if, part of re_std's <variant>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_get_if.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -29,16 +43,16 @@ TABLE OF CONTENTS
     -------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_GET_IF_HPP
-#define RE_STD_VARIANT_VARIANT_GET_IF_HPP 1
+#ifndef RE_STD_VARIANT_GET_IF_HPP
+#define RE_STD_VARIANT_GET_IF_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
+#include <cstddef>        // size_t
+#include "./variant.hpp"  // variant, va_type_at, T, index_of
 
 
 namespace re_std
@@ -60,6 +74,7 @@ get_if(
     {
         return RE_STD_NULLPTR;
     }
+
     return &(_v->template _ref<I>());
 }
 
@@ -74,6 +89,7 @@ get_if(
     {
         return RE_STD_NULLPTR;
     }
+
     return &(_v->template _ref<I>());
 }
 
@@ -106,4 +122,4 @@ get_if(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_GET_IF_HPP
+#endif  // RE_STD_VARIANT_GET_IF_HPP

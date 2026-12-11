@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                   tree_floor_tests_nary_concepts.cpp
+* djinterp [container]                        tree_floor_tests_nary_concepts.cpp
 *
 *   nary/nary_tree_concepts.hpp (C++20): the concepts, on the suite's node
 * fixtures, against the traits they are built from.

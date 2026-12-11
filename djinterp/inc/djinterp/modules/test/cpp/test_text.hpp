@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                             test_text.hpp
+* djinterp [test]                                                  test_text.hpp
 *
 * DTest's text checks, for the C++ face.
 *   check_text compares what a test produced with what it should be, line by

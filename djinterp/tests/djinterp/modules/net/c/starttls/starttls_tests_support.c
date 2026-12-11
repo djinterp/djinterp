@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_support.c
+* djinterp [net]                                        starttls_tests_support.c
 *
 * Support for the STARTTLS module's tests.
 *   The SMTP-like negotiator, the on_upgrade recorder, option and fixture
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./starttls_tests.h"  // corresponding header
 // std
@@ -26,10 +26,13 @@
 
 
 // negotiation
-/*
-d_tests_starttls_smtp_request
-  STARTTLS, or the failure the test asked for.
-*/
+/**
+ * @brief STARTTLS, or the failure the test asked for.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _context  the SMTP state.
+ * @return D_STARTTLS_OK; the failure the test asked for.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_smtp_request(
@@ -41,6 +44,7 @@ d_tests_starttls_smtp_request(
 
     smtp->requests += 1;
 
+    // the failure the test asked for, in place of STARTTLS
     if (smtp->request_status != D_STARTTLS_OK)
     {
         return smtp->request_status;
@@ -50,11 +54,15 @@ d_tests_starttls_smtp_request(
                                 "STARTTLS");
 }
 
-/*
-d_tests_starttls_smtp_reply
-  Reads the reply, as a line or as `exact` bytes, and classifies it by its
-code.
-*/
+/**
+ * @brief Reads the reply, as a line or as `exact` bytes, and classifies it by
+ *        its code.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _context  the SMTP state.
+ * @param[out]    _reply    receives the reply's class.
+ * @return D_STARTTLS_OK; the failure the test asked for, or the read's.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_smtp_reply(
@@ -67,6 +75,7 @@ d_tests_starttls_smtp_reply(
 
     smtp->replies += 1;
 
+    // the failure the test asked for, in place of the reply
     if (smtp->reply_status != D_STARTTLS_OK)
     {
         return smtp->reply_status;
@@ -244,7 +253,7 @@ d_tests_starttls_fixture_open(
 )
 {
     const struct dj_tests_net_toy toy    = { .create_status = D_TLS_OK };
-    const bool                   client = (_role == D_STARTTLS_ROLE_CLIENT);
+    const bool                    client = (_role == D_STARTTLS_ROLE_CLIENT);
 
     _fixture->peer       = d_tests_net_peer_new();
     _fixture->toy        = toy;
@@ -302,11 +311,14 @@ d_tests_starttls_fixture_close(
     return;
 }
 
-/*
-d_tests_starttls_deadline
-  Sets one deadline on both directions of a socket, directly, so the helper
-needs nothing of the module under test.
-*/
+/**
+ * @brief Sets one deadline on both directions of a socket, directly, so the
+ *        helper needs nothing of the module under test.
+ *
+ * @param[in] _socket   the socket.
+ * @param[in] _seconds  the deadline, in seconds.
+ * @return true when set; false otherwise.
+ */
 static
 bool
 d_tests_starttls_deadline(
@@ -339,6 +351,7 @@ d_tests_starttls_socket_pair(
     int _sockets[2]
 )
 {
+    // a connected pair: one end the peer's, one the session's
     if (socketpair(AF_UNIX,
                    SOCK_STREAM,
                    0,

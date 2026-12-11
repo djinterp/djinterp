@@ -11,45 +11,60 @@
 * on C++11+ and ships nothing on C++98 — exactly the posture <new>
 * takes toward operator new (runtime-provided, not reimplementable).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::exception_ptr, re_std::current_exception and
+* re_std::rethrow_exception, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/exception_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_EXCEPTION_EXCEPTION_PTR_HPP
-#define RE_STD_EXCEPTION_EXCEPTION_PTR_HPP 1
+#ifndef RE_STD_EXCEPTION_PTR_HPP
+#define RE_STD_EXCEPTION_PTR_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if ( RE_STD_LANG_IS_CPP11_OR_HIGHER && \
-      RE_STD_HAS_EXCEPTIONS )
+#if ( (RE_STD_LANG_IS_CPP11_OR_HIGHER) &&                                      \
+      (RE_STD_HAS_EXCEPTIONS) )
 
     // std
-    #include <exception>
+    #include <exception>  // exception_ptr, current_exception, rethrow_exception
 
 namespace re_std
 {
     // exception_ptr
     //   type: using-declaration from std::exception_ptr. Opaque,
-    //   copyable, null-comparable handle to a captured exception.
+    // copyable, null-comparable handle to a captured exception.
     using std::exception_ptr;
 
     // current_exception
     //   function: using-declaration from std::current_exception. Returns
-    //   an exception_ptr to the exception being handled, or null.
+    // an exception_ptr to the exception being handled, or null.
     using std::current_exception;
 
     // rethrow_exception
     //   function: using-declaration from std::rethrow_exception.
-    //   [[noreturn]]; re-raises the exception referenced by the handle.
+    // [[noreturn]]; re-raises the exception referenced by the handle.
     using std::rethrow_exception;
 
 }  // re_std
-#endif // C++11+ && <exception>
+
+#endif  // C++11+ and <exception>
 // C++98 (or freestanding): exception_ptr is ABI-provided and has no
 // portable reimplementation; the facility is intentionally absent.
 
-#endif  // RE_STD_EXCEPTION_EXCEPTION_PTR_HPP
+#endif  // RE_STD_EXCEPTION_PTR_HPP

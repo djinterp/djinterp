@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_file.c
+* djinterp [tools]                                                   dgit_file.c
 *
 * Definitions for the files of dgit_internal.h.
 *   Reading and writing are ISO C. Asking what a path names, reading a link,
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/dawk/ext/git/dgit_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./dgit_internal.h"  // corresponding header
 // std
@@ -22,6 +22,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // platform
 #if defined(_WIN32)
+// windows
     #include <direct.h>    // _mkdir, _getcwd
     #include <sys/stat.h>  // struct _stat64, _stat64, _S_IFDIR, _S_IFREG
                            // (stdio.h's _fseeki64, _ftelli64 besides)
@@ -40,14 +41,16 @@ d_git_file_read
   Long as a file is read a block at a time, its size not known until its
 end.
 */
-char* d_git_file_read(
+char*
+d_git_file_read(
     const char* _path,
     size_t*     _out_length
 )
 {
     *_out_length = 0u;
 
-    FILE* const file = (_path) ? fopen(_path, "rb") : NULL;
+    FILE* const file = (_path) ? fopen(_path,
+                                       "rb") : NULL;
 
     // a file that cannot be opened reads as none
     if (!file)
@@ -65,7 +68,8 @@ char* d_git_file_read(
         // room for another piece, and the terminator
         if ((capacity - length) < 2u)
         {
-            char* const grown = realloc(text, capacity * 2u);
+            char* const grown = realloc(text,
+                                        capacity * 2u);
 
             // memory that ran out reads nothing
             if (!grown)
@@ -115,80 +119,121 @@ char* d_git_file_read(
 
 #if defined(_WIN32)
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` and `\` - a directory
-made, 0 when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` and `\` - a directory
+ *        made, 0 when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_separator(
+bool
+d_internal_is_separator(
     char _c
 )
 {
-    return ( (_c == '/') || (_c == '\\') );
+    return ( (_c == '/')  ||
+             (_c == '\\') );
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
-int d_internal_make_directory(
+int
+d_internal_make_directory(
     const char* _path
 )
 {
     return _mkdir(_path);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_directory(
+bool
+d_internal_is_directory(
     const char* _path
 )
 {
-    struct _stat64 info;
+    struct _stat64 info = {0};
 
-    return ( (_stat64(_path, &info) == 0) &&
+    return ( (_stat64(_path,
+                      &info) == 0) &&
              ( (info.st_mode & _S_IFDIR) != 0 ) );
 }
 
 #else
 
-/*
-d_internal_is_separator, d_internal_make_directory, d_internal_is_directory
-  Whether a byte separates a path's parts - `/` - a directory made, 0
-when it is, and whether a path is a directory.
-*/
+/**
+ * @brief Whether a byte separates a path's parts - `/` - a directory made, 0
+ *        when it is, and whether a path is a directory.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_separator(
+bool
+d_internal_is_separator(
     char _c
 )
 {
     return (_c == '/');
 }
 
+/**
+ * @brief Makes a directory, as the platform does.
+ *
+ * @param[in] _path  the path.
+ * @return 0 when made; -1 otherwise, errno saying why.
+ */
 static
-int d_internal_make_directory(
+int
+d_internal_make_directory(
     const char* _path
 )
 {
-    return mkdir(_path, 0777);
+    return mkdir(_path,
+                 0777);
 }
 
+/**
+ * @brief Whether a path names a directory.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_directory(
+bool
+d_internal_is_directory(
     const char* _path
 )
 {
-    struct stat info;
+    struct stat info = {0};
 
-    return ( (stat(_path, &info) == 0) &&
+    return ( (stat(_path,
+                   &info) == 0) &&
              (S_ISDIR(info.st_mode)) );
 }
 
 #endif  // _WIN32
 
-/*
-d_internal_make_parents
-  Every directory a file's path names that is missing.
-*/
+/**
+ * @brief Makes every directory a file's path names that is missing.
+ *
+ * @param[in] _path  the file's path.
+ * @return true when they are all there; false when one cannot be made.
+ */
 static
-bool d_internal_make_parents(
+bool
+d_internal_make_parents(
     const char* _path
 )
 {
@@ -201,7 +246,9 @@ bool d_internal_make_parents(
         return false;
     }
 
-    memcpy(copy, _path, length + 1u);
+    memcpy(copy,
+           _path,
+           length + 1u);
 
     // each separator after the first byte, its directory made
     for (size_t at = 1u; at < length; ++at)
@@ -217,9 +264,10 @@ bool d_internal_make_parents(
         const int made = d_internal_make_directory(copy);
 
         // made, or there already; past a drive's `C:` on Windows
-        if ( (made != 0)                        &&
-             (!d_internal_is_directory(copy))   &&
-             ( (at < 2u) || (copy[at - 1u] != ':') ) )
+        if ( (made != 0)                      &&
+             (!d_internal_is_directory(copy)) &&
+             ( (at < 2u)              ||
+               (copy[at - 1u] != ':') ) )
         {
             free(copy);
 
@@ -242,7 +290,8 @@ will not, is tried again once the target is gone.
   Long as the directories, the part file and the rename are each a step,
 each with its failure.
 */
-bool d_git_file_write(
+bool
+d_git_file_write(
     const char* _path,
     const char* _text,
     size_t      _length,
@@ -256,13 +305,19 @@ bool d_git_file_write(
     // the name it is written to first
     if (!part)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
-    memcpy(part, _path, length);
-    memcpy(&part[length], ".part", 6u);
+    memcpy(part,
+           _path,
+           length);
+    memcpy(&part[length],
+           ".part",
+           6u);
 
     // the directories it goes in
     if (!d_internal_make_parents(_path))
@@ -276,23 +331,31 @@ bool d_git_file_write(
         return false;
     }
 
-    FILE* const file = fopen(part, "wb");
+    FILE* const file = fopen(part,
+                             "wb");
 
     // the file beside it
     if (!file)
     {
-        (void)snprintf(_problem, _capacity, "cannot write %s", part);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot write %s",
+                       part);
         free(part);
 
         return false;
     }
 
     const bool written = ( (_length == 0u) ||
-                           (fwrite(_text, 1u, _length, file) == _length) );
+                           (fwrite(_text,
+                                   1u,
+                                   _length,
+                                   file) == _length) );
     const bool closed  = (fclose(file) == 0);
     bool       renamed = ( (written) &&
                            (closed)  &&
-                           (rename(part, _path) == 0) );
+                           (rename(part,
+                                   _path) == 0) );
 
     // a rename that would not replace a file
     if ( (written) &&
@@ -300,14 +363,18 @@ bool d_git_file_write(
          (!renamed) )
     {
         (void)remove(_path);
-        renamed = (rename(part, _path) == 0);
+        renamed = (rename(part,
+                          _path) == 0);
     }
 
     // a file not renamed into place is taken away
     if (!renamed)
     {
         (void)remove(part);
-        (void)snprintf(_problem, _capacity, "cannot write %s", _path);
+        (void)snprintf(_problem,
+                       _capacity,
+                       "cannot write %s",
+                       _path);
     }
 
     free(part);
@@ -322,18 +389,22 @@ d_git_file_info
   Windows' stat follows nothing that git would make a link of, so a path is
 a directory, a file, or something else; it has no inode and no owner.
 */
-bool d_git_file_info(
+bool
+d_git_file_info(
     const char*              _path,
     struct dj_git_file_info* _out
 )
 {
-    struct _stat64 info;
+    struct _stat64 info = {0};
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // nothing there
     if ( (!_path) ||
-         (_stat64(_path, &info) != 0) )
+         (_stat64(_path,
+                  &info) != 0) )
     {
         return false;
     }
@@ -351,7 +422,12 @@ bool d_git_file_info(
     return true;
 }
 
-char* d_git_file_link(
+/*
+d_git_file_link
+  Windows: git makes no links there, so none is read.
+*/
+char*
+d_git_file_link(
     const char* _path,
     size_t*     _out_length
 )
@@ -362,43 +438,61 @@ char* d_git_file_link(
     return NULL;
 }
 
-char* d_git_file_real(
+/*
+d_git_file_real
+  Windows: _fullpath, for a path that names something.
+*/
+char*
+d_git_file_real(
     const char* _path
 )
 {
-    struct dj_git_file_info info;
+    struct dj_git_file_info info = {0};
 
     // a path that names nothing has no real name
     if ( (!_path) ||
-         (!d_git_file_info(_path, &info)) )
+         (!d_git_file_info(_path,
+                           &info)) )
     {
         return NULL;
     }
 
-    return _fullpath(NULL, _path, 0u);
-}
-
-char* d_git_file_cwd(void)
-{
-    return _getcwd(NULL, 0);
+    return _fullpath(NULL,
+                     _path,
+                     0u);
 }
 
 /*
-d_git_file_open, d_git_file_read_at
+d_git_file_cwd
+  Windows: _getcwd, which allocates what the name needs.
+*/
+char*
+d_git_file_cwd(void)
+{
+    return _getcwd(NULL,
+                   0);
+}
+
+/*
+d_git_file_open
   Windows' 64-bit places, _fseeki64 and _ftelli64.
 */
-void* d_git_file_open(
+void*
+d_git_file_open(
     const char* _path,
     uint64_t*   _out_size
 )
 {
-    FILE* const file = (_path) ? fopen(_path, "rb") : NULL;
+    FILE* const file = (_path) ? fopen(_path,
+                                       "rb") : NULL;
 
     *_out_size = 0u;
 
     // the file, and its size from its end
     if ( (!file) ||
-         (_fseeki64(file, 0, SEEK_END) != 0) )
+         (_fseeki64(file,
+                    0,
+                    SEEK_END) != 0) )
     {
         // a file opened but not measured is closed
         if (file)
@@ -416,7 +510,12 @@ void* d_git_file_open(
     return file;
 }
 
-bool d_git_file_read_at(
+/*
+d_git_file_read_at
+  Windows: _fseeki64 to the place, then fread.
+*/
+bool
+d_git_file_read_at(
     void*    _file,
     uint64_t _offset,
     void*    _buffer,
@@ -426,8 +525,13 @@ bool d_git_file_read_at(
     FILE* const file = _file;
 
     return ( (file) &&
-             (_fseeki64(file, (__int64)_offset, SEEK_SET) == 0) &&
-             (fread(_buffer, 1u, _length, file) == _length) );
+             (_fseeki64(file,
+                        (__int64)_offset,
+                        SEEK_SET) == 0) &&
+             (fread(_buffer,
+                    1u,
+                    _length,
+                    file) == _length) );
 }
 
 #else
@@ -437,18 +541,22 @@ d_git_file_info
   lstat's answer, a link not followed: a link is a link, as git's index
 keeps it.
 */
-bool d_git_file_info(
+bool
+d_git_file_info(
     const char*              _path,
     struct dj_git_file_info* _out
 )
 {
-    struct stat info;
+    struct stat info = {0};
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
 
     // nothing there
     if ( (!_path) ||
-         (lstat(_path, &info) != 0) )
+         (lstat(_path,
+                &info) != 0) )
     {
         return false;
     }
@@ -477,7 +585,8 @@ d_git_file_link
   readlink, into a buffer that doubles until the link fits with room to
 spare: readlink says nothing of a link it cut short.
 */
-char* d_git_file_link(
+char*
+d_git_file_link(
     const char* _path,
     size_t*     _out_length
 )
@@ -497,7 +606,9 @@ char* d_git_file_link(
             return NULL;
         }
 
-        const ssize_t got = readlink(_path, text, capacity);
+        const ssize_t got = readlink(_path,
+                                     text,
+                                     capacity);
 
         // no link, or one that fits
         if ( (got < 0) ||
@@ -524,18 +635,25 @@ char* d_git_file_link(
     return NULL;
 }
 
-char* d_git_file_real(
+/*
+d_git_file_real
+  POSIX: realpath.
+*/
+char*
+d_git_file_real(
     const char* _path
 )
 {
-    return (_path) ? realpath(_path, NULL) : NULL;
+    return (_path) ? realpath(_path,
+                              NULL) : NULL;
 }
 
 /*
 d_git_file_cwd
   getcwd into a buffer that doubles until the directory's name fits.
 */
-char* d_git_file_cwd(void)
+char*
+d_git_file_cwd(void)
 {
     size_t capacity = 256u;
 
@@ -551,7 +669,8 @@ char* d_git_file_cwd(void)
         }
 
         // the name, or a buffer too short
-        if (getcwd(text, capacity))
+        if (getcwd(text,
+                   capacity))
         {
             return text;
         }
@@ -569,22 +688,26 @@ char* d_git_file_cwd(void)
 }
 
 /*
-d_git_file_open, d_git_file_read_at
-  POSIX's 64-bit places, fseeko and ftello, with off_t as wide as the
-build makes it.
+d_git_file_open
+  POSIX's 64-bit places, fseeko and ftello, with off_t as wide as the build
+makes it.
 */
-void* d_git_file_open(
+void*
+d_git_file_open(
     const char* _path,
     uint64_t*   _out_size
 )
 {
-    FILE* const file = (_path) ? fopen(_path, "rb") : NULL;
+    FILE* const file = (_path) ? fopen(_path,
+                                       "rb") : NULL;
 
     *_out_size = 0u;
 
     // the file, and its size from its end
     if ( (!file) ||
-         (fseeko(file, 0, SEEK_END) != 0) )
+         (fseeko(file,
+                 0,
+                 SEEK_END) != 0) )
     {
         // a file opened but not measured is closed
         if (file)
@@ -602,7 +725,12 @@ void* d_git_file_open(
     return file;
 }
 
-bool d_git_file_read_at(
+/*
+d_git_file_read_at
+  POSIX: fseeko to the place, then fread.
+*/
+bool
+d_git_file_read_at(
     void*    _file,
     uint64_t _offset,
     void*    _buffer,
@@ -612,13 +740,23 @@ bool d_git_file_read_at(
     FILE* const file = _file;
 
     return ( (file) &&
-             (fseeko(file, (off_t)_offset, SEEK_SET) == 0) &&
-             (fread(_buffer, 1u, _length, file) == _length) );
+             (fseeko(file,
+                     (off_t)_offset,
+                     SEEK_SET) == 0) &&
+             (fread(_buffer,
+                    1u,
+                    _length,
+                    file) == _length) );
 }
 
 #endif  // _WIN32
 
-void d_git_file_close(
+/*
+d_git_file_close
+  fclose, for a file there is.
+*/
+void
+d_git_file_close(
     void* _file
 )
 {

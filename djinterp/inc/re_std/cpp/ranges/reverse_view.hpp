@@ -27,11 +27,25 @@
 *   COLOCATED:
 *   re_std::views::reverse(r).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::reverse_view, re_std::views::reverse_fn and
+* re_std::views::reverse, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/reverse_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -53,12 +67,13 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/reverse_iterator.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./enable_borrowed_range.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
+#include "../utility/declval.hpp"            // declval
+#include "./view_interface.hpp"              // view_interface
+#include "./iterator_t.hpp"                  // iterator_t
+#include "./enable_borrowed_range.hpp"       // enable_borrowed_range
+#include "./all.hpp"                         // all_dispatch
+#include "./range_adaptor_closure.hpp"       // range_adaptor_closure
 
 
 namespace re_std
@@ -76,81 +91,120 @@ template<typename View>
 class reverse_view : public view_interface<reverse_view<View> >
 {
 public:
-    typedef View                                       base_view;
-    typedef reverse_iterator<iterator_t<View> >        iterator;
-    typedef iterator                                    sentinel;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-private:
-    View  m_base;
+    // iterator
+    //   type: a reverse_iterator over the underlying view's iterator.
+    typedef reverse_iterator<iterator_t<View> > iterator;
 
-public:
-    // default ctor
+    // sentinel
+    //   type: the iterator type again: a reversed view is a common range.
+    typedef iterator sentinel;
+
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     reverse_view()
         : m_base()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view over _base.
+     *
+     * @param[in] _base  the view to walk backwards; a common_range.
+     */
     RE_STD_CONSTEXPR
     reverse_view(
-        View  _base
+        View _base
     )
         : m_base(static_cast<View&&>(_base))
     {}
 
-    // base
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    // begin
-    //   function: reverse_iterator(end(base)). Requires base to be
-    // a common_range so end returns an iterator_t<View>.
-    RE_STD_CONSTEXPR_CPP14 iterator
-    begin()
-    {
-        return iterator(re_std::end(m_base));
-    }
-
-    RE_STD_CONSTEXPR iterator
-    begin() const
-    {
-        return iterator(re_std::end(m_base));
-    }
-
-    // end
-    //   function: reverse_iterator(begin(base)).
-    RE_STD_CONSTEXPR_CPP14 iterator
-    end()
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    RE_STD_CONSTEXPR iterator
-    end() const
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    // size
-    //   function: forwards to the underlying view when sized.
+    /**
+     * @brief Returns a reverse_iterator over the underlying view's end.
+     *
+     * @note The underlying view must be a common_range, its end an
+     *       iterator_t<View>.
+     *
+     * @return an iterator to the last underlying element.
+     */
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size()
-        -> decltype(re_std::size(m_base))
+    iterator begin()
+    {
+        return iterator(re_std::end(m_base));
+    }
+
+    /**
+     * @brief Returns a reverse_iterator over the underlying view's end.
+     *
+     * @return an iterator to the last underlying element.
+     */
+    RE_STD_CONSTEXPR
+    iterator begin() const
+    {
+        return iterator(re_std::end(m_base));
+    }
+
+    /**
+     * @brief Returns a reverse_iterator over the underlying view's begin.
+     *
+     * @return the position before the first underlying element.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    iterator end()
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns a reverse_iterator over the underlying view's begin.
+     *
+     * @return the position before the first underlying element.
+     */
+    RE_STD_CONSTEXPR
+    iterator end() const
+    {
+        return iterator(re_std::begin(m_base));
+    }
+
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
     {
         return re_std::size(m_base);
     }
 
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(m_base))
+    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
     {
         return re_std::size(m_base);
     }
+
+private:
+    View m_base;
 };
 
 
@@ -179,14 +233,21 @@ namespace views
     // range_adaptor_closure base.
     struct reverse_fn : range_adaptor_closure<reverse_fn>
     {
+        /**
+         * @brief Reverses _r, as views::reverse does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap; a
+         *                common_range.
+         * @return a reverse_view over _r.
+         */
         template<typename R>
         RE_STD_CONSTEXPR_INLINE
-        reverse_view<typename internal::all_dispatch<R>::type>
-        operator()(
-            R&&  _r
+        reverse_view<typename internal::all_dispatch<R>::type> operator()(
+            R&& _r
         ) const
         {
-            typedef typename internal::all_dispatch<R>::type  view_type;
+            typedef typename internal::all_dispatch<R>::type view_type;
+
             return reverse_view<view_type>(
                 internal::all_dispatch<R>::call(static_cast<R&&>(_r))
             );

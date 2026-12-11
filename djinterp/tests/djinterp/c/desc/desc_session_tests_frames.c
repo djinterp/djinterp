@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                 desc_session_tests_frames.c
+* djinterp [desc]                                    desc_session_tests_frames.c
 *
 *   desc's verb frames tested (DS26 A to DS28 A; L31 B, L32 B, L59 B): a
 * verb's frame= fields read, refused and written back; adjunct lines, and a

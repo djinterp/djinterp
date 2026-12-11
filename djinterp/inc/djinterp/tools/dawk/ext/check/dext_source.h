@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dext_source.h
+* djinterp [tools]                                                 dext_source.h
 *
 * Source trees for a driver that walks files: read one C or C++ file from disk
 * and build its token, group and item tree beneath the driver's file node.
@@ -10,11 +10,26 @@
 * node with `lang`, skips generated files, and hands the text to the right
 * binding.  Keeping it here keeps the driver free of any knowledge of C.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it for each C or C++ file it walks, after the file's node is
+* built; the file's extension chooses dext_c or dext_cpp:
+*     if (d_ext_source_accepts(path))
+*         d_ext_source_build(tree, file, path, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -44,9 +59,17 @@ TABLE OF CONTENTS
 // 1.1    Building
 //------------------------------------------------------------------------------
 // whether a path names C or C++ source or a header, by its extension
-bool d_ext_source_accepts(
+/**
+ * @brief Whether a path names C or C++ source or a header, by its extension.
+ *
+ * @param[in] _path  the path.
+ * @return true when it does; false otherwise.
+ */
+bool
+d_ext_source_accepts(
     const char* _path
 );
+
 /**
  * @brief Reports whether a file's text carries the generator marker.
  *
@@ -58,10 +81,12 @@ bool d_ext_source_accepts(
  * @param[in] _length  its length in bytes.
  * @return `true` if the marker is present, `false` otherwise.
  */
-bool d_ext_source_generated(
+bool
+d_ext_source_generated(
     const char* _text,
     size_t      _length
 );
+
 /**
  * @brief Reads a C or C++ file and builds its source tree beneath a file node.
  *
@@ -82,7 +107,8 @@ bool d_ext_source_generated(
  *         `D_DSS_NO_INDEX` when the file was not read, was generated, or is
  *         not C or C++.
  */
-uint32_t d_ext_source_build(
+uint32_t
+d_ext_source_build(
     struct dj_node_tree*        _tree,
     uint32_t                    _file,
     const char*                 _path,

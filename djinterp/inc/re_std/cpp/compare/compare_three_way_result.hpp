@@ -31,11 +31,25 @@
 * Rvalue inputs are converted to const-lvalues; cv-qualifiers on the
 * reference are preserved.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::compare_three_way_result, part of re_std's
+* <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/compare_three_way_result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -47,8 +61,8 @@ TABLE OF CONTENTS
     -----------------------------------------
 */
 
-#ifndef RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP
-#define RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP 1
+#ifndef RE_STD_COMPARE_THREE_WAY_RESULT_HPP
+#define RE_STD_COMPARE_THREE_WAY_RESULT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -56,9 +70,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/void_t.hpp"
-#include "../type_traits/remove_reference.hpp"
-#include "../utility/declval.hpp"
+#include "../type_traits/void_t.hpp"            // void_t
+#include "../type_traits/remove_reference.hpp"  // remove_reference
+#include "../utility/declval.hpp"               // declval
 
 
 namespace re_std
@@ -82,7 +96,7 @@ namespace internal
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-        // On C++20+: detect well-formedness of `a <=> b` where a and b
+        // on C++20+: detect well-formedness of `a <=> b` where a and b
         // are const lvalues of T and U.
         template<typename T, typename U>
         struct ctwr_impl<T, U,
@@ -141,4 +155,4 @@ struct compare_three_way_result
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_COMPARE_COMPARE_THREE_WAY_RESULT_HPP
+#endif  // RE_STD_COMPARE_THREE_WAY_RESULT_HPP

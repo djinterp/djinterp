@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                    array_tests_empty.c
+* djinterp [container]                                       array_tests_empty.c
 *
 * Unit tests for `array.h` at its edges: an array without storage, which is
 * the empty array (its elements are NULL when it is empty), answers every

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    dvalue_tests_runner.c
+* djinterp [utility]                                       dvalue_tests_runner.c
 *
 * The runner for c/util/dvalue's suite: one module spec, the suite's own.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             lmtp_tests.hpp
+* djinterp [net]                                                  lmtp_tests.hpp
 *
 * Tests of the LMTP C++ facade, net/lmtp/lmtp.hpp: its options and names,
 * its client and server together over loopback TCP and a unix-domain
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_LMTP_LMTP_TESTS_HPP
@@ -47,6 +47,13 @@ tests_lmtp_hang_up();
 bool
 tests_lmtp_moves();
 #endif  // D_MOVE_ENABLED
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_lmtp_spec();
 

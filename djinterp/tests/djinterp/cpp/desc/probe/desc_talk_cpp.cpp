@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                         desc_talk_cpp.cpp
+* djinterp [desc]                                              desc_talk_cpp.cpp
 *
 *   The stack through desc's C++ face, a line at a time. --british speaks
 * DBritishEnglish (its number_write overridden in C++); --words writes values

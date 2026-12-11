@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                     power.h
+* djinterp [math]                                                        power.h
 *
 * Powers and roots: the C core's cube root, power and hypotenuse, for
 * float, double and long double.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                    dmacro_tests.h
+* djinterp [core]                                                 dmacro_tests.h
 *
 *   This is a test file for `dmacro.h` unit tests.
 *   For the file itself, go to `\inc\c\dmacro.h`.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            timer_tests.h
+* djinterp [utility]                                               timer_tests.h
 *
 * The timer family's suite in DTest's C face (modules/test/c/test_suite.h):
 * timer.h's two timers and their limited forms, timer_atomic.h's lock-free

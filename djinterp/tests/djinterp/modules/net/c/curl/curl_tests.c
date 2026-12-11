@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 curl_tests.c
+* djinterp [net]                                                    curl_tests.c
 *
 * The section of the libcurl binding's suite, in DTest's C face: every test,
 * in the order run, each a test of its own in module curl.

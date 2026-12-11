@@ -5,6 +5,7 @@ One module of scripts/gen_c_math_float.py, which runs them all; see it."""
 from .common import (banner)
 from .circular import (circ_floor_two_over_pi)
 from .exp_d import (exp_d_literal)
+from .stumpff_first import (stumpff_first)
 
 
 # -----------------------------------------------------------------------------
@@ -15,7 +16,9 @@ from .exp_d import (exp_d_literal)
 # Every value is computed in a big float of 256 bits, from the series where
 # |z| < 4 and from the cosine and sine of sqrt(z), or the hyperbolic cosine
 # and sine of sqrt(-z), where |z| >= 4; the square root is a sum of doubles
-# within 2^-231, each part reduced by circular.h's fixed path.
+# within 2^-231, each part reduced by circular.h's fixed path. Since chunk 81
+# a first phase in pairs of doubles comes first (stumpff_first.py, S607),
+# and the big float computes where it does not decide.
 
 STUMPFF_COUNT = 8         # c0 to c7
 
@@ -90,7 +93,15 @@ TABLE OF CONTENTS
     -----------------------------
     1.  The circle: cos s, sin s and sin^2(s/2)
     2.  The hyperbola: cosh s and sinh s
-4.  THE STUMPFF FUNCTIONS
+4.  THE FIRST PHASE, IN PAIRS OF DOUBLES
+    ------------------------------------
+    1.  The constants
+    2.  A value and its bound, and the rounding test
+    3.  The series, where |z| < 4
+    4.  The circle, where 4 <= z < 2^52
+    5.  The hyperbola, where -2^18 <= z <= -4
+    6.  The first phase of c_k, and of c_0 to c_(n-1)
+5.  THE STUMPFF FUNCTIONS
     ---------------------
     1.  The series, where |z| < 4
     2.  The closed forms, where |z| >= 4
@@ -108,6 +119,8 @@ TABLE OF CONTENTS
 #include "./circular.h"        // d_internal_math_reduce_fixed_dbl,
                                // d_internal_math_sincos_series_dbl
 #include "./dd.h"              // dj_math_dd, d_math_dd_two_sum, ...
+#include "./exponential_dbl.h" // d_internal_math_exp_arg_of_dbl,
+                               // d_internal_math_exp_pair2_dbl
 #include "./fixed_point.h"       // d_internal_math_exp_fixed_*_dbl,
                                // d_internal_math_exp_series_dbl
 #include "./float_order.h"     // d_internal_math_binade_of_dbl
@@ -631,17 +644,19 @@ d_internal_math_stumpff_hyperbola_dbl(
 }
 
 
+@FIRST@
 //==============================================================================
-// 4.  THE STUMPFF FUNCTIONS
+// 5.  THE STUMPFF FUNCTIONS
 //==============================================================================
 // c_k(z) = the sum over j of (-z)^j / (k + 2 j)!, c0(z) = cos sqrt z and
 // c1(z) = sin sqrt z / sqrt z for z > 0, cosh and sinh of sqrt(-z) for z <
 // 0, c_k(z) = 1/k! - z c_(k+2)(z): the functions of Kepler's problem in
-// universal variables, for 0 <= k <= 7. Each is computed in the big float
-// and rounded once.
+// universal variables, for 0 <= k <= 7. Each is first computed by the first
+// phase (section 4), and where it does not decide in the big float and
+// rounded once.
 
 
-// 4.1    The series, where |z| < 4
+// 5.1    The series, where |z| < 4
 //------------------------------------------------------------------------------
 // The terms from 1/k!, each the last times -z and divided by (k + 2 j + 1)
 // (k + 2 j + 2), the positive and the negative summed apart, until a term
@@ -701,7 +716,7 @@ d_internal_math_stumpff_series_dbl(
 }
 
 
-// 4.2    The closed forms, where |z| >= 4
+// 5.2    The closed forms, where |z| >= 4
 //------------------------------------------------------------------------------
 
 // d_internal_math_stumpff_base_of_dbl
@@ -785,7 +800,7 @@ d_internal_math_stumpff_closed_dbl(
 }
 
 
-// 4.3    stumpff and stumpff_each
+// 5.3    stumpff and stumpff_each
 //------------------------------------------------------------------------------
 // NaN gives NaN, and so does a k outside [0, 7]; c_k(0) = 1/k!; c_k(-inf)
 // = +inf, and so for z < -1100^2, where every c_k overflows; c0(+inf) is
@@ -827,11 +842,12 @@ d_internal_math_stumpff_special_dbl(
 
 // d_math_stumpff_dbl
 //   c_k(_z), the Stumpff function, for 0 <= _k <= 7, correctly rounded where
-// the computation's bound decides (proofs/stumpff_bounds.py): before its one
-// rounding the value lies within 2^-210 of itself, or, for c0, c1 and c2
-// where z >= 4, within 2^-216 of itself over |cos s|, |sin s| or 1 - cos s,
-// s = sqrt z; at c0's zero below 4, 2^-192. See section 4.3 for the special
-// values.
+// the computation's bound decides: the first phase's, where it decides
+// (section 4), and the big float's elsewhere (proofs/stumpff_bounds.py):
+// before its one rounding the value lies within 2^-210 of itself, or, for
+// c0, c1 and c2 where z >= 4, within 2^-216 of itself over |cos s|, |sin s|
+// or 1 - cos s, s = sqrt z; at c0's zero below 4, 2^-192. See section 5.3
+// for the special values.
 D_MATH_FN double
 d_math_stumpff_dbl(
     int    _k,
@@ -846,6 +862,13 @@ d_math_stumpff_dbl(
     {
         return value;
     }
+
+#if !D_MATH_DBL_EVAL_WIDE
+    if (d_internal_math_stumpff_one1_dbl(_k, _z, &value))
+    {
+        return value;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
 
     if ( (_z < 4.0) && (_z > -4.0) )
     {
@@ -865,7 +888,8 @@ d_math_stumpff_dbl(
 
 // d_math_stumpff_each_dbl
 //   c_0(_z) to c_(_count - 1)(_z) in _c[0] to _c[_count - 1], each as
-// stumpff gives it, from one square root and one reduction; the count
+// stumpff gives it, from one square root and one reduction: the first
+// phase's, and the big float's for each value it does not decide; the count
 // written, 0 where _count is outside [1, 8].
 D_MATH_FN int
 d_math_stumpff_each_dbl(
@@ -874,7 +898,8 @@ d_math_stumpff_each_dbl(
     double* _c
 )
 {
-    int k = 0;
+    int decided = 0;
+    int k       = 0;
 
     D_MATH_DBL_REFUSE(_z);
 
@@ -893,12 +918,24 @@ d_math_stumpff_each_dbl(
         return _count;
     }
 
+#if !D_MATH_DBL_EVAL_WIDE
+    decided = d_internal_math_stumpff_each1_dbl(_z, _count, _c);
+
+    if (decided == ((1 << _count) - 1))
+    {
+        return _count;
+    }
+#endif  // !D_MATH_DBL_EVAL_WIDE
+
     if ( (_z < 4.0) && (_z > -4.0) )
     {
         for (k = 0; k < _count; ++k)
         {
-            _c[k] = d_internal_math_big_round_dbl(
-                        d_internal_math_stumpff_series_dbl(k, _z));
+            if ((decided & (1 << k)) == 0)
+            {
+                _c[k] = d_internal_math_big_round_dbl(
+                            d_internal_math_stumpff_series_dbl(k, _z));
+            }
         }
 
         return _count;
@@ -911,8 +948,11 @@ d_math_stumpff_each_dbl(
 
         for (k = 0; k < _count; ++k)
         {
-            _c[k] = d_internal_math_big_round_dbl(
-                        d_internal_math_stumpff_closed_dbl(base, k));
+            if ((decided & (1 << k)) == 0)
+            {
+                _c[k] = d_internal_math_big_round_dbl(
+                            d_internal_math_stumpff_closed_dbl(base, k));
+            }
         }
     }
 #else
@@ -944,7 +984,10 @@ def stumpff():
         "for z > 0, cosh and sinh of sqrt(-z) for z < 0, and c_k(z) = 1/k! - z",
         "c_(k+2)(z), the functions of Kepler's problem in universal variables;",
         "stumpff_each(z, n, c) gives c0 to c(n-1) at once. Each value is",
-        "computed in a big float of 256 bits - from the series where |z| < 4,",
+        "computed first in pairs of doubles with a bound on its error, and",
+        "rounded where the bound allows, every value but some four in 10^5",
+        "where |z| < 4, 4 <= z < 2^52 or -2^18 <= z <= -4 (chunk 81);",
+        "else in a big float of 256 bits - from the series where |z| < 4,",
         "from cos and sin, or cosh and sinh, of s = sqrt|z| where |z| >= 4, s a",
         "sum of doubles within 2^-231 and each part reduced by",
         "circular.h's fixed path - and rounded once: correctly rounded where",
@@ -957,9 +1000,9 @@ def stumpff():
         "wider than double, a 32-bit x87, they refuse to compile, as",
         "reduce_half_pi does.",
     ]
-    text = banner("stumpff.h", lines, "2026.12.05", "2026.12.05")
+    text = banner("stumpff.h", lines, "2026.12.05", "2026.12.11")
     text += "\n" + STUMPFF_HEAD
-    body = STUMPFF_BODY
+    body = STUMPFF_BODY.replace("@FIRST@", stumpff_first())
     body = body.replace("@TWO_OVER_PI_LIMBS@", stumpff_two_over_pi_limbs())
     body = body.replace("@LN2_128@", stumpff_ln2_128())
     assert "@" not in body.replace("@param", ""), "a placeholder left"

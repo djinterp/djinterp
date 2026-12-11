@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                            mongodb_database.c
+* djinterp [db]                                               mongodb_database.c
 *
 * Implementation of mongodb_database.h.
 *   Existence and the list are listDatabases with nameOnly, the one by its

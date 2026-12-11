@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_builder_tests_inline_ops.cpp
+* djinterp [test]                              test_builder_tests_inline_ops.cpp
 *
 *   The immediate and imperative surface.  check / expect add an anonymous leaf
 * evaluated right now - folded into the tree's counts (and the inline_checks

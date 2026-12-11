@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dsettings.h
+* djinterp [tools]                                                   dsettings.h
 *
 * Settings registry:
 *   Every runtime flag and setting dawk has, in one place: its name, its type,
@@ -16,11 +16,32 @@
 * shaped to be swapped onto it once the skew is resolved.  C11 only, no
 * dependencies, so the conforming core may use it.
 *
+* HOW TO USE
+* ----------
+*   A component registers what it reads; values then come from a sheet, the
+* environment and the command line, each set recording its source:
+*     struct dj_settings* s = d_settings_new();
+*     d_settings_register(s, defs, count);
+*     d_settings_apply(s, "fix=true", D_SETTING_COMMAND_LINE,
+*                      error, sizeof(error));
+*     bool fix = d_settings_bool(s, "fix");
+*     d_settings_free(s);
+*
+* OPTIONS
+* -------
+*   Every setting a component registers: its name, type, default and the values
+* it accepts are its definition's, and each value records whether it came from
+* the default, a sheet, the environment or the command line.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dsettings.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -90,7 +111,7 @@ enum dj_setting_source
 struct dj_setting_def
 {
     const char*          name;
-    enum dj_setting_kind  kind;
+    enum dj_setting_kind kind;
     const char*          fallback;   // the default, written as its text
     const char* const*   choices;    // ENUM: NULL-terminated
     const char* const*   unbuilt;    // ENUM: NULL-terminated, or NULL
@@ -112,11 +133,35 @@ struct dj_settings;
 
 // 2.1    Lifecycle and registration
 //------------------------------------------------------------------------------
-struct dj_settings* d_settings_new(void);
-void d_settings_free(
+/**
+ * @brief Allocates an empty registry.
+ *
+ * @return the registry; NULL when it cannot be allocated.
+ */
+struct dj_settings*
+d_settings_new(void);
+
+/**
+ * @brief Releases a registry.
+ *
+ * @param[in,out] _settings  the registry; NULL is accepted.
+ */
+void
+d_settings_free(
     struct dj_settings* _settings
 );
-bool d_settings_register(
+
+/**
+ * @brief Adds definitions, and gives each its default.
+ *
+ * @param[in,out] _settings  the settings.
+ * @param[in]     _defs      the definitions; they must outlive the registry.
+ * @param[in]     _count     how many `_defs` holds.
+ * @return true when all were added; false, adding none, when a name or alias is
+ *         already taken or a default fails its own definition.
+ */
+bool
+d_settings_register(
     struct dj_settings*          _settings,
     const struct dj_setting_def* _defs,
     size_t                       _count
@@ -124,7 +169,21 @@ bool d_settings_register(
 
 // 2.2    Assignment
 //------------------------------------------------------------------------------
-bool d_settings_set(
+/**
+ * @brief Sets a setting from a source, by name or alias.
+ *
+ * @param[in]  _settings    the settings.
+ * @param[in]  _name        the name.
+ * @param[in]  _value       the value, as written.
+ * @param[in]  _source      where the value comes from: it yields only to a
+ *                          source of equal or higher standing.
+ * @param[out] _error       receives why the value was refused.
+ * @param[in]  _error_size  the size of `_error`.
+ * @return true when the value was accepted, whether or not it took effect;
+ *         false when refused.
+ */
+bool
+d_settings_set(
     struct dj_settings*    _settings,
     const char*            _name,
     const char*            _value,
@@ -132,7 +191,20 @@ bool d_settings_set(
     char*                  _error,
     size_t                 _error_size
 );
-bool d_settings_apply(
+
+/**
+ * @brief Applies a comma-separated list of name=value pairs, as the environment
+ *        supplies them.
+ *
+ * @param[in,out] _settings    the settings.
+ * @param[in]     _list        the list.
+ * @param[in]     _source      where the values come from.
+ * @param[out]    _error       receives why the first bad pair was refused.
+ * @param[in]     _error_size  the size of `_error`.
+ * @return true when every pair was accepted; false at the first that was not.
+ */
+bool
+d_settings_apply(
     struct dj_settings*    _settings,
     const char*            _list,
     enum dj_setting_source _source,
@@ -142,52 +214,155 @@ bool d_settings_apply(
 
 // 2.3    Reading
 //------------------------------------------------------------------------------
-const char* d_settings_text(
+/**
+ * @brief A setting's value, as text, by name or alias.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the value; NULL for a name the registry does not hold.
+ */
+const char*
+d_settings_text(
     const struct dj_settings* _settings,
     const char*               _name
 );
-long d_settings_int(
+
+/**
+ * @brief A setting's value, as an integer.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the value; 0 for a name the registry does not hold.
+ */
+long
+d_settings_int(
     const struct dj_settings* _settings,
     const char*               _name
 );
-bool d_settings_bool(
+
+/**
+ * @brief Whether a setting's value is true.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return true when it is; false otherwise, or for a name the registry does not
+ *         hold.
+ */
+bool
+d_settings_bool(
     const struct dj_settings* _settings,
     const char*               _name
 );
-bool d_settings_is(
+
+/**
+ * @brief Whether a setting's value is a given word.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @param[in] _word      the word.
+ * @return true when it is; false otherwise.
+ */
+bool
+d_settings_is(
     const struct dj_settings* _settings,
     const char*               _name,
     const char*               _word
 );
-enum dj_setting_source d_settings_source(
+
+/**
+ * @brief Where a setting's value came from.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _name      the name.
+ * @return the source; D_SETTING_DEFAULT for a name the registry does not hold.
+ */
+enum dj_setting_source
+d_settings_source(
     const struct dj_settings* _settings,
     const char*               _name
 );
 
 // 2.4    Listing
 //------------------------------------------------------------------------------
-size_t d_settings_count(
+/**
+ * @brief How many settings a registry holds.
+ *
+ * @param[in] _settings  the registry; NULL holds none.
+ * @return the count.
+ */
+size_t
+d_settings_count(
     const struct dj_settings* _settings
 );
-const struct dj_setting_def* d_settings_def_at(
+
+/**
+ * @brief A setting's definition, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index, in the order of registration.
+ * @return the definition; NULL past the end.
+ */
+const struct dj_setting_def*
+d_settings_def_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-const char* d_settings_value_at(
+
+/**
+ * @brief A setting's value, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index.
+ * @return the value; NULL past the end.
+ */
+const char*
+d_settings_value_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-enum dj_setting_source d_settings_source_at(
+
+/**
+ * @brief Where a setting's value came from, by index.
+ *
+ * @param[in] _settings  the settings.
+ * @param[in] _at        the setting's index.
+ * @return the source; D_SETTING_DEFAULT past the end.
+ */
+enum dj_setting_source
+d_settings_source_at(
     const struct dj_settings* _settings,
     size_t                    _at
 );
-const char* d_settings_source_name(
+
+/**
+ * @brief A source's name, as listings print it.
+ *
+ * @param[in] _source  the source.
+ * @return the name; "?" for a value past the sources.
+ */
+const char*
+d_settings_source_name(
     enum dj_setting_source _source
 );
 
 // 2.5    Command line
 //------------------------------------------------------------------------------
-int d_settings_take_option(
+/**
+ * @brief Consumes one command-line setting: `--set name=value`, `--name=value`,
+ *        `--name` for true or `--no-name` for false.
+ *
+ * @param[in,out] _settings    the settings.
+ * @param[in]     _argc        how many arguments there are.
+ * @param[in]     _argv        the arguments.
+ * @param[in,out] _at          the argument's index; moved past what is
+ *                             consumed.
+ * @param[out]    _error       receives why the option was refused.
+ * @param[in]     _error_size  the size of `_error`.
+ * @return 1 when one was consumed; 0 when the argument is not a setting option,
+ *         which is left to the caller; -1 when it is one and is refused.
+ */
+int
+d_settings_take_option(
     struct dj_settings* _settings,
     int                 _argc,
     char**              _argv,
@@ -195,7 +370,16 @@ int d_settings_take_option(
     char*               _error,
     size_t              _error_size
 );
-void d_settings_describe(
+
+/**
+ * @brief Writes every setting: its value and where it came from, what it does,
+ *        what it accepts, and any older name it answers to.
+ *
+ * @param[in]     _settings  the settings.
+ * @param[in,out] _out       the stream it is written to.
+ */
+void
+d_settings_describe(
     const struct dj_settings* _settings,
     FILE*                     _out
 );

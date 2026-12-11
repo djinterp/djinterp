@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                          djinterp_tests_ssize64.c
+* djinterp [core]                                       djinterp_tests_ssize64.c
 *
 * This is a test file for `djinterp.h` unit tests.
 * For the file itself, go to `\inc\djinterp.h`.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                       string_fn.h
+* djinterp [core]                                                    string_fn.h
 *
 * Cross-platform variants of certain `string.h` functions.
 *   Provides fundamental string operations on raw `const char*` buffers with

@@ -25,11 +25,25 @@
 * cannot unwrap - reference_wrapper is C++11+ - so the deviation
 * survives only on that tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/make_pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MAKE_PAIR_HPP
@@ -37,13 +51,14 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "pair.hpp"
+#include "pair.hpp"          // pair
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "forward.hpp"
-    #include "../type_traits/decay.hpp"
-    // decay + reference_wrapper unwrap, per [pairs.spec]/p7
-    #include "../functional/unwrap_ref_decay.hpp"
+    #include "forward.hpp"  // forward
+    #include "../type_traits/decay.hpp"  // decay
+                                         // decay + reference_wrapper unwrap,
+                                         // per [pairs.spec]/p7
+    #include "../functional/unwrap_ref_decay.hpp"  // unwrap_ref_decay
 #endif
 
 
@@ -58,10 +73,10 @@ namespace re_std
 
     // make_pair (C++11+: perfect forwarding, decay + unwrap)
     //   function: constructs a pair<V1, V2> from forwarded arguments,
-    //   where Vi is unwrap_ref_decay<Ti> - decay applied first
-    //   (stripping references and cv, and applying array-to-pointer /
-    //   function-to-pointer), then reference_wrapper<X> collapsed to
-    //   X&. Matches std::make_pair exactly.
+    // where Vi is unwrap_ref_decay<Ti> - decay applied first
+    // (stripping references and cv, and applying array-to-pointer /
+    // function-to-pointer), then reference_wrapper<X> collapsed to
+    // X&. Matches std::make_pair exactly.
     template<typename T1, typename T2>
     RE_STD_CONSTEXPR
     pair<typename unwrap_ref_decay<T1>::type,
@@ -79,7 +94,7 @@ namespace re_std
 
     // make_pair (C++98/03: pass-by-value)
     //   function: constructs a pair<T1, T2> from copied arguments.
-    //   Pass-by-value strips references and cv-qualifiers naturally.
+    // Pass-by-value strips references and cv-qualifiers naturally.
     template<typename T1, typename T2>
     pair<T1, T2>
     make_pair(T1 _x,

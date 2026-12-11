@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                         cfg_test_metadata.h
+* djinterp [test]                                            cfg_test_metadata.h
 *
 *   Configuration for the DTest metadata module.
 *

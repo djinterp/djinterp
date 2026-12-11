@@ -9,11 +9,25 @@
 * `make_tuple` infer for an arg of type `Type`?" computation since
 * C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unwrap_ref_decay and
+* re_std::unwrap_ref_decay_t, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/unwrap_ref_decay.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_UNWRAP_REF_DECAY_HPP
@@ -24,8 +38,8 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/functional/unwrap_reference.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "./unwrap_reference.hpp"          // unwrap_reference
 
 
 namespace re_std

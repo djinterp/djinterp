@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                    file_tests_link.cpp
+* djinterp [filesys]                                         file_tests_link.cpp
 *
 *   VII. Links (file_link.hpp) - create one, read what it says, ask whether a
 * path is one.

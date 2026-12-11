@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][render]                                                mesh.hpp
+* djinterp [render]                                                     mesh.hpp
 *
 * A runtime, attribute-carrying render mesh.
 *   A flat vertex-position buffer, optional per-vertex normals, and a
@@ -59,6 +59,7 @@
                                                         // transform_direction
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+
 
 NS_DJINTERP
 namespace render3d

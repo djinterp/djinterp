@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_ninja.h
+* djinterp [tools]                                                 dhost_ninja.h
 *
 * The Ninja extension: Ninja's files, read and changed from awk, and Ninja
 * builds loaded as ninja loads them.
@@ -19,11 +19,31 @@
 * must be, a path made canonical, and a path as ninja writes it into a
 * command.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x ninja -T build -f ninja_survey.awk
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_ninja* h = d_host_ninja_new();
+*     d_host_ninja_install(h, interp);
+*     d_host_ninja_free(h);
+*
+* OPTIONS
+* -------
+*   What ninja_load takes after the manifest's path: the directory its paths are
+* read from, and the ninja version to load as.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -150,11 +170,34 @@ struct dj_host_ninja;
 //                                   the names it binds, one to a line
 //   ninja_pool(g, name)             its depth; -1 for none
 //   ninja_variable(g, name)         the top scope's
-struct dj_host_ninja* d_host_ninja_new(void);
-void d_host_ninja_free(
+/**
+ * @brief Makes the ninja extension's state: no file or build open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_ninja*
+d_host_ninja_new(void);
+
+/**
+ * @brief Releases the ninja extension's state and every file or build it holds
+ *        open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_ninja_free(
     struct dj_host_ninja* _host
 );
-bool d_host_ninja_install(
+
+/**
+ * @brief Installs the ninja extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_ninja_install(
     struct dj_host_ninja* _host,
     struct dj_awk_interp* _interp
 );

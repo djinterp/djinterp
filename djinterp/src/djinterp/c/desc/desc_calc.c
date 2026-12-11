@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_calc.c
+* djinterp [desc]                                                    desc_calc.c
 *
 *   Sums in sentences (desc's parser plan, step 6; L20 A). Where a number may
 * stand, a sum may: parse's expression core (expr) reads it from that token,

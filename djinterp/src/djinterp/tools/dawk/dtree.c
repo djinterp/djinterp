@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dtree.c
+* djinterp [tools]                                                       dtree.c
 *
 * Filesystem tree record source:
 *   Yields one record per file beneath a root, in document order: a directory
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dtree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dtree.h"  // corresponding header
 // std
@@ -26,7 +26,7 @@
 #include "../../../../inc/djinterp/tools/dawk/dfs.h"  // d_fs_names, d_fs_kind_of
 
 
-// d_internal_tree
+// dj_internal_tree
 //   struct: the walk state.  `pending` is an explicit stack of directories
 // still to expand, so depth costs heap rather than C stack and a deep tree
 // cannot overflow.  `path` is the buffer handed back as the record.
@@ -40,12 +40,17 @@ struct dj_internal_tree
     size_t  path_capacity;
 };
 
-/*
-d_internal_tree_compare
-  Orders two directory entries by name so document order is deterministic.
-*/
+/**
+ * @brief Orders two directory entries by name so document order is
+ *        deterministic.
+ *
+ * @param[in] _left   the one entry's name.
+ * @param[in] _right  the other's.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
-int d_internal_tree_compare(
+int
+d_internal_tree_compare(
     const void* _left,
     const void* _right
 )
@@ -53,19 +58,25 @@ int d_internal_tree_compare(
     const char* const* const left  = (const char* const*)_left;
     const char* const* const right = (const char* const*)_right;
 
-    return strcmp(*left, *right);
+    return strcmp(*left,
+                  *right);
 }
 
-/*
-d_internal_tree_push
-  Pushes one path onto the pending stack, taking ownership of it.
-*/
+/**
+ * @brief Pushes one path onto the pending stack, taking ownership of it.
+ *
+ * @param[in,out] _tree  the tree.
+ * @param[in]     _path  the path, allocated.
+ * @return true when pushed; false when the stack cannot grow, the path freed.
+ */
 static
-bool d_internal_tree_push(
+bool
+d_internal_tree_push(
     struct dj_internal_tree* _tree,
     char*                    _path
 )
 {
+    // a full pending list grows first
     if (_tree->pending_count == _tree->pending_capacity)
     {
         const size_t grown_capacity = (_tree->pending_capacity == 0)
@@ -91,21 +102,26 @@ bool d_internal_tree_push(
     return true;
 }
 
-/*
-d_internal_tree_join
-  Builds "<dir>/<name>" into a fresh allocation, collapsing the case where the
-directory already ends in a separator so a root of "/" does not produce "//".
-*/
+/**
+ * @brief Builds "<dir>/<name>" into a fresh allocation, collapsing the case
+ *        where the directory already ends in a separator so a root of "/" does
+ *        not produce "//".
+ *
+ * @param[in] _dir   the directory's path.
+ * @param[in] _name  the entry's name.
+ * @return the path, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_tree_join(
+char*
+d_internal_tree_join(
     const char* _dir,
     const char* _name
 )
 {
     const size_t dir_length  = strlen(_dir);
     const size_t name_length = strlen(_name);
-    const bool   has_slash   = (dir_length > 0)
-                            && (_dir[dir_length - 1u] == '/');
+    const bool   has_slash   = ( (dir_length > 0)               &&
+                                 (_dir[dir_length - 1u] == '/') );
     const size_t total       = dir_length + (has_slash ? 0u : 1u)
                              + name_length + 1u;
 
@@ -116,31 +132,40 @@ char* d_internal_tree_join(
         return NULL;
     }
 
-    memcpy(joined, _dir, dir_length);
+    memcpy(joined,
+           _dir,
+           dir_length);
 
     size_t at = dir_length;
 
+    // a slash between, unless the directory ends with one
     if (!has_slash)
     {
         joined[at] = '/';
         ++at;
     }
 
-    memcpy(joined + at, _name, name_length);
+    memcpy(joined + at,
+           _name,
+           name_length);
     joined[at + name_length] = '\0';
 
     return joined;
 }
 
-/*
-d_internal_tree_expand
-  Reads one directory, sorts its entries, pushes them so that the first entry
-by name is popped first, and reports whether the read succeeded.  A directory
-that cannot be opened is skipped rather than fatal: an unreadable corner of a
-tree should not end a run over the rest of it.
-*/
+/**
+ * @brief Reads one directory, sorts its entries, and pushes them so that the
+ *        first by name is popped first.
+ *
+ * @param[in,out] _tree  the tree.
+ * @param[in]     _dir   the directory's path.
+ *
+ * A directory that cannot be opened is skipped rather than fatal: an unreadable
+ * corner of a tree should not end a run over the rest of it.
+ */
 static
-void d_internal_tree_expand(
+void
+d_internal_tree_expand(
     struct dj_internal_tree* _tree,
     const char*              _dir
 )
@@ -151,7 +176,9 @@ void d_internal_tree_expand(
     // an unreadable directory contributes no records and is not an error;
     // dfs leaves out the two navigation entries, which would make the walk
     // cyclic
-    if (!d_fs_names(_dir, &names, &found))
+    if (!d_fs_names(_dir,
+                    &names,
+                    &found))
     {
         return;
     }
@@ -162,7 +189,8 @@ void d_internal_tree_expand(
     // running out ends the directory there
     for (; count < found; ++count)
     {
-        char* const joined = d_internal_tree_join(_dir, names[count]);
+        char* const joined = d_internal_tree_join(_dir,
+                                                  names[count]);
 
         if (!joined)
         {
@@ -181,13 +209,17 @@ void d_internal_tree_expand(
 
     if (count > 1)
     {
-        qsort(names, count, sizeof(char*), d_internal_tree_compare);
+        qsort(names,
+              count,
+              sizeof(char*),
+              d_internal_tree_compare);
     }
 
     // pushed in reverse so the first name by sort order is popped first
     for (size_t at = count; at > 0; --at)
     {
-        if (!d_internal_tree_push(_tree, names[at - 1u]))
+        if (!d_internal_tree_push(_tree,
+                                  names[at - 1u]))
         {
             free(names[at - 1u]);
         }
@@ -198,14 +230,20 @@ void d_internal_tree_expand(
     return;
 }
 
-/*
-d_internal_tree_next
-  Pops the next path, expanding it first when it is a directory.  A directory
-yields no record of its own in this source; only files do.  The loop therefore
-continues past directories rather than returning for them.
-*/
+/**
+ * @brief Pops the next path, expanding it first when it is a directory.
+ *
+ * @param[in,out] _user        the walk.
+ * @param[out]    _out_text    receives the file's path.
+ * @param[out]    _out_length  receives its length.
+ * @return true for a file; false when the walk is done.
+ *
+ * A directory yields no record of its own in this source; only files do.  The
+ * loop therefore continues past directories rather than returning for them.
+ */
 static
-bool d_internal_tree_next(
+bool
+d_internal_tree_next(
     void*        _user,
     const char** _out_text,
     size_t*      _out_length
@@ -213,6 +251,7 @@ bool d_internal_tree_next(
 {
     struct dj_internal_tree* const tree = (struct dj_internal_tree*)_user;
 
+    // the pending paths, last pushed first
     while (tree->pending_count > 0)
     {
         --tree->pending_count;
@@ -231,7 +270,8 @@ bool d_internal_tree_next(
 
         if (kind == D_FS_KIND_DIRECTORY)
         {
-            d_internal_tree_expand(tree, path);
+            d_internal_tree_expand(tree,
+                                   path);
             free(path);
             continue;
         }
@@ -241,11 +281,13 @@ bool d_internal_tree_next(
         // the record buffer is reused, so it grows to the longest path seen
         if (tree->path_capacity < (length + 1u))
         {
-            char* const grown = realloc(tree->path, length + 1u);
+            char* const grown = realloc(tree->path,
+                                        length + 1u);
 
             if (!grown)
             {
                 free(path);
+
                 return false;
             }
 
@@ -253,7 +295,9 @@ bool d_internal_tree_next(
             tree->path_capacity = length + 1u;
         }
 
-        memcpy(tree->path, path, length + 1u);
+        memcpy(tree->path,
+               path,
+               length + 1u);
         free(path);
 
         *_out_text   = tree->path;
@@ -265,12 +309,14 @@ bool d_internal_tree_next(
     return false;
 }
 
-/*
-d_internal_tree_release
-  Frees the walk state and every path still pending.
-*/
+/**
+ * @brief Frees the walk state and every path still pending.
+ *
+ * @param[in,out] _user  the caller's data, as it was given.
+ */
 static
-void d_internal_tree_release(
+void
+d_internal_tree_release(
     void* _user
 )
 {
@@ -278,6 +324,7 @@ void d_internal_tree_release(
 
     if (tree)
     {
+        // every path still pending
         for (size_t at = 0; at < tree->pending_count; ++at)
         {
             free(tree->pending[at]);
@@ -297,18 +344,21 @@ d_awk_source_tree_init
 caller-owned so that a host may keep it on the stack; only the walk state
 behind it is allocated, and the interpreter's teardown releases that.
 */
-bool d_awk_source_tree_init(
+bool
+d_awk_source_tree_init(
     struct dj_awk_source* _source,
     const char*           _root
 )
 {
     // parameter validation first
-    if ((!_source) || (!_root))
+    if ( (!_source) ||
+         (!_root) )
     {
         return false;
     }
 
-    struct dj_internal_tree* const tree = calloc(1u, sizeof(*tree));
+    struct dj_internal_tree* const tree = calloc(1u,
+                                                 sizeof(*tree));
 
     if (!tree)
     {
@@ -322,15 +372,20 @@ bool d_awk_source_tree_init(
     if (!seed)
     {
         free(tree);
+
         return false;
     }
 
-    memcpy(seed, _root, root_length + 1u);
+    memcpy(seed,
+           _root,
+           root_length + 1u);
 
-    if (!d_internal_tree_push(tree, seed))
+    if (!d_internal_tree_push(tree,
+                              seed))
     {
         free(seed);
         d_internal_tree_release(tree);
+
         return false;
     }
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                                sqlite_tests.c
+* djinterp [db]                                                   sqlite_tests.c
 *
 *   Conformance tests for djinterp's SQLite convenience layer: every
 * function in modules/db/c/sqlite/sqlite_*.h and modules/db/c/db_common.h, its

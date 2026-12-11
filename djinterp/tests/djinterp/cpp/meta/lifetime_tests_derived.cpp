@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                lifetime_tests_derived.cpp
+* djinterp [meta]                                     lifetime_tests_derived.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_derived.cpp

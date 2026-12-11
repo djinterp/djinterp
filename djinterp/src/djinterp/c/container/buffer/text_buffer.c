@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                          text_buffer.c
+* djinterp [container]                                             text_buffer.c
 *
 *   The dj_text_buffer functions text_buffer.h declares: a growable char
 * buffer, always NUL-terminated, in RESIZE mode (reallocated) or APPEND mode
@@ -18,6 +18,7 @@
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add,
                                                     // d_ckd_sub,
                                                     // d_ckd_mul
+
 
 // ----------------------------------------------------------------------------
 // creation

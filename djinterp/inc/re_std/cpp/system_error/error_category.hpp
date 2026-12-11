@@ -8,15 +8,29 @@
 *   cannot be reproduced portably, so re_std re-exports std::error_category;
 *   re_std::error_category IS std::error_category.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::error_category, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/error_category.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP
-#define RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP 1
+#ifndef RE_STD_SYSTEM_ERROR_CATEGORY_HPP
+#define RE_STD_SYSTEM_ERROR_CATEGORY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -24,7 +38,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <system_error>
+#include <system_error>  // error_category
 
 
 namespace re_std
@@ -38,4 +52,4 @@ namespace re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SYSTEM_ERROR_ERROR_CATEGORY_HPP
+#endif  // RE_STD_SYSTEM_ERROR_CATEGORY_HPP

@@ -12,11 +12,25 @@
 * to reduce intermediate overflow. UB if the result is not
 * representable in the common type — std requires the same.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <numeric> at once: it
+* includes each header of its folder, numeric/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/lcm.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_LCM_HPP
@@ -28,9 +42,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <type_traits>
+    #include <type_traits>  // is_same
 
-    #include "re_std/cpp/numeric/gcd.hpp"
+    #include "./gcd.hpp"  // _R, _UR
 
 
 namespace re_std
@@ -54,7 +68,7 @@ lcm(M _a, N _b) RE_STD_NOEXCEPT
 
     const _UR _au = static_cast<_UR>(internal::gcd_abs_signed(_a));
     const _UR _bu = static_cast<_UR>(internal::gcd_abs_signed(_b));
-    // Divide first to limit overflow of the intermediate product.
+    // divide first to limit overflow of the intermediate product.
     return static_cast<_R>((_au / internal::gcd_kernel(_au, _bu)) * _bu);
 }
 

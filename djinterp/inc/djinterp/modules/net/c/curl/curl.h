@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       curl.h
+* djinterp [net]                                                          curl.h
 *
 * The libcurl binding: HTTP and the other URL schemes libcurl speaks, from C.
 *   djinterp's HTTP goes through libcurl for now. Someday it will hold a
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -132,7 +132,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// How a transfer ended, as seen from the transport: OK means a response
+// how a transfer ended, as seen from the transport: OK means a response
 // arrived, whatever its HTTP status. The categories are those of the C++
 // layer's transport_error, so the two translate one for one; the C binding
 // adds INVALID_ARGUMENT and UNSUPPORTED.
@@ -174,22 +174,41 @@ enum dj_curl_error
 
 // 2.2    Error queries
 //------------------------------------------------------------------------------
-// Pure lookups; they never fail. d_curl_error_string gives the error's name
+// pure lookups; they never fail. d_curl_error_string gives the error's name
 // in lower case ("timed out"), or "invalid status" for a value not listed.
 // d_curl_code_message gives libcurl's own text for one of its codes, as
 // dj_curl_result.code carries them, or NULL without libcurl.
 // d_curl_error_to_net gives the dj_net_error an error maps to, by the rules
 // net.h gives with it.
+/**
+ * @brief Names a status in lower case, as "timed out".
+ *
+ * @param[in] _error  the status.
+ * @return the name, static; "invalid status" for a value the enum does not
+ *         list.
+ */
 const char*
 d_curl_error_string(
     enum dj_curl_error _error
 );
 
+/**
+ * @brief Gives libcurl's own text for one of its codes.
+ *
+ * @param[in] _code  the code, as dj_curl_result.code carries it.
+ * @return libcurl's text, static; NULL in a build without libcurl.
+ */
 const char*
 d_curl_code_message(
     int _code
 );
 
+/**
+ * @brief Maps a status to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the status.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_curl_error_to_net(
     enum dj_curl_error _error
@@ -199,7 +218,7 @@ d_curl_error_to_net(
 //==============================================================================
 // 3.  LIBRARY
 //==============================================================================
-// What the libcurl this program runs with can do. Whether the build has an
+// what the libcurl this program runs with can do. Whether the build has an
 // API is fixed at compile time (env_curl.h); whether the library supports a
 // feature - HTTP/2, a TLS backend - is a property of the library found at
 // run time, which these report.
@@ -233,16 +252,34 @@ enum dj_curl_feature
 
 // 3.2    Library queries
 //------------------------------------------------------------------------------
-// Pure queries of the libcurl in use; they never fail. d_curl_version gives
+// pure queries of the libcurl in use; they never fail. d_curl_version gives
 // its version text ("8.5.0") and d_curl_version_number its version as
 // 0xMMmmpp, or NULL and 0 without libcurl. d_curl_supports reports a
 // feature, false for one the build's headers predate and without libcurl.
+/**
+ * @brief Gives the version text of the libcurl in use.
+ *
+ * @return the text, as "8.5.0", static; NULL in a build without libcurl. It may
+ *         be newer than the headers the build used.
+ */
 const char*
 d_curl_version(void);
 
+/**
+ * @brief Gives the version of the libcurl in use.
+ *
+ * @return the version as 0xMMmmpp; 0 in a build without libcurl.
+ */
 uint32_t
 d_curl_version_number(void);
 
+/**
+ * @brief Whether the libcurl in use has a feature.
+ *
+ * @param[in] _feature  the feature.
+ * @return true if it has it; false if not, for a feature the build's headers
+ *         predate, and in a build without libcurl.
+ */
 bool
 d_curl_supports(
     enum dj_curl_feature _feature
@@ -312,10 +349,10 @@ struct dj_curl_header
 //     body          the request body, which libcurl copies; empty for none.
 struct dj_curl_request
 {
-    const char*                 method;
-    const char*                 url;
+    const char*                  method;
+    const char*                  url;
     const struct dj_curl_header* headers;
-    size_t                      header_count;
+    size_t                       header_count;
     struct dj_pack_bytes         body;
 };
 
@@ -403,6 +440,16 @@ struct dj_curl_options
 // every coding accepted, the default User-Agent, libcurl's default proxy, and
 // libcurl's choice of HTTP version.
 // A NULL _options is ignored.
+/**
+ * @brief Fills options with the defaults.
+ *
+ * @note The defaults: no timeouts, redirects followed up to
+ *       D_CURL_MAX_REDIRECTS_DEFAULT, TLS verified, quiet, every coding
+ *       accepted, the default User-Agent, libcurl's default proxy and its
+ *       choice of HTTP version.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_curl_options_init(
     struct dj_curl_options* _options
@@ -425,8 +472,8 @@ d_curl_options_init(
 //   function pointer: receives _size (at least 1) bytes of response body.
 // Returns true to continue the transfer, false to end it.
 typedef bool (*dj_curl_body_fn)(void*       _context,
-                               const void* _data,
-                               size_t      _size);
+                                const void* _data,
+                                size_t      _size);
 
 // 5.1.2
 // dj_curl_header_fn
@@ -436,8 +483,8 @@ typedef bool (*dj_curl_body_fn)(void*       _context,
 // header block are not delivered.
 // Returns true to continue the transfer, false to end it.
 typedef bool (*dj_curl_header_fn)(void*              _context,
-                                 struct dj_pack_text _name,
-                                 struct dj_pack_text _value);
+                                  struct dj_pack_text _name,
+                                  struct dj_pack_text _value);
 
 // 5.1.3
 // dj_curl_sink
@@ -447,7 +494,7 @@ struct dj_curl_sink
 {
     dj_curl_body_fn   body;
     dj_curl_header_fn header;
-    void*            context;
+    void*             context;
 };
 
 // 5.1.4

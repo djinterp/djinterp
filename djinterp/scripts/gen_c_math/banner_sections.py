@@ -212,7 +212,9 @@ SECTIONS = {
         "returns n, or 0 where n is outside [1, 8]. Double alone: the double "
         "family's work in 6a, on circular.h's reduction (chunk 77).",
         "None: nothing in this header is chosen at run time; every value is "
-        "computed one way, in a big float of 256 bits, and rounded once.",
+        "computed first in pairs of doubles and rounded where its bound "
+        "allows, else in a big float of 256 bits and rounded once, the same "
+        "bits either way.",
         "None of its own. It compiles as C, and as C++ from ISO strict C++98; "
         "its functions are constant expressions from C++14 (math_common.h's "
         "D_MATH_FN). Where double is evaluated wider than double, a 32-bit "

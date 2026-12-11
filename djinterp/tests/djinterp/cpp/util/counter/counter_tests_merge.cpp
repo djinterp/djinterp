@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                counter_tests_merge.cpp
+* djinterp [utility]                                     counter_tests_merge.cpp
 *
 * The counter suite's compare and merge tests, for DCounter, DAtomicCounter and
 * DMutexCounter, and the overflow-safe steps merge relies on.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_pack.c
+* djinterp [desc]                                                    desc_pack.c
 *
 *   Step 7's gate (desc's parser plan): each pack kept in desc's tree,
 * res/desc/<tag>/<name>.pack, made as a session loads it - each part it

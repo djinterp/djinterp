@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     lmtp_live_tests_runner.c
+* djinterp [net]                                        lmtp_live_tests_runner.c
 *
 * The runner for net's LMTP test against a real server, a program of its
 * own so that it can carry the label needs-server: options, then its one

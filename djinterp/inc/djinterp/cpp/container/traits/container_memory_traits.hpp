@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          container_memory_traits.hpp
+* djinterp [container]                               container_memory_traits.hpp
 *
 *   Container-side classification on the MEMORY-DISCIPLINE axis: given a
 * container type, what kind of memory does it draw upon - a general-purpose
@@ -124,6 +124,7 @@ TABLE OF CONTENTS
                                             //   storage_duration_of, and
                                             // (transitively)
                                             // has_allocator_alias
+
 
 NS_DJINTERP
 

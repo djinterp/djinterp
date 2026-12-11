@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       min_stack_desc.h
+* djinterp [container]                                          min_stack_desc.h
 *
 *   min_stack in words: a desc receiver for a min_stack of numbers. It takes
 * commands (push 3, 8 and 13; pop; pop two numbers; clear the stack; describe

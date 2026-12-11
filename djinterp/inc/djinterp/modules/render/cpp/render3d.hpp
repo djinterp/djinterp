@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][render]                                            render3d.hpp
+* djinterp [render]                                                 render3d.hpp
 *
 * Umbrella for the render3d subframework.
 *   An orbit camera, projective view transforms, a runtime render mesh, and box

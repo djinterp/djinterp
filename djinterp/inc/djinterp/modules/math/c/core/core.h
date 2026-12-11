@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                      core.h
+* djinterp [math]                                                         core.h
 *
 * Every header of the core: the module's macros, the order of a floating-point
 * type's values, exact sums and products, the square root, sign, least and

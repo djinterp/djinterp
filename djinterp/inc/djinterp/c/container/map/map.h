@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                                  map.h
+* djinterp [container]                                                     map.h
 *
 * HOW TO USE
 * ----------

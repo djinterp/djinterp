@@ -33,11 +33,25 @@
 * move_iterator over a random-access iterator is itself random-access).
 * Only the dereference semantics change.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::move_iterator, re_std::iterator_type and
+* re_std::operator, part of re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/move_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_MOVE_ITERATOR_HPP
@@ -48,8 +62,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/iterator_traits.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./iterator_traits.hpp"  // iterator_traits
+    #include "../utility/move.hpp"    // move
 
 
 namespace re_std
@@ -59,9 +73,9 @@ namespace internal
 
     // move_reference_of
     //   trait: computes move_iterator<Iter>::reference per the C++17 rule.
-    //   When Iter::reference is a true reference type (T& or T const&),
-    //   strip the reference and add &&. Otherwise pass the value type
-    //   through unchanged (proxy iterator case).
+    // When Iter::reference is a true reference type (T& or T const&),
+    // strip the reference and add &&. Otherwise pass the value type
+    // through unchanged (proxy iterator case).
     //
     //   Implementation note: we do this without re_std::is_reference or
     //   re_std::remove_reference traits, since this header tries to
@@ -72,14 +86,14 @@ namespace internal
     template<typename R>
     struct move_reference_of
     {
-        // Primary: pass-through (proxy / by-value iterator).
+        // primary: pass-through (proxy / by-value iterator).
         typedef R type;
     };
 
     template<typename T>
     struct move_reference_of<T&>
     {
-        // Reference case: produce T&& (an xvalue when returned).
+        // reference case: produce T&& (an xvalue when returned).
         typedef T&& type;
     };
 
@@ -94,7 +108,7 @@ public:
     typedef typename iterator_traits<Iter>::difference_type   difference_type;
     typedef Iter                                              pointer;
 
-    // The crucial part: reference is conditional on the wrapped
+    // the crucial part: reference is conditional on the wrapped
     // iterator's reference shape.
     typedef typename internal::move_reference_of
     <
@@ -139,7 +153,7 @@ public:
 
     RE_STD_CONSTEXPR reference operator*() const
     {
-        // The static_cast<reference> handles both branches of
+        // the static_cast<reference> handles both branches of
         // move_reference_of: for the reference branch it casts T& to
         // T&& (xvalue), for the value branch it's an identity cast.
         return static_cast<reference>(*current);

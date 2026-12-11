@@ -9,11 +9,25 @@
 *
 *   Not constexpr on any tier (reinterpret_cast).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <span> at once: it
+* includes each header of its folder, span/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/as_writable_bytes.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_AS_WRITABLE_BYTES_HPP
@@ -27,9 +41,9 @@
 // std
 #include <cstddef>  // size_t, byte
 
-#include "re_std/cpp/type_traits/type_traits.hpp"           // enable_if, is_const
-#include "re_std/cpp/span/dynamic_extent.hpp"
-#include "re_std/cpp/span/span.hpp"
+#include "../type_traits/type_traits.hpp"           // enable_if, is_const
+#include "./dynamic_extent.hpp"                     // dynamic_extent
+#include "./span.hpp"                               // span
 
 
 namespace re_std
@@ -37,8 +51,8 @@ namespace re_std
 
     // as_writable_bytes
     //   function: view the elements of _s as mutable bytes. Disabled when
-    //   element_type is const (you cannot obtain a writable byte view of
-    //   immutable storage). Result extent mirrors as_bytes.
+    // element_type is const (you cannot obtain a writable byte view of
+    // immutable storage). Result extent mirrors as_bytes.
     template<typename Type, std::size_t Extent,
              typename re_std::enable_if<!re_std::is_const<Type>::value,
                                        int>::type = 0>

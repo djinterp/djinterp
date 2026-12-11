@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          radix_tree_tests_binary.cpp
+* djinterp [container]                               radix_tree_tests_binary.cpp
 *
 *   binary_radix_tree.hpp: the bit-indexed tree, dynamic and fixed, on 32-bit
 * keys.

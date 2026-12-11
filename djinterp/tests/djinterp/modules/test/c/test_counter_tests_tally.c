@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                  test_counter_tests_tally.c
+* djinterp [test]                                     test_counter_tests_tally.c
 *
 * The test_counter suite, block "tally": test counters kept by key, with a
 * limit and a policy for the keys past it.

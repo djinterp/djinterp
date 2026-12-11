@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 view.hpp
+* djinterp [tools]                                                      view.hpp
 *
 * The interface, as a uxoxo template built from the window's state: the
 * workspace in front, its documents, and the document in front of it.

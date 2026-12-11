@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                    t_expr_face_handle.hpp
+* djinterp [math]                                         t_expr_face_handle.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * sections 12 to 14: calculus, the handle and the entries' types. The test

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                  crypto.c
+* djinterp [crypto]                                                     crypto.c
 *
 *   The crypto module's interface (crypto.h, crypto_common.h): names, the
 * context and its choice of providers, and every operation's dispatch to the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                        ascii_tests_runner.c
+* djinterp [text]                                           ascii_tests_runner.c
 *
 * The runner for c/text/symbol/ascii.h: one module spec, the suite's own.
 *

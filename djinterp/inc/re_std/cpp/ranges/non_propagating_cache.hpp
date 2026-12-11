@@ -32,11 +32,25 @@
 *       copy assign     — resets destination to empty
 *       move assign     — resets destination to empty, clears source
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::non_propagating_cache, part of re_std's
+* <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/non_propagating_cache.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -54,8 +68,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../optional/optional.hpp"
-#include "../type_traits/type_traits.hpp"
+#include "../optional/optional.hpp"        // optional
+#include "../type_traits/type_traits.hpp"  // type_traits
 
 
 namespace re_std
@@ -75,128 +89,175 @@ namespace internal
 template<typename T>
 class non_propagating_cache
 {
-private:
-    optional<T>    m_value;
-
 public:
-    // -------- ctors --------
+    /**
+     * @brief Constructs an empty cache.
+     */
     RE_STD_CONSTEXPR
     non_propagating_cache()
         : m_value()
     {}
 
-    // copy ctor: destination empty.
+    /**
+     * @brief Constructs an empty cache: a copy never carries the source's
+     *        value.
+     */
     RE_STD_CONSTEXPR
     non_propagating_cache(
         non_propagating_cache const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
         : m_value()
     {}
 
-    // move ctor: destination empty, source cleared.
+    /**
+     * @brief Constructs an empty cache and empties _other: a move never carries
+     *        the value either.
+     *
+     * @param[in,out] _other  the cache moved from; left empty.
+     */
     non_propagating_cache(
-        non_propagating_cache&&  _other
-    )
-    RE_STD_NOEXCEPT
+        non_propagating_cache&& _other
+    ) RE_STD_NOEXCEPT
         : m_value()
     {
         _other.m_value.reset();
     }
 
-    // -------- assignments --------
-    // copy assign: destination cleared (regardless of self-assign).
-    non_propagating_cache&
-    operator=(
-        non_propagating_cache const&  _other
-    )
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Empties this cache, whatever _other holds, self-assignment
+     *        included.
+     *
+     * @param[in] _other  the cache assigned from; unchanged.
+     * @return *this.
+     */
+    non_propagating_cache& operator=(
+        non_propagating_cache const& _other
+    ) RE_STD_NOEXCEPT
     {
+        // self-assignment keeps nothing either way
         if (this != &_other)
         {
             m_value.reset();
         }
+
         return *this;
     }
 
-    // move assign: destination cleared, source cleared.
-    non_propagating_cache&
-    operator=(
-        non_propagating_cache&&  _other
-    )
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Empties this cache and _other.
+     *
+     * @param[in,out] _other  the cache moved from; left empty.
+     * @return *this.
+     */
+    non_propagating_cache& operator=(
+        non_propagating_cache&& _other
+    ) RE_STD_NOEXCEPT
     {
         m_value.reset();
+        // self-assignment keeps nothing either way
         if (this != &_other)
         {
             _other.m_value.reset();
         }
+
         return *this;
     }
 
-    // -------- accessors --------
-    RE_STD_CONSTEXPR bool
-    has_value() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Tests whether the cache holds a value.
+     *
+     * @return true when it does.
+     */
+    RE_STD_CONSTEXPR
+    bool has_value() const RE_STD_NOEXCEPT
     {
         return m_value.has_value();
     }
 
-    T&
-    operator*()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the cached value, which must be there.
+     *
+     * @return a reference to it.
+     */
+    T& operator*() RE_STD_NOEXCEPT
     {
         return *m_value;
     }
 
-    T const&
-    operator*() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the cached value, which must be there.
+     *
+     * @return a const reference to it.
+     */
+    T const& operator*() const RE_STD_NOEXCEPT
     {
         return *m_value;
     }
 
     // -------- mutators --------
 
-    // emplace_deref
-    //   function: constructs the cached T from _ctor_args and
-    // returns a reference to it. Mirrors the spec's name.
+    /**
+     * @brief Constructs the cached value from _a1, replacing any it held. The
+     *        name is the C++20 one.
+     *
+     * @param[in] _a1  the constructor argument, forwarded.
+     * @return a reference to the new value.
+     */
     template<typename A1>
-    T&
-    emplace_deref(
-        A1&&  _a1
+    T& emplace_deref(
+        A1&& _a1
     )
     {
         m_value.emplace(static_cast<A1&&>(_a1));
+
         return *m_value;
     }
 
-    template<typename A1, typename A2>
-    T&
-    emplace_deref(
-        A1&&  _a1,
-        A2&&  _a2
+    /**
+     * @brief Constructs the cached value from _a1 and _a2, replacing any it
+     *        held.
+     *
+     * @param[in] _a1  the first constructor argument, forwarded.
+     * @param[in] _a2  the second constructor argument, forwarded.
+     * @return a reference to the new value.
+     */
+    template<typename A1,
+             typename A2>
+    T& emplace_deref(
+        A1&& _a1,
+        A2&& _a2
     )
     {
-        m_value.emplace(static_cast<A1&&>(_a1), static_cast<A2&&>(_a2));
+        m_value.emplace(static_cast<A1&&>(_a1),
+                        static_cast<A2&&>(_a2));
+
         return *m_value;
     }
 
-    // emplace_deref (0-arg)
-    T&
-    emplace_deref()
+    /**
+     * @brief Value-initializes the cached value, replacing any it held.
+     *
+     * @return a reference to the new value.
+     */
+    T& emplace_deref()
     {
         m_value.emplace();
+
         return *m_value;
     }
 
-    // reset — drop the cached value.
-    void
-    reset()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Empties the cache.
+     */
+    void reset() RE_STD_NOEXCEPT
     {
         m_value.reset();
+
+        return;
     }
+
+private:
+    optional<T> m_value;
 };
 
 }  // internal

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                 file_path_tests_sa.cpp
+* djinterp [filesys]                                      file_path_tests_sa.cpp
 *
 *   Unit tests for djinterp::path (inc/djinterp/cpp/filesys/file_path.hpp). One
 * file for one class, so the test mirrors the thing it tests - exactly as the

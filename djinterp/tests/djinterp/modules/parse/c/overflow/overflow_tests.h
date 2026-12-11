@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                           overflow_tests.h
+* djinterp [parse]                                              overflow_tests.h
 *
 * The upgrade audit's allocation sites in parse and parsegen (the audit's
 * addendum of 2026.11.04, 22 sites) in DTest's C face (modules/test/c/

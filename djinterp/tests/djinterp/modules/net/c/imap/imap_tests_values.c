@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          imap_tests_values.c
+* djinterp [net]                                             imap_tests_values.c
 *
 * Tests of the IMAP kernel's sequence sets and dates.
 *   Sequence sets are written and parsed back, measured, refused where RFC
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_values.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -24,11 +24,11 @@
 // text gives.
 struct dj_tests_imap_seqset_case
 {
-    const char*             text;
+    const char*              text;
     enum dj_imap_error       error;
-    size_t                  count;
+    size_t                   count;
     struct dj_imap_seq_range ranges[3];
-    const char*             what;
+    const char*              what;
 };
 
 // dj_tests_imap_unix_case
@@ -36,11 +36,11 @@ struct dj_tests_imap_seqset_case
 // them gives.
 struct dj_tests_imap_unix_case
 {
-    int64_t                seconds;
-    int32_t                zone;
+    int64_t                 seconds;
+    int32_t                 zone;
     enum dj_imap_error      error;
     struct dj_imap_datetime datetime;
-    const char*            what;
+    const char*             what;
 };
 
 // dj_tests_imap_render_case
@@ -50,10 +50,10 @@ struct dj_tests_imap_render_case
 {
     struct dj_imap_datetime datetime;
     enum dj_imap_error      error;
-    int64_t                seconds;
-    const char*            date;
-    const char*            date_time;
-    const char*            what;
+    int64_t                 seconds;
+    const char*             date;
+    const char*             date_time;
+    const char*             what;
 };
 
 // dj_tests_imap_parse_case
@@ -61,11 +61,11 @@ struct dj_tests_imap_render_case
 // time parsing it gives.
 struct dj_tests_imap_parse_case
 {
-    const char*            text;
-    bool                   timed;
+    const char*             text;
+    bool                    timed;
     enum dj_imap_error      error;
     struct dj_imap_datetime datetime;
-    const char*            what;
+    const char*             what;
 };
 
 /*
@@ -259,10 +259,13 @@ static const struct dj_tests_imap_parse_case PARSES[] =
       { 0, 0, 0, 0, 0, 0, 0 }, "an unclosed quote" }
 };
 
-/*
-d_tests_imap_datetime_same
-  Whether two local times are the same, field by field.
-*/
+/**
+ * @brief Whether two local times are the same, field by field.
+ *
+ * @param[in] _a  the one time.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_datetime_same(
@@ -279,10 +282,12 @@ d_tests_imap_datetime_same(
              (_a->zone == _b->zone) );
 }
 
-/*
-d_tests_imap_seqset_parsed
-  A row's text parsed, compared with its ranges on success.
-*/
+/**
+ * @brief A row's text parsed, compared with its ranges on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_seqset_parsed(
@@ -291,7 +296,7 @@ d_tests_imap_seqset_parsed(
 {
     struct dj_imap_seq_range ranges[3] = { { 0u, 0u }, { 0u, 0u },
                                           { 0u, 0u } };
-    size_t                  count     = 0u;
+    size_t                   count     = 0u;
 
     const enum dj_imap_error error =
         d_imap_seqset_parse(d_pack_text_from_cstr(_row->text),
@@ -314,10 +319,12 @@ d_tests_imap_seqset_parsed(
     return same;
 }
 
-/*
-d_tests_imap_seqset_written
-  A row's ranges written, compared with its text.
-*/
+/**
+ * @brief A row's ranges written, compared with its text.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_seqset_written(
@@ -352,8 +359,8 @@ d_tests_imap_seqset_room(
     struct dj_imap_seq_range     two[2]  = { { 0u, 0u }, { 0u, 0u } };
     struct dj_tests_imap_capture capture = { .length = 0u };
     const struct dj_pack_text    text    = d_pack_text_from_cstr("1:4,7,9:*");
-    size_t                      count   = 0u;
-    bool                        result  = true;
+    size_t                       count   = 0u;
+    bool                         result  = true;
 
     d_tests_imap_capture_init(&capture,
                               sizeof(capture.data));
@@ -438,7 +445,7 @@ d_tests_imap_seqset_members(
 {
     const struct dj_imap_seq_range reversed = { 4u, 2u };
     const struct dj_imap_seq_range starred  = { D_IMAP_SEQ_STAR, 5u };
-    bool                          member   = true;
+    bool                           member   = true;
 
     // each value against the example set
     for (size_t i = 0u; i < (sizeof(MEMBERS) / sizeof(MEMBERS[0])); ++i)
@@ -520,11 +527,13 @@ d_tests_imap_seqset(
     return result;
 }
 
-/*
-d_tests_imap_rendered
-  A row converted to Unix time and written as a date and a date-time; each
-result is compared, the writers' with their text or with RANGE.
-*/
+/**
+ * @brief A row converted to Unix time and written as a date and a date-time;
+ *        each result is compared, the writers' with their text or with RANGE.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_rendered(
@@ -533,7 +542,7 @@ d_tests_imap_rendered(
 {
     struct dj_tests_imap_capture date    = { .length = 0u };
     struct dj_tests_imap_capture timed   = { .length = 0u };
-    int64_t                     seconds = 7;
+    int64_t                      seconds = 7;
 
     d_tests_imap_capture_init(&date,
                               sizeof(date.data));
@@ -581,7 +590,7 @@ d_tests_imap_dates(
 )
 {
     const struct dj_imap_datetime epoch  = { 1970, 1, 1, 0, 0, 0, 0 };
-    bool                         result = true;
+    bool                          result = true;
 
     // each Unix time
     for (size_t i = 0u; i < (sizeof(FROM_UNIX) / sizeof(FROM_UNIX[0])); ++i)
@@ -641,7 +650,7 @@ d_tests_imap_date_parsing(
 )
 {
     const struct dj_imap_datetime sentinel = { 7, 7, 7, 7, 7, 7, 7 };
-    bool                         result   = true;
+    bool                          result   = true;
 
     // each date or date-time, parsed over the sentinel
     for (size_t i = 0u; i < (sizeof(PARSES) / sizeof(PARSES[0])); ++i)

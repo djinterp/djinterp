@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          test_suite_tests.h
+* djinterp [test]                                             test_suite_tests.h
 *
 * DTest's suite for its own C face, test_suite.h.
 *   The suite is written in the form it tests, the C spec form, and is the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                model.hpp
+* djinterp [tools]                                                     model.hpp
 *
 * A document's state: its sheet, what it resolves to, its history, and how
 * it is being looked at.

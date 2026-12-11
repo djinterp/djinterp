@@ -34,11 +34,25 @@
 * equality_comparable_with, which is a STRONGER requirement (it demands a
 * common reference type) and would reject types the standard accepts.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::three_way_comparable, part of re_std's
+* <compare>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/three_way_comparable.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_THREE_WAY_COMPARABLE_HPP
@@ -53,14 +67,14 @@
 // std
 //   required for the ordering types the builtin <=> yields.
 // std
-#include <compare>
+#include <compare>  // partial_ordering
 
 // re_std
-#include "../concepts/same_as.hpp"
-#include "../concepts/boolean_testable.hpp"
-#include "../concepts/equality_comparable.hpp"
-#include "../concepts/totally_ordered.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "../concepts/same_as.hpp"              // same_as
+#include "../concepts/boolean_testable.hpp"     // boolean_testable
+#include "../concepts/equality_comparable.hpp"  // equality_comparable
+#include "../concepts/totally_ordered.hpp"      // totally_ordered
+#include "../type_traits/remove_reference.hpp"  // remove_reference
 
 namespace re_std
 {

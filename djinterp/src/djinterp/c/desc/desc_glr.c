@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                  desc_glr.c
+* djinterp [desc]                                                     desc_glr.c
 *
 *   Step 5's parser (desc's parser plan): a sentence read by parsegen's
 * generalized LR parser (glr.h) on the LALR(1) tables desc's frontend makes of

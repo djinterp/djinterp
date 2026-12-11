@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_common.c
+* djinterp [net]                                             smtp_tests_common.c
 *
 * djinterp SMTP kernel tests - protocol vocabulary.
 *   Tests of smtp_common: buffers, reply parsing and formatting,
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -119,10 +119,13 @@ static const struct dj_tests_smtp_path_case PATH_CASES[] =
     { "FROM:<x@y.example>", "TO:", false, NULL, NULL }
 };
 
-/*
-d_tests_smtp_feed
-  Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
-*/
+/**
+ * @brief Feeds a CRLF-separated reply into a dj_smtp_reply one line at a time.
+ *
+ * @param[in,out] _reply  the reply.
+ * @param[in]     _text   the lines.
+ * @return the last line's result.
+ */
 static
 enum dj_smtp_error
 d_tests_smtp_feed(
@@ -135,6 +138,7 @@ d_tests_smtp_feed(
 
     d_smtp_reply_clear(_reply);
 
+    // one line at a time, until one fails or the text ends
     while ( (result == D_SMTP_OK) &&
             (*cursor != '\0') )
     {
@@ -151,10 +155,14 @@ d_tests_smtp_feed(
     return result;
 }
 
-/*
-d_tests_smtp_span_is
-  Whether a counted span equals a C string (NULL matching NULL).
-*/
+/**
+ * @brief Whether a counted span equals a C string (NULL matching NULL).
+ *
+ * @param[in] _span    the span; NULL matches NULL.
+ * @param[in] _length  its length.
+ * @param[in] _text    the string.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_span_is(
@@ -163,6 +171,7 @@ d_tests_smtp_span_is(
     const char* _text
 )
 {
+    // NULL matches only NULL
     if ( (!_span) ||
          (!_text) )
     {
@@ -189,10 +198,10 @@ d_tests_smtp_buffer(
     struct dj_test_suite* _suite
 )
 {
-    const char* const    TEST       = "dj_smtp_buffer";
-    char                 storage[8] = "xxxxxxx";
+    const char* const     TEST       = "dj_smtp_buffer";
+    char                  storage[8] = "xxxxxxx";
     struct dj_smtp_buffer buffer     = { .data = NULL };
-    bool                 result     = true;
+    bool                  result     = true;
 
     d_smtp_buffer_init(&buffer,
                        storage,
@@ -254,24 +263,24 @@ d_tests_smtp_reply(
     struct dj_test_suite* _suite
 )
 {
-    const char* const    TEST         = "dj_smtp_reply";
-    struct dj_smtp_reply  reply        = { 0 };
-    char                 storage[256] = { 0 };
-    struct dj_smtp_buffer out          = { .data     = storage,
-                                           .capacity = sizeof(storage),
-                                           .length   = 0 };
-    const struct dj_smtp_status status = { 5u, 1u, 1u };
-    size_t                     length = 0;
-    bool                       result = true;
+    const char* const           TEST         = "dj_smtp_reply";
+    struct dj_smtp_reply        reply        = { 0 };
+    char                        storage[256] = { 0 };
+    struct dj_smtp_buffer       out          = { .data     = storage,
+                                                 .capacity = sizeof(storage),
+                                                 .length   = 0 };
+    const struct dj_smtp_status status       = { 5u, 1u, 1u };
+    size_t                      length       = 0;
+    bool                        result       = true;
 
-    const enum dj_smtp_error fed    = d_tests_smtp_feed(&reply,
-                                                        "250-first\r\n"
-                                                        "250-second\r\n"
-                                                        "250 third");
-    const char*             second = d_smtp_reply_line(&reply,
-                                                       1,
-                                                       &length);
-    const bool multiline =
+    const enum dj_smtp_error fed       = d_tests_smtp_feed(&reply,
+                                                           "250-first\r\n"
+                                                           "250-second\r\n"
+                                                           "250 third");
+    const char*              second    = d_smtp_reply_line(&reply,
+                                                           1,
+                                                           &length);
+    const bool               multiline =
         ( (fed == D_SMTP_OK)                    &&
           (reply.code == 250u)                  &&
           (reply.line_count == 3u)              &&
@@ -377,10 +386,10 @@ d_tests_smtp_capabilities(
     struct dj_test_suite* _suite
 )
 {
-    const char* const          TEST         = "dj_smtp_capabilities";
+    const char* const           TEST         = "dj_smtp_capabilities";
     struct dj_smtp_reply        reply        = { 0 };
     struct dj_smtp_capabilities capabilities = { .extensions = 0u };
-    bool                       result       = true;
+    bool                        result       = true;
 
     (void)d_tests_smtp_feed(&reply,
                             "250-mail.example.com greets you\r\n"
@@ -457,16 +466,17 @@ d_tests_smtp_validation(
     struct dj_test_suite* _suite
 )
 {
-    const char* const TEST  = "d_smtp_*_is_valid";
-    const size_t      count = sizeof(ADDRESS_CASES) /
-                                   sizeof(ADDRESS_CASES[0]);
-    char local[128] = { 0 };
-    bool result     = true;
+    const char* const TEST       = "d_smtp_*_is_valid";
+    const size_t      count      = sizeof(ADDRESS_CASES) /
+                                        sizeof(ADDRESS_CASES[0]);
+    char              local[128] = { 0 };
+    bool              result     = true;
 
     for (size_t i = 0; i < count; ++i)
     {
-        const struct dj_tests_smtp_address_case* test  = &ADDRESS_CASES[i];
-        const bool                              valid = d_smtp_address_is_valid(
+        const struct dj_tests_smtp_address_case* test = &ADDRESS_CASES[i];
+
+        const bool valid = d_smtp_address_is_valid(
             test->address,
             strlen(test->address),
             test->utf8);
@@ -538,12 +548,12 @@ d_tests_smtp_commands(
     struct dj_test_suite* _suite
 )
 {
-    const char* const TEST  = "d_smtp_command_parse";
-    const size_t      count = sizeof(PATH_CASES) /
-                                        sizeof(PATH_CASES[0]);
+    const char* const        TEST      = "d_smtp_command_parse";
+    const size_t             count     = sizeof(PATH_CASES) /
+                                                   sizeof(PATH_CASES[0]);
     struct dj_smtp_command   command   = { .verb = D_SMTP_VERB_UNKNOWN };
     struct dj_smtp_parameter parameter = { .keyword = NULL };
-    bool                    result    = true;
+    bool                     result    = true;
 
     const bool verbs = ( (d_smtp_command_parse("ehlo  host.example  ",
                                                20,
@@ -566,21 +576,22 @@ d_tests_smtp_commands(
     {
         const struct dj_tests_smtp_path_case* test   = &PATH_CASES[i];
         struct dj_smtp_path                   path   = { .address = NULL };
-        const bool                           parsed = (d_smtp_path_parse(
+        const bool                            parsed = (d_smtp_path_parse(
             test->argument,
             strlen(test->argument),
             test->keyword,
             &path) == D_SMTP_OK);
-        const bool         agrees = ( (parsed == test->parses) &&
-                                      ( (!parsed) ||
-                                        ( (d_tests_smtp_span_is(
-                                               path.address,
-                                               path.address_length,
-                                               test->address)) &&
-                                          (d_tests_smtp_span_is(
-                                               path.parameters,
-                                               path.parameters_length,
-                                               test->parameters)) ) ) );
+
+        const bool agrees = ( (parsed == test->parses) &&
+                              ( (!parsed) ||
+                                ( (d_tests_smtp_span_is(
+                                       path.address,
+                                       path.address_length,
+                                       test->address)) &&
+                                  (d_tests_smtp_span_is(
+                                       path.parameters,
+                                       path.parameters_length,
+                                       test->parameters)) ) ) );
 
         result = D_TESTS_NET_ASSERT(agrees,
                                     TEST,
@@ -638,6 +649,7 @@ d_tests_smtp_base64(
     const size_t      count  = sizeof(BASE64_CASES) / sizeof(BASE64_CASES[0]);
     const size_t      broken = sizeof(BASE64_INVALID) /
                                sizeof(BASE64_INVALID[0]);
+
     char storage[64] = { 0 };
     bool result      = true;
 
@@ -647,21 +659,22 @@ d_tests_smtp_base64(
         struct dj_smtp_buffer                   encoded = { .data     = storage,
                                          .capacity = sizeof(storage),
                                          .length   = 0 };
-        const bool encodes = ( (d_smtp_buffer_append_base64(
-                                    &encoded,
-                                    test->plain,
-                                    strlen(test->plain)) == D_SMTP_OK) &&
-                               (strcmp(storage,
-                                       test->encoded) == 0) );
+
+        const bool            encodes = ( (d_smtp_buffer_append_base64(
+            &encoded,
+            test->plain,
+            strlen(test->plain)) == D_SMTP_OK) &&
+                                          (strcmp(storage,
+                                                  test->encoded) == 0) );
         struct dj_smtp_buffer decoded = { .data     = storage,
                                          .capacity = sizeof(storage),
                                          .length   = 0 };
-        const bool decodes = ( (d_smtp_buffer_append_from_base64(
-                                    &decoded,
-                                    test->encoded,
-                                    strlen(test->encoded)) == D_SMTP_OK) &&
-                               (strcmp(storage,
-                                       test->plain) == 0) );
+        const bool            decodes = ( (d_smtp_buffer_append_from_base64(
+            &decoded,
+            test->encoded,
+            strlen(test->encoded)) == D_SMTP_OK) &&
+                                          (strcmp(storage,
+                                                  test->plain) == 0) );
 
         result = D_TESTS_NET_ASSERT( ( (encodes) &&
                                        (decodes) ),
@@ -727,11 +740,15 @@ d_tests_smtp_base64(
     return result;
 }
 
-/*
-d_tests_smtp_encode_all
-  Runs the DATA encoder over `_input` with output buffers of `_capacity`
-bytes, concatenating everything into `_out`, then finishes the message.
-*/
+/**
+ * @brief Runs the DATA encoder over `_input` with output buffers of `_capacity`
+ *        bytes, concatenating everything into `_out`, then finishes the
+ *        message.
+ *
+ * @param[in]  _input     the message.
+ * @param[in]  _capacity  each output buffer's size.
+ * @param[out] _out       receives everything encoded.
+ */
 static
 void
 d_tests_smtp_encode_all(
@@ -740,12 +757,13 @@ d_tests_smtp_encode_all(
     struct dj_smtp_buffer* _out
 )
 {
-    struct dj_smtp_data_encoder encoder  = { .line_start = true,
-                                            .after_cr   = false };
-    const size_t length            = strlen(_input);
-    size_t       consumed          = 0;
-    char         chunk_storage[64] = { 0 };
+    struct dj_smtp_data_encoder encoder           = { .line_start = true,
+                                                     .after_cr   = false };
+    const size_t                length            = strlen(_input);
+    size_t                      consumed          = 0;
+    char                        chunk_storage[64] = { 0 };
 
+    // the message through output buffers of the size given
     while (consumed < length)
     {
         struct dj_smtp_buffer chunk = { .data     = chunk_storage,
@@ -795,7 +813,7 @@ d_tests_smtp_data(
 
     for (size_t capacity = 3; capacity <= 64; capacity *= 2u)
     {
-        char                 storage[128] = { 0 };
+        char                  storage[128] = { 0 };
         struct dj_smtp_buffer out          = { .data     = storage,
                                      .capacity = sizeof(storage),
                                      .length   = 0 };
@@ -810,7 +828,7 @@ d_tests_smtp_data(
                                      _suite) && result;
     }
 
-    char                 storage[32] = { 0 };
+    char                  storage[32] = { 0 };
     struct dj_smtp_buffer out         = { .data     = storage,
                                  .capacity = sizeof(storage),
                                  .length   = 0 };
@@ -873,7 +891,7 @@ d_tests_smtp_errors_to_net(
     struct dj_test_suite* _suite
 )
 {
-    const struct dj_tests_smtp_mapping MAP[] =
+    const struct dj_tests_smtp_mapping MAP[]  =
     {
         { D_SMTP_OK,                     D_NET_OK                       },
         { D_SMTP_ERROR_INVALID_ARGUMENT, D_NET_ERROR_INVALID_ARGUMENT   },
@@ -892,9 +910,9 @@ d_tests_smtp_errors_to_net(
         { D_SMTP_ERROR_AUTH,             D_NET_ERROR_ACCESS_DENIED      },
         { D_SMTP_ERROR_INSECURE,         D_NET_ERROR_ACCESS_DENIED      }
     };
-    const size_t count  = sizeof(MAP) / sizeof(MAP[0]);
-    bool         mapped = true;
-    bool         result = true;
+    const size_t                       count  = sizeof(MAP) / sizeof(MAP[0]);
+    bool                               mapped = true;
+    bool                               result = true;
 
     // each error against the table
     for (size_t i = 0u; i < count; ++i)
@@ -979,6 +997,7 @@ d_tests_smtp_errors_from_net(
         D_SMTP_ERROR_CLOSED,
         D_SMTP_ERROR_PROTOCOL
     };
+
     const size_t count  = sizeof(FROM_NET) / sizeof(FROM_NET[0]);
     bool         table  = (count == (size_t)D_NET_ERROR_HOST_NOT_FOUND + 1u);
     bool         back   = true;

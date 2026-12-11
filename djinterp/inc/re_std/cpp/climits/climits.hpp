@@ -40,11 +40,24 @@
 * having included the right C header. These macros remain the right tool
 * inside #if conditionals, where no function can be called.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::climits, part of re_std's <climits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/climits/climits.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,13 +69,13 @@ TABLE OF CONTENTS
     ----------------------------------
 */
 
-#ifndef RE_STD_CLIMITS_CLIMITS_HPP
-#define RE_STD_CLIMITS_CLIMITS_HPP 1
+#ifndef RE_STD_CLIMITS_HPP
+#define RE_STD_CLIMITS_HPP 1
 
 // std
 //   the macros themselves. This is the whole payload of the header; there
 // is no namespaced part to add.
-#include <climits>
+#include <climits>  // LLONG_MAX, LLONG_MIN, ULLONG_MAX
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
@@ -109,4 +122,4 @@ TABLE OF CONTENTS
     #define MB_LEN_MAX  16
 #endif
 
-#endif  // RE_STD_CLIMITS_CLIMITS_HPP
+#endif  // RE_STD_CLIMITS_HPP

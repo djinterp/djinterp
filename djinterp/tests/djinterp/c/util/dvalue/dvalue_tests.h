@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           dvalue_tests.h
+* djinterp [utility]                                              dvalue_tests.h
 *
 * The suite for c/util/dvalue.h, in DTest's C spec form: the scalars and the
 * UTF-8 rule, one refusal for each thing it refuses; lists; tables, their

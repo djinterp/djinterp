@@ -40,26 +40,41 @@
 * engagement has already been tested, and a hidden branch there would be paid
 * on every iteration.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::optional and re_std::allows_value_ctor, part
+* of re_std's <optional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_HPP 1
+#ifndef RE_STD_OPTIONAL_HPP
+#define RE_STD_OPTIONAL_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "./optional_base.hpp"
-#include "./nullopt.hpp"
-#include "./bad_optional_access.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_cv, remove_reference,
+                                           // is_same, is_constructible
+#include "../utility/utility.hpp"     // operator, is_nothrow_move_constructible
+#include "./optional_base.hpp"        // optional_base
+#include "./nullopt.hpp"              // nullopt_t
+#include "./bad_optional_access.hpp"  // bad_optional_access
 
 
 namespace re_std
@@ -72,7 +87,7 @@ class optional : private internal::optional_base<Type>
 {
     typedef internal::optional_base<Type> _Base;
 
-    //   Guard for the perfect-forwarding value constructor.  Without it that
+    //   guard for the perfect-forwarding value constructor.  Without it that
     // template is a better match than the copy constructor for a non-const
     // optional lvalue, and optional<T> b(a) would try to build a T from an
     // optional<T>.  This is the classic greedy-forwarding-constructor trap.
@@ -96,7 +111,7 @@ public:
 
     RE_STD_CONSTEXPR optional(nullopt_t) RE_STD_NOEXCEPT {}
 
-    //   Copy / move constructors and assignments are DELIBERATELY not
+    //   copy / move constructors and assignments are DELIBERATELY not
     // declared; see the header note.
 
     template<typename... Args>
@@ -129,6 +144,7 @@ public:
         {
             this->construct(static_cast<Other&&>(value));
         }
+
         return *this;
     }
 
@@ -138,7 +154,7 @@ public:
     RE_STD_CONSTEXPR explicit operator bool() const RE_STD_NOEXCEPT
     { return this->m_engaged; }
 
-    //   Unchecked. Undefined when disengaged - see the header note.
+    //   unchecked. Undefined when disengaged - see the header note.
     RE_STD_CONSTEXPR const Type* operator->() const
     { return re_std::addressof(this->m_value); }
 
@@ -154,7 +170,7 @@ public:
     RE_STD_CONSTEXPR const Type&& operator*() const&&
     { return static_cast<const Type&&>(this->m_value); }
 
-    //   Checked. Throws bad_optional_access when disengaged.
+    //   checked. Throws bad_optional_access when disengaged.
     RE_STD_CONSTEXPR const Type& value() const&
     {
         return this->m_engaged
@@ -200,7 +216,7 @@ public:
     template<typename... Args>
     Type& emplace(Args&&... args)
     {
-        //   Destroy first: emplace is specified to replace whatever is there,
+        //   destroy first: emplace is specified to replace whatever is there,
         // and constructing over a live object would leak it.
         this->destroy();
         this->construct(static_cast<Args&&>(args)...);
@@ -225,6 +241,7 @@ public:
             this->construct(static_cast<Type&&>(other.m_value));
             other.destroy();
         }
+
         return;
     }
 };
@@ -232,4 +249,4 @@ public:
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_HPP
+#endif  // RE_STD_OPTIONAL_HPP

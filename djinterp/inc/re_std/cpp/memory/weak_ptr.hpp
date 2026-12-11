@@ -12,11 +12,25 @@
 * are defined here. Code that uses those needs to #include this file
 * (the re_std/cpp/memory umbrella does it transitively).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::weak_ptr, part of re_std's <memory>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/weak_ptr.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_WEAK_PTR_HPP
@@ -27,10 +41,11 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/bad_weak_ptr.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_convertible.hpp"
+    #include <cstddef>                            // size_t
+    #include "./shared_ptr.hpp"                   // shared_ptr
+    #include "./bad_weak_ptr.hpp"                 // bad_weak_ptr
+    #include "../type_traits/enable_if.hpp"       // enable_if
+    #include "../type_traits/is_convertible.hpp"  // is_convertible
 
 
 namespace re_std
@@ -66,7 +81,7 @@ public:
     void _sp_internal_assign(element_type* _p,
                              internal::sp_control_block_base* _cb) RE_STD_NOEXCEPT
     {
-        // Bumps the weak refcount on the new cb. Assumes weak_ptr was
+        // bumps the weak refcount on the new cb. Assumes weak_ptr was
         // previously empty (called only from esft init while shared_ptr
         // is being constructed).
         m_ptr = _p;
@@ -115,7 +130,7 @@ public:
         }
     }
 
-    // From shared_ptr.
+    // from shared_ptr.
     template
     <
         typename Y,
@@ -233,11 +248,11 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr;
+        element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
         _r.m_ptr = _tp;
 
-        internal::sp_control_block_base* _tc = m_ctrl;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
     }
@@ -261,7 +276,7 @@ public:
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
         {
-            // Bypass the public ctor (which would also bump). Use the
+            // bypass the public ctor (which would also bump). Use the
             // private from_cb_tag_t ctor by friending. Since
             // shared_ptr's ctor that bumps is the copy ctor, and we
             // want to NOT bump (we already did), we use the trick of
@@ -271,6 +286,7 @@ public:
             _sp.m_ctrl = m_ctrl;
             return _sp;
         }
+
         return shared_ptr<T>();
     }
 
@@ -307,7 +323,7 @@ shared_ptr<T>::shared_ptr(const weak_ptr<Y>& _w)
         #if RE_STD_HAS_EXCEPTIONS
             throw bad_weak_ptr();
         #else
-            // No exception support — leave empty. Caller is responsible.
+            // no exception support — leave empty. Caller is responsible.
         #endif
     }
 }
@@ -424,11 +440,11 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr;
+        element_type* const _tp = m_ptr;
         m_ptr = _r.m_ptr;
         _r.m_ptr = _tp;
 
-        internal::sp_control_block_base* _tc = m_ctrl;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl;
         _r.m_ctrl = _tc;
     }
@@ -449,6 +465,7 @@ public:
         {
             return shared_ptr<T[]>::_sp_internal_from_cb(m_ptr, m_ctrl);
         }
+
         return shared_ptr<T[]>();
     }
 };
@@ -520,8 +537,8 @@ public:
 
     void swap(weak_ptr& _r) RE_STD_NOEXCEPT
     {
-        element_type* _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
-        internal::sp_control_block_base* _tc = m_ctrl;
+        element_type* const _tp = m_ptr; m_ptr = _r.m_ptr; _r.m_ptr = _tp;
+        internal::sp_control_block_base* const _tc = m_ctrl;
         m_ctrl = _r.m_ctrl; _r.m_ctrl = _tc;
     }
 
@@ -538,6 +555,7 @@ public:
         {
             return shared_ptr<T[N]>::_sp_internal_from_cb(m_ptr, m_ctrl);
         }
+
         return shared_ptr<T[N]>();
     }
 };

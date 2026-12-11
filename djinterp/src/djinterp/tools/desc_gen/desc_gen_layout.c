@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          desc_gen_layout.c
+* djinterp [tools]                                             desc_gen_layout.c
 *
 *   desc_gen's feature layout, as gen_desc.py made it. A dimension sits at one
 * place, coded one way, in every language that has it; dimensions are placed

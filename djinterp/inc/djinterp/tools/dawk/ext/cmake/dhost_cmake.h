@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_cmake.h
+* djinterp [tools]                                                 dhost_cmake.h
 *
 * The CMake extension: CMake files, read and changed from awk.
 *   A file is opened from disk, or made from text, and named by a handle, a
@@ -18,11 +18,30 @@
 * other way, the value of an argument's text, and the items of a list as
 * CMake divides one.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x cmake -T build/cmake -f cmake_survey.awk
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_cmake* h = d_host_cmake_new();
+*     d_host_cmake_install(h, interp);
+*     d_host_cmake_free(h);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/cmake/dhost_cmake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -131,11 +150,33 @@ struct dj_host_cmake;
 //                                  or -1
 //   cmake_split(list[, keep])      the items of a list as CMake divides it,
 //                                  a line each; empty ones only when kept
-struct dj_host_cmake* d_host_cmake_new(void);
-void d_host_cmake_free(
+/**
+ * @brief Makes the cmake extension's state: no file open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_cmake*
+d_host_cmake_new(void);
+
+/**
+ * @brief Releases the cmake extension's state and every file it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_cmake_free(
     struct dj_host_cmake* _host
 );
-bool d_host_cmake_install(
+
+/**
+ * @brief Installs the cmake extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_cmake_install(
     struct dj_host_cmake* _host,
     struct dj_awk_interp* _interp
 );

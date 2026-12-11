@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       http.c
+* djinterp [net]                                                          http.c
 *
 * HTTP's semantics: http.h's definitions.
 *   Names come from tables in the enumerations' order, reason phrases from a
@@ -122,10 +122,13 @@ static const struct dj_http_reason REASONS[] =
     { 511u, "Network Authentication Required" }
 };
 
-/*
-d_http_is_tchar
-  tchar (RFC 9110, 5.6.2): letters, digits, and fifteen punctuation marks.
-*/
+/**
+ * @brief Whether a character is a tchar (RFC 9110, 5.6.2): a letter, a digit,
+ *        or one of fifteen punctuation marks.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 static
 bool
 d_http_is_tchar(

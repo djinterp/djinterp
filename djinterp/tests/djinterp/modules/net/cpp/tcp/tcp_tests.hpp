@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                              tcp_tests.hpp
+* djinterp [net]                                                   tcp_tests.hpp
 *
 * Tests of the TCP transport's C++ layer.
 *   socket_connection, tcp_connector, and tcp_acceptor over real loopback
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tcp/tcp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TCP_TCP_TESTS_HPP
@@ -57,6 +57,12 @@ tests_tcp_errors();
 bool
 tests_tcp_timeouts();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_tcp_spec();
 

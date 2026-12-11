@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_elicit.c
+* djinterp [desc]                                                  desc_elicit.c
 *
 *   The word form (desc_elicit.h). The form reads its language's questions
 * (elicit.def's lines) once, when made, as strictly as desc_elicit.abnf says

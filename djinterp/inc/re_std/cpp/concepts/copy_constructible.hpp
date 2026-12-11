@@ -19,11 +19,25 @@
 * immediate, localised compile error.  Test RE_STD_LANG_IS_CPP20_OR_HIGHER, or
 * use the trait-shaped equivalents in re_std::type_traits, which reach C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <concepts> at once: it
+* includes each header of its folder, concepts/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/concepts/copy_constructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_COPY_CONSTRUCTIBLE_HPP
@@ -35,10 +49,10 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "move_constructible.hpp"
-#include "constructible_from.hpp"
-#include "convertible_to.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "move_constructible.hpp"          // move_constructible
+#include "constructible_from.hpp"          // constructible_from
+#include "convertible_to.hpp"              // convertible_to
 
 
 namespace re_std

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                              desc_session_tests_min_stack.c
+* djinterp [desc]                                 desc_session_tests_min_stack.c
 *
 *   A min_stack spoken to in words, tested: a conversation of commands,
 * questions and descriptions, with its refusals and suggestions, in the default

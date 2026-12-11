@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                               mariadb_tests.c
+* djinterp [db]                                                  mariadb_tests.c
 *
 *   Conformance tests for djinterp's MariaDB/MySQL convenience layer: every
 * function in modules/db/c/mariadb/mariadb_*.h, its success paths, its

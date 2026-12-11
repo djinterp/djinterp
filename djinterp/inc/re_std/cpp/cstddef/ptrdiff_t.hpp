@@ -8,11 +8,24 @@
 * IS std::ptrdiff_t and iterator difference types interoperate with the
 * rest of the toolchain without a conversion.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ptrdiff_t, part of re_std's <cstddef>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstddef/ptrdiff_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_PTRDIFF_T_HPP
@@ -20,7 +33,7 @@
 
 // std
 //   permitted: fundamental types only.
-#include <cstddef>
+#include <cstddef>  // ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

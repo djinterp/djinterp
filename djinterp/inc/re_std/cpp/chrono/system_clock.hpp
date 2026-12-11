@@ -43,11 +43,25 @@
 * represent the next three centuries is a worse trade than a thousand-fold
 * precision reduction no wall-clock source delivers anyway.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::system_clock, re_std::rep, re_std::period
+* and re_std::duration, part of re_std's <chrono>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/system_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_SYSTEM_CLOCK_HPP
@@ -59,17 +73,17 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <ctime>
+#include <ctime>  // time, timespec, time_t
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_arithmetic.hpp"
-#include "./duration_cast.hpp"
-#include "./duration_compare.hpp"
-#include "./duration_typedefs.hpp"
-#include "./time_point.hpp"
-#include "../ratio/ratio_typedefs.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"               // duration, rep, period
+#include "./duration_arithmetic.hpp"    // duration_arithmetic
+#include "./duration_cast.hpp"          // duration_cast
+#include "./duration_compare.hpp"       // duration_compare
+#include "./duration_typedefs.hpp"      // seconds, nanoseconds, days
+#include "./time_point.hpp"             // time_point, rep, period, duration
+#include "../ratio/ratio_typedefs.hpp"  // micro
+#include "../cstdint/cstdint.hpp"       // int_least64_t
 
 
 // RE_STD_HAS_POSIX_CLOCK_GETTIME
@@ -88,7 +102,7 @@
     // is only required to put the C++98 subset in std::, so the POSIX
     // header is included directly for this one call.
     // std
-    #include <time.h>
+    #include <time.h>  // CLOCK_REALTIME, time, timespec, time_t
 #endif
 
 // RE_STD_CLOCK_SOURCE
@@ -104,7 +118,7 @@
     #endif
 #endif
 
-// The macro above is user-overridable, which means it can be set to a
+// the macro above is user-overridable, which means it can be set to a
 // tier the translation unit cannot actually support - forcing 2 on
 // C++11, where std::timespec and std::timespec_get do not exist, or
 // forcing 3 where clock_gettime is not declared. Rather than let that
@@ -155,33 +169,33 @@ namespace chrono
         {
 #if RE_STD_CLOCK_SOURCE == 3
 
-            ::timespec _ts;
+            ::timespec _ts;  // filled before it is read
             if (::clock_gettime(CLOCK_REALTIME, &_ts) != 0)
             {
                 // A failing CLOCK_REALTIME means the platform lied about
                 // supporting it. Fall back rather than return garbage.
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
-            return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_ts.tv_sec)) +
-                    nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+
+            return time_point(duration_cast<duration>(
+                                  seconds(static_cast<rep>(_ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
 
 #elif RE_STD_CLOCK_SOURCE == 2
 
-            ::std::timespec _ts;
+            ::std::timespec _ts;  // filled before it is read
             if (::std::timespec_get(&_ts, TIME_UTC) != TIME_UTC)
             {
                 return from_time_t(::std::time(RE_STD_NULLPTR));
             }
-            return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_ts.tv_sec)) +
-                    nanoseconds(static_cast<rep>(_ts.tv_nsec))));
+
+            return time_point(duration_cast<duration>(
+                                  seconds(static_cast<rep>(_ts.tv_sec)) +
+                                  nanoseconds(static_cast<rep>(_ts.tv_nsec))));
 
 #else
 
-            // One-second resolution. Correct, just coarse.
+            // one-second resolution. Correct, just coarse.
             return from_time_t(::std::time(RE_STD_NULLPTR));
 
 #endif
@@ -202,12 +216,11 @@ namespace chrono
         static time_point from_time_t(::std::time_t _t) RE_STD_NOEXCEPT
         {
             return time_point(
-                duration_cast<duration>(
-                    seconds(static_cast<rep>(_t))));
+                duration_cast<duration>(seconds(static_cast<rep>(_t))));
         }
     };
 
-    // Out-of-class definition. Before C++17 an odr-used static const
+    // out-of-class definition. Before C++17 an odr-used static const
     // member still needs one; from C++17 the in-class initialiser is the
     // definition and repeating it is deprecated. Same gate as ratio's.
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER

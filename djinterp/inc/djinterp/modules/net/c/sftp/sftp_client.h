@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                sftp_client.h
+* djinterp [net]                                                   sftp_client.h
 *
 * An SFTP client: files and directories on an SSH server.
 *   The client speaks SFTP version 3 over the "sftp" subsystem of a channel on
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/net/c/sftp/sftp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in sftp_client.c.
 D_EXTERN_C_BEGIN
 
@@ -138,8 +138,8 @@ D_EXTERN_C_BEGIN
 // download. Returns D_SFTP_OK to go on, or any error to abandon the transfer,
 // which then returns that error.
 typedef enum dj_sftp_error (*dj_sftp_sink_fn)(void*       _context,
-                                            const void* _data,
-                                            size_t      _size);
+                                              const void* _data,
+                                              size_t      _size);
 
 // 2.1.2
 // dj_sftp_source_fn
@@ -147,9 +147,9 @@ typedef enum dj_sftp_error (*dj_sftp_sink_fn)(void*       _context,
 // `_buffer`, storing the count in `*_out_size`; 0 ends the file. Returns
 // D_SFTP_OK, or any error to abandon the transfer.
 typedef enum dj_sftp_error (*dj_sftp_source_fn)(void*   _context,
-                                              void*   _buffer,
-                                              size_t  _capacity,
-                                              size_t* _out_size);
+                                                void*   _buffer,
+                                                size_t  _capacity,
+                                                size_t* _out_size);
 
 // 2.1.3
 // dj_sftp_entry_fn
@@ -177,21 +177,21 @@ struct dj_sftp_client
 {
     struct dj_net_connection* connection;    // the stream; borrowed
     struct dj_ssh_channel     channel;       // when opened on a session
-    bool                     owns_channel;  // the channel is ours to close
-    bool                     open;          // the version exchange is done
-    uint32_t                 version;       // the version spoken, 3
-    uint32_t                 extensions;    // D_SFTP_EXT_* announced
-    uint32_t                 next_id;       // the next request id
-    uint32_t                 read_size;     // bytes per READ
-    uint32_t                 write_size;    // bytes per WRITE
-    unsigned char*           buffer;        // received bytes; owned
-    size_t                   buffer_start;  // first byte not parsed
-    size_t                   buffer_end;    // end of the bytes received
+    bool                      owns_channel;  // the channel is ours to close
+    bool                      open;          // the version exchange is done
+    uint32_t                  version;       // the version spoken, 3
+    uint32_t                  extensions;    // D_SFTP_EXT_* announced
+    uint32_t                  next_id;       // the next request id
+    uint32_t                  read_size;     // bytes per READ
+    uint32_t                  write_size;    // bytes per WRITE
+    unsigned char*            buffer;        // received bytes; owned
+    size_t                    buffer_start;  // first byte not parsed
+    size_t                    buffer_end;    // end of the bytes received
     struct dj_ssh_writer      writer;        // builds requests
     enum dj_net_error         net_error;     // the connection's, on failure
     enum dj_ssh_error         ssh_status;    // the channel's, beneath it
-    uint32_t                 status_code;   // the last status received
-    char                     status_message[D_SFTP_MESSAGE_SIZE];
+    uint32_t                  status_code;   // the last status received
+    char                      status_message[D_SFTP_MESSAGE_SIZE];
 };
 
 
@@ -206,6 +206,11 @@ struct dj_sftp_client
 // opened and closes it, frees the client's memory, and leaves it closed and
 // reusable, its diagnostics kept; a caller's connection it leaves open, to
 // its owner. Closing twice, or a client never opened, is harmless.
+/**
+ * @brief Prepares a closed client; it must come first.
+ *
+ * @param[out] _client  the client; NULL is ignored.
+ */
 void
 d_sftp_client_init(
     struct dj_sftp_client* _client
@@ -275,7 +280,7 @@ d_sftp_client_open_connection(
 
 // 3.2    Paths and attributes
 //------------------------------------------------------------------------------
-// Each needs an open client and returns D_SFTP_OK or the first failure: the
+// each needs an open client and returns D_SFTP_OK or the first failure: the
 // server's status (D_SFTP_ERROR_NO_SUCH_FILE, _PERMISSION_DENIED, _FAILURE, and
 // the rest, with `status_code` and `status_message` kept);
 // D_SFTP_ERROR_PROTOCOL for a reply of the wrong kind or shape;
@@ -474,7 +479,7 @@ d_sftp_client_symlink(
 
 // 3.3    Directories
 //------------------------------------------------------------------------------
-// These return as the functions of 3.2 do. d_sftp_client_mkdir() takes the
+// these return as the functions of 3.2 do. d_sftp_client_mkdir() takes the
 // new directory's attributes, or NULL for the server's defaults.
 // d_sftp_client_list() passes each entry to `_callback`, "." and ".."
 // included where the server sends them, and returns D_SFTP_OK once the
@@ -543,7 +548,7 @@ d_sftp_client_list(
 
 // 3.4    Open files
 //------------------------------------------------------------------------------
-// These return as the functions of 3.2 do. d_sftp_client_open_file() takes
+// these return as the functions of 3.2 do. d_sftp_client_open_file() takes
 // D_SFTP_OPEN_* flags and, for a file it creates, attributes or NULL; the
 // handle it fills must be closed with d_sftp_client_close_file(), whose
 // status is where some servers report a failed write. d_sftp_client_read()

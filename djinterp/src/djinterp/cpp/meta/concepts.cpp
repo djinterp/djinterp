@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                              concepts.cpp
+* djinterp [meta]                                                   concepts.cpp
 *
 *
 * path:      /src/djinterp/cpp/meta/concepts.cpp

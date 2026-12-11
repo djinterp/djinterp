@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                             rcu_tests.hpp
+* djinterp [sync]                                                  rcu_tests.hpp
 *
 *   Declarations and shared helpers for the rcu.hpp unit-test suite.
 *

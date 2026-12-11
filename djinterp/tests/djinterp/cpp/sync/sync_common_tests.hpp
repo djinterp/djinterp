@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                     sync_common_tests.hpp
+* djinterp [sync]                                          sync_common_tests.hpp
 *
 *   Declarations and shared helpers for the sync_common.hpp unit-test suite.
 *

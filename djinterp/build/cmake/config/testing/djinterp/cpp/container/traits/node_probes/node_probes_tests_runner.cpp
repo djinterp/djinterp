@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                         node_probes_tests_runner.cpp
+* djinterp [container]                              node_probes_tests_runner.cpp
 *
 *   The runner for node_probes.hpp's suite. The suite is compile time: every
 * answer is a static_assert in node_probes_tests_answers.cpp, so a build at a

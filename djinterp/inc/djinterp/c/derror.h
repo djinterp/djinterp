@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                          derror.h
+* djinterp [core]                                                       derror.h
 *
 * A placeholder for the framework's error facilities.
 *   It defines one empty macro, D_ERROR_, and nothing else yet; no file of the

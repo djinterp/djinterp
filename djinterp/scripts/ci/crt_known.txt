@@ -94,7 +94,7 @@ tests/djinterp/tools/dawk/ext/make/test_dmake.c	1
 tests/djinterp/tools/dawk/ext/story/test_dhost_story.c	1
 tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c	1
 tests/djinterp/tools/dawk/test_dedit.c	2
-tests/djinterp/tools/dawk/test_dselect.c	4
+tests/djinterp/tools/dawk/test_dselect.c	2
 tests/djinterp/tools/dawk/test_dss.c	1
 tests/djinterp/tools/dawk/test_dzip.c	1
 tests/djinterp/tools/vparse/cli_tests.cpp	2

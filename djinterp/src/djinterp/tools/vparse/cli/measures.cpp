@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             measures.cpp
+* djinterp [tools]                                                  measures.cpp
 *
 * Definitions for commands.hpp's measures: bench, corpus and compare, which
 * run grammars over many inputs - those given, the grammar's own corpus
@@ -52,6 +52,7 @@
                                                                // memo_rules
 #include "../../../../../inc/djinterp/tools/vparse/store.hpp"  // listing_text,
                                                                // UTF-8 paths
+
 
 namespace vparse
 {

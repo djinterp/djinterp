@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                          desc_session.hpp
+* djinterp [desc]                                               desc_session.hpp
 *
 *   desc in C++: sessions, what they read, the receivers they offer it to,
 * and what those say back.

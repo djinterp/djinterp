@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                encode_options_tests.hpp
+* djinterp [binary]                                     encode_options_tests.hpp
 *
 *   Declarations, fixtures, and the per-suite assertion macro for the
 * encode_options.hpp unit tests.  encode_options.hpp owns the serial parameter
@@ -77,13 +77,13 @@ NS_TESTING
 // byte_string.
 struct DEoSink
 {
-    DByteString data;
+    DByteString m_data;
 
     void push_back(
         DByte _b
     )
     {
-        data.push_back(_b);
+        m_data.push_back(_b);
 
         return;
     }

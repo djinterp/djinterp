@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                           ptr_vector_tests_iteration.c
+* djinterp [container]                              ptr_vector_tests_iteration.c
 *
 *   Unit tests for ptr_vector iteration helper functions.
 *

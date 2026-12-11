@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             selftest.cpp
+* djinterp [tools]                                                  selftest.cpp
 *
 * A header's self-test.
 *   A narrow sheet's is assertions alone, each a typedef of an array whose
@@ -13,9 +13,9 @@
 * path:      /src/djinterp/tools/bitwisedom/selftest.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/selftest.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/selftest.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -23,8 +23,9 @@
 #include <algorithm>  // std::min
 #include <string>     // std::string
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // format_hex, DWide
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // has_long_long, is_cpp,
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_hex,
+                                                               // DWide
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // has_long_long, is_cpp,
 
 
                                                   // bitset_prefix
@@ -101,8 +102,6 @@ has_template(
  * @param[in] _resolution  its resolution.
  * @param[in] _header      the header's file name.
  * @return the text.
- *
- * a translation unit that compiles only if the header is right.
  */
 std::string
 narrow_self_test(

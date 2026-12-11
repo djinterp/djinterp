@@ -25,11 +25,25 @@
 * over-qualifies relative to std on C++11 / C++14 / C++17. That is
 * deliberate - re_std's "constexpr maximization" goal.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::invoke, part of re_std's <functional>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/invoke.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_INVOKE_HPP
@@ -41,15 +55,16 @@
 #if (RE_STD_LANG_HAS_VARIADIC_TEMPLATES &&  \
      RE_STD_LANG_HAS_RVALUE_REFERENCES)
 
-#include "re_std/cpp/type_traits/type_traits.hpp"
-#include "re_std/cpp/utility/forward.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_function,
+                                           // is_base_of, decay
+#include "../utility/forward.hpp"          // forward
 // reference_wrapper.hpp includes this header at its tail. Including it
 // here closes the cycle, but it is safe because of the include guards:
 // whichever header the user opens first defines its types before the
 // other one's body is parsed. We need the full definition of
 // `is_reference_wrapper` (a forward declaration is not enough for the
 // `::value` access in bullets 2 and 5).
-#include "re_std/cpp/functional/is_reference_wrapper.hpp"
+#include "./is_reference_wrapper.hpp"  // is_reference_wrapper
 
 namespace re_std
 {

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                  bsearch_tests_misses.cpp
+* djinterp [meta]                                       bsearch_tests_misses.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/bsearch_tests_misses.cpp

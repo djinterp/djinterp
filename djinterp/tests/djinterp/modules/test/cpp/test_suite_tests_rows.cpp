@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_suite_tests_rows.cpp
+* djinterp [test]                                      test_suite_tests_rows.cpp
 *
 * test_suite.h from C++, section 2: D_TEST_CASE, which writes a row of C's
 * dj_test_case_spec and of C++'s DTestSpec alike, since the two have the same

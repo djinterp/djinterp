@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                       mutable_container_concepts.hpp
+* djinterp [container]                            mutable_container_concepts.hpp
 *
 * C++20 concepts for the MUTABILITY axis - the `requires`-facing view of
 * mutable_container_traits.hpp.

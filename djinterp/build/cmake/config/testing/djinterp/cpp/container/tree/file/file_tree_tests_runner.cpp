@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           file_tree_tests_runner.cpp
+* djinterp [container]                                file_tree_tests_runner.cpp
 *
 *   The runner for file_tree_tests.hpp: its spec, run as one module.
 *

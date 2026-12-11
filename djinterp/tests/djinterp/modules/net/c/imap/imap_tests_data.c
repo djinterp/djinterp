@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            imap_tests_data.c
+* djinterp [net]                                               imap_tests_data.c
 *
 * Tests of the IMAP kernel's response-data parsers: capability lists, flag
 * and mailbox-attribute lists, STATUS items, SEARCH results and LIST
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_data.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -28,13 +28,13 @@
 // vocabulary and the APPENDLIMIT.
 struct dj_tests_imap_capabilities_case
 {
-    const char*       list;
+    const char*        list;
     enum dj_imap_error error;
-    uint64_t          set;
-    uint32_t          auth;
-    uint32_t          unknown;
-    uint64_t          limit;
-    const char*       what;
+    uint64_t           set;
+    uint32_t           auth;
+    uint32_t           unknown;
+    uint64_t           limit;
+    const char*        what;
 };
 
 // dj_tests_imap_set_case
@@ -42,57 +42,57 @@ struct dj_tests_imap_capabilities_case
 // success the set of known names and the count of others.
 struct dj_tests_imap_set_case
 {
-    const char*       list;
+    const char*        list;
     enum dj_imap_error error;
-    uint32_t          set;
-    uint32_t          unknown;
-    const char*       what;
+    uint32_t           set;
+    uint32_t           unknown;
+    const char*        what;
 };
 
 // dj_tests_imap_write_case
 //   struct: a set written as a list: the error, and on success the octets.
 struct dj_tests_imap_write_case
 {
-    uint32_t          set;
+    uint32_t           set;
     enum dj_imap_error error;
-    const char*       output;
+    const char*        output;
 };
 
 // dj_tests_imap_status_case
 //   struct: a STATUS item list, and the error and items parsing it gives.
 struct dj_tests_imap_status_case
 {
-    const char*               list;
+    const char*                list;
     enum dj_imap_error         error;
     struct dj_imap_status_data data;
-    const char*               what;
+    const char*                what;
 };
 
 // dj_tests_imap_search_case
 //   struct: SEARCH data, and the error, results and MODSEQ it gives.
 struct dj_tests_imap_search_case
 {
-    const char*       data;
+    const char*        data;
     enum dj_imap_error error;
-    size_t            count;
-    uint32_t          ids[3];
-    uint64_t          modseq;
-    const char*       what;
+    size_t             count;
+    uint32_t           ids[3];
+    uint64_t           modseq;
+    const char*        what;
 };
 
 // dj_tests_imap_list_case
 //   struct: LIST data, and the error and, on success, the entry it gives.
 struct dj_tests_imap_list_case
 {
-    const char*       data;
+    const char*        data;
     enum dj_imap_error error;
-    uint32_t          attributes;
-    uint32_t          unknown;
-    int32_t           delimiter;
-    int               kind;
-    const char*       name;
-    const char*       extended;
-    const char*       what;
+    uint32_t           attributes;
+    uint32_t           unknown;
+    int32_t            delimiter;
+    int                kind;
+    const char*        name;
+    const char*        extended;
+    const char*        what;
 };
 
 /*
@@ -363,11 +363,13 @@ static const struct dj_tests_imap_list_case LISTINGS[] =
       0, "", "", "a NIL name" }
 };
 
-/*
-d_tests_imap_capabilities_row
-  A row parsed over a sentinel: on success the parse must match, and on
-failure the sentinel must survive, as the header promises.
-*/
+/**
+ * @brief A row parsed over a sentinel: on success the parse must match, and on
+ *        failure the sentinel must survive, as the header promises.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_capabilities_row(
@@ -409,9 +411,9 @@ d_tests_imap_capabilities(
 )
 {
     struct dj_imap_capabilities caps   = { 0u, 0u, 0u, 0u };
-    const size_t               count  = sizeof(CAPABILITY_LISTS) /
-                                        sizeof(CAPABILITY_LISTS[0]);
-    bool                       result = true;
+    const size_t                count  = sizeof(CAPABILITY_LISTS) /
+                                         sizeof(CAPABILITY_LISTS[0]);
+    bool                        result = true;
 
     // each list
     for (size_t i = 0u; i < count; ++i)
@@ -463,11 +465,14 @@ d_tests_imap_capabilities(
     return result;
 }
 
-/*
-d_tests_imap_set_row
-  A flag list, or with `_attributes` a LIST attribute list, parsed; the set
-and count are compared on success.
-*/
+/**
+ * @brief A flag list, or with `_attributes` a LIST attribute list, parsed; the
+ *        set and count are compared on success.
+ *
+ * @param[in] _row         the row.
+ * @param[in] _attributes  whether it is a LIST attribute list.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_set_row(
@@ -475,8 +480,8 @@ d_tests_imap_set_row(
     bool                                 _attributes
 )
 {
-    uint32_t                 set     = 0u;
-    uint32_t                 unknown = 0u;
+    uint32_t                  set     = 0u;
+    uint32_t                  unknown = 0u;
     const struct dj_pack_text list    = d_pack_text_from_cstr(_row->list);
     const enum dj_imap_error  error   =
         (_attributes)
@@ -493,11 +498,14 @@ d_tests_imap_set_row(
                  (unknown == _row->unknown) ) ) );
 }
 
-/*
-d_tests_imap_write_row
-  A set written as a flag list, or with `_items` as a STATUS item list; the
-octets are compared on success.
-*/
+/**
+ * @brief A set written as a flag list, or with `_items` as a STATUS item list;
+ *        the octets are compared on success.
+ *
+ * @param[in] _row    the row.
+ * @param[in] _items  whether it is a STATUS item list.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_write_row(
@@ -630,10 +638,13 @@ d_tests_imap_mailbox_attributes(
     return result;
 }
 
-/*
-d_tests_imap_status_same
-  Whether two STATUS records hold the same items, field by field.
-*/
+/**
+ * @brief Whether two STATUS records hold the same items, field by field.
+ *
+ * @param[in] _a  the one record.
+ * @param[in] _b  the other.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_status_same(
@@ -652,11 +663,13 @@ d_tests_imap_status_same(
              (_a->deleted == _b->deleted) );
 }
 
-/*
-d_tests_imap_status_row
-  A row parsed over a sentinel: on success the record must match, and on
-failure the sentinel must survive.
-*/
+/**
+ * @brief A row parsed over a sentinel: on success the record must match, and on
+ *        failure the sentinel must survive.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_status_row(
@@ -726,11 +739,13 @@ d_tests_imap_status(
     return result;
 }
 
-/*
-d_tests_imap_search_row
-  A row parsed with room for three results; they and the MODSEQ are
-compared on success.
-*/
+/**
+ * @brief A row parsed with room for three results; they and the MODSEQ are
+ *        compared on success.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_search_row(
@@ -777,9 +792,9 @@ d_tests_imap_search(
 )
 {
     const struct dj_pack_text data   = d_pack_text_from_cstr("2 84 882");
-    uint32_t                 two[2] = { 0u, 0u };
-    size_t                   count  = 0u;
-    bool                     result = true;
+    uint32_t                  two[2] = { 0u, 0u };
+    size_t                    count  = 0u;
+    bool                      result = true;
 
     // each row
     for (size_t i = 0u; i < (sizeof(SEARCHES) / sizeof(SEARCHES[0])); ++i)
@@ -818,7 +833,8 @@ d_tests_imap_search(
                                NULL,
                                NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 
-    result = D_TESTS_NET_ASSERT((measured) && (short_room),
+    result = D_TESTS_NET_ASSERT(( (measured) &&
+                                  (short_room) ),
                                 "d_imap_search_parse",
                                 "counts every result whatever the room",
                                 _suite) && result;
@@ -830,11 +846,13 @@ d_tests_imap_search(
     return result;
 }
 
-/*
-d_tests_imap_list_row
-  A row parsed over a sentinel entry: on success the entry must match, and
-on failure the sentinel must survive.
-*/
+/**
+ * @brief A row parsed over a sentinel entry: on success the entry must match,
+ *        and on failure the sentinel must survive.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_list_row(
@@ -884,7 +902,7 @@ d_tests_imap_list(
                                                          { NULL, 0u } },
                                             { NULL, 0u } };
     struct dj_tests_imap_capture capture = { .length = 0u };
-    bool                        result  = true;
+    bool                         result  = true;
 
     // each listing
     for (size_t i = 0u; i < (sizeof(LISTINGS) / sizeof(LISTINGS[0])); ++i)

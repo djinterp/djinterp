@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                    number.h
+* djinterp [math]                                                       number.h
 *
 * Every header of exact and boxed numbers: the rational, the decimal, the wide
 * integer, literals and the generic value: one include for all of it.

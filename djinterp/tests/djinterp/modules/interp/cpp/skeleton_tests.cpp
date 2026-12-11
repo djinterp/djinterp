@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][interp]                                      skeleton_tests.cpp
+* djinterp [interp]                                           skeleton_tests.cpp
 *
 * The suite of the interpreter's skeleton, declared in skeleton_tests.hpp.
 *   Each reading case is a text and the term it reads as, written as an
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -108,8 +108,6 @@ static std::string seen;
  * @brief Makes the running cases' commands.
  *
  * @return the commands.
- *
- * The running cases' commands.
  */
 static
 DCommands

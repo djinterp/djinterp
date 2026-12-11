@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              persist.cpp
+* djinterp [tools]                                                   persist.cpp
 *
 * Saving and loading sheets.
 *   Each enumeration has one table of words, used both ways, so a value
@@ -13,9 +13,9 @@
 * path:      /src/djinterp/tools/bitwisedom/persist.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/persist.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -28,10 +28,16 @@
 #include <fstream>           // std::ifstream, std::ofstream
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::istreambuf_iterator
+#include <string>            // std::string
+#include <string_view>       // std::string_view
 #include <utility>           // std::move
+#include <vector>            // std::vector
 // bitwisedom
-#include <djinterp/c/string_fn.h>              // d_strerror_r
-#include <djinterp/tools/bitwisedom/json.hpp>  // DJsonValue, parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                               // parse_json
+// djinterp
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strerror_r
+#include "../../../../inc/djinterp/env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
 
 namespace bitwisedom
@@ -86,8 +92,6 @@ const DWords PLACES     = { { "bottom", "top", "tree" }, 0 };
  * @param[in] _table  the enumeration's words.
  * @param[in] _value  the value.
  * @return the word.
- *
- * an enumeration's value as its word.
  */
 template<typename Enum>
 DJsonValue
@@ -153,9 +157,6 @@ read_word(
  *
  * @param[in] _value  the value.
  * @return the text.
- *
- * A value of any width as 0x-prefixed hexadecimal text, as long as its highest
- * set bit needs.
  */
 DJsonValue
 hex_value(
@@ -202,8 +203,6 @@ read_hex(
  *
  * @param[in] _colour  the colour.
  * @return the text.
- *
- * A colour as #RRGGBBAA text.
  */
 DJsonValue
 colour_value(
@@ -629,8 +628,6 @@ load_row(
  *
  * @param[in] _line  the spec.
  * @return the object.
- *
- * A line's spec: shown, its colour and its thickness.
  */
 DJsonValue
 save_line(
@@ -664,8 +661,6 @@ save_line(
  * @param[in] _value     the JSON; nullptr for none.
  * @param[in] _fallback  the spec it falls back on.
  * @return the spec.
- *
- * A line's spec, each member it leaves out from the fallback.
  */
 DLineSpec
 load_line(
@@ -1288,8 +1283,6 @@ forget_old_defaults(
  *
  * @param[in]     _value    the JSON; nullptr for none.
  * @param[in,out] _colours  the colour settings.
- *
- * Every colour setting the object has, the rest left as they are.
  */
 void
 load_colours(
@@ -1347,8 +1340,6 @@ load_colours(
  *
  * @param[in] _gen  the settings.
  * @return the object.
- *
- * Every generator setting, by its name, its templates as an array.
  */
 DJsonValue
 save_gen(
@@ -1602,12 +1593,12 @@ file_path(
     const std::string& _utf8
 )
 {
-#if defined(__cpp_char8_t)
+#if D_ENV_CPP_FEATURE_LANG_CHAR8_T
     return std::filesystem::path(std::u8string(_utf8.begin(),
                                                _utf8.end()));
 #else
     return std::filesystem::u8path(_utf8);
-#endif
+#endif  // D_ENV_CPP_FEATURE_LANG_CHAR8_T
 }
 
 /**
@@ -1797,9 +1788,8 @@ load_segments(
 
 /*
 sheet_object
-  The sheet as its file's top object: the format and version, then the sheet's
-own settings, its definitions' sources, its rows, its segments, and its look and
-generator.
+  Built member by member with DJsonValue::set, which keeps the order they are
+put in.
 */
 DJsonValue
 sheet_object(
@@ -1937,9 +1927,9 @@ load_sheet(
 
 /*
 sheet_from_object
-  The format and the version are checked first; a version past this build's is
-refused. Then each part the object has, its defaults where it has none, and the
-colours of a file from before themes forgotten, so they follow the theme.
+  readable_sheet checks the format and the version first. Then each part the
+object has, its defaults where it has none, and the colours of a file from
+before themes forgotten, so they follow the theme.
 */
 bool
 sheet_from_object(

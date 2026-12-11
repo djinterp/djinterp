@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                      dynload_tests_sig.c
+* djinterp [dynload]                                         dynload_tests_sig.c
 *
 *   Signatures: written and read back; every other spelling refused before
 * its signature is looked at; no change of any byte, and no cut, ever

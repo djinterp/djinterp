@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                   test_defaults_tests.hpp
+* djinterp [test]                                        test_defaults_tests.hpp
 *
 *   Declarations for the unit-test suite covering test_defaults.hpp - the
 * top-level test-authoring surface.  This suite exercises the plain-data +

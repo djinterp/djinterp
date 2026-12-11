@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                           settings_tests.h
+* djinterp [parse]                                              settings_tests.h
 *
 * Parse's settings group (settings.h) in DTest's C face (modules/test/c/
 * test_suite.h), by the settings checklist (knob_and_option.html): the defaults

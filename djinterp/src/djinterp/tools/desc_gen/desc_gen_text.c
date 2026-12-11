@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            desc_gen_text.c
+* djinterp [tools]                                               desc_gen_text.c
 *
 *   desc_gen's memory, its growing texts and runs, and its reading of text: a
 * file read whole, its line breaks made "\n" (Python's universal newlines);

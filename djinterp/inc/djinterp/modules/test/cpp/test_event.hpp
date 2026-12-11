@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                            test_event.hpp
+* djinterp [test]                                                 test_event.hpp
 *
 * DTest's event alphabet: the event tags the framework dispatches over.
 *   They are declared against the event subsystem (event.hpp), where an event

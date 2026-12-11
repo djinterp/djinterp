@@ -14,29 +14,43 @@
 * return value:
 *   iterator to one past the last destination element written.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partial_sum, part of re_std's <numeric>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/partial_sum.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_PARTIAL_SUM_HPP
 #define RE_STD_NUMERIC_PARTIAL_SUM_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/iterator_traits.hpp"
+#include "../../config.hpp"                 // RE_STD_* configuration
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 
 namespace re_std
 {
 
-// Default-op overload (operator+).
+// default-op overload (operator+).
 template<typename InputIt, typename OutputIt>
 RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
 (
@@ -62,7 +76,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
     return _d_first;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt, typename OutputIt, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt partial_sum
 (

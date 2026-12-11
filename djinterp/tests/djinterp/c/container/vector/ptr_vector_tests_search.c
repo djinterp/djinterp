@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                              ptr_vector_tests_search.c
+* djinterp [container]                                 ptr_vector_tests_search.c
 *
 *   Unit tests for ptr_vector search functions.
 *

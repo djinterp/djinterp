@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                lock_guard_tests_write.cpp
+* djinterp [sync]                                     lock_guard_tests_write.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/lock_guard_tests_write.cpp

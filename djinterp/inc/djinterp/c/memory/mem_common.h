@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                              mem_common.h
+* djinterp [memory]                                                 mem_common.h
 *
 * The memory subframework's vocabulary, the shared C core that both languages
 * compile: the counter type every allocator counts in, the status set every

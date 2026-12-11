@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 host.hpp
+* djinterp [tools]                                                      host.hpp
 *
 * The window's host: what opens the window, runs its frames and closes it.
 *   Each platform's host defines run_window - Win32 and Direct3D 11 on

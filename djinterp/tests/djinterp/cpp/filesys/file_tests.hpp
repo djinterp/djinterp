@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                         file_tests.hpp
+* djinterp [filesys]                                              file_tests.hpp
 *
 *   Unit tests for the djinterp C++ filesystem layer (core/filesys/file_*.hpp),
 * authored against the DTest framework's native C++ surface - DTestBuilder -

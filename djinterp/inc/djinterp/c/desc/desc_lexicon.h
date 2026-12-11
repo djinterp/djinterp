@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_lexicon.h
+* djinterp [desc]                                                 desc_lexicon.h
 *
 *   A lexicon: the words a language knows, each with its category, its forms
 * and what it means. A lexicon belongs to one language, whose morphology makes

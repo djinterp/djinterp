@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                smtp_server.h
+* djinterp [net]                                                   smtp_server.h
 *
 * djinterp SMTP server.
 *   The receiving side of RFC 5321 as a session engine: d_smtp_server_session()
@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_server.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONFIGURATION
 //==============================================================================
-// What a server calls itself, what it accepts, and what it demands.
+// what a server calls itself, what it accepts, and what it demands.
 
 // 1.1    Limits
 //------------------------------------------------------------------------------
@@ -122,15 +122,15 @@ D_EXTERN_C_BEGIN
 // and STARTTLS is offered only with one. `dialect` is the protocol served.
 struct dj_smtp_server_config
 {
-    const char*                 domain;               // name in replies
-    size_t                      max_message_size;     // bytes; SIZE
-    size_t                      max_recipients;       // per message
+    const char*                  domain;               // name in replies
+    size_t                       max_message_size;     // bytes; SIZE
+    size_t                       max_recipients;       // per message
     const struct dj_tls_context* tls;                  // NULL: no STARTTLS
-    unsigned int                auth_mechanisms;      // PLAIN and/or LOGIN
-    bool                        require_tls;          // MAIL needs TLS first
-    bool                        require_auth;         // MAIL needs AUTH first
-    bool                        allow_insecure_auth;  // AUTH without TLS
-    bool                        secure;               // already encrypted
+    unsigned int                 auth_mechanisms;      // PLAIN and/or LOGIN
+    bool                         require_tls;          // MAIL needs TLS first
+    bool                         require_auth;         // MAIL needs AUTH first
+    bool                         allow_insecure_auth;  // AUTH without TLS
+    bool                         secure;               // already encrypted
     enum dj_smtp_dialect         dialect;              // SMTP, or LMTP
 };
 
@@ -138,7 +138,7 @@ struct dj_smtp_server_config
 //==============================================================================
 // 2.  HANDLERS
 //==============================================================================
-// The server decides nothing about mail on its own: senders, recipients and
+// the server decides nothing about mail on its own: senders, recipients and
 // messages go to the caller's callbacks, which answer with 0 to accept or a
 // 4yz or 5yz reply code to refuse. The server supplies the enhanced status
 // and text; a code outside 400-599 is treated as a local error (451).
@@ -203,8 +203,8 @@ typedef unsigned int (*dj_smtp_server_deliver_fn)(
 // dj_smtp_server_auth_fn
 //   function type: checks a user and password; true accepts.
 typedef bool         (*dj_smtp_server_auth_fn)(void*       _context,
-                                              const char* _user,
-                                              const char* _secret);
+                                               const char* _user,
+                                               const char* _secret);
 
 // 2.3    Handler table
 //------------------------------------------------------------------------------
@@ -213,7 +213,7 @@ typedef bool         (*dj_smtp_server_auth_fn)(void*       _context,
 //   struct: the callbacks and the context passed to each.
 struct dj_smtp_server_handler
 {
-    void*                    context;
+    void*                     context;
     dj_smtp_server_mail_fn    mail;      // NULL: every sender accepted
     dj_smtp_server_rcpt_fn    rcpt;      // NULL: every recipient accepted
     dj_smtp_server_message_fn message;   // NULL: accepted and discarded
@@ -231,11 +231,28 @@ struct dj_smtp_server_handler
 // defaults - neither fails, NULL is ignored. A configuration starts as
 // "localhost" with the D_SMTP_SERVER_* limits, PLAIN and LOGIN, no context,
 // no requirements, and SMTP; a handler starts with every callback NULL.
+/**
+ * @brief Fills a server's configuration with the defaults.
+ *
+ * @note The defaults: "localhost", the D_SMTP_SERVER_* limits, PLAIN and LOGIN,
+ *       no TLS context, nothing required, AUTH in the clear refused, and SMTP's
+ *       dialect.
+ *
+ * @param[out] _config  the configuration; NULL is ignored.
+ */
 void
 d_smtp_server_config_init(
     struct dj_smtp_server_config* _config
 );
 
+/**
+ * @brief Empties a handler: no context and every callback NULL.
+ *
+ * @note With it, every sender and recipient is accepted, a message accepted and
+ *       discarded, and AUTH not offered.
+ *
+ * @param[out] _handler  the handler; NULL is ignored.
+ */
 void
 d_smtp_server_handler_init(
     struct dj_smtp_server_handler* _handler

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                           dstring_tests_reverse.c
+* djinterp [core]                                        dstring_tests_reverse.c
 *
 *   Unit tests for dj_string reversal functions:
 *     - d_string_reverse

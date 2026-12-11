@@ -9,11 +9,24 @@
 * perfect forwarding. The transparent-functor `is_transparent` typedef is
 * provided so it composes with set/map's heterogeneous-lookup machinery.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::identity, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/identity.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IDENTITY_HPP
@@ -23,7 +36,7 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "../utility/forward.hpp"  // forward
 #endif
 
 

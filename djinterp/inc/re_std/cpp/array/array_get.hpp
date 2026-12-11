@@ -29,11 +29,24 @@
 * [0, Size) are diagnosed at instantiation time, matching std's
 * static_assert behaviour.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_get.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,17 +58,17 @@ TABLE OF CONTENTS
     -----------------------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_GET_HPP
-#define RE_STD_ARRAY_ARRAY_GET_HPP 1
+#ifndef RE_STD_ARRAY_GET_HPP
+#define RE_STD_ARRAY_GET_HPP 1
 
 // FROM C++98: re_std::array is C++98's now (array.hpp), and get<I>
 // with it; the rvalue overloads stay C++11's.
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"
+#include "./array.hpp"  // array, _storage, ptr
 
 
 namespace re_std
@@ -65,7 +78,7 @@ namespace re_std
 //==============================================================================
 // 1.  GET<I>(ARRAY) — LVALUE OVERLOADS
 //==============================================================================
-// Available on every tier. C++14+ constexpr.
+// available on every tier. C++14+ constexpr.
 
 // get<I>(array&)
 //   function: returns a reference to the Index-th element of _a.
@@ -105,7 +118,7 @@ get(
 //==============================================================================
 // 2.  GET<I>(ARRAY) — RVALUE OVERLOADS (C++11+)
 //==============================================================================
-// Gated on rvalue references. The non-const-rvalue overload moves;
+// gated on rvalue references. The non-const-rvalue overload moves;
 // the const-rvalue overload is rarely useful but standardised since
 // C++17 LWG 2485 (and back-ported here unconditionally for C++11+).
 
@@ -147,4 +160,4 @@ get(
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_GET_HPP
+#endif  // RE_STD_ARRAY_GET_HPP

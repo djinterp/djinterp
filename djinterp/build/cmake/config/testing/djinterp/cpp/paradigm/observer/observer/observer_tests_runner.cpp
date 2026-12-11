@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             observer_tests_runner.cpp
+* djinterp [paradigm]                                  observer_tests_runner.cpp
 *
 *   Entry point for the observer pattern unit-test module. Defines
 * DTEST_SPEC_MODE so the suite header compiles its observer_spec() provider,

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             curl_tests.cpp
+* djinterp [net]                                                  curl_tests.cpp
 *
 * Tests of the libcurl binding's C++ face, net/curl/curl.hpp.
 *   A small HTTP server of net's TCP layer answers on a loopback port, on a
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./curl_tests.hpp"  // corresponding header
 // std
@@ -23,7 +23,7 @@
 #include <string>     // std::string
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpAcceptor
 
 
 // D_TESTS_NET_CHECK
@@ -47,10 +47,12 @@ NS_INTERNAL
     //   constant: the size of /big's body.
     static const std::size_t BIG = 100000u;
 
-    /*
-    answer
-      The response for a request's first line.
-    */
+    /**
+     * @brief The response for a request's first line.
+     *
+     * @param[in] _request  the request's text.
+     * @return the response.
+     */
     static
     std::string
     answer(
@@ -93,44 +95,49 @@ NS_INTERNAL
                "Connection: close\r\n\r\n" + body;
     }
 
-    // http_server
+    // DHttpServer
     //   struct: an acceptor on loopback, served on a thread for a number of
     // connections.
-    struct http_server
+    struct DHttpServer
     {
-        http_server()
+        /**
+         * @brief Makes a server that has not run.
+         */
+        DHttpServer()
             : acceptor(),
               serving(0u),
               thread(),
               started(false)
         {}
 
-        net::tcp_acceptor acceptor;
+        net::DTcpAcceptor acceptor;
         std::size_t       serving;
-        dj_thread_t        thread;
+        dj_thread_t       thread;
         bool              started;
     };
 
-    /*
-    serve_main
-      The server thread: per connection, reads the request's head and writes the
-    answer.
-    */
+    /**
+     * @brief The server thread: per connection, reads the request's head and
+     *        writes the answer.
+     *
+     * @param[in,out] _server  the server, a DHttpServer.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     serve_main(
         void* _server
     )
     {
-        http_server* const server = static_cast<http_server*>(_server);
+        DHttpServer* const server = static_cast<DHttpServer*>(_server);
 
         // one connection at a time, as many as asked for
         for (std::size_t i = 0u; i < server->serving; ++i)
         {
-            net::open_result accepted;
+            net::DOpenResult accepted;
 
             // a closed acceptor ends the serving
-            if (server->acceptor.accept(accepted) != net::io_error::none)
+            if (server->acceptor.accept(accepted) != net::DIoError::none)
             {
                 break;
             }
@@ -141,11 +148,11 @@ NS_INTERNAL
             // the request's head, up to its blank line
             while (head.find("\r\n\r\n") == std::string::npos)
             {
-                const net::io_result got = accepted->read(chunk,
+                const net::DIoResult got = accepted->read(chunk,
                                                           sizeof(chunk));
 
                 // the client went away
-                if ( (got.error != net::io_error::none) ||
+                if ( (got.error != net::DIoError::none) ||
                      (got.count == 0u) )
                 {
                     break;
@@ -157,29 +164,32 @@ NS_INTERNAL
 
             (void)net::write_all(*accepted,
                                  answer(head));
-            (void)accepted->shutdown(net::shutdown_mode::write);
+            (void)accepted->shutdown(net::DShutdownMode::write);
         }
 
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Binds the server to loopback and serves `_count` connections on a thread
-    of its own; says whether it started.
-    */
+    /**
+     * @brief Binds the server to loopback and serves `_count` connections on a
+     *        thread of its own; says whether it started.
+     *
+     * @param[in,out] _server  the server.
+     * @param[in]     _count   how many connections to serve.
+     * @return true when it started.
+     */
     static
     bool
     start(
-        http_server& _server,
+        DHttpServer& _server,
         std::size_t  _count
     )
     {
         _server.serving = _count;
         _server.started =
-            ( (_server.acceptor.bind(net::endpoint("127.0.0.1",
-                                                   0u)) ==
-               net::io_error::none) &&
+            ( (_server.acceptor.bind(net::DEndpoint("127.0.0.1",
+                                                    0u)) ==
+               net::DIoError::none) &&
               (::d_thread_create(&_server.thread,
                                  &serve_main,
                                  &_server) == 0) );
@@ -187,15 +197,16 @@ NS_INTERNAL
         return _server.started;
     }
 
-    /*
-    finish
-      Closes the acceptor, which ends a loop still waiting, and joins the thread
-    when start ran one.
-    */
+    /**
+     * @brief Closes the acceptor, which ends a loop still waiting, and joins
+     *        the thread when start ran one.
+     *
+     * @param[in,out] _server  the server.
+     */
     static
     void
     finish(
-        http_server& _server
+        DHttpServer& _server
     )
     {
         _server.acceptor.close();
@@ -210,14 +221,17 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    url
-      A path on the server.
-    */
+    /**
+     * @brief A path on the server.
+     *
+     * @param[in] _server  the server.
+     * @param[in] _path    the path.
+     * @return the URL.
+     */
     static
     std::string
     url(
-        const http_server& _server,
+        const DHttpServer& _server,
         const char*        _path
     )
     {
@@ -233,16 +247,17 @@ NS_INTERNAL
                            static_cast<std::size_t>(digits)) + _path;
     }
 
-    /*
-    quiet
-      Options that take no proxy, so the loopback is reached directly whatever
-    the environment says.
-    */
+    /**
+     * @brief Options that take no proxy, so the loopback is reached directly
+     *        whatever the environment says.
+     *
+     * @return the options.
+     */
     static
-    curl::options
+    curl::DOptions
     quiet()
     {
-        curl::options options;
+        curl::DOptions options;
 
         options.bypass_proxy = true;
         options.timeout_ms   = 10000;
@@ -250,17 +265,29 @@ NS_INTERNAL
         return options;
     }
 
-    // counter
+    // DCounter
     //   struct: a sink that counts the bytes into a total of the caller's.
-    struct counter
+    struct DCounter
     {
+        /**
+         * @brief Makes a sink that counts into a total of the caller's.
+         *
+         * @param[in,out] _total  the total, borrowed.
+         */
         explicit
-        counter(
+        DCounter(
             std::size_t* _total
         )
             : total(_total)
         {}
 
+        /**
+         * @brief Counts the bytes.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return true: always go on.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -275,10 +302,17 @@ NS_INTERNAL
         std::size_t* total;
     };
 
-    // refuser
+    // DRefuser
     //   struct: a sink that ends the transfer.
-    struct refuser
+    struct DRefuser
     {
+        /**
+         * @brief Ends the transfer.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return false: always stop.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -291,10 +325,17 @@ NS_INTERNAL
         }
     };
 
-    // thrower
+    // DThrower
     //   struct: a sink that throws a std::runtime_error.
-    struct thrower
+    struct DThrower
     {
+        /**
+         * @brief Throws a std::runtime_error.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return nothing: it always throws.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -307,10 +348,17 @@ NS_INTERNAL
         }
     };
 
-    // odd_thrower
+    // DOddThrower
     //   struct: a sink that throws an int.
-    struct odd_thrower
+    struct DOddThrower
     {
+        /**
+         * @brief Throws an int.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return nothing: it always throws.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -329,12 +377,12 @@ NS_END  // internal
 tests_curl_library
   Tests the following:
   - libcurl is available, reports a version, and speaks HTTP
-  - the global state initializes, through ensure_global and scoped_global
+  - the global state initializes, through ensure_global and DScopedGlobal
 */
 bool
 tests_curl_library()
 {
-    const curl::scoped_global global;
+    const curl::DScopedGlobal global;
     bool                      result = true;
 
     result = D_TESTS_NET_CHECK( (curl::available())            &&
@@ -343,7 +391,7 @@ tests_curl_library()
                                 "libcurl is there, with a version") && result;
     result = D_TESTS_NET_CHECK( (curl::ensure_global()) &&
                                 (global.ok())           &&
-                                (global.error() == net::transport_error::none),
+                                (global.error() == net::DTransportError::none),
                                 "the global state initializes") && result;
 
     return result;
@@ -358,9 +406,9 @@ tests_curl_perform
 bool
 tests_curl_perform()
 {
-    internal::http_server server;
-    net::request          hello;
-    net::request          missing;
+    internal::DHttpServer server;
+    net::DRequest         hello;
+    net::DRequest         missing;
     bool                  result = true;
 
     const bool started = internal::start(server,
@@ -371,19 +419,19 @@ tests_curl_perform()
     missing.url = internal::url(server,
                                 "/nowhere");
 
-    const net::response got  = curl::perform(hello,
-                                             internal::quiet());
-    const net::response lost = curl::perform(missing,
-                                             internal::quiet());
+    const net::DResponse got  = curl::perform(hello,
+                                              internal::quiet());
+    const net::DResponse lost = curl::perform(missing,
+                                              internal::quiet());
 
     internal::finish(server);
     result = D_TESTS_NET_CHECK( (started)                                 &&
-                                (got.error == net::transport_error::none) &&
+                                (got.error == net::DTransportError::none) &&
                                 (got.status == 200)                       &&
                                 (got.body == "hello world")               &&
                                 (got.header("x-test") == "yes"),
                                 "a 200 with its field and body") && result;
-    result = D_TESTS_NET_CHECK( (lost.error == net::transport_error::none) &&
+    result = D_TESTS_NET_CHECK( (lost.error == net::DTransportError::none) &&
                                 (lost.status == 404),
                                 "a 404 is not a transport error") && result;
 
@@ -399,10 +447,10 @@ tests_curl_stream
 bool
 tests_curl_stream()
 {
-    internal::http_server server;
-    net::request          big;
-    net::response         meta;
-    net::response         cut;
+    internal::DHttpServer server;
+    net::DRequest         big;
+    net::DResponse        meta;
+    net::DResponse        cut;
     std::size_t           total  = 0u;
     bool                  result = true;
 
@@ -412,14 +460,14 @@ tests_curl_stream()
     big.url = internal::url(server,
                             "/big");
 
-    const curl::body_sink counting  = internal::counter(&total);
-    const curl::body_sink refusing  = internal::refuser();
-    const net::transport_error::value whole =
+    const curl::DBodySink counting = internal::DCounter(&total);
+    const curl::DBodySink refusing = internal::DRefuser();
+    const net::DTransportError::value whole =
         curl::perform_stream(big,
                              counting,
                              meta,
                              internal::quiet());
-    const net::transport_error::value ended =
+    const net::DTransportError::value ended =
         curl::perform_stream(big,
                              refusing,
                              cut,
@@ -427,11 +475,11 @@ tests_curl_stream()
 
     internal::finish(server);
     result = D_TESTS_NET_CHECK( (started)                             &&
-                                (whole == net::transport_error::none) &&
+                                (whole == net::DTransportError::none) &&
                                 (meta.status == 200)                  &&
                                 (total == internal::BIG),
                                 "every byte reaches the sink") && result;
-    result = D_TESTS_NET_CHECK(ended == net::transport_error::write_error,
+    result = D_TESTS_NET_CHECK(ended == net::DTransportError::write_error,
                                "a refusing sink is a write error") && result;
 
     return result;
@@ -449,9 +497,9 @@ tests_curl_throwing_sink
 bool
 tests_curl_throwing_sink()
 {
-    internal::http_server server;
-    net::request          hello;
-    net::response         meta;
+    internal::DHttpServer server;
+    net::DRequest         hello;
+    net::DResponse        meta;
     bool                  result = true;
 
     const bool started = internal::start(server,
@@ -466,7 +514,7 @@ tests_curl_throwing_sink()
     try
     {
         (void)curl::perform_stream(hello,
-                                   curl::body_sink(internal::thrower()),
+                                   curl::DBodySink(internal::DThrower()),
                                    meta,
                                    internal::quiet());
     }
@@ -478,7 +526,7 @@ tests_curl_throwing_sink()
     try
     {
         (void)curl::perform_stream(hello,
-                                   curl::body_sink(internal::odd_thrower()),
+                                   curl::DBodySink(internal::DOddThrower()),
                                    meta,
                                    internal::quiet());
     }
@@ -518,56 +566,56 @@ tests_curl_errors
 bool
 tests_curl_errors()
 {
-    internal::http_server closed;
-    net::request          nowhere;
+    internal::DHttpServer closed;
+    net::DRequest         nowhere;
     bool                  result = true;
 
     // a port taken and released: nothing listens there now
-    const bool bound = (closed.acceptor.bind(net::endpoint("127.0.0.1",
-                                                           0u)) ==
-                        net::io_error::none);
+    const bool bound = (closed.acceptor.bind(net::DEndpoint("127.0.0.1",
+                                                            0u)) ==
+                        net::DIoError::none);
 
     nowhere.url = internal::url(closed,
                                 "/hello");
     closed.acceptor.close();
 
-    const net::response refused = curl::perform(nowhere,
-                                                internal::quiet());
+    const net::DResponse refused = curl::perform(nowhere,
+                                                 internal::quiet());
 
     result = D_TESTS_NET_CHECK( (bound)                                   &&
                                 (refused.error ==
-                                 net::transport_error::could_not_connect) &&
+                                 net::DTransportError::could_not_connect) &&
                                 (refused.status == 0),
                                 "nothing listening is could_not_connect") &&
              result;
 
     // two URLs wrong in two ways: a scheme no one speaks, an unclosed [
-    net::request odd_scheme;
-    net::request unparsed;
+    net::DRequest odd_scheme;
+    net::DRequest unparsed;
 
     odd_scheme.url = "nosuch://127.0.0.1/hello";
     unparsed.url   = "http://[::1/hello";
 
-    const net::response unspoken = curl::perform(odd_scheme,
-                                                 internal::quiet());
-    const net::response malformed = curl::perform(unparsed,
-                                                  internal::quiet());
+    const net::DResponse unspoken  = curl::perform(odd_scheme,
+                                                   internal::quiet());
+    const net::DResponse malformed = curl::perform(unparsed,
+                                                   internal::quiet());
 
     result = D_TESTS_NET_CHECK( (unspoken.error ==
-                                 net::transport_error::unsupported_protocol) &&
+                                 net::DTransportError::unsupported_protocol) &&
                                 (unspoken.status == 0),
                                 "an unknown scheme is unsupported_protocol") &&
              result;
     result = D_TESTS_NET_CHECK( (malformed.error ==
-                                 net::transport_error::malformed_url) &&
+                                 net::DTransportError::malformed_url) &&
                                 (malformed.status == 0),
                                 "a URL that doesn't parse is malformed_url") &&
              result;
     result = D_TESTS_NET_CHECK( (net::to_string(
-                                     net::transport_error::could_not_connect)
+                                     net::DTransportError::could_not_connect)
                                      [0] != '\0') &&
                                 (net::to_string(
-                                     net::transport_error::malformed_url)
+                                     net::DTransportError::malformed_url)
                                      [0] != '\0'),
                                 "transport errors have names") && result;
 
@@ -645,14 +693,14 @@ tests_curl_versions
 bool
 tests_curl_versions()
 {
-    internal::http_server server;
-    net::request          hello;
-    curl::options         one_one   = internal::quiet();
-    curl::options         prior     = internal::quiet();
-    curl::options         quic      = internal::quiet();
-    const curl::options   defaulted = internal::quiet();
-    const bool            has_h2    = curl::supports(curl::feature::http2);
-    const bool            has_h3    = curl::supports(curl::feature::http3);
+    internal::DHttpServer server;
+    net::DRequest         hello;
+    curl::DOptions        one_one   = internal::quiet();
+    curl::DOptions        prior     = internal::quiet();
+    curl::DOptions        quic      = internal::quiet();
+    const curl::DOptions  defaulted = internal::quiet();
+    const bool            has_h2    = curl::supports(curl::DFeature::http2);
+    const bool            has_h3    = curl::supports(curl::DFeature::http3);
     bool                  result    = true;
 
     const bool started = internal::start(server,
@@ -661,16 +709,16 @@ tests_curl_versions()
 
     hello.url             = internal::url(server,
                                           "/hello");
-    one_one.http_version = curl::version_choice::http_1_1;
-    prior.http_version   = curl::version_choice::http_2_prior_knowledge;
-    quic.http_version    = (has_h3) ? curl::version_choice::http_3
-                                    : curl::version_choice::http_3_only;
+    one_one.http_version = curl::DVersionChoice::http_1_1;
+    prior.http_version   = curl::DVersionChoice::http_2_prior_knowledge;
+    quic.http_version    = (has_h3) ? curl::DVersionChoice::http_3
+                                    : curl::DVersionChoice::http_3_only;
 
-    const net::response old_one = curl::perform(hello,
-                                                one_one);
-    const net::response chosen  = curl::perform(hello,
-                                                defaulted);
-    net::response       framed;
+    const net::DResponse old_one = curl::perform(hello,
+                                                 one_one);
+    const net::DResponse chosen  = curl::perform(hello,
+                                                 defaulted);
+    net::DResponse       framed;
 
     // only a libcurl with HTTP/2 sends its preface
     if (has_h2)
@@ -680,39 +728,39 @@ tests_curl_versions()
     }
 
     // with HTTP/3, a transfer to this server; without, a refusal
-    const net::response quick = curl::perform(hello,
-                                              quic);
+    const net::DResponse quick = curl::perform(hello,
+                                               quic);
 
     internal::finish(server);
     result = D_TESTS_NET_CHECK(defaulted.http_version ==
-                               curl::version_choice::libcurl_default,
+                               curl::DVersionChoice::libcurl_default,
                                "the default asks for libcurl's choice") &&
              result;
     result = D_TESTS_NET_CHECK( (started)                                    &&
-                                (old_one.error == net::transport_error::none) &&
+                                (old_one.error == net::DTransportError::none) &&
                                 (old_one.status == 200)                      &&
                                 (old_one.version ==
-                                 net::http_version::http_1_1),
+                                 net::DHttpVersion::http_1_1),
                                 "HTTP/1.1 asked for, and said") && result;
-    result = D_TESTS_NET_CHECK( (chosen.error == net::transport_error::none) &&
+    result = D_TESTS_NET_CHECK( (chosen.error == net::DTransportError::none) &&
                                 (chosen.version ==
-                                 net::http_version::http_1_1),
+                                 net::DHttpVersion::http_1_1),
                                 "libcurl's choice in the clear is HTTP/1.1") &&
              result;
     result = D_TESTS_NET_CHECK( (!has_h2) ||
                                 ( (framed.error !=
-                                   net::transport_error::none) &&
+                                   net::DTransportError::none) &&
                                   (framed.version ==
-                                   net::http_version::unknown) ),
+                                   net::DHttpVersion::unknown) ),
                                 "HTTP/2's preface to HTTP/1.1 fails") &&
              result;
     result = D_TESTS_NET_CHECK( (has_h3)
                                     ? ( (quick.error ==
-                                         net::transport_error::none) &&
+                                         net::DTransportError::none) &&
                                         (quick.version ==
-                                         net::http_version::http_1_1) )
+                                         net::DHttpVersion::http_1_1) )
                                     : (quick.error ==
-                                       net::transport_error::
+                                       net::DTransportError::
                                            unsupported_protocol),
                                 (has_h3)
                                     ? "http_3 in the clear is HTTP/1.1"

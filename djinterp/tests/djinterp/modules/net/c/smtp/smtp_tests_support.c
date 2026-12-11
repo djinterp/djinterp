@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         smtp_tests_support.c
+* djinterp [net]                                            smtp_tests_support.c
 *
 * Support for the SMTP kernel's tests.
 *   Scripted peers that say everything at once, expectations built as the
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // corresponding header
 // std
@@ -158,10 +158,14 @@ d_tests_smtp_open(
 }
 
 // servers
-/*
-d_tests_smtp_on_rcpt
-  Refuses recipients whose local part starts with "reject".
-*/
+/**
+ * @brief Refuses recipients whose local part starts with "reject".
+ *
+ * @param[in] _context    the inbox.
+ * @param[in] _session    the session's facts.
+ * @param[in] _recipient  the recipient.
+ * @return 550 for a recipient refused; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_smtp_on_rcpt(
@@ -178,10 +182,15 @@ d_tests_smtp_on_rcpt(
                     6u) == 0) ? 550u : 0u;
 }
 
-/*
-d_tests_smtp_on_message
-  Records a delivered message in the inbox.
-*/
+/**
+ * @brief Records a delivered message in the inbox.
+ *
+ * @param[in,out] _context  the inbox.
+ * @param[in]     _session  the session's facts.
+ * @param[in]     _data     the message.
+ * @param[in]     _length   its length.
+ * @return 0, always.
+ */
 static
 unsigned int
 d_tests_smtp_on_message(
@@ -192,9 +201,9 @@ d_tests_smtp_on_message(
 )
 {
     struct dj_tests_smtp_inbox* inbox = _context;
-    const size_t               kept  = (_length < sizeof(inbox->data) - 1u)
-                                           ? _length
-                                           : sizeof(inbox->data) - 1u;
+    const size_t                kept  = (_length < sizeof(inbox->data) - 1u)
+                                            ? _length
+                                            : sizeof(inbox->data) - 1u;
 
     inbox->messages   += 1;
     inbox->recipients  = _session->recipient_count;
@@ -219,10 +228,14 @@ d_tests_smtp_on_message(
     return 0u;
 }
 
-/*
-d_tests_smtp_on_auth
-  Accepts alice with the password s3cret.
-*/
+/**
+ * @brief Accepts alice with the password s3cret.
+ *
+ * @param[in] _context  the inbox.
+ * @param[in] _user     the user's name.
+ * @param[in] _secret   the password.
+ * @return true for alice with s3cret; false otherwise.
+ */
 static
 bool
 d_tests_smtp_on_auth(

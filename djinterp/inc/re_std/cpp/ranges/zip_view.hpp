@@ -28,11 +28,25 @@
 *
 *   INTERFACE ASSUMPTIONS: see ADAPTOR_ASSUMPTIONS.txt in this directory.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ranges::zip_view, part of re_std's <ranges>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/zip_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ZIP_VIEW_HPP
@@ -43,17 +57,17 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/tuple_get.hpp"
-#include "./view_interface.hpp"
-#include "../iterator/input_iterator_tag.hpp"
-#include "./ranges_access.hpp"
-#include "./iterator_t.hpp"
-#include "./range_reference_t.hpp"
-#include "./sentinel_t.hpp"
+#include "../type_traits/type_traits.hpp"        // remove_reference
+#include "../utility/utility.hpp"                // index_sequence, operator
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "../tuple/tuple.hpp"                    // tuple
+#include "../tuple/tuple_get.hpp"                // get
+#include "./view_interface.hpp"                  // view_interface
+#include "../iterator/input_iterator_tag.hpp"    // input_iterator_tag
+#include "./ranges_access.hpp"                   // begin, end
+#include "./iterator_t.hpp"                      // iterator_t
+#include "./range_reference_t.hpp"               // range_reference_t
+#include "./sentinel_t.hpp"                      // sentinel_t
 
 
 namespace re_std
@@ -67,33 +81,87 @@ namespace internal
     // zip_ops
     //   struct: lockstep operations over a tuple of component iterators.
     // Recursive rather than a fold expression, which would need C++17.
-    template<size_t Index, size_t Count>
+    template<size_t Index,
+             size_t Count>
     struct zip_ops
     {
-        template<typename Its, typename Sents>
-        static bool any_at_end(const Its& its, const Sents& sents)
+        /**
+         * @brief Tests whether any of the iterators from Index on has reached
+         *        its own sentinel.
+         *
+         * @note Any, not all: the zip ends with its shortest range.
+         *
+         * @param[in] _its  the tuple of iterators.
+         * @param[in] _sents  the tuple of sentinels, one for each.
+         * @return true when one of them is at its end.
+         */
+        template<typename Its,
+                 typename Sents>
+        static
+        bool any_at_end(
+            const Its&   _its,
+            const Sents& _sents
+        )
         {
             //   ANY, not all - see the header note.
-            return (re_std::get<Index>(its) == re_std::get<Index>(sents))
-                || zip_ops<Index + 1, Count>::any_at_end(its, sents);
+            return ( (re_std::get<Index>(_its) == re_std::get<Index>(_sents)) ||
+                     (zip_ops<Index + 1, Count>::any_at_end(_its,
+                                                            _sents)) );
         }
 
+        /**
+         * @brief Advances each of the iterators from Index on.
+         *
+         * @param[in,out] _its  the tuple of iterators.
+         */
         template<typename Its>
-        static void advance(Its& its)
+        static
+        void advance(
+            Its& _its
+        )
         {
-            ++re_std::get<Index>(its);
-            zip_ops<Index + 1, Count>::advance(its);
+            ++re_std::get<Index>(_its);
+            zip_ops<Index + 1, Count>::advance(_its);
+
+            return;
         }
     };
 
+    // zip_ops<Count, Count>
+    //   struct: the recursion's end: past the last iterator, nothing is left to
+    // do.
     template<size_t Count>
     struct zip_ops<Count, Count>
     {
-        template<typename Its, typename Sents>
-        static bool any_at_end(const Its&, const Sents&) { return false; }
+        /**
+         * @brief Ends the recursion: past the last iterator, none is at its
+         *        end.
+         *
+         * @return false.
+         */
+        template<typename Its,
+                 typename Sents>
+        static
+        bool any_at_end(
+            const Its&,
+            const Sents&
+        )
+        {
+            return false;
+        }
 
+        /**
+         * @brief Ends the recursion: past the last iterator, there is none to
+         *        advance.
+         */
         template<typename Its>
-        static void advance(Its&) { return; }
+        static
+        void advance(
+            Its&
+        )
+        {
+            return;
+        }
     };
 
 }  // internal
@@ -103,89 +171,349 @@ namespace internal
 template<typename... Views>
 class zip_view : public view_interface<zip_view<Views...> >
 {
-    typedef tuple<iterator_t<Views>...> _IterTuple;
-    typedef tuple<sentinel_t<Views>...> _SentTuple;
-    typedef internal::zip_ops<0, sizeof...(Views)> _Ops;
-    typedef make_index_sequence<sizeof...(Views)>  _Indices;
+private:
+    // iterator_tuple
+    //   type: a tuple of each range's iterator type.
+    typedef tuple<iterator_t<Views>...> iterator_tuple;
 
-    tuple<Views...> m_views;
+    // sentinel_tuple
+    //   type: a tuple of each range's sentinel type.
+    typedef tuple<sentinel_t<Views>...> sentinel_tuple;
 
-    template<size_t... I>
-    _IterTuple make_begin(index_sequence<I...>)
-    { return _IterTuple(ranges::begin(re_std::get<I>(m_views))...); }
+    // ops
+    //   type: the lockstep operations over the tuple of iterators.
+    typedef internal::zip_ops<0, sizeof...(Views)> ops;
 
-    template<size_t... I>
-    _SentTuple make_end(index_sequence<I...>)
-    { return _SentTuple(ranges::end(re_std::get<I>(m_views))...); }
+    // indices
+    //   type: the index sequence over the ranges.
+    typedef make_index_sequence<sizeof...(Views)> indices;
 
 public:
+    // sentinel
+    //   class: the zip_view's sentinel, which the iterator meets at the end.
     class sentinel
     {
-        _SentTuple m_ends;
     public:
-        sentinel() : m_ends() {}
-        explicit sentinel(const _SentTuple& ends) : m_ends(ends) {}
-        const _SentTuple& ends() const { return m_ends; }
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
+        sentinel()
+            : m_ends()
+        {}
+
+        /**
+         * @brief Constructs a sentinel holding each range's sentinel.
+         *
+         * @param[in] _ends  the tuple of sentinels.
+         */
+        explicit
+        sentinel(
+            const sentinel_tuple& _ends
+        )
+            : m_ends(_ends)
+        {}
+
+        /**
+         * @brief Returns the ranges' sentinels.
+         *
+         * @return a const reference to the tuple of sentinels.
+         */
+        const sentinel_tuple& ends() const
+        {
+            return m_ends;
+        }
+
+    private:
+        sentinel_tuple m_ends;
     };
 
+    // iterator
+    //   class: the zip_view's iterator.
     class iterator
     {
-        _IterTuple m_its;
-
-        template<size_t... I>
-        tuple<range_reference_t<Views>...> deref(index_sequence<I...>) const
-        { return tuple<range_reference_t<Views>...>(*re_std::get<I>(m_its)...); }
-
     public:
-        //   value_type and reference DIFFER - tuple of values versus tuple of
-        // references. Declaring both is what lets algorithms copy an element
-        // out while still writing through the iterator.
+        // value_type
+        //   type: a tuple of the ranges' value types. It differs from
+        // reference, a tuple of references: an algorithm can copy an element
+        // out, and write through one.
         typedef tuple<typename remove_reference<
                     range_reference_t<Views> >::type...> value_type;
-        typedef tuple<range_reference_t<Views>...>       reference;
-        typedef ptrdiff_t                                 difference_type;
-        typedef void                                      pointer;
-        typedef input_iterator_tag                        iterator_category;
 
-        iterator() : m_its() {}
-        explicit iterator(const _IterTuple& its) : m_its(its) {}
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef tuple<range_reference_t<Views>...> reference;
 
-        const _IterTuple& iters() const { return m_its; }
+        // difference_type
+        //   type: the signed distance between two iterators.
+        typedef ptrdiff_t difference_type;
 
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
+
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef input_iterator_tag iterator_category;
+
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
+        iterator()
+            : m_its()
+        {}
+
+        /**
+         * @brief Constructs an iterator at the ranges' positions in _its.
+         *
+         * @param[in] _its  the tuple of iterators, one a range.
+         */
+        explicit
+        iterator(
+            const iterator_tuple& _its
+        )
+            : m_its(_its)
+        {}
+
+        /**
+         * @brief Returns the ranges' iterators.
+         *
+         * @return a const reference to the tuple of iterators.
+         */
+        const iterator_tuple& iters() const
+        {
+            return m_its;
+        }
+
+        /**
+         * @brief Returns the ranges' current elements together.
+         *
+         * @return a tuple of a reference to each.
+         */
         reference operator*() const
-        { return deref(make_index_sequence<sizeof...(Views)>()); }
+        {
+            return m_deref(make_index_sequence<sizeof...(Views)>());
+        }
 
-        iterator& operator++() { _Ops::advance(m_its); return *this; }
-        iterator  operator++(int) { iterator t = *this; ++(*this); return t; }
+        /**
+         * @brief Advances each range's iterator.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
+        {
+            ops::advance(m_its);
 
-        //   HIDDEN FRIENDS, not namespace-scope templates. A non-member
-        // template taking `typename zip_view<Views...>::iterator` puts
-        // Views in a NON-DEDUCED context, so it can never be called - the
-        // first draft did exactly that and silently had no comparison
-        // operators at all. Defining them inside the class sidesteps
-        // deduction entirely and keeps them findable by ADL.
-        friend bool operator==(const iterator& a, const iterator& b)
-        { return a.m_its == b.m_its; }
-        friend bool operator!=(const iterator& a, const iterator& b)
-        { return !(a.m_its == b.m_its); }
+            return *this;
+        }
 
-        //   The shortest-range rule.
-        friend bool operator==(const iterator& it, const sentinel& s)
-        { return _Ops::any_at_end(it.m_its, s.ends()); }
-        friend bool operator==(const sentinel& s, const iterator& it)
-        { return _Ops::any_at_end(it.m_its, s.ends()); }
-        friend bool operator!=(const iterator& it, const sentinel& s)
-        { return !_Ops::any_at_end(it.m_its, s.ends()); }
-        friend bool operator!=(const sentinel& s, const iterator& it)
-        { return !_Ops::any_at_end(it.m_its, s.ends()); }
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
+        {
+            iterator t = *this;
+            ++(*this);
+
+            return t;
+        }
+
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @note The comparisons are friends defined in the class. A
+         *       namespace-scope template taking a zip_view<Views...>::iterator
+         *       could never deduce Views, so it would never be called; a friend
+         *       needs no deduction, and argument-dependent lookup finds it.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when both refer to the same position.
+         */
+        friend
+        bool operator==(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return _a.m_its == _b.m_its;
+        }
+
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _a  the iterator on the left.
+         * @param[in] _b  the iterator on the right.
+         * @return true when they refer to different positions.
+         */
+        friend
+        bool operator!=(
+            const iterator& _a,
+            const iterator& _b
+        )
+        {
+            return !(_a.m_its == _b.m_its);
+        }
+
+        /**
+         * @brief Tests whether the iterator has reached the sentinel: whether
+         *        any range is at its end, the zip ending with its shortest
+         *        range.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const iterator& _it,
+            const sentinel& _s
+        )
+        {
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
+        }
+
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend
+        bool operator==(
+            const sentinel& _s,
+            const iterator& _it
+        )
+        {
+            return ops::any_at_end(_it.m_its,
+                                   _s.ends());
+        }
+
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const iterator& _it,
+            const sentinel& _s
+        )
+        {
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
+        }
+
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend
+        bool operator!=(
+            const sentinel& _s,
+            const iterator& _it
+        )
+        {
+            return !ops::any_at_end(_it.m_its,
+                                    _s.ends());
+        }
+
+    private:
+        /**
+         * @brief Gives a tuple of the ranges' current elements, one per index
+         *        in the sequence.
+         *
+         * @return a tuple of a reference to each.
+         */
+        template<size_t... I>
+        tuple<range_reference_t<Views>...> m_deref(
+            index_sequence<I...>
+        ) const
+        {
+            return tuple<range_reference_t<Views>...>(
+                *re_std::get<I>(m_its)...);
+        }
+
+        iterator_tuple m_its;
     };
 
-    zip_view() : m_views() {}
-    explicit zip_view(Views... views)
-        : m_views(static_cast<Views&&>(views)...) {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    zip_view()
+        : m_views()
+    {}
 
-    iterator begin() { return iterator(make_begin(_Indices())); }
-    sentinel end()   { return sentinel(make_end(_Indices())); }
+    /**
+     * @brief Constructs the view that walks _views in lockstep.
+     *
+     * @param[in] _views  the views to zip, each moved in.
+     */
+    explicit
+    zip_view(
+        Views... _views
+    )
+        : m_views(static_cast<Views&&>(_views)...)
+    {}
+
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator at each range's first element.
+     */
+    iterator begin()
+    {
+        return iterator(m_make_begin(indices()));
+    }
+
+    /**
+     * @brief Returns a sentinel holding each range's end.
+     *
+     * @return the sentinel.
+     */
+    sentinel end()
+    {
+        return sentinel(m_make_end(indices()));
+    }
+
+private:
+    /**
+     * @brief Gives a tuple of the ranges' begins.
+     *
+     * @return the tuple of iterators.
+     */
+    template<size_t... I>
+    iterator_tuple m_make_begin(
+        index_sequence<I...>
+    )
+    {
+        return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...);
+    }
+
+    /**
+     * @brief Gives a tuple of the ranges' ends.
+     *
+     * @return the tuple of sentinels.
+     */
+    template<size_t... I>
+    sentinel_tuple m_make_end(
+        index_sequence<I...>
+    )
+    {
+        return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...);
+    }
+
+    tuple<Views...> m_views;
 };
 
 }  // ranges

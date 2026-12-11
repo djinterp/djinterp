@@ -14,11 +14,25 @@
 * make_optional(x) always yields optional of a value type, never
 * optional<const T&>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/make_optional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_MAKE_OPTIONAL_HPP
@@ -29,8 +43,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./optional.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "./optional.hpp"                  // optional
 
 
 namespace re_std
@@ -42,8 +56,7 @@ template<typename Type>
 RE_STD_CONSTEXPR optional<typename decay<Type>::type>
 make_optional(Type&& value)
 {
-    return optional<typename decay<Type>::type>(
-        static_cast<Type&&>(value));
+    return optional<typename decay<Type>::type>(static_cast<Type&&>(value));
 }
 
 // make_optional

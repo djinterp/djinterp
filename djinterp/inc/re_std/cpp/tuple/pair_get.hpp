@@ -27,11 +27,24 @@
 * this header expands to nothing — pair is still usable directly via
 * its .first / .second members.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/pair_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,11 +69,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../utility/pair.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/is_same.hpp"
+#include "../utility/pair.hpp"           // pair
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/is_same.hpp"    // is_same
 
 namespace re_std
 {
@@ -69,7 +82,7 @@ namespace re_std
 //==============================================================================
 // 1.  GET BY INDEX
 //==============================================================================
-// The index-based form uses ordinary function overloading on the
+// the index-based form uses ordinary function overloading on the
 // non-type template parameter via tag-dispatch through internal
 // helpers. The dispatch picks first vs. second based on I.
 

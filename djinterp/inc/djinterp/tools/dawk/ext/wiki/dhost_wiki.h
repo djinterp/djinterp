@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dhost_wiki.h
+* djinterp [tools]                                                  dhost_wiki.h
 *
 * The wiki extension: a wiki's pages, read and changed from awk.
 *   A page is opened from its file, or made from text, and named by a handle,
@@ -19,11 +19,31 @@
 * one page, a title's anchor; and the files of a directory, to find pages
 * and what a program makes pages from.
 *
+* HOW TO USE
+* ----------
+*   dawk installs it when -x names it, and a program calls the functions this
+* header lists:
+*     dawk -x wiki -f wiki_survey.awk wiki
+*   A host of its own makes the state, installs it into an interpreter it made,
+* and frees it after the run:
+*     struct dj_host_wiki* h = d_host_wiki_new();
+*     d_host_wiki_install(h, interp);
+*     d_host_wiki_free(h);
+*
+* OPTIONS
+* -------
+*   The dialect each page is read as, which wiki_open and wiki_new take after
+* the path; by default its file's.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -158,11 +178,33 @@ struct dj_host_wiki;
 //                                  matches
 //   wiki_exists(path)              1 for a file, 2 for a directory
 //   wiki_move(path, to)            a file renamed; never over another
-struct dj_host_wiki* d_host_wiki_new(void);
-void d_host_wiki_free(
+/**
+ * @brief Makes the wiki extension's state: no page open yet.
+ *
+ * @return the state; NULL when it cannot be allocated.
+ */
+struct dj_host_wiki*
+d_host_wiki_new(void);
+
+/**
+ * @brief Releases the wiki extension's state and every page it holds open.
+ *
+ * @param[in,out] _host  the state; NULL is accepted.
+ */
+void
+d_host_wiki_free(
     struct dj_host_wiki* _host
 );
-bool d_host_wiki_install(
+
+/**
+ * @brief Installs the wiki extension's host functions into an interpreter.
+ *
+ * @param[in,out] _host    the state the functions share.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
+bool
+d_host_wiki_install(
     struct dj_host_wiki*  _host,
     struct dj_awk_interp* _interp
 );

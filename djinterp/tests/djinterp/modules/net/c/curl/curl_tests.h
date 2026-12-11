@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 curl_tests.h
+* djinterp [net]                                                    curl_tests.h
 *
 * Tests of the libcurl binding, net/curl/curl.h: the HTTP version a transfer
 * asks for, and the one its response came in.
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -105,12 +105,26 @@ struct dj_tests_curl_peer
 // nothing left open, if it couldn't. d_tests_curl_peer_finish joins the
 // thread and closes the listener; it may be called on a peer that never
 // started.
+/**
+ * @brief Listens and starts the peer's thread, which takes one connection,
+ *        answers it, and waits for the client's close.
+ *
+ * @param[in,out] _peer       the peer.
+ * @param[in]     _speaks_h2  whether it answers in HTTP/2.
+ * @return true when started; false, with nothing left open, otherwise.
+ */
 bool
 d_tests_curl_peer_start(
     struct dj_tests_curl_peer* _peer,
     bool                       _speaks_h2
 );
 
+/**
+ * @brief Joins the peer's thread and closes its listener; a peer that never
+ *        started is accepted.
+ *
+ * @param[in,out] _peer  the peer.
+ */
 void
 d_tests_curl_peer_finish(
     struct dj_tests_curl_peer* _peer

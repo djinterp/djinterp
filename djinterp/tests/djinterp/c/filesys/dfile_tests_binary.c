@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                     dfile_tests_binary.c
+* djinterp [filesys]                                        dfile_tests_binary.c
 *
 *
 * path:      /tests/djinterp/c/filesys/dfile_tests_binary.c

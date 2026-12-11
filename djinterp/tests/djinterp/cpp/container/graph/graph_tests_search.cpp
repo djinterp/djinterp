@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               graph_tests_search.cpp
+* djinterp [container]                                    graph_tests_search.cpp
 *
 * The C++ graph suite, block "search": graph_traverse.hpp's searches and
 * reachability, graph_algo.hpp's order, cycles and components, and

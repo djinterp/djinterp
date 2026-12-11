@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                             smtp_tests.hpp
+* djinterp [net]                                                  smtp_tests.hpp
 *
 * Tests of the SMTP C++ facade, net/smtp/smtp.hpp, over a loopback server -
 * in plaintext, by STARTTLS and in TLS from the first byte - and over a
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/cpp/smtp/smtp_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SMTP_SMTP_TESTS_HPP
@@ -62,10 +62,19 @@ tests_smtp_tls_paths();
 bool
 tests_smtp_moves();
 #endif  // D_MOVE_ENABLED
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_smtp_spec();
 
-// the run's certificates removed, once DTest has run every test
+/**
+ * @brief Removes the run's certificates, once DTest has run every test.
+ */
 void
 tests_smtp_finish();
 

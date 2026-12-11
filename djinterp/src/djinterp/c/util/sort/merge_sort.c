@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                             merge_sort.c
+* djinterp [utility]                                                merge_sort.c
 *
 * TBA
 *
@@ -7,10 +7,9 @@
 * path:      /src/djinterp/c/util/sort/merge_sort.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.10
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/sort/merge_sort.h"  // corresponding header
-
 // std
 #include <string.h>  // memcpy
 // djinterp
@@ -79,11 +78,11 @@ d_merge_sort(
 )
 {
     enum dj_sort_status status;
-    size_t             required;
-    size_t             width;
-    void*              source;
-    void*              target;
-    void*              exchange;
+    size_t              required;
+    size_t              width;
+    void*               source;
+    void*               target;
+    void*               exchange;
 
     status = d_sort_verify(_base,
                            _count,

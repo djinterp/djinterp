@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                      wrap.h
+* djinterp [math]                                                         wrap.h
 *
 * One part of circular.h (S436): the wrapping into a turn, in radians and
 * in degrees.

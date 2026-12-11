@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                    path_span_tests_runner.c
+* djinterp [text]                                       path_span_tests_runner.c
 *
 * The runner for c/text/path_span.h: one module spec, the suite's own.
 *

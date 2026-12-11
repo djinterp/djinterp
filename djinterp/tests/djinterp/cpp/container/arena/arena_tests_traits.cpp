@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               arena_tests_traits.cpp
+* djinterp [container]                                    arena_tests_traits.cpp
 *
 * arena_traits.hpp: payload validation, link-policy detection and its two
 * extractors, node detection and extraction, arena detection and extraction,

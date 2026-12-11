@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                             cli_settings.h
+* djinterp [tools]                                                cli_settings.h
 *
 * The command-line kit's settings, on the knob-and-option pattern
 * (docs/djinterp/c/option/knob_and_option.html): a knob decides a setting's

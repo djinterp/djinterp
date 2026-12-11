@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                 test_constants_values.cpp
+* djinterp [math]                                      test_constants_values.cpp
 *
 *
 * path:      /tests/djinterp/modules/math/cpp/test_constants_values.cpp

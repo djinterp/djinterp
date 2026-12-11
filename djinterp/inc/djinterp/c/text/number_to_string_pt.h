@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                       number_to_string_pt.h
+* djinterp [text]                                          number_to_string_pt.h
 *
 * Portuguese number words: cardinals, ordinal words and abbreviated ordinals for
 * every signed 64-bit value.

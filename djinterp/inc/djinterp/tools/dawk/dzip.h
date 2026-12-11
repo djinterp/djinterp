@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dzip.h
+* djinterp [tools]                                                        dzip.h
 *
 * ZIP archives, read and rewritten.
 *   Enough of ZIP to change a few entries of a package and keep the rest as
@@ -17,11 +17,30 @@
 * ZIP, and when it can read and rewrite a package without a third-party
 * backend, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   An archive is opened, its entries read, some replaced or added, and the
+* whole saved:
+*     struct dj_zip* z = d_zip_open(path, problem, sizeof(problem));
+*     size_t i = d_zip_find(z, "word/document.xml");
+*     d_zip_read(z, i, &bytes, &length, problem, sizeof(problem));
+*     d_zip_replace(z, i, changed, changed_length);
+*     d_zip_save(z, path, problem, sizeof(problem));
+*     d_zip_free(z);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dzip.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -72,7 +91,7 @@ struct dj_zip;
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-// Every operation that can fail writes why into a caller's buffer of
+// every operation that can fail writes why into a caller's buffer of
 // `_capacity` bytes, which may be NULL when the reason is not wanted.
 
 // 2.1    Lifecycle
@@ -90,18 +109,22 @@ struct dj_zip;
  * @return the archive, or `NULL` when the file cannot be read, is not a ZIP
  *         archive, or uses a feature that is not read.
  */
-struct dj_zip* d_zip_open(
+struct dj_zip*
+d_zip_open(
     const char* _path,
     char*       _problem,
     size_t      _capacity
 );
+
 /**
  * @brief Makes an archive with no entries, to be filled with `d_zip_add`.
  *
  * @post   The caller releases the archive with `d_zip_free`.
  * @return the archive, or `NULL` when memory ran out.
  */
-struct dj_zip* d_zip_new(void);
+struct dj_zip*
+d_zip_new(void);
+
 /**
  * @brief Releases an archive, closing its file and discarding unsaved
  *        changes.
@@ -109,25 +132,53 @@ struct dj_zip* d_zip_new(void);
  * @param[in] _zip  the archive; may be `NULL`.
  * @post Every name and index obtained from it is invalid.
  */
-void d_zip_free(
+void
+d_zip_free(
     struct dj_zip* _zip
 );
 
 // 2.2    Entries
 //------------------------------------------------------------------------------
-// The entries keep the order the archive's directory gives them, with added
+// the entries keep the order the archive's directory gives them, with added
 // ones after; a name is the archive's own, `/` between its parts.
-size_t d_zip_count(
+/**
+ * @brief How many entries an archive holds: those its directory listed, and
+ *        those added since.
+ *
+ * @param[in] _zip  the archive.
+ * @return the count; 0 for a missing archive.
+ */
+size_t
+d_zip_count(
     const struct dj_zip* _zip
 );
-const char* d_zip_name(
+
+/**
+ * @brief An entry's name, as the archive spells it, `/` between its parts.
+ *
+ * @param[in] _zip    the archive.
+ * @param[in] _index  the entry's index.
+ * @return the name; NULL past the end.
+ */
+const char*
+d_zip_name(
     const struct dj_zip* _zip,
     size_t               _index
 );
-size_t d_zip_find(
+
+/**
+ * @brief An entry, by name.
+ *
+ * @param[in] _zip   the archive.
+ * @param[in] _name  the entry's name, as the archive spells it.
+ * @return the entry's index; D_ZIP_NONE when there is none.
+ */
+size_t
+d_zip_find(
     const struct dj_zip* _zip,
     const char*          _name
 );
+
 /**
  * @brief Reads one entry, as its replacement if it has one.
  *
@@ -143,7 +194,8 @@ size_t d_zip_find(
  * @return `true` when the entry was read and its checksum agreed; `false`
  *         otherwise, with `*_out_bytes` `NULL`.
  */
-bool d_zip_read(
+bool
+d_zip_read(
     struct dj_zip*  _zip,
     size_t          _index,
     unsigned char** _out_bytes,
@@ -164,12 +216,14 @@ bool d_zip_read(
  * @return `true` if the entry will be saved with these bytes; `false` if the
  *         index names no entry or memory ran out.
  */
-bool d_zip_replace(
+bool
+d_zip_replace(
     struct dj_zip*       _zip,
     size_t               _index,
     const unsigned char* _bytes,
     size_t               _length
 );
+
 /**
  * @brief Adds an entry after the others; the archive keeps a copy.
  *
@@ -180,12 +234,14 @@ bool d_zip_replace(
  * @return `true` if the entry was added; `false` if an entry has the name
  *         already, the name is empty, or memory ran out.
  */
-bool d_zip_add(
+bool
+d_zip_add(
     struct dj_zip*       _zip,
     const char*          _name,
     const unsigned char* _bytes,
     size_t               _length
 );
+
 /**
  * @brief Writes the archive, its changes included, to a file.
  *
@@ -202,7 +258,8 @@ bool d_zip_add(
  * @param[in]     _capacity  the size of `_problem`.
  * @return `true` if the archive was written; `false` otherwise.
  */
-bool d_zip_save(
+bool
+d_zip_save(
     struct dj_zip* _zip,
     const char*    _path,
     char*          _problem,
@@ -211,9 +268,19 @@ bool d_zip_save(
 
 // 2.4    Checksums
 //------------------------------------------------------------------------------
-// The IEEE 802.3 CRC-32 a ZIP entry carries: d_zip_crc32(0, ...) starts one,
+// the IEEE 802.3 CRC-32 a ZIP entry carries: d_zip_crc32(0, ...) starts one,
 // and passing a result back as `_crc` continues it over more bytes.
-unsigned long d_zip_crc32(
+/**
+ * @brief The IEEE 802.3 CRC-32 a ZIP entry carries, started or continued.
+ *
+ * @param[in] _crc     0 to start one, or a result to continue it over more
+ *                     bytes.
+ * @param[in] _bytes   the bytes.
+ * @param[in] _length  the length of `_bytes`, in bytes.
+ * @return the checksum.
+ */
+unsigned long
+d_zip_crc32(
     unsigned long        _crc,
     const unsigned char* _bytes,
     size_t               _length

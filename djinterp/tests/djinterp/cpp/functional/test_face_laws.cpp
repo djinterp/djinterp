@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                  test_face_laws.cpp
+* djinterp [functional]                                       test_face_laws.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp

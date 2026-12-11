@@ -16,11 +16,24 @@
 * references, no symbol is defined; callers must gate their use of
 * re_std::declval on RE_STD_LANG_HAS_RVALUE_REFERENCES.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::declval, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/declval.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_DECLVAL_HPP
@@ -31,7 +44,7 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "../type_traits/add_rvalue_reference.hpp"
+#include "../type_traits/add_rvalue_reference.hpp"  // add_rvalue_reference
 
 
 namespace re_std
@@ -43,8 +56,8 @@ namespace re_std
 
 // declval
 //   function: declared-only - never defined, never invokable. Used
-//   inside unevaluated operands to obtain a value of type T without
-//   requiring T to be default-constructible.
+// inside unevaluated operands to obtain a value of type T without
+// requiring T to be default-constructible.
 template<typename Type>
 typename add_rvalue_reference<Type>::type declval() noexcept;
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                           cli_common.cpp
+* djinterp [tools]                                                cli_common.cpp
 *
 * What the command line's sources share: sheets read and written back, rows
 * and values as a command line names them, and output.
@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -36,26 +36,31 @@
 #include <cctype>     // std::isdigit, std::isxdigit, std::tolower
 #include <cstddef>    // std::size_t
 #include <cstdio>     // std::snprintf
-#include <ctime>      // std::time, std::time_t, std::tm
 #include <cstring>    // std::strlen
+#include <ctime>      // std::time, std::time_t, std::tm
 #include <map>        // std::map
+#include <string>     // std::string, std::to_string
 #include <utility>    // std::move
+#include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // parse_wide
-#include <djinterp/tools/bitwisedom/cimport.hpp>  // looks_like_sheet,
-                                                   // import_code
-#include <djinterp/tools/bitwisedom/cli.hpp>  // window_sheet_of,
-                                                   // window_sheet_opens
-#include <djinterp/tools/bitwisedom/codegen.hpp>   // generate, standard_name
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_names
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet
-#include <djinterp/tools/bitwisedom/persist.hpp>   // save_sheet
-#include <djinterp/tools/bitwisedom/version.hpp>   // BITWISEDOM_PROGRAM
+#include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // parse_wide
+#include "../../../../../inc/djinterp/tools/bitwisedom/cimport.hpp"  // looks_like_sheet, import_code
+#include "../../../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // window_sheet_of, window_sheet_opens
+#include "../../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // generate, standard_name
+#include "../../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_names
+#include "../../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet
+#include "../../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // save_sheet
+#include "../../../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM
 // djinterp
-#include <djinterp/c/dtime.h>                       // d_localtime
-#include <djinterp/c/option/option_env.h>           // the djin's frame
-#include <djinterp/c/option/option_env_registry.h>  // the registry
-#include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // the knobs
+#include "../../../../../inc/djinterp/c/dtime.h"  // d_localtime
+#include "../../../../../inc/djinterp/c/option/option_env.h"  // the djin's frame
+#include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
+#include "../../../../../inc/djinterp/config/tools/bitwisedom/cfg_bitwisedom.h"  // the knobs
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // int32_t,
+                                                              // uint32_t,
+                                                              // INT64_MAX,
+                                                              // INT64_MIN
 
 
 namespace bitwisedom
@@ -106,8 +111,6 @@ errors_by_row(
  *
  * @param[in] _sink  the sink.
  * @param[in] _text  the text.
- *
- * text to a sink, when it has a writer and there is text.
  */
 void
 write_to(
@@ -134,9 +137,6 @@ write_to(
  * @param[in] _from  one word.
  * @param[in] _to    the other.
  * @return how many.
- *
- * the edits - a letter put in, taken out or changed - from one word to another,
- * as the parser's suggestions count them.
  */
 std::size_t
 distance(
@@ -268,11 +268,12 @@ digit_of(
 {
     const int lower = std::tolower(static_cast<unsigned char>(_digit));
     const int value = ( (lower >= '0') &&
-                        (lower <= '9') ) ? (lower - '0')
-                    : ( (lower >= 'a') &&
-                        (lower <= 'z') ) ? (lower - 'a' +
-                                                              10)
-                                                           : 99;
+                        (lower <= '9') )
+                          ? (lower - '0')
+                          : ( (lower >= 'a') &&
+                              (lower <= 'z') )
+                              ? (lower - 'a' + 10)
+                              : 99;
 
     return (value < _base) ? value : -1;
 }
@@ -388,9 +389,6 @@ digits_of(
  *
  * @param[in] _named  the rows.
  * @return the text.
- *
- * The rows a name is several rows' own name of, by their macro names, the first
- * three, as a usage error lists them.
  */
 std::string
 which_rows(
@@ -968,7 +966,8 @@ choice_of(
 
 /*
 word_list
-  Each word after the first after ", ", the last after " or ".
+  One pass, the joiner chosen by place: none before the first word, " or "
+before the last, ", " before the rest.
 */
 std::string
 word_list(
@@ -991,9 +990,9 @@ word_list(
 
 /*
 nearest
-  The word at the least edit distance, if that is no more than a third of the
-word's length (at least 1); failing that, the one word the mistyped one begins,
-as an abbreviation would; failing that, none.
+  One pass over the words: the least distance kept, the first winning a tie; and
+the words the mistyped one begins counted, since only a single such word is an
+answer.
 */
 std::string
 nearest(
@@ -1631,8 +1630,6 @@ struct DDjinFrame
  * @brief The one frame of the djin, made on its first use.
  *
  * @return the frame.
- *
- * The one frame, made on its first use.
  */
 DDjinFrame&
 djin()
@@ -1719,7 +1716,7 @@ register_djin()
 
 /*
 keys_setting
-  The djin's `keys` row, or the knob D_INTERNAL_BITWISEDOM_KEYS.
+  setting_of, over the `keys` row and the knob.
 */
 int
 keys_setting()
@@ -1730,7 +1727,7 @@ keys_setting()
 
 /*
 sheets_setting
-  The djin's `sheets` row, or the knob D_INTERNAL_BITWISEDOM_GUI_SHEETS.
+  setting_of, over the `sheets` row and the knob.
 */
 int
 sheets_setting()

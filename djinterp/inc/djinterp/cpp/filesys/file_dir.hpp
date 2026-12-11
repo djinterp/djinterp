@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                           file_dir.hpp
+* djinterp [filesys]                                                file_dir.hpp
 *
 * djinterp::DDirectory - an open directory you can walk with a range-for
 * (roadmap Phase 6).
@@ -97,6 +97,7 @@ TABLE OF CONTENTS
 #include "../../env/env.h"             // D_ENV_LANG_*
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint8_t, uint32_t
+
 
 NS_DJINTERP
 

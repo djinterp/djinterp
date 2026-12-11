@@ -2,8 +2,9 @@
 #*******************************************************************************
 # djinterp [ci]                                                   banner_tags.py
 #
-# Converts banners to the tag their path derives (ruled 2026.11.17): the
-# title line becomes "* djinterp [<language>][<module>]", the file's name on
+# Converts banners to the tag their path derives (ruled 2026.11.17, without
+# its language since decision 102 of 2026.12.11): the title line becomes
+# "* djinterp [<module>]", [core] for the framework's root, the file's name on
 # character 80, by check_style.py's own rule, so the two can never disagree.
 # Where a banner has one blank * line before path:, it gains the second.
 # Nothing else in a file changes: not its revised: date, not its line endings.
@@ -26,7 +27,7 @@
 # path:      /scripts/ci/banner_tags.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-#                                                            revised: 2026.11.18
+#                                                            revised: 2026.12.11
 #*******************************************************************************
 
 import argparse

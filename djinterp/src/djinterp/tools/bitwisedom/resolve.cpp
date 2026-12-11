@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              resolve.cpp
+* djinterp [tools]                                                   resolve.cpp
 *
 * Resolving a sheet: three passes over its rows.
 *   The first walks the tree and lays out what the tree alone decides -
@@ -14,22 +14,25 @@
 * path:      /src/djinterp/tools/bitwisedom/resolve.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.19
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <algorithm>  // std::find, std::stable_sort
 #include <cctype>     // std::isalnum, std::isalpha, std::isupper
+#include <cstddef>    // std::size_t
 #include <map>        // std::map
 #include <memory>     // std::unique_ptr
+#include <string>     // std::string
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cenv.hpp>  // DCEnv, run_directives
-#include <djinterp/tools/bitwisedom/expr.hpp>  // parse_expression, evaluate
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // DCEnv,
+                                                               // run_directives
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression, evaluate
 
 
 namespace bitwisedom
@@ -218,8 +221,6 @@ enum class DEvalState
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * "bit n" or "bits a..b", for messages.
  */
 std::string
 span_text(
@@ -635,9 +636,6 @@ private:
      *
      * @param[in,out] _target  the row.
      * @param[in]     _bits    the bits.
-     *
-     * a row's bits, within the sheet's width, and its value as an integer from
-     * them.
      */
     void m_settle(
         DResolvedRow& _target,
@@ -1747,8 +1745,6 @@ private:
 
     /**
      * @brief Gathers each group's value: the union of everything in it.
-     *
-     * a group's value is the union of everything in it.
      */
     void m_gather_groups()
     {
@@ -2249,7 +2245,8 @@ macro_body(
 
 /*
 is_identifier
-  A letter or an underscore, then letters, digits and underscores.
+  The first character checked alone; then every character, the first again among
+them, for a letter, a digit or an underscore.
 */
 bool
 is_identifier(

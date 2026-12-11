@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                shell.hpp
+* djinterp [tools]                                                     shell.hpp
 *
 * The window around the documents: its workspaces, its tool windows, the
 * zoom of each window, and the user's own preferences.

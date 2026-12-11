@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           ssh_tests_runner.c
+* djinterp [net]                                              ssh_tests_runner.c
 *
 * The runner for net's SSH client: options, then its one section,
 * d_tests_ssh, which opens its module and builds it call by call

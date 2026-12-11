@@ -23,11 +23,25 @@
 *     never routes through the deprecated std::uncaught_exception (which
 *     would surface -Wdeprecated-declarations at the call site).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::uncaught_exceptions and
+* re_std::uncaught_exception, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/uncaught_exceptions.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_EXCEPTION_UNCAUGHT_EXCEPTIONS_HPP
@@ -39,74 +53,97 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // uncaught_exceptions, uncaught_exception
 
 
 namespace re_std
 {
-
-    // ---- uncaught_exceptions (plural) -----------------------------------
+    // uncaught_exceptions, the plural
     #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
         // uncaught_exceptions
         //   function: using-declaration from std::uncaught_exceptions.
         using std::uncaught_exceptions;
 
-    #else // pre-C++17: boolean-precision back-port (always linkable)
+    #else  // before C++17: a back-port to a count of 0 or 1
 
-        // uncaught_exceptions
-        //   function: degraded back-port — collapses the count to 0/1.
-        //   Correct for "is any exception in flight?"; cannot recover
-        //   nested unwinding depth pre-C++17. RE_STD AHEAD OF STD: the
-        //   spelling is surfaced before std's C++17.
-        inline int uncaught_exceptions() RE_STD_NOEXCEPT
+        /**
+         * @brief Counts the exceptions in flight, as std::uncaught_exceptions
+         *        does from C++17, to 1 at most: a back-port that can say
+         *        whether any is in flight, but not how deep the unwinding
+         *        goes.
+         *
+         * @return 1 when an exception is in flight; 0 otherwise.
+         */
+        inline
+        int
+        uncaught_exceptions() RE_STD_NOEXCEPT
         {
             return std::uncaught_exception() ? 1 : 0;
         }
 
-    #endif // RE_STD_LANG_IS_CPP17_OR_HIGHER
+    #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-    // ---- uncaught_exception (singular) ----------------------------------
+    // uncaught_exception, the singular
     #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
-        // uncaught_exception
-        //   function: shim over the plural form. Used from C++17 onward so
-        //   re_std never routes through std::uncaught_exception (deprecated
-        //   in C++17, removed in C++20); also keeps the spelling alive for
-        //   pre-C++20 source compatibility.
-        inline bool uncaught_exception() RE_STD_NOEXCEPT
+        /**
+         * @brief Tells whether an exception is in flight, over the plural
+         *        form, so that re_std never calls std::uncaught_exception,
+         *        deprecated in C++17 and removed in C++20.
+         *
+         * @return true when an exception is in flight; false otherwise.
+         */
+        inline
+        bool
+        uncaught_exception() RE_STD_NOEXCEPT
         {
             return uncaught_exceptions() > 0;
         }
 
-    #else // C++98/11/14: std::uncaught_exception is present and not deprecated
+    #else  // C++98 to C++14: std::uncaught_exception, not yet deprecated
 
         // uncaught_exception
         //   function: using-declaration from std::uncaught_exception.
         using std::uncaught_exception;
 
-    #endif // RE_STD_LANG_IS_CPP17_OR_HIGHER
+    #endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 }  // re_std
-#else // freestanding: no exception machinery to query
+
+#else  // freestanding: no exception machinery to ask
 
 namespace re_std
 {
-    // uncaught_exceptions
-    //   function: degraded — no in-flight tracking available.
-    inline int uncaught_exceptions() RE_STD_NOEXCEPT
+
+    /**
+     * @brief Counts the exceptions in flight: none can be, without
+     *        exceptions.
+     *
+     * @return 0.
+     */
+    inline
+    int
+    uncaught_exceptions() RE_STD_NOEXCEPT
     {
         return 0;
     }
 
-    // uncaught_exception
-    //   function: degraded — always reports "none in flight".
-    inline bool uncaught_exception() RE_STD_NOEXCEPT
+    /**
+     * @brief Tells whether an exception is in flight: none can be, without
+     *        exceptions.
+     *
+     * @return false.
+     */
+    inline
+    bool
+    uncaught_exception() RE_STD_NOEXCEPT
     {
         return false;
     }
 
 }  // re_std
-#endif // RE_STD_HAS_EXCEPTIONS
+
+#endif  // RE_STD_HAS_EXCEPTIONS
 
 #endif  // RE_STD_EXCEPTION_UNCAUGHT_EXCEPTIONS_HPP

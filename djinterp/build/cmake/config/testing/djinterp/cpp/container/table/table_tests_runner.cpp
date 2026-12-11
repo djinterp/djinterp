@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               table_tests_runner.cpp
+* djinterp [container]                                    table_tests_runner.cpp
 *
 * Runner for the table suite (table_tests.hpp): defines DTEST_SPEC_MODE,
 * takes the suite's spec and hands it to DTest.

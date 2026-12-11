@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        lmtp_live_tests.cpp
+* djinterp [net]                                             lmtp_live_tests.cpp
 *
 * The test of the LMTP C++ facade against a real LMTP server, as the C
 * program c_net_lmtp_live_tests does: one session to each transport the
@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_live_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./lmtp_live_tests.hpp"  // corresponding header
 
@@ -48,11 +48,13 @@ namespace lmtp = ::djinterp::net::lmtp;
 
 NS_INTERNAL
 
-    /*
-    setting
-      An environment variable's value, or empty, through dstdlib.h's
-    d_getenv_dup, the same on every platform.
-    */
+    /**
+     * @brief An environment variable's value, or empty, through dstdlib.h's
+     *        d_getenv_dup, the same on every platform.
+     *
+     * @param[in] _name  the variable's name.
+     * @return the value; empty when it is unset.
+     */
     static
     std::string
     setting(
@@ -95,12 +97,12 @@ tests_lmtp_live()
     const std::string path    = internal::setting("DJINTERP_TEST_LMTP_SOCKET");
     const std::string host    = internal::setting("DJINTERP_TEST_LMTP_HOST");
     const std::string port    = internal::setting("DJINTERP_TEST_LMTP_PORT");
-    std::vector<lmtp::client_options> servers;
+    std::vector<lmtp::DClientOptions> servers;
 
     // a socket, and a host and port, each a server to try
     if (!path.empty())
     {
-        lmtp::client_options options;
+        lmtp::DClientOptions options;
 
         options.host  = path;
         options.local = true;
@@ -110,7 +112,7 @@ tests_lmtp_live()
     if ( (!host.empty()) &&
          (!port.empty()) )
     {
-        lmtp::client_options options;
+        lmtp::DClientOptions options;
 
         options.host = host;
         options.port = static_cast<unsigned int>(std::strtoul(port.c_str(),
@@ -130,7 +132,7 @@ tests_lmtp_live()
                                  "_PORT, name a server");
     }
 
-    lmtp::envelope envelope;
+    lmtp::DEnvelope envelope;
 
     envelope.sender = "djinterp-tests@example.org";
     envelope.recipients.push_back(accepts);
@@ -139,6 +141,7 @@ tests_lmtp_live()
                                        ? 3u
                                        : envelope.recipients.size();
 
+    // a mailbox that refuses at RCPT, where the environment names one
     if (!refuses.empty())
     {
         envelope.recipients.push_back(refuses);
@@ -148,6 +151,7 @@ tests_lmtp_live()
                                     ? 3u
                                     : envelope.recipients.size();
 
+    // a mailbox that refuses after the data, where the environment names one
     if (!full.empty())
     {
         envelope.recipients.push_back(full);
@@ -158,9 +162,9 @@ tests_lmtp_live()
     // one session to each server named
     for (std::size_t i = 0u; i < servers.size(); ++i)
     {
-        const lmtp::report_result sent =
+        const lmtp::DReportResult sent =
             lmtp::send(servers[i],
-                       lmtp::credentials(),
+                       lmtp::DCredentials(),
                        envelope,
                        "From: djinterp-tests@example.org\r\n"
                        "Subject: djinterp's C++ LMTP test\r\n\r\n"

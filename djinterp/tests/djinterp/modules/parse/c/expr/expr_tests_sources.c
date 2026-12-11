@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.expr]                                  expr_tests_sources.c
+* djinterp [parse.expr]                                     expr_tests_sources.c
 *
 * Expression core v2's C suite, block "sources": the default scanner, the
 * parse that waits at the end of its input, and the caller's scratch for the

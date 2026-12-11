@@ -41,19 +41,33 @@
 *     Local RE_STD_CONSTEXPR_CPP14 macro below; gated on
 *     RE_STD_LANG_IS_CPP14_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iterator_type and re_std::operator, part of
+* re_std's <iterator>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/reverse_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REVERSE_ITERATOR_HPP
 #define RE_STD_ITERATOR_REVERSE_ITERATOR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/iterator_traits.hpp"
+#include "../../config.hpp"       // RE_STD_* configuration
+#include "./iterator_traits.hpp"  // iterator_traits
 
 
 namespace re_std
@@ -100,7 +114,7 @@ public:
 
     RE_STD_CONSTEXPR_CPP14 reference operator*() const
     {
-        // Off-by-one: r.current points one past the logical element.
+        // off-by-one: r.current points one past the logical element.
         Iter _tmp = current;
         return *--_tmp;
     }
@@ -262,7 +276,7 @@ operator-(const reverse_iterator<Iter>& _x,
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // ---- make_reverse_iterator ----
-// Added in C++14 std; provided unconditionally on C++11+.
+// added in C++14 std; provided unconditionally on C++11+.
 
 template<typename Iter>
 RE_STD_CONSTEXPR reverse_iterator<Iter> make_reverse_iterator(Iter _it)

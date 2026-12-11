@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                        file_tests_link.c
+* djinterp [filesys]                                           file_tests_link.c
 *
 *   XIII. Links (file_link) - symbolic links. The whole section is compiled
 * out where the platform has no symbolic links at all (D_FILE_LINK_IS_AVAILABLE

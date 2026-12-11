@@ -43,15 +43,29 @@
 * chrono suffixes in C++14 and d / y in C++20, so this is a three-year
 * back-port for the first six and a nine-year one for the last two.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_CHRONO_CHRONO_LITERALS_HPP
-#define RE_STD_CHRONO_CHRONO_LITERALS_HPP 1
+#ifndef RE_STD_CHRONO_LITERALS_HPP
+#define RE_STD_CHRONO_LITERALS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -59,10 +73,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_typedefs.hpp"
-#include "../ratio/ratio.hpp"
-#include "../ratio/ratio_typedefs.hpp"
+#include "./duration.hpp"               // duration, rep
+#include "./duration_typedefs.hpp"      // hours, minutes, seconds, milliseconds
+#include "../ratio/ratio.hpp"           // ratio
+#include "../ratio/ratio_typedefs.hpp"  // milli, micro, nano
 
 
 namespace re_std
@@ -134,8 +148,7 @@ inline namespace chrono_literals
     //   function: milliseconds.
     RE_STD_CONSTEXPR chrono::milliseconds operator"" ms(unsigned long long _v)
     {
-        return chrono::milliseconds(
-            static_cast<chrono::milliseconds::rep>(_v));
+        return chrono::milliseconds(static_cast<chrono::milliseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, milli>
@@ -148,8 +161,7 @@ inline namespace chrono_literals
     //   function: microseconds.
     RE_STD_CONSTEXPR chrono::microseconds operator"" us(unsigned long long _v)
     {
-        return chrono::microseconds(
-            static_cast<chrono::microseconds::rep>(_v));
+        return chrono::microseconds(static_cast<chrono::microseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, micro>
@@ -162,8 +174,7 @@ inline namespace chrono_literals
     //   function: nanoseconds.
     RE_STD_CONSTEXPR chrono::nanoseconds operator"" ns(unsigned long long _v)
     {
-        return chrono::nanoseconds(
-            static_cast<chrono::nanoseconds::rep>(_v));
+        return chrono::nanoseconds(static_cast<chrono::nanoseconds::rep>(_v));
     }
 
     RE_STD_CONSTEXPR chrono::duration<long double, nano>
@@ -212,7 +223,7 @@ inline namespace chrono_literals
 
 namespace chrono
 {
-    // Reopened so that `using namespace re_std::chrono;` also brings the
+    // reopened so that `using namespace re_std::chrono;` also brings the
     // suffixes in, exactly as [time.syn] arranges for std::chrono.
     using namespace literals::chrono_literals;
 }
@@ -221,4 +232,4 @@ namespace chrono
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_CHRONO_CHRONO_LITERALS_HPP
+#endif  // RE_STD_CHRONO_LITERALS_HPP

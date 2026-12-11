@@ -23,11 +23,25 @@
 *   std added byteswap in C++23; re_std back-ports it to C++11 and is
 * constexpr from C++11, where std is constexpr from C++23.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::byteswap and re_std::U, part of re_std's
+* <bit>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/byteswap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -48,11 +62,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./bit_internal.hpp"
-#include "../type_traits/is_integral.hpp"
-#include "../type_traits/make_unsigned.hpp"
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "./bit_internal.hpp"                // bit_internal
+#include "../type_traits/is_integral.hpp"    // is_integral
+#include "../type_traits/make_unsigned.hpp"  // make_unsigned
+#include "../type_traits/enable_if.hpp"      // enable_if
+#include "../type_traits/remove_cv.hpp"      // remove_cv
 
 
 namespace re_std

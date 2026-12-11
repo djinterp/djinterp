@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                              memory_tests_allocator.cpp
+* djinterp [memory]                                   memory_tests_allocator.cpp
 *
 * The memory suite, block "allocator": pool_allocator.hpp's DNodePool, the
 * DPoolAllocator and DArenaAllocator over it and over an arena, and the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                           dstring_tests_compare.c
+* djinterp [core]                                        dstring_tests_compare.c
 *
 *   Unit tests for dj_string comparison functions:
 *     - d_string_compare

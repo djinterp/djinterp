@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                pdf_stream_tests_writer.c
+* djinterp [utility]                                   pdf_stream_tests_writer.c
 *
 *   The C tier's built-in PDF backend (pdf_builtin_writer.h), in DTest's C
 * face. Its table and options, then one scene, two pages of text in two

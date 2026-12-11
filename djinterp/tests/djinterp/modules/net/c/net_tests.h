@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  net_tests.h
+* djinterp [net]                                                     net_tests.h
 *
 * The tests of net's foundation, in DTest's C face.
 *   Declarations for the tests of net/net.h. The doubles they run against

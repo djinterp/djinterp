@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                                  color.h
+* djinterp [utility]                                                     color.h
 *
 * Umbrella header for the djinterp color module (C).
 *   Including this single header pulls in every color model, the shared
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/util/color/color.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -167,16 +167,14 @@ d_color_rgb_rotate_hue(
 
 /**
  * @brief CIEDE2000's hue-angle difference, h2' - h1' taken the short way round
- *        the
+ *        the circle, in degrees.
  *
  * @param[in] _h1    the first color's hue angle h1', in [0, 360).
  * @param[in] _h2    the second color's hue angle h2', in [0, 360).
  * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
  * @return the difference, in [-180, 180].
  *
- * circle, in degrees. 0 when either color is achromatic (C1'C2' = 0), whose
- *
- * hue is undefined.
+ * 0 when either color is achromatic (C1'C2' = 0), whose hue is undefined.
  */
 D_COLOR_FN
 float
@@ -202,18 +200,14 @@ d_internal_color_de_hue_delta(
 
 /**
  * @brief CIEDE2000's mean hue angle, taken on the short arc between the two.
- *        When
  *
  * @param[in] _h1    the first color's hue angle h1', in [0, 360).
  * @param[in] _h2    the second color's hue angle h2', in [0, 360).
  * @param[in] _c1c2  the product of the two adjusted chromas, C1'C2'.
  * @return the mean hue angle, in degrees.
  *
- * either color is achromatic it is the sum of the two angles, which is the
- *
- * other color's hue (or 0 when both are achromatic), as the formula
- *
- * specifies.
+ * When either color is achromatic it is the sum of the two angles, which is the
+ * other color's hue (or 0 when both are achromatic), as the formula specifies.
  */
 D_COLOR_FN
 float
@@ -259,17 +253,14 @@ d_internal_color_de_hue_weight(
 
 /**
  * @brief CIEDE2000's rotation term R_T = -sin(2 * dtheta) * R_C, which corrects
+ *        the interaction of chroma and hue differences in the blue region.
  *
  * @param[in] _h_mean        the mean hue angle, in degrees.
  * @param[in] _c_prime_mean  the mean adjusted chroma, (C1' + C2') / 2.
  * @return R_T.
  *
- * the interaction of chroma and hue differences in the blue region.
- *
  * R_C = 2 * sqrt(C'^7 / (C'^7 + 25^7)) is computed from the mean of the
- *
  * ADJUSTED chromas, C1' and C2'; the mean of the unadjusted chromas belongs
- *
  * only to G. Runtime-only.
  */
 D_COLOR_FN_RT
@@ -290,23 +281,17 @@ d_internal_color_de_rotation(
 
 /**
  * @brief CIEDE2000 perceptual color difference between two L*a*b* colors, with
- *        the
+ *        the parametric factors k_L = k_C = k_H = 1.
  *
  * @param[in] _lab1  first color.
  * @param[in] _lab2  second color.
  * @return the Delta E 2000 value (0 = identical; larger = more different).
  *
- * parametric factors k_L = k_C = k_H = 1. Symmetric in its arguments. The
- *
- * implementation follows Sharma, Wu and Dalal, "The CIEDE2000
- *
- * Color-Difference Formula: Implementation Notes, Supplementary Test Data,
- *
- * and Mathematical Observations", Color Research and Application 30(1),
- *
- * 2005, and reproduces that paper's 34 test pairs to four decimal places.
- *
- * Runtime-only (uses sqrt, atan2, sin, cos and exp).
+ * Symmetric in its arguments. The implementation follows Sharma, Wu and Dalal,
+ * "The CIEDE2000 Color-Difference Formula: Implementation Notes, Supplementary
+ * Test Data, and Mathematical Observations", Color Research and Application
+ * 30(1), 2005, and reproduces that paper's 34 test pairs to four decimal
+ * places. Runtime-only (uses sqrt, atan2, sin, cos and exp).
  */
 D_COLOR_FN_RT
 float
@@ -333,9 +318,9 @@ d_color_delta_e(
                             a2_prime) * 180.0f / D_COLOR_PI;
     float h_mean   = 0.0f;
     float l_dev    = 0.0f;
-    float d_l      = 0.0f;
-    float d_c      = 0.0f;
-    float d_h      = 0.0f;
+    float delta_l  = 0.0f;
+    float delta_c  = 0.0f;
+    float delta_h  = 0.0f;
 
     if (h1_prime < 0.0f)
     {
@@ -353,31 +338,32 @@ d_color_delta_e(
     l_dev  = (_lab1.l + _lab2.l) * 0.5f - 50.0f;
 
     // each difference over its weighting function S_L, S_C or S_H
-    d_l = (_lab2.l - _lab1.l) /
-          (1.0f + (0.015f * l_dev * l_dev) / sqrtf(20.0f + l_dev * l_dev));
-    d_c = (c2_prime - c1_prime) / (1.0f + 0.045f * c_prime_mean);
-    d_h = 2.0f * sqrtf(c1_prime * c2_prime) *
-          sinf(d_internal_color_de_hue_delta(h1_prime,
-                                             h2_prime,
-                                             c1_prime * c2_prime) *
-               D_COLOR_PI / 360.0f) /
-          (1.0f + 0.015f * c_prime_mean *
-                  d_internal_color_de_hue_weight(h_mean));
+    delta_l = (_lab2.l - _lab1.l) /
+              (1.0f + (0.015f * l_dev * l_dev) / sqrtf(20.0f + l_dev * l_dev));
+    delta_c = (c2_prime - c1_prime) / (1.0f + 0.045f * c_prime_mean);
+    delta_h = 2.0f * sqrtf(c1_prime * c2_prime) *
+              sinf(d_internal_color_de_hue_delta(h1_prime,
+                                                 h2_prime,
+                                                 c1_prime * c2_prime) *
+                   D_COLOR_PI / 360.0f) /
+              (1.0f + 0.015f * c_prime_mean *
+                      d_internal_color_de_hue_weight(h_mean));
 
-    return sqrtf(d_l * d_l + d_c * d_c + d_h * d_h +
+    return sqrtf(delta_l * delta_l + delta_c * delta_c + delta_h * delta_h +
                  d_internal_color_de_rotation(h_mean,
                                               c_prime_mean) *
-                     d_c * d_h);
+                     delta_c * delta_h);
 }
 
 /**
  * @brief CIEDE2000 difference between two linear RGB colors (converts to L*a*b*
+ *        first).
  *
  * @param[in] _rgb1  first color.
  * @param[in] _rgb2  second color.
  * @return the Delta E 2000 value.
  *
- * first). Runtime-only.
+ * Runtime-only.
  */
 D_COLOR_FN_RT
 float

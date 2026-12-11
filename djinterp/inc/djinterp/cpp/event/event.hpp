@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][event]                                                event.hpp
+* djinterp [event]                                                     event.hpp
 *
 *   The event system's umbrella: one include for all of it. Each header
 * carries its own traits and concepts (the former *_traits.hpp and

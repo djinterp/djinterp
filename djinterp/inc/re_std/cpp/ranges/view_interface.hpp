@@ -18,11 +18,25 @@
 *   - Inherits view_base publicly, opting derived classes into the
 *     default enable_view specialisation.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::view_interface, part of re_std's <ranges>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/view_interface.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -40,7 +54,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "./view_base.hpp"
+#include "../utility/declval.hpp"  // declval
+#include "./view_base.hpp"         // view_base
 
 
 namespace re_std
@@ -62,190 +77,237 @@ namespace re_std
 template<typename Derived>
 class view_interface : public view_base
 {
-private:
-    // derived (mutable)
-    //   function: CRTP downcast helper. Returns a reference to the
-    // most-derived object.
-    RE_STD_CONSTEXPR_CPP14 Derived&
-    derived()
-    RE_STD_NOEXCEPT
-    {
-        return static_cast<Derived&>(*this);
-    }
-
-    // derived (const)
-    //   function: const CRTP downcast helper.
-    RE_STD_CONSTEXPR Derived const&
-    derived() const
-    RE_STD_NOEXCEPT
-    {
-        return static_cast<Derived const&>(*this);
-    }
-
 public:
-    // empty
-    //   function: true iff begin() == end(). Available whenever the
-    // derived range supports forward-iterator comparison between its
-    // iterator and sentinel.
-    RE_STD_CONSTEXPR_CPP14 bool
-    empty()
+    /**
+     * @brief Tests whether the derived view is empty: whether its begin()
+     *        equals its end().
+     *
+     * @return true when the view has no elements.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    bool empty()
     {
-        return (derived().begin() == derived().end());
+        return (m_derived().begin() == m_derived().end());
     }
 
-    // empty (const)
-    //   function: const overload.
-    RE_STD_CONSTEXPR bool
-    empty() const
+    /**
+     * @brief Tests whether the derived view is empty: whether its begin()
+     *        equals its end().
+     *
+     * @return true when the view has no elements.
+     */
+    RE_STD_CONSTEXPR
+    bool empty() const
     {
-        return (derived().begin() == derived().end());
+        return (m_derived().begin() == m_derived().end());
     }
 
-    // operator bool
-    //   function: contextual conversion to bool. true iff the view
-    // contains at least one element. explicit on C++11+; on C++98
-    // the safe-bool idiom would be required, but view_interface is
-    // gated out on C++98 anyway.
+    /**
+     * @brief Tests whether the derived view has an element; explicit, so it
+     *        converts only in a condition.
+     *
+     * @return true when the view is not empty.
+     */
     RE_STD_CONSTEXPR_CPP14 explicit
     operator bool()
     {
         return !empty();
     }
 
-    // operator bool (const)
-    //   function: const overload.
+    /**
+     * @brief Tests whether the derived view has an element; explicit, so it
+     *        converts only in a condition.
+     *
+     * @return true when the view is not empty.
+     */
     RE_STD_CONSTEXPR explicit
     operator bool() const
     {
         return !empty();
     }
 
-    // size
-    //   function: end() - begin(). Available when the iterator type
-    // is sized_sentinel_for the sentinel (i.e. supports the
-    // arithmetic). Instantiation is lazy.
+    /**
+     * @brief Returns the derived view's end() minus its begin().
+     *
+     * @note A template on the derived class, so that it is checked only when
+     *       called: it exists where the sentinel can be subtracted from the
+     *       iterator.
+     *
+     * @return the element count.
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    size()
-        -> decltype(derived().end() - derived().begin())
+    auto size()
+        -> decltype(re_std::declval<Self&>().end() -
+                    re_std::declval<Self&>().begin())
     {
-        return (derived().end() - derived().begin());
+        return (m_derived().end() - m_derived().begin());
     }
 
-    // size (const)
-    //   function: const overload.
+    /**
+     * @brief Returns the derived view's end() minus its begin().
+     *
+     * @return the element count.
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(derived().end() - derived().begin())
+    auto size() const
+        -> decltype(re_std::declval<Self const&>().end() -
+                    re_std::declval<Self const&>().begin())
     {
-        return (derived().end() - derived().begin());
+        return (m_derived().end() - m_derived().begin());
     }
 
-    // front
-    //   function: *begin(). Precondition: !empty().
+    /**
+     * @brief Returns the derived view's first element. The view must not be
+     *        empty.
+     *
+     * @return *begin().
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    front()
-        -> decltype(*derived().begin())
+    auto front() -> decltype(*re_std::declval<Self&>().begin())
     {
-        return *(derived().begin());
+        return *(m_derived().begin());
     }
 
-    // front (const)
-    //   function: const overload.
+    /**
+     * @brief Returns the derived view's first element. The view must not be
+     *        empty.
+     *
+     * @return *begin().
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
-    auto
-    front() const
-        -> decltype(*derived().begin())
+    auto front() const -> decltype(*re_std::declval<Self const&>().begin())
     {
-        return *(derived().begin());
+        return *(m_derived().begin());
     }
 
-    // back
-    //   function: *(end() - 1). Requires the iterator type to be
-    // bidirectional and end() to be reachable / decrementable from.
-    // Precondition: !empty().
+    /**
+     * @brief Returns the derived view's last element. The view must not be
+     *        empty, and its end() must be an iterator that can step back.
+     *
+     * @return the element before end().
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    back()
-        -> decltype(*(--derived().end()))
+    auto back() -> decltype(*(--re_std::declval<Self&>().end()))
     {
-        auto it = derived().end();
+        auto it = m_derived().end();
         --it;
+
         return *it;
     }
 
-    // back (const)
-    //   function: const overload.
+    /**
+     * @brief Returns the derived view's last element. The view must not be
+     *        empty, and its end() must be an iterator that can step back.
+     *
+     * @return the element before end().
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    back() const
-        -> decltype(*(--derived().end()))
+    auto back() const -> decltype(*(--re_std::declval<Self const&>().end()))
     {
-        auto it = derived().end();
+        auto it = m_derived().end();
         --it;
+
         return *it;
     }
 
-    // operator[]
-    //   function: begin()[_n]. Requires random-access iteration on
-    // the derived range. Index is templated to allow either signed
-    // or unsigned indexing (matching the C++20 size_t / ptrdiff_t
-    // tolerance of subscript).
-    template<typename Index>
+    /**
+     * @brief Returns the derived view's element at _n, through a random-access
+     *        begin().
+     *
+     * @note The index is a template, so that a signed or an unsigned one
+     *       serves, as in C++20.
+     *
+     * @param[in] _n  the index, from 0.
+     * @return begin()[_n].
+     */
+    template<typename Index,
+             typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    operator[](Index _n)
-        -> decltype(derived().begin()[_n])
+    auto operator[](
+        Index _n
+    ) -> decltype(re_std::declval<Self&>().begin()[_n])
     {
-        return derived().begin()[_n];
+        return m_derived().begin()[_n];
     }
 
-    // operator[] (const)
-    //   function: const overload.
-    template<typename Index>
+    /**
+     * @brief Returns the derived view's element at _n, through a random-access
+     *        begin().
+     *
+     * @param[in] _n  the index, from 0.
+     * @return begin()[_n].
+     */
+    template<typename Index,
+             typename Self = Derived>
     RE_STD_CONSTEXPR
-    auto
-    operator[](Index _n) const
-        -> decltype(derived().begin()[_n])
+    auto operator[](
+        Index _n
+    ) const -> decltype(re_std::declval<Self const&>().begin()[_n])
     {
-        return derived().begin()[_n];
+        return m_derived().begin()[_n];
     }
 
-    // data
-    //   function: pointer to the underlying buffer. Available only
-    // when the derived range exposes a .data() member or its begin()
-    // is a raw pointer. The C++20 version constrains via
-    // contiguous_iterator; re_std defers that check to the lazy
-    // expansion of derived().begin() through re_std::to_address —
-    // which is supplied by <memory>, not gated here, so callers on
-    // a non-contiguous range will see the error at the to_address
-    // call site once <memory> is in the include set.
-    // note: a placeholder pointer-return path that uses &*begin() is
-    // intentionally NOT used because that traps on proxy iterators.
-    // Derived views with a meaningful .data() are expected to
-    // shadow this member directly.
+    /**
+     * @brief Returns the address of the derived view's first element, or a null
+     *        pointer if it is empty.
+     *
+     * @note It is meant for contiguous views; a view whose elements are not in
+     *       one block, or whose iterator gives proxies, should hide it with a
+     *       data() of its own.
+     *
+     * @return &*begin(), or a null pointer.
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR_CPP14
-    auto
-    data()
-        -> decltype(&(*derived().begin()))
+    auto data() -> decltype(&(*re_std::declval<Self&>().begin()))
     {
-        return (derived().begin() == derived().end())
-            ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
-            : &(*derived().begin());
+        return (m_derived().begin() == m_derived().end())
+            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
+            : &(*m_derived().begin());
     }
 
-    // data (const)
-    //   function: const overload.
+    /**
+     * @brief Returns the address of the derived view's first element, or a null
+     *        pointer if it is empty.
+     *
+     * @return &*begin(), or a null pointer.
+     */
+    template<typename Self = Derived>
     RE_STD_CONSTEXPR
-    auto
-    data() const
-        -> decltype(&(*derived().begin()))
+    auto data() const -> decltype(&(*re_std::declval<Self const&>().begin()))
     {
-        return (derived().begin() == derived().end())
-            ? static_cast<decltype(&(*derived().begin()))>(RE_STD_NULLPTR)
-            : &(*derived().begin());
+        return (m_derived().begin() == m_derived().end())
+            ? static_cast<decltype(&(*m_derived().begin()))>(RE_STD_NULLPTR)
+            : &(*m_derived().begin());
+    }
+
+private:
+    /**
+     * @brief Returns this object as the derived view it is the base of.
+     *
+     * @return a reference to the derived object.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    Derived& m_derived() RE_STD_NOEXCEPT
+    {
+        return static_cast<Derived&>(*this);
+    }
+
+    /**
+     * @brief Returns this object as the derived view it is the base of.
+     *
+     * @return a const reference to the derived object.
+     */
+    RE_STD_CONSTEXPR
+    Derived const& m_derived() const RE_STD_NOEXCEPT
+    {
+        return static_cast<Derived const&>(*this);
     }
 };
 

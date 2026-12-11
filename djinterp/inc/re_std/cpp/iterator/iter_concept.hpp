@@ -24,11 +24,25 @@
 *
 *   STD IS C++20; re_std IS C++11 (void_t-based detection).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/iter_concept.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_ITER_CONCEPT_HPP
@@ -39,8 +53,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, true_type
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std
@@ -81,7 +95,7 @@ namespace internal
     struct iter_concept_impl<Iter, false, true>
     { typedef typename iterator_traits<Iter>::iterator_category type; };
 
-    //   Neither: the traits are the primary template, so I describes itself
+    //   neither: the traits are the primary template, so I describes itself
     // and is required to model what it claims.  See the header note.
     template<typename Iter>
     struct iter_concept_impl<Iter, false, false>

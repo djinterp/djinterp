@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                            sqlite_table.hpp
+* djinterp [db]                                                 sqlite_table.hpp
 *
 * A table of an SQLite database held in memory: database_table over an
 * sqlite_connection, with what SQLite adds.
@@ -48,6 +48,7 @@ TABLE OF CONTENTS
 #include "../database_table.hpp"  // database_table, table_schema, sync_config
 #include "./sqlite.hpp"           // sqlite_connection, D_SQLITE_STRICT,
                                   // D_SQLITE_WITHOUT_ROWID
+
 
 NS_DJINTERP
 NS_DB

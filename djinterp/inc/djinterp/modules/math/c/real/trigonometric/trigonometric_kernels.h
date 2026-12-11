@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     trigonometric_kernels.h
+* djinterp [math]                                        trigonometric_kernels.h
 *
 * One part of elementary.h (S436): the long double kernels the circular
 * functions share: the digits of 2/pi, the reduction by pi/2, the sine and

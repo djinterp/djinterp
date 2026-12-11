@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_ties.c
+* djinterp [desc]                                                    desc_ties.c
 *
 *   desc's ties: what a session does with readings that mean different things
 * at one cost (DS5 A; DS6 A: a reading's penalty and the filler words it left

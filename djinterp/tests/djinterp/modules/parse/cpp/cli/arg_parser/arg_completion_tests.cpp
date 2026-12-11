@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse.cli]                             arg_completion_tests.cpp
+* djinterp [parse.cli]                                  arg_completion_tests.cpp
 *
 * The argument parser's C++ completion suite's sections.
 *   Every section is the module's own, as CLI11 writes no completion script:

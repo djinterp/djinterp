@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                          encode_options_tests_enums.cpp
+* djinterp [binary]                               encode_options_tests_enums.cpp
 *
 * The encode_options.hpp suite's tests of the serial parameter enums and the
 * default_* constants (section 1).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              memento_tests_traits.cpp
+* djinterp [paradigm]                                   memento_tests_traits.cpp
 *
 *   Feature gates (section 1) and the SFINAE capability-detection traits
 * (section 2): the internal has_*_method probes, the public is_*_capable

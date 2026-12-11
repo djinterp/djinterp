@@ -17,11 +17,24 @@
 *   - constexpr in std from C++20; re_std lifts to C++14.
 *   - Non-positive _n is a no-op that returns _last.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::shift_left, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/shift_left.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -39,9 +52,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../iterator/iterator_traits.hpp"
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 

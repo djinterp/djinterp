@@ -20,11 +20,25 @@
 * header is empty. Code that needs construct_at on C++98 must do the
 * placement-new directly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::construct_at, part of re_std's <memory>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/construct_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_CONSTRUCT_AT_HPP
@@ -36,12 +50,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     #if !RE_STD_HAS_HEADER_NEW
-        // Without <new>, placement-new is not declared. Skip the entire
+        // without <new>, placement-new is not declared. Skip the entire
         // body rather than emitting a hard error.
     #else
 
-        #include <new>
-        #include "re_std/cpp/utility/forward.hpp"
+        #include <new>                     // placement new
+        #include "../utility/forward.hpp"  // forward
 
 namespace re_std
 {
@@ -52,8 +66,8 @@ namespace re_std
 
 // construct_at
 //   function: in-place construct a T at _p, forwarding _args.
-//   Returns _p. constexpr only on C++20+ (placement-new in constexpr
-//   contexts is a C++20 feature).
+// Returns _p. constexpr only on C++20+ (placement-new in constexpr
+// contexts is a C++20 feature).
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename T, typename... Args>

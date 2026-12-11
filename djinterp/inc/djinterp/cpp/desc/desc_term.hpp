@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                             desc_term.hpp
+* djinterp [desc]                                                  desc_term.hpp
 *
 *   desc's terms in C++: DTerm, a view of a term of the intermediate form.
 *

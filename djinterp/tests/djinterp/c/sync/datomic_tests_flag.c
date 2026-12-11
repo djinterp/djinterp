@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                        datomic_tests_flag.c
+* djinterp [sync]                                           datomic_tests_flag.c
 *
 *
 * path:      /tests/djinterp/c/sync/datomic_tests_flag.c

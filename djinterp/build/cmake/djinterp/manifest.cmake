@@ -64,7 +64,7 @@
 #                      (library.cmake stops the configure otherwise).
 #     the banner tags  check_style.py and banner_tags.py read the
 #                      manifests' paths: a file in a declared module's
-#                      folder is tagged with its name, [c][net.http.http3].
+#                      folder is tagged with its name, [net.http.http3].
 #     the gate         scripts/ci/check_modules.py holds every manifest to
 #                      these rules on each push, before a configure does.
 #

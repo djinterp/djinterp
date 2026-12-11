@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         codec_tests_base64.c
+* djinterp [net]                                            codec_tests_base64.c
 *
 * Tests of codec_base64.h: RFC 4648's vectors in every variant,
 * the refusals of strict, unpadded and canonical decoding, PEM's whitespace,
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_base64.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -49,12 +49,17 @@ static const char* const D_TESTS_CODEC_BASE64_UNPADDED[] =
     (sizeof(D_TESTS_CODEC_BASE64_PLAIN) /                                      \
      sizeof(D_TESTS_CODEC_BASE64_PLAIN[0]))
 
-/*
-d_tests_codec_decodes
-  Whether `_text` decodes under `_flags` with `_expected` as the status and,
-when that is success, `_plain` as the octets; on a refusal, whether nothing
-was written.
-*/
+/**
+ * @brief Whether `_text` decodes under `_flags` with `_expected` as the status
+ *        and, when that is success, `_plain` as the octets; on a refusal,
+ *        whether nothing was written.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _flags     the codec's flags.
+ * @param[in] _expected  the status expected.
+ * @param[in] _plain     the octets expected on success.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_decodes(
@@ -66,9 +71,9 @@ d_tests_codec_decodes(
 {
     const struct dj_pack_text text       = { _text,
                                             strlen(_text) };
-    uint8_t                  out[64]    = { 0 };
-    uint8_t                  before[64] = { 0 };
-    size_t                   size       = 99;
+    uint8_t                   out[64]    = { 0 };
+    uint8_t                   before[64] = { 0 };
+    size_t                    size       = 99;
 
     memset(out,
            0xa5,
@@ -100,11 +105,15 @@ d_tests_codec_decodes(
                        sizeof(out)) == 0) );
 }
 
-/*
-d_tests_codec_encodes
-  Whether `_plain` encodes under `_flags` as exactly `_expected`, the length
-reported to match.
-*/
+/**
+ * @brief Whether `_plain` encodes under `_flags` as exactly `_expected`, the
+ *        length reported to match.
+ *
+ * @param[in] _plain     the octets.
+ * @param[in] _flags     the codec's flags.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_encodes(
@@ -115,8 +124,8 @@ d_tests_codec_encodes(
 {
     const struct dj_pack_bytes plain    = { _plain,
                                            strlen(_plain) };
-    char                      text[64] = { 0 };
-    size_t                    length   = 0;
+    char                       text[64] = { 0 };
+    size_t                     length   = 0;
 
     return ( (d_net_base64_encode(plain,
                                   _flags,
@@ -196,7 +205,7 @@ d_tests_codec_base64_strict(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const STRICT[] =
+    static const char* const STRICT[]   =
     {
         "Zm9", "Zm=v", "Z===", "====", "Zm9v!A==", "Zm 9v", "Zg==Zg==", "Zg"
     };
@@ -204,8 +213,8 @@ d_tests_codec_base64_strict(
     {
         "Z", "Zm9vY", "Zg=", "Zm9==", "Zg===", "Zm9v=", "Z=g"
     };
-    const char* const TEST   = "base64 refusals";
-    bool              result = true;
+    const char* const        TEST       = "base64 refusals";
+    bool                     result     = true;
 
     // each strict refusal
     for (size_t i = 0; i < sizeof(STRICT) / sizeof(STRICT[0]); ++i)
@@ -354,11 +363,14 @@ d_tests_codec_base64_blanks(
     return result;
 }
 
-/*
-d_tests_codec_alphabets_agree
-  Whether every six-bit value maps to a character and back under `_flags`,
-and `_last` is the character for 63.
-*/
+/**
+ * @brief Whether every six-bit value maps to a character and back under
+ *        `_flags`, and `_last` is the character for 63.
+ *
+ * @param[in] _flags  the codec's flags.
+ * @param[in] _last   the character expected for 63.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_alphabets_agree(
@@ -488,12 +500,14 @@ d_tests_codec_base64_lengths(
     return result;
 }
 
-/*
-d_tests_codec_too_small
-  Whether "foobar" is refused by an encode into 8 characters, its length still
-reported and `_out` left empty, and its encoding by a decode into 5 octets,
-its size still reported and `_out` otherwise as it was.
-*/
+/**
+ * @brief Whether "foobar" is refused by an encode into 8 characters, its length
+ *        still reported and `_out` left empty, and its encoding by a decode
+ *        into 5 octets, its size still reported and `_out` otherwise as it was.
+ *
+ * @param[out] _out  receives the text, terminated.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_too_small(
@@ -504,8 +518,8 @@ d_tests_codec_too_small(
                                          6 };
     const struct dj_pack_text  text   = { "Zm9vYmFy",
                                          8 };
-    size_t                    length = 0;
-    size_t                    size   = 0;
+    size_t                     length = 0;
+    size_t                     size   = 0;
 
     return ( (d_net_base64_encode(plain,
                                   0u,
@@ -526,11 +540,12 @@ d_tests_codec_too_small(
                      "ntouched") == 0) );
 }
 
-/*
-d_tests_codec_refusals
-  Whether an unknown flag, a NULL buffer with room, a NULL size, and text
-missing its characters are each refused.
-*/
+/**
+ * @brief Whether an unknown flag, a NULL buffer with room, a NULL size, and
+ *        text missing its characters are each refused.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_refusals(void)
@@ -541,8 +556,8 @@ d_tests_codec_refusals(void)
                                           8 };
     const struct dj_pack_text  missing = { NULL,
                                           4 };
-    char                      out[16] = { 0 };
-    size_t                    size    = 0;
+    char                       out[16] = { 0 };
+    size_t                     size    = 0;
 
     return ( (d_net_base64_encode(plain,
                                   0x80u,
@@ -584,15 +599,15 @@ d_tests_codec_base64_buffers(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST    = "base64 buffers";
+    const char* const          TEST    = "base64 buffers";
     const struct dj_pack_bytes plain   = { "foobar",
                                           6 };
     const struct dj_pack_text  text    = { "Zm9vYmFy",
                                           8 };
-    char                      out[16] = "untouched";
-    size_t                    length  = 0;
-    size_t                    size    = 0;
-    bool                      result  = true;
+    char                       out[16] = "untouched";
+    size_t                     length  = 0;
+    size_t                     size    = 0;
+    bool                       result  = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_base64_encode(plain,
@@ -624,11 +639,15 @@ d_tests_codec_base64_buffers(
     return result;
 }
 
-/*
-d_tests_codec_round_trips
-  Whether `_size` octets of `_data` encode under `_flags` and decode back,
-canonically, to themselves.
-*/
+/**
+ * @brief Whether `_size` octets of `_data` encode under `_flags` and decode
+ *        back, canonically, to themselves.
+ *
+ * @param[in] _data   the octets.
+ * @param[in] _size   how many.
+ * @param[in] _flags  the codec's flags.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_round_trips(
@@ -639,10 +658,10 @@ d_tests_codec_round_trips(
 {
     const struct dj_pack_bytes data      = { _data,
                                             _size };
-    char                      text[512] = { 0 };
-    uint8_t                   back[384] = { 0 };
-    size_t                    length    = 0;
-    size_t                    size      = 0;
+    char                       text[512] = { 0 };
+    uint8_t                    back[384] = { 0 };
+    size_t                     length    = 0;
+    size_t                     size      = 0;
 
     // the encoding, then the decoding of it
     if (d_net_base64_encode(data,
@@ -680,15 +699,15 @@ d_tests_codec_base64_round_trip(
     struct dj_test_suite* _suite
 )
 {
-    static const unsigned int FLAGS[] =
+    static const unsigned int FLAGS[]   =
     {
         D_NET_BASE64_STANDARD,
         D_NET_BASE64_UNPADDED,
         D_NET_BASE64_MODIFIED | D_NET_BASE64_UNPADDED
     };
-    const char* const TEST      = "base64 round trips";
-    uint8_t           data[300] = { 0 };
-    bool              result    = true;
+    const char* const         TEST      = "base64 round trips";
+    uint8_t                   data[300] = { 0 };
+    bool                      result    = true;
 
     // every octet value appears, in no simple order
     for (size_t i = 0; i < sizeof(data); ++i)

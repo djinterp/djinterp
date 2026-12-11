@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]             concurrency_strategy_tags_tests_iteration.cpp
+* djinterp [sync]                  concurrency_strategy_tags_tests_iteration.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/concurrency_strategy_tags_tests_iteration.cpp

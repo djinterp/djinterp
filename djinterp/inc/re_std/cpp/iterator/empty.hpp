@@ -9,11 +9,25 @@
 *
 * added in std C++17.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::empty, part of re_std's <iterator>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/empty.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_EMPTY_HPP
@@ -25,8 +39,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <initializer_list>
+    #include <cstddef>           // size_t
+    #include <initializer_list>  // initializer_list
 
 
 namespace re_std
@@ -38,7 +52,7 @@ RE_STD_CONSTEXPR auto empty(const C& _c) -> decltype(_c.empty())
     return _c.empty();
 }
 
-// Raw arrays are never empty (zero-extent is ill-formed).
+// raw arrays are never empty (zero-extent is ill-formed).
 template<typename T, std::size_t N>
 RE_STD_CONSTEXPR bool empty(const T (&)[N]) RE_STD_NOEXCEPT
 {

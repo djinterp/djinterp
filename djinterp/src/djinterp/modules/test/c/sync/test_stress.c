@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                          test_stress.c
+* djinterp [test.sync]                                             test_stress.c
 *
 * The stress runs of test_stress.h.
 *   Each run makes one block: the counts, a copy of a mix's kinds and their

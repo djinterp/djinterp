@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                 encode_tests_runner.cpp
+* djinterp [binary]                                      encode_tests_runner.cpp
 *
 * The runner for encode.hpp's suite.
 *   Defining DTEST_SPEC_MODE selects the suite header's spec-provider face (its

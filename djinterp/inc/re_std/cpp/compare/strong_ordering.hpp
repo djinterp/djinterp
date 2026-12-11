@@ -33,11 +33,25 @@
 * weak_ordering and partial_ordering require their complete types,
 * which this header includes.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::strong_ordering and re_std::internal, part
+* of re_std's <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/strong_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,9 +70,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./literal_zero_helper.hpp"
-#include "./partial_ordering.hpp"
-#include "./weak_ordering.hpp"
+#include "./literal_zero_helper.hpp"  // literal_zero_helper
+#include "./partial_ordering.hpp"     // partial_ordering, internal, _value_type
+#include "./weak_ordering.hpp"        // weak_ordering, internal, _value_type
 
 
 namespace re_std
@@ -134,9 +148,9 @@ public:
 #endif  // below C++17 they are inherited; see strong_ordering_values
 
     // ---------------------------------------------------------------
-    // Conversions to weaker categories
+    // conversions to weaker categories
     // ---------------------------------------------------------------
-    //   Per [cmp.strongord.conv]: strong_ordering converts to both
+    //   per [cmp.strongord.conv]: strong_ordering converts to both
     // weak_ordering and partial_ordering, preserving the ordering
     // state. The conversion is implicit.
 
@@ -159,7 +173,7 @@ public:
     }
 
     // ---------------------------------------------------------------
-    // Comparison vs literal 0
+    // comparison vs literal 0
     // ---------------------------------------------------------------
 
     friend RE_STD_CONSTEXPR bool
@@ -216,7 +230,7 @@ public:
         return (_v.m_value >= 0);
     }
 
-    // Reversed-direction overloads.
+    // reversed-direction overloads.
 
     friend RE_STD_CONSTEXPR bool
     operator==(

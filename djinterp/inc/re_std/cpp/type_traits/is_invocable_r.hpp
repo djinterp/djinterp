@@ -26,11 +26,25 @@
 *   DEPENDENCIES:
 *   is_invocable, invoke_result, is_void, is_convertible, integral_constant.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_invocable_r, part of re_std's
+* <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_invocable_r.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_INVOCABLE_R_HPP
@@ -42,13 +56,13 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./integral_constant.hpp"
-#include "./is_void.hpp"
-#include "./is_convertible.hpp"
-#include "./is_invocable.hpp"
-#include "./invoke_result.hpp"
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./integral_constant.hpp"  // integral_constant
+#include "./is_void.hpp"            // is_void
+#include "./is_convertible.hpp"     // is_convertible
+#include "./is_invocable.hpp"       // is_invocable
+#include "./invoke_result.hpp"      // invoke_result
 
 
 namespace re_std

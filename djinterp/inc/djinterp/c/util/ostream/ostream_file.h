@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                           ostream_file.h
+* djinterp [utility]                                              ostream_file.h
 *
 * A stream over a C library FILE*: one the caller opened and lends, or one
 * opened here and owned.

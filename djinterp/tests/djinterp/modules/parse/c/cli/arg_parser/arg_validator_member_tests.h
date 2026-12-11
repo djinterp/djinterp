@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                           arg_validator_member_tests.h
+* djinterp [parse.cli]                              arg_validator_member_tests.h
 *
 * The suite of CLI11's sets and mappings (arg_validator_extra.h, section 2):
 * IsMember, Transformer and CheckedTransformer over text and over types, with

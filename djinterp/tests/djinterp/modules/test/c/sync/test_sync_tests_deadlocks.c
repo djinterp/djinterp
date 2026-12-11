@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                            test_sync_tests_deadlocks.c
+* djinterp [test.sync]                               test_sync_tests_deadlocks.c
 *
 *   The tracker's tests report acquires and releases by hand, in an order
 * chosen, on one thread: the order is what is tested, and no lock is ever

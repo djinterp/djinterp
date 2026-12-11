@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                   desc_en.c
+* djinterp [desc]                                                      desc_en.c
 *
 *   desc's English, as code: what its tables cannot hold. The pack itself is
 * data (res/desc/en/, made C in desc_en_data.c): its profile, layout, forms

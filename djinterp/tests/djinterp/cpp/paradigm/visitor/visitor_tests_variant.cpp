@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             visitor_tests_variant.cpp
+* djinterp [paradigm]                                  visitor_tests_variant.cpp
 *
 *   Section V: the variant visitor.  The closed set again, but declared as a
 * type rather than as a class hierarchy - and with the exhaustiveness check

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                         crypto_selftest.c
+* djinterp [crypto]                                            crypto_selftest.c
 *
 *   The known-answer tests a provider passes before a context uses it
 * (crypto_internal.h, 1.3). They call the provider's own functions, not

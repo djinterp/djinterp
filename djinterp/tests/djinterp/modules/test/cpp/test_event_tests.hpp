@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                      test_event_tests.hpp
+* djinterp [test]                                           test_event_tests.hpp
 *
 *   Unit-test suite for test_event.hpp - the DTest event alphabet.  This header
 * is declarations + shared fixtures only; every test body lives in one of the

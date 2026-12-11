@@ -14,11 +14,24 @@
 *   - Implementation uses iter_swap-based sift-up; see header comment in
 *     pop_heap.hpp for the swap-vs-hole-walking trade-off.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::push_heap, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/push_heap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_PUSH_HEAP_HPP
@@ -27,9 +40,9 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../functional/less.hpp"
+#include "./iter_swap.hpp"                  // iter_swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../functional/less.hpp"           // less
 
 
 //==============================================================================
@@ -66,6 +79,7 @@ _push_heap_sift_up_(
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _hole);
         _hole = _parent;
     }
@@ -97,8 +111,7 @@ push_heap(
         return;
     }
 
-    _push_heap_sift_up_<RandomIt, _Diff, Compare>(
-        _first, _length - 1, _comp);
+    _push_heap_sift_up_<RandomIt, _Diff, Compare>(_first, _length - 1, _comp);
 }
 
 // push_heap (default operator<)

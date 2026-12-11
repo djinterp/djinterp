@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen.vparse]                                        peg.hpp
+* djinterp [parsegen.vparse]                                             peg.hpp
 *
 *   The PEG operator family, rebased onto the parse carrier.  run() consumes a
 * parse_state<char> (parsing from its offset) and follows the formal match-or-

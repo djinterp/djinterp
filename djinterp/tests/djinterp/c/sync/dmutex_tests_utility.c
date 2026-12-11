@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                      dmutex_tests_utility.c
+* djinterp [sync]                                         dmutex_tests_utility.c
 *
 *
 * path:      /tests/djinterp/c/sync/dmutex_tests_utility.c

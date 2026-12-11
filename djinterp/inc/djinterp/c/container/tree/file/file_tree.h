@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                            file_tree.h
+* djinterp [container]                                               file_tree.h
 *
 *   A file-system tree container built on the N-ary tree infrastructure.
 * Represents hierarchical directory structures with typed nodes (files,
@@ -103,6 +103,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint32_t,
                                                       // uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

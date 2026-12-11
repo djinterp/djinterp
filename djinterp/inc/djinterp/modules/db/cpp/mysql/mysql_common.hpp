@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                            mysql_common.hpp
+* djinterp [db]                                                 mysql_common.hpp
 *
 * djinterp MySQL-family common connection module:
 *   The connection MariaDB and Oracle's MySQL share, mysql_common_connection,
@@ -133,6 +133,7 @@ TABLE OF CONTENTS
                                                    // failure_kind
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
+
 
 NS_DJINTERP
 NS_DB

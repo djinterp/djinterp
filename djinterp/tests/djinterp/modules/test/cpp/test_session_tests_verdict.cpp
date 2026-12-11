@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_session_tests_verdict.cpp
+* djinterp [test]                                 test_session_tests_verdict.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_session_tests_verdict.cpp

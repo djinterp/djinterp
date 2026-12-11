@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                   graph_tests_runner.c
+* djinterp [container]                                      graph_tests_runner.c
 *
 * The runner for the graph family's suite: one module spec, the suite's own.
 *

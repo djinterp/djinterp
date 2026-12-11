@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                        node_probes_tests_answers.cpp
+* djinterp [container]                             node_probes_tests_answers.cpp
 *
 *   Every answer of node_probes.hpp's eight probes over the probe types,
 * 5540 answers.  The values were read from the three headers that held

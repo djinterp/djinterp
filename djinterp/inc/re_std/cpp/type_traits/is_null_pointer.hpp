@@ -16,11 +16,26 @@
 * trait is omitted entirely. Consumer code must gate on
 * RE_STD_LANG_IS_CPP11_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_null_pointer and
+* re_std::is_null_pointer_v, part of re_std's <type_traits>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_null_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,11 +57,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // nullptr_t
 // re_std
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./remove_cv.hpp"
+#include "./true_type.hpp"   // true_type
+#include "./false_type.hpp"  // false_type
+#include "./remove_cv.hpp"   // remove_cv
 
 
 namespace re_std

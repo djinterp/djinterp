@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][defaults]                                      dtest_defaults.h
+* djinterp [defaults]                                           dtest_defaults.h
 *
 * DTest's defaults, kept for a configuration not yet written.
 *   An empty shell for now: it holds nothing under its 64-bit floor, and no

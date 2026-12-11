@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                   desc_lr.c
+* djinterp [desc]                                                      desc_lr.c
 *
 *   desc's grammar as parsegen's, its expect lines declared, and its LR tables
 * and findings (desc_lr.h). A category is a rule; a construction a production

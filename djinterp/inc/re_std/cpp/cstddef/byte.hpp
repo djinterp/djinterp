@@ -50,11 +50,25 @@
 * re_std code non-portable in the other direction. The limitation is a
 * language ceiling, recorded as such in the coverage entry.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::byte, part of re_std's <cstddef>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstddef/byte.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_BYTE_HPP

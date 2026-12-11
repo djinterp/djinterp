@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 clex.cpp
+* djinterp [tools]                                                      clex.cpp
 *
 * C and C++ text as tokens: djinterp's scanners and literal decoder, behind
 * values that own their spelling.
@@ -12,23 +12,29 @@
 * path:      /src/djinterp/tools/bitwisedom/clex.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/clex.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/clex.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cctype>  // std::isdigit, std::isxdigit
-#include <vector>  // std::vector
+#include <cctype>       // std::isdigit, std::isxdigit
+#include <cstddef>      // std::size_t
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 // djinterp - C headers, without guards of their own
 extern "C"
 {
-#include "djinterp/modules/parse/c/lang/c/lex_c.h"      // d_lex_c_create
-#include "djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
-#include "djinterp/modules/parse/c/lex/lex_literal.h"   // d_lex_literal_decode
-
+#include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"  // d_lex_c_create
+#include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // d_lex_cpp_create
+#include "../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"  // d_lex_literal_decode
 }
+
+// re_std
+#include "../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 
 namespace bitwisedom
 {
@@ -142,8 +148,6 @@ listen(
  *
  * @param[in] _kind  the kind.
  * @return the class.
- *
- * a djinterp kind as the expander's class.
  */
 DCClass
 class_of(
@@ -211,8 +215,6 @@ lexer_for(
  * @param[in] _text  the spelling.
  * @param[in] _base  the base.
  * @return how many.
- *
- * how many characters of an integer's spelling are its base's prefix.
  */
 std::size_t
 prefix_length(
@@ -362,9 +364,9 @@ lex_c(
                   "bitwisedom");
 
     // offsets are the source's, which starts past a byte-order mark
-    const std::size_t skipped =
+    const std::size_t      skipped =
         static_cast<std::size_t>(source.text - _text.data());
-    struct dj_lexer*  lexer   =
+    struct dj_lexer* const lexer   =
         lexer_for(&source,
                   _level,
                   _comments ? D_LEX_OPT_EMIT_COMMENTS : D_LEX_OPT_NONE);
@@ -407,7 +409,7 @@ lex_c(
         made.end_line   = static_cast<int>(token.end_line);
         made.end_column = static_cast<int>(token.end_column);
 
-        const char* primary = d_token_spelling(token.kind);
+        const char* const primary = d_token_spelling(token.kind);
 
         // a punctuator, spelled as the lexer spells it
         if ( (made.kind == DCClass::punctuator) &&

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  circular.h
+* djinterp [math]                                                     circular.h
 *
 * The double family's reduction by pi/2 and the wrapping of an angle into
 * one turn (step 55, T4, ruling 15), the first part of the sine and

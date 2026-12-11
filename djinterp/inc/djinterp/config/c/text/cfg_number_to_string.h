@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                      cfg_number_to_string.h
+* djinterp [text]                                         cfg_number_to_string.h
 *
 * Configuration for numbers in words (c/text/number_to_string_*.h): each
 * module's default flags, and how a Latin abbreviated ordinal is written past

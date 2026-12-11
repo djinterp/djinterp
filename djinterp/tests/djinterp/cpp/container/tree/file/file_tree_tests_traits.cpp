@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           file_tree_tests_traits.cpp
+* djinterp [container]                                file_tree_tests_traits.cpp
 *
 *   file_tree_traits.hpp and file_tree_concepts.hpp: the method probes, the
 * payload traits and the concepts, on the file tree's core and on types that

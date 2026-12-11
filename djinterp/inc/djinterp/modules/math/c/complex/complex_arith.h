@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                             complex_arith.h
+* djinterp [math]                                                complex_arith.h
 *
 * One part of complex_number.h (S436): the complex types and their
 * arithmetic, every family.
@@ -64,6 +64,7 @@ TABLE OF CONTENTS
 #include "../real/power.h"                    // ours of hypot and pow
 #include "../real/trigonometric/tangent.h"    // ours of atan2;
                                               // d_internal_math_negative_*
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

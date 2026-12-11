@@ -31,11 +31,24 @@
 *     helper as shuffle (inlined here to avoid coupling the two
 *     headers).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::sample, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/sample.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -57,9 +70,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "../iterator/iterator_traits.hpp"
-#include "../iterator/input_iterator_tag.hpp"
-#include "../iterator/forward_iterator_tag.hpp"
+#include "../iterator/iterator_traits.hpp"       // iterator_traits
+#include "../iterator/input_iterator_tag.hpp"    // input_iterator_tag
+#include "../iterator/forward_iterator_tag.hpp"  // forward_iterator_tag
 
 
 namespace re_std
@@ -137,6 +150,7 @@ _sample_impl_(
     {
         _n = _remaining;
     }
+
     if (_n <= 0)
     {
         return _out;
@@ -153,6 +167,7 @@ _sample_impl_(
             ++_out;
             --_n;
         }
+
         ++_first;
         --_remaining;
     }
@@ -214,6 +229,7 @@ _sample_impl_(
         {
             _out[static_cast<Distance>(_pick)] = *_first;
         }
+
         ++_first;
     }
 

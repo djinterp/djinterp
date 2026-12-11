@@ -24,11 +24,26 @@
 *     present unconditionally and lazy-instantiated; they compile
 *     only when the underlying iterator supports them.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::basic_const_iterator,
+* re_std::iter_const_reference and re_std::iter_const_reference_t, part of
+* re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/basic_const_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -48,8 +63,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_reference, add_const,
+                                           // conditional, is_lvalue_reference
+#include "./iterator_traits.hpp"           // iterator_traits
 
 
 namespace re_std

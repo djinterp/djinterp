@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.compress]                       test_compress_tests_runner.c
+* djinterp [test.compress]                          test_compress_tests_runner.c
 *
 * The runner for DTest's C compression helpers' suite: one module spec, the
 * suite's own.

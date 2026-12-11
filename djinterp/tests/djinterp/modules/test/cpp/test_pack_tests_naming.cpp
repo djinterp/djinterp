@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                test_pack_tests_naming.cpp
+* djinterp [test]                                     test_pack_tests_naming.cpp
 *
 *   The pure string helpers of section I.  pack_doc_ext_helper maps a document
 * format to its extension.  pack_entry_name_helper derives the name the report

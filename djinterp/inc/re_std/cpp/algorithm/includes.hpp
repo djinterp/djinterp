@@ -13,11 +13,24 @@
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *   - Two overloads: default operator< and custom comparator.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::includes, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/includes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -71,16 +84,19 @@ includes(
             // range1 exhausted with elements remaining in range2
             return false;
         }
+
         if (*_first2 < *_first1)
         {
             // range2 has an element smaller than anything left in range1
             return false;
         }
+
         if (!(*_first1 < *_first2))
         {
             // equivalent: consume one from each
             ++_first2;
         }
+
         ++_first1;
     }
     return true;
@@ -109,14 +125,17 @@ includes(
         {
             return false;
         }
+
         if (_comp(*_first2, *_first1))
         {
             return false;
         }
+
         if (!_comp(*_first1, *_first2))
         {
             ++_first2;
         }
+
         ++_first1;
     }
     return true;

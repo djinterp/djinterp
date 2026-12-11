@@ -13,21 +13,36 @@
 * char16_t / char32_t from C++11, and u8string_view follows char8_t
 * from C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::string_view, re_std::wstring_view,
+* re_std::u16string_view and re_std::u32string_view, part of re_std's
+* <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/string_view_typedefs.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP
-#define RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP 1
+#ifndef RE_STD_STRING_VIEW_TYPEDEFS_HPP
+#define RE_STD_STRING_VIEW_TYPEDEFS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./basic_string_view.hpp"
+#include "./basic_string_view.hpp"  // basic_string_view
 
 
 namespace re_std
@@ -59,4 +74,4 @@ typedef basic_string_view<char8_t>   u8string_view;
 
 }  // re_std
 
-#endif  // RE_STD_STRING_VIEW_STRING_VIEW_TYPEDEFS_HPP
+#endif  // RE_STD_STRING_VIEW_TYPEDEFS_HPP

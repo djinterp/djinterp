@@ -12,24 +12,37 @@
 * deriving from re_std::exception is provided, storing the message in a
 * fixed internal buffer and exposing the const char* constructor only.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::logic_error, part of re_std's <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/logic_error.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_LOGIC_ERROR_HPP
 #define RE_STD_STDEXCEPTION_LOGIC_ERROR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../exception/exception.hpp"
+#include "../../config.hpp"            // RE_STD_* configuration
+#include "../exception/exception.hpp"  // exception
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // logic_error
 
 
 namespace re_std
@@ -47,7 +60,7 @@ namespace internal
 {
     // fixed_message
     //   class: non-allocating message holder used by the freestanding
-    //   <stdexcept> fallbacks. Copies up to capacity-1 chars; truncates.
+    // <stdexcept> fallbacks. Copies up to capacity-1 chars; truncates.
     class fixed_message
     {
     public:
@@ -61,6 +74,7 @@ namespace internal
                     m_buf[i] = _msg[i];
                 }
             }
+
             m_buf[i] = '\0';
         }
 
@@ -76,7 +90,7 @@ namespace internal
 }  // internal
     // logic_error
     //   class: standalone fallback deriving from re_std::exception.
-    //   Exposes the const char* constructor only (no <string> dependency).
+    // Exposes the const char* constructor only (no <string> dependency).
     class logic_error : public exception
     {
     public:

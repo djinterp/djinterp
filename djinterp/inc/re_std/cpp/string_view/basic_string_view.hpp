@@ -47,11 +47,26 @@
 * made from, and <stdexcept> (when available) for the out_of_range
 * thrown by at / substr / copy.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::basic_string_view, re_std::at,
+* re_std::remove_prefix and re_std::remove_suffix, part of re_std's
+* <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -70,19 +85,19 @@ TABLE OF CONTENTS
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // re_std
-#include "./char_traits.hpp"
-#include "../iterator/reverse_iterator.hpp"
+#include "./char_traits.hpp"  // char_traits, length, copy, compare
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 
 // std
-#include <cstddef>
-#include <string>
+#include <cstddef>  // size_t, ptrdiff_t
+#include <string>   // char_traits, basic_string
 
 #if defined(RE_STD_HAS_EXCEPTIONS) && RE_STD_HAS_EXCEPTIONS
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range
 #else
     // std
-    #include <cstdlib>
+    #include <cstdlib>  // abort
 #endif
 
 
@@ -219,9 +234,8 @@ public:
     //   function: back-port of the C++23 deletion — forbids
     // constructing a view from a null pointer literal. C++11 and up: C++98
     // has no null pointer type to overload on.
-    basic_string_view(
-        decltype(nullptr)
-    ) = delete;
+    basic_string_view(decltype(nullptr)
+                  ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // basic_string_view(const std::basic_string<CharT, Traits, Alloc>&)
@@ -329,6 +343,7 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::at");
         }
+
         return m_data[_pos];
     }
 
@@ -364,8 +379,8 @@ public:
         basic_string_view&  _other
     ) RE_STD_NOEXCEPT
     {
-        const_pointer  _td = m_data;
-        size_type      _ts = m_size;
+        const const_pointer _td = m_data;
+        const size_type     _ts = m_size;
         m_data = _other.m_data;
         m_size = _other.m_size;
         _other.m_data = _td;
@@ -391,11 +406,13 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::copy");
         }
+
         size_type _rlen = m_size - _pos;
         if (_count < _rlen)
         {
             _rlen = _count;
         }
+
         traits_type::copy(_dst, m_data + _pos, _rlen);
         return _rlen;
     }
@@ -412,11 +429,13 @@ public:
         {
             internal::sv_throw_out_of_range("re_std::basic_string_view::substr");
         }
+
         size_type _rlen = m_size - _pos;
         if (_count < _rlen)
         {
             _rlen = _count;
         }
+
         return basic_string_view(m_data + _pos, _rlen);
     }
 
@@ -428,11 +447,12 @@ public:
     ) const RE_STD_NOEXCEPT
     {
         size_type _rlen = m_size < _other.m_size ? m_size : _other.m_size;
-        int _r = traits_type::compare(m_data, _other.m_data, _rlen);
+        const int _r = traits_type::compare(m_data, _other.m_data, _rlen);
         if (_r != 0)
         {
             return _r;
         }
+
         if (m_size < _other.m_size) { return -1; }
         if (m_size > _other.m_size) { return  1; }
         return 0;
@@ -581,10 +601,12 @@ public:
         {
             return _pos <= m_size ? _pos : npos;
         }
+
         if (_pos >= m_size || _x.m_size > m_size - _pos)
         {
             return npos;
         }
+
         const size_type _last = m_size - _x.m_size;
         for (size_type _i = _pos; _i <= _last; ++_i)
         {
@@ -645,11 +667,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - _x.m_size;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::compare(m_data + (_i - 1), _x.m_data, _x.m_size) == 0)
@@ -670,11 +694,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::eq(m_data[_i - 1], _c))
@@ -766,11 +792,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) != 0)
@@ -878,11 +906,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (traits_type::find(_x.m_data, _x.m_size, m_data[_i - 1]) == 0)
@@ -903,11 +933,13 @@ public:
         {
             return npos;
         }
+
         size_type _start = m_size - 1;
         if (_start > _pos)
         {
             _start = _pos;
         }
+
         for (size_type _i = _start + 1; _i != 0; --_i)
         {
             if (!traits_type::eq(m_data[_i - 1], _c))
@@ -942,7 +974,7 @@ private:
     size_type      m_size;
 };
 
-// Out-of-class definition of npos for pre-C++17 (where a constexpr
+// out-of-class definition of npos for pre-C++17 (where a constexpr
 // static data member is not implicitly inline and may be odr-used).
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
 template<typename CharT,

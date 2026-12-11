@@ -10,11 +10,25 @@
 * C++11+, since the underlying machinery (the aliasing ctor) is
 * available on every C++11+ tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/reinterpret_pointer_cast.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_REINTERPRET_POINTER_CAST_HPP
@@ -25,8 +39,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./shared_ptr.hpp"     // shared_ptr
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std

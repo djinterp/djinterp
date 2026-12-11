@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                   t_expr_face_helpers.hpp
+* djinterp [math]                                        t_expr_face_helpers.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * sections 1 and 2: reporting a check, and the helpers the other parts share.

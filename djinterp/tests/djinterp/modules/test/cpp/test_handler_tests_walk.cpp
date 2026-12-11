@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_handler_tests_walk.cpp
+* djinterp [test]                                    test_handler_tests_walk.cpp
 *
 *   Section IV (walk) - run() and the private walk it drives.  A node's status
 * is authoritative; the walk reads it, fires the matching lifecycle events, and

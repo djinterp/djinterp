@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                               memory_tests_strategy.cpp
+* djinterp [memory]                                    memory_tests_strategy.cpp
 *
 * The memory suite, block "strategy": memory_strategy_common.hpp's detection
 * and classification, and memory_strategy.hpp's four strategies at run time.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                   dstring_tests.h
+* djinterp [core]                                                dstring_tests.h
 *
 * dstring.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   Two faces, chosen by DTEST_SPEC_MODE as in every C suite: the section

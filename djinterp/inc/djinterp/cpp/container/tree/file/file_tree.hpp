@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                        file_tree.hpp
+* djinterp [container]                                             file_tree.hpp
 *
 * File tree umbrella:
 *   The single public entry point.  Including this header pulls in the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                            dynload_sig.c
+* djinterp [dynload]                                               dynload_sig.c
 *
 *   A module's signature (dynload_sig.h): its strict reading, its
 * verification, its writing, and the versions it names.

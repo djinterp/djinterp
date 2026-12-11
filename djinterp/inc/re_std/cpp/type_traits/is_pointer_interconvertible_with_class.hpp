@@ -32,25 +32,39 @@
 * tell.  Clang shipped the two layout-compatibility TRAITS well before this
 * FUNCTION's builtin, so this arm is live on real compilers, not theoretical.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <type_traits> at once: it
+* includes each header of its folder, type_traits/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_pointer_interconvertible_with_class.hpp
 *                                  is_pointer_interconvertible_with_class.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS_HPP
 #define RE_STD_TYPE_TRAITS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./type_traits.hpp"
+#include "./type_traits.hpp"  // RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS
 
 
 // =============================================================================

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                           claude_tests.hpp
+* djinterp [net]                                                claude_tests.hpp
 *
 * Tests of the Claude clients, net/api/claude.hpp and claude_api.hpp, against
 * a loopback stand-in for the Messages and Message Batches APIs.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_API_CLAUDE_TESTS_HPP
@@ -37,6 +37,12 @@ tests_claude_stream();
 bool
 tests_claude_batches();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_claude_spec();
 

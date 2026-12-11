@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                            test_report_content.hpp
+* djinterp [test.output]                                 test_report_content.hpp
 *
 * What the report's content keys render.
 *   The content half of the report's layout-driven render: what a body_ref leaf

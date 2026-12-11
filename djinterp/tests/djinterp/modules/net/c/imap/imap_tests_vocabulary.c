@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                      imap_tests_vocabulary.c
+* djinterp [net]                                         imap_tests_vocabulary.c
 *
 * Tests of the IMAP kernel's vocabulary: its errors and backends, every
 * enumeration's names and lookups, and the states each command may be sent
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
@@ -29,9 +29,9 @@
 struct dj_tests_imap_error_case
 {
     enum dj_imap_error error;
-    const char*       name;
+    const char*        name;
     enum dj_net_error  net;
-    char              kind;
+    char               kind;
 };
 
 // dj_tests_imap_vocabulary
@@ -58,7 +58,7 @@ struct dj_tests_imap_command_rule
 {
     enum dj_imap_command first;
     enum dj_imap_command last;
-    unsigned            states;
+    unsigned             states;
 };
 
 /*
@@ -242,11 +242,13 @@ static const struct dj_tests_imap_command_rule RULES[] =
     { D_IMAP_COMMAND_CHECK,      D_IMAP_COMMAND_THREAD,  0x8u }
 };
 
-/*
-d_tests_imap_state_name
-  d_imap_state_name over an int, so that one table can hold every enumeration's
-name function.
-*/
+/**
+ * @brief d_imap_state_name over an int, so that one table can hold every
+ *        enumeration's name function.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_state_name(
@@ -256,10 +258,12 @@ d_tests_imap_state_name(
     return d_imap_state_name((enum dj_imap_state)_value);
 }
 
-/*
-d_tests_imap_security_name
-  d_imap_security_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_security_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_security_name(
@@ -269,10 +273,12 @@ d_tests_imap_security_name(
     return d_imap_security_name((enum dj_imap_security)_value);
 }
 
-/*
-d_tests_imap_backend_name
-  d_imap_backend_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_backend_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_backend_name(
@@ -282,10 +288,12 @@ d_tests_imap_backend_name(
     return d_imap_backend_name((enum dj_imap_backend)_value);
 }
 
-/*
-d_tests_imap_command_name
-  d_imap_command_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_command_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_command_name(
@@ -295,10 +303,12 @@ d_tests_imap_command_name(
     return d_imap_command_name((enum dj_imap_command)_value);
 }
 
-/*
-d_tests_imap_auth_name
-  d_imap_auth_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_auth_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_auth_name(
@@ -308,10 +318,12 @@ d_tests_imap_auth_name(
     return d_imap_auth_name((enum dj_imap_auth_mechanism)_value);
 }
 
-/*
-d_tests_imap_capability_name
-  d_imap_capability_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_capability_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_capability_name(
@@ -321,10 +333,12 @@ d_tests_imap_capability_name(
     return d_imap_capability_name((enum dj_imap_capability)_value);
 }
 
-/*
-d_tests_imap_condition_name
-  d_imap_condition_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_condition_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_condition_name(
@@ -334,10 +348,12 @@ d_tests_imap_condition_name(
     return d_imap_condition_name((enum dj_imap_condition)_value);
 }
 
-/*
-d_tests_imap_code_name
-  d_imap_code_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_code_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_code_name(
@@ -347,10 +363,12 @@ d_tests_imap_code_name(
     return d_imap_code_name((enum dj_imap_code)_value);
 }
 
-/*
-d_tests_imap_flag_name
-  d_imap_flag_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_flag_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_flag_name(
@@ -360,10 +378,13 @@ d_tests_imap_flag_name(
     return d_imap_flag_name((enum dj_imap_flag)_value);
 }
 
-/*
-d_tests_imap_attribute_name
-  d_imap_mailbox_attribute_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_mailbox_attribute_name over an int, as d_tests_imap_state_name
+ *        is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_attribute_name(
@@ -374,10 +395,12 @@ d_tests_imap_attribute_name(
                (enum dj_imap_mailbox_attribute)_value);
 }
 
-/*
-d_tests_imap_status_item_name
-  d_imap_status_item_name over an int, as d_tests_imap_state_name is.
-*/
+/**
+ * @brief d_imap_status_item_name over an int, as d_tests_imap_state_name is.
+ *
+ * @param[in] _value  the value.
+ * @return the value's name.
+ */
 static
 const char*
 d_tests_imap_status_item_name(
@@ -387,10 +410,12 @@ d_tests_imap_status_item_name(
     return d_imap_status_item_name((enum dj_imap_status_item)_value);
 }
 
-/*
-d_tests_imap_command_find
-  d_imap_command_from_name, its enumerator as an int.
-*/
+/**
+ * @brief d_imap_command_from_name, its enumerator as an int.
+ *
+ * @param[in] _name  the name.
+ * @return the value; its own "none" for a name not known.
+ */
 static
 int
 d_tests_imap_command_find(
@@ -400,10 +425,12 @@ d_tests_imap_command_find(
     return (int)d_imap_command_from_name(_name);
 }
 
-/*
-d_tests_imap_condition_find
-  d_imap_condition_from_name, its enumerator as an int.
-*/
+/**
+ * @brief d_imap_condition_from_name, its enumerator as an int.
+ *
+ * @param[in] _name  the name.
+ * @return the value; its own "none" for a name not known.
+ */
 static
 int
 d_tests_imap_condition_find(
@@ -413,10 +440,12 @@ d_tests_imap_condition_find(
     return (int)d_imap_condition_from_name(_name);
 }
 
-/*
-d_tests_imap_code_find
-  d_imap_code_from_name, its enumerator as an int.
-*/
+/**
+ * @brief d_imap_code_from_name, its enumerator as an int.
+ *
+ * @param[in] _name  the name.
+ * @return the value; its own "none" for a name not known.
+ */
 static
 int
 d_tests_imap_code_find(
@@ -426,10 +455,12 @@ d_tests_imap_code_find(
     return (int)d_imap_code_from_name(_name);
 }
 
-/*
-d_tests_imap_auth_find
-  d_imap_auth_from_name, as an int: the mechanism found, or -1.
-*/
+/**
+ * @brief d_imap_auth_from_name, as an int: the mechanism found, or -1.
+ *
+ * @param[in] _name  the name.
+ * @return the value; -1 for a name not known.
+ */
 static
 int
 d_tests_imap_auth_find(
@@ -444,10 +475,12 @@ d_tests_imap_auth_find(
                : -1;
 }
 
-/*
-d_tests_imap_capability_find
-  d_imap_capability_from_name, as an int: the capability found, or -1.
-*/
+/**
+ * @brief d_imap_capability_from_name, as an int: the capability found, or -1.
+ *
+ * @param[in] _name  the name.
+ * @return the value; -1 for a name not known.
+ */
 static
 int
 d_tests_imap_capability_find(
@@ -462,10 +495,12 @@ d_tests_imap_capability_find(
                : -1;
 }
 
-/*
-d_tests_imap_flag_find
-  d_imap_flag_from_name, as an int: the flag found, or -1.
-*/
+/**
+ * @brief d_imap_flag_from_name, as an int: the flag found, or -1.
+ *
+ * @param[in] _name  the name.
+ * @return the value; -1 for a name not known.
+ */
 static
 int
 d_tests_imap_flag_find(
@@ -480,10 +515,13 @@ d_tests_imap_flag_find(
                : -1;
 }
 
-/*
-d_tests_imap_attribute_find
-  d_imap_mailbox_attribute_from_name, as an int: the attribute found, or -1.
-*/
+/**
+ * @brief d_imap_mailbox_attribute_from_name, as an int: the attribute found, or
+ *        -1.
+ *
+ * @param[in] _name  the name.
+ * @return the value; -1 for a name not known.
+ */
 static
 int
 d_tests_imap_attribute_find(
@@ -498,10 +536,12 @@ d_tests_imap_attribute_find(
                : -1;
 }
 
-/*
-d_tests_imap_status_item_find
-  d_imap_status_item_from_name, as an int: the item found, or -1.
-*/
+/**
+ * @brief d_imap_status_item_from_name, as an int: the item found, or -1.
+ *
+ * @param[in] _name  the name.
+ * @return the value; -1 for a name not known.
+ */
 static
 int
 d_tests_imap_status_item_find(
@@ -559,11 +599,14 @@ static const struct dj_tests_imap_vocabulary VOCABULARIES[] =
       d_tests_imap_status_item_name, d_tests_imap_status_item_find }
 };
 
-/*
-d_tests_imap_lower
-  `_text`, ASCII letters folded to lower case, in `_buffer`, which holds 64
-octets; a longer text is cut short.
-*/
+/**
+ * @brief `_text`, ASCII letters folded to lower case, in `_buffer`, which holds
+ *        64 octets; a longer text is cut short.
+ *
+ * @param[in]  _text    the text.
+ * @param[out] _buffer  receives the text, folded; 64 octets.
+ * @return the folded text, over `_buffer`.
+ */
 static
 struct dj_pack_text
 d_tests_imap_lower(
@@ -590,11 +633,14 @@ d_tests_imap_lower(
                                  length);
 }
 
-/*
-d_tests_imap_vocabulary_check
-  One enumeration: every value's name, the lookup of each name as spelled
-and in lower case, and a value and a name outside it.
-*/
+/**
+ * @brief One enumeration: every value's name, the lookup of each name as
+ *        spelled and in lower case, and a value and a name outside it.
+ *
+ * @param[in]     _vocabulary  the enumeration.
+ * @param[in,out] _suite       the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_imap_vocabulary_check(
@@ -677,7 +723,7 @@ d_tests_imap_lookup_refusals(
 )
 {
     enum dj_imap_flag found  = D_IMAP_FLAG_SEEN;
-    bool             result = true;
+    bool              result = true;
 
     const bool refused =
         ( (d_tests_imap_auth_find(d_pack_text_from_cstr("login-command")) ==
@@ -699,8 +745,8 @@ d_tests_imap_lookup_refusals(
           (!d_imap_flag_from_name(d_pack_text_from_cstr("\\Seen"),
                                   NULL))                        &&
           (!d_imap_mailbox_attribute_from_name(
-               d_pack_text_from_cstr("\\Sent"),
-               NULL))                                           &&
+                d_pack_text_from_cstr("\\Sent"),
+                NULL))                                           &&
           (!d_imap_status_item_from_name(d_pack_text_from_cstr("SIZE"),
                                          NULL))                 &&
           (d_imap_flag_from_name(d_pack_text_from_cstr("$junk"),
@@ -719,10 +765,12 @@ d_tests_imap_lookup_refusals(
     return result;
 }
 
-/*
-d_tests_imap_message_is_own
-  Whether error `_index`'s message is a sentence unlike any other's.
-*/
+/**
+ * @brief Whether error `_index`'s message is a sentence unlike any other's.
+ *
+ * @param[in] _index  the error's index.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_imap_message_is_own(
@@ -824,15 +872,15 @@ d_tests_imap_backends(
 )
 {
     const enum dj_imap_backend fallback = d_imap_backend_default();
-    const bool                never    =
+    const bool                 never    =
         ( (!d_imap_backend_is_available(D_IMAP_BACKEND_NONE))  &&
           (!d_imap_backend_is_available(D_IMAP_BACKEND_VMIME)) &&
           (!d_imap_backend_is_available(
                 (enum dj_imap_backend)D_IMAP_BACKEND_COUNT)) );
-    const bool usable =
+    const bool                 usable   =
         ( (fallback == D_IMAP_BACKEND_NONE) ||
           (d_imap_backend_is_available(fallback)) );
-    bool result = true;
+    bool                       result   = true;
 
     result = D_TESTS_NET_ASSERT(never,
                                 "d_imap_backend_is_available",

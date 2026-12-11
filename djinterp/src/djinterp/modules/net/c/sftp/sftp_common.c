@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                sftp_common.c
+* djinterp [net]                                                   sftp_common.c
 *
 * Implementation of the SFTP vocabulary and codec declared in sftp_common.h.
 *   Every reader goes through dj_ssh_reader, whose failure is sticky, so each
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/sftp/sftp_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/sftp/sftp_common.h"  // corresponding header
 // std
@@ -363,7 +363,7 @@ d_sftp_read_attributes(
     }
 
     struct dj_sftp_attributes record = { 0u, 0u, 0u, 0u, 0u, 0u, 0u };
-    const bool               ok     =
+    const bool                ok     =
         ( (_attributes != NULL)                                  &&
           (d_ssh_read_uint32(_reader,
                              &record.flags))                     &&
@@ -409,7 +409,7 @@ d_sftp_write_attributes(
                                                      0u, 0u, 0u };
     const struct dj_sftp_attributes* const record = (_attributes) ? _attributes
                                                                  : &empty;
-    const uint32_t                        flags  = record->flags;
+    const uint32_t                         flags  = record->flags;
 
     // flags whose fields this writer cannot express
     if ((flags & ~ATTRIBUTE_FIELDS) != 0u)
@@ -716,13 +716,13 @@ d_sftp_read_status(
         return D_SFTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const unsigned char* message      = NULL;
-    const unsigned char* language     = NULL;
-    size_t               message_size = 0u;
+    const unsigned char* message       = NULL;
+    const unsigned char* language      = NULL;
+    size_t               message_size  = 0u;
     size_t               language_size = 0u;
-    uint32_t             code         = 0u;
-    bool                 ok           = d_ssh_read_uint32(_reader,
-                                                          &code);
+    uint32_t             code          = 0u;
+    bool                 ok            = d_ssh_read_uint32(_reader,
+                                                           &code);
 
     // the message, if present
     if ( (ok) &&

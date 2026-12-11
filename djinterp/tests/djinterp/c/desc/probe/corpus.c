@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                    corpus.c
+* djinterp [desc]                                                       corpus.c
 *
 *   A corpus of sentences against desc's English, each read and written back.
 * A line is a sentence; "#" a comment, "## title" a heading. For each sentence:

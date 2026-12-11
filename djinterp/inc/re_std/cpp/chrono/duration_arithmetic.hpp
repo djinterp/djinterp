@@ -33,11 +33,25 @@
 *
 *   CONSTEXPR: all of these are constexpr from C++11, matching std.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/duration_arithmetic.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -58,10 +72,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "./duration_common_type.hpp"
-#include "../type_traits/common_type.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "./duration.hpp"                  // duration, rep
+#include "./duration_common_type.hpp"      // common_type
+#include "../type_traits/common_type.hpp"  // common_type
+#include "../type_traits/enable_if.hpp"    // enable_if
 
 
 namespace re_std

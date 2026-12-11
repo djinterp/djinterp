@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                    file_tests_pipe.cpp
+* djinterp [filesys]                                         file_tests_pipe.cpp
 *
 *   XI. Process (file_pipe.hpp) - a child run through the shell with a pipe on
 * its input or output. Compiled out where the platform has no pipes.

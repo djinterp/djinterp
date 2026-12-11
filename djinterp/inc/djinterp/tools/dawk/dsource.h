@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dsource.h
+* djinterp [tools]                                                     dsource.h
 *
 * Pluggable record source:
 *   A record source replaces RS splitting.  The interpreter's main loop asks
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/dawk/dsource.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -58,14 +58,15 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The callback a source supplies, the callback that releases it, and the
+// the callback a source supplies, the callback that releases it, and the
 // descriptor an interpreter holds.
 
 // 1.1    Hook types
@@ -78,8 +79,8 @@ extern "C" {
 // comes first; the interpreter copies before returning to the loop.
 typedef bool
 (*dj_awk_fn_next_record)(void*        _user,
-                        const char** _out_text,
-                        size_t*      _out_length);
+                         const char** _out_text,
+                         size_t*      _out_length);
 
 // 1.1.2
 // dj_awk_fn_release_source
@@ -98,13 +99,13 @@ typedef void
 // silent reading is the one that hides a wiring bug.
 struct dj_awk_source
 {
-    void*                   user;         // opaque, passed to every callback
+    void*                    user;         // opaque, passed to every callback
     dj_awk_fn_next_record    next_record;  // yields the next record
     dj_awk_fn_release_source release;      // releases `user`; may be NULL
 };
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DSOURCE_H

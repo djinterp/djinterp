@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                                   rcu.hpp
+* djinterp [sync]                                                        rcu.hpp
 *
 * Read-Copy-Update (RCU) and epoch-based reclamation primitives.
 *   Building blocks for lock-free containers that use read-side critical

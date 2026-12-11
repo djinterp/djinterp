@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                 file_stat_tests_sa.cpp
+* djinterp [filesys]                                      file_stat_tests_sa.cpp
 *
 *   Unit tests for djinterp::DFileStatus (inc/djinterp/cpp/filesys/file_stat.hpp) and the
 * free queries over it - status, symlink_status, exists, is_regular_file,

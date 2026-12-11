@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                   dawk_host_tests_runner.c
+* djinterp [tools]                                      dawk_host_tests_runner.c
 *
 * The runner for dawk's host face: one module spec, the suite's own.
 *

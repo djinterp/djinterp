@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                             concurrency_strategy_tags.hpp
+* djinterp [sync]                                  concurrency_strategy_tags.hpp
 *
 * The concurrency-strategy tag types, and the concurrency-signature vocabulary
 * of the trait classification system.

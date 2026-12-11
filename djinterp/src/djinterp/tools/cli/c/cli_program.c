@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              cli_program.c
+* djinterp [tools]                                                 cli_program.c
 *
 * A command-line program as the kit runs it, declared in cli_program.h, and
 * the text helpers of cli_internal.h's section 2.
@@ -29,7 +29,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -40,7 +40,7 @@
 #include <stdio.h>    // snprintf, vsnprintf
 #include <stdlib.h>   // the hooks' malloc, realloc and free
 #include <string.h>   // memchr, memcpy, strchr, strcmp, strlen, strncmp,
-                      // strpbrk, strrchr
+                      // strpbrk
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
@@ -2044,8 +2044,8 @@ d_cli_internal_help_format(
     const struct dj_pack_text**  _word
 )
 {
-    size_t                     count  = 0u;
-    const struct dj_pack_text* values =
+    size_t                           count  = 0u;
+    const struct dj_pack_text* const values =
         d_arg_option_values(d_arg_command_option(_command,
                                                  "--format"),
                             &count);
@@ -2202,6 +2202,65 @@ d_cli_internal_completion_command(
                                       &watch);
 }
 
+/**
+ * @brief Adds `completion`, whose one operand is the shell.
+ *
+ * @param[in,out] _program  the program.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY.
+ */
+static
+int
+d_cli_internal_add_completion(
+    struct dj_cli_program* _program
+)
+{
+    _program->completion_command =
+        d_cli_program_add_command(_program,
+                                  NULL,
+                                  "completion",
+                                  "print a completion script for a shell",
+                                  d_cli_internal_completion_command,
+                                  NULL,
+                                  NULL);
+
+    struct dj_arg_option* const shell =
+        (_program->completion_command != NULL)
+        ? d_arg_command_add_option(_program->completion_command,
+                                   "SHELL",
+                                   "bash, zsh, fish or powershell")
+        : NULL;
+
+    // no memory
+    if (!shell)
+    {
+        return D_ARG_ERROR_OUT_OF_MEMORY;
+    }
+
+    d_arg_option_set_required(shell,
+                              true);
+
+    return D_ARG_OK;
+}
+
+#else
+
+/**
+ * @brief Where the parser writes no completion scripts: no `completion`.
+ *
+ * @param[in,out] _program  unused.
+ * @return D_ARG_OK.
+ */
+static
+int
+d_cli_internal_add_completion(
+    struct dj_cli_program* _program
+)
+{
+    (void)_program;
+
+    return D_ARG_OK;
+}
+
 #endif  // D_INTERNAL_ARG_PARSER_COMPLETION
 
 /**
@@ -2258,34 +2317,7 @@ d_cli_internal_standard_commands(
     d_arg_option_set_type_name(format,
                                "FORMAT");
 
-#if (D_INTERNAL_ARG_PARSER_COMPLETION == 1)
-    _program->completion_command =
-        d_cli_program_add_command(_program,
-                                  NULL,
-                                  "completion",
-                                  "print a completion script for a shell",
-                                  d_cli_internal_completion_command,
-                                  NULL,
-                                  NULL);
-
-    struct dj_arg_option* const shell =
-        (_program->completion_command != NULL)
-        ? d_arg_command_add_option(_program->completion_command,
-                                   "SHELL",
-                                   "bash, zsh, fish or powershell")
-        : NULL;
-
-    // no memory
-    if (!shell)
-    {
-        return D_ARG_ERROR_OUT_OF_MEMORY;
-    }
-
-    d_arg_option_set_required(shell,
-                              true);
-#endif  // D_INTERNAL_ARG_PARSER_COMPLETION
-
-    return D_ARG_OK;
+    return d_cli_internal_add_completion(_program);
 }
 
 
@@ -3432,6 +3464,63 @@ d_cli_internal_slash_as_help(
 
 #endif  // D_ENV_CLI_HELP_SLASH
 
+#if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
+
+/**
+ * @brief main's own arguments, as the runtime made them in the ANSI code
+ *        page: again in UTF-8, from the true command line; any others as
+ *        they are.
+ *
+ * @param[in,out] _program  the program, whose parser holds the copy.
+ * @param[in]     _argc     the arguments' count.
+ * @param[in]     _argv     the arguments.
+ * @return the arguments, converted or as they were.
+ */
+static
+const char* const*
+d_cli_internal_utf8_arguments(
+    struct dj_cli_program* _program,
+    int                    _argc,
+    const char* const*     _argv
+)
+{
+    // not main's: as they are
+    if (!d_cli_internal_main_arguments(_argc,
+                                       _argv))
+    {
+        return _argv;
+    }
+
+    return (const char* const*)d_arg_parser_ensure_utf8(_program->parser,
+                                                        (char**)_argv);
+}
+
+#else
+
+/**
+ * @brief Where no arguments are taken again: the arguments as they are.
+ *
+ * @param[in,out] _program  unused.
+ * @param[in]     _argc     unused.
+ * @param[in]     _argv     the arguments.
+ * @return `_argv`.
+ */
+static
+const char* const*
+d_cli_internal_utf8_arguments(
+    struct dj_cli_program* _program,
+    int                    _argc,
+    const char* const*     _argv
+)
+{
+    (void)_program;
+    (void)_argc;
+
+    return _argv;
+}
+
+#endif  // D_INTERNAL_ARG_PARSER_WIDE_ARGV
+
 /**
  * @brief The arguments to parse: main's own taken again from the true
  *        command line on Windows, and, where `/?` asks for help, a copy of
@@ -3455,17 +3544,9 @@ d_cli_internal_arguments(
     const char* const*     _argv
 )
 {
-    const char* const* argv = _argv;
-
-#if (D_INTERNAL_ARG_PARSER_WIDE_ARGV == 1)
-    // main's, as the runtime made them in the ANSI code page: again in UTF-8
-    if (d_cli_internal_main_arguments(_argc,
-                                      _argv))
-    {
-        argv = (const char* const*)d_arg_parser_ensure_utf8(_program->parser,
-                                                            (char**)_argv);
-    }
-#endif
+    const char* const* const argv = d_cli_internal_utf8_arguments(_program,
+                                                                   _argc,
+                                                                   _argv);
 
 #if (D_ENV_CLI_HELP_SLASH == 1)
     return (d_cli_internal_asks_slash(_argc,
@@ -3475,9 +3556,6 @@ d_cli_internal_arguments(
                                           argv)
            : argv;
 #else
-    (void)_program;
-    (void)_argc;
-
     return argv;
 #endif
 }
@@ -4060,8 +4138,8 @@ d_cli_internal_ending(
 
 /**
  * @brief The name a program that could not be made goes by: its parser's,
- *        or, where the parser has none, the last part of `argv[0]`, less
- *        any `.exe`, as the grammar names a program.
+ *        or, where the parser has none, the last part of `argv[0]`; on
+ *        Windows less any `.exe`, as the grammar names a program.
  *
  * @param[in]  _program  the program.
  * @param[in]  _argc     the argument count.
@@ -4087,27 +4165,13 @@ d_cli_internal_unmade_name(
          (_argv != NULL)       &&
          (_argv[0] != NULL) )
     {
-        const char* const slash = strrchr(_argv[0],
-                                          '/');
-        const char* const back  = strrchr(_argv[0],
-                                          '\\');
-        const char* const last  = ( (back != NULL) &&
-                                    ( (slash == NULL) ||
-                                      (back > slash) ) ) ? back : slash;
+        const char* const last = d_cli_internal_directory_end(_argv[0]);
 
         name = (last != NULL) ? (last + 1) : _argv[0];
     }
 
     name     = (name != NULL) ? name : "";
-    *_length = strlen(name);
-
-    // less any .exe
-    if ( (*_length > 4u) &&
-         (strcmp(name + *_length - 4u,
-                 ".exe") == 0) )
-    {
-        *_length -= 4u;
-    }
+    *_length = d_cli_internal_stem_length(name);
 
     return name;
 }

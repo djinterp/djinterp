@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                     accumulator_tests_primitive.cpp
+* djinterp [functional]                          accumulator_tests_primitive.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_primitive.cpp

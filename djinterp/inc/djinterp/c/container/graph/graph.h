@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                                graph.h
+* djinterp [container]                                                   graph.h
 *
 *   A `dj_graph` is a general graph: vertices joined by edges, each vertex and
 * each edge carrying a payload of a size fixed when the graph is made (none at

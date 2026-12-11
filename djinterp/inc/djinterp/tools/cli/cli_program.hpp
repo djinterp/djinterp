@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                          cli_program.hpp
+* djinterp [tools]                                               cli_program.hpp
 *
 * The command-line kit's C++ face: the program.
 *   `cli::program` is a dj_cli_program over the parser it is. It derives from
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/tools/cli/cli_program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -95,20 +95,21 @@ TABLE OF CONTENTS
 #define DJINTERP_TOOLS_CLI_PROGRAM_HPP 1
 
 // std
-#include <cstddef>    // std::size_t
 #include <exception>  // std::exception
 #include <ostream>    // std::ostream
 #include <string>     // std::string
 // djinterp
-#include "../../cpp/djinterp.hpp"                         // framework root
+#include "../../cpp/djinterp.hpp"                     // framework root
 #include "../../c/util/sink_common.h"                 // dj_pack_sink
-#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser, command,
-                                                      // DCString, text, guard
-#include "./c/cli_plugin.h"  // dj_cli_plugin_host,
+#include "../../modules/parse/cpp/cli/arg_parser/arg_parser.hpp"  // DArgParser,
+                                                                  // command,
+                                                                  // DCString,
+                                                                  // text, guard
+#include "./c/cli_plugin.h"                           // dj_cli_plugin_host,
                                                       // the plugin calls
-#include "./c/cli_program.h"  // dj_cli_program,
+#include "./c/cli_program.h"                          // dj_cli_program,
                                                       // D_CLI_BUILD_INIT
-#include "./cli_io.hpp"  // DStream
+#include "./cli_io.hpp"                               // DStream
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

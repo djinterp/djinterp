@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                      timer_tests_timer.c
+* djinterp [utility]                                         timer_tests_timer.c
 *
 * The timer suite, block "timer": timer.h's two timers, each test once per
 * width, with the tests' own readings; and the default clocks.

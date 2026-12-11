@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                     graph_tests_algo.c
+* djinterp [container]                                        graph_tests_algo.c
 *
 * The graph suite, block "algo": graph_algo.h's topological order, its
 * cycle tests and finder, and its connected and strong components, over the

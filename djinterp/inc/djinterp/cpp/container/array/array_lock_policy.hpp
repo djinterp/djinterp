@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                array_lock_policy.hpp
+* djinterp [container]                                     array_lock_policy.hpp
 *
 * The lock policy of the concurrent arrays.
 *   DThreadsafeArray and DCowArray read their lock policy from their options

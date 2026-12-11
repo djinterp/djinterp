@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        for_each_pair64.h
+* djinterp [utility]                                           for_each_pair64.h
 *
 * TBA
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                         tls_tests_main.cpp
+* djinterp [net]                                              tls_tests_main.cpp
 *
 * Runs the TLS layer's tests; without an engine, or a 64-bit integer type,
 * there are none, and it says so.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./tls_tests.hpp"  // the suite
 // posix
@@ -30,10 +30,12 @@ tests_tls_without_int64()
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
 
-/*
-tests_tls_without_int64_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without a 64-bit integer type runs,
+ *        which says there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_tls_without_int64_spec()
@@ -75,10 +77,12 @@ tests_tls_without_engine()
     D_TEST_SKIP("no OpenSSL-family engine: nothing to test");
 }
 
-/*
-tests_tls_without_engine_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without an OpenSSL-family engine
+ *        runs, which says there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_tls_without_engine_spec()

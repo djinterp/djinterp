@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                       t_calculus_face.cpp
+* djinterp [math]                                            t_calculus_face.cpp
 *
 *   Tests for math/calculus/, the calculus subframework, at every level from
 * C++98 (step 31, 5c). Below C++11 each header is empty and the umbrella

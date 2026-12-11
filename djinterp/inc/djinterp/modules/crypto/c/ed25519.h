@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                 ed25519.h
+* djinterp [crypto]                                                    ed25519.h
 *
 *   djinterp's own Ed25519 (RFC 8032, pure Ed25519 with no context): the
 * builtin backend's signatures, usable directly where a caller wants no

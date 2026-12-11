@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                             desc_internal.h
+* djinterp [desc]                                                desc_internal.h
 *
 *   desc's parts as its sources share them: what desc adds to the djinterp
 * arena every part allocates from, characters, the tokens, the lexicon's

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                           server_tests.hpp
+* djinterp [net]                                                server_tests.hpp
 *
 * Tests of net/server.hpp: the HTTP/1.1 server, over loopback.
 *
@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_SERVER_TESTS_HPP
@@ -36,6 +36,13 @@ tests_server_concurrency();
 bool
 tests_server_https();
 #endif  // D_INTERNAL_NET_HAS_INT64
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_server_spec();
 

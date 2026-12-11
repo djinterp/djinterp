@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                        desc_session_tests.h
+* djinterp [desc]                                           desc_session_tests.h
 *
 *   desc's tests: the engine (tokens, exact numbers, lexicons, English, the
 * grammar, reading and writing), its frontend to parsegen, step 5's parser,

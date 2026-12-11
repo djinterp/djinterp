@@ -19,11 +19,25 @@
 * added in std C++20; re_std back-ports the helper unconditionally on
 * C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::assume_aligned, part of re_std's <memory>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/assume_aligned.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ASSUME_ALIGNED_HPP
@@ -35,7 +49,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
+    #include <cstddef>  // size_t
 
     // re_std
     #include "../cstdint/cstdint.hpp"  // uintptr_t
@@ -58,7 +72,7 @@ RE_STD_CONSTEXPR T* assume_aligned(T* _p) RE_STD_NOEXCEPT
         __assume(reinterpret_cast<uintptr_t>(_p) % N == 0);
         return _p;
     #else
-        // Unknown compiler: degrade to identity.
+        // unknown compiler: degrade to identity.
         return _p;
     #endif
 }

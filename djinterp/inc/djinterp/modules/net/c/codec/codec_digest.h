@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               codec_digest.h
+* djinterp [net]                                                  codec_digest.h
 *
 * Message digests for net's protocols: MD5, SHA-1 and SHA-256, HMAC over each,
 * and the two operations a digest of a secret needs.
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_digest.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -106,7 +106,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
-// The three functions, the size of what each produces, and the state a digest
+// the three functions, the size of what each produces, and the state a digest
 // keeps between calls.
 
 // 1.1    Sizes
@@ -160,10 +160,10 @@ enum dj_net_digest_kind
 struct dj_net_digest
 {
     enum dj_net_digest_kind kind;      // the function; NONE when unusable
-    uint32_t               state[8];  // the chaining value
-    uint64_t               length;    // octets digested so far
-    size_t                 used;      // octets waiting in `block`
-    uint8_t                block[D_NET_DIGEST_BLOCK_SIZE];  // a partial block
+    uint32_t                state[8];  // the chaining value
+    uint64_t                length;    // octets digested so far
+    size_t                  used;      // octets waiting in `block`
+    uint8_t                 block[D_NET_DIGEST_BLOCK_SIZE];  // a partial block
 };
 
 
@@ -295,7 +295,7 @@ d_net_hmac(
 //==============================================================================
 // 3.  SECRETS
 //==============================================================================
-// What handling a digest of a secret takes besides the digest: comparing it
+// what handling a digest of a secret takes besides the digest: comparing it
 // without revealing where it differs, and erasing it afterwards.
 
 // 3.1    Comparison

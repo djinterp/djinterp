@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         imap_tests_support.c
+* djinterp [net]                                            imap_tests_support.c
 *
 * The IMAP suite's helpers: a sink that keeps what it is given up to a limit
 * and refuses the rest, and comparisons of what it holds, and of spans, with
@@ -9,18 +9,22 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // std
 #include <string.h>  // memcmp, memcpy, strlen
 
 
-/*
-d_tests_imap_capture_write
-  A capture's sink: keeps what fits under the limit, and reports taking only
-that much, which ends the writer's output.
-*/
+/**
+ * @brief A capture's sink: keeps what fits under the limit, and reports taking
+ *        only that much, which ends the writer's output.
+ *
+ * @param[in,out] _context  the capture.
+ * @param[in]     _data     the octets.
+ * @param[in]     _size     how many.
+ * @return how many it kept.
+ */
 static
 size_t
 d_tests_imap_capture_write(
@@ -30,8 +34,8 @@ d_tests_imap_capture_write(
 )
 {
     struct dj_tests_imap_capture* capture = _context;
-    const size_t                 room    = capture->limit - capture->length;
-    const size_t                 taken   = (_size < room) ? _size : room;
+    const size_t                  room    = capture->limit - capture->length;
+    const size_t                  taken   = (_size < room) ? _size : room;
 
     // nothing to copy from an empty write
     if (taken > 0u)

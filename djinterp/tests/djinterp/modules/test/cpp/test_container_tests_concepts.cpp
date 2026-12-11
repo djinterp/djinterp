@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_container_tests_concepts.cpp
+* djinterp [test]                              test_container_tests_concepts.cpp
 *
 *   Section IV of the test_container suite: the C++20 concept layer.  Five
 * structural concepts (value_typed / iterable / sized / rootable / growable)

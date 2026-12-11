@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                                fn_builder_tests.hpp
+* djinterp [functional]                                     fn_builder_tests.hpp
 *
 *   DTest declarations and shared fixtures for the fn_builder.hpp unit-test
 * suite.  Declares one section function per like-group semantic section of

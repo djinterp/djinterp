@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     main.c
+* djinterp [tools]                                                        main.c
 *
 *   Command-line driver for the dawk interpreter.
 *     The synopsis is awk's: -F for the field separator, -v for a pre-BEGIN
@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/dawk/main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // std
@@ -51,16 +51,17 @@
 #include "../../../../inc/djinterp/tools/dawk/ext/wiki/dhost_wiki.h"         // dj_host_wiki
 
 
-// the environment, which ENVIRON is built from; POSIX declares it, and no
-// header of ISO C does. On Windows it is <stdlib.h>'s _environ, which a
-// declaration of environ would take for another (MinGW-w64 makes environ
-// _environ, a call of the C runtime's).
+// D_INTERNAL_ENVIRON
+//   constant: the environment, which ENVIRON is built from; POSIX declares
+// it, and no header of ISO C does. On Windows it is <stdlib.h>'s _environ,
+// which a declaration of environ would take for another (MinGW-w64 makes
+// environ _environ, a call of the C runtime's).
 #if defined(_WIN32)
     #define D_INTERNAL_ENVIRON _environ
 #else
-    extern char** environ;
     #define D_INTERNAL_ENVIRON environ
-#endif
+    extern char** environ;
+#endif  // _WIN32
 
 // dj_internal_options
 //   struct: what the command line asked for.  Program files and -v
@@ -84,7 +85,7 @@ struct dj_internal_options
     const char*  explain;
 };
 
-// d_internal_extension
+// dj_internal_extension
 //   struct: an extension -x can name: how its state is made, how it is
 // installed into an interpreter, and how it is released after the run; and
 // the extension it is a part of, which installs it too, or NULL.
@@ -97,7 +98,7 @@ struct dj_internal_extension
     const char* part_of;
 };
 
-// d_internal_source
+// dj_internal_source
 //   struct: the program text and, for each -f file, the line of the text its
 // first line became, so a diagnostic can be traced back to its file.
 struct dj_internal_source
@@ -108,25 +109,25 @@ struct dj_internal_source
     size_t  file_count;
 };
 
-/*
-d_internal_slurp
-  Reads a whole file into memory; "-" is standard input, as POSIX has it for
--f.
-
-Parameter(s):
-  _path:       the file to read.
-  _out_length: receives the length in bytes.
-Return:
-  The contents, owned by the caller, or NULL on failure.
-*/
+/**
+ * @brief Reads a whole file into memory; "-" is standard input, as POSIX has it
+ *        for -f.
+ *
+ * @param[in]  _path        the file to read.
+ * @param[out] _out_length  receives the length in bytes.
+ * @return The contents, owned by the caller, or NULL on failure.
+ */
 static
-char* d_internal_slurp(
+char*
+d_internal_slurp(
     const char* _path,
     size_t*     _out_length
 )
 {
-    const bool  is_stdin = (strcmp(_path, "-") == 0);
-    FILE* const stream   = is_stdin ? stdin : fopen(_path, "rb");
+    const bool  is_stdin = (strcmp(_path,
+                                   "-") == 0);
+    FILE* const stream   = is_stdin ? stdin : fopen(_path,
+                                                    "rb");
 
     // report the failure rather than returning an empty program
     if (!stream)
@@ -140,7 +141,9 @@ char* d_internal_slurp(
 
     while (buffer)
     {
-        const size_t got = fread(&buffer[used], 1u, capacity - used - 1u,
+        const size_t got = fread(&buffer[used],
+                                 1u,
+                                 capacity - used - 1u,
                                  stream);
 
         used += got;
@@ -153,7 +156,8 @@ char* d_internal_slurp(
 
         capacity *= 2u;
 
-        char* grown = realloc(buffer, capacity);
+        char* grown = realloc(buffer,
+                              capacity);
 
         // abandon the read when the buffer could not grow
         if (!grown)
@@ -182,22 +186,20 @@ char* d_internal_slurp(
     return buffer;
 }
 
-/*
-d_internal_push_text
-  Appends a borrowed string to a growing list.  The lists here hold a handful
-of command-line words, so each push grows by one.
-
-Parameter(s):
-  _list:  the list; NULL while it is empty.
-  _count: its length, advanced by one.
-  _text:  the string to append.
-Return:
-  A boolean value corresponding to either:
-  - true, if the string was appended, or
-  - false, if the list could not grow.
-*/
+/**
+ * @brief Appends a borrowed string to a growing list.
+ *
+ * @param[in,out] _list   the list; NULL while it is empty.
+ * @param[in]     _count  its length, advanced by one.
+ * @param[in]     _text   the string to append.
+ * @return true if the string was appended; false if the list could not grow.
+ *
+ * The lists here hold a handful of command-line words, so each push grows by
+ * one.
+ */
 static
-bool d_internal_push_text(
+bool
+d_internal_push_text(
     const char*** _list,
     size_t*       _count,
     const char*   _text
@@ -218,18 +220,23 @@ bool d_internal_push_text(
     return true;
 }
 
-/*
-d_internal_story_make, d_internal_story_install, d_internal_story_release
-  The storyline extension, with every driver this build has.
-*/
+/**
+ * @brief Makes the story extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The storyline extension, with every driver this build has.
+ */
 static
-void* d_internal_story_make(void)
+void*
+d_internal_story_make(void)
 {
     struct dj_host_story* const host = d_host_story_new();
 
     // an extension that cannot take its driver is not made
     if ( (host) &&
-         (!d_host_story_add_driver(host, d_articulate_driver())) )
+         (!d_host_story_add_driver(host,
+                                   d_articulate_driver())) )
     {
         d_host_story_free(host);
 
@@ -239,17 +246,33 @@ void* d_internal_story_make(void)
     return host;
 }
 
+/**
+ * @brief Installs the story extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_story_install(
+bool
+d_internal_story_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_story_install(_state, _interp);
+    return d_host_story_install(_state,
+                                _interp);
 }
 
+/**
+ * @brief Releases the story extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_story_release(
+void
+d_internal_story_release(
     void* _state
 )
 {
@@ -258,27 +281,47 @@ void d_internal_story_release(
     return;
 }
 
-/*
-d_internal_cmake_make, d_internal_cmake_install, d_internal_cmake_release
-  The CMake extension.
-*/
+/**
+ * @brief Makes the cmake extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The CMake extension.
+ */
 static
-void* d_internal_cmake_make(void)
+void*
+d_internal_cmake_make(void)
 {
     return d_host_cmake_new();
 }
 
+/**
+ * @brief Installs the cmake extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_cmake_install(
+bool
+d_internal_cmake_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_cmake_install(_state, _interp);
+    return d_host_cmake_install(_state,
+                                _interp);
 }
 
+/**
+ * @brief Releases the cmake extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_cmake_release(
+void
+d_internal_cmake_release(
     void* _state
 )
 {
@@ -287,27 +330,47 @@ void d_internal_cmake_release(
     return;
 }
 
-/*
-d_internal_ninja_make, d_internal_ninja_install, d_internal_ninja_release
-  The Ninja extension: Ninja's files, and builds loaded as ninja loads them.
-*/
+/**
+ * @brief Makes the ninja extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The Ninja extension: Ninja's files, and builds loaded as ninja loads them.
+ */
 static
-void* d_internal_ninja_make(void)
+void*
+d_internal_ninja_make(void)
 {
     return d_host_ninja_new();
 }
 
+/**
+ * @brief Installs the ninja extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_ninja_install(
+bool
+d_internal_ninja_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_ninja_install(_state, _interp);
+    return d_host_ninja_install(_state,
+                                _interp);
 }
 
+/**
+ * @brief Releases the ninja extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_ninja_release(
+void
+d_internal_ninja_release(
     void* _state
 )
 {
@@ -316,27 +379,47 @@ void d_internal_ninja_release(
     return;
 }
 
-/*
-d_internal_msvs_make, d_internal_msvs_install, d_internal_msvs_release
-  The Visual Studio extension, both its parts.
-*/
+/**
+ * @brief Makes the msvs extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The Visual Studio extension, both its parts.
+ */
 static
-void* d_internal_msvs_make(void)
+void*
+d_internal_msvs_make(void)
 {
     return d_host_msvs_new();
 }
 
+/**
+ * @brief Installs the msvs extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_msvs_install(
+bool
+d_internal_msvs_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_msvs_install(_state, _interp);
+    return d_host_msvs_install(_state,
+                               _interp);
 }
 
+/**
+ * @brief Releases the msvs extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_msvs_release(
+void
+d_internal_msvs_release(
     void* _state
 )
 {
@@ -345,27 +428,47 @@ void d_internal_msvs_release(
     return;
 }
 
-/*
-d_internal_sln_make, d_internal_sln_install, d_internal_sln_release
-  The solutions part alone.
-*/
+/**
+ * @brief Makes the sln extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The solutions part alone.
+ */
 static
-void* d_internal_sln_make(void)
+void*
+d_internal_sln_make(void)
 {
     return d_host_sln_new();
 }
 
+/**
+ * @brief Installs the sln extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_sln_install(
+bool
+d_internal_sln_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_sln_install(_state, _interp);
+    return d_host_sln_install(_state,
+                              _interp);
 }
 
+/**
+ * @brief Releases the sln extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_sln_release(
+void
+d_internal_sln_release(
     void* _state
 )
 {
@@ -374,28 +477,47 @@ void d_internal_sln_release(
     return;
 }
 
-/*
-d_internal_vcxproj_make, d_internal_vcxproj_install,
-d_internal_vcxproj_release
-  The MSBuild part alone.
-*/
+/**
+ * @brief Makes the vcxproj extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The MSBuild part alone.
+ */
 static
-void* d_internal_vcxproj_make(void)
+void*
+d_internal_vcxproj_make(void)
 {
     return d_host_vcxproj_new();
 }
 
+/**
+ * @brief Installs the vcxproj extension's host functions into an interpreter:
+ *        its table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_vcxproj_install(
+bool
+d_internal_vcxproj_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_vcxproj_install(_state, _interp);
+    return d_host_vcxproj_install(_state,
+                                  _interp);
 }
 
+/**
+ * @brief Releases the vcxproj extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_vcxproj_release(
+void
+d_internal_vcxproj_release(
     void* _state
 )
 {
@@ -404,27 +526,47 @@ void d_internal_vcxproj_release(
     return;
 }
 
-/*
-d_internal_wiki_make, d_internal_wiki_install, d_internal_wiki_release
-  The wiki extension: a wiki's pages.
-*/
+/**
+ * @brief Makes the wiki extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The wiki extension: a wiki's pages.
+ */
 static
-void* d_internal_wiki_make(void)
+void*
+d_internal_wiki_make(void)
 {
     return d_host_wiki_new();
 }
 
+/**
+ * @brief Installs the wiki extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_wiki_install(
+bool
+d_internal_wiki_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_wiki_install(_state, _interp);
+    return d_host_wiki_install(_state,
+                               _interp);
 }
 
+/**
+ * @brief Releases the wiki extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_wiki_release(
+void
+d_internal_wiki_release(
     void* _state
 )
 {
@@ -433,27 +575,47 @@ void d_internal_wiki_release(
     return;
 }
 
-/*
-d_internal_git_make, d_internal_git_install, d_internal_git_release
-  The git extension: git's own files, and a repository.
-*/
+/**
+ * @brief Makes the git extension's state: its table's make hook.
+ *
+ * @return the state; NULL when it cannot be made.
+ *
+ * The git extension: git's own files, and a repository.
+ */
 static
-void* d_internal_git_make(void)
+void*
+d_internal_git_make(void)
 {
     return d_host_git_new();
 }
 
+/**
+ * @brief Installs the git extension's host functions into an interpreter: its
+ *        table's install hook.
+ *
+ * @param[in,out] _state   the extension's state, as its make hook made it.
+ * @param[in,out] _interp  the interpreter.
+ * @return true when installed; false when the interpreter refuses a function.
+ */
 static
-bool d_internal_git_install(
+bool
+d_internal_git_install(
     void*                 _state,
     struct dj_awk_interp* _interp
 )
 {
-    return d_host_git_install(_state, _interp);
+    return d_host_git_install(_state,
+                              _interp);
 }
 
+/**
+ * @brief Releases the git extension's state: its table's release hook.
+ *
+ * @param[in,out] _state  the state; NULL is accepted.
+ */
 static
-void d_internal_git_release(
+void
+d_internal_git_release(
     void* _state
 )
 {
@@ -462,12 +624,15 @@ void d_internal_git_release(
     return;
 }
 
-/*
-d_internal_extension_named
-  The extension -x names, or NULL.
-*/
+/**
+ * @brief The extension -x names, or NULL.
+ *
+ * @param[in] _name  the name.
+ * @return the extension; NULL when -x names none.
+ */
 static
-const struct dj_internal_extension* d_internal_extension_named(
+const struct dj_internal_extension*
+d_internal_extension_named(
     const char* _name
 )
 {
@@ -496,7 +661,8 @@ const struct dj_internal_extension* d_internal_extension_named(
          ++at)
     {
         // the extensions are named exactly
-        if (strcmp(extensions[at].name, _name) == 0)
+        if (strcmp(extensions[at].name,
+                   _name) == 0)
         {
             return &extensions[at];
         }
@@ -505,37 +671,42 @@ const struct dj_internal_extension* d_internal_extension_named(
     return NULL;
 }
 
-/*
-d_internal_take_options
-  Reads the options that precede the program, into `_options`.
-NOTE:
-  The interpreter's settings registry lives only while options are read: the
-  values are taken out and it is freed before this returns, so no exit leaves
-  it allocated.
-
-Parameter(s):
-  _argc:    argument count.
-  _argv:    argument vector.
-  _at:      the first argument to read; left at the first operand.
-  _options: receives the options.
-Return:
-  -1 to go on and run, or the status to exit with at once: 0 after
-  --settings, 2 on a usage error.
-*/
+/**
+ * @brief Reads the options that precede the program, into `_options`.
+ *
+ * @note The interpreter's settings registry lives only while options are read:
+ *       the values are taken out and it is freed before this returns, so no
+ *       exit leaves it allocated.
+ *
+ * @param[in]     _argc     argument count.
+ * @param[in,out] _argv     argument vector.
+ * @param[in,out] _at       the first argument to read; left at the first
+ *                          operand.
+ * @param[in,out] _options  receives the options.
+ * @return -1 to go on and run, or the status to exit with at once: 0 after
+ *         --settings, 2 on a usage error.
+ *
+ * Long as each option dawk takes is read here in turn.
+ */
 static
-int d_internal_take_options(
+int
+d_internal_take_options(
     int                         _argc,
     char**                      _argv,
     int*                        _at,
     struct dj_internal_options* _options
 )
 {
-    char call_depth_text[24];
-    char stack_budget_text[24];
+    char call_depth_text[24]   = {0};
+    char stack_budget_text[24] = {0};
 
-    (void)snprintf(call_depth_text, sizeof(call_depth_text), "%u",
+    (void)snprintf(call_depth_text,
+                   sizeof(call_depth_text),
+                   "%u",
                    (unsigned)D_AWK_CALL_DEPTH_DEFAULT);
-    (void)snprintf(stack_budget_text, sizeof(stack_budget_text), "%lu",
+    (void)snprintf(stack_budget_text,
+                   sizeof(stack_budget_text),
+                   "%lu",
                    (unsigned long)D_AWK_STACK_BUDGET_DEFAULT);
 
     const struct dj_setting_def interp_settings[] =
@@ -549,18 +720,23 @@ int d_internal_take_options(
           "crash -- set it lower on a small thread" }
     };
 
-    struct dj_settings* settings = d_settings_new();
-    char               problem[256];
+    struct dj_settings* settings     = d_settings_new();
+    char                problem[256] = {0};
 
     // a settings registry that cannot be built, or an environment it
     // refuses, stops the run before anything is read
     if ( (!settings) ||
-         (!d_settings_register(settings, interp_settings, 2u)) ||
-         (!d_settings_apply(settings, getenv("DAWK_SETTINGS"),
-                            D_SETTING_ENVIRONMENT, problem,
+         (!d_settings_register(settings,
+                               interp_settings,
+                               2u)) ||
+         (!d_settings_apply(settings,
+                            getenv("DAWK_SETTINGS"),
+                            D_SETTING_ENVIRONMENT,
+                            problem,
                             sizeof(problem))) )
     {
-        (void)fprintf(stderr, "dawk: DAWK_SETTINGS: %s\n",
+        (void)fprintf(stderr,
+                      "dawk: DAWK_SETTINGS: %s\n",
                       settings ? problem : "cannot build settings");
         d_settings_free(settings);
 
@@ -576,34 +752,45 @@ int d_internal_take_options(
             (_argv[*_at][1] != '\0') )
     {
         // a lone `--` ends the options
-        if (strcmp(_argv[*_at], "--") == 0)
+        if (strcmp(_argv[*_at],
+                   "--") == 0)
         {
             (*_at)++;
             break;
         }
 
         // --settings describes every setting and runs nothing
-        if (strcmp(_argv[*_at], "--settings") == 0)
+        if (strcmp(_argv[*_at],
+                   "--settings") == 0)
         {
-            d_settings_describe(settings, stdout);
+            d_settings_describe(settings,
+                                stdout);
             status = 0;
             break;
         }
 
         // --explain says what the program does, as text or as JSON
-        if ( (strcmp(_argv[*_at], "--explain") == 0)      ||
-             (strcmp(_argv[*_at], "--explain=text") == 0) ||
-             (strcmp(_argv[*_at], "--explain=json") == 0) )
+        if ( (strcmp(_argv[*_at],
+                     "--explain") == 0)      ||
+             (strcmp(_argv[*_at],
+                     "--explain=text") == 0) ||
+             (strcmp(_argv[*_at],
+                     "--explain=json") == 0) )
         {
-            _options->explain = (strcmp(_argv[*_at], "--explain=json") == 0)
+            _options->explain = (strcmp(_argv[*_at],
+                                        "--explain=json") == 0)
                                     ? "json"
                                     : "text";
             (*_at)++;
             continue;
         }
 
-        const int taken = d_settings_take_option(settings, _argc, _argv, _at,
-                                                 problem, sizeof(problem));
+        const int taken = d_settings_take_option(settings,
+                                                 _argc,
+                                                 _argv,
+                                                 _at,
+                                                 problem,
+                                                 sizeof(problem));
 
         // a setting given on the command line is the registry's to read
         if (taken != 0)
@@ -611,7 +798,9 @@ int d_internal_take_options(
             // a setting the registry refused is a usage error
             if (taken < 0)
             {
-                (void)fprintf(stderr, "dawk: %s\n", problem);
+                (void)fprintf(stderr,
+                              "dawk: %s\n",
+                              problem);
                 status = 2;
                 break;
             }
@@ -631,7 +820,8 @@ int d_internal_take_options(
             // an option that needs a value and has none is a usage error
             if (*_at >= _argc)
             {
-                (void)fprintf(stderr, "dawk: option -%c needs a value\n",
+                (void)fprintf(stderr,
+                              "dawk: option -%c needs a value\n",
                               option);
                 status = 2;
                 break;
@@ -666,7 +856,9 @@ int d_internal_take_options(
         else if ( (option == 'x') &&
                   (!d_internal_extension_named(value)) )
         {
-            (void)fprintf(stderr, "dawk: unknown extension: %s\n", value);
+            (void)fprintf(stderr,
+                          "dawk: unknown extension: %s\n",
+                          value);
             status = 2;
             break;
         }
@@ -678,7 +870,9 @@ int d_internal_take_options(
         }
         else
         {
-            (void)fprintf(stderr, "dawk: unknown option -%c\n", option);
+            (void)fprintf(stderr,
+                          "dawk: unknown option -%c\n",
+                          option);
             status = 2;
             break;
         }
@@ -686,7 +880,8 @@ int d_internal_take_options(
         // an option that could not be recorded stops the run
         if (!kept)
         {
-            (void)fprintf(stderr, "dawk: out of memory\n");
+            (void)fprintf(stderr,
+                          "dawk: out of memory\n");
             status = 2;
             break;
         }
@@ -704,22 +899,19 @@ int d_internal_take_options(
     return status;
 }
 
-/*
-d_internal_read_files
-  Concatenates the -f files into one program, a newline between each pair so
-that no file's last line runs into the next file's first, and records where
-each file begins.
-
-Parameter(s):
-  _options: the options, naming the files.
-  _source:  receives the program.
-Return:
-  A boolean value corresponding to either:
-  - true, if every file was read, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Concatenates the -f files into one program, a newline between each
+ *        pair so that no file's last line runs into the next file's first, and
+ *        records where each file begins.
+ *
+ * @param[in]     _options  the options, naming the files.
+ * @param[in,out] _source   receives the program.
+ * @return true if every file was read; false otherwise, with the reason
+ *         reported.
+ */
 static
-bool d_internal_read_files(
+bool
+d_internal_read_files(
     const struct dj_internal_options* _options,
     struct dj_internal_source*        _source
 )
@@ -732,7 +924,8 @@ bool d_internal_read_files(
     // report the failure rather than losing track of the files
     if (!_source->first_lines)
     {
-        (void)fprintf(stderr, "dawk: out of memory\n");
+        (void)fprintf(stderr,
+                      "dawk: out of memory\n");
 
         return false;
     }
@@ -747,7 +940,8 @@ bool d_internal_read_files(
         // a program file that will not open is a usage error
         if (!text)
         {
-            (void)fprintf(stderr, "dawk: cannot read %s\n",
+            (void)fprintf(stderr,
+                          "dawk: cannot read %s\n",
                           _options->prog_files[which]);
 
             return false;
@@ -760,7 +954,8 @@ bool d_internal_read_files(
         if (!grown)
         {
             free(text);
-            (void)fprintf(stderr, "dawk: out of memory\n");
+            (void)fprintf(stderr,
+                          "dawk: out of memory\n");
 
             return false;
         }
@@ -769,7 +964,9 @@ bool d_internal_read_files(
         _source->first_lines[which]       = line;
         _source->file_count               = which + 1u;
 
-        memcpy(&_source->text[_source->length], text, length);
+        memcpy(&_source->text[_source->length],
+               text,
+               length);
         _source->length += length;
 
         // a newline separates this file from the next
@@ -793,20 +990,21 @@ bool d_internal_read_files(
     return true;
 }
 
-/*
-d_internal_report_parse_error
-  Prints a parse diagnostic.  With several -f files, its line is a line of
-their concatenation; it is mapped back to the file it came from and the line
-within it, so that `file:line:column` is a place an editor can open.
-
-Parameter(s):
-  _options: the options, naming the files.
-  _source:  the program, recording where each file began.
-  _origin:  the origin the program was parsed under.
-  _message: the diagnostic, as d_awk_parse_error gives it.
-*/
+/**
+ * @brief Prints a parse diagnostic.
+ *
+ * @param[in] _options  the options, naming the files.
+ * @param[in] _source   the program, recording where each file began.
+ * @param[in] _origin   the origin the program was parsed under.
+ * @param[in] _message  the diagnostic, as d_awk_parse_error gives it.
+ *
+ * With several -f files, its line is a line of their concatenation; it is
+ * mapped back to the file it came from and the line within it, so that
+ * `file:line:column` is a place an editor can open.
+ */
 static
-void d_internal_report_parse_error(
+void
+d_internal_report_parse_error(
     const struct dj_internal_options* _options,
     const struct dj_internal_source*  _source,
     const char*                       _origin,
@@ -817,10 +1015,14 @@ void d_internal_report_parse_error(
 
     // one file, or a message not led by the origin, is printed as it is
     if ( (_source->file_count < 2u)                                 ||
-         (strncmp(_message, _origin, origin_length) != 0)           ||
+         (strncmp(_message,
+                  _origin,
+                  origin_length) != 0)           ||
          (_message[origin_length] != ':') )
     {
-        (void)fprintf(stderr, "%s\n", _message);
+        (void)fprintf(stderr,
+                      "%s\n",
+                      _message);
 
         return;
     }
@@ -838,7 +1040,8 @@ void d_internal_report_parse_error(
         file++;
     }
 
-    (void)fprintf(stderr, "%s:%lu%s\n",
+    (void)fprintf(stderr,
+                  "%s:%lu%s\n",
                   _options->prog_files[file],
                   line - (unsigned long)_source->first_lines[file] + 1ul,
                   rest);
@@ -846,22 +1049,20 @@ void d_internal_report_parse_error(
     return;
 }
 
-/*
-d_internal_apply_assignments
-  Applies -F and every -v, in order, before BEGIN runs.  -F sets FS as an
-ordinary assignment would.  A -v whose argument is not `name=value` is a usage
-error.
-
-Parameter(s):
-  _options: the options.
-  _interp:  the interpreter.
-Return:
-  A boolean value corresponding to either:
-  - true, if every assignment was applied, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Applies -F and every -v, in order, before BEGIN runs.  -F sets FS as
+ *        an ordinary assignment would.
+ *
+ * @param[in] _options  the options.
+ * @param[in] _interp   the interpreter.
+ * @return true if every assignment was applied; false otherwise, with the
+ *         reason reported.
+ *
+ * A -v whose argument is not `name=value` is a usage error.
+ */
 static
-bool d_internal_apply_assignments(
+bool
+d_internal_apply_assignments(
     const struct dj_internal_options* _options,
     struct dj_awk_interp*             _interp
 )
@@ -875,22 +1076,29 @@ bool d_internal_apply_assignments(
         // report the failure rather than running with the wrong FS
         if (!text)
         {
-            (void)fprintf(stderr, "dawk: out of memory\n");
+            (void)fprintf(stderr,
+                          "dawk: out of memory\n");
 
             return false;
         }
 
-        memcpy(text, "FS=", 3u);
-        memcpy(&text[3], _options->separator, length + 1u);
+        memcpy(text,
+               "FS=",
+               3u);
+        memcpy(&text[3],
+               _options->separator,
+               length + 1u);
 
-        const bool applied = d_awk_interp_assign(_interp, text);
+        const bool applied = d_awk_interp_assign(_interp,
+                                                 text);
 
         free(text);
 
         // an FS that could not be held stops the run
         if (!applied)
         {
-            (void)fprintf(stderr, "dawk: out of memory\n");
+            (void)fprintf(stderr,
+                          "dawk: out of memory\n");
 
             return false;
         }
@@ -899,9 +1107,11 @@ bool d_internal_apply_assignments(
     for (size_t which = 0; which < _options->assign_count; ++which)
     {
         // a -v that is not an assignment is a usage error
-        if (!d_awk_interp_assign(_interp, _options->assigns[which]))
+        if (!d_awk_interp_assign(_interp,
+                                 _options->assigns[which]))
         {
-            (void)fprintf(stderr, "dawk: invalid -v option argument: %s\n",
+            (void)fprintf(stderr,
+                          "dawk: invalid -v option argument: %s\n",
                           _options->assigns[which]);
 
             return false;
@@ -911,24 +1121,22 @@ bool d_internal_apply_assignments(
     return true;
 }
 
-/*
-d_internal_install
-  Makes and installs every extension -x named, in order, recording each state
-for release after the run; an extension named twice is installed once, and a
-part of one also named is installed by it.
-
-Parameter(s):
-  _options: the options, naming the extensions.
-  _interp:  the interpreter.
-  _states:  receives each extension's state, in the order named; eight at
-            most, more than there are extensions to name.
-Return:
-  A boolean value corresponding to either:
-  - true, if every extension was installed, or
-  - false, otherwise, with the reason reported.
-*/
+/**
+ * @brief Makes and installs every extension -x named, in order, recording each
+ *        state for release after the run; an extension named twice is installed
+ *        once, and a part of one also named is installed by it.
+ *
+ * @param[in]     _options  the options, naming the extensions.
+ * @param[in]     _interp   the interpreter.
+ * @param[in,out] _states   receives each extension's state, in the order named;
+ *                          eight at most, more than there are extensions to
+ *                          name.
+ * @return true if every extension was installed; false otherwise, with the
+ *         reason reported.
+ */
 static
-bool d_internal_install(
+bool
+d_internal_install(
     const struct dj_internal_options* _options,
     struct dj_awk_interp*             _interp,
     void**                            _states
@@ -937,7 +1145,8 @@ bool d_internal_install(
     // more extensions than there are to name is a usage error
     if (_options->extension_count > 8u)
     {
-        (void)fprintf(stderr, "dawk: too many -x options\n");
+        (void)fprintf(stderr,
+                      "dawk: too many -x options\n");
 
         return false;
     }
@@ -951,18 +1160,18 @@ bool d_internal_install(
         // an extension already installed is not installed again
         for (size_t before = 0; before < which; ++before)
         {
-            repeated = repeated ||
-                       (strcmp(_options->extensions[before],
-                               _options->extensions[which]) == 0);
+            repeated = ( (repeated)                                 ||
+                         (strcmp(_options->extensions[before],
+                                 _options->extensions[which]) == 0) );
         }
 
         // nor is a part of one also named, which installs it
-        for (size_t other = 0; (extension->part_of) &&
-                               (other < _options->extension_count); ++other)
+        for (size_t other = 0; ( (extension->part_of)                &&
+                                 (other < _options->extension_count) ); ++other)
         {
-            repeated = repeated ||
-                       (strcmp(_options->extensions[other],
-                               extension->part_of) == 0);
+            repeated = ( (repeated)                        ||
+                         (strcmp(_options->extensions[other],
+                                 extension->part_of) == 0) );
         }
 
         if (repeated)
@@ -974,11 +1183,13 @@ bool d_internal_install(
 
         // an extension that cannot be made or installed stops the run
         if ( (!_states[which]) ||
-             (!extension->install(_states[which], _interp)) )
+             (!extension->install(_states[which],
+                                  _interp)) )
         {
             const char* const why = d_awk_interp_error(_interp);
 
-            (void)fprintf(stderr, "%s\n",
+            (void)fprintf(stderr,
+                          "%s\n",
                           (why) ? why : "dawk: out of memory");
 
             return false;
@@ -988,45 +1199,52 @@ bool d_internal_install(
     return true;
 }
 
-/*
-d_internal_explain
-  Says what the program does, and runs nothing: its storyboard as text, or
-its whole explanation as JSON.
-
-Parameter(s):
-  _options: the options, saying which.
-  _source:  the program.
-  _origin:  the name diagnostics give the program.
-Return:
-  0 when the program was explained, 2 when dawk cannot read it - its error
-  said plainly - or memory ran out.
-*/
+/**
+ * @brief Says what the program does, and runs nothing: its storyboard as text,
+ *        or its whole explanation as JSON.
+ *
+ * @param[in] _options  the options, saying which.
+ * @param[in] _source   the program.
+ * @param[in] _origin   the name diagnostics give the program.
+ * @return 0 when the program was explained, 2 when dawk cannot read it - its
+ *         error said plainly - or memory ran out.
+ */
 static
-int d_internal_explain(
+int
+d_internal_explain(
     const struct dj_internal_options* _options,
     const struct dj_internal_source*  _source,
     const char*                       _origin
 )
 {
     struct dj_awk_explanation* const explanation =
-        d_awk_explain(_source->text, _source->length, _origin);
-    const bool json = (strcmp(_options->explain, "json") == 0);
+        d_awk_explain(_source->text,
+                      _source->length,
+                      _origin);
+    const bool                       json        = (strcmp(_options->explain,
+                                                           "json") == 0);
+
     char* const text = (!explanation)
                            ? NULL
-                           : (json) ? d_awk_explain_json(explanation, NULL)
-                                    : d_awk_explain_text(explanation, NULL);
+                           : (json) ? d_awk_explain_json(explanation,
+                                                         NULL)
+                                    : d_awk_explain_text(explanation,
+                                                         NULL);
 
     // an explanation that could not be made is reported
     if (!text)
     {
-        (void)fprintf(stderr, "dawk: out of memory\n");
+        (void)fprintf(stderr,
+                      "dawk: out of memory\n");
         d_awk_explain_free(explanation);
 
         return 2;
     }
 
-    (void)fputs(text, stdout);
-    (void)fputs((json) ? "\n" : "", stdout);
+    (void)fputs(text,
+                stdout);
+    (void)fputs((json) ? "\n" : "",
+                stdout);
 
     const int status = d_awk_explain_ok(explanation) ? 0 : 2;
 
@@ -1036,27 +1254,29 @@ int d_internal_explain(
     return status;
 }
 
-/*
-d_internal_run
-  Parses the program, builds the interpreter and runs it over the operands.
-
-Parameter(s):
-  _options: the options, the operands among them.
-  _source:  the program.
-  _origin:  the name diagnostics give the program.
-Return:
-  The program's exit status, or 2 on a usage or runtime error.
-*/
+/**
+ * @brief Parses the program, builds the interpreter and runs it over the
+ *        operands.
+ *
+ * @param[in] _options  the options, the operands among them.
+ * @param[in] _source   the program.
+ * @param[in] _origin   the name diagnostics give the program.
+ * @return The program's exit status, or 2 on a usage or runtime error.
+ *
+ * Long as the parse, the interpreter, the extensions, the assignments and the
+ * run are each a step.
+ */
 static
-int d_internal_run(
+int
+d_internal_run(
     const struct dj_internal_options* _options,
     const struct dj_internal_source*  _source,
     const char*                       _origin
 )
 {
     struct dj_awk_program* const program = d_awk_parse(_source->text,
-                                                      _source->length,
-                                                      _origin);
+                                                       _source->length,
+                                                       _origin);
 
     // a program that will not parse is reported and nothing runs; the
     // diagnostic leads with file:line:col, so an editor can jump to it
@@ -1076,7 +1296,8 @@ int d_internal_run(
     if (!interp)
     {
         d_awk_program_free(program);
-        (void)fprintf(stderr, "dawk: out of memory\n");
+        (void)fprintf(stderr,
+                      "dawk: out of memory\n");
 
         return 2;
     }
@@ -1084,38 +1305,47 @@ int d_internal_run(
     (void)d_awk_interp_set_limits(interp,
                                   _options->call_depth,
                                   _options->stack_budget);
-    (void)d_awk_interp_set_environ(interp, D_INTERNAL_ENVIRON);
+    (void)d_awk_interp_set_environ(interp,
+                                   D_INTERNAL_ENVIRON);
 
-    void*               states[8]   = { NULL };
+    void*                states[8]   = { NULL };
     struct dj_awk_source tree_source = { 0 };
-    int                 status      = 2;
+    int                  status      = 2;
 
     // the extensions, then the assignments, and -T <root> must name a tree
-    if (!d_internal_install(_options, interp, states))
+    if (!d_internal_install(_options,
+                            interp,
+                            states))
     {
         status = 2;
     }
-    else if (!d_internal_apply_assignments(_options, interp))
+    else if (!d_internal_apply_assignments(_options,
+                                           interp))
     {
         status = 2;
     }
     else if ( (_options->tree_root) &&
-              (!d_awk_source_tree_init(&tree_source, _options->tree_root)) )
+              (!d_awk_source_tree_init(&tree_source,
+                                       _options->tree_root)) )
     {
-        (void)fprintf(stderr, "dawk: cannot walk %s\n", _options->tree_root);
+        (void)fprintf(stderr,
+                      "dawk: cannot walk %s\n",
+                      _options->tree_root);
         status = 2;
     }
     else
     {
         for (int which = 0; which < _options->operand_count; ++which)
         {
-            (void)d_awk_interp_add_input(interp, _options->operands[which]);
+            (void)d_awk_interp_add_input(interp,
+                                         _options->operands[which]);
         }
 
         // the tree replaces the operands as the record source
         if (_options->tree_root)
         {
-            (void)d_awk_interp_set_source(interp, &tree_source);
+            (void)d_awk_interp_set_source(interp,
+                                          &tree_source);
         }
 
         status = d_awk_interp_run(interp);
@@ -1125,7 +1355,9 @@ int d_internal_run(
         // a runtime diagnostic is reported before the status is returned
         if (message)
         {
-            (void)fprintf(stderr, "%s\n", message);
+            (void)fprintf(stderr,
+                          "%s\n",
+                          message);
         }
     }
 
@@ -1157,34 +1389,36 @@ Parameter(s):
 Return:
   The program's exit status, or 2 on a usage or runtime error.
 */
-int main(
-    int    argc,
-    char** argv
+int
+main(
+    int    _argc,
+    char** _argv
 )
 {
     struct dj_internal_options options = { NULL, NULL, NULL, 0, NULL, 0,
                                           0,    0,    NULL, 0, NULL, 0,
                                           NULL };
     struct dj_internal_source  source  = { NULL, 0, NULL, 0 };
-    int                       at      = 1;
-    int                       status  = d_internal_take_options(argc,
-                                                                argv,
-                                                                &at,
-                                                                &options);
-    const char*               origin  = "-";
+    int                        at      = 1;
+    int                        status  = d_internal_take_options(_argc,
+                                                                 _argv,
+                                                                 &at,
+                                                                 &options);
+    const char*                origin  = "-";
 
     // the program comes from the -f files, or else from the first operand
     if ( (status < 0) &&
          (options.prog_file_count > 0) )
     {
         origin = options.prog_files[0];
-        status = d_internal_read_files(&options, &source) ? -1 : 2;
+        status = d_internal_read_files(&options,
+                                       &source) ? -1 : 2;
     }
     else if ( (status < 0) &&
-              (at < argc) )
+              (at < _argc) )
     {
-        source.text   = argv[at];
-        source.length = strlen(argv[at]);
+        source.text   = _argv[at];
+        source.length = strlen(_argv[at]);
         at++;
     }
     else if (status < 0)
@@ -1201,15 +1435,19 @@ int main(
     if ( (status < 0) &&
          (options.explain) )
     {
-        status = d_internal_explain(&options, &source, origin);
+        status = d_internal_explain(&options,
+                                    &source,
+                                    origin);
     }
 
     // a program in hand is run over the operands after it
     if (status < 0)
     {
-        options.operands      = &argv[at];
-        options.operand_count = argc - at;
-        status                = d_internal_run(&options, &source, origin);
+        options.operands      = &_argv[at];
+        options.operand_count = _argc - at;
+        status                = d_internal_run(&options,
+                                               &source,
+                                               origin);
     }
 
     // only text read from files belongs to this function

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                 dynload_tests_refusals.c
+* djinterp [dynload]                                    dynload_tests_refusals.c
 *
 *   Every refusal a load can give, each from a module or signature wrong in
 * one way, and each leaving nothing behind: no module counted, no init run

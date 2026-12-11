@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                         encode_options_tests_leaves.cpp
+* djinterp [binary]                              encode_options_tests_leaves.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_leaves.cpp
@@ -12,6 +12,7 @@
 #include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // enc_tau, which the
                                                            // big-endian path
                                                            // reproduces
+
 
 NS_DJINTERP
 NS_TESTING
@@ -36,7 +37,7 @@ bool tests_encode_options_leaf_bool()
 
     DEoSink _s;
     encode_leaf_into<DSerialEndian::little>(_s, true);
-    D_EO_CHECK((_s.data == DByteString{ 0x01 }));
+    D_EO_CHECK((_s.m_data == DByteString{ 0x01 }));
 
     return true;
 }
@@ -159,7 +160,7 @@ bool tests_encode_options_leaf_member()
 
     DEoSink _s;
     encode_leaf_into<DSerialEndian::big>(_s, DEoCustomLeaf{});
-    D_EO_CHECK((_s.data == DByteString{ 0xAB, 0xCD, 0xEF }));
+    D_EO_CHECK((_s.m_data == DByteString{ 0xAB, 0xCD, 0xEF }));
 
     return true;
 }

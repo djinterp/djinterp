@@ -8,11 +8,24 @@
 * re_std::logic_error otherwise, forwarding the const char* constructor and
 * inheriting what() from the base.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::out_of_range, part of re_std's <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/out_of_range.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_OUT_OF_RANGE_HPP
@@ -20,12 +33,12 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "logic_error.hpp"
+#include "logic_error.hpp"   // logic_error
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range, logic_error
 
 
 namespace re_std
@@ -41,7 +54,7 @@ namespace re_std
 {
     // out_of_range
     //   class: standalone fallback deriving from re_std::logic_error;
-    //   forwards the const char* constructor, inherits what().
+    // forwards the const char* constructor, inherits what().
     class out_of_range : public logic_error
     {
     public:

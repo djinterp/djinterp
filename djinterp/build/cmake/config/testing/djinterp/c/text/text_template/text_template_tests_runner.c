@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                text_template_tests_runner.c
+* djinterp [text]                                   text_template_tests_runner.c
 *
 * The runner for c/text/text_template unit tests: options, then the module,
 * which the suite's entry point fills with its blocks (test_suite.h 3.2).

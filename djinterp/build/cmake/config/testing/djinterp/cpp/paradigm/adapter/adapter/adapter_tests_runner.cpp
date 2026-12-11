@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              adapter_tests_runner.cpp
+* djinterp [paradigm]                                   adapter_tests_runner.cpp
 *
 *   The entry point for the adapter unit-test suite.  Defining DTEST_SPEC_MODE
 * selects the suite header's spec-provider face (declarations + adapter_spec,

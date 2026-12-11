@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                arena_tests_links.cpp
+* djinterp [container]                                     arena_tests_links.cpp
 *
 * arena.hpp's sections 1 and 2: the node ids, the link flags, the link count
 * and link indices DTreeLinkPolicy assigns, and the five preset policies.

@@ -21,21 +21,35 @@
 * until then user code should prefer the portable variable spelling
 * range_v<T> (C++14+) over the trait form range<T>::value.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range and re_std::range_v, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL DETECTION
+1.  INTERNAL DETECTION
     ------------------
-1.  RANGE (concept-trait)
+2.  RANGE (CONCEPT-TRAIT)
     ---------------------
-2.  RANGE_V (variable template, C++14+)
+3.  RANGE_V (VARIABLE TEMPLATE, C++14+)
     -----------------------------------
 */
 
@@ -48,16 +62,16 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, void_t, true_type
+#include "./iterator_t.hpp"                // iterator_t
+#include "./sentinel_t.hpp"                // sentinel_t
 
 namespace re_std
 {
 
 
 //==============================================================================
-// 0.  INTERNAL DETECTION
+// 1.  INTERNAL DETECTION
 //==============================================================================
 
 namespace internal
@@ -72,6 +86,9 @@ struct range_impl
     : false_type
 {};
 
+// range_impl<Type>
+//   struct: true where iterator_t<Type> and sentinel_t<Type> are both well
+// formed.
 template<typename Type>
 struct range_impl<Type,
                   void_t<iterator_t<Type>,
@@ -83,7 +100,7 @@ struct range_impl<Type,
 
 
 //==============================================================================
-// 1.  RANGE (concept-trait)
+// 2.  RANGE (CONCEPT-TRAIT)
 //==============================================================================
 
 // range
@@ -96,7 +113,7 @@ struct range
 
 
 //==============================================================================
-// 2.  RANGE_V (variable template, C++14+)
+// 3.  RANGE_V (VARIABLE TEMPLATE, C++14+)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES

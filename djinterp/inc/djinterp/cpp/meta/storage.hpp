@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                               storage.hpp
+* djinterp [meta]                                                    storage.hpp
 *
 *   The framework's foundational STORAGE vocabulary - the static / dynamic
 * classification of WHERE a container sites its cells, factored out so every

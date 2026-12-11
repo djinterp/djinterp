@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    net_log.c
+* djinterp [net]                                                       net_log.c
 *
 * net's table of codes, defined, and its registration.
 *
@@ -29,5 +29,5 @@ d_net_log_add
 int
 d_net_log_add(void)
 {
-    return d_log_module_add(&d_log_module_net);
+    return d_log_module_add(&dj_log_module_net);
 }

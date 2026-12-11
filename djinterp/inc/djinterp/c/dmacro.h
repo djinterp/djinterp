@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                          dmacro.h
+* djinterp [core]                                                       dmacro.h
 *
 * Comprehensive macro utilities for the djinterp framework.
 *   Most of them are variadic. Without variadic macros - ISO strict C++98,

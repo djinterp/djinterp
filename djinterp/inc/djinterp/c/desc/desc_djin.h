@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_djin.h
+* djinterp [desc]                                                    desc_djin.h
 *
 *   desc's djin record (DS38 B): the djin a program registers to reach desc
 * by its commands - its settings, desc's frame (desc_options.h), and its one

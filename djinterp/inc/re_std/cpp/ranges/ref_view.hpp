@@ -18,11 +18,25 @@
 *     they remain valid regardless of the ref_view's lifetime
 *     (the underlying range outlives the ref_view by construction).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ref_view, part of re_std's <ranges>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/ref_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,13 +56,14 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../iterator/begin.hpp"
-#include "../iterator/end.hpp"
-#include "../iterator/size.hpp"
-#include "../iterator/empty.hpp"
-#include "../iterator/data.hpp"
-#include "./view_interface.hpp"
-#include "./enable_borrowed_range.hpp"
+#include "../iterator/begin.hpp"        // begin
+#include "../iterator/end.hpp"          // end
+#include "../iterator/size.hpp"         // size
+#include "../iterator/empty.hpp"        // empty
+#include "../iterator/data.hpp"         // data
+#include "../utility/declval.hpp"       // declval
+#include "./view_interface.hpp"         // view_interface
+#include "./enable_borrowed_range.hpp"  // enable_borrowed_range
 
 
 namespace re_std
@@ -66,80 +81,96 @@ namespace re_std
 template<typename Range>
 class ref_view : public view_interface<ref_view<Range> >
 {
-private:
-    Range* m_range;
-
 public:
-    // value ctor (lvalue ref)
-    //   function: stores the address of _r. The ref_view's
-    // lifetime must not exceed _r's.
+    /**
+     * @brief Constructs a view of _r, holding its address.
+     *
+     * @param[in] _r  the range; it must outlive the ref_view.
+     */
     RE_STD_CONSTEXPR
     ref_view(
         Range& _r
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
         : m_range(&_r)
     {}
 
     // value ctor (rvalue ref)
     //   function: explicitly deleted. Prevents binding a ref_view
     // to a temporary.
-    ref_view(
-        Range&&
-    ) = delete;
+    ref_view(Range&&
+         ) = delete;
 
-    // base
-    //   function: returns the underlying range by reference.
-    RE_STD_CONSTEXPR Range&
-    base() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the range the view refers to.
+     *
+     * @return a reference to the range.
+     */
+    RE_STD_CONSTEXPR
+    Range& base() const RE_STD_NOEXCEPT
     {
         return *m_range;
     }
 
-    // begin / end — forward to the underlying range's begin / end.
+    /**
+     * @brief Returns the range's begin.
+     *
+     * @return re_std::begin of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    begin() const
-        -> decltype(re_std::begin(*m_range))
+    auto begin() const -> decltype(re_std::begin(re_std::declval<Range&>()))
     {
         return re_std::begin(*m_range);
     }
 
+    /**
+     * @brief Returns the range's end.
+     *
+     * @return re_std::end of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    end() const
-        -> decltype(re_std::end(*m_range))
+    auto end() const -> decltype(re_std::end(re_std::declval<Range&>()))
     {
         return re_std::end(*m_range);
     }
 
-    // empty / size / data — forward to the underlying range when
-    // each operation is well-formed. SFINAE via trailing return
-    // type so non-applicable members instantiate only at call.
+    /**
+     * @brief Tests whether the range is empty.
+     *
+     * @note Like size() and data(), it exists only where the range has the
+     *       operation: its return type names it.
+     *
+     * @return re_std::empty of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    empty() const
-        -> decltype(re_std::empty(*m_range))
+    auto empty() const -> decltype(re_std::empty(re_std::declval<Range&>()))
     {
         return re_std::empty(*m_range);
     }
 
+    /**
+     * @brief Returns the range's size, where it has one.
+     *
+     * @return re_std::size of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    size() const
-        -> decltype(re_std::size(*m_range))
+    auto size() const -> decltype(re_std::size(re_std::declval<Range&>()))
     {
         return re_std::size(*m_range);
     }
 
+    /**
+     * @brief Returns the range's data pointer, where it has one.
+     *
+     * @return re_std::data of the range.
+     */
     RE_STD_CONSTEXPR
-    auto
-    data() const
-        -> decltype(re_std::data(*m_range))
+    auto data() const -> decltype(re_std::data(re_std::declval<Range&>()))
     {
         return re_std::data(*m_range);
     }
+
+private:
+    Range* m_range;
 };
 
 

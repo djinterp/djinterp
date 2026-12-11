@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                           test_timer_tests_operations.cpp
+* djinterp [test]                                test_timer_tests_operations.cpp
 *
 * The test_timer suite, block "operations": the generic timer's start, stop,
 * reset and reset_all, as the test timer's own.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                        emoji_tests_runner.c
+* djinterp [text]                                           emoji_tests_runner.c
 *
 * The runner for c/text/symbol/emoji/emoji.h: one module spec, the suite's own.
 *

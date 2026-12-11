@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       math_tests_tan_refs.h
+* djinterp [math]                                          math_tests_tan_refs.h
 *
 *   The double tangent's references (chunk 78), for t_circular.c: arguments
 * x, each a finite double, with tan x correctly rounded from x at 1,400 bits

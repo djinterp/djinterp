@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                decomp_dbl.h
+* djinterp [math]                                                   decomp_dbl.h
 *
 * One part of decomp.h (S436): the double family's LU, QR, SVD, symmetric
 * eigensolver and Cholesky.
@@ -51,6 +51,7 @@ TABLE OF CONTENTS
                                      // d_internal_math_abs_*, _nan_*
 #include "../../core/float_order.h"  // d_internal_math_binade_of_*, _pow2_*
 #include "../../core/math_common.h"  // D_MATH_FN
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

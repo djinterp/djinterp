@@ -23,18 +23,32 @@
 *
 *   Min standard: C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_reference_wrapper, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/is_reference_wrapper.hpp
 * link(s):   TBA
-* author(s): re_std                                                 created: TBA
-*                                                            revised: 2026.10.01
+* author(s): re_std                                          created: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP
 #define RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"               // RE_STD_* configuration
 #include "../type_traits/false_type.hpp"  // false_type
 #include "../type_traits/remove_cv.hpp"   // remove_cv
 #include "../type_traits/true_type.hpp"   // true_type

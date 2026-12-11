@@ -19,11 +19,24 @@
 *   PORTABILITY:
 *   Requires variadic templates and rvalue references (C++11+).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tie, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tie.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -43,7 +56,7 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"  // tuple
 
 namespace re_std
 {

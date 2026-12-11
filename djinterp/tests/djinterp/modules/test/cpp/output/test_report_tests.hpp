@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                              test_report_tests.hpp
+* djinterp [test.output]                                   test_report_tests.hpp
 *
 *   Unit-test suite for test_report.hpp - the presentation-side data model for a
 * DTest run, and the single source of every figure the renderers print.  Nothing
@@ -66,6 +66,7 @@
                                                         // DModuleSpec +
                                                         // run_module
 #endif
+
 
 NS_DJINTERP
 NS_TESTING

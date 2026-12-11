@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                           t_lazy_face.cpp
+* djinterp [math]                                                t_lazy_face.cpp
 *
 *   Tests for math/linear_algebra/lazy.hpp, the opt-in lazy type (step 34,
 * 5f), at every level from C++98. Below C++11 the header is empty. From

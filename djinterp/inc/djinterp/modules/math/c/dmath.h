@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                     dmath.h
+* djinterp [math]                                                        dmath.h
 *
 * Every header of math's C core: one include for all of it, each submodule
 * through its own umbrella.

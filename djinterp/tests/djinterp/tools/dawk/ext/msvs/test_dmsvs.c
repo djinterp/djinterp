@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               test_dmsvs.c
+* djinterp [tools]                                                  test_dmsvs.c
 *
 * Exercises `dmsvs.h`: kinds by name; the XML element tree, its places, its
 * attributes and its text, decoded as XML decodes them; a solution in either
@@ -10,8 +10,9 @@
 * instead and proves each reading sound: every element lies within its
 * parent, its tags where its places say, its name the one its end tag
 * repeats, and its line the one its offset gives.  With --dump, it prints a
-* file's element tree as tests/djinterp/tools/dawk/ext/msvs/xml_tree.py prints the
-* same file's, read by Python's own XML parser, so the two can be compared.
+* file's element tree as tests/djinterp/tools/dawk/ext/msvs/xml_tree.py prints
+* the same file's, read by Python's own XML parser, so the two can be
+* compared.
 *
 *   test_dmsvs                    the unit checks
 *   test_dmsvs --corpus <dir>...  every Visual Studio file under each
@@ -21,7 +22,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/msvs/test_dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -34,15 +35,19 @@
 #include "../../../../../../inc/djinterp/c/text/text_source.h"  // d_text_read,
                                                                 // d_text_write
 
+
 static int g_checks = 0;
 static int g_failed = 0;
 
-/*
-d_tests_check
-  Counts one check, and names it when it fails.
-*/
+/**
+ * @brief Counts one check, and names it when it fails.
+ *
+ * @param[in] _condition  whether the check held.
+ * @param[in] _what       what is checked, as a failure names it.
+ */
 static
-void d_tests_check(
+void
+d_tests_check(
     bool        _condition,
     const char* _what
 )
@@ -53,95 +58,132 @@ void d_tests_check(
     if (!_condition)
     {
         g_failed++;
-        printf("  FAIL  %s\n", _what);
+        printf("  FAIL  %s\n",
+               _what);
     }
 
     return;
 }
 
-/*
-d_tests_starts
-  Whether a text begins with another.
-*/
+/**
+ * @brief Whether a text begins with another.
+ *
+ * @param[in] _text   the text.
+ * @param[in] _start  the start.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_tests_starts(
+bool
+d_tests_starts(
     const char* _text,
     const char* _start
 )
 {
-    return (strncmp(_text, _start, strlen(_start)) == 0);
+    return (strncmp(_text,
+                    _start,
+                    strlen(_start)) == 0);
 }
 
-/*
-d_tests_read
-  Reads a text that must read; a failure is reported as the check named.
-*/
-static bool
+/**
+ * @brief Reads a text that must read; a failure is reported as the check named.
+ *
+ * @param[out] _msvs  receives the reading.
+ * @param[in]  _text  the text.
+ * @param[in]  _kind  the kind it is read as.
+ * @param[in]  _what  the check, as a failure names it.
+ * @return true when it read; false otherwise, reported.
+ */
+static
+bool
 d_tests_read(
     struct dj_msvs*   _msvs,
-    const char*      _text,
+    const char*       _text,
     enum dj_msvs_kind _kind,
-    const char*      _what
+    const char*       _what
 )
 {
-    char       why[256];
-    const bool read = d_msvs_read(_msvs, _text, strlen(_text), _kind, why,
-                                  sizeof(why));
+    char       why[256] = {0};
+    const bool read     = d_msvs_read(_msvs,
+                                      _text,
+                                      strlen(_text),
+                                      _kind,
+                                      why,
+                                      sizeof(why));
 
     g_checks++;
 
     // the reason is what a reader of the failure needs
     if (!read)
     {
-        printf("  FAIL  %s: %s\n", _what, why);
+        printf("  FAIL  %s: %s\n",
+               _what,
+               why);
         g_failed++;
     }
 
     return read;
 }
 
-/*
-d_tests_attribute_is
-  Whether an element's attribute decodes to the text expected.
-*/
+/**
+ * @brief Whether an element's attribute decodes to the text expected.
+ *
+ * @param[in] _msvs      the reading.
+ * @param[in] _element   the element's index.
+ * @param[in] _name      the name.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_tests_attribute_is(
+bool
+d_tests_attribute_is(
     const struct dj_msvs* _msvs,
     size_t                _element,
     const char*           _name,
     const char*           _expected
 )
 {
-    size_t start  = 0;
-    size_t length = 0;
-    char   value[512];
+    size_t start      = 0;
+    size_t length     = 0;
+    char   value[512] = {0};
 
     // an attribute that is not there is no value
     if ( (_element >= _msvs->element_count) ||
-         (!d_msvs_attribute(_msvs, &_msvs->elements[_element], _name,
-                            &start, &length)) ||
+         (!d_msvs_attribute(_msvs,
+                            &_msvs->elements[_element],
+                            _name,
+                            &start,
+                            &length)) ||
          (length >= sizeof(value)) )
     {
         return false;
     }
 
-    (void)d_msvs_value(_msvs, start, length, value);
+    (void)d_msvs_value(_msvs,
+                       start,
+                       length,
+                       value);
 
-    return (strcmp(value, _expected) == 0);
+    return (strcmp(value,
+                   _expected) == 0);
 }
 
-/*
-d_tests_text_is
-  Whether an element's text decodes to the text expected.
-*/
+/**
+ * @brief Whether an element's text decodes to the text expected.
+ *
+ * @param[in] _msvs      the reading.
+ * @param[in] _element   the element's index.
+ * @param[in] _expected  what is expected.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_tests_text_is(
+bool
+d_tests_text_is(
     const struct dj_msvs* _msvs,
     size_t                _element,
     const char*           _expected
 )
 {
-    char value[512];
+    char value[512] = {0};
 
     // an element that is not there has no text
     if ( (_element >= _msvs->element_count) ||
@@ -151,9 +193,12 @@ bool d_tests_text_is(
         return false;
     }
 
-    (void)d_msvs_text(_msvs, &_msvs->elements[_element], value);
+    (void)d_msvs_text(_msvs,
+                      &_msvs->elements[_element],
+                      value);
 
-    return (strcmp(value, _expected) == 0);
+    return (strcmp(value,
+                   _expected) == 0);
 }
 
 /*
@@ -162,7 +207,8 @@ d_tests_kinds
   - every kind by its name's ending, in any case
 */
 static
-void d_tests_kinds(void)
+void
+d_tests_kinds(void)
 {
     printf("kinds\n");
 
@@ -192,7 +238,8 @@ d_tests_tree
   - attributes raw and decoded, and text decoded as XML decodes it
 */
 static
-void d_tests_tree(void)
+void
+d_tests_tree(void)
 {
     static const char text[] =
         "\xEF\xBB\xBF<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n"
@@ -206,54 +253,92 @@ void d_tests_tree(void)
         "  </PropertyGroup>\r\n"
         "</Project>\r\n";
 
-    struct dj_msvs msvs;
+    struct dj_msvs msvs = {0};
 
     printf("tree\n");
 
-    if (d_tests_read(&msvs, text, D_MSVS_PROJECT, "a project"))
+    if (d_tests_read(&msvs,
+                     text,
+                     D_MSVS_PROJECT,
+                     "a project"))
     {
         const struct dj_msvs_element* const e = msvs.elements;
 
-        d_tests_check( (msvs.element_count == 5u) && (msvs.bom) &&
-                       (msvs.crlf) && (msvs.xml) &&
-                       (msvs.kind == D_MSVS_PROJECT),
+        d_tests_check( ( (msvs.element_count == 5u)    &&
+                         (msvs.bom)                    &&
+                         (msvs.crlf)                   &&
+                         (msvs.xml)                    &&
+                         (msvs.kind == D_MSVS_PROJECT) ),
                        "five elements, a mark, CR LF");
-        d_tests_check( d_msvs_is(&msvs, &e[0], "Project") &&
-                       (e[0].parent == D_MSVS_NONE) &&
-                       (e[0].first_child == 1u) && (e[0].child_count == 1u) &&
-                       (e[1].parent == 0u) && (e[1].child_count == 3u) &&
-                       (e[1].first_child == 2u) && (e[2].next_sibling == 3u) &&
-                       (e[3].next_sibling == 4u) &&
-                       (e[4].next_sibling == D_MSVS_NONE) &&
-                       (e[4].depth == 2u),
-                       "elements linked in document order");
-        d_tests_check( (e[0].line == 2u) && (e[0].column == 1u) &&
-                       (e[1].line == 4u) && (e[1].column == 3u) &&
-                       (e[3].empty) && (e[3].content_start == e[3].end) &&
-                       (e[4].end_line == 10u) && (e[0].end_line == 12u) &&
-                       (msvs.text[e[0].end - 1u] == '>') &&
-                       (memcmp(&msvs.text[e[1].content_end], "</Property",
-                               10u) == 0),
+        d_tests_check(( (d_msvs_is(&msvs,
+                                   &e[0],
+                                   "Project"))             &&
+                        (e[0].parent == D_MSVS_NONE)       &&
+                        (e[0].first_child == 1u)           &&
+                        (e[0].child_count == 1u)           &&
+                        (e[1].parent == 0u)                &&
+                        (e[1].child_count == 3u)           &&
+                        (e[1].first_child == 2u)           &&
+                        (e[2].next_sibling == 3u)          &&
+                        (e[3].next_sibling == 4u)          &&
+                        (e[4].next_sibling == D_MSVS_NONE) &&
+                        (e[4].depth == 2u) ),
+                      "elements linked in document order");
+        d_tests_check( ( (e[0].line == 2u)                 &&
+                         (e[0].column == 1u)               &&
+                         (e[1].line == 4u)                 &&
+                         (e[1].column == 3u)               &&
+                         (e[3].empty)                      &&
+                         (e[3].content_start == e[3].end)  &&
+                         (e[4].end_line == 10u)            &&
+                         (e[0].end_line == 12u)            &&
+                         (msvs.text[e[0].end - 1u] == '>') &&
+                         (memcmp(&msvs.text[e[1].content_end],
+                                 "</Property",
+                                 10u) == 0) ),
                        "each element's places");
-        d_tests_check( (d_msvs_child(&msvs, 1u, "Empty") == 3u) &&
-                       (d_msvs_child(&msvs, 1u, "Nothing") == D_MSVS_NONE),
+        d_tests_check( (d_msvs_child(&msvs,
+                                     1u,
+                                     "Empty") == 3u) &&
+                       (d_msvs_child(&msvs,
+                                     1u,
+                                     "Nothing") == D_MSVS_NONE),
                        "a child by its name");
-        d_tests_check( d_tests_attribute_is(&msvs, 1u, "Label", "Globals") &&
-                       d_tests_attribute_is(&msvs, 0u, "xmlns", "urn:x") &&
-                       !d_tests_attribute_is(&msvs, 0u, "Label", ""),
-                       "attributes in either quote");
-        d_tests_check(d_tests_attribute_is(&msvs, 4u, "Value",
+        d_tests_check(d_tests_attribute_is(&msvs,
+                                           1u,
+                                           "Label",
+                                           "Globals") &&
+                      d_tests_attribute_is(&msvs,
+                                           0u,
+                                           "xmlns",
+                                           "urn:x") &&
+                      !d_tests_attribute_is(&msvs,
+                                            0u,
+                                            "Label",
+                                            ""),
+                      "attributes in either quote");
+        d_tests_check(d_tests_attribute_is(&msvs,
+                                           4u,
+                                           "Value",
                                            "x\ny z w"),
                       "a value's tabs and line endings are spaces, a "
                       "reference to one is kept");
-        d_tests_check(d_tests_text_is(&msvs, 2u, "a & b A"),
+        d_tests_check(d_tests_text_is(&msvs,
+                                      2u,
+                                      "a & b A"),
                       "references in text");
-        d_tests_check(d_tests_text_is(&msvs, 4u, "p\nq<c>\n"),
+        d_tests_check(d_tests_text_is(&msvs,
+                                      4u,
+                                      "p\nq<c>\n"),
                       "line endings in text are LF, CDATA as it stands");
-        d_tests_check( d_tests_text_is(&msvs, 3u, "") &&
-                       d_tests_text_is(&msvs, 1u, ""),
-                       "an empty element, and one holding others, have "
-                       "no text");
+        d_tests_check(d_tests_text_is(&msvs,
+                                      3u,
+                                      "") &&
+                      d_tests_text_is(&msvs,
+                                      1u,
+                                      ""),
+                      "an empty element, and one holding others, have "
+                      "no text");
     }
 
     d_msvs_release(&msvs);
@@ -261,13 +346,15 @@ void d_tests_tree(void)
     return;
 }
 
-/*
-d_tests_platforms_alone
-  Whether a .slnx naming platforms alone, as Visual Studio writes one for a
-new C++ project, builds Debug and Release on each.
-*/
+/**
+ * @brief Whether a .slnx naming platforms alone, as Visual Studio writes one
+ *        for a new C++ project, builds Debug and Release on each.
+ *
+ * @return true if so; false otherwise.
+ */
 static
-bool d_tests_platforms_alone(void)
+bool
+d_tests_platforms_alone(void)
 {
     static const char text[] =
         "<Solution>\r\n"
@@ -278,12 +365,19 @@ bool d_tests_platforms_alone(void)
         "  <Project Path=\"a.vcxproj\" Id=\"a9da23ff-789e-488c-8c20-"
         "ff468f17ac7d\" />\r\n"
         "</Solution>\r\n";
-    struct dj_msvs msvs;
-    const bool    read = d_msvs_read(&msvs, text, strlen(text),
-                                     D_MSVS_SOLUTION, NULL, 0u);
-    const bool    four = (read) && (msvs.configuration_count == 4u) &&
-                         (strcmp(msvs.configurations[0], "Debug|x64") == 0) &&
-                         (strcmp(msvs.configurations[3], "Release|x86") == 0);
+    struct dj_msvs    msvs   = {0};
+    const bool        read   = d_msvs_read(&msvs,
+                                           text,
+                                           strlen(text),
+                                           D_MSVS_SOLUTION,
+                                           NULL,
+                                           0u);
+    const bool        four   = ( (read)                           &&
+                                 (msvs.configuration_count == 4u) &&
+                                 (strcmp(msvs.configurations[0],
+                                         "Debug|x64") == 0)       &&
+                                 (strcmp(msvs.configurations[3],
+                                         "Release|x86") == 0) );
 
     d_msvs_release(&msvs);
 
@@ -297,7 +391,8 @@ d_tests_slnx
   - the configurations, each build type on each platform
 */
 static
-void d_tests_slnx(void)
+void
+d_tests_slnx(void)
 {
     static const char text[] =
         "<Solution>\n"
@@ -319,26 +414,39 @@ void d_tests_slnx(void)
         "  </Folder>\n"
         "</Solution>\n";
 
-    struct dj_msvs msvs;
+    struct dj_msvs msvs = {0};
 
     printf("slnx\n");
 
-    if (d_tests_read(&msvs, text, D_MSVS_SOLUTION, "a .slnx"))
+    if (d_tests_read(&msvs,
+                     text,
+                     D_MSVS_SOLUTION,
+                     "a .slnx"))
     {
         const struct dj_msvs_project* const p = msvs.projects;
 
-        d_tests_check( (msvs.project_count == 2u) &&
-                       (strcmp(p[0].name, "app") == 0) &&
-                       (strcmp(p[0].path, "app/app.vcxproj") == 0) &&
-                       (strcmp(p[0].type,
-                               "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0) &&
-                       (strcmp(p[0].id, "ab-cd") == 0) &&
-                       (strcmp(p[0].folder, "") == 0) && (p[0].line == 8u),
+        d_tests_check( ( (msvs.project_count == 2u) &&
+                         (strcmp(p[0].name,
+                                 "app") == 0) &&
+                         (strcmp(p[0].path,
+                                 "app/app.vcxproj") == 0) &&
+                         (strcmp(
+                              p[0].type,
+                              "8bc9ceb8-8b4a-11d0-8d11-00a0c91bc942") == 0) &&
+                         (strcmp(p[0].id,
+                                 "ab-cd") == 0) &&
+                         (strcmp(p[0].folder,
+                                 "") == 0) &&
+                         (p[0].line == 8u) ),
                        "a project at the top");
-        d_tests_check( (strcmp(p[1].name, "The & Lib") == 0) &&
-                       (strcmp(p[1].folder, "/scripts/") == 0) &&
-                       (strcmp(p[1].type, "") == 0) &&
-                       (strcmp(p[1].id, "") == 0),
+        d_tests_check( (strcmp(p[1].name,
+                               "The & Lib") == 0) &&
+                       (strcmp(p[1].folder,
+                               "/scripts/") == 0) &&
+                       (strcmp(p[1].type,
+                               "") == 0) &&
+                       (strcmp(p[1].id,
+                               "") == 0),
                        "a project in a folder, by its display name");
         d_tests_check( (p[0].dependency_count == 1u) &&
                        (strcmp(msvs.dependencies[p[0].first_dependency],
@@ -346,23 +454,28 @@ void d_tests_slnx(void)
                        (p[1].dependency_count == 0u),
                        "a project's dependencies");
         d_tests_check( (msvs.configuration_count == 4u) &&
-                       (strcmp(msvs.configurations[0], "Debug|x64") == 0) &&
+                       (strcmp(msvs.configurations[0],
+                               "Debug|x64") == 0) &&
                        (strcmp(msvs.configurations[3],
                                "Release|ARM64") == 0),
                        "each build type on each platform");
         d_tests_check(d_tests_platforms_alone(),
                       "platforms alone are built as Debug and Release");
         d_tests_check( (msvs.folder_count == 1u) &&
-                       (strcmp(msvs.folders[0].path, "/scripts/") == 0) &&
+                       (strcmp(msvs.folders[0].path,
+                               "/scripts/") == 0) &&
                        (d_msvs_is(&msvs,
                                   &msvs.elements[msvs.folders[0].element],
                                   "Folder")) &&
                        (d_tests_starts(&text[msvs.folders[0].start],
                                        "<Folder")) &&
-                       (d_tests_starts(&text[msvs.folders[0].end], "\n"
+                       (d_tests_starts(&text[msvs.folders[0].end],
+                                       "\n"
                                        "</Solution>")) &&
-                       (d_tests_starts(&text[p[0].start], "<Project ")) &&
-                       (d_tests_starts(&text[p[0].end], "\n  <Folder")) &&
+                       (d_tests_starts(&text[p[0].start],
+                                       "<Project ")) &&
+                       (d_tests_starts(&text[p[0].end],
+                                       "\n  <Folder")) &&
                        (msvs.elements[p[0].element].start == p[0].start) &&
                        (msvs.section_count == 0u) &&
                        (msvs.global_start == D_MSVS_NONE),
@@ -381,7 +494,8 @@ d_tests_sln
   - its configurations
 */
 static
-void d_tests_sln(void)
+void
+d_tests_sln(void)
 {
     static const char text[] =
         "\r\n"
@@ -423,24 +537,33 @@ void d_tests_sln(void)
         "\tEndGlobalSection\r\n"
         "EndGlobal\r\n";
 
-    struct dj_msvs msvs;
+    struct dj_msvs msvs = {0};
 
     printf("sln\n");
 
-    if (d_tests_read(&msvs, text, D_MSVS_SOLUTION, "a .sln"))
+    if (d_tests_read(&msvs,
+                     text,
+                     D_MSVS_SOLUTION,
+                     "a .sln"))
     {
         const struct dj_msvs_project* const p = msvs.projects;
 
-        d_tests_check( (!msvs.xml) && (msvs.crlf) &&
-                       (msvs.project_count == 2u) &&
-                       (strcmp(p[0].name, "app") == 0) &&
-                       (strcmp(p[0].path, "app\\app.vcxproj") == 0) &&
-                       (strcmp(p[0].id,
-                               "11111111-0000-0000-0000-000000000001") == 0) &&
-                       (p[0].line == 5u),
+        d_tests_check( ( (!msvs.xml) &&
+                         (msvs.crlf) &&
+                         (msvs.project_count == 2u) &&
+                         (strcmp(p[0].name,
+                                 "app") == 0) &&
+                         (strcmp(p[0].path,
+                                 "app\\app.vcxproj") == 0) &&
+                         (strcmp(
+                              p[0].id,
+                              "11111111-0000-0000-0000-000000000001") == 0) &&
+                         (p[0].line == 5u) ),
                        "the projects, the folders not among them");
-        d_tests_check( (strcmp(p[1].folder, "/tools/dawk/") == 0) &&
-                       (strcmp(p[0].folder, "") == 0),
+        d_tests_check( (strcmp(p[1].folder,
+                               "/tools/dawk/") == 0) &&
+                       (strcmp(p[0].folder,
+                               "") == 0),
                        "a project in nested folders");
         d_tests_check( (p[0].dependency_count == 2u) &&
                        (strcmp(msvs.dependencies[p[0].first_dependency],
@@ -449,16 +572,21 @@ void d_tests_sln(void)
                                "99999999-0000-0000-0000-000000000009") == 0),
                        "a dependency by its path, or its id when unknown");
         d_tests_check( (msvs.configuration_count == 2u) &&
-                       (strcmp(msvs.configurations[1], "Release|x64") == 0),
+                       (strcmp(msvs.configurations[1],
+                               "Release|x64") == 0),
                        "the configurations");
         d_tests_check( (msvs.folder_count == 2u) &&
-                       (strcmp(msvs.folders[0].path, "/tools/") == 0) &&
-                       (strcmp(msvs.folders[1].path, "/tools/dawk/") == 0) &&
+                       (strcmp(msvs.folders[0].path,
+                               "/tools/") == 0) &&
+                       (strcmp(msvs.folders[1].path,
+                               "/tools/dawk/") == 0) &&
                        (strcmp(msvs.folders[1].id,
                                "44444444-0000-0000-0000-000000000004") == 0),
                        "the folders, each by its whole path");
-        d_tests_check( (d_tests_starts(&text[p[0].start], "Project(")) &&
-                       (d_tests_starts(&text[p[0].end], "Project(")) &&
+        d_tests_check( (d_tests_starts(&text[p[0].start],
+                                       "Project(")) &&
+                       (d_tests_starts(&text[p[0].end],
+                                       "Project(")) &&
                        (d_tests_starts(&text[p[0].end - 12u],
                                        "EndProject\r\n")) &&
                        (d_tests_starts(&text[p[0].depends],
@@ -505,28 +633,42 @@ d_tests_writing
   - escaping, of text and of an attribute's value in either quotes
 */
 static
-void d_tests_writing(void)
+void
+d_tests_writing(void)
 {
-    char guid[37];
-    char seed[201];
+    char guid[37]  = {0};
+    char seed[201] = {0};
 
     printf("writing\n");
 
-    memset(seed, 'x', 200u);
+    memset(seed,
+           'x',
+           200u);
     seed[200] = '\0';
 
-    d_msvs_guid("", 0u, guid);
-    d_tests_check(strcmp(guid, "4c95a43c-dcfd-5285-9e0e-3fa3ae515878") == 0,
-                  "the GUID of no name");
-    d_msvs_guid("abc", 3u, guid);
-    d_tests_check(strcmp(guid, "c8a9f80b-5306-5530-997b-7ae52b9a8be3") == 0,
-                  "the GUID of a short name");
-    d_msvs_guid("testing/djinterp/test/test_common/test_common_tests", 51u,
+    d_msvs_guid("",
+                0u,
                 guid);
-    d_tests_check(strcmp(guid, "2750c52d-2579-5e77-b3a5-7342b2b98b46") == 0,
+    d_tests_check(strcmp(guid,
+                         "4c95a43c-dcfd-5285-9e0e-3fa3ae515878") == 0,
+                  "the GUID of no name");
+    d_msvs_guid("abc",
+                3u,
+                guid);
+    d_tests_check(strcmp(guid,
+                         "c8a9f80b-5306-5530-997b-7ae52b9a8be3") == 0,
+                  "the GUID of a short name");
+    d_msvs_guid("testing/djinterp/test/test_common/test_common_tests",
+                51u,
+                guid);
+    d_tests_check(strcmp(guid,
+                         "2750c52d-2579-5e77-b3a5-7342b2b98b46") == 0,
                   "the GUID of a project's name");
-    d_msvs_guid(seed, 200u, guid);
-    d_tests_check(strcmp(guid, "0723f7e3-5650-57b9-aaba-031e7c2acded") == 0,
+    d_msvs_guid(seed,
+                200u,
+                guid);
+    d_tests_check(strcmp(guid,
+                         "0723f7e3-5650-57b9-aaba-031e7c2acded") == 0,
                   "the GUID of a name longer than a block");
 
     struct
@@ -558,25 +700,40 @@ void d_tests_writing(void)
                                                relatives[at].separator);
 
         d_tests_check( (relative) &&
-                       (strcmp(relative, relatives[at].expected) == 0),
+                       (strcmp(relative,
+                               relatives[at].expected) == 0),
                        relatives[at].expected);
         free(relative);
     }
 
-    d_tests_check(d_msvs_relative("../a", "b", '/') == NULL,
+    d_tests_check(d_msvs_relative("../a",
+                                  "b",
+                                  '/') == NULL,
                   "a directory above where the two begin is refused");
 
-    char         out[64];
-    const size_t text  = d_msvs_escape("a<b&c>\"d'\t\r\n", 12u, '\0', out);
+    char         out[64] = {0};
+    const size_t text    = d_msvs_escape("a<b&c>\"d'\t\r\n",
+                                         12u,
+                                         '\0',
+                                         out);
 
-    d_tests_check( (strcmp(out, "a&lt;b&amp;c&gt;\"d'\t&#13;\n") == 0) &&
+    d_tests_check( (strcmp(out,
+                           "a&lt;b&amp;c&gt;\"d'\t&#13;\n") == 0) &&
                    (text == strlen(out)),
                    "text escaped");
-    (void)d_msvs_escape("a<b&c>\"d'\t\r\n", 12u, '"', out);
-    d_tests_check(strcmp(out, "a&lt;b&amp;c&gt;&quot;d'&#9;&#13;&#10;") == 0,
+    (void)d_msvs_escape("a<b&c>\"d'\t\r\n",
+                        12u,
+                        '"',
+                        out);
+    d_tests_check(strcmp(out,
+                         "a&lt;b&amp;c&gt;&quot;d'&#9;&#13;&#10;") == 0,
                   "a value in double quotes escaped");
-    (void)d_msvs_escape("a<b&c>\"d'\t\r\n", 12u, '\'', out);
-    d_tests_check(strcmp(out, "a&lt;b&amp;c&gt;\"d&apos;&#9;&#13;&#10;") == 0,
+    (void)d_msvs_escape("a<b&c>\"d'\t\r\n",
+                        12u,
+                        '\'',
+                        out);
+    d_tests_check(strcmp(out,
+                         "a&lt;b&amp;c&gt;\"d&apos;&#9;&#13;&#10;") == 0,
                   "a value in single quotes escaped");
 
     return;
@@ -590,52 +747,77 @@ d_tests_conditions
   - matching a tested configuration against one named
 */
 static
-void d_tests_conditions(void)
+void
+d_tests_conditions(void)
 {
-    char tested[64];
+    char tested[64] = {0};
 
     printf("conditions\n");
 
     d_tests_check( (d_msvs_condition_of("'$(Configuration)|$(Platform)'=="
-                                        "'Debug|x64'", tested,
+                                        "'Debug|x64'",
+                                        tested,
                                         sizeof(tested))
                     == D_MSVS_CONFIGURATION) &&
-                   (strcmp(tested, "Debug|x64") == 0),
+                   (strcmp(tested,
+                           "Debug|x64") == 0),
                    "what CMake writes");
     d_tests_check( (d_msvs_condition_of(" '$(Configuration)|$(Platform)' == "
-                                        "'Release|Win32' ", tested,
+                                        "'Release|Win32' ",
+                                        tested,
                                         sizeof(tested))
                     == D_MSVS_CONFIGURATION) &&
-                   (strcmp(tested, "Release|Win32") == 0),
+                   (strcmp(tested,
+                           "Release|Win32") == 0),
                    "what Visual Studio writes, spaced");
     d_tests_check( (d_msvs_condition_of("'Debug'=='$(Configuration)'",
-                                        tested, sizeof(tested))
-                    == D_MSVS_CONFIGURATION) &&
-                   (strcmp(tested, "Debug|*") == 0) &&
-                   (d_msvs_condition_of("'$(platform)'=='x64'", tested,
+                                        tested,
                                         sizeof(tested))
                     == D_MSVS_CONFIGURATION) &&
-                   (strcmp(tested, "*|x64") == 0),
+                   (strcmp(tested,
+                           "Debug|*") == 0) &&
+                   (d_msvs_condition_of("'$(platform)'=='x64'",
+                                        tested,
+                                        sizeof(tested))
+                    == D_MSVS_CONFIGURATION) &&
+                   (strcmp(tested,
+                           "*|x64") == 0),
                    "one tested alone, either way round, in any case");
-    d_tests_check( (d_msvs_condition_of("exists('a.props')", NULL, 0u)
+    d_tests_check( (d_msvs_condition_of("exists('a.props')",
+                                        NULL,
+                                        0u)
                     == D_MSVS_UNKNOWN) &&
-                   (d_msvs_condition_of("'$(Configuration)'!='Debug'", NULL,
+                   (d_msvs_condition_of("'$(Configuration)'!='Debug'",
+                                        NULL,
                                         0u) == D_MSVS_UNKNOWN) &&
-                   (d_msvs_condition_of("'$(Configuration)'=='$(X)'", NULL,
+                   (d_msvs_condition_of("'$(Configuration)'=='$(X)'",
+                                        NULL,
                                         0u) == D_MSVS_UNKNOWN) &&
-                   (d_msvs_condition_of("'$(A)'=='b'", NULL, 0u)
+                   (d_msvs_condition_of("'$(A)'=='b'",
+                                        NULL,
+                                        0u)
                     == D_MSVS_UNKNOWN),
                    "any other condition");
-    d_tests_check( (d_msvs_condition_of(NULL, NULL, 0u) == D_MSVS_ALWAYS) &&
-                   (d_msvs_condition_of("  ", NULL, 0u) == D_MSVS_ALWAYS),
+    d_tests_check( (d_msvs_condition_of(NULL,
+                                        NULL,
+                                        0u) == D_MSVS_ALWAYS) &&
+                   (d_msvs_condition_of("  ",
+                                        NULL,
+                                        0u) == D_MSVS_ALWAYS),
                    "no condition, or one of space");
-    d_tests_check( d_msvs_config_matches("Debug|x64", "debug|X64") &&
-                   d_msvs_config_matches("Debug|*", "Debug|ARM64") &&
-                   d_msvs_config_matches("*|x64", "Release|x64") &&
-                   d_msvs_config_matches("Debug|x64", "Debug") &&
-                   !d_msvs_config_matches("Debug|x64", "Release|x64") &&
-                   !d_msvs_config_matches("Debug|x64", "Debug|Win32"),
-                   "a tested configuration against one named");
+    d_tests_check(d_msvs_config_matches("Debug|x64",
+                                        "debug|X64") &&
+                  d_msvs_config_matches("Debug|*",
+                                        "Debug|ARM64") &&
+                  d_msvs_config_matches("*|x64",
+                                        "Release|x64") &&
+                  d_msvs_config_matches("Debug|x64",
+                                        "Debug") &&
+                  !d_msvs_config_matches("Debug|x64",
+                                         "Release|x64") &&
+                  !d_msvs_config_matches("Debug|x64",
+                                         "Debug|Win32"),
+                  "a tested configuration against one named");
 
     return;
 }
@@ -646,17 +828,18 @@ d_tests_refusals
   - each refusal, with the line and column it is reported at
 */
 static
-void d_tests_refusals(void)
+void
+d_tests_refusals(void)
 {
     // dj_tests_refusal
     //   struct: a text the reader must refuse, its kind, where, and why.
     struct dj_tests_refusal
     {
-        const char*      text;
+        const char*       text;
         enum dj_msvs_kind kind;
-        size_t           line;
-        size_t           column;
-        const char*      words;
+        size_t            line;
+        size_t            column;
+        const char*       words;
     };
 
     static const struct dj_tests_refusal refusals[] =
@@ -725,31 +908,38 @@ void d_tests_refusals(void)
 
     for (size_t at = 0; at < (sizeof(refusals) / sizeof(refusals[0])); ++at)
     {
-        struct dj_msvs msvs;
-        char          why[256];
-        char          what[320];
-        const bool    read = d_msvs_read(&msvs, refusals[at].text,
-                                         strlen(refusals[at].text),
-                                         refusals[at].kind, why,
-                                         sizeof(why));
+        struct dj_msvs msvs      = {0};
+        char           why[256]  = {0};
+        char           what[320] = {0};
+        const bool     read      = d_msvs_read(&msvs,
+                                               refusals[at].text,
+                                               strlen(refusals[at].text),
+                                               refusals[at].kind,
+                                               why,
+                                               sizeof(why));
 
-        (void)snprintf(what, sizeof(what), "refused at %lu:%lu with \"%s\"",
+        (void)snprintf(what,
+                       sizeof(what),
+                       "refused at %lu:%lu with \"%s\"",
                        (unsigned long)refusals[at].line,
                        (unsigned long)refusals[at].column,
                        refusals[at].words);
         d_tests_check( (!read) &&
                        (msvs.error_line == refusals[at].line) &&
                        (msvs.error_column == refusals[at].column) &&
-                       (strstr(why, refusals[at].words) != NULL),
+                       (strstr(why,
+                               refusals[at].words) != NULL),
                        what);
 
         // what came instead is shown, for a reader of the failure
         if ( (read) ||
              (msvs.error_line != refusals[at].line) ||
              (msvs.error_column != refusals[at].column) ||
-             (!strstr(why, refusals[at].words)) )
+             (!strstr(why,
+                      refusals[at].words)) )
         {
-            printf("        got %s\n", read ? "no refusal" : why);
+            printf("        got %s\n",
+                   read ? "no refusal" : why);
         }
 
         d_msvs_release(&msvs);
@@ -758,7 +948,7 @@ void d_tests_refusals(void)
     return;
 }
 
-// d_tests_corpus
+// dj_tests_corpus
 //   struct: what a corpus run counted.
 struct dj_tests_corpus
 {
@@ -770,15 +960,18 @@ struct dj_tests_corpus
     size_t failed;
 };
 
-/*
-d_tests_sound_solution
-  Proves a solution's records sound: each project's and folder's record its
-element, or lines from Project( to past EndProject; each section's lines
-from GlobalSection( to past EndGlobalSection, within Global.  Returns why
-not, or NULL.
-*/
+/**
+ * @brief Proves a solution's records sound: each project's and folder's record
+ *        its element, or lines from Project( to past EndProject; each section's
+ *        lines from GlobalSection( to past EndGlobalSection, within Global.
+ *
+ * @param[in]  _msvs   the reading.
+ * @param[out] _where  receives where, when it is not.
+ * @return why not; NULL when it is sound.
+ */
 static
-const char* d_tests_sound_solution(
+const char*
+d_tests_sound_solution(
     const struct dj_msvs* _msvs,
     size_t*               _where
 )
@@ -812,12 +1005,18 @@ const char* d_tests_sound_solution(
 
         // a .sln's is its lines
         if ( (!_msvs->xml) &&
-             ( (strncmp(&text[start], "Project(", 8u) != 0) ||
+             ( (strncmp(&text[start],
+                        "Project(",
+                        8u) != 0) ||
                (end > _msvs->length) ||
                (text[end - 1u] != '\n') ||
                (end < 12u) ||
-               ( (strncmp(&text[end - 11u], "EndProject\n", 11u) != 0) &&
-                 (strncmp(&text[end - 12u], "EndProject\r\n", 12u)
+               ( (strncmp(&text[end - 11u],
+                          "EndProject\n",
+                          11u) != 0) &&
+                 (strncmp(&text[end - 12u],
+                          "EndProject\r\n",
+                          12u)
                   != 0) ) ) )
         {
             return "a record is not its lines";
@@ -836,10 +1035,12 @@ const char* d_tests_sound_solution(
              (section->end > _msvs->global_close) ||
              (strncmp(&text[section->start + strspn(&text[section->start],
                                                     " \t")],
-                      "GlobalSection(", 14u) != 0) ||
+                      "GlobalSection(",
+                      14u) != 0) ||
              (strncmp(&text[section->close + strspn(&text[section->close],
                                                     " \t")],
-                      "EndGlobalSection", 16u) != 0) ||
+                      "EndGlobalSection",
+                      16u) != 0) ||
              (section->content > section->close) )
         {
             return "a section is not its lines";
@@ -849,14 +1050,18 @@ const char* d_tests_sound_solution(
     return NULL;
 }
 
-/*
-d_tests_sound
-  Proves a reading sound: every element within its parent, its tags at its
-places, its end tag repeating its name, its children in order, its line
-the one its offset gives.  Returns why not, or NULL.
-*/
+/**
+ * @brief Proves a reading sound: every element within its parent, its tags at
+ *        its places, its end tag repeating its name, its children in order, its
+ *        line the one its offset gives.
+ *
+ * @param[in]  _msvs   the reading.
+ * @param[out] _where  receives where, when it is not.
+ * @return why not; NULL when it is sound.
+ */
 static
-const char* d_tests_sound(
+const char*
+d_tests_sound(
     const struct dj_msvs* _msvs,
     size_t*               _where
 )
@@ -887,7 +1092,8 @@ const char* d_tests_sound(
         if ( (!e->empty) &&
              ( (text[e->content_end] != '<') ||
                (text[e->content_end + 1u] != '/') ||
-               (memcmp(&text[e->content_end + 2u], &text[e->name],
+               (memcmp(&text[e->content_end + 2u],
+                       &text[e->name],
                        e->name_length) != 0) ) )
         {
             return "an end tag does not repeat its element's name";
@@ -920,23 +1126,28 @@ const char* d_tests_sound(
         }
     }
 
-    return d_tests_sound_solution(_msvs, _where);
+    return d_tests_sound_solution(_msvs,
+                                  _where);
 }
 
-/*
-d_tests_corpus_file
-  Reads one file and proves the reading sound.
-*/
+/**
+ * @brief Reads one file and proves the reading sound.
+ *
+ * @param[in]     _path    the path.
+ * @param[in,out] _counts  the counts.
+ */
 static
-void d_tests_corpus_file(
+void
+d_tests_corpus_file(
     const char*             _path,
     struct dj_tests_corpus* _counts
 )
 {
-    size_t                 length = 0;
-    char* const            text   = d_text_read(_path, &length);
-    const enum dj_msvs_kind kind   = d_msvs_kind_of(_path);
-    char                   why[256];
+    size_t                  length   = 0;
+    char* const             text     = d_text_read(_path,
+                                                   &length);
+    const enum dj_msvs_kind kind     = d_msvs_kind_of(_path);
+    char                    why[256] = {0};
 
     _counts->files++;
     _counts->kinds[kind]++;
@@ -944,17 +1155,23 @@ void d_tests_corpus_file(
     // a file that cannot be read is a failure of its own
     if (!text)
     {
-        printf("  FAIL  %s: cannot be read\n", _path);
+        printf("  FAIL  %s: cannot be read\n",
+               _path);
         _counts->failed++;
 
         return;
     }
 
-    struct dj_msvs msvs;
-    size_t        where   = 0;
-    const bool    read    = d_msvs_read(&msvs, text, length, kind, why,
-                                        sizeof(why));
-    const char*   problem = (read) ? d_tests_sound(&msvs, &where) : NULL;
+    struct dj_msvs msvs    = {0};
+    size_t         where   = 0;
+    const bool     read    = d_msvs_read(&msvs,
+                                         text,
+                                         length,
+                                         kind,
+                                         why,
+                                         sizeof(why));
+    const char*    problem = (read) ? d_tests_sound(&msvs,
+                                                    &where) : NULL;
 
     _counts->elements       += msvs.element_count;
     _counts->projects       += msvs.project_count;
@@ -963,12 +1180,16 @@ void d_tests_corpus_file(
     // a refusal, or a reading that is not sound, fails the file
     if (!read)
     {
-        printf("  FAIL  %s: %s\n", _path, why);
+        printf("  FAIL  %s: %s\n",
+               _path,
+               why);
         _counts->failed++;
     }
     else if (problem)
     {
-        printf("  FAIL  %s: %s at byte %lu\n", _path, problem,
+        printf("  FAIL  %s: %s at byte %lu\n",
+               _path,
+               problem,
                (unsigned long)where);
         _counts->failed++;
     }
@@ -979,12 +1200,15 @@ void d_tests_corpus_file(
     return;
 }
 
-/*
-d_tests_corpus_walk
-  Every Visual Studio file under a directory, in name order.
-*/
+/**
+ * @brief Every Visual Studio file under a directory, in name order.
+ *
+ * @param[in]     _directory  the directory's path.
+ * @param[in,out] _counts     the counts.
+ */
 static
-void d_tests_corpus_walk(
+void
+d_tests_corpus_walk(
     const char*             _directory,
     struct dj_tests_corpus* _counts
 )
@@ -993,9 +1217,12 @@ void d_tests_corpus_walk(
     size_t count = 0;
 
     // a directory that cannot be listed holds nothing to read
-    if (!d_fs_names(_directory, &names, &count))
+    if (!d_fs_names(_directory,
+                    &names,
+                    &count))
     {
-        printf("  FAIL  %s: cannot be listed\n", _directory);
+        printf("  FAIL  %s: cannot be listed\n",
+               _directory);
         _counts->failed++;
 
         return;
@@ -1012,33 +1239,42 @@ void d_tests_corpus_walk(
             continue;
         }
 
-        (void)snprintf(path, span, "%s/%s", _directory, names[at]);
+        (void)snprintf(path,
+                       span,
+                       "%s/%s",
+                       _directory,
+                       names[at]);
 
         // a directory is walked, and a Visual Studio file read
         if (d_fs_kind_of(path) == D_FS_KIND_DIRECTORY)
         {
-            d_tests_corpus_walk(path, _counts);
+            d_tests_corpus_walk(path,
+                                _counts);
         }
         else if (d_msvs_kind_of(names[at]) != D_MSVS_OTHER)
         {
-            d_tests_corpus_file(path, _counts);
+            d_tests_corpus_file(path,
+                                _counts);
         }
 
         free(path);
     }
 
-    d_fs_names_free(names, count);
+    d_fs_names_free(names,
+                    count);
 
     return;
 }
 
-/*
-d_tests_print_escaped
-  Prints a value as xml_tree.py does: a backslash, a quote, a tab, a CR and
-an LF escaped, and nothing else.
-*/
+/**
+ * @brief Prints a value as xml_tree.py does: a backslash, a quote, a tab, a CR
+ *        and an LF escaped, and nothing else.
+ *
+ * @param[in] _text  the text.
+ */
 static
-void d_tests_print_escaped(
+void
+d_tests_print_escaped(
     const char* _text
 )
 {
@@ -1059,7 +1295,7 @@ void d_tests_print_escaped(
     return;
 }
 
-// d_tests_attribute
+// dj_tests_attribute
 //   struct: one attribute, decoded, for printing in name order.
 struct dj_tests_attribute
 {
@@ -1067,12 +1303,16 @@ struct dj_tests_attribute
     char* value;
 };
 
-/*
-d_tests_compare_attributes
-  Name order, by bytes.
-*/
+/**
+ * @brief Orders two attributes by name, by bytes.
+ *
+ * @param[in] _left   the one attribute.
+ * @param[in] _right  the other.
+ * @return less than, equal to or greater than 0, as strcmp has them.
+ */
 static
-int d_tests_compare_attributes(
+int
+d_tests_compare_attributes(
     const void* _left,
     const void* _right
 )
@@ -1081,41 +1321,52 @@ int d_tests_compare_attributes(
                   ((const struct dj_tests_attribute*)_right)->name);
 }
 
-/*
-d_tests_dump
-  Prints a file's elements, one to a line: its depth, its local name, its
-attributes in name order but for namespace declarations, and, for one
-holding no element, its text.
-*/
+/**
+ * @brief Prints a file's elements, one to a line: its depth, its local name,
+ *        its attributes in name order but for namespace declarations, and, for
+ *        one holding no element, its text.
+ *
+ * @param[in] _path  the file's path.
+ * @return 0 when it read; 1 otherwise.
+ */
 static
-int d_tests_dump(
+int
+d_tests_dump(
     const char* _path
 )
 {
-    size_t      length = 0;
-    char* const text   = d_text_read(_path, &length);
-    char        why[256];
+    size_t      length   = 0;
+    char* const text     = d_text_read(_path,
+                                       &length);
+    char        why[256] = {0};
 
     // a file that cannot be read has nothing to print
     if (!text)
     {
-        printf("cannot read %s\n", _path);
+        printf("cannot read %s\n",
+               _path);
 
         return 1;
     }
 
-    struct dj_msvs msvs;
-    const bool    read = d_msvs_read(&msvs, text, length,
-                                     d_msvs_kind_of(_path), why,
-                                     sizeof(why));
+    struct dj_msvs msvs = {0};
+    const bool     read = d_msvs_read(&msvs,
+                                      text,
+                                      length,
+                                      d_msvs_kind_of(_path),
+                                      why,
+                                      sizeof(why));
 
     // each element of the tree, as Python's printer prints it
-    for (size_t at = 0; (read) && (at < msvs.element_count); ++at)
+    for (size_t at = 0; ( (read)                    &&
+                          (at < msvs.element_count) ); ++at)
     {
-        const struct dj_msvs_element* const e = &msvs.elements[at];
-        const char*                        name = &text[e->name];
-        size_t                             span = e->name_length;
-        const char* const colon = memchr(name, ':', span);
+        const struct dj_msvs_element* const e     = &msvs.elements[at];
+        const char*                         name  = &text[e->name];
+        size_t                              span  = e->name_length;
+        const char* const                   colon = memchr(name,
+                                                           ':',
+                                                           span);
 
         // the local name, as Python's parser gives it
         if (colon)
@@ -1124,20 +1375,25 @@ int d_tests_dump(
             name  = colon + 1;
         }
 
-        printf("%lu %.*s", (unsigned long)e->depth, (int)span, name);
+        printf("%lu %.*s",
+               (unsigned long)e->depth,
+               (int)span,
+               name);
 
-        struct dj_tests_attribute attributes[64];
-        size_t                   count = 0;
-        const char*              raw   = &text[e->attributes];
-        size_t                   walk  = 0;
+        struct dj_tests_attribute attributes[64] = {0};
+        size_t                    count          = 0;
+        const char*               raw            = &text[e->attributes];
+        size_t                    walk           = 0;
 
         // every attribute, by walking them as name="value"
         while ( (walk < e->attributes_length) &&
                 (count < 64u) )
         {
             while ( (walk < e->attributes_length) &&
-                    ( (raw[walk] == ' ') || (raw[walk] == '\t') ||
-                      (raw[walk] == '\r') || (raw[walk] == '\n') ) )
+                    ( (raw[walk] == ' ')  ||
+                      (raw[walk] == '\t') ||
+                      (raw[walk] == '\r') ||
+                      (raw[walk] == '\n') ) )
             {
                 walk++;
             }
@@ -1145,8 +1401,10 @@ int d_tests_dump(
             const size_t from = walk;
 
             while ( (walk < e->attributes_length) &&
-                    (raw[walk] != '=') && (raw[walk] != ' ') &&
-                    (raw[walk] != '\t') && (raw[walk] != '\r') &&
+                    (raw[walk] != '=')            &&
+                    (raw[walk] != ' ')            &&
+                    (raw[walk] != '\t')           &&
+                    (raw[walk] != '\r')           &&
                     (raw[walk] != '\n') )
             {
                 walk++;
@@ -1157,19 +1415,27 @@ int d_tests_dump(
                 break;
             }
 
-            char* const attribute = malloc((walk - from) + 1u);
-            size_t      start     = 0;
+            char* const attribute    = malloc((walk - from) + 1u);
+            size_t      start        = 0;
             size_t      value_length = 0;
 
-            memcpy(attribute, &raw[from], walk - from);
+            memcpy(attribute,
+                   &raw[from],
+                   walk - from);
             attribute[walk - from] = '\0';
 
-            (void)d_msvs_attribute(&msvs, e, attribute, &start,
+            (void)d_msvs_attribute(&msvs,
+                                   e,
+                                   attribute,
+                                   &start,
                                    &value_length);
 
             char* const value = malloc(value_length + 1u);
 
-            (void)d_msvs_value(&msvs, start, value_length, value);
+            (void)d_msvs_value(&msvs,
+                               start,
+                               value_length,
+                               value);
 
             attributes[count].name  = attribute;
             attributes[count].value = value;
@@ -1178,17 +1444,23 @@ int d_tests_dump(
             walk = (start + value_length + 1u) - e->attributes;
         }
 
-        qsort(attributes, count, sizeof(attributes[0]),
+        qsort(attributes,
+              count,
+              sizeof(attributes[0]),
               d_tests_compare_attributes);
 
         // its attributes in name order, as Python gives them
         for (size_t which = 0; which < count; ++which)
         {
             // namespace declarations are no attribute to Python
-            if ( (strcmp(attributes[which].name, "xmlns") != 0) &&
-                 (strncmp(attributes[which].name, "xmlns:", 6u) != 0) )
+            if ( (strcmp(attributes[which].name,
+                         "xmlns") != 0) &&
+                 (strncmp(attributes[which].name,
+                          "xmlns:",
+                          6u) != 0) )
             {
-                printf(" %s=\"", attributes[which].name);
+                printf(" %s=\"",
+                       attributes[which].name);
                 d_tests_print_escaped(attributes[which].value);
                 printf("\"");
             }
@@ -1203,7 +1475,9 @@ int d_tests_dump(
             char* const value = malloc((e->content_end - e->content_start)
                                        + 1u);
 
-            (void)d_msvs_text(&msvs, e, value);
+            (void)d_msvs_text(&msvs,
+                              e,
+                              value);
             printf(" text=\"");
             d_tests_print_escaped(value);
             printf("\"");
@@ -1216,7 +1490,8 @@ int d_tests_dump(
     // a refusal is reported in place of the tree
     if (!read)
     {
-        printf("refused: %s\n", why);
+        printf("refused: %s\n",
+               why);
     }
 
     d_msvs_release(&msvs);
@@ -1230,23 +1505,28 @@ main
   The unit checks; with --corpus every Visual Studio file under the
 directories, and with --dump a file's element tree.
 */
-int main(
-    int    argc,
-    char** argv
+int
+main(
+    int    _argc,
+    char** _argv
 )
 {
     // a corpus run reads files and reports them, and nothing else
-    if ( (argc > 2) &&
-         (strcmp(argv[1], "--corpus") == 0) )
+    if ( (_argc > 2) &&
+         (strcmp(_argv[1],
+                 "--corpus") == 0) )
     {
-        struct dj_tests_corpus counts;
+        struct dj_tests_corpus counts = {0};
 
-        memset(&counts, 0, sizeof(counts));
+        memset(&counts,
+               0,
+               sizeof(counts));
 
         // every directory named
-        for (int at = 2; at < argc; ++at)
+        for (int at = 2; at < _argc; ++at)
         {
-            d_tests_corpus_walk(argv[at], &counts);
+            d_tests_corpus_walk(_argv[at],
+                                &counts);
         }
 
         printf("\n%lu files (%lu solutions, %lu projects, %lu filters, "
@@ -1263,14 +1543,16 @@ int main(
                (unsigned long)counts.configurations,
                (unsigned long)counts.failed);
 
-        return ( (counts.failed == 0u) && (counts.files > 0u) ) ? 0 : 1;
+        return ( (counts.failed == 0u) &&
+                 (counts.files > 0u) ) ? 0 : 1;
     }
 
     // a dump prints a tree, for comparing with Python's
-    if ( (argc == 3) &&
-         (strcmp(argv[1], "--dump") == 0) )
+    if ( (_argc == 3) &&
+         (strcmp(_argv[1],
+                 "--dump") == 0) )
     {
-        return d_tests_dump(argv[2]);
+        return d_tests_dump(_argv[2]);
     }
 
     d_tests_kinds();
@@ -1281,7 +1563,9 @@ int main(
     d_tests_conditions();
     d_tests_refusals();
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

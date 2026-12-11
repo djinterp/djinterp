@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parsegen.vparse]                                    adapter.cpp
+* djinterp [parsegen.vparse]                                         adapter.cpp
 *
 * Definitions for `adapter.hpp`.
 *

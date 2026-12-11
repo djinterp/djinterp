@@ -43,26 +43,41 @@
 * add_sat('a', 'b') does not compile rather than silently doing something
 * surprising with an implementation-defined signedness.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::saturation_arith, part of re_std's
+* <numeric>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/saturation_arith.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_SATURATION_ARITH_HPP
 #define RE_STD_NUMERIC_SATURATION_ARITH_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../limits/limits"             // numeric_limits
+#include "../limits/limits"                 // numeric_limits
 #include "../type_traits/type_traits.hpp"   // enable_if, is_same, is_signed,
                                             // make_unsigned, remove_cv
+
 
 namespace re_std
 {
@@ -130,7 +145,7 @@ RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<From, To>::type
 saturate_cast(From value) RE_STD_NOEXCEPT
 {
-    //   Both trait values are cast to bool before comparison.  A trait whose
+    //   both trait values are cast to bool before comparison.  A trait whose
     // ::value is an unnamed enum (the C++98-compatible spelling) would
     // otherwise make this a comparison between two DIFFERENT enum types,
     // which -Wenum-compare rightly flags.  Casting also keeps the expression
@@ -253,8 +268,7 @@ mul_sat(Int a, Int b) RE_STD_NOEXCEPT
                            : static_cast<_U>(a))
                       > static_cast<_U>(
                             static_cast<_U>(static_cast<_U>(0)
-                                - static_cast<_U>(
-                                    (numeric_limits<Int>::min)()))
+                                - static_cast<_U>((numeric_limits<Int>::min)()))
                             / (b < static_cast<Int>(0)
                                    ? static_cast<_U>(static_cast<_U>(0)
                                                      - static_cast<_U>(b))

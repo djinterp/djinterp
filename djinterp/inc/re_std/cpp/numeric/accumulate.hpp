@@ -16,11 +16,25 @@
 * added in std C++98; constexpr in C++20. re_std back-ports the
 * constexpr to C++14+ on every tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::accumulate, part of re_std's <numeric>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/accumulate.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_ACCUMULATE_HPP
@@ -30,14 +44,14 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 
 namespace re_std
 {
 
-// Default-op (operator+) overload.
+// default-op (operator+) overload.
 template<typename InputIt, typename T>
 RE_STD_CONSTEXPR_CPP14 T accumulate
 (
@@ -49,7 +63,7 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     for (; _first != _last; ++_first)
     {
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-            // Move the running total through each step so user-defined
+            // move the running total through each step so user-defined
             // T types with non-trivial copy can move-fold.
             _init = re_std::move(_init) + *_first;
         #else
@@ -59,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T accumulate
     return _init;
 }
 
-// Custom-op overload.
+// custom-op overload.
 template<typename InputIt, typename T, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 T accumulate
 (

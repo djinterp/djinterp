@@ -21,11 +21,25 @@
 * candidates. Not constexpr on any tier: type_info::before / hash_code /
 * name are not constant expressions (true of std::type_index too).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::type_index, part of re_std's <typeindex>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/typeindex/type_index.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINDEX_TYPE_INDEX_HPP
@@ -42,7 +56,7 @@
 #include <typeinfo>  // std::type_info
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-#include "re_std/cpp/compare/strong_ordering.hpp"           // strong_ordering (C++20 op<=>)
+#include "../compare/strong_ordering.hpp"  // strong_ordering (C++20 op<=>)
 #endif
 
 
@@ -57,8 +71,8 @@ namespace re_std
 
         // type_index(const type_info&)
         //   function: implicit ctor (matches std — allows
-        //   `type_index ti = typeid(T);`). Stores the address of the
-        //   referenced type_info, which has static storage duration.
+        // `type_index ti = typeid(T);`). Stores the address of the
+        // referenced type_info, which has static storage duration.
         type_index(const std::type_info& _tinfo) noexcept
             : m_target(&_tinfo)
         {}
@@ -97,8 +111,8 @@ namespace re_std
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         // operator<=>
         //   function: three-way comparison (C++20). Returns
-        //   re_std::strong_ordering, built from type_info::before. The
-        //   compiler rewrites <, <=, >, >= from this and != from ==.
+        // re_std::strong_ordering, built from type_info::before. The
+        // compiler rewrites <, <=, >, >= from this and != from ==.
         re_std::strong_ordering
         operator<=>(const type_index& _rhs) const noexcept
         {
@@ -112,15 +126,15 @@ namespace re_std
 
         // hash_code
         //   function: forwards to type_info::hash_code() (C++11). Equal for
-        //   type_indexes denoting the same type; the key used by
-        //   hash<type_index>.
+        // type_indexes denoting the same type; the key used by
+        // hash<type_index>.
         std::size_t
         hash_code() const noexcept
         { return m_target->hash_code(); }
 
         // name
         //   function: implementation-defined type name (forwards to
-        //   type_info::name()).
+        // type_info::name()).
         const char*
         name() const noexcept
         { return m_target->name(); }

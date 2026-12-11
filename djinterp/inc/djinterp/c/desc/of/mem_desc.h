@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                  mem_desc.h
+* djinterp [desc]                                                     mem_desc.h
 *
 *   desc's describers of memory's types (desc's decisions 34, 68 and 82):
 * the arena, the pool, a memory source, a memory block and an allocation

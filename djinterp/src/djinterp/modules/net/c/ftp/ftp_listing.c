@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_listing.c
+* djinterp [net]                                                   ftp_listing.c
 *
 * Implementation of the listing parsers declared in ftp_listing.h: detection,
 * the line dispatcher, and the token scanning every dialect shares.
@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_listing.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_listing.h"  // corresponding header
 // std
@@ -109,7 +109,7 @@ d_ftp_internal_read_clock(
         return false;
     }
 
-    const size_t             colon   = _token.length - 3u;
+    const size_t              colon   = _token.length - 3u;
     const struct dj_pack_text hours   = { _token.data, colon };
     const struct dj_pack_text minutes = { _token.data + colon + 1u, 2u };
 
@@ -159,12 +159,12 @@ d_ftp_listing_detect(
                                        _length };
     const struct dj_pack_text line  = d_net_line_chomp(whole);
     const struct dj_pack_text first = d_ftp_internal_span_at(
-                                         line,
-                                         0u,
-                                         d_ftp_internal_token_end(line,
-                                                                  0u));
+                                          line,
+                                          0u,
+                                          d_ftp_internal_token_end(line,
+                                                                   0u));
     enum dj_ftp_entry_type    type  = D_FTP_ENTRY_UNKNOWN;
-    uint32_t                 mode  = 0;
+    uint32_t                  mode  = 0;
     struct dj_pack_text       facts = { NULL, 0u };
     struct dj_pack_text       name  = { NULL, 0u };
 

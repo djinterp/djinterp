@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]       container_copy_merge_traits_tests_provisos.cpp
+* djinterp [container]            container_copy_merge_traits_tests_provisos.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_provisos.cpp

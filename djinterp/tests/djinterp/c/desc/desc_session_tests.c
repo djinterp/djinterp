@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                        desc_session_tests.c
+* djinterp [desc]                                           desc_session_tests.c
 *
 *   desc's engine, tested: tokens, text that is not UTF-8, capitals past
 * ASCII, messages cut between characters, numbers in digits read and written

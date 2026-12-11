@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                          crypto_builtin.c
+* djinterp [crypto]                                             crypto_builtin.c
 *
 *   djinterp's own provider: sha2.h's hashes, ed25519.h's signatures and the
 * operating system's random bytes, behind the provider record every other

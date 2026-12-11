@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                              ptr_vector_tests_access.c
+* djinterp [container]                                 ptr_vector_tests_access.c
 *
 *   Unit tests for ptr_vector access functions.
 *

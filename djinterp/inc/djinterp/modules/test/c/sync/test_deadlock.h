@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                        test_deadlock.h
+* djinterp [test.sync]                                           test_deadlock.h
 *
 * Deadlock detection for C suites: a watchdog that fires unless disarmed in
 * time, and a tracker of the order threads take their locks in, which finds

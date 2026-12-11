@@ -20,11 +20,26 @@
 *   PORTABILITY:
 *   Definition gated on RE_STD_LANG_IS_CPP20_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::weak_order, re_std::priority, re_std::impl
+* and re_std::weak_order_fn, part of re_std's <compare>; it needs C++20 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/weak_order.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_WEAK_ORDER_HPP
@@ -36,7 +51,7 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "./weak_ordering.hpp"
+#include "./weak_ordering.hpp"  // weak_ordering
 
 
 namespace re_std
@@ -101,10 +116,9 @@ namespace _weak_order_cpo_obj
                 _weak_order_cpo::priority<2>{},
                 static_cast<T&&>(_t),
                 static_cast<U&&>(_u))))
-            -> decltype(_weak_order_cpo::impl(
-                _weak_order_cpo::priority<2>{},
-                static_cast<T&&>(_t),
-                static_cast<U&&>(_u)))
+            -> decltype(_weak_order_cpo::impl(_weak_order_cpo::priority<2>{},
+                                              static_cast<T&&>(_t),
+                                              static_cast<U&&>(_u)))
         {
             return _weak_order_cpo::impl(
                 _weak_order_cpo::priority<2>{},

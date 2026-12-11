@@ -11,11 +11,25 @@
 *   d[0] = bin_op(init, unary(src[0]))
 *   d[i] = bin_op(d[i-1], unary(src[i]))
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::transform_inclusive_scan, part of re_std's
+* <numeric>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/transform_inclusive_scan.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_TRANSFORM_INCLUSIVE_SCAN_HPP
@@ -26,13 +40,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std
 {
 
-// Without explicit init.
+// without explicit init.
 template<typename InputIt, typename OutputIt,
          typename BinOp, typename UnaryOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
@@ -47,7 +61,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
     if (_first == _last) return _d_first;
     auto _acc = _unary_op(*_first);
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = _bin_op(re_std::move(_acc), _unary_op(*_first));
@@ -56,7 +71,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
     return _d_first;
 }
 
-// With explicit init.
+// with explicit init.
 template<typename InputIt, typename OutputIt,
          typename BinOp, typename UnaryOp, typename T>
 RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan

@@ -21,11 +21,25 @@
 *
 * added in std C++17; constexpr from inception.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::gcd, part of re_std's <numeric>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/gcd.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_GCD_HPP
@@ -37,7 +51,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <type_traits>
+    #include <type_traits>  // is_same
 
 
 namespace re_std
@@ -58,7 +72,7 @@ namespace internal
             : static_cast<typename std::make_unsigned<T>::type>(_v);
     }
 
-    // The Euclidean kernel. Operates entirely in unsigned space so
+    // the Euclidean kernel. Operates entirely in unsigned space so
     // we can't accidentally produce a negative intermediate.
     template<typename U>
     RE_STD_CONSTEXPR_CPP14 U gcd_kernel(U _a, U _b) RE_STD_NOEXCEPT

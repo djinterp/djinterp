@@ -14,11 +14,24 @@
 *     value typedef. Calls of the form 'subrange_kind::sized' compile
 *     unchanged on both paths.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::subrange_kind, part of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/subrange_kind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

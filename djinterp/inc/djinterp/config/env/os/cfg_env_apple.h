@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                              cfg_env_apple.h
+* djinterp [env]                                                 cfg_env_apple.h
 *
 * Configuration for env_apple.h, the Apple detection header under env/os/.
 *   Resolves D_CFG_ENV_APPLE_UNIVERSAL, the build's word that it compiles one

@@ -27,11 +27,25 @@
 * rvalue-references-without-variadic-templates compiler, the swap
 * function is unqualified rather than falsely noexcept.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/swap.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_SWAP_HPP
@@ -43,12 +57,12 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "move.hpp"
+    #include "move.hpp"  // move
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/is_nothrow_move_constructible.hpp"
-    #include "../type_traits/is_nothrow_move_assignable.hpp"
+    #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
+    #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
 #endif
 
 
@@ -151,8 +165,8 @@ namespace re_std
 
     // swap (C++14+ array overload: constexpr)
     //   function: element-wise exchanges two arrays of the same extent.
-    //   No noexcept clause: would need is_nothrow_swappable, which
-    //   re_std does not yet provide.
+    // No noexcept clause: would need is_nothrow_swappable, which
+    // re_std does not yet provide.
     template<typename Type, std::size_t Size>
     RE_STD_CONSTEXPR void swap(Type (&_lhs)[Size],
                           Type (&_rhs)[Size])

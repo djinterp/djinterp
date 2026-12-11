@@ -19,11 +19,25 @@
 *   PORTABILITY:
 *   Requires variadic templates (C++11+).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_element and re_std::tuple_element_t,
+* part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_element.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,8 +51,8 @@ TABLE OF CONTENTS
     ------------------------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_ELEMENT_HPP
-#define RE_STD_TUPLE_TUPLE_ELEMENT_HPP 1
+#ifndef RE_STD_TUPLE_ELEMENT_HPP
+#define RE_STD_TUPLE_ELEMENT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -47,11 +61,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "../type_traits/add_const.hpp"
-#include "../type_traits/add_volatile.hpp"
-#include "../type_traits/add_cv.hpp"
+#include "../type_traits/add_const.hpp"     // add_const
+#include "../type_traits/add_volatile.hpp"  // add_volatile
+#include "../type_traits/add_cv.hpp"        // add_cv
 
 
 namespace re_std
@@ -143,4 +157,4 @@ struct tuple_element<I, const volatile Tuple>
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-#endif  // RE_STD_TUPLE_TUPLE_ELEMENT_HPP
+#endif  // RE_STD_TUPLE_ELEMENT_HPP

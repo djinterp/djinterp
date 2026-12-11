@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dscan.c
+* djinterp [tools]                                                       dscan.c
 *
 *   The block-end scanner: dawk's lexer over the block's text, counting the
 * braces the program opens, until one closes the block, the text ends, or
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/tools/dawk/dscan.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dscan.h"  // header
 
@@ -36,15 +36,19 @@ static const char* const D_INTERNAL_SCAN_MESSAGES[] =
     "out of memory"
 };
 
-/*
-d_internal_scan_code
-  The scanner's code for what stopped the lexer.
-*/
-static enum dj_awk_scan_diag
+/**
+ * @brief The scanner's code for what stopped the lexer.
+ *
+ * @param[in] _fault  the lexer's error.
+ * @return the scanner's code.
+ */
+static
+enum dj_awk_scan_diag
 d_internal_scan_code(
     enum dj_awk_lex_error _fault
 )
 {
+    // each lexer fault to its diagnostic
     switch (_fault)
     {
         case D_AWK_LEX_STRING: return D_AWK_SCAN_DIAG_STRING;
@@ -56,13 +60,20 @@ d_internal_scan_code(
     }
 }
 
-/*
-d_internal_scan_offset
-  The byte offset of a line and column in the text: the line's first byte,
-plus the column less one, columns being bytes. A position past the text's
-end is its end.
-*/
-static size_t
+/**
+ * @brief The byte offset of a line and column in the text: the line's first
+ *        byte, plus the column less one, columns being bytes.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @param[in] _line    the line's number.
+ * @param[in] _column  the column, counted from 1.
+ * @return the offset; the text's length for a position past its end.
+ *
+ * A position past the text's end is its end.
+ */
+static
+size_t
 d_internal_scan_offset(
     const char* _text,
     size_t      _length,
@@ -73,6 +84,7 @@ d_internal_scan_offset(
     size_t at   = 0u;
     size_t line = 1u;
 
+    // to the line's first byte
     while ( (line < _line) &&
             (at < _length) )
     {
@@ -89,11 +101,14 @@ d_internal_scan_offset(
     return (at < _length) ? at : _length;
 }
 
-/*
-d_internal_scan_u32
-  A size as a span's 32-bit field, the most it holds where it is larger.
-*/
-static uint32_t
+/**
+ * @brief A size as a span's 32-bit field, the most it holds where it is larger.
+ *
+ * @param[in] _value  the value.
+ * @return the size; UINT32_MAX where it is larger.
+ */
+static
+uint32_t
 d_internal_scan_u32(
     size_t _value
 )
@@ -101,12 +116,17 @@ d_internal_scan_u32(
     return (_value < (size_t)UINT32_MAX) ? (uint32_t)_value : UINT32_MAX;
 }
 
-/*
-d_internal_scan_report
-  Reports a scan that failed to the sink: its span is the end's position
-plus _at's place.
-*/
-static void
+/**
+ * @brief Reports a scan that failed to the sink: its span is the end's position
+ *        plus _at's place.
+ *
+ * @param[in,out] _diag   the sink; NULL reports nothing.
+ * @param[in]     _at     the block's place in its file.
+ * @param[in]     _end    the scan's end.
+ * @param[in]     _words  the lexer's own words, or NULL.
+ */
+static
+void
 d_internal_scan_report(
     struct dj_parse_diag_sink*     _diag,
     const struct dj_parse_span*    _at,
@@ -114,9 +134,10 @@ d_internal_scan_report(
     const char*                    _words
 )
 {
-    struct dj_parse_diag_report report;
-    struct dj_parse_span        base = { 0u, 0u, 0u, 1u, 1u };
+    struct dj_parse_diag_report report = {0};
+    struct dj_parse_span        base   = { 0u, 0u, 0u, 1u, 1u };
 
+    // no sink, no report
     if (_diag == NULL)
     {
         return;
@@ -158,19 +179,27 @@ d_internal_scan_report(
                                  : _end->column);
     }
 
-    (void)d_parse_diag_report(_diag, &report, 1u);
+    (void)d_parse_diag_report(_diag,
+                              &report,
+                              1u);
 
     return;
 }
 
-/*
-d_internal_scan_stopped
-  Fills a scan's end from a lexer that stopped short of the closing brace:
-at the text's end, the block UNCLOSED; at an error, UNCLOSED where the text
-ran out first and LEXICAL where it did not, or NO_MEMORY. Returns the
-lexer's own words, NULL at the text's end.
-*/
-static const char*
+/**
+ * @brief Fills a scan's end from a lexer that stopped short of the closing
+ *        brace: at the text's end, the block UNCLOSED; at an error, UNCLOSED
+ *        where the text ran out first and LEXICAL where it did not, or
+ *        NO_MEMORY.
+ *
+ * @param[in]  _lexer   the lexer.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _end     receives the scan's end.
+ * @return the lexer's own words; NULL at the text's end.
+ */
+static
+const char*
 d_internal_scan_stopped(
     const struct dj_awk_lexer* _lexer,
     const char*                _text,
@@ -190,6 +219,7 @@ d_internal_scan_stopped(
                                           _end->column);
     _end->code   = d_internal_scan_code(fault);
 
+    // a lexer out of memory is no fault of the text
     if (fault == D_AWK_LEX_MEMORY)
     {
         _end->status = D_AWK_BLOCK_NO_MEMORY;
@@ -228,8 +258,8 @@ d_awk_scan_block(
 )
 {
     const char* const       text  = (_text != NULL) ? _text : "";
-    struct dj_awk_block_end end;
-    struct dj_awk_token     token;
+    struct dj_awk_block_end end   = {0};
+    struct dj_awk_token     token = {0};
     struct dj_awk_lexer*    lexer = NULL;
     const char*             words = NULL;
     size_t                  depth = 0u;
@@ -248,7 +278,9 @@ d_awk_scan_block(
     end.column  = 0u;
     end.message = NULL;
 
-    lexer = d_awk_lexer_new(text, _length, NULL);
+    lexer = d_awk_lexer_new(text,
+                            _length,
+                            NULL);
 
     if (lexer == NULL)
     {
@@ -260,7 +292,9 @@ d_awk_scan_block(
     }
     else
     {
-        while (d_awk_lexer_next(lexer, &token))
+        // token by token, counting braces
+        while (d_awk_lexer_next(lexer,
+                                &token))
         {
             if (token.kind == D_AWK_TOK_LBRACE)
             {
@@ -288,7 +322,10 @@ d_awk_scan_block(
         // the lexer stopped: at the text's end, or at an error
         if (end.status != D_AWK_BLOCK_CLOSED)
         {
-            words = d_internal_scan_stopped(lexer, text, _length, &end);
+            words = d_internal_scan_stopped(lexer,
+                                            text,
+                                            _length,
+                                            &end);
         }
     }
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             colormap.hpp
+* djinterp [tools]                                                  colormap.hpp
 *
 *   Colormaps: piecewise-linear colour ramps that turn a normalised metric in
 * [0, 1] into a colour. A colormap is a list of stops, each a position and a
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/ui/colormap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_COLORMAP_HPP
@@ -50,7 +50,6 @@
 
 // std
 #include <cstddef>  // std::size_t
-#include <utility>  // std::move
 #include <vector>   // std::vector
 // djinterp [ui]
 #include "./types.hpp"  // DScalar, DRgb, DRgba, lerp, channel_t

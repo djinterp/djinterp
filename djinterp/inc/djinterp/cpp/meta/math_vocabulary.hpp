@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                       math_vocabulary.hpp
+* djinterp [meta]                                            math_vocabulary.hpp
 *
 * Math Vocabulary:
 *   Enums and small types that describe a property of a set, a relation or a
@@ -106,6 +106,7 @@ XI.   The Old Names, in djinterp::math
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int8_t, uint8_t,
                                                     // uint16_t
+
 
 NS_DJINTERP
 

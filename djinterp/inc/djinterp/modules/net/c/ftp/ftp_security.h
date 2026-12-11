@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_security.h
+* djinterp [net]                                                  ftp_security.h
 *
 * FTP security settings (RFC 2228, RFC 4217).
 *   How TLS protects the control connection - not at all, explicitly after
@@ -48,7 +48,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"  // framework root
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_security.c.
 D_EXTERN_C_BEGIN
 
@@ -91,6 +91,14 @@ enum dj_ftp_protection
 //------------------------------------------------------------------------------
 // A single-letter PROT argument, read case-insensitively; returns false,
 // leaving `_out` untouched, for an unknown code.
+/**
+ * @brief Reads a PROT argument, in any case.
+ *
+ * @param[in]  _code  the single-letter code.
+ * @param[out] _out   the protection level, written only on success.
+ * @return true if the code is known; false, leaving `_out` untouched,
+ *         otherwise.
+ */
 bool
 d_ftp_protection_from_code(
     char                    _code,

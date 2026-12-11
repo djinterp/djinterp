@@ -23,11 +23,25 @@
 *
 * added in std C++20; re_std back-ports unconditionally to C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/to_address.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_TO_ADDRESS_HPP
@@ -38,8 +52,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/pointer_traits.hpp"
-    #include "re_std/cpp/type_traits/is_function.hpp"
+    #include "./pointer_traits.hpp"            // pointer_traits
+    #include "../type_traits/is_function.hpp"  // is_function
 
 
 namespace re_std
@@ -54,17 +68,17 @@ RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT;
 namespace internal
 {
 
-    // Detection: does pointer_traits<Ptr> have a static to_address?
+    // detection: does pointer_traits<Ptr> have a static to_address?
     // We do not implement the detection trait fully here — instead, a
     // 2-overload tag-style approach via overload resolution works on
     // any C++11+ compiler.
 
-    // Fallback path: use _p.operator->() recursively.
+    // fallback path: use _p.operator->() recursively.
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, long /*tag*/) RE_STD_NOEXCEPT
         -> decltype(re_std::to_address(_p.operator->()));
 
-    // Preferred path: use pointer_traits::to_address when present.
+    // preferred path: use pointer_traits::to_address when present.
     // Detected via decltype substitution — if pointer_traits<Ptr>
     // exposes to_address, this overload is viable; otherwise it
     // SFINAEs out and the fallback wins.
@@ -73,17 +87,17 @@ namespace internal
         -> decltype(pointer_traits<Ptr>::to_address(_p));
 
 }  // internal
-// Raw pointer overload.
+// raw pointer overload.
 template<typename T>
 RE_STD_CONSTEXPR T* to_address(T* _p) RE_STD_NOEXCEPT
 {
-    // Function pointers are explicitly excluded by the standard.
+    // function pointers are explicitly excluded by the standard.
     static_assert(!is_function<T>::value,
                   "re_std::to_address: function pointers are not allowed");
     return _p;
 }
 
-// Fancy pointer overload. Dispatches to pointer_traits::to_address
+// fancy pointer overload. Dispatches to pointer_traits::to_address
 // when available, else to operator->.
 //
 // NOTE: pointer_traits::to_address is itself a C++20+ member; on
@@ -100,7 +114,7 @@ auto to_address(const Ptr& _p) RE_STD_NOEXCEPT
 namespace internal
 {
 
-    // Definitions of the implementation overloads (after to_address is
+    // definitions of the implementation overloads (after to_address is
     // declared, to permit recursion through the fallback path).
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, long) RE_STD_NOEXCEPT

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                                atomic.hpp
+* djinterp [sync]                                                     atomic.hpp
 *
 * Atomic utilities for the thread-safe framework.
 *   Provides semantic wrappers around std::atomic for common metadata patterns
@@ -88,6 +88,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
                                                     // uintptr_t
+
 
 NS_DJINTERP
 

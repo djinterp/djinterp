@@ -32,11 +32,25 @@
 *   STD IS C++11; re_std IS C++11.  Hard ceiling: variadic templates plus the
 * tuple holding the bound arguments.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_bind_expression, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/bind.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BIND_HPP
@@ -47,13 +61,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/forward_as_tuple.hpp"
-#include "./invoke.hpp"
-#include "./placeholders.hpp"
-#include "./is_bind_expression.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type, decay
+#include "../utility/utility.hpp"          // index_sequence, operator
+#include "../tuple/tuple.hpp"              // tuple
+#include "../tuple/forward_as_tuple.hpp"   // forward_as_tuple
+#include "./invoke.hpp"                    // invoke
+#include "./placeholders.hpp"              // bind_kind
+#include "./is_bind_expression.hpp"        // is_bind_expression
 
 
 namespace re_std
@@ -74,19 +88,17 @@ namespace internal
                                       index_sequence<Index...>)
         -> decltype(re_std::invoke(
                func,
-               bind_resolve(
-                   typename bind_kind<typename tuple_element<
-                       Index, BoundTuple>::type>::type(),
-                   re_std::get<Index>(bound),
-                   static_cast<CallTuple&&>(call))...))
+               bind_resolve(typename bind_kind<typename tuple_element<
+                                Index, BoundTuple>::type>::type(),
+                            re_std::get<Index>(bound),
+                            static_cast<CallTuple&&>(call))...))
     {
         return re_std::invoke(
             func,
-            bind_resolve(
-                typename bind_kind<typename tuple_element<
-                    Index, BoundTuple>::type>::type(),
-                re_std::get<Index>(bound),
-                static_cast<CallTuple&&>(call))...);
+            bind_resolve(typename bind_kind<typename tuple_element<
+                             Index, BoundTuple>::type>::type(),
+                         re_std::get<Index>(bound),
+                         static_cast<CallTuple&&>(call))...);
     }
 
     // bind_expression

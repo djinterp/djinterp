@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      host.h
+* djinterp [wasm]                                                         host.h
 *
 *   The host's imports: the five functions a module whose only system is its
 * host may call, from the module "env", and the reader that takes option_env's

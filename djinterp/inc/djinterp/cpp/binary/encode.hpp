@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                              encode.hpp
+* djinterp [binary]                                                   encode.hpp
 *
 * The encoder: the write side of the serialization axis.
 *   The formal model (containers.tex, Serialization) casts a container's value

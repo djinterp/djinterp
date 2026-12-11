@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                    ostream_template_tests.c
+* djinterp [text]                                       ostream_template_tests.c
 *
 *   The template engine's suite (c/text/ostream_template.h), in DTest's C face
 * (modules/test/c/test_suite.h): values, one value's formatting, the four

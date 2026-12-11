@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       exponential_kernels.h
+* djinterp [math]                                          exponential_kernels.h
 *
 * One part of exponential.h (S436): the long double kernels every family
 * shares.

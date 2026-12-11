@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 precision.h
+* djinterp [math]                                                    precision.h
 *
 * Every header of arithmetic past double: double-double, the fixed point and the
 * big float: one include for all of it.

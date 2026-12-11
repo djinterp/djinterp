@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]               threadsafe_container_tests_seqlock.cpp
+* djinterp [container]                    threadsafe_container_tests_seqlock.cpp
 *
 *   The seqlock's writes: DAtomicState's begin_write and end_write, a
 * DLockedRef that counts its write, DPublishRef (a write handle that works on

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dgit_text.h
+* djinterp [tools]                                                   dgit_text.h
 *
 * Git's text files, read without loss.
 *   Three kinds of file, each read as git reads it: the ignore files -
@@ -27,11 +27,30 @@
 *   Independent of the repository: what a path's ignore and attribute files
 * are, and where, is dgit_repo's to find; this unit takes them as scopes.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read, as the kind its name says, into records, which borrow
+* the text, and released; d_git_text_ignored and d_git_text_attributes then
+* answer, over the files a path is under, what git would:
+*     struct dj_git_text t;
+*     d_git_text_read(&t, text, length, d_git_text_kind_of(".gitignore"),
+*                     problem, sizeof(problem));
+*     d_git_text_release(&t);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as: ignore, attributes or configuration, by its name
+* or as a caller names it.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_text.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -162,13 +181,13 @@ enum dj_git_text_state
 //   holds or continues; each D_GIT_TEXT_NONE when there is none.
 struct dj_git_text_line
 {
-    size_t                    start;
-    size_t                    end;
-    size_t                    next;
+    size_t                     start;
+    size_t                     end;
+    size_t                     next;
     enum dj_git_text_line_kind kind;
-    size_t                    pattern;
-    size_t                    section;
-    size_t                    entry;
+    size_t                     pattern;
+    size_t                     section;
+    size_t                     entry;
 };
 
 // 1.3.2
@@ -207,13 +226,13 @@ struct dj_git_text_pattern
 //   each D_GIT_TEXT_NONE for a state that has none.
 struct dj_git_text_attribute
 {
-    size_t                start;
-    size_t                end;
-    size_t                name_start;
-    size_t                name_end;
+    size_t                 start;
+    size_t                 end;
+    size_t                 name_start;
+    size_t                 name_end;
     enum dj_git_text_state state;
-    size_t                value_start;
-    size_t                value_end;
+    size_t                 value_start;
+    size_t                 value_end;
 };
 
 // 1.3.4
@@ -290,33 +309,33 @@ struct dj_git_text_problem
 //   git reads it all: git refuses a file it cannot read to its end.
 struct dj_git_text
 {
-    const char*                  text;
-    size_t                       length;
+    const char*                   text;
+    size_t                        length;
     enum dj_git_text_kind         kind;
-    bool                         bom;
-    bool                         crlf;
-    size_t                       broken;
+    bool                          bom;
+    bool                          crlf;
+    size_t                        broken;
     struct dj_git_text_line*      lines;
-    size_t                       line_count;
-    size_t                       line_capacity;
+    size_t                        line_count;
+    size_t                        line_capacity;
     struct dj_git_text_pattern*   patterns;
-    size_t                       pattern_count;
-    size_t                       pattern_capacity;
+    size_t                        pattern_count;
+    size_t                        pattern_capacity;
     struct dj_git_text_attribute* attributes;
-    size_t                       attribute_count;
-    size_t                       attribute_capacity;
+    size_t                        attribute_count;
+    size_t                        attribute_capacity;
     struct dj_git_text_section*   sections;
-    size_t                       section_count;
-    size_t                       section_capacity;
+    size_t                        section_count;
+    size_t                        section_capacity;
     struct dj_git_text_entry*     entries;
-    size_t                       entry_count;
-    size_t                       entry_capacity;
+    size_t                        entry_count;
+    size_t                        entry_capacity;
     struct dj_git_text_problem*   problems;
-    size_t                       problem_count;
-    size_t                       problem_capacity;
-    char*                        strings;
-    size_t                       strings_length;
-    size_t                       strings_capacity;
+    size_t                        problem_count;
+    size_t                        problem_capacity;
+    char*                         strings;
+    size_t                        strings_length;
+    size_t                        strings_capacity;
 };
 
 // 1.4    Lookups
@@ -334,8 +353,8 @@ struct dj_git_text
 struct dj_git_text_scope
 {
     const struct dj_git_text* text;
-    const char*              base;
-    bool                     macros;
+    const char*               base;
+    bool                      macros;
 };
 
 // 1.4.2
@@ -375,13 +394,13 @@ struct dj_git_text_match
 //   expanded to it - `scope` D_GIT_TEXT_NONE for git's own `binary`.
 struct dj_git_text_value
 {
-    const char*           name;
-    size_t                name_length;
+    const char*            name;
+    size_t                 name_length;
     enum dj_git_text_state state;
-    const char*           value;
-    size_t                value_length;
-    size_t                scope;
-    size_t                pattern;
+    const char*            value;
+    size_t                 value_length;
+    size_t                 scope;
+    size_t                 pattern;
 };
 
 // 1.4.5
@@ -391,8 +410,8 @@ struct dj_git_text_value
 struct dj_git_text_values
 {
     struct dj_git_text_value* items;
-    size_t                   count;
-    size_t                   capacity;
+    size_t                    count;
+    size_t                    capacity;
 };
 
 // 1.5    Text
@@ -424,13 +443,41 @@ struct dj_git_buffer
 // d_git_text_kind_named reads a name a program gives - "ignore",
 // "attributes", "config", or a file's name - and d_git_text_kind_name
 // gives the kind's own name, "ignore", "attributes", "config", or "other".
-enum dj_git_text_kind d_git_text_kind_of(
+/**
+ * @brief A file's kind, by its name.
+ *
+ * @note .gitignore, exclude and ignore are ignore files; .gitattributes and
+ *       attributes attribute files; config, config.worktree, .gitconfig,
+ *       gitconfig, .gitmodules and .lfsconfig configurations.
+ *
+ * @param[in] _path  the file's path.
+ * @return the kind; D_GIT_TEXT_OTHER for any other.
+ */
+enum dj_git_text_kind
+d_git_text_kind_of(
     const char* _path
 );
-enum dj_git_text_kind d_git_text_kind_named(
+
+/**
+ * @brief A kind by a name a program gives: "ignore", "attributes", "config", or
+ *        a file's name.
+ *
+ * @param[in] _name  the name, or NULL.
+ * @return the kind; D_GIT_TEXT_OTHER for none.
+ */
+enum dj_git_text_kind
+d_git_text_kind_named(
     const char* _name
 );
-const char* d_git_text_kind_name(
+
+/**
+ * @brief A kind's own name.
+ *
+ * @param[in] _kind  the kind.
+ * @return "ignore", "attributes", "config", or "other".
+ */
+const char*
+d_git_text_kind_name(
     enum dj_git_text_kind _kind
 );
 
@@ -453,7 +500,8 @@ const char* d_git_text_kind_name(
  * @return `true` if the text was read; `false` for D_GIT_TEXT_OTHER, or
  *         when memory ran out.
  */
-bool d_git_text_read(
+bool
+d_git_text_read(
     struct dj_git_text*   _out,
     const char*           _text,
     size_t                _length,
@@ -461,7 +509,14 @@ bool d_git_text_read(
     char*                 _problem,
     size_t                _capacity
 );
-void d_git_text_release(
+
+/**
+ * @brief Releases a file's records.
+ *
+ * @param[in,out] _text  the records; NULL is accepted; left zeroed.
+ */
+void
+d_git_text_release(
     struct dj_git_text* _text
 );
 
@@ -470,11 +525,28 @@ void d_git_text_release(
 // d_git_text_string gives the string at an offset into a file's strings,
 // terminated, or NULL for D_GIT_TEXT_NONE; d_git_text_line_of the index of
 // the line an offset is on.
-const char* d_git_text_string(
+/**
+ * @brief The string at an offset into a file's strings, terminated.
+ *
+ * @param[in] _text    the records.
+ * @param[in] _offset  the offset.
+ * @return the string; NULL for D_GIT_TEXT_NONE.
+ */
+const char*
+d_git_text_string(
     const struct dj_git_text* _text,
     size_t                    _offset
 );
-size_t d_git_text_line_of(
+
+/**
+ * @brief The index of the line an offset is on.
+ *
+ * @param[in] _text    the records.
+ * @param[in] _offset  the offset.
+ * @return the line's index; D_GIT_TEXT_NONE for a file with no lines.
+ */
+size_t
+d_git_text_line_of(
     const struct dj_git_text* _text,
     size_t                    _offset
 );
@@ -490,14 +562,42 @@ size_t d_git_text_line_of(
 // the path's last name, one with a slash against the path below the
 // scope's base; a directory pattern only a directory.  A macro matches
 // nothing.
-bool d_git_text_wildmatch(
+/**
+ * @brief Git's wildmatch: whether a pattern - `?`, `*`, `**`, [classes] and `\`
+ *        escapes - matches the whole of a text.
+ *
+ * @param[in] _pattern         the pattern.
+ * @param[in] _pattern_length  its length; it ends at a NUL before it too.
+ * @param[in] _text            the text.
+ * @param[in] _text_length     its length.
+ * @param[in] _flags           D_GIT_TEXT_PATHNAME and D_GIT_TEXT_CASEFOLD, as
+ *                             wanted.
+ * @return true when it matches; false otherwise.
+ */
+bool
+d_git_text_wildmatch(
     const char* _pattern,
     size_t      _pattern_length,
     const char* _text,
     size_t      _text_length,
     unsigned    _flags
 );
-bool d_git_text_matches(
+
+/**
+ * @brief Whether one pattern of an ignore or attribute file matches a path, as
+ *        git matches it.
+ *
+ * @note A pattern without a slash matches the path's last name; one with a
+ *       slash the path below the scope's base; a directory pattern only a
+ *       directory. A macro matches nothing.
+ *
+ * @param[in] _scope    the file and its base.
+ * @param[in] _pattern  the pattern's index.
+ * @param[in] _query    the path asked about.
+ * @return true when it matches; false otherwise.
+ */
+bool
+d_git_text_matches(
     const struct dj_git_text_scope* _scope,
     size_t                          _pattern,
     const struct dj_git_text_query* _query
@@ -523,7 +623,8 @@ bool d_git_text_matches(
  * @return `true` if a pattern decided, ignoring the path or, negated, not;
  *         `false` when none matched, and git does not ignore it.
  */
-bool d_git_text_ignored(
+bool
+d_git_text_ignored(
     const struct dj_git_text_scope* _scopes,
     size_t                          _count,
     const struct dj_git_text_query* _query,
@@ -553,18 +654,35 @@ bool d_git_text_ignored(
  *                      d_git_text_values_release, whatever is returned.
  * @return `true`; `false` when memory ran out.
  */
-bool d_git_text_attributes(
+bool
+d_git_text_attributes(
     const struct dj_git_text_scope* _scopes,
     size_t                          _count,
     const struct dj_git_text_query* _query,
     struct dj_git_text_values*      _out
 );
-void d_git_text_values_release(
+
+/**
+ * @brief Releases a path's attributes.
+ *
+ * @param[in,out] _values  the attributes; NULL is accepted; left zeroed.
+ */
+void
+d_git_text_values_release(
     struct dj_git_text_values* _values
 );
+
 // d_git_text_value_of is what an attribute is among a path's, by name, or
 // NULL for one unspecified.
-const struct dj_git_text_value* d_git_text_value_of(
+/**
+ * @brief What an attribute is among a path's, by name.
+ *
+ * @param[in] _values  the path's attributes.
+ * @param[in] _name    the attribute's name.
+ * @return the value; NULL for one unspecified.
+ */
+const struct dj_git_text_value*
+d_git_text_value_of(
     const struct dj_git_text_values* _values,
     const char*                      _name
 );
@@ -578,42 +696,112 @@ const struct dj_git_text_value* d_git_text_value_of(
 // either, a newline in a subsection.  d_git_text_key_parts gives the
 // lengths of its section and, D_GIT_TEXT_NONE without one, subsection;
 // the name is what is left past the last dot.
-bool d_git_text_key(
+/**
+ * @brief Writes a key as git compares keys: the section and the name in lower
+ *        case, a subsection between them as given.
+ *
+ * @param[in,out] _out  the buffer written to.
+ * @param[in]     _key  the key.
+ * @return true when written; false for a key git refuses - no section or name,
+ *         a name not beginning with a letter, a byte other than a letter, digit
+ *         or `-` in either, a newline in a subsection - or once memory has run
+ *         out.
+ */
+bool
+d_git_text_key(
     struct dj_git_buffer* _out,
     const char*           _key
 );
-void d_git_text_key_parts(
+
+/**
+ * @brief The lengths of a key's section and subsection; the name is what is
+ *        left past the last dot.
+ *
+ * @param[in]  _key             the key.
+ * @param[out] _out_section     receives the section's length.
+ * @param[out] _out_subsection  receives the subsection's; D_GIT_TEXT_NONE
+ *                              without one.
+ */
+void
+d_git_text_key_parts(
     const char* _key,
     size_t*     _out_section,
     size_t*     _out_subsection
 );
+
 // d_git_text_find_entry is the first entry after `_after` - or from the
 // first, for D_GIT_TEXT_NONE - whose key is `_key`, canonical; and
 // d_git_text_find_section the first section after `_after` whose prefix
 // is `_prefix`, "section" or "section.subsection", canonical; each
 // D_GIT_TEXT_NONE when there is none.  Neither finds a record past a line
 // git cannot read.
-size_t d_git_text_find_entry(
+/**
+ * @brief The first entry after another whose key is a key.
+ *
+ * @note Neither finds a record past a line git cannot read.
+ *
+ * @param[in] _text   the records.
+ * @param[in] _key    the key, canonical.
+ * @param[in] _after  the entry to look after; D_GIT_TEXT_NONE for from the
+ *                    first.
+ * @return the entry's index; D_GIT_TEXT_NONE for none.
+ */
+size_t
+d_git_text_find_entry(
     const struct dj_git_text* _text,
     const char*               _key,
     size_t                    _after
 );
-size_t d_git_text_find_section(
+
+/**
+ * @brief The first section after another whose prefix is a prefix.
+ *
+ * @note Neither finds a record past a line git cannot read.
+ *
+ * @param[in] _text    the records.
+ * @param[in] _prefix  "section" or "section.subsection", canonical.
+ * @param[in] _after   the section to look after; D_GIT_TEXT_NONE for from the
+ *                     first.
+ * @return the section's index; D_GIT_TEXT_NONE for none.
+ */
+size_t
+d_git_text_find_section(
     const struct dj_git_text* _text,
     const char*               _prefix,
     size_t                    _after
 );
+
 // d_git_text_bool reads a value as git reads a boolean: NULL - a name
 // alone - true, "" false, true, yes, on, false, no, off in any case, and
 // a number, true when it is not 0; false for anything else.
 // d_git_text_int reads a value as git reads a number: decimal, 0x hex or
 // 0 octal, signed, then k, m or g in either case for 1024, 1024^2 or
 // 1024^3; false for anything else, or one past 64 bits.
-bool d_git_text_bool(
+/**
+ * @brief Reads a value as git reads a boolean: NULL - a name alone - true, ""
+ *        false, true, yes, on, false, no, off in any case, and a number, true
+ *        when it is not 0.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    receives the boolean.
+ * @return true when it reads; false for anything else.
+ */
+bool
+d_git_text_bool(
     const char* _value,
     bool*       _out
 );
-bool d_git_text_int(
+
+/**
+ * @brief Reads a value as git reads a number: decimal, 0x hex or 0 octal,
+ *        signed, then k, m or g in either case for 1024, 1024^2 or 1024^3.
+ *
+ * @param[in]  _value  the value.
+ * @param[out] _out    receives the number.
+ * @return true when it reads; false for anything else, or one past 64 bits.
+ */
+bool
+d_git_text_int(
     const char* _value,
     int64_t*    _out
 );
@@ -630,20 +818,68 @@ bool d_git_text_int(
 // d_git_text_unquote reads text in C's quotes, as git reads a quoted
 // pattern: `_used` receives how many bytes the quoted text took, its
 // quotes among them; false for text that is not quoted, or is badly so.
-bool d_git_text_quote_value(
+/**
+ * @brief Writes a value as git config writes one: in double quotes when it
+ *        begins or ends with white space or holds `;` or `#`, its newlines,
+ *        tabs, backspaces, quotes and backslashes escaped.
+ *
+ * @param[in,out] _out    the buffer written to.
+ * @param[in]     _value  the value.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
+bool
+d_git_text_quote_value(
     struct dj_git_buffer* _out,
     const char*           _value
 );
-bool d_git_text_quote_subsection(
+
+/**
+ * @brief Writes a subsection's text, between its quotes, its quotes and
+ *        backslashes escaped.
+ *
+ * @param[in,out] _out         the buffer written to.
+ * @param[in]     _subsection  the subsection.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
+bool
+d_git_text_quote_subsection(
     struct dj_git_buffer* _out,
     const char*           _subsection
 );
-bool d_git_text_quote_path(
+
+/**
+ * @brief Writes a path as git prints one: as it is, or in double quotes with
+ *        C's escapes when it holds a control byte, a quote, a backslash, or a
+ *        byte past ASCII, as core.quotePath has it by default.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _path    the path.
+ * @param[in]     _length  its length.
+ * @return true when the buffer holds all written; false once memory has run
+ *         out.
+ */
+bool
+d_git_text_quote_path(
     struct dj_git_buffer* _out,
     const char*           _path,
     size_t                _length
 );
-bool d_git_text_unquote(
+
+/**
+ * @brief Reads text in C's quotes, as git reads a quoted pattern.
+ *
+ * @param[in,out] _out     the buffer written to.
+ * @param[in]     _text    the text, at its opening quote.
+ * @param[in]     _length  its length.
+ * @param[out]    _used    receives how many bytes the quoted text took, its
+ *                         quotes among them.
+ * @return true when read; false for text that is not quoted, or is badly so, or
+ *         once memory has run out.
+ */
+bool
+d_git_text_unquote(
     struct dj_git_buffer* _out,
     const char*           _text,
     size_t                _length,
@@ -652,27 +888,72 @@ bool d_git_text_unquote(
 
 // 2.9    Text
 //------------------------------------------------------------------------------
-// The buffer's writers add text, keeping it terminated, and are false once
+// the buffer's writers add text, keeping it terminated, and are false once
 // memory has run out; d_git_buffer_take gives its text, which the caller
 // frees, and empties it - NULL if it failed - and d_git_buffer_free
 // frees it.
-bool d_git_buffer_add(
+/**
+ * @brief Writes text of a length to a buffer, keeping it terminated.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
+bool
+d_git_buffer_add(
     struct dj_git_buffer* _buffer,
     const char*           _text,
     size_t                _length
 );
-bool d_git_buffer_add_text(
+
+/**
+ * @brief Writes a string to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _text    the text.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
+bool
+d_git_buffer_add_text(
     struct dj_git_buffer* _buffer,
     const char*           _text
 );
-bool d_git_buffer_add_char(
+
+/**
+ * @brief Writes a byte to a buffer.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @param[in]     _byte    the byte.
+ * @return true when the buffer holds all that has been written; false once
+ *         memory has run out.
+ */
+bool
+d_git_buffer_add_char(
     struct dj_git_buffer* _buffer,
     char                  _byte
 );
-char* d_git_buffer_take(
+
+/**
+ * @brief Gives a buffer's text, leaving it empty.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ * @return the text, for the caller to free; NULL when the buffer failed.
+ */
+char*
+d_git_buffer_take(
     struct dj_git_buffer* _buffer
 );
-void d_git_buffer_free(
+
+/**
+ * @brief Frees a buffer's text, leaving it empty.
+ *
+ * @param[in,out] _buffer  the buffer written to.
+ */
+void
+d_git_buffer_free(
     struct dj_git_buffer* _buffer
 );
 

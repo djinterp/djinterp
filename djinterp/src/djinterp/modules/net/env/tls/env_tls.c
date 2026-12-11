@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                    env_tls.c
+* djinterp [env]                                                       env_tls.c
 *
 *   Runtime implementation of the probe env_tls.h declares: whether a TLS
 * library negotiates TLS 1.3 on the system the program runs on. Only
@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/env/tls/env_tls.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/env/tls/env_tls.h"  // corresponding header
 
@@ -31,15 +31,18 @@ static const DWORD SCHANNEL_TLS1_3_BUILD = 20348;
 //   type: ntdll's RtlGetVersion, which returns an NTSTATUS, 0 on success.
 typedef LONG (WINAPI* rtl_get_version_fn)(PRTL_OSVERSIONINFOW);
 
-/*
-d_env_tls_internal_schannel_has_tls1_3
-  File-local: asks ntdll's RtlGetVersion for the running release. Unlike
-GetVersionEx, it answers truthfully without a compatibility manifest, which
-would otherwise make the program see Windows 8. It is looked up rather than
-linked, since only the driver kit declares it; the cast goes through a
-function type without parameters, which -Wcast-function-type accepts. A
-process whose ntdll lacks it is older than any Windows with TLS 1.3.
-*/
+/**
+ * @brief Whether the running Windows' Schannel speaks TLS 1.3, asked of ntdll's
+ *        RtlGetVersion.
+ *
+ * @return 1 when it does; 0 when it does not, or cannot be asked.
+ *
+ * Unlike GetVersionEx, it answers truthfully without a compatibility manifest,
+ * which would otherwise make the program see Windows 8. It is looked up rather
+ * than linked, since only the driver kit declares it; the cast goes through a
+ * function type without parameters, which -Wcast-function-type accepts. A
+ * process whose ntdll lacks it is older than any Windows with TLS 1.3.
+ */
 static
 int
 d_env_tls_internal_schannel_has_tls1_3(void)
@@ -73,10 +76,12 @@ d_env_tls_internal_schannel_has_tls1_3(void)
 
 #else
 
-/*
-d_env_tls_internal_schannel_has_tls1_3
-  File-local: Schannel is Windows's alone, and absent here.
-*/
+/**
+ * @brief Whether Schannel offers TLS 1.3: it is Windows's alone, and absent
+ *        here.
+ *
+ * @return 0, always.
+ */
 static
 int
 d_env_tls_internal_schannel_has_tls1_3(void)

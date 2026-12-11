@@ -13,11 +13,24 @@
 *     gated on rvalue references; not back-ported to C++98.
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::move_backward, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/move_backward.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_MOVE_BACKWARD_HPP
@@ -34,7 +47,7 @@
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
 // re_std
-#include "../utility/move.hpp"
+#include "../utility/move.hpp"  // move
 
 
 //==============================================================================

@@ -30,11 +30,25 @@
 *   STD IS C++11; re_std IS C++11.  Variadic templates and the tuple that
 * stores the bound arguments are both hard C++11 requirements.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_placeholder, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/placeholders.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_PLACEHOLDERS_HPP
@@ -45,15 +59,16 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/tuple_get.hpp"
-#include "../tuple/apply.hpp"
-#include "./invoke.hpp"
-#include "./reference_wrapper.hpp"
-#include "./is_placeholder.hpp"
-#include "./is_bind_expression.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, true_type, remove_cv,
+                                           // remove_reference
+#include "../utility/utility.hpp"          // utility
+#include "../tuple/tuple.hpp"              // tuple
+#include "../tuple/tuple_get.hpp"          // get
+#include "../tuple/apply.hpp"              // apply
+#include "./invoke.hpp"                    // invoke
+#include "./reference_wrapper.hpp"         // reference_wrapper
+#include "./is_placeholder.hpp"            // is_placeholder
+#include "./is_bind_expression.hpp"        // is_bind_expression
 
 
 namespace re_std

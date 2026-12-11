@@ -7,11 +7,24 @@
 * identical: lvalue-accepting, rvalue-deleted, and reference_wrapper-
 * idempotent.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cref, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/cref.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_CREF_HPP
@@ -22,7 +35,7 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "re_std/cpp/functional/reference_wrapper.hpp"
+#include "./reference_wrapper.hpp"  // reference_wrapper
 
 
 namespace re_std

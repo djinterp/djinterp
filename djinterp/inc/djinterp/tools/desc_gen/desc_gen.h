@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 desc_gen.h
+* djinterp [tools]                                                    desc_gen.h
 *
 *   desc_gen, desc's generator: it makes desc's language data, the text under
 * res/desc/, into the C tables the engine reads and the C++ types its face

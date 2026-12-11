@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                tls_openssl.h
+* djinterp [net]                                                   tls_openssl.h
 *
 * The built-in OpenSSL-family engine.
 *   Binds the TLS kernel of tls.h to OpenSSL 1.1.0 or later, LibreSSL, or
@@ -56,7 +56,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  ENGINE
 //==============================================================================
-// The engine a build offers for the OpenSSL family, as the table the kernel's
+// the engine a build offers for the OpenSSL family, as the table the kernel's
 // d_tls_context_init takes. Its features follow the library found at compile
 // time:
 //     TLS1_3        where env_ssl.h reports D_ENV_SSL_OPENSSL_HAS_TLS1_3.

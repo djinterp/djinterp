@@ -12,11 +12,25 @@
 *   The single Clock parameter shared by both arguments keeps the
 * mixed-clock case out, exactly as in the legacy operators.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_compare_three_way.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_COMPARE_THREE_WAY_HPP
@@ -31,11 +45,11 @@
 // std
 //   required for the ordering types the builtin <=> yields.
 // std
-#include <compare>
+#include <compare>  // strong_ordering
 
 // re_std
-#include "./time_point.hpp"
-#include "./duration_compare_three_way.hpp"
+#include "./time_point.hpp"                  // time_point
+#include "./duration_compare_three_way.hpp"  // duration_compare_three_way
 
 namespace re_std
 {

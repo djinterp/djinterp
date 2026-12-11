@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                      hazard_pointer_tests_domain_scan.cpp
+* djinterp [sync]                           hazard_pointer_tests_domain_scan.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/hazard_pointer_tests_domain_scan.cpp

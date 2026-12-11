@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                lmtp_client.c
+* djinterp [net]                                                   lmtp_client.c
 *
 * Implementation of the LMTP client declared in lmtp_client.h: LMTP's
 * defaults, and the kernel's client held to LMTP's dialect. The protocol
@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/lmtp/lmtp_client.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/lmtp/lmtp_client.h"  // corresponding header
 // std
@@ -143,9 +143,9 @@ d_lmtp_client_attach(
     options.dialect = D_SMTP_DIALECT_LMTP;
 
     const enum dj_smtp_error result = d_smtp_client_attach_with(
-                                         &_client->smtp,
-                                         _connection,
-                                         &options);
+                                          &_client->smtp,
+                                          _connection,
+                                          &options);
 
     // a client left closed is still an LMTP one
     if (_client->smtp.state == D_SMTP_CLIENT_CLOSED)

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 ssh_common.c
+* djinterp [net]                                                    ssh_common.c
 *
 *   Definitions for ssh_common.h, and the byte, text, and status helpers
 * every SSH source file shares through ssh_internal.h.
@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_common.h"  // corresponding header
 // std
@@ -123,6 +123,7 @@ d_ssh_internal_is_fatal(
     enum dj_ssh_error _status
 )
 {
+    // the failures after which a session cannot go on
     switch (_status)
     {
         case D_SSH_ERROR_OUT_OF_MEMORY:

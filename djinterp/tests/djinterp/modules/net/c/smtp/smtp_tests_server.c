@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_server.c
+* djinterp [net]                                             smtp_tests_server.c
 *
 * djinterp SMTP kernel tests - server sessions.
 *   Tests of smtp_server.c over net_tests_peer.h's scripted peer:
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_server.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // std
@@ -70,14 +70,15 @@ d_tests_smtp_server_script(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   =
+    const char* const               TEST   =
         "d_smtp_server_session (scripted)";
     struct dj_tests_smtp_inbox      inbox  = { .messages = 0u };
     struct dj_tests_net_peer* const peer   =
         d_tests_smtp_peer(SCRIPTED_COMMANDS);
     struct dj_smtp_server_config    config = { .domain = NULL };
-    bool                           result = true;
+    bool                            result = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -90,11 +91,11 @@ d_tests_smtp_server_script(
     config.domain = "mail.example.com";
 
     const enum dj_smtp_error served = d_tests_smtp_serve(
-                                         d_tests_net_peer_connection(peer,
-                                                                     true),
-                                         &config,
-                                         &inbox,
-                                         false);
+                                          d_tests_net_peer_connection(peer,
+                                                                      true),
+                                          &config,
+                                          &inbox,
+                                          false);
 
     result = D_TESTS_NET_ASSERT( (served == D_SMTP_OK),
                                  TEST,
@@ -125,10 +126,11 @@ d_tests_smtp_server_script(
     return result;
 }
 
-/*
-d_tests_smtp_auth_script
-  Builds the AUTH conversation for d_tests_smtp_server_auth.
-*/
+/**
+ * @brief Builds the AUTH conversation for d_tests_smtp_server_auth.
+ *
+ * @param[out] _text  receives the conversation.
+ */
 static
 void
 d_tests_smtp_auth_script(
@@ -158,12 +160,17 @@ d_tests_smtp_auth_script(
     return;
 }
 
-/*
-d_tests_smtp_serve_text
-  One session with AUTH over a peer that says `_script`; true when it ends
-at QUIT and every check on its output holds: each of `_present` written,
-none of `_absent`.
-*/
+/**
+ * @brief One session with AUTH over a peer that says `_script`; true when it
+ *        ends at QUIT and every check on its output holds: each of `_present`
+ *        written, none of `_absent`.
+ *
+ * @param[in] _script   what the peer says.
+ * @param[in] _config   the server's configuration.
+ * @param[in] _present  what must be written, NULL-ended.
+ * @param[in] _absent   what must not be, NULL-ended.
+ * @return true when it ended at QUIT and every check held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_serve_text(
@@ -175,8 +182,9 @@ d_tests_smtp_serve_text(
 {
     struct dj_tests_smtp_inbox inbox  = { .messages = 0u };
     struct dj_tests_net_peer*  peer   = d_tests_smtp_peer(_script);
-    bool                      served = false;
+    bool                       served = false;
 
+    // the output is read only from a peer made
     if (peer)
     {
         const char* const output = (const char*)peer->output;
@@ -223,7 +231,7 @@ d_tests_smtp_server_auth(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const    SECURE[] =
+    static const char* const     SECURE[]      =
     {
         "250 AUTH PLAIN LOGIN\r\n",
         "535 5.7.8 Authentication credentials",
@@ -233,16 +241,16 @@ d_tests_smtp_server_auth(
         "250 2.1.0 Sender OK\r\n",
         NULL
     };
-    static const char* const    NOT_SECURE[] = { "STARTTLS",
-                                                 NULL };
-    static const char* const    REFUSED[]    =
+    static const char* const     NOT_SECURE[]  = { "STARTTLS",
+                                                   NULL };
+    static const char* const     REFUSED[]     =
         { "538 5.7.11 Encryption required",
           NULL };
-    static const char* const    NOT_OFFERED[] = { "AUTH PLAIN",
-                                                  NULL };
-    const char* const           TEST          =
+    static const char* const     NOT_OFFERED[] = { "AUTH PLAIN",
+                                                   NULL };
+    const char* const            TEST          =
         "d_smtp_server_session (AUTH)";
-    char                        storage[1024] = { 0 };
+    char                         storage[1024] = { 0 };
     struct dj_smtp_buffer        text          =
     {
         .data     = storage,
@@ -250,7 +258,7 @@ d_tests_smtp_server_auth(
         .length   = 0
     };
     struct dj_smtp_server_config config        = { .domain = NULL };
-    bool                        result        = true;
+    bool                         result        = true;
 
     d_tests_smtp_auth_script(&text);
     d_smtp_server_config_init(&config);
@@ -276,22 +284,25 @@ d_tests_smtp_server_auth(
     return result;
 }
 
-/*
-d_tests_smtp_long_answer
-  A session, secure and with AUTH, over a client that answers AUTH LOGIN's
-first prompt with 4100 'A's, the first 4096 a turn of their own: the
-answer is too long for the line it is read into, so the server must say it
-cannot decode it, and stay in step for the QUIT that follows.
-*/
+/**
+ * @brief A session, secure and with AUTH, over a client that answers AUTH
+ *        LOGIN's first prompt with 4100 'A's, the first 4096 a turn of their
+ *        own: the answer is too long for the line it is read into, so the
+ *        server must say it cannot decode it, and stay in step for the QUIT
+ *        that follows.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_long_answer(void)
 {
-    static unsigned char           answer[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+    static unsigned char answer[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
+
     struct dj_tests_net_peer* const peer   = d_tests_net_peer_new();
     struct dj_tests_smtp_inbox      inbox  = { .messages = 0u };
     struct dj_smtp_server_config    config = { .domain = NULL };
-    bool                           ended  = false;
+    bool                            ended  = false;
 
     memset(answer,
            'A',
@@ -343,19 +354,19 @@ d_tests_smtp_server_sasl_ends(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const    CANCELLED[] =
+    static const char* const     CANCELLED[]    =
         { "334 VXNlcm5hbWU6\r\n501 5.7.0 Authentication cancelled\r\n"
           "221 2.0.0 Closing connection\r\n",
           NULL };
-    static const char* const    UNDECODED[] =
+    static const char* const     UNDECODED[]    =
         { "334 VXNlcm5hbWU6\r\n501 5.5.2 Cannot decode response\r\n"
           "221 2.0.0 Closing connection\r\n",
           NULL };
-    static char                 oversized[512] = { 0 };
-    const char* const           TEST           =
+    static char                  oversized[512] = { 0 };
+    const char* const            TEST           =
         "d_smtp_server_session (SASL ends)";
     struct dj_smtp_server_config config         = { .domain = NULL };
-    bool                        result         = true;
+    bool                         result         = true;
 
     // a user name of 300 bytes, in 400 characters of base64
     memcpy(oversized,
@@ -395,17 +406,20 @@ d_tests_smtp_server_sasl_ends(
 //   struct: what one configuration a session must refuse differs in.
 struct dj_tests_smtp_bad_config
 {
-    const char*                 domain;
-    size_t                      max_message_size;
-    size_t                      max_recipients;
+    const char*                  domain;
+    size_t                       max_message_size;
+    size_t                       max_recipients;
     const struct dj_tls_context* tls;
 };
 
-/*
-d_tests_smtp_refused_config
-  Whether a session over `_peer` with the defaults, changed as `_bad` says,
-is refused before anything is written.
-*/
+/**
+ * @brief Whether a session over `_peer` with the defaults, changed as `_bad`
+ *        says, is refused before anything is written.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in]     _bad   what is changed.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_config(
@@ -431,11 +445,13 @@ d_tests_smtp_refused_config(
              (_peer->sent == 0u) );
 }
 
-/*
-d_tests_smtp_refused_parts
-  Whether a session is refused for a NULL or incomplete connection, a NULL
-configuration, or a NULL handler.
-*/
+/**
+ * @brief Whether a session is refused for a NULL or incomplete connection, a
+ *        NULL configuration, or a NULL handler.
+ *
+ * @param[in,out] _peer  the peer.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_refused_parts(
@@ -509,8 +525,9 @@ d_tests_smtp_server_arguments(
         { "localhost",  D_SMTP_SERVER_MESSAGE_MAX,
           0u,                           NULL }
     };
-    const char* const              TEST   =
+    const char* const                            TEST  =
         "d_smtp_server_session (arguments)";
+
     struct dj_tests_net_peer* const peer   = d_tests_smtp_peer("QUIT\r\n");
     struct dj_tests_smtp_inbox      inbox  = { .messages = 0u };
     struct dj_smtp_server_config    config = { .domain = NULL };
@@ -570,7 +587,7 @@ d_tests_smtp_server_contexts(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST        =
+    const char* const               TEST        =
         "d_smtp_server_session (contexts)";
     struct dj_tests_net_toy         toys[2]     = { { .alerts = false } };
     struct dj_tls_context           contexts[2] = { { .engine = NULL } };
@@ -580,8 +597,8 @@ d_tests_smtp_server_contexts(
         .plan.role = D_TLS_ROLE_SERVER
     };
     struct dj_tests_net_peer* const peer        = d_tests_smtp_peer("QUIT\r\n");
-    bool                           result      = true;
-    const bool                     made        =
+    bool                            result      = true;
+    const bool                      made        =
         ( (peer) &&
           (d_tests_smtp_toy_pair(contexts,
                                  toys,
@@ -604,10 +621,12 @@ d_tests_smtp_server_contexts(
         { "localhost", D_SMTP_SERVER_MESSAGE_MAX,
           D_SMTP_SERVER_RECIPIENTS_MAX, &empty }
     };
+
     const bool refused = ( (d_tests_smtp_refused_config(peer,
                                                         &bad[0])) &&
                            (d_tests_smtp_refused_config(peer,
                                                         &bad[1])) );
+
     struct dj_tests_smtp_inbox   inbox  = { .messages = 0u };
     struct dj_smtp_server_config config = { .domain = NULL };
 
@@ -643,19 +662,22 @@ d_tests_smtp_server_contexts(
 //   struct: how a client ends a session, and how the session must end.
 struct dj_tests_smtp_ending
 {
-    const char*       script;    // what the client says
-    bool              hangs_up;  // whether it hangs up after
-    bool              fails;     // every write fails
-    bool              resets;    // as a reset connection's would
+    const char*        script;    // what the client says
+    bool               hangs_up;  // whether it hangs up after
+    bool               fails;     // every write fails
+    bool               resets;    // as a reset connection's would
     enum dj_smtp_error status;    // how the session must end
-    const char*       absent;    // a reply that must not be written
+    const char*        absent;    // a reply that must not be written
 };
 
-/*
-d_tests_smtp_ends
-  One session, secure and with AUTH, over a client that behaves as `_case`
-says: it must end as the case expects, without writing what it must not.
-*/
+/**
+ * @brief One session, secure and with AUTH, over a client that behaves as
+ *        `_case` says: it must end as the case expects, without writing what it
+ *        must not.
+ *
+ * @param[in] _case  the case.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_ends(
@@ -665,7 +687,7 @@ d_tests_smtp_ends(
     struct dj_tests_smtp_inbox   inbox  = { .messages = 0u };
     struct dj_tests_net_peer*    peer   = d_tests_net_peer_new();
     struct dj_smtp_server_config config = { .domain = NULL };
-    bool                        ended  = false;
+    bool                         ended  = false;
 
     d_smtp_server_config_init(&config);
     config.secure = true;
@@ -693,20 +715,21 @@ d_tests_smtp_ends(
     return ended;
 }
 
-/*
-d_tests_smtp_protocol_mid_sasl
-  A connection that answers AUTH LOGIN's prompt with a protocol failure of
-its own - a tunnel's malformed frame, say - but would still take a reply:
-the session must end on it, PROTOCOL, without the 501 it gives a client's
-undecodable answer.
-*/
+/**
+ * @brief A connection that answers AUTH LOGIN's prompt with a protocol failure
+ *        of its own - a tunnel's malformed frame, say - but would still take a
+ *        reply: the session must end on it, PROTOCOL, without the 501 it gives
+ *        a client's undecodable answer.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_protocol_mid_sasl(void)
 {
-    static const char           SCRIPT[]     = "EHLO c.example\r\n"
-                                               "AUTH LOGIN\r\n";
-    char                        output[1024] = { 0 };
+    static const char            SCRIPT[]     = "EHLO c.example\r\n"
+                                                "AUTH LOGIN\r\n";
+    char                         output[1024] = { 0 };
     struct dj_tests_smtp_inbox   inbox        = { .messages = 0u };
     struct dj_tests_net_mock     mock         = { .input = NULL };
     struct dj_smtp_server_config config       = { .domain = NULL };
@@ -751,7 +774,7 @@ d_tests_smtp_server_failures(
     struct dj_test_suite* _suite
 )
 {
-    static const struct dj_tests_smtp_ending CASES[] =
+    static const struct dj_tests_smtp_ending CASES[]  =
     {
         // script                             hangs  fails  resets
         { "EHLO c.example\r\n",               true,  false, false,
@@ -765,14 +788,15 @@ d_tests_smtp_server_failures(
         { "EHLO c.example\r\nAUTH LOGIN\r\n", false, false, false,
           D_SMTP_ERROR_TIMED_OUT, "501" }
     };
-    static const char* const CANNOT[] =
+    static const char* const                 CANNOT[] =
         { "334 VXNlcm5hbWU6\r\n501 5.5.2 Cannot decode response\r\n"
           "221 2.0.0 Closing connection\r\n",
           NULL };
-    const char* const           TEST   = "d_smtp_server_session (failures)";
+
+    const char* const            TEST   = "d_smtp_server_session (failures)";
     struct dj_smtp_server_config config = { .domain = NULL };
-    bool                        ended  = true;
-    bool                        result = true;
+    bool                         ended  = true;
+    bool                         result = true;
 
     // each way a session ends early
     for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)

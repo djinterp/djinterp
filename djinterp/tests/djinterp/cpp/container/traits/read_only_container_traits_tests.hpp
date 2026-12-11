@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                 read_only_container_traits_tests.hpp
+* djinterp [container]                      read_only_container_traits_tests.hpp
 *
 * Unit tests for read_only_container_traits.hpp:
 *   Declarations, fixtures and assertion plumbing for the read_only corner of
@@ -38,7 +38,7 @@
 *                                        read_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -271,7 +271,7 @@ struct DRoBoth
 //   struct: neither surface - not access-classifiable.
 struct DRoInert
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DRoMetadataOnly

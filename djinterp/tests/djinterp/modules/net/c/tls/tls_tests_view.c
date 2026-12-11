@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             tls_tests_view.c
+* djinterp [net]                                                tls_tests_view.c
 *
 * Tests of a session as a net.h connection.
 *   Each test reaches the sessions only through their base, as code written
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests_view.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // std
@@ -21,11 +21,13 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_tls_view_pair
-  Opens a pair over the run's contexts and handshakes it; false if either
-step failed.
-*/
+/**
+ * @brief Opens a pair over the run's contexts and handshakes it; false if
+ *        either step failed.
+ *
+ * @param[out] _pair  the pair.
+ * @return true when open and handshaken; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_pair(
@@ -46,10 +48,14 @@ d_tests_tls_view_pair(
                                          &server)) );
 }
 
-/*
-d_tests_tls_view_is
-  Whether a result moved `_count` bytes and reported `_error`.
-*/
+/**
+ * @brief Whether a result moved `_count` bytes and reported `_error`.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_is(
@@ -76,9 +82,9 @@ d_tests_tls_view_transfers(
 )
 {
     struct dj_tests_tls_pair pair       = { .pipe.rings[0].size = 0u };
-    char                    read[400]  = { 0 };
-    char                    frame[300] = { 0 };
-    size_t                  length     = 0u;
+    char                     read[400]  = { 0 };
+    char                     frame[300] = { 0 };
+    size_t                   length     = 0u;
 
     // a frame no record boundary lines up with
     for (size_t i = 0u;
@@ -146,8 +152,8 @@ d_tests_tls_view_ends(
 )
 {
     struct dj_tests_tls_pair pair   = { .pipe.rings[0].size = 0u };
-    unsigned char           byte   = 0u;
-    bool                    result = true;
+    unsigned char            byte   = 0u;
+    bool                     result = true;
 
     const bool ended =
         ( (d_tests_tls_view_pair(&pair))                     &&
@@ -215,11 +221,16 @@ d_tests_tls_view_ends(
              (result) );
 }
 
-/*
-d_tests_tls_view_mock
-  A client session over `_mock`, a full mock given `_output` for the
-session's hello; false if the session could not be made.
-*/
+/**
+ * @brief A client session over `_mock`, a full mock given `_output` for the
+ *        session's hello; false if the session could not be made.
+ *
+ * @param[out] _session   the session.
+ * @param[out] _mock      the mock.
+ * @param[out] _output    receives the session's hello.
+ * @param[in]  _capacity  the size of `_output`.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_mock(
@@ -261,9 +272,9 @@ d_tests_tls_view_failures(
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
-    unsigned char           output[4096] = { 0 };
-    unsigned char           byte         = 0u;
-    bool                    result       = true;
+    unsigned char            output[4096] = { 0 };
+    unsigned char            byte         = 0u;
+    bool                     result       = true;
 
     const bool made  = d_tests_tls_view_mock(&session,
                                              &mock,
@@ -310,18 +321,19 @@ d_tests_tls_view_failures(
              (result) );
 }
 
-/*
-d_tests_tls_view_closed_once
-  Whether a session told to own its transport, a mock, closes it once
-however often its view is closed.
-*/
+/**
+ * @brief Whether a session told to own its transport, a mock, closes it once
+ *        however often its view is closed.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_closed_once(void)
 {
     struct dj_tests_net_mock mock       = { .open = false };
     struct dj_tls_session    session    = { .owns_transport = false };
-    unsigned char           output[64] = { 0 };
+    unsigned char            output[64] = { 0 };
 
     const bool made = d_tests_tls_view_mock(&session,
                                             &mock,
@@ -356,8 +368,8 @@ d_tests_tls_view_ownership(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool borrowed_ready = d_tests_tls_view_pair(&pair);
 
@@ -407,18 +419,19 @@ d_tests_tls_view_ownership(
                                  _suite)) );
 }
 
-/*
-d_tests_tls_view_failed_shutdown
-  Whether a session its transport failed answers a shutdown of its view with
-the transport's error, leaving the transport alone.
-*/
+/**
+ * @brief Whether a session its transport failed answers a shutdown of its view
+ *        with the transport's error, leaving the transport alone.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tls_view_failed_shutdown(void)
 {
     struct dj_tests_net_mock mock         = { .open = false };
     struct dj_tls_session    session      = { .owns_transport = false };
-    unsigned char           output[4096] = { 0 };
+    unsigned char            output[4096] = { 0 };
 
     const bool made = d_tests_tls_view_mock(&session,
                                             &mock,
@@ -457,8 +470,8 @@ d_tests_tls_view_shutdown(
 )
 {
     struct dj_tests_tls_pair pair  = { .pipe.rings[0].size = 0u };
-    unsigned char           byte  = 0u;
-    size_t                  count = 0u;
+    unsigned char            byte  = 0u;
+    size_t                   count = 0u;
 
     const bool written =
         ( (d_tests_tls_view_pair(&pair))                                &&
@@ -524,7 +537,7 @@ d_tests_tls_view_destroyed(
 {
     struct dj_tests_tls_pair pair    = { .pipe.rings[0].size = 0u };
     struct dj_net_endpoint   address = { .port = 0u };
-    unsigned char           byte    = 0u;
+    unsigned char            byte    = 0u;
 
     const bool ready = d_tests_tls_view_pair(&pair);
 
@@ -601,11 +614,14 @@ d_tests_tls_view_endpoints(
                               _suite);
 }
 
-/*
-d_tests_tls_nested_handshake
-  Handshakes two sessions in turn, as d_tests_tls_pair_handshake does, for
-sessions that are not a pair's.
-*/
+/**
+ * @brief Handshakes two sessions in turn, as d_tests_tls_pair_handshake does,
+ *        for sessions that are not a pair's.
+ *
+ * @param[in,out] _client  the client's session.
+ * @param[in,out] _server  the server's session.
+ * @return true when both finished; false otherwise.
+ */
 static
 bool
 d_tests_tls_nested_handshake(

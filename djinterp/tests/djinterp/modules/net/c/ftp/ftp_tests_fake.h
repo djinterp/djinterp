@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             ftp_tests_fake.h
+* djinterp [net]                                                ftp_tests_fake.h
 *
 * The scripted transport of net's FTP and FTPS suites (ftp_tests_fake.c): a
 * connection's TCP put over a script. Reads deliver `in`, then report
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -53,10 +53,10 @@ struct dj_tests_ftp_fake
     const char*      in;
     size_t           in_len, in_at;
     enum dj_net_error read_error;
-    char             out[4096];
+    char              out[4096];
     size_t           out_len, limit;
     enum dj_net_error write_error;
-    bool             stalls;
+    bool              stalls;
 };
 
 // 1.1.2
@@ -70,6 +70,15 @@ extern struct dj_tests_ftp_fake g_ftp_fake;
 //   function: scripts the fake afresh - `_in` to read, then `_read_error`;
 // writes of at most `_limit` bytes, or failing with `_write_error` - and
 // puts `_connection`, zeroed, over it.
+/**
+ * @brief Scripts the fake afresh and puts a connection, zeroed, over it.
+ *
+ * @param[out] _connection   the connection, zeroed and put over the fake.
+ * @param[in]  _in           what the fake gives to read.
+ * @param[in]  _read_error   the error a read gives once `_in` is spent.
+ * @param[in]  _limit        the most a write takes; 0 for no limit.
+ * @param[in]  _write_error  the error a write gives; D_NET_OK for none.
+ */
 void
 d_tests_ftp_fake_on(
     struct dj_ftp_connection* _connection,

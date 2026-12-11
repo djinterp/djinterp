@@ -20,11 +20,25 @@
 * beyond what hash<T*> provides, and not constexpr - hash<T*> uses a
 * reinterpret_cast, which is non-constexpr on every tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <memory>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/shared_ptr_hash.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -43,8 +57,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./shared_ptr.hpp"
-#include "../functional/hash.hpp"
+#include <cstddef>                 // size_t
+#include "./shared_ptr.hpp"        // shared_ptr
+#include "../functional/hash.hpp"  // hash
 
 
 namespace re_std

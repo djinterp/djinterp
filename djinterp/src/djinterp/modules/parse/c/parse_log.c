@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                parse_log.c
+* djinterp [parse]                                                   parse_log.c
 *
 * Parse's three tables of codes, defined, their registration, and the
 * subscriber that writes parse's diagnostics as the log's records.
@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parse/c/parse_log.c
 * link(s):   /docs/djinterp/c/log/log_design.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parse/c/parse_log.h"  // corresponding header
 
@@ -54,9 +54,9 @@ d_parse_log_add
 int
 d_parse_log_add(void)
 {
-    const int expr = d_log_module_add(&d_log_module_parse_expr);
-    const int core = d_log_module_add(&d_log_module_parse_core);
-    const int json = d_log_module_add(&d_log_module_parse_json);
+    const int expr = d_log_module_add(&dj_log_module_parse_expr);
+    const int core = d_log_module_add(&dj_log_module_parse_core);
+    const int json = d_log_module_add(&dj_log_module_parse_json);
 
     return ( (expr == 0) &&
              (core == 0) &&
@@ -83,15 +83,15 @@ d_parse_log_code(
     switch (_domain)
     {
         case D_PARSE_DIAG_DOMAIN_EXPR:
-            module = &d_log_module_parse_expr;
+            module = &dj_log_module_parse_expr;
             break;
         case D_PARSE_DIAG_DOMAIN_CORE:
         case D_PARSE_DIAG_DOMAIN_MACHINE:
         case D_PARSE_DIAG_DOMAIN_PROGRAM:
-            module = &d_log_module_parse_core;
+            module = &dj_log_module_parse_core;
             break;
         case D_PARSE_DIAG_DOMAIN_JSON:
-            module = &d_log_module_parse_json;
+            module = &dj_log_module_parse_json;
             break;
         default:
             return NULL;
@@ -179,18 +179,18 @@ d_parse_log_detach(
 
 // 2.2    The hook
 //------------------------------------------------------------------------------
-// d_internal_parse_log_keys
+// dj_internal_parse_log_keys
 //   constant: the keys of a diagnostic's notes' levels, in order, one for
 // each note an event can carry.
-static const char* const d_internal_parse_log_keys[] =
+static const char* const dj_internal_parse_log_keys[] =
 {
     "0", "1", "2", "3", "4", "5", "6", "7"
 };
 
-D_STATIC_ASSERT( ( sizeof(d_internal_parse_log_keys) /
-                   sizeof(d_internal_parse_log_keys[0]) ) >=
+D_STATIC_ASSERT( ( sizeof(dj_internal_parse_log_keys) /
+                   sizeof(dj_internal_parse_log_keys[0]) ) >=
                  D_PARSE_DIAG_NOTES_MAX,
-                 "d_internal_parse_log_keys needs a key for each note an "
+                 "dj_internal_parse_log_keys needs a key for each note an "
                  "event can carry (D_PARSE_DIAG_NOTES_MAX)" );
 
 /**
@@ -473,7 +473,7 @@ d_parse_log_event(
              ++i)
         {
             d_internal_parse_log_note(sink,
-                                      d_internal_parse_log_keys[i],
+                                      dj_internal_parse_log_keys[i],
                                       &_event->notes[i],
                                       room,
                                       &used);

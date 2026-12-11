@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    stdlib.c
+* djinterp [wasm]                                                       stdlib.c
 *
 * Memory, number reading, the environment and stopping, for a wasm32 build.
 *   The heap is a first-fit list of free blocks, kept in address order so a

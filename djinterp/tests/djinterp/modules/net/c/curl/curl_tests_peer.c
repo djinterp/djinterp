@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            curl_tests_peer.c
+* djinterp [net]                                               curl_tests_peer.c
 *
 * The loopback peer of the libcurl binding's suite: HTTP/1.1 always, and
 * HTTP/2 where it is made to speak it.
@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/net/c/curl/curl_tests_peer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./curl_tests.h"  // the suite
 // std
@@ -45,13 +45,29 @@
 //   constant: HTTP/2's frame types and flags, those the peer reads or writes
 // (RFC 9113, section 6).
 #define D_TESTS_H2_DATA          0x0u
+// D_TESTS_H2_HEADERS
+//   constant: a HEADERS frame.
 #define D_TESTS_H2_HEADERS       0x1u
+// D_TESTS_H2_SETTINGS
+//   constant: a SETTINGS frame.
 #define D_TESTS_H2_SETTINGS      0x4u
+// D_TESTS_H2_PING
+//   constant: a PING frame.
 #define D_TESTS_H2_PING          0x6u
+// D_TESTS_H2_GOAWAY
+//   constant: a GOAWAY frame.
 #define D_TESTS_H2_GOAWAY        0x7u
+// D_TESTS_H2_CONTINUATION
+//   constant: a CONTINUATION frame.
 #define D_TESTS_H2_CONTINUATION  0x9u
+// D_TESTS_H2_END_STREAM
+//   constant: DATA's and HEADERS' END_STREAM flag.
 #define D_TESTS_H2_END_STREAM    0x1u
+// D_TESTS_H2_ACK
+//   constant: SETTINGS' and PING's ACK flag.
 #define D_TESTS_H2_ACK           0x1u
+// D_TESTS_H2_END_HEADERS
+//   constant: HEADERS' END_HEADERS flag.
 #define D_TESTS_H2_END_HEADERS   0x4u
 
 // D_TESTS_H2_PREFACE
@@ -65,6 +81,8 @@ static const char D_TESTS_H2_PREFACE[] = "PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n";
 // D_TESTS_CURL_BODY_H2, D_TESTS_CURL_BODY_H1
 //   constant: every answer's body; the HTTP/1 answer says "h1" instead.
 #define D_TESTS_CURL_BODY_H2 "hello h2"
+// D_TESTS_CURL_BODY_H1
+//   constant: the HTTP/1 answer's body.
 #define D_TESTS_CURL_BODY_H1 "hello h1"
 
 // g_peer_thread
@@ -82,13 +100,16 @@ struct dj_tests_curl_conn
     size_t                   end;
 };
 
-/*
-d_tests_curl_fill
-  Makes at least _count bytes available, reading as needed; the bytes kept
-move to the front first, so the buffer never runs out while there is room.
-Returns false at the end of the stream, on an error, or for a count larger
-than the buffer.
-*/
+/**
+ * @brief Makes at least _count bytes available, reading as needed; the bytes
+ *        kept move to the front first, so the buffer never runs out while there
+ *        is room.
+ *
+ * @param[in,out] _conn   the connection.
+ * @param[in]     _count  how many bytes.
+ * @return true when there are; false at the end of the stream, on an error, or
+ *         for a count larger than the buffer.
+ */
 static
 bool
 d_tests_curl_fill(
@@ -132,10 +153,14 @@ d_tests_curl_fill(
     return true;
 }
 
-/*
-d_tests_curl_send
-  Writes every byte, or reports false.
-*/
+/**
+ * @brief Writes every byte, or reports false.
+ *
+ * @param[in,out] _conn  the connection.
+ * @param[in]     _data  the bytes.
+ * @param[in]     _size  how many.
+ * @return true when every byte was written; false otherwise.
+ */
 static
 bool
 d_tests_curl_send(
@@ -153,10 +178,17 @@ d_tests_curl_send(
              (written == _size) );
 }
 
-/*
-d_tests_curl_frame
-  Writes one HTTP/2 frame: the nine-byte head, then the payload.
-*/
+/**
+ * @brief Writes one HTTP/2 frame: the nine-byte head, then the payload.
+ *
+ * @param[in,out] _conn     the connection.
+ * @param[in]     _type     the frame's type.
+ * @param[in]     _flags    its flags.
+ * @param[in]     _stream   its stream.
+ * @param[in]     _payload  its payload.
+ * @param[in]     _size     the payload's length.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_curl_frame(
@@ -189,12 +221,15 @@ d_tests_curl_frame(
                                   _size)) ) );
 }
 
-/*
-d_tests_curl_answer_h2
-  Answers a stream: a header block of :status 200 (static table index 8,
-indexed) and x-peer: h2 (a literal never indexed, its name new), then the
-body, which ends the stream.
-*/
+/**
+ * @brief Answers a stream: a header block of :status 200 (static table index 8,
+ *        indexed) and x-peer: h2 (a literal never indexed, its name new), then
+ *        the body, which ends the stream.
+ *
+ * @param[in,out] _conn    the connection.
+ * @param[in]     _stream  the stream.
+ * @return true when written; false otherwise.
+ */
 static
 bool
 d_tests_curl_answer_h2(
@@ -224,14 +259,20 @@ d_tests_curl_answer_h2(
                                  strlen(D_TESTS_CURL_BODY_H2))) );
 }
 
-/*
-d_tests_curl_serve_h2
-  Speaks HTTP/2 once the client's preface has been consumed: SETTINGS first,
-as the server's preface, then frame by frame until the client goes. An
-upgraded connection's stream 1 is answered at once; any other stream when
-its header block ends. Returns D_NET_OK when the client closed or sent
-GOAWAY after the answer.
-*/
+/**
+ * @brief Speaks HTTP/2 once the client's preface has been consumed: SETTINGS
+ *        first, as the server's preface, then frame by frame until the client
+ *        goes.
+ *
+ * @param[in,out] _peer      the peer.
+ * @param[in,out] _conn      the connection.
+ * @param[in]     _upgraded  whether the connection was upgraded from HTTP/1.
+ * @return D_NET_OK when the client closed or sent GOAWAY after an answer;
+ *         D_NET_ERROR_PROTOCOL or D_NET_ERROR_UNKNOWN otherwise.
+ *
+ * An upgraded connection's stream 1 is answered at once; any other stream when
+ * its header block ends.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve_h2(
@@ -263,13 +304,13 @@ d_tests_curl_serve_h2(
     while (d_tests_curl_fill(_conn,
                              9u))
     {
-        const unsigned char* const head   = _conn->data + _conn->start;
-        const size_t               size   = ((size_t)head[0] << 16) |
-                                            ((size_t)head[1] << 8)  |
-                                            (size_t)head[2];
-        const unsigned int         type   = head[3];
-        const unsigned int         flags  = head[4];
-        const unsigned long        stream =
+        const unsigned char* const head    = _conn->data + _conn->start;
+        const size_t               size    = ((size_t)head[0] << 16) |
+                                             ((size_t)head[1] << 8)  |
+                                             (size_t)head[2];
+        const unsigned int         type    = head[3];
+        const unsigned int         flags   = head[4];
+        const unsigned long        stream  =
             ((unsigned long)(head[5] & 0x7Fu) << 24) |
             ((unsigned long)head[6] << 16)          |
             ((unsigned long)head[7] << 8)           |
@@ -345,11 +386,13 @@ d_tests_curl_serve_h2(
     return (answered) ? D_NET_OK : D_NET_ERROR_PROTOCOL;
 }
 
-/*
-d_tests_curl_head_end
-  Where an HTTP/1 request head ends - the offset past its blank line - in
-the bytes kept, or 0 if it hasn't ended yet.
-*/
+/**
+ * @brief Where an HTTP/1 request head ends - the offset past its blank line -
+ *        in the bytes kept, or 0 if it hasn't ended yet.
+ *
+ * @param[in] _conn  the connection.
+ * @return the offset; 0 when it has not ended yet.
+ */
 static
 size_t
 d_tests_curl_head_end(
@@ -373,11 +416,14 @@ d_tests_curl_head_end(
     return 0u;
 }
 
-/*
-d_tests_curl_asks_h2c
-  Whether a request head asks to upgrade to h2c: a line "Upgrade: h2c",
-the name in any case, as libcurl sends it.
-*/
+/**
+ * @brief Whether a request head asks to upgrade to h2c: a line "Upgrade: h2c",
+ *        the name in any case, as libcurl sends it.
+ *
+ * @param[in] _head  the head.
+ * @param[in] _size  how many bytes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_curl_asks_h2c(
@@ -408,14 +454,19 @@ d_tests_curl_asks_h2c(
     return false;
 }
 
-/*
-d_tests_curl_serve_h1
-  Answers an HTTP/1 request whose head has arrived: 101 and HTTP/2 for an
-Upgrade to h2c, where the peer speaks it; otherwise a 200 in the request's
-own version, the connection closed after it. A request that isn't HTTP/1 -
-HTTP/2's preface sent to a peer that only speaks HTTP/1 - gets a 400, as
-such a server answers.
-*/
+/**
+ * @brief Answers an HTTP/1 request whose head has arrived: 101 and HTTP/2 for
+ *        an Upgrade to h2c, where the peer speaks it; otherwise a 200 in the
+ *        request's own version, the connection closed after it.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in,out] _conn  the connection.
+ * @param[in]     _head  where the head ends.
+ * @return D_NET_OK when answered; D_NET_ERROR_PROTOCOL otherwise.
+ *
+ * A request that isn't HTTP/1 - HTTP/2's preface sent to a peer that only
+ * speaks HTTP/1 - gets a 400, as such a server answers.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve_h1(
@@ -424,22 +475,24 @@ d_tests_curl_serve_h1(
     size_t                     _head
 )
 {
-    static const char switching[] =
+    static const char          switching[] =
         "HTTP/1.1 101 Switching Protocols\r\n"
         "Connection: Upgrade\r\n"
         "Upgrade: h2c\r\n\r\n";
-    static const char refusal[] =
+    static const char          refusal[]   =
         "HTTP/1.1 400 Bad Request\r\n"
         "Content-Length: 0\r\n"
         "Connection: close\r\n\r\n";
-    const unsigned char* const at    = _conn->data + _conn->start;
+    const unsigned char* const at          = _conn->data + _conn->start;
+
     const unsigned char* const space = (const unsigned char*)memchr(at,
                                                                     ' ',
                                                                     _head);
     const unsigned char* const line  = (const unsigned char*)memchr(at,
                                                                     '\r',
                                                                     _head);
-    char                       answer[160] = {0};
+
+    char answer[160] = {0};
 
     // the request line's version: its last eight bytes
     if ( (space != NULL) &&
@@ -509,11 +562,14 @@ d_tests_curl_serve_h1(
                : D_NET_ERROR_UNKNOWN;
 }
 
-/*
-d_tests_curl_serve
-  Takes the first bytes and decides: HTTP/2's preface to a peer that speaks
-it, or an HTTP/1 request read to its blank line.
-*/
+/**
+ * @brief Takes the first bytes and decides: HTTP/2's preface to a peer that
+ *        speaks it, or an HTTP/1 request read to its blank line.
+ *
+ * @param[in,out] _peer  the peer.
+ * @param[in,out] _conn  the connection.
+ * @return D_NET_OK when answered; D_NET_ERROR_PROTOCOL otherwise.
+ */
 static
 enum dj_net_error
 d_tests_curl_serve(
@@ -560,19 +616,23 @@ d_tests_curl_serve(
                                  head);
 }
 
-/*
-d_tests_curl_peer_main
-  The peer's thread: one connection, answered, then read until the client
-closes it, so the client never sees a reset. The connection's state is
-static, its buffer too big for a thread's stack; one peer runs at a time.
-*/
+/**
+ * @brief The peer's thread: one connection, answered, then read until the
+ *        client closes it, so the client never sees a reset.
+ *
+ * @param[in,out] _argument  the peer, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ *
+ * The connection's state is static, its buffer too big for a thread's stack;
+ * one peer runs at a time.
+ */
 static
 dj_thread_result_t
 d_tests_curl_peer_main(
     void* _argument
 )
 {
-    struct dj_tests_curl_peer* const peer =
+    struct dj_tests_curl_peer* const peer      =
         (struct dj_tests_curl_peer*)_argument;
     static struct dj_tests_curl_conn conn;
     unsigned char                    rest[256] = {0};
@@ -630,12 +690,12 @@ d_tests_curl_peer_start(
     bool                       _speaks_h2
 )
 {
-    static const char          loopback[] = "127.0.0.1";
-    const struct dj_pack_text  host       = { loopback,
-                                              sizeof(loopback) - 1u };
-    struct dj_net_endpoint     where   = {0};
-    struct dj_net_endpoint     bound   = {0};
-    struct dj_tcp_options      options = {0};
+    static const char         loopback[] = "127.0.0.1";
+    const struct dj_pack_text host       = { loopback,
+                                             sizeof(loopback) - 1u };
+    struct dj_net_endpoint    where      = {0};
+    struct dj_net_endpoint    bound      = {0};
+    struct dj_tcp_options     options    = {0};
 
     memset(_peer,
            0,

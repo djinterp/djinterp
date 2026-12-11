@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                       dcoord_tests_points.c
+* djinterp [sync]                                          dcoord_tests_points.c
 *
 * dcoord.h's meeting points, alone and under real threads: each thread test
 * joins every thread it starts, so a broken point hangs rather than passes.

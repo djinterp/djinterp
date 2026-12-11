@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   cli_io.c
+* djinterp [tools]                                                      cli_io.c
 *
 * The command-line kit's streams, terminals and files, declared in cli_io.h.
 *   The sinks hand their bytes to cli_system.c, which knows a console from a
@@ -20,7 +20,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.27
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // corresponding header
 // std
@@ -34,13 +34,13 @@
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open, d_file_close_fd
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_open,
+                                                              // d_file_close_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_path_resolve
 #include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all, d_file_write_full_fd
-#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_unlink
-#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode,
-                                                             // d_file_mode_nofollow,
-                                                             // d_file_chmod
+#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename,
+                                                             // d_file_unlink
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_file_mode, d_file_mode_nofollow, d_file_chmod
 #include "../../../../../inc/djinterp/c/filesys/file_sync.h"  // d_file_sync_fd
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_internal_file_temp_create
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
@@ -167,6 +167,8 @@ d_cli_terminal_columns(void)
            : 0u;
 }
 
+#if (D_INTERNAL_CLI_COLOUR == 1)
+
 /*
 d_cli_colour_wanted
   The mode first; then, for auto, every condition no-color.org and TERM=dumb
@@ -179,7 +181,6 @@ d_cli_colour_wanted(
     int _mode
 )
 {
-#if (D_INTERNAL_CLI_COLOUR == 1)
     // asked outright
     if (_mode == (int)D_CLI_COLOUR_ALWAYS)
     {
@@ -220,13 +221,27 @@ d_cli_colour_wanted(
     return ( (!refused)                            &&
              (d_cli_internal_is_terminal(_stream)) &&
              (d_cli_internal_take_sequences(_stream)) );
+}
+
 #else
+
+/*
+d_cli_colour_wanted
+  Never: the build has no colour.
+*/
+bool
+d_cli_colour_wanted(
+    int _stream,
+    int _mode
+)
+{
     (void)_stream;
     (void)_mode;
 
     return false;
-#endif
 }
+
+#endif  // D_INTERNAL_CLI_COLOUR
 
 
 //==============================================================================
@@ -251,6 +266,31 @@ d_cli_is_standard(
 
 // 2.2    Reading
 //------------------------------------------------------------------------------
+#if D_CFG_IS_ON(D_CFG_FILE_READ_NUL_TERMINATE)
+
+/**
+ * @brief Where the build's filesys ends what it reads with a NUL: nothing
+ *        to add.
+ *
+ * @param[in,out] _data    unused.
+ * @param[in]     _length  unused.
+ * @return 0.
+ */
+static
+int
+d_cli_internal_terminate(
+    char** _data,
+    size_t _length
+)
+{
+    (void)_data;
+    (void)_length;
+
+    return 0;
+}
+
+#else
+
 /**
  * @brief Gives a buffer filesys read the NUL the kit promises, where the
  *        build's filesys does not add one.
@@ -266,12 +306,6 @@ d_cli_internal_terminate(
     size_t _length
 )
 {
-#if D_CFG_IS_ON(D_CFG_FILE_READ_NUL_TERMINATE)
-    (void)_data;
-    (void)_length;
-
-    return 0;
-#else
     char* const grown = (char*)D_INTERNAL_CLI_REALLOC(*_data,
                                                       _length + 1u);
 
@@ -288,8 +322,9 @@ d_cli_internal_terminate(
     *_data         = grown;
 
     return 0;
-#endif
 }
+
+#endif  // D_CFG_FILE_READ_NUL_TERMINATE
 
 /*
 d_cli_read_file

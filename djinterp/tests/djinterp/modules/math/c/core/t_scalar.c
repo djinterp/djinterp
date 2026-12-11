@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                  t_scalar.c
+* djinterp [math]                                                     t_scalar.c
 *
 *   Conformance harness for c/math/scalar.h, the scalar helpers of the
 * owner's ruling 13 (2026.11.24). Each helper is exact, so each is checked to

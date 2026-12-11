@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dtoken_node.h
+* djinterp [tools]                                                 dtoken_node.h
 *
 * Builds a DSS node tree from source, through the /parse/ layers.
 *   This is the one place tokens become nodes, shared by the C and C++
@@ -18,11 +18,26 @@
 * `:not([text^="D_"])`, so no attribute exists only to make a negation
 * expressible; the judgement stays in the sheet.
 *
+* HOW TO USE
+* ----------
+*   dext_c and dext_cpp call it with their own dialect; nothing else should:
+*     root = d_token_node_build(tree, parent, dialect, &input, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; the dialect is the
+* calling extension's.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_PARSE_HEAP must be set, as D_CFG_ALL sets it: the builder grows its
+* arrays with parse's d_parse_grow, and its source refuses to build without it.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dtoken_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -46,9 +61,9 @@ TABLE OF CONTENTS
 #include <stdint.h>  // uint32_t
 
 // djinterp
-#include "../../dnode.h"                             // dj_node_tree
+#include "../../dnode.h"                                       // dj_node_tree
 #include "../../../../modules/parse/c/lex/lex_dialect.h"       // dj_lex_dialect
-#include "../../../../modules/parse/c/diagnostic.h"          // dj_parse_diag_sink
+#include "../../../../modules/parse/c/diagnostic.h"  // dj_parse_diag_sink
 #include "../../../../modules/parse/c/lex/lex_scan.h"          // dj_lexer
 #include "../../../../modules/parse/c/source/source_reader.h"  // dj_source
 
@@ -72,6 +87,7 @@ struct dj_token_node_input
     struct dj_parse_diag_sink*  sink;
 };
 
+// 1.1.2
 // dj_token_node_stats
 //   struct: what a build produced and what it found wrong.  `lex_errors`
 //   counts the error diagnostics the scanner emitted during this build, into
@@ -115,7 +131,8 @@ struct dj_token_node_stats
  * @param[out]    _out_stats  receives what was built; may be `NULL`.
  * @return the node the tree hangs from, or `D_DSS_NO_INDEX` on failure.
  */
-uint32_t d_token_node_build(
+uint32_t
+d_token_node_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     const struct dj_lex_dialect*      _dialect,

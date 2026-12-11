@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                  file_tests_stream.cpp
+* djinterp [filesys]                                       file_tests_stream.cpp
 *
 *   IV. File (file_stream.hpp) - the RAII core of the layer, and the section
 * with the most to say that the c/filesys suite could not.

@@ -14,11 +14,24 @@
 *   Gated on RE_STD_HAS_RTTI. C++98 baseline; nothing to
 * back-port (std::bad_typeid has existed since C++98).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_typeid, part of re_std's <typeinfo>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/typeinfo/bad_typeid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINFO_BAD_TYPEID_HPP
@@ -32,7 +45,7 @@
 
 // std (runtime-provided RTTI types)
 // std
-#include <typeinfo>
+#include <typeinfo>  // bad_typeid
 
 namespace re_std
 {

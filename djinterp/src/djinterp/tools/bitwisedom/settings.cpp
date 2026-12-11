@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.cpp
+* djinterp [tools]                                                  settings.cpp
 *
 * A sheet's settings, by path.
 *   Each entry is made by a small factory per kind, from a function that
@@ -17,9 +17,9 @@
 * path:      /src/djinterp/tools/bitwisedom/settings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/settings.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/settings.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -28,17 +28,18 @@
 #include <cctype>        // std::tolower
 #include <charconv>      // std::from_chars, std::to_chars
 #include <cmath>         // std::lround, std::isfinite
+#include <cstddef>       // std::size_t
 #include <cstdio>        // std::snprintf
 #include <cstdlib>       // std::strtod
+#include <string>        // std::string, std::to_string
 #include <system_error>  // std::errc
 #include <utility>       // std::move
+#include <vector>        // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>     // format_dec
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // standard_name, is_cpp
-#include <djinterp/tools/bitwisedom/persist.hpp>  // sheet_object,
+#include "../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_dec
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // standard_name, is_cpp
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // sheet_object, sheet_from_object
 
-
-                                                  // sheet_from_object
 
 namespace bitwisedom
 {
@@ -63,8 +64,6 @@ using DWords = std::vector<std::string>;
  * @param[in] _reach  the field it reads and writes.
  * @param[in] _help   its help.
  * @return the setting.
- *
- * a setting over a bool.
  */
 template<typename Reach>
 DSheetSetting
@@ -101,8 +100,6 @@ flag(
  * @param[in] _high   its highest.
  * @param[in] _reach  the field it reads and writes.
  * @return the setting.
- *
- * a setting over an int, held to its bounds.
  */
 template<typename Reach>
 DSheetSetting
@@ -145,8 +142,6 @@ integer(
  * @param[in] _reach  the field it reads and writes.
  * @param[in] _help   its help.
  * @return the setting.
- *
- * a setting over a float, held to its bounds.
  */
 template<typename Reach>
 DSheetSetting
@@ -191,9 +186,6 @@ real(
  * @param[in] _high   its highest.
  * @param[in] _reach  the field it reads and writes.
  * @return the setting.
- *
- * a real the theme and scheme choose while it is negative: as real, but a value
- * below its bounds is written as -1, the theme's again.
  */
 template<typename Reach>
 DSheetSetting
@@ -232,8 +224,6 @@ theme_real(
  * @param[in] _label  its label, as a panel shows it.
  * @param[in] _reach  the field it reads and writes.
  * @return the setting.
- *
- * a setting over a packed colour, the theme's and scheme's while it is 0.
  */
 template<typename Reach>
 DSheetSetting
@@ -321,8 +311,6 @@ choice(
  * @param[in] _label  its label, as a panel shows it.
  * @param[in] _reach  the field it reads and writes.
  * @return the setting.
- *
- * a setting over a string.
  */
 template<typename Reach>
 DSheetSetting
@@ -406,8 +394,6 @@ word_of(
  * @param[in,out] _out     the table, added to.
  * @param[in]     _key     the line's key.
  * @param[in,out] _member  the grid's member for it.
- *
- * the four settings of one kind of grid line.
  */
 void
 line(
@@ -461,8 +447,6 @@ line(
  * @brief Adds the sheet's own settings: its names, its width and its numbering.
  *
  * @param[in,out] _out  the table, added to.
- *
- * the sheet's own settings: its names, its width and its numbering.
  */
 void
 sheet_part(
@@ -526,8 +510,6 @@ sheet_part(
  * @brief Adds the grid's lines.
  *
  * @param[in,out] _out  the table, added to.
- *
- * the grid's lines.
  */
 void
 lines_part(
@@ -581,8 +563,6 @@ lines_part(
  * @brief Adds the grid's cells and columns.
  *
  * @param[in,out] _out  the table, added to.
- *
- * the grid's cells and columns.
  */
 void
 cells_part(
@@ -872,8 +852,6 @@ const DGenText GEN_TEXTS[] = {
  * @brief Adds the grid's columns, labels and order.
  *
  * @param[in,out] _out  the table, added to.
- *
- * the grid's columns, labels and order.
  */
 void
 columns_part(
@@ -1071,8 +1049,6 @@ colours_part(
  *        well.
  *
  * @return the setting.
- *
- * the language level, which decides the language as well.
  */
 DSheetSetting
 level_setting()
@@ -1164,8 +1140,6 @@ word_setting()
  * @brief Adds how the header is written.
  *
  * @param[in,out] _out  the table, added to.
- *
- * how the header is written.
  */
 void
 generator_part(
@@ -1235,8 +1209,6 @@ generator_part(
  * @brief Makes the table, in the order the window's panels list it.
  *
  * @return the table.
- *
- * the table, in the order the window's panels list it.
  */
 std::vector<DSheetSetting>
 make_settings()
@@ -1376,13 +1348,13 @@ read_whole(
         return false;
     }
 
-    long        magnitude = 0;
-    const char* first     = digits.data();
-    const char* end       = digits.data() + digits.size();
-    const auto  result    = std::from_chars(first,
-                                            end,
-                                            magnitude,
-                                            base);
+    long              magnitude = 0;
+    const char* const first     = digits.data();
+    const char* const end       = digits.data() + digits.size();
+    const auto        result    = std::from_chars(first,
+                                                  end,
+                                                  magnitude,
+                                                  base);
 
     // every digit read, none of another base
     if ( (digits.empty())           ||
@@ -1397,6 +1369,11 @@ read_whole(
     return true;
 }
 
+// __cpp_lib_to_chars comes from <charconv>, included above: the library's
+// own macro, which the environment layer cannot read, as it reads the
+// library's macros before any library header is included.
+#if defined(__cpp_lib_to_chars)
+
 /**
  * @brief Reads a real in the C locale's form, the whole text of it.
  *
@@ -1404,7 +1381,7 @@ read_whole(
  * @param[out] _value  the value.
  * @return `true` if the whole text is a finite real.
  *
- * Locale-independent where the library has from_chars for doubles.
+ * The library's from_chars, which no locale moves.
  */
 bool
 read_real(
@@ -1420,7 +1397,6 @@ read_real(
         return false;
     }
 
-#if defined(__cpp_lib_to_chars)
     const char* const first = _text.data() +
                               ((_text[0] == '+') ? 1 : 0);
     const char* const end   = _text.data() + _text.size();
@@ -1431,7 +1407,34 @@ read_real(
     return ( (found.ec == std::errc()) &&
              (found.ptr == end)        &&
              (std::isfinite(_value)) );
+}
+
 #else
+
+/**
+ * @brief Reads a real in the C locale's form, the whole text of it.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _value  the value.
+ * @return `true` if the whole text is a finite real.
+ *
+ * strtod, for a library without from_chars for doubles: it reads in the C
+ * library's current locale, the C locale's unless the program sets another.
+ */
+bool
+read_real(
+    const std::string& _text,
+    double&            _value
+)
+{
+    // nothing, or a sign alone
+    if ( (_text.empty()) ||
+         (_text == "+")  ||
+         (_text == "-") )
+    {
+        return false;
+    }
+
     char*        end   = nullptr;
     const double value = std::strtod(_text.c_str(),
                                      &end);
@@ -1447,16 +1450,19 @@ read_real(
     _value = value;
 
     return true;
-#endif
 }
 
+#endif  // __cpp_lib_to_chars
+
 /**
- * @brief Writes a float's value as the shortest text that reads back as it.
+ * @brief Writes a float's value as text: the shortest that reads back as it,
+ *        where the library has to_chars for floats.
  *
  * @param[in] _value  the value.
  * @return the text.
  *
- * a float's value as the shortest text that reads back as it.
+ * A library without to_chars gets %g's six significant digits, which a float
+ * with more does not read back from.
  */
 std::string
 real_text(
@@ -1481,7 +1487,7 @@ real_text(
                         static_cast<double>(held));
 
     return std::string(buffer);
-#endif
+#endif  // __cpp_lib_to_chars
 }
 
 /**
@@ -1615,8 +1621,6 @@ read_choice(
  * @param[in] _setting  the setting.
  * @param[in] _bound    the bound.
  * @return the text.
- *
- * a bound as help writes it: an integer's as one, a real's shortest.
  */
 std::string
 bound_text(
@@ -1833,7 +1837,8 @@ set_setting(
 
 /*
 setting_values
-  The kind's words, and a choice's own, joined as English joins a list.
+  A switch over the kind: fixed words for a flag and a colour, bound_text's
+bounds for a number, and a choice's own words, each joined by place.
 */
 std::string
 setting_values(
@@ -1981,8 +1986,6 @@ value_at(
  * @param[in]     _value  the value.
  * @param[in]     _above  its own path.
  * @param[in,out] _paths  the paths, added to.
- *
- * Each member and element below a value, in order, by its path.
  */
 void
 collect_paths(
@@ -2128,9 +2131,9 @@ sheet_file_value(
     DJsonValue&        _value
 )
 {
-    DJsonValue        file  = sheet_object(_sheet);
-    const DJsonValue* found = value_at(file,
-                                       _path);
+    DJsonValue              file  = sheet_object(_sheet);
+    const DJsonValue* const found = value_at(file,
+                                             _path);
 
     // the path names a value
     if (found != nullptr)
@@ -2154,10 +2157,10 @@ set_sheet_file_value(
     std::string&       _error
 )
 {
-    DJsonValue  file = sheet_object(_sheet);
-    DJsonValue* at   = value_at(file,
-                                _path);
-    DJsonValue  given;
+    DJsonValue        file = sheet_object(_sheet);
+    DJsonValue* const at   = value_at(file,
+                                      _path);
+    DJsonValue        given;
 
     // no such path
     if (at == nullptr)
@@ -2191,9 +2194,9 @@ set_sheet_file_value(
         return false;
     }
 
-    DJsonValue        back = sheet_object(made);
-    const DJsonValue* kept = value_at(back,
-                                      _path);
+    DJsonValue              back = sheet_object(made);
+    const DJsonValue* const kept = value_at(back,
+                                            _path);
 
     // the sheet did not keep it
     if ( (kept == nullptr) ||
@@ -2212,8 +2215,9 @@ set_sheet_file_value(
 
 /*
 compact_json
-  A scalar as write_json writes it, its line's end aside; an array or an
-object, its parts so, joined without blanks.
+  A scalar through write_json, its line's end trimmed; an array or an object
+part by part, recursively, a key through DJsonValue::string so that it is quoted
+as JSON quotes it.
 */
 std::string
 compact_json(

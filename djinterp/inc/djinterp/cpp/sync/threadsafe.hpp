@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                            threadsafe.hpp
+* djinterp [sync]                                                 threadsafe.hpp
 *
 * The thread-safe foundation in one header: every container-agnostic sync
 * module, for a translation unit that wants them all. One that needs only a

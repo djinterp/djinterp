@@ -26,11 +26,25 @@
 *   just the container's. Templating operator() on both arguments
 *   does the rest.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::owner_less, part of re_std's <memory>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/owner_less.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_OWNER_LESS_HPP
@@ -41,14 +55,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/weak_ptr.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr
+    #include "./weak_ptr.hpp"    // weak_ptr
 
 
 namespace re_std
 {
 
-// Primary template: intentionally undefined. Matches std.
+// primary template: intentionally undefined. Matches std.
 template<typename T = void>
 struct owner_less;
 

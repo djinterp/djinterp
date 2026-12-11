@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                           net_tests_memory.c
+* djinterp [net]                                              net_tests_memory.c
 *
 * Tests of the in-memory connections of net/net_memory.h.
 *   The pipe's two ends talk to each other in one thread, so each test drives
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_memory.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -22,10 +22,14 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_memory_is
-  Whether a result moved `_count` bytes and reported `_error`.
-*/
+/**
+ * @brief Whether a result moved `_count` bytes and reported `_error`.
+ *
+ * @param[in] _result  the result.
+ * @param[in] _count   the count expected.
+ * @param[in] _error   the error expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_memory_is(
@@ -52,7 +56,7 @@ d_tests_net_pipe_refusals(
 )
 {
     struct dj_net_pipe pipe       = { .rings[0].size = 0u };
-    unsigned char     storage[8] = { 0 };
+    unsigned char      storage[8] = { 0 };
 
     const bool refused =
         ( (d_net_pipe_init(NULL,
@@ -97,12 +101,18 @@ d_tests_net_pipe_refusals(
                                _suite);
 }
 
-/*
-d_tests_net_pipe_chunked
-  The chunked part of d_tests_net_pipe_limits: end B, under a limit of two
-bytes and then of one, reads and writes no more than the limit at a time.
-Its reads land at `_read` + 3, after what the test read before.
-*/
+/**
+ * @brief The chunked part of d_tests_net_pipe_limits: end B, under a limit of
+ *        two bytes and then of one, reads and writes no more than the limit at
+ *        a time.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in]     _bytes  the bytes written.
+ * @param[out]    _read   receives the bytes read, from 3 on.
+ * @return true when every check held; false otherwise.
+ *
+ * Its reads land at `_read` + 3, after what the test read before.
+ */
 static
 bool
 d_tests_net_pipe_chunked(
@@ -162,10 +172,10 @@ d_tests_net_pipe_limits(
 )
 {
     struct dj_net_pipe        pipe      = { .rings[0].size = 0u };
-    unsigned char            to_b[8]   = { 0 };
-    unsigned char            to_a[8]   = { 0 };
-    unsigned char            bytes[10] = { 0 };
-    unsigned char            read[10]  = { 0 };
+    unsigned char             to_b[8]   = { 0 };
+    unsigned char             to_a[8]   = { 0 };
+    unsigned char             bytes[10] = { 0 };
+    unsigned char             read[10]  = { 0 };
     struct dj_net_connection* a         = NULL;
     struct dj_net_connection* b         = NULL;
 
@@ -232,11 +242,11 @@ d_tests_net_pipe_wrap(
 )
 {
     struct dj_net_pipe pipe      = { .rings[0].size = 0u };
-    unsigned char     to_b[13]  = { 0 };
-    unsigned char     to_a[1]   = { 0 };
-    unsigned char     piece[16] = { 0 };
-    unsigned char     back[16]  = { 0 };
-    bool              same      = true;
+    unsigned char      to_b[13]  = { 0 };
+    unsigned char      to_a[1]   = { 0 };
+    unsigned char      piece[16] = { 0 };
+    unsigned char      back[16]  = { 0 };
+    bool               same      = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -249,7 +259,7 @@ d_tests_net_pipe_wrap(
          round < 200u;
          ++round)
     {
-        const size_t           size = 1u + (round % 11u);
+        const size_t            size = 1u + (round % 11u);
         struct dj_net_io_result in   = { 0u, D_NET_OK };
         struct dj_net_io_result out  = { 0u, D_NET_OK };
 
@@ -289,11 +299,14 @@ d_tests_net_pipe_wrap(
                               _suite);
 }
 
-/*
-d_tests_net_pipe_framing
-  The two ends limited to a byte per read and write, net.h's framing still
-carries a frame whole.
-*/
+/**
+ * @brief The two ends limited to a byte per read and write, net.h's framing
+ *        still carries a frame whole.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_framing(
@@ -352,12 +365,12 @@ d_tests_net_pipes(
 )
 {
     struct dj_net_pipe     pipe     = { .rings[0].size = 0u };
-    unsigned char         to_b[64] = { 0 };
-    unsigned char         to_a[64] = { 0 };
-    unsigned char         read[16] = { 0 };
-    size_t                count    = 0u;
+    unsigned char          to_b[64] = { 0 };
+    unsigned char          to_a[64] = { 0 };
+    unsigned char          read[16] = { 0 };
+    size_t                 count    = 0u;
     struct dj_net_endpoint address  = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     const bool made =
         (d_net_pipe_init(&pipe,
@@ -421,12 +434,15 @@ d_tests_net_pipes(
              (result) );
 }
 
-/*
-d_tests_net_pipe_halves
-  Half-closes: an end done writing lets its peer drain and then end, and
-still reads what its peer writes; an end done reading reads the end of the
-stream, whatever is waiting.
-*/
+/**
+ * @brief Half-closes: an end done writing lets its peer drain and then end, and
+ *        still reads what its peer writes; an end done reading reads the end of
+ *        the stream, whatever is waiting.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_halves(
@@ -435,13 +451,13 @@ d_tests_net_pipe_halves(
 )
 {
     struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_A);
+                                                  _pipe,
+                                                  D_NET_PIPE_A);
     struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_B);
-    unsigned char                  read[8] = { 0 };
-    size_t                         count   = 9u;
+                                                  _pipe,
+                                                  D_NET_PIPE_B);
+    unsigned char                   read[8] = { 0 };
+    size_t                          count   = 9u;
 
     const bool written =
         ( (d_net_write_all(a,
@@ -501,12 +517,15 @@ d_tests_net_pipe_halves(
                                _suite);
 }
 
-/*
-d_tests_net_pipe_closed
-  End A, having sent four bytes, is closed twice: it then does nothing, and
-end B drains the four bytes, reads the end of the stream, and finds no one
-reading its writes.
-*/
+/**
+ * @brief End A, having sent four bytes, is closed twice: it then does nothing,
+ *        and end B drains the four bytes, reads the end of the stream, and
+ *        finds no one reading its writes.
+ *
+ * @param[in,out] _pipe   the pipe.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_pipe_closed(
@@ -515,13 +534,13 @@ d_tests_net_pipe_closed(
 )
 {
     struct dj_net_connection* const a       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_A);
+                                                  _pipe,
+                                                  D_NET_PIPE_A);
     struct dj_net_connection* const b       = d_net_pipe_connection(
-                                                 _pipe,
-                                                 D_NET_PIPE_B);
-    unsigned char                  read[8] = { 0 };
-    size_t                         count   = 5u;
+                                                  _pipe,
+                                                  D_NET_PIPE_B);
+    unsigned char                   read[8] = { 0 };
+    size_t                          count   = 5u;
 
     (void)d_net_write_all(a,
                           "left",
@@ -592,9 +611,9 @@ d_tests_net_pipe_ends(
 )
 {
     struct dj_net_pipe pipe     = { .rings[0].size = 0u };
-    unsigned char     to_b[16] = { 0 };
-    unsigned char     to_a[16] = { 0 };
-    bool              result   = true;
+    unsigned char      to_b[16] = { 0 };
+    unsigned char      to_a[16] = { 0 };
+    bool               result   = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -629,7 +648,7 @@ d_tests_net_memory_writes(
 )
 {
     struct dj_net_memory            memory     = { .open = false };
-    unsigned char                  storage[4] = { 0 };
+    unsigned char                   storage[4] = { 0 };
     struct dj_tests_net_sink_buffer buffer     = { storage,
                                                   sizeof(storage),
                                                   0u };
@@ -676,12 +695,14 @@ d_tests_net_memory_writes(
                                _suite);
 }
 
-/*
-d_tests_net_memory_afresh
-  The last part of d_tests_net_memory_reads: `_memory`, read in chunks and
-told to stall, is made again over new input, which it reads from its start,
-unlimited, and then ends.
-*/
+/**
+ * @brief The last part of d_tests_net_memory_reads: `_memory`, read in chunks
+ *        and told to stall, is made again over new input, which it reads from
+ *        its start, unlimited, and then ends.
+ *
+ * @param[in,out] _memory  the memory connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_memory_afresh(
@@ -690,7 +711,7 @@ d_tests_net_memory_afresh(
 {
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
-    char                     read[8] = { 0 };
+    char                      read[8] = { 0 };
 
     d_net_memory_init(_memory,
                       "uvwxyz",
@@ -730,8 +751,8 @@ d_tests_net_memory_reads(
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
     struct dj_net_memory      memory  = { .open = false };
-    char                     read[8] = { 0 };
-    size_t                   count   = 0u;
+    char                      read[8] = { 0 };
+    size_t                    count   = 0u;
 
     d_net_memory_init(&memory,
                       "abcdefgh",
@@ -801,9 +822,9 @@ d_tests_net_memory(
     const struct dj_pack_sink discard = { NULL,
                                          NULL };
     struct dj_net_memory      memory  = { .open = false };
-    char                     read[8] = { 0 };
-    size_t                   count   = 0u;
-    bool                     result  = true;
+    char                      read[8] = { 0 };
+    size_t                    count   = 0u;
+    bool                      result  = true;
 
     d_net_memory_init(NULL,
                       "x",

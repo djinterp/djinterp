@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                             test_builder_tests_events.cpp
+* djinterp [test]                                  test_builder_tests_events.cpp
 *
 *   The event lifecycle run() fires as it walks, and the subscription sugar.
 * on_passed / on_failed / on_skipped / on_error fire once per matching leaf

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                       arena_tree.hpp
+* djinterp [container]                                            arena_tree.hpp
 *
 * The arena tree: a node arena (arena.hpp) with one root, and the semantics
 * of a tree over it. The arena keeps the storage, the free list, the

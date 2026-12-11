@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                   crypto_tests_password.c
+* djinterp [crypto]                                      crypto_tests_password.c
 *
 *   Keys from passwords: PBKDF2's and scrypt's known answers from RFC 7914,
 * and others from OpenSSL (through Python's hashlib) for SHA-512, long

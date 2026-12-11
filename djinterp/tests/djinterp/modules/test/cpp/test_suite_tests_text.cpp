@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_suite_tests_text.cpp
+* djinterp [test]                                      test_suite_tests_text.cpp
 *
 * test_suite.h from C++, section 3: text checks on C++'s strings, and a text
 * check made under C++'s run_module, where no C suite is running and its check

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                       forest_internal.h
+* djinterp [parsegen]                                          forest_internal.h
 *
 *   What glr.c and forest.c share and nothing else sees: the walk from a
 * forest's top that orders its nodes children first and finds a cycle.

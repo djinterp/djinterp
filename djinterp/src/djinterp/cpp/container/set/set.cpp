@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                              set.cpp
+* djinterp [container]                                                   set.cpp
 *
 *
 * path:      /src/djinterp/cpp/container/set/set.cpp

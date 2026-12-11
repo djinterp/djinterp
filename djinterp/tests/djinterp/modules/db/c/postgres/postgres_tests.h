@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                              postgres_tests.h
+* djinterp [db]                                                 postgres_tests.h
 *
 *   The suite of modules/db/c/postgres: the layer against a PostgreSQL server,
 * in DTest's C face. It has one section, its entry point, and the runner in its

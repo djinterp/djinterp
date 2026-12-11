@@ -14,11 +14,25 @@
 * every tier (gated out for C++20+ to avoid ambiguity with the
 * compiler-synthesised version).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <expected> at once: it
+* includes each header of its folder, expected/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/expected/expected_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,14 +48,14 @@ TABLE OF CONTENTS
     ------------------------------
 */
 
-#ifndef RE_STD_EXPECTED_EXPECTED_COMPARE_HPP
-#define RE_STD_EXPECTED_EXPECTED_COMPARE_HPP 1
+#ifndef RE_STD_EXPECTED_COMPARE_HPP
+#define RE_STD_EXPECTED_COMPARE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#include "./expected.hpp"
-#include "./unexpected.hpp"
+#include "./expected.hpp"    // expected
+#include "./unexpected.hpp"  // unexpected
 
 
 namespace re_std
@@ -52,7 +66,7 @@ namespace re_std
 // 1.  OPERATOR==(expected, expected)
 //==============================================================================
 
-// Two expecteds compare equal iff:
+// two expecteds compare equal iff:
 //   - both have values and the values compare equal, OR
 //   - both have errors and the errors compare equal.
 // Cross-type comparison (different T/U or E/G) is permitted iff the
@@ -91,7 +105,7 @@ operator==(
 // 2.  OPERATOR==(expected, value)
 //==============================================================================
 
-// An expected compares equal to a bare value iff it has a value
+// an expected compares equal to a bare value iff it has a value
 // and that value compares equal to the bare one.
 template<typename T,
          typename E,
@@ -110,7 +124,7 @@ operator==(
 // 3.  OPERATOR==(expected, unexpected)
 //==============================================================================
 
-// An expected compares equal to an unexpected iff it does not have
+// an expected compares equal to an unexpected iff it does not have
 // a value and the errors compare equal.
 template<typename T,
          typename E,
@@ -208,4 +222,4 @@ operator!=(
 }  // re_std
 
 
-#endif  // RE_STD_EXPECTED_EXPECTED_COMPARE_HPP
+#endif  // RE_STD_EXPECTED_COMPARE_HPP

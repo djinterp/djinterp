@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dhost.h
+* djinterp [tools]                                                       dhost.h
 *
 * Host functions: what an extension adds to the language.
 *   A host function is called from a program as a user function is, by name
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/dawk/dhost.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -59,14 +59,15 @@ TABLE OF CONTENTS
 #include "./dvalue.h"  // dj_awk_value
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
 // 1.  TYPES
 //==============================================================================
-// The callback a host function is, and the descriptor that names it.
+// the callback a host function is, and the descriptor that names it.
 
 // 1.1    Hook types
 //------------------------------------------------------------------------------
@@ -81,11 +82,11 @@ extern "C" {
 // its failure through `_out` instead, as getline does.
 typedef bool
 (*dj_awk_fn_host)(void*                _user,
-                 struct dj_awk_value** _args,
-                 size_t               _count,
-                 struct dj_awk_value*  _out,
-                 char*                _problem,
-                 size_t               _capacity);
+                  struct dj_awk_value** _args,
+                  size_t               _count,
+                  struct dj_awk_value*  _out,
+                  char*                _problem,
+                  size_t               _capacity);
 
 // 1.2    Descriptor
 //------------------------------------------------------------------------------
@@ -96,14 +97,14 @@ typedef bool
 // implementation may index its arguments without checking the count.
 struct dj_awk_host_function
 {
-    const char*   name;   // the name a program calls it by
-    size_t        least;  // the fewest arguments it takes
-    size_t        most;   // the most arguments it takes
+    const char*    name;   // the name a program calls it by
+    size_t         least;  // the fewest arguments it takes
+    size_t         most;   // the most arguments it takes
     dj_awk_fn_host call;   // the implementation
 };
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DHOST_H

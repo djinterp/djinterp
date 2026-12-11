@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       exponential_dbl_log.h
+* djinterp [math]                                          exponential_dbl_log.h
 *
 * One part of exponential.h (S436): the double family's logarithms, its
 * correctly rounded and fast log among them, and exp2 and expm1 with them

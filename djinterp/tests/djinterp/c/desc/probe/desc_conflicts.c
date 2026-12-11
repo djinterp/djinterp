@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                            desc_conflicts.c
+* djinterp [desc]                                               desc_conflicts.c
 *
 *   Step 4's gate (desc's parser plan): English's grammars as parsegen's, and
 * their LR tables (desc_lr.h) - the core grammar alone, then with the stack's

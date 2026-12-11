@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              codegen.cpp
+* djinterp [tools]                                                   codegen.cpp
 *
 * The C/C++ header generator.
 *   The header is built as a list of lines. A first walk over the tree
@@ -19,9 +19,9 @@
 * path:      /src/djinterp/tools/bitwisedom/codegen.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -29,9 +29,11 @@
 #include <algorithm>  // std::find, std::max, std::min
 #include <cctype>     // std::isalnum, std::isdigit, std::toupper
 #include <cstddef>    // std::size_t
+#include <string>     // std::string
 #include <utility>    // std::move
+#include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/expr.hpp>  // parse_expression, print_c
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression, print_c
 
 
 namespace bitwisedom
@@ -230,8 +232,6 @@ private:
      * @brief Writes one line, as it is.
      *
      * @param[in] _text  the text.
-     *
-     * One line, as it is.
      */
     void m_line(
         const std::string& _text
@@ -247,8 +247,6 @@ private:
      *
      * @param[in] _text  the text.
      * @return the line.
-     *
-     * a line with its continuation backslash in the last column.
      */
     static
     std::string m_continued(
@@ -681,8 +679,6 @@ private:
 
     /**
      * @brief Writes one empty line.
-     *
-     * One empty line.
      */
     void m_blank()
     {
@@ -827,8 +823,6 @@ private:
      * @param[in] _name      the name.
      * @param[in] _category  its category.
      * @param[in] _text      the text.
-     *
-     * the style guide's two-line comment over a definition.
      */
     void m_brief(
         const std::string& _name,
@@ -954,8 +948,6 @@ private:
      * @param[in] _lsb   the shift.
      * @param[in] _row   the resolved row.
      * @return the text.
-     *
-     * (mask << lsb), the shift radix's spelling of a run.
      */
     std::string m_shifted(
         DU64                _mask,
@@ -1032,9 +1024,6 @@ private:
      *        unsigned type the level has.
      *
      * @return the type.
-     *
-     * the type a field is moved in, across words: the widest unsigned type the
-     * level has.
      */
     std::string m_carrier() const
     {
@@ -1071,8 +1060,6 @@ private:
      * @brief Says how many words a wide sheet's arrays have.
      *
      * @return how many.
-     *
-     * how many words a wide sheet's arrays have.
      */
     int m_words_of() const
     {
@@ -1110,8 +1097,6 @@ private:
      *
      * @param[in] _bits  the bits.
      * @return the initializer.
-     *
-     * a set of bits as the words of an array, lowest first.
      */
     std::string m_initializer(
         const DWide& _bits
@@ -1280,8 +1265,6 @@ private:
      * @param[in] _name  the name.
      * @param[in] _from  the id of the row it is named from.
      * @return the macro name.
-     *
-     * the macro name a name in an expression or a body stands for.
      */
     std::string m_full_name_of(
         const std::string& _name,
@@ -1701,8 +1684,6 @@ private:
      * @param[in] _row     the resolved row.
      * @param[in] _source  the row's source in the sheet.
      * @return the body.
-     *
-     * a macro row's body with {name} placeholders as macro names.
      */
     std::string m_body_text(
         const DResolvedRow& _row,
@@ -1856,7 +1837,7 @@ private:
         // C++ constants, not macros
         if (m_constants)
         {
-            const char* qualifier =
+            const char* const qualifier =
                 (m_gen.level >= DStandard::cpp17) ? "inline constexpr "
               : (m_gen.level >= DStandard::cpp11) ? "constexpr "
                                                  : "const ";
@@ -1911,8 +1892,6 @@ private:
      * @param[in] _params  the parameters, as written.
      * @param[in] _body    the macro's body.
      * @param[in] _column  the column values align to.
-     *
-     * one function-like macro.
      */
     void m_function_macro(
         const std::string& _name,
@@ -2039,8 +2018,6 @@ private:
      *
      * @param[in] _group  the group.
      * @return the column.
-     *
-     * the column a group's values align to: past its longest name.
      */
     std::size_t m_column_for(
         const DRow& _group
@@ -2254,7 +2231,7 @@ private:
         std::size_t _column
     )
     {
-        const DResolvedRow* found = m_res.find(_source.id);
+        const DResolvedRow* const found = m_res.find(_source.id);
 
         // not resolved
         if (found == nullptr)
@@ -2711,7 +2688,7 @@ private:
                 continue;
             }
 
-            const DHeading* found = m_heading_for(child.id);
+            const DHeading* const found = m_heading_for(child.id);
 
             // numbered: its heading
             if ( (numbered) &&
@@ -3117,7 +3094,7 @@ is_cpp(
 
 /*
 has_binary_literals
-  C23, and C++14 on.
+  DStandard puts the C++ levels after C23, so C++14 on is one comparison.
 */
 bool
 has_binary_literals(
@@ -3130,7 +3107,7 @@ has_binary_literals(
 
 /*
 has_long_long
-  Every level but C++98.
+  One comparison: no other DStandard level lacks it.
 */
 bool
 has_long_long(
@@ -3227,8 +3204,9 @@ format_literal(
 
 /*
 derive_guard
-  Letters and digits upper-cased, every other run one underscore, none at the
-end; one that would start with a digit, or be empty, is put after BITWISEDOM_.
+  One pass over the name: a letter or a digit upper-cased, the first character
+of any other run an underscore. The underscores at the end are then dropped, and
+BITWISEDOM_ put before a guard that is empty or starts with a digit.
 */
 std::string
 derive_guard(
@@ -3491,9 +3469,9 @@ one_line(
 
 /*
 generate_simple_defines
-  One #define a symbol the sheet writes, on one line; a function-like macro
-with its parameters. A symbol in error, and one with nothing to define it
-as, is passed over.
+  Each resolved row, in order: a row that is no symbol, has no full name or has
+an error, or whose row is gone or not emitted, is passed over; the rest are
+simple_value, made one line.
 */
 std::string
 generate_simple_defines(

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  dinterp.h
+* djinterp [tools]                                                     dinterp.h
 *
 *   Tree-walking interpreter for the syntax tree in dparse.h.
 *     Fields are split lazily: a record is not divided until a field or NF is
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -88,8 +88,9 @@ TABLE OF CONTENTS
 #include "./dparse.h"  // dj_awk_program
 
 #ifdef __cplusplus
-extern "C" {
-#endif
+extern "C"
+{
+#endif  // __cplusplus
 
 
 //==============================================================================
@@ -173,16 +174,30 @@ struct dj_awk_sink
 
 // 2.1    Lifecycle
 //------------------------------------------------------------------------------
-struct dj_awk_interp* d_awk_interp_new(
+/**
+ * @brief Creates an interpreter over a parsed program.
+ *
+ * @param[in] _program  the program to run; borrowed, not owned.
+ * @return The interpreter, or NULL on failure.
+ */
+struct dj_awk_interp*
+d_awk_interp_new(
     struct dj_awk_program* _program
 );
-void d_awk_interp_free(
+
+/**
+ * @brief Releases an interpreter and everything it owns.
+ *
+ * @param[in,out] _interp  the interpreter to release; may be NULL.
+ */
+void
+d_awk_interp_free(
     struct dj_awk_interp* _interp
 );
 
 // 2.2    Configuration
 //------------------------------------------------------------------------------
-// An assignment given with -v, or as a file operand of the form name=value,
+// an assignment given with -v, or as a file operand of the form name=value,
 // is input-derived text and therefore obeys the numeric string rule.
 /**
  * @brief Applies a `name=value` assignment, as -v and an operand give one.
@@ -197,10 +212,12 @@ void d_awk_interp_free(
  *         assignment, which makes an operand a file name, or if memory ran
  *         out.
  */
-bool d_awk_interp_assign(
+bool
+d_awk_interp_assign(
     struct dj_awk_interp* _interp,
     const char*           _text
 );
+
 /**
  * @brief Assigns a global variable a value as it is given: no escape is
  *        decoded, where d_awk_interp_assign decodes them.
@@ -215,16 +232,27 @@ bool d_awk_interp_assign(
  * @return `true` if the variable was assigned; `false` if `_name` is not a
  *         name, `_value` is NULL with a length, or memory ran out.
  */
-bool d_awk_interp_set_variable(
+bool
+d_awk_interp_set_variable(
     struct dj_awk_interp* _interp,
     const char*           _name,
     const char*           _value,
     size_t                _length
 );
-bool d_awk_interp_add_input(
+
+/**
+ * @brief Appends a file operand to the input list.
+ *
+ * @param[in] _interp  the interpreter.
+ * @param[in] _path    the path to append.
+ * @return true if the path was appended; false otherwise.
+ */
+bool
+d_awk_interp_add_input(
     struct dj_awk_interp* _interp,
     const char*           _path
 );
+
 /**
  * @brief Adds a text to the input, read as a file operand is.
  *
@@ -245,12 +273,14 @@ bool d_awk_interp_add_input(
  * @return `true` if the text was added; `false` if a name or the text is
  *         missing, or memory ran out, with nothing added.
  */
-bool d_awk_interp_add_text(
+bool
+d_awk_interp_add_text(
     struct dj_awk_interp* _interp,
     const char*           _name,
     const char*           _text,
     size_t                _length
 );
+
 /**
  * @brief Sends what print and printf write to a sink, in place of standard
  *        output.
@@ -267,10 +297,12 @@ bool d_awk_interp_add_text(
  * @return `true` if the sink was set; `false` for no interpreter, or a sink
  *         with no write.
  */
-bool d_awk_interp_set_output(
+bool
+d_awk_interp_set_output(
     struct dj_awk_interp*     _interp,
     const struct dj_awk_sink* _sink
 );
+
 /**
  * @brief Sends what print and printf write to "/dev/stderr" to a sink, in
  *        place of standard error.
@@ -289,24 +321,61 @@ bool d_awk_interp_set_output(
  * @return `true` if the sink was set; `false` for no interpreter, or a sink
  *         with no write.
  */
-bool d_awk_interp_set_error_output(
+bool
+d_awk_interp_set_error_output(
     struct dj_awk_interp*     _interp,
     const struct dj_awk_sink* _sink
 );
-bool d_awk_interp_set_environ(
+
+/**
+ * @brief Fills ENVIRON from a `name=value` vector.
+ *
+ * @param[in] _interp  the interpreter.
+ * @param[in] _vars    the vector, terminated by a NULL entry; not named
+ *                     _environ, which MinGW-w64's <stdlib.h> defines as a
+ *                     macro.
+ * @return true if ENVIRON was filled; false otherwise.
+ */
+bool
+d_awk_interp_set_environ(
     struct dj_awk_interp* _interp,
     char* const*          _vars
 );
 
-bool d_awk_interp_set_source(
+/**
+ * @brief Installs a record source in place of RS splitting.
+ *
+ * @note The descriptor is borrowed, not copied, so it must outlive the
+ *       interpreter; its `release` is called at teardown.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @param[in]     _source  the source.
+ * @return true when installed; false for a missing interpreter or a source
+ *         without a `next_record`.
+ */
+bool
+d_awk_interp_set_source(
     struct dj_awk_interp* _interp,
     struct dj_awk_source* _source
 );
-bool d_awk_interp_set_limits(
+
+/**
+ * @brief Sets the call limits; zero for either keeps its current value.
+ *
+ * @param[in,out] _interp        the interpreter.
+ * @param[in]     _call_depth    how deep calls may nest; 0 keeps the current
+ *                               depth.
+ * @param[in]     _stack_budget  how many bytes of stack a run may use; 0 keeps
+ *                               the current budget.
+ * @return true when set; false for a missing interpreter.
+ */
+bool
+d_awk_interp_set_limits(
     struct dj_awk_interp* _interp,
     size_t                _call_depth,
     size_t                _stack_budget
 );
+
 /**
  * @brief Gives a run a function to ask, every D_AWK_POLL_EVERY statements,
  *        whether it goes on.
@@ -320,11 +389,13 @@ bool d_awk_interp_set_limits(
  * @param[in]     _user    handed to it each time.
  * @return `true`, or `false` when `_interp` is NULL.
  */
-bool d_awk_interp_set_poll(
+bool
+d_awk_interp_set_poll(
     struct dj_awk_interp* _interp,
     dj_awk_fn_poll        _poll,
     void*                 _user
 );
+
 /**
  * @brief Adds an extension's host functions, which a program then calls by
  *        name as it calls its own.
@@ -341,7 +412,8 @@ bool d_awk_interp_set_poll(
  *         already, a descriptor is incomplete, or memory ran out, with none
  *         of them added and the error recorded.
  */
-bool d_awk_interp_add_functions(
+bool
+d_awk_interp_add_functions(
     struct dj_awk_interp*              _interp,
     const struct dj_awk_host_function* _functions,
     size_t                             _count,
@@ -350,18 +422,36 @@ bool d_awk_interp_add_functions(
 
 // 2.3    Execution
 //------------------------------------------------------------------------------
-int d_awk_interp_run(
+/**
+ * @brief Runs BEGIN, then the main rules over every record, then END.
+ *
+ * @note The record loop is skipped entirely when the program has no main or END
+ *       rule, which is what lets `dawk 'BEGIN { ... }'` finish without reading
+ *       standard input.
+ *
+ * @param[in,out] _interp  the interpreter.
+ * @return The exit status the program requested, or 2 on a runtime error.
+ */
+int
+d_awk_interp_run(
     struct dj_awk_interp* _interp
 );
 
 // 2.4    Diagnostics
 //------------------------------------------------------------------------------
-const char* d_awk_interp_error(
+/**
+ * @brief The runtime diagnostic, if any.
+ *
+ * @param[in] _interp  the interpreter.
+ * @return The diagnostic, or NULL when none was recorded.
+ */
+const char*
+d_awk_interp_error(
     const struct dj_awk_interp* _interp
 );
 
 #ifdef __cplusplus
 }
-#endif
+#endif  // __cplusplus
 
 #endif  // DJINTERP_TOOLS_DAWK_DINTERP_H

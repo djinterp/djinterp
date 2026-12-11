@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                         observer_tests_connection.cpp
+* djinterp [paradigm]                              observer_tests_connection.cpp
 *
 *   Connection handles (section 2): the plain connection (a shared alive flag),
 * the RAII scoped_connection (move-only, disconnects on destruction, with

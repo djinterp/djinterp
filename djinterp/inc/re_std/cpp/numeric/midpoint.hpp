@@ -23,11 +23,25 @@
 *
 * added in std C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::midpoint, part of re_std's <numeric>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/midpoint.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_HPP
@@ -39,14 +53,14 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <type_traits>
+    #include <cstddef>      // size_t
+    #include <type_traits>  // enable_if, is_same
 
 
 namespace re_std
 {
 
-// Integral overload. The trick:
+// integral overload. The trick:
 //   - compute the unsigned magnitude of (b - a), divide by 2
 //   - add that back to a (with sign correction if b < a)
 //
@@ -67,7 +81,7 @@ midpoint(T _a, T _b) RE_STD_NOEXCEPT
         : static_cast<T>(_a + static_cast<T>(static_cast<_U>(_b - _a) / 2));
 }
 
-// Pointer overload — pointers into the same array.
+// pointer overload — pointers into the same array.
 template<typename T>
 constexpr T* midpoint(T* _a, T* _b) RE_STD_NOEXCEPT
 {

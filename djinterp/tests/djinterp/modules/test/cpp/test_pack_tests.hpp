@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                       test_pack_tests.hpp
+* djinterp [test]                                            test_pack_tests.hpp
 *
 *   Declarations, shared fixtures, and the authored suite spec for the
 * test_pack.hpp unit suite - the bridge that turns a runtime packaging request
@@ -114,7 +114,7 @@ void tp_set_compressor(
 inline
 void tp_set_compress_opts(
     dt::DTestOptionSet&         _o,
-    const dj::compress_options& _v
+    const dj::DCompressOptions& _v
 )
 {
     _o.set<dt::DTestOption::compress_opts>(_v);
@@ -132,7 +132,7 @@ void tp_set_archive_format(
 inline
 void tp_set_archive_opts(
     dt::DTestOptionSet&        _o,
-    const dj::archive_options& _v
+    const dj::DArchiveOptions& _v
 )
 {
     _o.set<dt::DTestOption::archive_opts>(_v);

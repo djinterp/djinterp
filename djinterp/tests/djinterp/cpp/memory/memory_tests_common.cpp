@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                 memory_tests_common.cpp
+* djinterp [memory]                                      memory_tests_common.cpp
 *
 * The memory suite, block "common": mem_common.hpp's vocabulary, its
 * alignment kernels and its resource traits.

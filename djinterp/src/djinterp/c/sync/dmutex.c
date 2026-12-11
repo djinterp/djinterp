@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                    dmutex.c
+* djinterp [sync]                                                       dmutex.c
 *
 * The mutexes, threads, condition variables, thread-local storage, read-write
 * locks and once-only initialization of dmutex.h, for the backend dmutex.h

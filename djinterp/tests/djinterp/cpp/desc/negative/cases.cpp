@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                                 cases.cpp
+* djinterp [desc]                                                      cases.cpp
 *
 *   What the C++ face must refuse at compile time, one case per CASE_n; CASE_0
 * is the control, which must compile. negative.sh, beside it, builds each at

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                 string_fn_tests.h
+* djinterp [core]                                              string_fn_tests.h
 *
 * string_fn.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block holds the register's decisions on string_fn (#11, #12 and

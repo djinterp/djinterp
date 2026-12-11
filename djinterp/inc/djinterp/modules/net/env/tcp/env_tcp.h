@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                    env_tcp.h
+* djinterp [env]                                                       env_tcp.h
 *
 * TCP environment detection.
 *   What the TCP transport can be built on, derived from env_net.h's socket
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  BACKENDS
 //==============================================================================
-// The socket APIs tcp.c has an implementation for.
+// the socket APIs tcp.c has an implementation for.
 
 // 1.1    Backend identifiers
 //------------------------------------------------------------------------------
@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CAPABILITIES
 //==============================================================================
-// What the selected API offers. Each flag is 0 without a backend.
+// what the selected API offers. Each flag is 0 without a backend.
 
 // 2.1    Features
 //------------------------------------------------------------------------------

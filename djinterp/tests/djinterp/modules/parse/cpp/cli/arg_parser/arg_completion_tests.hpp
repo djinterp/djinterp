@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse.cli]                             arg_completion_tests.hpp
+* djinterp [parse.cli]                                  arg_completion_tests.hpp
 *
 * The argument parser's C++ completion suite: shell completion scripts,
 * through the C++ face's functions.

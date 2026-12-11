@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                                    lr.h
+* djinterp [parsegen]                                                       lr.h
 *
 * LR table generation: LR(0), SLR(1), LALR(1) and IELR(1), with exact conflict
 * reports.
@@ -89,7 +89,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -159,7 +159,8 @@ TABLE OF CONTENTS
 #include "./stage.h"              // dj_parsegen_family_ops
 #include "./termset.h"            // dj_parsegen_termset
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t, int32_t, uint64_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t,
+                                                   // int32_t, uint64_t
 
 
 // dj_arena
@@ -837,10 +838,10 @@ d_parsegen_conflict_render(
 
 // 4.5    The family, as a stage
 //------------------------------------------------------------------------------
-// d_parsegen_lr_ops
+// dj_parsegen_lr_ops
 //   constant: the LR family's operations table; its options are a
 // dj_parsegen_lr_options, and its plan a dj_parsegen_tables.
-extern const struct dj_parsegen_family_ops d_parsegen_lr_ops;
+extern const struct dj_parsegen_family_ops dj_parsegen_lr_ops;
 
 /**
  * @brief The LR family as a registrable stage.

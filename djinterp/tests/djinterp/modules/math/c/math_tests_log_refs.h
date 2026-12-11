@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                       math_tests_log_refs.h
+* djinterp [math]                                          math_tests_log_refs.h
 *
 *   The double family's logarithm's references (S424), for
 * t_exponential.c: arguments x, each a positive double, with log(x)

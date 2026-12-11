@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                             heap_sort_tests_traits.cpp
+* djinterp [utility]                                  heap_sort_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/util/sort/heap_sort_tests_traits.cpp
@@ -7,16 +7,18 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.12
 *******************************************************************************/
+// std
+#include <type_traits>  // std::integral_constant
 // djinterp
 // djinterp [test]
-#include "heap_sort_tests.hpp"
-
+#include "./heap_sort_tests.hpp"  // corresponding header
 
 NS_DJINTERP
 NS_TESTING
 
 // tests_heap_sort_traits_values
-bool tests_heap_sort_traits_values()
+bool
+tests_heap_sort_traits_values()
 {
     verdict result;
 

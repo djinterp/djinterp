@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                          sequence_tests_iteration.cpp
+* djinterp [paradigm]                               sequence_tests_iteration.cpp
 *
 *   Iteration: begin / end in both forms, plus cbegin / cend. The iterators are
 * the underlying vector's, so the point of these tests is that the sequence

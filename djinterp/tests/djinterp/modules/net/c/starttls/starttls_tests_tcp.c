@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         starttls_tests_tcp.c
+* djinterp [net]                                            starttls_tests_tcp.c
 *
 * Tests of a session over TCP: one end of an AF_UNIX stream pair
 * is adopted by tcp.c and handed to the session, and the test plays the peer
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -28,10 +28,11 @@
 // listened for them.
 static volatile sig_atomic_t g_sigpipes = 0;
 
-/*
-d_tests_starttls_on_sigpipe
-  Counts a SIGPIPE, which tcp.c exists to prevent.
-*/
+/**
+ * @brief Counts a SIGPIPE, which tcp.c exists to prevent.
+ *
+ * @param[in] _signal  the signal.
+ */
 static
 void
 d_tests_starttls_on_sigpipe(
@@ -44,10 +45,13 @@ d_tests_starttls_on_sigpipe(
     return;
 }
 
-/*
-d_tests_starttls_write_text
-  Writes `_text` to `_socket` with one write, as the peer.
-*/
+/**
+ * @brief Writes `_text` to `_socket` with one write, as the peer.
+ *
+ * @param[in] _socket  the socket.
+ * @param[in] _text    the text.
+ * @return true when written whole; false otherwise.
+ */
 static
 bool
 d_tests_starttls_write_text(
@@ -62,10 +66,13 @@ d_tests_starttls_write_text(
                   length) == (ssize_t)length);
 }
 
-/*
-d_tests_starttls_read_text
-  Whether the next bytes on `_socket` are `_expected`, read as the peer.
-*/
+/**
+ * @brief Whether the next bytes on `_socket` are `_expected`, read as the peer.
+ *
+ * @param[in] _socket    the socket.
+ * @param[in] _expected  the bytes expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_read_text(
@@ -77,6 +84,7 @@ d_tests_starttls_read_text(
     char         buffer[128] = { 0 };
     size_t       got         = 0;
 
+    // more expected than the read can hold
     if (length > sizeof(buffer))
     {
         return false;
@@ -89,6 +97,7 @@ d_tests_starttls_read_text(
                                    buffer + got,
                                    length - got);
 
+        // the end, or a failure, before the bytes came
         if (count <= 0)
         {
             return false;
@@ -102,10 +111,14 @@ d_tests_starttls_read_text(
                    length) == 0);
 }
 
-/*
-d_tests_starttls_tcp_session
-  A plaintext client session over `_connection`, owning it or not.
-*/
+/**
+ * @brief A plaintext client session over `_connection`, owning it or not.
+ *
+ * @param[out]    _session     the session.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _owns        whether it owns the connection.
+ * @return true when made; false otherwise.
+ */
 static
 bool
 d_tests_starttls_tcp_session(
@@ -126,11 +139,14 @@ d_tests_starttls_tcp_session(
                             &_connection->base) == D_STARTTLS_OK);
 }
 
-/*
-d_tests_starttls_counts
-  Whether five bytes the peer writes on `_peer` are counted as waiting by
-the session's connection, without being taken, and then received.
-*/
+/**
+ * @brief Whether five bytes the peer writes on `_peer` are counted as waiting
+ *        by the session's connection, without being taken, and then received.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _peer     the peer's socket.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_counts(
@@ -154,11 +170,14 @@ d_tests_starttls_counts(
                      sizeof(bytes)) == 0) );
 }
 
-/*
-d_tests_starttls_tcp_pair
-  A socket pair whose first end a TCP connection adopts; false, with
-nothing left open, if either step failed.
-*/
+/**
+ * @brief A socket pair whose first end a TCP connection adopts; false, with
+ *        nothing left open, if either step failed.
+ *
+ * @param[out] _connection  the connection, over the first end.
+ * @param[out] _sockets     receive the two sockets.
+ * @return true when made; false, nothing left open, otherwise.
+ */
 static
 bool
 d_tests_starttls_tcp_pair(
@@ -166,6 +185,7 @@ d_tests_starttls_tcp_pair(
     int                       _sockets[2]
 )
 {
+    // no pair, no connection to adopt one end
     if (!d_tests_starttls_socket_pair(_sockets))
     {
         return false;
@@ -198,14 +218,14 @@ d_tests_starttls_tcp_exchange(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP exchange";
+    const char* const          TEST       = "TCP exchange";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    const char*               line       = NULL;
-    size_t                    length     = 0;
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    const char*                line       = NULL;
+    size_t                     length     = 0;
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -276,12 +296,12 @@ d_tests_starttls_tcp_ownership(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP ownership";
+    const char* const          TEST       = "TCP ownership";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -338,14 +358,14 @@ d_tests_starttls_tcp_deadline(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP deadline";
+    const char* const          TEST       = "TCP deadline";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    int                       sockets[2] = { -1, -1 };
-    const char*               line       = NULL;
-    size_t                    length     = 0;
-    bool                      result     = true;
+    int                        sockets[2] = { -1, -1 };
+    const char*                line       = NULL;
+    size_t                     length     = 0;
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -394,14 +414,14 @@ d_tests_starttls_tcp_vanished(
     struct dj_test_suite* _suite
 )
 {
-    const char* const         TEST       = "TCP vanished";
+    const char* const          TEST       = "TCP vanished";
     struct dj_starttls_session session    =
         { .state = D_STARTTLS_STATE_CLOSED };
     struct dj_tcp_connection   connection = { .socket = D_TCP_SOCKET_INVALID };
-    struct sigaction          catcher    = { .sa_flags = 0 };
-    struct sigaction          previous   = { .sa_flags = 0 };
-    int                       sockets[2] = { -1, -1 };
-    bool                      result     = true;
+    struct sigaction           catcher    = { .sa_flags = 0 };
+    struct sigaction           previous   = { .sa_flags = 0 };
+    int                        sockets[2] = { -1, -1 };
+    bool                       result     = true;
 
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_tcp_pair(&connection,
                                                       sockets),
@@ -436,6 +456,7 @@ d_tests_starttls_tcp_vanished(
     d_starttls_destroy(&session);
     d_tcp_connection_close(&connection);
 
+    // SIGPIPE's handler back as it was
     if (listening)
     {
         (void)sigaction(SIGPIPE,

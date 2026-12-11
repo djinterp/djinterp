@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_session.c
+* djinterp [desc]                                                 desc_session.c
 *
 *   desc's session: its pack, its layers, its grammar, and what it does with
 * a sentence. d_desc_read reads one sentence with step 5's parser

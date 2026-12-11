@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                            test_race.c
+* djinterp [test.sync]                                               test_race.c
 *
 * The probes, observers, log and check of test_race.h.
 *   A probe's run is a fixed stress run (test_stress.h). The observers count

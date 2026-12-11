@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_suite_tests_runner.cpp
+* djinterp [test]                                    test_suite_tests_runner.cpp
 *
 *   Entry point for the suite of test_suite.h as C++ suites use it. Defining
 * DTEST_SPEC_MODE selects the header's provider face; main hands its spec,

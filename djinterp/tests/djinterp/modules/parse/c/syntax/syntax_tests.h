@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.syntax]                                      syntax_tests.h
+* djinterp [parse.syntax]                                         syntax_tests.h
 *
 * The syntax items' suite in DTest's C face (modules/test/c/test_suite.h):
 * what dawk's checker, dcheck, reads beside each token: `pp_of`, the
@@ -58,6 +58,7 @@
                                                                  // uint16_t,
                                                                  // uint8_t
 #endif  // DTEST_SPEC_MODE
+
 
 D_EXTERN_C_BEGIN
 

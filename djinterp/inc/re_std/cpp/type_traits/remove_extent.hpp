@@ -12,11 +12,25 @@
 *     remove_extent<int>::type         -> int         (passthrough)
 *     remove_extent<int*>::type        -> int*        (pointers untouched)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::remove_extent and re_std::remove_extent_t,
+* part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/remove_extent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -32,7 +46,7 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_REMOVE_EXTENT_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 

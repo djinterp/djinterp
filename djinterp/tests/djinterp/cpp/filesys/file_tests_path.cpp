@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                    file_tests_path.cpp
+* djinterp [filesys]                                         file_tests_path.cpp
 *
 *   II. Path (file_path.hpp) - the lexical path value. Purely textual, no
 * syscalls, so every case here is deterministic.

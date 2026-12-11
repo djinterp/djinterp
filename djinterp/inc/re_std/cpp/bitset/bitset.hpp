@@ -51,11 +51,25 @@
 * function may contain statements. std did not make bitset constexpr
 * until C++23, so re_std is ahead here.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bitset, part of re_std's <bitset>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bitset/bitset.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -69,8 +83,8 @@ TABLE OF CONTENTS
     ----------------------
 */
 
-#ifndef RE_STD_BITSET_BITSET_HPP
-#define RE_STD_BITSET_BITSET_HPP 1
+#ifndef RE_STD_BITSET_HPP
+#define RE_STD_BITSET_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -78,15 +92,15 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 #if !RE_STD_HAS_EXCEPTIONS
     #include <cstdlib>  // std::abort, a bad character without exceptions
 #endif
 
 // re_std
-#include "../type_traits/integral_constant.hpp"
-#include "../stdexception/out_of_range.hpp"
-#include "../stdexception/invalid_argument.hpp"
+#include "../type_traits/integral_constant.hpp"  // integral_constant
+#include "../stdexception/out_of_range.hpp"      // out_of_range
+#include "../stdexception/invalid_argument.hpp"  // invalid_argument
 
 
 // RE_STD_INTERNAL_BITSET_THROW
@@ -248,6 +262,7 @@ public:
                 RE_STD_INTERNAL_BITSET_THROW(invalid_argument,
                                         "re_std::bitset: character is not '0' or '1'");
             }
+
             if (_i < N && _c == '1') { set(_i, true); }
         }
     }
@@ -323,6 +338,7 @@ public:
             RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                     "re_std::bitset::set: position out of range");
         }
+
         const _word_t _bit =
             static_cast<_word_t>(static_cast<_word_t>(1) << (_pos % s_word_bits));
         if (_v) { m_w[_pos / s_word_bits] |=  _bit; }
@@ -385,6 +401,7 @@ public:
             RE_STD_INTERNAL_BITSET_THROW(out_of_range,
                                     "re_std::bitset::to_ulong: value does not fit");
         }
+
         return static_cast<unsigned long>(_v);
     }
 
@@ -500,4 +517,4 @@ operator^(const bitset<N>& _a, const bitset<N>& _b)
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_BITSET_BITSET_HPP
+#endif  // RE_STD_BITSET_HPP

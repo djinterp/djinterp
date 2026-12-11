@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                              crypto_cng.c
+* djinterp [crypto]                                                 crypto_cng.c
 *
 *   Windows CNG (bcrypt.dll) as a provider (crypto_internal.h, 2.3): SHA-256
 * and SHA-512 through BCryptCreateHash, and random bytes through

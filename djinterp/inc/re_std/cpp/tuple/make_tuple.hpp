@@ -26,11 +26,24 @@
 * for building a tuple of references from named lvalues; make_tuple +
 * ref is the composable form.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::make_tuple, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/make_tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,10 +63,10 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // re_std
-#include "./tuple.hpp"
-#include "../type_traits/decay.hpp"
+#include "./tuple.hpp"               // tuple
+#include "../type_traits/decay.hpp"  // decay
 // decay + reference_wrapper unwrap, per [tuple.creation]/p2
-#include "../functional/unwrap_ref_decay.hpp"
+#include "../functional/unwrap_ref_decay.hpp"  // unwrap_ref_decay
 
 namespace re_std
 {

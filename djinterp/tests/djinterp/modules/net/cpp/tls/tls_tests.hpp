@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                              tls_tests.hpp
+* djinterp [net]                                                   tls_tests.hpp
 *
 * Tests of the TLS layer, net/tls/tls.hpp.
 *   Each test runs a real handshake over loopback TCP, against a certificate
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/cpp/tls/tls_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_TLS_TLS_TESTS_HPP
@@ -30,6 +30,11 @@ NS_TESTING
 
 // net/tls/tls.hpp tests - each returns true when every check held;
 // tests_tls_engine says whether there is an engine to run them in
+/**
+ * @brief Whether there is an engine to run the tests in.
+ *
+ * @return true when the build has the OpenSSL-family engine.
+ */
 bool
 tests_tls_engine();
 
@@ -90,6 +95,13 @@ tests_tls_moves();
 bool
 tests_tls_moving();
 #endif  // D_MOVE_ENABLED
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_tls_spec();
 

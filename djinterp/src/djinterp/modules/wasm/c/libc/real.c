@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      real.c
+* djinterp [wasm]                                                         real.c
 *
 * Reals to text and text to reals, exactly, in C: what printf's %f, %e, %g
 * and %a, and strtod, stand on.

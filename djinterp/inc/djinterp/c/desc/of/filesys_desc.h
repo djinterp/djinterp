@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              filesys_desc.h
+* djinterp [desc]                                                 filesys_desc.h
 *
 *   desc's describers of filesys's types (desc's decisions 34, 68 and 82): a
 * file's status (struct dj_stat64_t and dj_stat32_t), a directory entry

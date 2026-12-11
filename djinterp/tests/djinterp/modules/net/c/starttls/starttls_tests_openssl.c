@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                     starttls_tests_openssl.c
+* djinterp [net]                                        starttls_tests_openssl.c
 *
 * Tests of STARTTLS with the TLS kernel's OpenSSL-family engine.
 *   A server thread and the test's own thread each hold one end of an
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_openssl.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // std
@@ -33,8 +33,8 @@
 //   variable: the run's certificates, and whether they and the engine are
 // there to test with.
 static struct dj_tests_net_pki g_pki;
-static bool                   g_pki_made = false;
-static bool                   g_ready    = false;
+static bool                    g_pki_made = false;
+static bool                    g_ready    = false;
 
 /*
 d_tests_starttls_openssl_setup
@@ -57,6 +57,7 @@ d_tests_starttls_openssl_teardown
 void
 d_tests_starttls_openssl_teardown(void)
 {
+    // the suite's certificates go with it
     if (g_pki_made)
     {
         d_tests_net_pki_remove(&g_pki);
@@ -75,18 +76,23 @@ d_tests_starttls_openssl_teardown(void)
 struct dj_tests_starttls_side
 {
     enum dj_starttls_role role;
-    bool                 verify;
-    const char*          ca_file;
-    const char*          cert_file;
-    const char*          key_file;
+    bool                  verify;
+    const char*           ca_file;
+    const char*           cert_file;
+    const char*           key_file;
     enum dj_tls_version   min_version;
 };
 
-/*
-d_tests_starttls_context
-  An OpenSSL-family context made from `_side`. Only the run's CA is trusted:
-the system store is left out, so a certificate from anywhere else fails.
-*/
+/**
+ * @brief An OpenSSL-family context made from `_side`.
+ *
+ * @param[out] _out   receives the context.
+ * @param[in]  _side  what the side presents and trusts.
+ * @return true when made; false otherwise.
+ *
+ * Only the run's CA is trusted: the system store is left out, so a certificate
+ * from anywhere else fails.
+ */
 static
 bool
 d_tests_starttls_context(
@@ -94,7 +100,7 @@ d_tests_starttls_context(
     const struct dj_tests_starttls_side* _side
 )
 {
-    const bool          server = (_side->role == D_STARTTLS_ROLE_SERVER);
+    const bool           server = (_side->role == D_STARTTLS_ROLE_SERVER);
     struct dj_tls_config config = { .verify_hostname = false };
 
     d_tls_config_init(&config,
@@ -120,10 +126,11 @@ d_tests_starttls_context(
                                &config) == D_TLS_OK);
 }
 
-/*
-d_tests_starttls_verifier
-  A client that verifies against the run's CA.
-*/
+/**
+ * @brief A client that verifies against the run's CA.
+ *
+ * @return the side.
+ */
 static
 struct dj_tests_starttls_side
 d_tests_starttls_verifier(void)
@@ -141,11 +148,14 @@ d_tests_starttls_verifier(void)
     return side;
 }
 
-/*
-d_tests_starttls_presenter
-  A server that presents `_cert_file` and `_key_file` and asks for no client
-certificate.
-*/
+/**
+ * @brief A server that presents `_cert_file` and `_key_file` and asks for no
+ *        client certificate.
+ *
+ * @param[in] _cert_file  the certificate's path.
+ * @param[in] _key_file   the key's path.
+ * @return the side.
+ */
 static
 struct dj_tests_starttls_side
 d_tests_starttls_presenter(
@@ -166,10 +176,13 @@ d_tests_starttls_presenter(
     return side;
 }
 
-/*
-d_tests_starttls_mentions
-  Whether `_text` contains `_word`, ignoring case; false for NULL text.
-*/
+/**
+ * @brief Whether `_text` contains `_word`, ignoring case; false for NULL text.
+ *
+ * @param[in] _text  the text; NULL is accepted.
+ * @param[in] _word  the word.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_mentions(
@@ -179,6 +192,7 @@ d_tests_starttls_mentions(
 {
     const size_t length = strlen(_word);
 
+    // NULL mentions nothing
     if (!_text)
     {
         return false;
@@ -189,6 +203,7 @@ d_tests_starttls_mentions(
     {
         size_t i = 0;
 
+        // as far as the text and the word agree, case aside
         while ( (i < length)            &&
                 (_text[at + i] != '\0') &&
                 (tolower((unsigned char)_text[at + i]) ==
@@ -197,6 +212,7 @@ d_tests_starttls_mentions(
             ++i;
         }
 
+        // the whole word, here
         if (i == length)
         {
             return true;
@@ -211,14 +227,14 @@ d_tests_starttls_mentions(
 struct dj_tests_starttls_server
 {
     struct dj_tcp_connection     connection;  // its end; its session's
-    int                         socket;      // that end's socket
+    int                          socket;      // that end's socket
     const struct dj_tls_context* tls;         // its context
-    bool                        implicit;    // TLS from the first byte
-    const char*                 go_ahead;    // sent as is after STARTTLS
-    bool                        truncate;    // end without close_notify
+    bool                         implicit;    // TLS from the first byte
+    const char*                  go_ahead;    // sent as is after STARTTLS
+    bool                         truncate;    // end without close_notify
     enum dj_starttls_error       upgrade;     // what its upgrade reported
     enum dj_starttls_error       read;        // what its secure read reported
-    char                        line[128];   // the line that read returned
+    char                         line[128];   // the line that read returned
 };
 
 // dj_tests_starttls_client
@@ -226,26 +242,31 @@ struct dj_tests_starttls_server
 struct dj_tests_starttls_client
 {
     struct dj_tcp_connection     connection;       // its end; its session's
-    int                         socket;           // that end's socket
+    int                          socket;           // that end's socket
     const struct dj_tls_context* tls;              // its context
-    const char*                 server_name;      // whom it expects
-    bool                        implicit;         // TLS from the first byte
-    bool                        reject_leftover;  // fail, not discard
-    size_t                      exact;            // go-ahead bytes; 0: line
+    const char*                  server_name;      // whom it expects
+    bool                         implicit;         // TLS from the first byte
+    bool                         reject_leftover;  // fail, not discard
+    size_t                       exact;            // go-ahead bytes; 0: line
     enum dj_starttls_error       upgrade;          // negotiation's outcome
     enum dj_starttls_error       reply;            // EHLO's answer, read
     enum dj_starttls_error       end;              // the read after it
-    const char*                 detail;           // the session's detail
-    size_t                      discarded;        // dropped at the switch
-    unsigned int                epoch;            // after the upgrade
+    const char*                  detail;           // the session's detail
+    size_t                       discarded;        // dropped at the switch
+    unsigned int                 epoch;            // after the upgrade
 };
 
-/*
-d_tests_starttls_session_on
-  Opens `_session` over a TCP connection adopting `_socket`, which the
-session then owns, with `_options`; on failure the connection is closed
-here.
-*/
+/**
+ * @brief Opens `_session` over a TCP connection adopting `_socket`, which the
+ *        session then owns, with `_options`; on failure the connection is
+ *        closed here.
+ *
+ * @param[out]    _session     the session.
+ * @param[out]    _connection  the connection; closed on failure.
+ * @param[in]     _socket      the socket.
+ * @param[in,out] _options     the options.
+ * @return true when open; false otherwise.
+ */
 static
 bool
 d_tests_starttls_session_on(
@@ -271,12 +292,15 @@ d_tests_starttls_session_on(
     return false;
 }
 
-/*
-d_tests_starttls_serve
-  The server thread: greets, waits for STARTTLS, sends the go-ahead it was
-given, and upgrades - or upgrades at once for implicit TLS - then reads a
-line, answers it, and closes, with close_notify unless told to truncate.
-*/
+/**
+ * @brief The server thread: greets, waits for STARTTLS, sends the go-ahead it
+ *        was given, and upgrades - or upgrades at once for implicit TLS - then
+ *        reads a line, answers it, and closes, with close_notify unless told to
+ *        truncate.
+ *
+ * @param[in,out] _argument  the server, as the thread was given it.
+ * @return NULL, always.
+ */
 static
 void*
 d_tests_starttls_serve(
@@ -290,11 +314,12 @@ d_tests_starttls_serve(
     };
     struct dj_starttls_options       options =
         d_starttls_options_default(D_STARTTLS_ROLE_SERVER);
-    const char*                     line   = NULL;
-    size_t                          length = 0;
+    const char*                      line    = NULL;
+    size_t                           length  = 0;
 
     options.tls = server->tls;
 
+    // no session over its end, nothing to serve
     if (!d_tests_starttls_session_on(&session,
                                      &server->connection,
                                      server->socket,
@@ -323,6 +348,7 @@ d_tests_starttls_serve(
                                             &line,
                                             &length);
 
+        // a line under TLS is answered, and kept for the checks
         if (server->read == D_STARTTLS_OK)
         {
             (void)snprintf(server->line,
@@ -333,6 +359,7 @@ d_tests_starttls_serve(
                                        "250 secure");
         }
 
+        // a truncating server drops the link without close_notify
         if (!server->truncate)
         {
             (void)d_starttls_close(&session);
@@ -344,11 +371,14 @@ d_tests_starttls_serve(
     return NULL;
 }
 
-/*
-d_tests_starttls_exchange
-  The client's secure half: sends a line, reads the answer, which must be
-"250 secure", and reads once more, which should find the server's close.
-*/
+/**
+ * @brief The client's secure half: sends a line, reads the answer, which must
+ *        be "250 secure", and reads once more, which should find the server's
+ *        close.
+ *
+ * @param[in,out] _client   the client.
+ * @param[in,out] _session  the secure session.
+ */
 static
 void
 d_tests_starttls_exchange(
@@ -362,6 +392,7 @@ d_tests_starttls_exchange(
     _client->reply = d_starttls_send_line(_session,
                                           "EHLO secure");
 
+    // each step only after the one before succeeded
     if (_client->reply == D_STARTTLS_OK)
     {
         _client->reply = d_starttls_recv_line(_session,
@@ -369,6 +400,7 @@ d_tests_starttls_exchange(
                                               &length);
     }
 
+    // an answer, but not the server's
     if ( (_client->reply == D_STARTTLS_OK) &&
          (strcmp(line,
                  "250 secure") != 0) )
@@ -386,11 +418,12 @@ d_tests_starttls_exchange(
     return;
 }
 
-/*
-d_tests_starttls_converse
-  The client's side: reads the greeting and negotiates - or upgrades at
-once for implicit TLS - then, once secure, exchanges a line each way.
-*/
+/**
+ * @brief The client's side: reads the greeting and negotiates - or upgrades at
+ *        once for implicit TLS - then, once secure, exchanges a line each way.
+ *
+ * @param[in,out] _client  the client.
+ */
 static
 void
 d_tests_starttls_converse(
@@ -422,6 +455,7 @@ d_tests_starttls_converse(
         return;
     }
 
+    // implicit TLS from the first byte, or STARTTLS after the banner
     if (_client->implicit)
     {
         _client->upgrade = d_starttls_upgrade(&session);
@@ -452,12 +486,17 @@ d_tests_starttls_converse(
     return;
 }
 
-/*
-d_tests_starttls_meet
-  Runs `_server` on a thread and `_client` on this one, over a fresh socket
-pair, and waits for the server to finish. Every outcome starts out as
-D_TESTS_STARTTLS_UNREACHED.
-*/
+/**
+ * @brief Runs `_server` on a thread and `_client` on this one, over a fresh
+ *        socket pair, and waits for the server to finish.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in,out] _server  the server.
+ * @return true when the server finished; false when the pair or the thread
+ *         could not be made.
+ *
+ * Every outcome starts out as D_TESTS_STARTTLS_UNREACHED.
+ */
 static
 bool
 d_tests_starttls_meet(
@@ -484,6 +523,7 @@ d_tests_starttls_meet(
     _client->socket = sockets[0];
     _server->socket = sockets[1];
 
+    // no server thread: both ends closed here
     if (pthread_create(&thread,
                        NULL,
                        d_tests_starttls_serve,
@@ -501,11 +541,16 @@ d_tests_starttls_meet(
                          NULL) == 0);
 }
 
-/*
-d_tests_starttls_parties
-  A client with `_client_tls` expecting `_server_name`, and a server with
-`_server_tls` that sends the go-ahead an honest server sends.
-*/
+/**
+ * @brief A client with `_client_tls` expecting `_server_name`, and a server
+ *        with `_server_tls` that sends the go-ahead an honest server sends.
+ *
+ * @param[out] _client       the client.
+ * @param[out] _server       the server.
+ * @param[in]  _client_tls   the client's context.
+ * @param[in]  _server_tls   the server's context.
+ * @param[in]  _server_name  the name the client expects.
+ */
 static
 void
 d_tests_starttls_parties(
@@ -540,11 +585,14 @@ d_tests_starttls_parties(
     return;
 }
 
-/*
-d_tests_starttls_completed
-  Whether both sides upgraded and exchanged their lines, and the client saw
-the server's close_notify.
-*/
+/**
+ * @brief Whether both sides upgraded and exchanged their lines, and the client
+ *        saw the server's close_notify.
+ *
+ * @param[in] _client  the client.
+ * @param[in] _server  the server.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_starttls_completed(
@@ -562,12 +610,18 @@ d_tests_starttls_completed(
                      "EHLO secure") == 0) );
 }
 
-/*
-d_tests_starttls_pair_of
-  A client verifying against the run's CA, and a server presenting
-`_cert_file` and `_key_file` with the floor `_min_version`
-(D_TLS_VERSION_NONE for the default); both or neither are made.
-*/
+/**
+ * @brief A client verifying against the run's CA, and a server presenting
+ *        `_cert_file` and `_key_file` with the floor `_min_version`
+ *        (D_TLS_VERSION_NONE for the default); both or neither are made.
+ *
+ * @param[out] _client_tls   receives the client's context.
+ * @param[out] _server_tls   receives the server's context.
+ * @param[in]  _cert_file    the certificate's path.
+ * @param[in]  _key_file     the key's path.
+ * @param[in]  _min_version  the floor; D_TLS_VERSION_NONE for the default.
+ * @return true when both are made; false, neither left, otherwise.
+ */
 static
 bool
 d_tests_starttls_pair_of(
@@ -604,13 +658,19 @@ d_tests_starttls_pair_of(
     return true;
 }
 
-/*
-d_tests_starttls_conversation
-  One conversation between the usual pair of contexts, the server
-presenting `_cert_file` and `_key_file` and the client expecting
-`_server_name`; `_client` and `_server` receive what each saw. False if the
-contexts or the meeting could not be set up.
-*/
+/**
+ * @brief One conversation between the usual pair of contexts, the server
+ *        presenting `_cert_file` and `_key_file` and the client expecting
+ *        `_server_name`; `_client` and `_server` receive what each saw.
+ *
+ * @param[out] _client       the client; its outcome kept.
+ * @param[out] _server       the server; its outcome kept.
+ * @param[in]  _cert_file    the certificate's path.
+ * @param[in]  _key_file     the key's path.
+ * @param[in]  _server_name  the name the client expects.
+ * @return true when they met; false when the contexts or the meeting could not
+ *         be set up.
+ */
 static
 bool
 d_tests_starttls_conversation(
@@ -661,7 +721,7 @@ d_tests_starttls_openssl_starttls(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "OpenSSL STARTTLS";
+    const char* const               TEST   = "OpenSSL STARTTLS";
     struct dj_tests_starttls_client client = { .socket = -1 };
     struct dj_tests_starttls_server server = { .socket = -1 };
 
@@ -692,12 +752,12 @@ d_tests_starttls_openssl_implicit(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL implicit TLS";
+    const char* const               TEST       = "OpenSSL implicit TLS";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    bool                           met        = false;
+    bool                            met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -726,12 +786,18 @@ d_tests_starttls_openssl_implicit(
                                _suite);
 }
 
-/*
-d_tests_starttls_refuses
-  A conversation in which the client must refuse the server's certificate:
-true if the client reports D_STARTTLS_ERROR_VERIFY with a detail that
-mentions `_word`, at epoch 0, and the server's upgrade fails too.
-*/
+/**
+ * @brief A conversation in which the client must refuse the server's
+ *        certificate: true if the client reports D_STARTTLS_ERROR_VERIFY with a
+ *        detail that mentions `_word`, at epoch 0, and the server's upgrade
+ *        fails too.
+ *
+ * @param[in] _cert_file    the certificate's path.
+ * @param[in] _key_file     the key's path.
+ * @param[in] _server_name  the name the client expects.
+ * @param[in] _word         the word the detail must mention.
+ * @return true when the client refused as it should; false otherwise.
+ */
 static
 bool
 d_tests_starttls_refuses(
@@ -822,7 +888,7 @@ d_tests_starttls_openssl_unverified(
     struct dj_test_suite* _suite
 )
 {
-    const char* const                  TEST       = "OpenSSL unverified";
+    const char* const                   TEST       = "OpenSSL unverified";
     const struct dj_tests_starttls_side trusting   =
     {
         .role        = D_STARTTLS_ROLE_CLIENT,
@@ -839,7 +905,7 @@ d_tests_starttls_openssl_unverified(
     struct dj_tls_context               server_tls = { .engine = NULL };
     struct dj_tests_starttls_client     client     = { .socket = -1 };
     struct dj_tests_starttls_server     server     = { .socket = -1 };
-    bool                               accepted   = false;
+    bool                                accepted   = false;
 
     if ( (g_ready)                             &&
          (d_tests_starttls_context(&client_tls,
@@ -879,12 +945,12 @@ d_tests_starttls_openssl_truncation(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL truncation";
+    const char* const               TEST       = "OpenSSL truncation";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    bool                           met        = false;
+    bool                            met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -914,12 +980,18 @@ d_tests_starttls_openssl_truncation(
                                _suite);
 }
 
-/*
-d_tests_starttls_injected
-  A conversation with a server that appends plaintext to its go-ahead; the
-client reads the go-ahead as a line, or as exactly its bytes when `_exact`,
-and refuses or drops what follows as `_reject` says.
-*/
+/**
+ * @brief A conversation with a server that appends plaintext to its go-ahead;
+ *        the client reads the go-ahead as a line, or as exactly its bytes when
+ *        `_exact`, and refuses or drops what follows as `_reject` says.
+ *
+ * @param[in,out] _client  the client.
+ * @param[in,out] _server  the server.
+ * @param[in]     _exact   whether the client reads the go-ahead by its exact
+ *                         bytes, not as a line.
+ * @param[in]     _reject  whether the client refuses what follows it.
+ * @return true when they met; false otherwise.
+ */
 static
 bool
 d_tests_starttls_injected(
@@ -931,7 +1003,7 @@ d_tests_starttls_injected(
 {
     struct dj_tls_context client_tls = { .engine = NULL };
     struct dj_tls_context server_tls = { .engine = NULL };
-    bool                 met        = false;
+    bool                  met        = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -971,10 +1043,10 @@ d_tests_starttls_openssl_injection(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST   = "OpenSSL injection";
+    const char* const               TEST   = "OpenSSL injection";
     struct dj_tests_starttls_client client = { .socket = -1 };
     struct dj_tests_starttls_server server = { .socket = -1 };
-    bool                           result = true;
+    bool                            result = true;
 
     const bool buffered = ( (d_tests_starttls_injected(&client,
                                                        &server,
@@ -1012,11 +1084,15 @@ d_tests_starttls_openssl_injection(
     return result;
 }
 
-/*
-d_tests_starttls_read_to_end
-  As the peer, reads `_socket` until it ends, keeping the first bytes in
-`_out`; false if a read fails or times out instead.
-*/
+/**
+ * @brief As the peer, reads `_socket` until it ends, keeping the first bytes in
+ *        `_out`; false if a read fails or times out instead.
+ *
+ * @param[in]  _socket    the socket.
+ * @param[out] _out       receives the first bytes, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when the stream ended; false when a read failed or timed out.
+ */
 static
 bool
 d_tests_starttls_read_to_end(
@@ -1035,6 +1111,7 @@ d_tests_starttls_read_to_end(
                                    chunk,
                                    sizeof(chunk));
 
+        // the stream ended: what came is the whole of it
         if (count == 0)
         {
             _out[kept] = '\0';
@@ -1055,11 +1132,16 @@ d_tests_starttls_read_to_end(
     }
 }
 
-/*
-d_tests_starttls_attack
-  Plays a client that pipelines a command after STARTTLS against `_server`,
-reading everything the server sends until it hangs up into `_heard`.
-*/
+/**
+ * @brief Plays a client that pipelines a command after STARTTLS against
+ *        `_server`, reading everything the server sends until it hangs up into
+ *        `_heard`.
+ *
+ * @param[in,out] _server    the server.
+ * @param[out]    _heard     receives what the server sent, terminated.
+ * @param[in]     _capacity  the size of `_heard`.
+ * @return true when played; false otherwise.
+ */
 static
 bool
 d_tests_starttls_attack(
@@ -1117,13 +1199,13 @@ d_tests_starttls_openssl_pipelined(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST       = "OpenSSL pipelined command";
+    const char* const               TEST       = "OpenSSL pipelined command";
     struct dj_tls_context           client_tls = { .engine = NULL };
     struct dj_tls_context           server_tls = { .engine = NULL };
     struct dj_tests_starttls_client client     = { .socket = -1 };
     struct dj_tests_starttls_server server     = { .socket = -1 };
-    char                           heard[256] = { 0 };
-    bool                           refused    = false;
+    char                            heard[256] = { 0 };
+    bool                            refused    = false;
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
@@ -1154,12 +1236,16 @@ d_tests_starttls_openssl_pipelined(
                               _suite);
 }
 
-/*
-d_tests_starttls_demanding
-  A server that verifies its clients against the run's CA, and two clients:
-one presenting the run's client certificate, one presenting none. All three
-or none are made.
-*/
+/**
+ * @brief A server that verifies its clients against the run's CA, and two
+ *        clients: one presenting the run's client certificate, one presenting
+ *        none.
+ *
+ * @param[out] _server_tls    receives the server's context.
+ * @param[out] _holder_tls    receives the client's that presents a certificate.
+ * @param[out] _stranger_tls  receives the client's that presents none.
+ * @return true when all three are made; false, none left, otherwise.
+ */
 static
 bool
 d_tests_starttls_demanding(
@@ -1220,15 +1306,16 @@ d_tests_starttls_openssl_client_cert(
     struct dj_test_suite* _suite
 )
 {
-    const char* const              TEST         = "OpenSSL client certificates";
-    struct dj_tls_context           strict_tls   = { .engine = NULL };
-    struct dj_tls_context           holder_tls   = { .engine = NULL };
-    struct dj_tls_context           stranger_tls = { .engine = NULL };
-    struct dj_tests_starttls_client client       = { .socket = -1 };
-    struct dj_tests_starttls_server server       = { .socket = -1 };
-    bool                           accepted     = false;
-    bool                           turned_away  = false;
-    bool                           result       = true;
+    const char* const     TEST         = "OpenSSL client certificates";
+    struct dj_tls_context strict_tls   = { .engine = NULL };
+    struct dj_tls_context holder_tls   = { .engine = NULL };
+    struct dj_tls_context stranger_tls = { .engine = NULL };
+
+    struct dj_tests_starttls_client client      = { .socket = -1 };
+    struct dj_tests_starttls_server server      = { .socket = -1 };
+    bool                            accepted    = false;
+    bool                            turned_away = false;
+    bool                            result      = true;
 
     if (d_tests_starttls_demanding(&strict_tls,
                                    &holder_tls,

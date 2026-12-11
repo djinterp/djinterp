@@ -27,33 +27,47 @@
 *     project's earlier sequencing (optional shipped first); only
 *     in_place_type / in_place_index are here.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_UTILITY_UTILITY_HPP
-#define RE_STD_UTILITY_UTILITY_HPP 1
+#ifndef RE_STD_UTILITY_HPP
+#define RE_STD_UTILITY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // ---- foundational ----
-#include "re_std/cpp/utility/swap.hpp"
-#include "re_std/cpp/utility/move.hpp"
-#include "re_std/cpp/utility/forward.hpp"
-#include "re_std/cpp/utility/declval.hpp"
-#include "re_std/cpp/utility/pair.hpp"
-#include "re_std/cpp/utility/make_pair.hpp"
+#include "./swap.hpp"       // swap
+#include "./move.hpp"       // move
+#include "./forward.hpp"    // forward
+#include "./declval.hpp"    // declval
+#include "./pair.hpp"       // pair
+#include "./make_pair.hpp"  // make_pair
 // ---- tail (Phase 9, 2026-05-09) ----
-#include "re_std/cpp/utility/exchange.hpp"
-#include "re_std/cpp/utility/as_const.hpp"
-#include "re_std/cpp/utility/to_underlying.hpp"
-#include "re_std/cpp/utility/integer_sequence.hpp"
-#include "re_std/cpp/utility/intcmp.hpp"
-#include "re_std/cpp/utility/unreachable.hpp"
-#include "re_std/cpp/utility/forward_like.hpp"
-#include "re_std/cpp/utility/in_place_type.hpp"
+#include "./exchange.hpp"          // exchange
+#include "./as_const.hpp"          // as_const
+#include "./to_underlying.hpp"     // to_underlying
+#include "./integer_sequence.hpp"  // integer_sequence
+#include "./intcmp.hpp"            // intcmp
+#include "./unreachable.hpp"       // unreachable
+#include "./forward_like.hpp"      // forward_like
+#include "./in_place_type.hpp"     // in_place_type
 
-#endif  // RE_STD_UTILITY_UTILITY_HPP
+#endif  // RE_STD_UTILITY_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               plugin.cpp
+* djinterp [tools]                                                    plugin.cpp
 *
 * The window's module: what `vparse gui` loads (GRAMMAR.html, section 7) -
 * vparse's workbench, in a window.
@@ -61,6 +61,7 @@
                                                          // file names
 #include "../../../inc/djinterp/tools/vparse/store.hpp"  // list_saved,
                                                          // files by name
+
 
 // VPARSE_VERSION
 //   macro: the build's version, "<major>.<minor>.<patch>", which the build

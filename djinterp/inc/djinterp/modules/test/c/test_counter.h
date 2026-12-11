@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                              test_counter.h
+* djinterp [test]                                                 test_counter.h
 *
 * DTest's counters for the C face: a test counter is the generic counter
 * (c/util/counter/counter.h) plus the step one occurrence moves it by, and a

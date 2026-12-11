@@ -34,11 +34,25 @@
 * move_only_function.  Sharing one table shape between the copyable and
 * move-only wrappers is what lets them share this entire file.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/func_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_FUNC_STORAGE_HPP
@@ -49,10 +63,10 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./invoke.hpp"
+#include "../type_traits/type_traits.hpp"  // is_nothrow_move_constructible
+#include "../utility/utility.hpp"          // utility
+#include "../memory/addressof.hpp"         // addressof
+#include "./invoke.hpp"                    // invoke
 
 
 namespace re_std
@@ -106,8 +120,7 @@ struct func_manager
 
     static const Target& get(const func_buffer& b)
     {
-        return *static_cast<const Target*>(
-            static_cast<const void*>(b.m_data));
+        return *static_cast<const Target*>(static_cast<const void*>(b.m_data));
     }
 
     template<typename... Args>

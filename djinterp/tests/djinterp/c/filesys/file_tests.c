@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                             file_tests.c
+* djinterp [filesys]                                                file_tests.c
 *
 *
 * path:      /tests/djinterp/c/filesys/file_tests.c

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            ssh_known_hosts.c
+* djinterp [net]                                               ssh_known_hosts.c
 *
 *   Definitions for ssh_known_hosts.h: matching lines against a host -
 * glob patterns, negation, [host]:port names, hashed entries, and
@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_known_hosts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_known_hosts.h"  // corresponding header
 // std
@@ -60,6 +60,7 @@ d_ssh_internal_host_valid(
     const char* _host
 )
 {
+    // a name, and not a marker such as @revoked
     if ( (!_host)             ||
          (_host[0] == '\0')   ||
          (_host[0] == '@') )
@@ -72,6 +73,7 @@ d_ssh_internal_host_valid(
     {
         const unsigned char c = (unsigned char)_host[length];
 
+        // what a pattern would read as its own is no host name
         if ( (c < 0x21)               ||
              (c > 0x7E)               ||
              (strchr(",*?![]|#",
@@ -160,6 +162,7 @@ d_ssh_internal_glob(
     // walk the text, retrying from the last star on a mismatch
     while (*text != '\0')
     {
+        // a star: where to come back to when what follows fails
         if ( (p < _length) &&
              (_pattern[p] == '*') )
         {
@@ -224,6 +227,7 @@ d_ssh_internal_patterns_match(
         const char* const pattern = (negated) ? (cursor + 1) : cursor;
         const size_t      size    = (negated) ? (length - 1) : length;
 
+        // a negated pattern that matches refuses the host outright
         if ( (size > 0) &&
              (d_ssh_internal_glob(pattern,
                                   size,
@@ -265,6 +269,7 @@ d_ssh_internal_hashed_match(
     const char* const bar  = strchr(salt,
                                     '|');
 
+    // no bar between salt and hash: not a hashed name
     if (!bar)
     {
         return false;
@@ -274,10 +279,10 @@ d_ssh_internal_hashed_match(
                                                 (size_t)(bar - salt) };
     const struct dj_pack_text hash_text      = { bar + 1,
                                                 strlen(bar + 1) };
-    uint8_t                  salt_bytes[32] = { 0 };
-    uint8_t                  hash_bytes[32] = { 0 };
-    size_t                   salt_size      = 0;
-    size_t                   hash_size      = 0;
+    uint8_t                   salt_bytes[32] = { 0 };
+    uint8_t                   hash_bytes[32] = { 0 };
+    size_t                    salt_size      = 0;
+    size_t                    hash_size      = 0;
 
     const enum dj_net_codec_error salt_status =
         d_net_base64_decode(salt_text,
@@ -292,6 +297,7 @@ d_ssh_internal_hashed_match(
                             sizeof(hash_bytes),
                             &hash_size);
 
+    // salt and hash both SHA-1's size, or no match
     if ( (salt_status != D_NET_CODEC_OK)       ||
          (hash_status != D_NET_CODEC_OK)       ||
          (salt_size != D_NET_DIGEST_SHA1_SIZE) ||
@@ -300,11 +306,11 @@ d_ssh_internal_hashed_match(
         return false;
     }
 
-    const struct dj_pack_bytes key  = { salt_bytes,
-                                       salt_size };
-    const struct dj_pack_bytes name = { _name,
-                                       strlen(_name) };
-    uint8_t                   mac[D_NET_DIGEST_SHA1_SIZE] = { 0 };
+    const struct dj_pack_bytes key                         = { salt_bytes,
+                                                              salt_size };
+    const struct dj_pack_bytes name                        = { _name,
+                                                              strlen(_name) };
+    uint8_t                    mac[D_NET_DIGEST_SHA1_SIZE] = { 0 };
 
     return ( (d_net_hmac(D_NET_DIGEST_SHA1,
                          key,
@@ -495,7 +501,8 @@ d_ssh_internal_scan_key(
 {
     const struct dj_pack_text encoded = { _encoded,
                                          strlen(_encoded) };
-    char                     blob_type[D_SSH_KEY_TYPE_SIZE] = { 0 };
+
+    char blob_type[D_SSH_KEY_TYPE_SIZE] = { 0 };
 
     return ( (d_net_base64_decode(encoded,
                                   D_SSH_INTERNAL_BASE64,
@@ -598,6 +605,7 @@ d_ssh_internal_scan_file(
     const char*                  _path
 )
 {
+    // no file named, nothing to scan
     if (!_path)
     {
         return D_SSH_OK;
@@ -606,6 +614,7 @@ d_ssh_internal_scan_file(
     FILE* const file = fopen(_path,
                              "rb");
 
+    // a missing file knows no host; any other failure is one
     if (!file)
     {
         return (errno == ENOENT) ? D_SSH_OK : D_SSH_ERROR_KNOWN_HOSTS;
@@ -620,6 +629,7 @@ d_ssh_internal_scan_file(
     {
         const size_t length = strlen(_scan->line);
 
+        // a line too long for the buffer: not a file ssh wrote
         if ( (length > 0)                          &&
              (_scan->line[length - 1] != '\n')     &&
              (!feof(file)) )
@@ -653,6 +663,7 @@ d_ssh_internal_scan_verdict(
     const struct dj_ssh_internal_scan* _scan
 )
 {
+    // a revoked key outranks every match
     if (_scan->revoked)
     {
         return D_SSH_HOST_REVOKED;
@@ -698,10 +709,9 @@ d_ssh_known_hosts_check(
     }
 
     // filled before it is read, so left uninitialized (#111)
-    // filled before it is read, so left uninitialized (#111)
-    char                       name[D_SSH_INTERNAL_HOST_MAX];
-    struct dj_ssh_internal_scan scan = {0};
-    enum dj_ssh_error           status =
+    char                        name[D_SSH_INTERNAL_HOST_MAX];
+    struct dj_ssh_internal_scan scan                          = {0};
+    enum dj_ssh_error           status                        =
         d_ssh_internal_host_string(_host,
                                    _port,
                                    name,
@@ -759,7 +769,7 @@ d_ssh_internal_hashed_field(
                                               D_NET_DIGEST_SHA1_SIZE };
     const struct dj_pack_bytes mac         = { _mac,
                                               D_NET_DIGEST_SHA1_SIZE };
-    size_t                    salt_length = 0;
+    size_t                     salt_length = 0;
 
     memcpy(_field,
            "|1|",
@@ -912,6 +922,7 @@ d_ssh_internal_append_line(
                           0,
                           SEEK_END) == 0);
 
+    // a last line left open gets its newline first
     if ( (written) &&
          (!terminated) )
     {
@@ -1093,9 +1104,10 @@ d_ssh_known_hosts_add(
     }
 
     char             name[D_SSH_INTERNAL_HOST_MAX];  // filled before it is read
-    char             type[D_SSH_KEY_TYPE_SIZE];
-    char             prefix[D_SSH_INTERNAL_FIELD_MAX + D_SSH_KEY_TYPE_SIZE];
-    enum dj_ssh_error status =
+    char             type[D_SSH_KEY_TYPE_SIZE];      // filled before it is read
+    // filled before it is read, so left uninitialized (#111)
+    char              prefix[D_SSH_INTERNAL_FIELD_MAX + D_SSH_KEY_TYPE_SIZE];
+    enum dj_ssh_error status                                                 =
         d_ssh_internal_host_string(_host,
                                    _port,
                                    name,

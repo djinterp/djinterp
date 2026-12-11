@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                        cow_array.hpp
+* djinterp [container]                                             cow_array.hpp
 *
 * Copy-on-write concurrent array.
 *   Composes the canonical `DArray<Options...>` inside a DCowState,
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/array/cow_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -96,7 +96,7 @@ template<typename... Options>
 class DCowArray
 {
 private:
-    using options_type = option_set<Options...>;
+    using options_type = DOptionSet<Options...>;
 
     using array_type = DArray<Options...>;
 

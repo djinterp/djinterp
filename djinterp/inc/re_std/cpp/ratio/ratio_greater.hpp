@@ -11,11 +11,25 @@
 *   PORTABILITY:
 *   C++11 in std; the _v spelling is C++17 in std and C++14 here.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ratio_greater and re_std::ratio_greater_v,
+* part of re_std's <ratio>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio_greater.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -27,8 +41,8 @@ TABLE OF CONTENTS
     ---------------------------------
 */
 
-#ifndef RE_STD_RATIO_RATIO_GREATER_HPP
-#define RE_STD_RATIO_RATIO_GREATER_HPP 1
+#ifndef RE_STD_RATIO_GREATER_HPP
+#define RE_STD_RATIO_GREATER_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -36,9 +50,9 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./ratio.hpp"
-#include "./ratio_less.hpp"
-#include "../type_traits/integral_constant.hpp"
+#include "./ratio.hpp"                           // ratio
+#include "./ratio_less.hpp"                      // ratio_less
+#include "../type_traits/integral_constant.hpp"  // integral_constant
 
 
 namespace re_std
@@ -74,4 +88,4 @@ RE_STD_CONSTEXPR bool ratio_greater_v = ratio_greater<R1, R2>::value;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_GREATER_HPP
+#endif  // RE_STD_RATIO_GREATER_HPP

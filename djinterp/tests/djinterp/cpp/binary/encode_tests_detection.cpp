@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                              encode_tests_detection.cpp
+* djinterp [binary]                                   encode_tests_detection.cpp
 *
 * The encode.hpp suite's tests of the byte-sink probe and the member-encoder
 * probe (sections 2 and 3).

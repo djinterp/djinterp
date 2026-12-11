@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                   desc_en.h
+* djinterp [desc]                                                      desc_en.h
 *
 *   desc's English: the language dj_desc_en, and its number words for a caller
 * to use alone. The language is data (res/desc/en/, made C in desc_en_data.c by

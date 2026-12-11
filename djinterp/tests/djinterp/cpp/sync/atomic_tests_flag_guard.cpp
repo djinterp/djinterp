@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                               atomic_tests_flag_guard.cpp
+* djinterp [sync]                                    atomic_tests_flag_guard.cpp
 *
 *   Section III - DAtomicFlagGuard.  The RAII guard test-and-sets a
 * std::atomic_flag on construction and clears it on destruction, reporting via

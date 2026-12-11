@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                             glr_bench.c
+* djinterp [parsegen]                                                glr_bench.c
 *
 *   The generalized parser's speed, measured: readers of parsegen's
 * test grammars, each over inputs doubling in length. For each it prints the

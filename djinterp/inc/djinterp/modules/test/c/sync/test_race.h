@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                            test_race.h
+* djinterp [test.sync]                                               test_race.h
 *
 * Race detection for C suites: probes that run an operation hard and check an
 * invariant after, observers that look for torn states, and a log of timed

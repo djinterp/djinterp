@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        imap_tests_response.c
+* djinterp [net]                                           imap_tests_response.c
 *
 * Tests of the IMAP kernel's response parser and lexer, and of the decoders
 * that turn tokens into strings and mailbox names.
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_response.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -79,11 +79,11 @@ struct dj_tests_imap_partial_case
 // and octets decoding it gives.
 struct dj_tests_imap_decode_case
 {
-    const char*       input;
-    uint32_t          flags;
+    const char*        input;
+    uint32_t           flags;
     enum dj_imap_error error;
-    const char*       output;
-    const char*       what;
+    const char*        output;
+    const char*        what;
 };
 
 // dj_tests_imap_rendering
@@ -359,10 +359,12 @@ static const struct dj_tests_imap_decode_case MAILBOX_VALUES[] =
       "NIL names no mailbox" }
 };
 
-/*
-d_tests_imap_response_row
-  A row's line parsed, every field compared.
-*/
+/**
+ * @brief A row's line parsed, every field compared.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_response_row(
@@ -438,7 +440,7 @@ d_tests_imap_response_refusals(
 {
     struct dj_imap_response   response = { .kind = 7, .number = 7u };
     const struct dj_pack_text dataless = { NULL, 3u };
-    bool                     result   = true;
+    bool                      result   = true;
 
     // each line, over a response that must survive
     for (size_t i = 0u; i < (sizeof(REFUSED) / sizeof(REFUSED[0])); ++i)
@@ -470,11 +472,14 @@ d_tests_imap_response_refusals(
     return result;
 }
 
-/*
-d_tests_imap_render_octets
-  Appends `_size` octets, spelling CR and LF as \r and \n and every other
-octet outside printable ASCII as \xHH, and keeping what fits.
-*/
+/**
+ * @brief Appends `_size` octets, spelling CR and LF as \r and \n and every
+ *        other octet outside printable ASCII as \xHH, and keeping what fits.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _data       the octets.
+ * @param[in]     _size       how many.
+ */
 static
 void
 d_tests_imap_render_octets(
@@ -524,10 +529,12 @@ d_tests_imap_render_octets(
     return;
 }
 
-/*
-d_tests_imap_render_text
-  Appends a C string, as d_tests_imap_render_octets would.
-*/
+/**
+ * @brief Appends a C string, as d_tests_imap_render_octets would.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _text       the string.
+ */
 static
 void
 d_tests_imap_render_text(
@@ -542,10 +549,12 @@ d_tests_imap_render_text(
     return;
 }
 
-/*
-d_tests_imap_render_token
-  Appends one token, after a space unless it is the first.
-*/
+/**
+ * @brief Appends one token, after a space unless it is the first.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _token      the token.
+ */
 static
 void
 d_tests_imap_render_token(
@@ -558,11 +567,12 @@ d_tests_imap_render_token(
         "end", "nl", "a<", "n<", "nil", "q<", "l", "f<", "(", ")", "[", "]",
         "*"
     };
-    const bool texted  = ( (_token->kind == D_IMAP_TOKEN_ATOM)    ||
-                           (_token->kind == D_IMAP_TOKEN_NUMBER)  ||
-                           (_token->kind == D_IMAP_TOKEN_QUOTED)  ||
-                           (_token->kind == D_IMAP_TOKEN_LITERAL) ||
-                           (_token->kind == D_IMAP_TOKEN_FLAG) );
+
+    const bool texted   = ( (_token->kind == D_IMAP_TOKEN_ATOM)    ||
+                            (_token->kind == D_IMAP_TOKEN_NUMBER)  ||
+                            (_token->kind == D_IMAP_TOKEN_QUOTED)  ||
+                            (_token->kind == D_IMAP_TOKEN_LITERAL) ||
+                            (_token->kind == D_IMAP_TOKEN_FLAG) );
     char       head[48] = { 0 };
 
     // a literal's count and flags; an escaped string's mark; the others
@@ -624,11 +634,14 @@ d_tests_imap_render_token(
     return;
 }
 
-/*
-d_tests_imap_render
-  Lexes all of `_input` with `_flags` into `_rendering`, to the end or the
-first error, which it spells errN@position.
-*/
+/**
+ * @brief Lexes all of `_input` with `_flags` into `_rendering`, to the end or
+ *        the first error, which it spells errN@position.
+ *
+ * @param[in,out] _rendering  the rendering.
+ * @param[in]     _input      the input.
+ * @param[in]     _flags      the lexer's flags.
+ */
 static
 void
 d_tests_imap_render(
@@ -647,11 +660,11 @@ d_tests_imap_render(
     // token by token, sixty-four at most
     for (size_t n = 0u; n < 64u; ++n)
     {
-        struct dj_imap_token     token = { .kind = 0 };
-        const enum dj_imap_error error = d_imap_lexer_next(&lexer,
-                                                           _flags,
-                                                           &token);
-        char                    fault[32] = { 0 };
+        struct dj_imap_token     token     = { .kind = 0 };
+        const enum dj_imap_error error     = d_imap_lexer_next(&lexer,
+                                                               _flags,
+                                                               &token);
+        char                     fault[32] = { 0 };
 
         // an error ends the stream where the lexer stopped
         if (error != D_IMAP_OK)
@@ -697,7 +710,7 @@ d_tests_imap_lexer(
     struct dj_tests_imap_rendering rendering = { .length = 0u };
     struct dj_imap_lexer           lexer     = { NULL, 0u, 0u };
     struct dj_imap_token           token     = { .kind = 0 };
-    bool                          result    = true;
+    bool                           result    = true;
 
     // each input, its stream compared whole
     for (size_t i = 0u; i < (sizeof(LEXES) / sizeof(LEXES[0])); ++i)
@@ -747,11 +760,13 @@ d_tests_imap_lexer(
     return result;
 }
 
-/*
-d_tests_imap_partial_row
-  A row lexed once: INCOMPLETE, the position unmoved, and the partial token
-described as the row has it.
-*/
+/**
+ * @brief A row lexed once: INCOMPLETE, the position unmoved, and the partial
+ *        token described as the row has it.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_partial_row(
@@ -777,22 +792,23 @@ d_tests_imap_partial_row(
                                        _row->present)) ) ) );
 }
 
-/*
-d_tests_imap_literal_arrives
-  FETCH data whose literal arrives an octet at a time, lexed from a lexer
-saved before it: each partial input is INCOMPLETE, the position kept and
-the literal described - its count, and the octets present - until the
-last octet completes it.
-*/
+/**
+ * @brief FETCH data whose literal arrives an octet at a time, lexed from a
+ *        lexer saved before it: each partial input is INCOMPLETE, the position
+ *        kept and the literal described - its count, and the octets present -
+ *        until the last octet completes it.
+ *
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_literal_arrives(void)
 {
-    static const char   DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
-    const size_t        head   = 20u;
+    static const char    DATA[] = "(UID 7 BODY[] {11}\r\nHello world)\r\n";
+    const size_t         head   = 20u;
     struct dj_imap_lexer lexer  = { NULL, 0u, 0u };
     struct dj_imap_token token  = { .kind = 0 };
-    bool                held   = true;
+    bool                 held   = true;
 
     d_imap_lexer_init(&lexer,
                       d_pack_text_from_span(DATA,
@@ -866,11 +882,14 @@ d_tests_imap_lexer_incomplete(
     return result;
 }
 
-/*
-d_tests_imap_decode_row
-  A row's token, lexed as an astring for a mailbox name, decoded; the
-octets are compared on success.
-*/
+/**
+ * @brief A row's token, lexed as an astring for a mailbox name, decoded; the
+ *        octets are compared on success.
+ *
+ * @param[in] _row      the row.
+ * @param[in] _mailbox  whether it is a mailbox name.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_decode_row(
@@ -922,7 +941,7 @@ d_tests_imap_decode(
     const struct dj_imap_token token  = { 0u, D_IMAP_TOKEN_ATOM, 0u,
                                          { "a", 1u } };
     const struct dj_pack_sink  deaf   = { NULL, NULL };
-    bool                      result = true;
+    bool                       result = true;
 
     const size_t strings = sizeof(STRING_VALUES) / sizeof(STRING_VALUES[0]);
 

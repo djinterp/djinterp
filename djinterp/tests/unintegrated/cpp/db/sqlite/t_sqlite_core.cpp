@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                           t_sqlite_core.cpp
+* djinterp [db]                                                t_sqlite_core.cpp
 *
 *   core/db's SQLite connection, sqlite_connection, over the SQLite layer:
 * the operations every vendor shares (t_db_core.hpp), on an in-memory

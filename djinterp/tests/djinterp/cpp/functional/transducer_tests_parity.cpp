@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         transducer_tests_parity.cpp
+* djinterp [functional]                              transducer_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - one input array through one table of pipelines,

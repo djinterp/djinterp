@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_elicit.h
+* djinterp [desc]                                                  desc_elicit.h
 *
 *   The word form (the parser plan's step 8; L23 A, L31 B, DS28 A, DS33 A to
 * DS37 A): a machine that asks people about a word, by sentences they judge,

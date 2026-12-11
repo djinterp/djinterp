@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                            timer_event.c
+* djinterp [utility]                                               timer_event.c
 *
 * The timer tie-in's handler: one switch over the operation, applied through
 * the target's table, whatever kind of timer it is.

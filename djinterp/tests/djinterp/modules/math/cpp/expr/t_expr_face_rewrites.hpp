@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                  t_expr_face_rewrites.hpp
+* djinterp [math]                                       t_expr_face_rewrites.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * section 10: substitution and simplification. The test includes the parts in

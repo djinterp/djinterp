@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                   t_power.c
+* djinterp [math]                                                      t_power.c
 *
 *   Conformance harness for c/math/power.h. cbrt_pure must be the correctly
 * rounded cube root. For float that is checked exactly: |x| must lie strictly

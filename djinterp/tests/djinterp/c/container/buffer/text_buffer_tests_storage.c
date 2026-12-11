@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                            text_buffer_tests_storage.c
+* djinterp [container]                               text_buffer_tests_storage.c
 *
 *   Unit tests for `text_buffer.h` without storage: a text buffer made with a
 * capacity of 0 holds the empty text, and answers every call as an empty one

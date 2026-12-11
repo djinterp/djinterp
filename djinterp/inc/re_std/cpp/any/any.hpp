@@ -52,11 +52,25 @@
 *                          headers, RE_STD_CONSTEXPR and its levels
 *     type_traits/       - re_std type traits (no <type_traits> dependency)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::any, re_std::any_type_id_of,
+* re_std::any_type_id_of_v and re_std::DAnyCategory, part of re_std's <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -81,8 +95,8 @@ V.    ANY CLASS
       ---------
 */
 
-#ifndef RE_STD_ANY_ANY_HPP
-#define RE_STD_ANY_ANY_HPP 1
+#ifndef RE_STD_ANY_HPP
+#define RE_STD_ANY_HPP 1
 
 // `any` keeps a scalar in a `long long` or `unsigned long long` member, so it
 // exists wherever `long long` does (decision 4.6): every C++11 build, and
@@ -99,12 +113,17 @@ RE_STD_LONG_LONG_DIAG_PUSH
 
 #if RE_STD_HAS_HEADER_NEW
     // std
-    #include <new>
+    #include <new>  // placement new
 #endif
 
 #if RE_STD_HAS_HEADER_UTILITY
     // std
-    #include <utility>
+    #include <utility>  // swap
+#endif
+
+#if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+    // std
+    #include <initializer_list>  // initializer_list
 #endif
 
 // re_std - re_std's own traits, never std's: the names below are declared
@@ -126,7 +145,7 @@ RE_STD_LONG_LONG_DIAG_PUSH
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
-// Null pointer constant for C++98/03 compatibility. On C++11+,
+// null pointer constant for C++98/03 compatibility. On C++11+,
 // resolves to nullptr. On C++98/03, resolves to 0.
 // NOTE: should migrate to the core header in future.
 
@@ -743,9 +762,8 @@ public:
     RE_STD_CONSTEXPR any(
         Type _v
     ) RE_STD_NOEXCEPT
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<Type>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<Type>::value)),
           m_type_id(any_type_id_of<Type>::value),
           m_sbo(static_cast<unsigned long long>(
                     static_cast<
@@ -1006,9 +1024,8 @@ public:
     any(
         char _v
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<char>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<char>::value)),
           m_type_id(any_type_id_of<char>::value),
           m_sbo(static_cast<long long>(_v),
                 static_cast<DAnyCategory::Value>(
@@ -1022,9 +1039,8 @@ public:
     any(
         wchar_t _v
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<wchar_t>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<wchar_t>::value)),
           m_type_id(any_type_id_of<wchar_t>::value),
           m_sbo(static_cast<long long>(_v),
                 static_cast<DAnyCategory::Value>(
@@ -1090,9 +1106,8 @@ public:
         Type _v,
         typename enable_if<is_enum<Type>::value, int>::type = 0
     )
-        : m_category(
-              static_cast<DAnyCategory::Value>(
-                  internal::any_category_of<Type>::value)),
+        : m_category(static_cast<DAnyCategory::Value>(
+                         internal::any_category_of<Type>::value)),
           m_type_id(any_type_id_of<Type>::value),
           m_sbo(static_cast<unsigned long long>(
                     static_cast<
@@ -1478,8 +1493,7 @@ public:
     {
         return static_cast<Type>(
             static_cast<
-                typename underlying_type<Type>::type>(
-                    m_sbo.v_unsigned));
+                typename underlying_type<Type>::type>(m_sbo.v_unsigned));
     }
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
@@ -1573,9 +1587,8 @@ public:
     Type
     get() const
     {
-        return get_impl<Type>(
-            internal::get_tag<
-                internal::any_category_of<Type>::value>());
+        return get_impl<Type>(internal::get_tag<
+                                  internal::any_category_of<Type>::value>());
     }
 
     // get (mutable reference - heap only)
@@ -1672,7 +1685,7 @@ public:
     // =================================================================
     // TYPED RETRIEVAL: get_ref<T>() (heap types)
     // =================================================================
-    // Returns a reference to the heap-stored value. Only valid
+    // returns a reference to the heap-stored value. Only valid
     // when the any holds a heap-allocated value of type Type.
     // Used by any_cast pointer and reference overloads.
 
@@ -1836,4 +1849,4 @@ private:
 RE_STD_LONG_LONG_DIAG_POP
 #endif  // RE_STD_HAS_LONG_LONG
 
-#endif  // RE_STD_ANY_ANY_HPP
+#endif  // RE_STD_ANY_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                       complex_matrix_dbl_eigensystem_pure.h
+* djinterp [math]                          complex_matrix_dbl_eigensystem_pure.h
 *
 * One part of complex_matrix.h (S436): the double family's general
 * eigensolver in pure arithmetic.
@@ -54,6 +54,7 @@
 #include "../../../config/c/cfg_mat.h"     // D_CFG_MATH_MATRIX_*
 // the parts before this one whose names it uses
 #include "./complex_matrix_dbl.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

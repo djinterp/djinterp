@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            checks_runner.c
+* djinterp [tools]                                               checks_runner.c
 *
 * Entry point for bitwisedom's checks that run its programs: one check a
 * run, chosen by its kind - cli, header, bitfield or platform - and given its

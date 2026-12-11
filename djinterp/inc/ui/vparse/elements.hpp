@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             elements.hpp
+* djinterp [tools]                                                  elements.hpp
 *
 * The workbench's own elements, and how they draw under ImGui.
 *   Two element types that no general UI kit would carry:

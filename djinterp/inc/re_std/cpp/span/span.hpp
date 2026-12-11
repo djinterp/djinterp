@@ -15,15 +15,29 @@
 * The contiguous-range constructor and the ranges borrowed/view opt-ins
 * are deferred pending re_std::ranges (see span umbrella notes).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::span and re_std::extent, part of re_std's
+* <span>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/span.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SPAN_SPAN_HPP
-#define RE_STD_SPAN_SPAN_HPP 1
+#ifndef RE_STD_SPAN_HPP
+#define RE_STD_SPAN_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -33,11 +47,13 @@
 // std
 #include <cstddef>  // size_t, ptrdiff_t
 
-#include "re_std/cpp/type_traits/type_traits.hpp"            // enable_if, is_convertible, remove_cv
-#include "re_std/cpp/array/array.hpp"                        // array (for the array constructors)
-#include "re_std/cpp/iterator/reverse_iterator.hpp"          // reverse_iterator (for rbegin/rend)
+#include "../type_traits/type_traits.hpp"  // enable_if, is_convertible,
+                                           // remove_cv
+#include "../array/array.hpp"              // array (for the array constructors)
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator,
+                                             // for rbegin and rend
 
-#include "re_std/cpp/span/dynamic_extent.hpp"
+#include "./dynamic_extent.hpp"  // dynamic_extent
 
 
 // reverse-iterator factories are constexpr only where the underlying
@@ -60,9 +76,9 @@ namespace internal
 
     // span_storage
     //   struct: holds the pointer and, for the dynamic case, the size.
-    //   The fixed-extent primary template stores only the pointer; the
-    //   size is the compile-time Extent. This keeps a fixed-extent span
-    //   the size of a single pointer.
+    // The fixed-extent primary template stores only the pointer; the
+    // size is the compile-time Extent. This keeps a fixed-extent span
+    // the size of a single pointer.
     template<typename Type, std::size_t Extent>
     struct span_storage
     {
@@ -110,7 +126,7 @@ namespace internal
 
 // span
 //   class: non-owning view over Extent contiguous Type objects (or a
-//   run-time count when Extent == dynamic_extent).
+// run-time count when Extent == dynamic_extent).
 template<typename Type, std::size_t Extent = dynamic_extent>
 class span
 {
@@ -138,7 +154,7 @@ public:
 
     // span()
     //   function: default ctor. Participates only when a zero-length span
-    //   is representable (Extent == 0 or dynamic_extent), matching std.
+    // is representable (Extent == 0 or dynamic_extent), matching std.
     template<std::size_t E = Extent,
              typename re_std::enable_if<(E == dynamic_extent || E == 0),
                                        int>::type = 0>
@@ -171,7 +187,7 @@ public:
 
     // span(array<U, N>&)
     //   function: view of a re_std::array. U(*)[] must be convertible to
-    //   element_type(*)[] (the qualification-conversion rule std uses).
+    // element_type(*)[] (the qualification-conversion rule std uses).
     template<typename U, std::size_t N,
              typename re_std::enable_if<
                  (Extent == dynamic_extent || Extent == N)
@@ -300,8 +316,8 @@ public:
 
     // subspan<Offset, Count>()
     //   function: fixed-offset subview. When Count is dynamic_extent the
-    //   resulting extent is (Extent - Offset) for a fixed parent, else
-    //   dynamic_extent.
+    // resulting extent is (Extent - Offset) for a fixed parent, else
+    // dynamic_extent.
     template<std::size_t Offset, std::size_t Count = dynamic_extent>
     RE_STD_CONSTEXPR
     span<element_type,
@@ -322,7 +338,7 @@ public:
 
     // subspan(offset, count)
     //   function: dynamic subview from _offset. _count == dynamic_extent
-    //   means "to the end".
+    // means "to the end".
     RE_STD_CONSTEXPR span<element_type, dynamic_extent>
     subspan(size_type _offset,
             size_type _count = dynamic_extent) const
@@ -376,4 +392,4 @@ span(Type*, Type*) -> span<Type>;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SPAN_SPAN_HPP
+#endif  // RE_STD_SPAN_HPP

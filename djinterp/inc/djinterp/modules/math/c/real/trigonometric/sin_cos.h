@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                   sin_cos.h
+* djinterp [math]                                                      sin_cos.h
 *
 * One part of elementary.h (S436): the float and long double sine and
 * cosine (the double's are circular.h's).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                  graph_tests_fixture.c
+* djinterp [container]                                     graph_tests_fixture.c
 *
 * The graph suite's fixtures: the counting hooks, the graphs the tests build,
 * and the visitor that logs a search.

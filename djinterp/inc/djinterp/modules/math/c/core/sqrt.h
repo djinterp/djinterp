@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                      sqrt.h
+* djinterp [math]                                                         sqrt.h
 *
 * One part of elementary.h (S436): the square root, every family (core/,
 * 2026.12.05).

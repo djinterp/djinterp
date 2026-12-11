@@ -47,20 +47,34 @@
 * and the platform's int64_t below. A name dstdint.h leaves out is absent
 * here too, gated on its limit macro.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::int8_t, re_std::uint8_t, re_std::int16_t and
+* re_std::uint16_t, part of re_std's <cstdint>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdint/cstdint.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_CSTDINT_CSTDINT_HPP
-#define RE_STD_CSTDINT_CSTDINT_HPP 1
+#ifndef RE_STD_CSTDINT_HPP
+#define RE_STD_CSTDINT_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../../c/cstdint/dstdint.h"    // the typedefs and their limit macros, at every
-                          // level
+#include "../../config.hpp"           // RE_STD_* configuration
+#include "../../c/cstdint/dstdint.h"  // the typedefs and their limit macros,
+                                      // at every level
 //   dstdint.h, not <cstdint>: <cstdint> is a C++11 header, and dstdint.h is
 // re_std's own answer at every level (decision 4.7; the owner's ruling of
 // 2026.10.01) - the platform's <stdint.h> where there is one, so the types
@@ -196,4 +210,4 @@ namespace re_std
 
 }  // re_std
 
-#endif  // RE_STD_CSTDINT_CSTDINT_HPP
+#endif  // RE_STD_CSTDINT_HPP

@@ -28,11 +28,25 @@
 * It correctly handles cases where T derives from enable_shared_from_this<U>
 * via several inheritance hops.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_shared_from_this, part of re_std's
+* <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/enable_shared_from_this.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ENABLE_SHARED_FROM_THIS_HPP
@@ -43,8 +57,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/memory/weak_ptr.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr
+    #include "./weak_ptr.hpp"    // weak_ptr
 
 
 namespace re_std
@@ -60,7 +74,7 @@ class enable_shared_from_this
 private:
     mutable weak_ptr<T> m_weak_this;
 
-    // Inline friend, found by ADL when an argument's associated
+    // inline friend, found by ADL when an argument's associated
     // classes include enable_shared_from_this<T> (i.e. the pointee
     // derives from it). Templated on Y so the deducer captures the
     // most-derived static type at the call site.
@@ -74,8 +88,7 @@ private:
     {
         if (_esft && _esft->m_weak_this.expired())
         {
-            _esft->m_weak_this._sp_internal_assign(
-                const_cast<Y*>(_p), _cb);
+            _esft->m_weak_this._sp_internal_assign(const_cast<Y*>(_p), _cb);
         }
     }
 
@@ -88,13 +101,13 @@ protected:
     enable_shared_from_this(const enable_shared_from_this&) RE_STD_NOEXCEPT
         : m_weak_this()
     {
-        // Copy ctor: do NOT copy the weak_this. Each enable_shared_from_this
+        // copy ctor: do NOT copy the weak_this. Each enable_shared_from_this
         // instance starts fresh; the new shared_ptr (if any) re-installs.
     }
 
     enable_shared_from_this& operator=(const enable_shared_from_this&) RE_STD_NOEXCEPT
     {
-        // Same logic: do not propagate weak_this.
+        // same logic: do not propagate weak_this.
         return *this;
     }
 

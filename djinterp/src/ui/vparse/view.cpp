@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 view.cpp
+* djinterp [tools]                                                      view.cpp
 *
 * The workbench's view and update.
 *   The screen is one shell template with five holes - toolbar, editors, runs,

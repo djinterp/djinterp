@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_command.h
+* djinterp [net]                                                   ftp_command.h
 *
 * FTP commands: the verb vocabulary, formatting, and parsing.
 *   A table of the RFC 959 commands and their standard extensions with each
@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_command.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"                    // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_command.c.
 D_EXTERN_C_BEGIN
 
@@ -201,7 +201,7 @@ struct dj_ftp_command_line
     enum dj_ftp_command command;       // D_FTP_COMMAND_UNKNOWN if not known
     struct dj_pack_text verb;          // the verb as it was sent
     struct dj_pack_text argument;      // everything after the first space
-    bool               has_argument;  // a space followed the verb
+    bool                has_argument;  // a space followed the verb
 };
 
 
@@ -211,25 +211,52 @@ struct dj_ftp_command_line
 
 // 3.1    Vocabulary
 //------------------------------------------------------------------------------
-// Table lookups. An unknown verb is D_FTP_COMMAND_UNKNOWN, whose name is NULL
+// table lookups. An unknown verb is D_FTP_COMMAND_UNKNOWN, whose name is NULL
 // and whose argument policy is OPTIONAL; only the transfer commands (RETR,
 // STOR, STOU, APPE, LIST, NLST, MLSD) use the data connection.
+/**
+ * @brief Gives a command's verb.
+ *
+ * @param[in] _command  the command.
+ * @return the verb, static; NULL for D_FTP_COMMAND_UNKNOWN and a value out of
+ *         range.
+ */
 const char*
 d_ftp_command_name(
     enum dj_ftp_command _command
 );
 
+/**
+ * @brief Finds the command a verb names, in any case.
+ *
+ * @param[in] _verb    the verb; it need not end in NUL.
+ * @param[in] _length  its length.
+ * @return the command; D_FTP_COMMAND_UNKNOWN for a verb not in the table.
+ */
 enum dj_ftp_command
 d_ftp_command_lookup(
     const char* _verb,
     size_t      _length
 );
 
+/**
+ * @brief Gives whether a command takes an argument.
+ *
+ * @param[in] _command  the command.
+ * @return the policy; D_FTP_ARGUMENT_OPTIONAL for D_FTP_COMMAND_UNKNOWN.
+ */
 enum dj_ftp_argument_policy
 d_ftp_command_policy(
     enum dj_ftp_command _command
 );
 
+/**
+ * @brief Whether a command uses the data connection.
+ *
+ * @param[in] _command  the command.
+ * @return true for the transfer commands (RETR, STOR, STOU, APPE, LIST, NLST,
+ *         MLSD); false otherwise.
+ */
 bool
 d_ftp_command_uses_data(
     enum dj_ftp_command _command

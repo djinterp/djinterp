@@ -19,11 +19,25 @@
 * e.g. function types with cv/ref qualifiers), behavior matches the
 * compiler's natural rules.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::add_pointer and re_std::add_pointer_t, part
+* of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/add_pointer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -39,8 +53,8 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_ADD_POINTER_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./remove_reference.hpp"
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./remove_reference.hpp"  // remove_reference
 
 
 namespace re_std

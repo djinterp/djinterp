@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                file_tests_expected.cpp
+* djinterp [filesys]                                     file_tests_expected.cpp
 *
 *   XII. Expected (file_expected.hpp) - the return surface by value, where the
 * value and the reason travel together instead of through an out-parameter.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                                    lookup.h
+* djinterp [meta]                                                       lookup.h
 *
 * Finding a record in a contiguous array of records, by a key whose position
 * and width the record itself declares. Tier 0 - compiled by BOTH faces.
@@ -147,6 +147,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int64_t, uint16_t, uint32_t,
                                                 // uint64_t, UINT32_MAX
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

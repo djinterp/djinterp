@@ -23,11 +23,25 @@
 *   STD IS C++17; re_std IS C++11.  The floor is re_std::hash, needed by the
 * general bad-character table; see searcher_detail.hpp.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::boyer_moore_horspool_searcher, part of
+* re_std's <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/boyer_moore_horspool_searcher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BOYER_MOORE_HORSPOOL_SEARCHER_HPP
@@ -38,12 +52,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/pair.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./hash.hpp"
-#include "./equal_to.hpp"
-#include "./searcher_detail.hpp"
+#include "../type_traits/type_traits.hpp"   // type_traits
+#include "../utility/pair.hpp"              // pair, operator
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./hash.hpp"                       // hash
+#include "./equal_to.hpp"                   // equal_to
+#include "./searcher_detail.hpp"            // bad_char_table
 
 
 namespace re_std
@@ -75,7 +89,7 @@ public:
           m_size(pat_last - pat_first),
           m_bad(static_cast<size_t>(pat_last - pat_first), h, p)
     {
-        //   Every position EXCEPT the last: the last character's own entry
+        //   every position EXCEPT the last: the last character's own entry
         // would make the shift zero and the search would not advance.
         for (ptrdiff_t i = 0; i + 1 < m_size; ++i)
         {
@@ -104,7 +118,8 @@ public:
                 return pair<RandomIt2, RandomIt2>(first + pos,
                                                     first + pos + m);
             }
-            //   Shift on the LAST window character, not the mismatch.
+
+            //   shift on the LAST window character, not the mismatch.
             const ptrdiff_t occ   = m_bad.get(first[pos + m - 1]);
             const ptrdiff_t shift = m - 1 - occ;
             pos += (shift > 0 ? shift : 1);

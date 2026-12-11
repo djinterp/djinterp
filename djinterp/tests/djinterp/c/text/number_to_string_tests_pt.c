@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                 number_to_string_tests_pt.c
+* djinterp [text]                                    number_to_string_tests_pt.c
 *
 * The number_to_string suite's Portuguese block: number_to_string_pt.h's
 * cardinals, ordinals and abbreviated ordinals, each a table of values, flags

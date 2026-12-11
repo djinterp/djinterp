@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_pack.c
+* djinterp [desc]                                                    desc_pack.c
 *
 *   Packs (desc_pack.h): a pack's text held to its specs by readers made from
 * them, its header and parts read, its words, messages and corpus kept, its

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_transfer.c
+* djinterp [net]                                                  ftp_transfer.c
 *
 * Implementation of the transfer handling declared in ftp_transfer.h.
 *   TYPE composition and parsing, the STRU and MODE codes, and the CR LF
@@ -9,7 +9,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_transfer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_transfer.h"  // corresponding header
 // std
@@ -86,7 +86,8 @@ d_ftp_type_format(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
+    char text[D_FTP_TYPE_ARGUMENT_SIZE] = { 0 };
+
     struct dj_ftp_buffer local = { text, sizeof(text), 0u };
     enum dj_ftp_error    error = D_FTP_OK;
 
@@ -245,7 +246,7 @@ d_ftp_type_parse(
         return D_FTP_ERROR_MALFORMED;
     }
 
-    const char        code  = d_net_ascii_lower(text.data[0]);
+    const char         code  = d_net_ascii_lower(text.data[0]);
     struct dj_ftp_type type  = { D_FTP_TYPE_IMAGE, D_FTP_FORMAT_NONE, 8u };
     enum dj_ftp_error  error = D_FTP_ERROR_UNSUPPORTED;
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                       ftps.c
+* djinterp [net]                                                          ftps.c
 *
 * Implementation of the FTPS client declared in ftps.h: the TLS layer the
 * FTP client runs its connections through, and the setup that gives it one.

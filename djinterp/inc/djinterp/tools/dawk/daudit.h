@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudit.h
+* djinterp [tools]                                                      daudit.h
 *
 * Repair audit:
 *   Every repair states what it claims to change, and this file checks the
@@ -13,11 +13,29 @@
 * become caught them.  That audit was a script run by hand afterwards.  This
 * is the same audit as a gate the fixer cannot pass without.
 *
+* HOW TO USE
+* ----------
+*   A fixer states what a repair claims to change, as a dj_audit_claim, and asks
+* before it writes the line:
+*     if (!d_audit_verify(before, after, &claim, &reason))
+*     {
+*         // refused: the repair is not written; reason says why
+*     }
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; each claim names its own
+* kind.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/daudit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -69,7 +87,7 @@ enum dj_audit_kind
 // line on disk is what catches a node whose geometry has gone stale.
 struct dj_audit_claim
 {
-    enum dj_audit_kind  kind;
+    enum dj_audit_kind kind;
     size_t             head;      // 0-based start of the run
     size_t             run;       // its length on the line before
     const char*        expect;    // what the run should read; NULL to skip
@@ -77,7 +95,8 @@ struct dj_audit_claim
     size_t             head2;     // SWAP: the second run
     size_t             run2;
     const char*        expect2;
-    bool               replaces;  // INSERT: discards a single-word block comment
+
+    bool replaces;  // INSERT: discards a single-word block comment
 };
 
 
@@ -87,7 +106,20 @@ struct dj_audit_claim
 
 // 2.1    Verification
 //------------------------------------------------------------------------------
-bool d_audit_verify(
+/**
+ * @brief Checks a repair against what it claims to have done: the line before
+ *        it, the line after it, and the claim must agree.
+ *
+ * @param[in]  _before      the line before the repair.
+ * @param[in]  _after       the line after it.
+ * @param[in]  _claim       what the repair claims: its kind, the run it changed
+ *                          and what that run held.
+ * @param[out] _out_reason  receives why the repair was refused, or NULL when it
+ *                          was accepted; may be NULL.
+ * @return true when the repair did only what it claims; false otherwise.
+ */
+bool
+d_audit_verify(
     const char*                  _before,
     const char*                  _after,
     const struct dj_audit_claim* _claim,

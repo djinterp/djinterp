@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                       postgres_tests_runner.c
+* djinterp [db]                                          postgres_tests_runner.c
 *
 * The runner for modules/db/c/postgres's suite, the layer against a PostgreSQL
 * server: options, then the suite's one section, d_tests_postgres, which opens

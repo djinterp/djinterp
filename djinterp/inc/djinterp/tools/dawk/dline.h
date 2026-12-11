@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dline.h
+* djinterp [tools]                                                       dline.h
 *
 * Text-layer extension: the file as lines, before any language reads it.
 *   Emits one `text` node beneath a file node, carrying the facts that are
@@ -12,11 +12,25 @@
 * line of 81 characters carries `length=81`, and whether that is too long is
 * the sheet's to say, so the limit and its exemptions live in one place.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on every file it reads, so a sheet can test any file's text,
+* whatever its language; text already in memory takes d_line_build_text:
+*     d_line_build(tree, file, path);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dline.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -40,7 +54,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  OPERATIONS
 //==============================================================================
-// The `text` node carries `bom`, `eol` (`lf`, `crlf`, `mixed` or `none`),
+// the `text` node carries `bom`, `eol` (`lf`, `crlf`, `mixed` or `none`),
 // `final-newlines` (terminators the file ends with: 0 when its last line has
 // none, 2 or more when blank lines follow the last) and `generated`.  Each
 // `line` carries `length` (code points, the terminator excluded, a malformed
@@ -59,11 +73,13 @@ TABLE OF CONTENTS
  * @return the `text` node, or `D_DSS_NO_INDEX` when the file could not be
  *         read or the tree refused a node.
  */
-uint32_t d_line_build(
+uint32_t
+d_line_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path
 );
+
 /**
  * @brief Builds the text layer of text already in memory.
  *
@@ -76,7 +92,8 @@ uint32_t d_line_build(
  * @return the `text` node, or `D_DSS_NO_INDEX` when the tree refused a node
  *         or the line index could not be allocated.
  */
-uint32_t d_line_build_text(
+uint32_t
+d_line_build_text(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _text,

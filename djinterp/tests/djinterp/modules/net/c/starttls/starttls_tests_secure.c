@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                      starttls_tests_secure.c
+* djinterp [net]                                         starttls_tests_secure.c
 *
 * Tests of a STARTTLS session once it is secure, against a
 * scripted peer and the TLS kernel's toy engine: how each way its connection
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests_secure.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -27,22 +27,25 @@
 // cause, and the session's detail.
 struct dj_tests_starttls_breakage
 {
-    const char*           name;     // the assertion's message
-    bool                  lies;     // the peer's reads claim too much
-    bool                  refuses;  // its writes fail from now on
-    bool                  resets;   // as a reset connection's would
+    const char*            name;     // the assertion's message
+    bool                   lies;     // the peer's reads claim too much
+    bool                   refuses;  // its writes fail from now on
+    bool                   resets;   // as a reset connection's would
     enum dj_tls_error      record;   // what the toy says of records
-    char                  call;     // the call that meets it
+    char                   call;     // the call that meets it
     enum dj_starttls_error status;   // what the call reports
     enum dj_net_error      cause;    // the connection's error kept
-    const char*           detail;   // the session's detail
+    const char*            detail;   // the session's detail
 };
 
-/*
-d_tests_starttls_secure_client
-  Opens `_fixture` for a client that upgrades at once, as implicit TLS does,
-and `_session` over it; true if the session is secure.
-*/
+/**
+ * @brief Opens `_fixture` for a client that upgrades at once, as implicit TLS
+ *        does, and `_session` over it; true if the session is secure.
+ *
+ * @param[out] _session  the session.
+ * @param[out] _fixture  the fixture.
+ * @return true when the session is secure; false otherwise.
+ */
 static
 bool
 d_tests_starttls_secure_client(
@@ -62,10 +65,13 @@ d_tests_starttls_secure_client(
              (d_starttls_upgrade(_session) == D_STARTTLS_OK) );
 }
 
-/*
-d_tests_starttls_meets
-  Makes the call `_case` names on `_session`.
-*/
+/**
+ * @brief Makes the call `_case` names on `_session`.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _case     the case.
+ * @return the call's result.
+ */
 static
 enum dj_starttls_error
 d_tests_starttls_meets(
@@ -93,12 +99,15 @@ d_tests_starttls_meets(
     return d_starttls_close(_session);
 }
 
-/*
-d_tests_starttls_breaks
-  Opens a secure client, breaks it as `_case` says, and makes the call the
-case names. True if the call reported what the case expects, kept its cause
-and detail, and left the session failed - or closed, after a close.
-*/
+/**
+ * @brief Opens a secure client, breaks it as `_case` says, and makes the call
+ *        the case names.
+ *
+ * @param[in] _case  the case.
+ * @return true when the call reported what the case expects, kept its cause and
+ *         detail, and left the session failed - or closed, after a close; false
+ *         otherwise.
+ */
 static
 bool
 d_tests_starttls_breaks(
@@ -204,12 +213,16 @@ d_tests_starttls_secure_failures(
     return result;
 }
 
-/*
-d_tests_starttls_optional_server
-  Opens `_fixture` for a server whose context asks for a client certificate
-without requiring one, with a client that sends the toy hello and presents
-none, and `_session` over it, upgraded; true if the session is secure.
-*/
+/**
+ * @brief Opens `_fixture` for a server whose context asks for a client
+ *        certificate without requiring one, with a client that sends the toy
+ *        hello and presents none, and `_session` over it, upgraded; true if the
+ *        session is secure.
+ *
+ * @param[out] _session  the session.
+ * @param[out] _fixture  the fixture.
+ * @return true when the server is secure; false otherwise.
+ */
 static
 bool
 d_tests_starttls_optional_server(
@@ -254,8 +267,8 @@ d_tests_starttls_optional_client(
     struct dj_test_suite* _suite
 )
 {
-    const char* const               TEST    = "optional client certificate";
-    const uint32_t                  NONE    =
+    const char* const                TEST    = "optional client certificate";
+    const uint32_t                   NONE    =
         (uint32_t)(D_TLS_VERIFY_FLAG_NO_CERTIFICATE |
                    D_TLS_VERIFY_FLAG_NOT_PERFORMED);
     struct dj_starttls_session       session =
@@ -264,9 +277,9 @@ d_tests_starttls_optional_client(
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
     struct dj_tls_info               info    = { .verify = 0u };
-    const char*                     line    = NULL;
-    size_t                          length  = 0;
-    bool                            result  = true;
+    const char*                      line    = NULL;
+    size_t                           length  = 0;
+    bool                             result  = true;
 
     const bool upgraded =
         ( (d_tests_starttls_optional_server(&session,

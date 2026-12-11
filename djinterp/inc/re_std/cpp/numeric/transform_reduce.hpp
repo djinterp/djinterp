@@ -17,11 +17,25 @@
 *
 * added in std C++17.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::transform_reduce, part of re_std's
+* <numeric>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/transform_reduce.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_TRANSFORM_REDUCE_HPP
@@ -32,13 +46,13 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std
 {
 
-// Two-range, custom ops.
+// two-range, custom ops.
 template<typename InputIt1, typename InputIt2, typename T,
          typename BinReduceOp, typename BinTransformOp>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce
@@ -59,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
     return _init;
 }
 
-// Two-range, default ops (+ and *).
+// two-range, default ops (+ and *).
 template<typename InputIt1, typename InputIt2, typename T>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce
 (
@@ -76,7 +90,7 @@ RE_STD_CONSTEXPR_CPP14 T transform_reduce
     return _init;
 }
 
-// Single-range, custom ops.
+// single-range, custom ops.
 template<typename InputIt, typename T,
          typename BinReduceOp, typename UnaryTransformOp>
 RE_STD_CONSTEXPR_CPP14 T transform_reduce

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                            net_url_resolve.c
+* djinterp [net]                                               net_url_resolve.c
 *
 * URLs resolved and normalized: net_url.h's section 3.
 *   Resolution is RFC 3986's strict algorithm (5.2): the target's components
@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -51,11 +51,14 @@ static const struct dj_net_url_dot_rule DOT_RULES[] =
     { "..",   2u, true,  0u, false }
 };
 
-/*
-d_net_url_last_slash
-  Where the output shrinks to when step C drops its last segment: the
-position of the output's last '/', or its start.
-*/
+/**
+ * @brief Gives where the output shrinks to when remove_dot_segments' step C
+ *        drops its last segment.
+ *
+ * @param[in] _path  the path being rewritten.
+ * @param[in] _out   the output's length.
+ * @return the position of the output's last '/', or its start.
+ */
 static
 size_t
 d_net_url_last_slash(
@@ -76,10 +79,14 @@ d_net_url_last_slash(
                     : 0u;
 }
 
-/*
-d_net_url_dot_rule_at
-  The first of DOT_RULES matching the input at _in, or NULL for step E.
-*/
+/**
+ * @brief Finds the first of DOT_RULES matching the input at a position.
+ *
+ * @param[in] _path  the path.
+ * @param[in] _in    the input's position.
+ * @param[in] _end   the path's end.
+ * @return the rule; NULL for step E.
+ */
 static
 const struct dj_net_url_dot_rule*
 d_net_url_dot_rule_at(
@@ -109,13 +116,18 @@ d_net_url_dot_rule_at(
     return NULL;
 }
 
-/*
-d_net_url_remove_dots
-  RFC 3986's remove_dot_segments (5.2.4), in place: input is read at _in and
-output written at out, and out never passes _in, since every step either
-consumes input or moves a segment forward. A rule keeping a '/' rewrites
-the byte it leaves as the next input so. Returns the new length.
-*/
+/**
+ * @brief Removes a path's dot segments in place: RFC 3986's remove_dot_segments
+ *        (5.2.4).
+ *
+ * @param[in,out] _path    the path.
+ * @param[in]     _length  its length.
+ * @return the new length.
+ *
+ * Input is read at `_in` and output written at `out`, and `out` never passes
+ * `_in`, since every step either consumes input or moves a segment forward. A
+ * rule keeping a '/' rewrites the byte it leaves as the next input so.
+ */
 static
 size_t
 d_net_url_remove_dots(
@@ -171,11 +183,13 @@ d_net_url_remove_dots(
     return out;
 }
 
-/*
-d_net_url_drop_dots
-  Removes dot segments from the path written since _start, when everything
-written so far fit; otherwise the length stays an upper bound.
-*/
+/**
+ * @brief Removes dot segments from the path written since a position.
+ *
+ * @param[in,out] _writer  the writer; when what it wrote did not all fit, its
+ *                         length stays an upper bound.
+ * @param[in]     _start   where the path began.
+ */
 static
 void
 d_net_url_drop_dots(
@@ -195,12 +209,16 @@ d_net_url_drop_dots(
     return;
 }
 
-/*
-d_net_url_merge
-  RFC 3986's merge (5.2.3): the base path up to and including its last
-'/', or "/" when the base has an authority and no path, then the
-reference's path.
-*/
+/**
+ * @brief Writes RFC 3986's merge (5.2.3) of a base's path and a reference's.
+ *
+ * @param[in,out] _writer     the writer.
+ * @param[in]     _base       the base.
+ * @param[in]     _reference  the reference.
+ *
+ * The base path up to and including its last '/', or "/" when the base has an
+ * authority and no path, then the reference's path.
+ */
 static
 void
 d_net_url_merge(
@@ -239,12 +257,17 @@ d_net_url_merge(
     return;
 }
 
-/*
-d_net_url_resolve_path
-  The target's path (5.2.2): the reference's own, the base's untouched when
-the reference has none, or the two merged; all but the base's untouched
-path lose their dot segments.
-*/
+/**
+ * @brief Writes the target's path (RFC 3986, 5.2.2).
+ *
+ * @param[in,out] _writer         the writer.
+ * @param[in]     _base           the base.
+ * @param[in]     _reference      the reference.
+ * @param[in]     _own_authority  whether the reference has its own authority.
+ *
+ * The reference's own path, the base's untouched when the reference has none,
+ * or the two merged; all but the base's untouched path lose their dot segments.
+ */
 static
 void
 d_net_url_resolve_path(
@@ -325,14 +348,15 @@ d_net_url_resolve(
     struct dj_net_url_writer out           = { _buffer,
                                               _capacity,
                                               0u };
-    const bool              own_scheme    = (_reference->scheme.length > 0u);
-    const bool              own_authority = ( (own_scheme) ||
-                                              (_reference->has_authority) );
+    const bool               own_scheme    = (_reference->scheme.length > 0u);
+    const bool               own_authority = ( (own_scheme) ||
+                                               (_reference->has_authority) );
     const struct dj_net_url* authority     = (own_authority) ? _reference
                                                             : _base;
-    const bool              own_query     = ( (own_authority)                 ||
-                                              (_reference->path.length > 0u) ||
-                                              (_reference->has_query) );
+
+    const bool own_query = ( (own_authority)                 ||
+                             (_reference->path.length > 0u) ||
+                             (_reference->has_query) );
 
     d_net_url_put(&out,
                   (own_scheme) ? _reference->scheme
@@ -360,12 +384,17 @@ d_net_url_resolve(
                             _length);
 }
 
-/*
-d_net_url_put_normal
-  Appends a component with its escapes normalized (6.2.2.1 and 6.2.2.2):
-an escaped unreserved character decoded, every other escape's hex
-uppercased; letters are lowercased when _lower is set, decoded ones too.
-*/
+/**
+ * @brief Appends a component with its escapes normalized (RFC 3986, 6.2.2.1 and
+ *        6.2.2.2).
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _text    the component.
+ * @param[in]     _lower   whether letters are lowercased, decoded ones too.
+ *
+ * An escaped unreserved character is decoded, and every other escape's hex put
+ * in capitals.
+ */
 static
 void
 d_net_url_put_normal(
@@ -409,12 +438,15 @@ d_net_url_put_normal(
     return;
 }
 
-/*
-d_net_url_put_normal_host
-  A host lowercased and its escapes normalized; an IPv6 zone keeps its
-case, since interface names can depend on it, and IPvFuture text is left
-as written.
-*/
+/**
+ * @brief Appends a host lowercased, its escapes normalized.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _url     the reference whose host it is.
+ *
+ * An IPv6 zone keeps its case, since interface names can depend on it, and
+ * IPvFuture text is left as written.
+ */
 static
 void
 d_net_url_put_normal_host(
@@ -451,12 +483,15 @@ d_net_url_put_normal_host(
     return;
 }
 
-/*
-d_net_url_put_normal_authority
-  The authority normalized: userinfo's escapes, the host lowercased, and a
-port that is empty or the scheme's default dropped (6.2.3), leading zeros
-with it.
-*/
+/**
+ * @brief Appends an authority normalized (RFC 3986, 6.2.3).
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _url     the reference.
+ *
+ * Userinfo's escapes are normalized and the host lowercased; a port that is
+ * empty or the scheme's default is dropped, leading zeros with it.
+ */
 static
 void
 d_net_url_put_normal_authority(
@@ -513,11 +548,13 @@ d_net_url_put_normal_authority(
     return;
 }
 
-/*
-d_net_url_put_normal_tail
-  '?' and the query, '#' and the fragment, each when present, their
-escapes normalized.
-*/
+/**
+ * @brief Appends '?' and a query, then '#' and a fragment, each when present,
+ *        their escapes normalized.
+ *
+ * @param[in,out] _writer  the writer.
+ * @param[in]     _url     the reference.
+ */
 static
 void
 d_net_url_put_normal_tail(

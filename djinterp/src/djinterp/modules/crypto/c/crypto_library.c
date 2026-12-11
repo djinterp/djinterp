@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                          crypto_library.c
+* djinterp [crypto]                                             crypto_library.c
 *
 *   The system tools' table, and the way their libraries are opened
 * (crypto_internal.h, 2.1 and 2.2). The table lists every tool the module

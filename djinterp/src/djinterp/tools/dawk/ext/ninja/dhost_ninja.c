@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              dhost_ninja.c
+* djinterp [tools]                                                 dhost_ninja.c
 *
 * Definitions for the declarations in dhost_ninja.h.
 *   Each file open is a dninja document, and each build loaded a dninja_eval
@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dhost_ninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dhost_ninja.h"  // corresponding header
 // std
@@ -41,16 +41,16 @@
 struct dj_host_ninja
 {
     struct dj_ninja_doc**   files;
-    size_t                 file_count;
-    size_t                 file_capacity;
+    size_t                  file_count;
+    size_t                  file_capacity;
     struct dj_ninja_graph** graphs;
-    size_t                 graph_count;
-    size_t                 graph_capacity;
-    char                   error[768];
+    size_t                  graph_count;
+    size_t                  graph_capacity;
+    char                    error[768];
 };
 
 // 1.1.2
-// d_internal_lines
+// dj_internal_lines
 //   struct: lines being joined, in an array that grows.
 struct dj_internal_lines
 {
@@ -66,21 +66,33 @@ struct dj_internal_lines
 // 2.  HELPERS
 //==============================================================================
 
-/*
-d_internal_text, d_internal_index
-  An argument's text, and an argument as an index from 1: a value below 1,
-or not a number, is 0.
-*/
+/**
+ * @brief An argument's text.
+ *
+ * @param[in] _value  the argument.
+ * @return the text; "" for none.
+ */
 static
-const char* d_internal_text(
+const char*
+d_internal_text(
     struct dj_awk_value* _value
 )
 {
-    return d_awk_value_text(_value, NULL, NULL);
+    return d_awk_value_text(_value,
+                            NULL,
+                            NULL);
 }
 
+/**
+ * @brief An argument as an index from 1: a value below 1, or not a number, is
+ *        0.
+ *
+ * @param[in] _value  the argument.
+ * @return the index; 0 for one that names nothing.
+ */
 static
-size_t d_internal_index(
+size_t
+d_internal_index(
     struct dj_awk_value* _value
 )
 {
@@ -95,36 +107,50 @@ size_t d_internal_index(
     return (number < 4294967296.0) ? (size_t)number : 0u;
 }
 
-/*
-d_internal_copy_arg
-  An argument's text, copied, as the next argument's may be read over it.
-*/
+/**
+ * @brief An argument's text, copied, as the next argument's may be read over
+ *        it.
+ *
+ * @param[in] _value  the argument.
+ * @return the copy, for the caller to free; NULL when memory runs out.
+ */
 static
-char* d_internal_copy_arg(
+char*
+d_internal_copy_arg(
     struct dj_awk_value* _value
 )
 {
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(_value, NULL, &length);
+    const char* const text   = d_awk_value_text(_value,
+                                                NULL,
+                                                &length);
     char* const       copy   = malloc(length + 1u);
 
     // a copy that cannot be made is NULL
     if (copy)
     {
-        memcpy(copy, text, length);
+        memcpy(copy,
+               text,
+               length);
         copy[length] = '\0';
     }
 
     return copy;
 }
 
-/*
-d_internal_fail
-  Gives -1 for a failure a program can recover from, ninja_error() saying
-why.
-*/
+/**
+ * @brief Gives -1 for a failure a program can recover from, ninja_error()
+ *        saying why.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives -1.
+ * @param[in]     _why   why, as ninja_error() gives it.
+ * @return true, always: the failure is the program's to see, not a runtime
+ *         error.
+ */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     const char*           _why
@@ -133,26 +159,34 @@ bool d_internal_fail(
     // a reason already given stays; another is copied
     if (_why != _host->error)
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "%s",
-                       ( (_why) && (_why[0] != '\0') ) ? _why : "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "%s",
+                       ( (_why)            &&
+                         (_why[0] != '\0') ) ? _why : "failed");
     }
     else if (_host->error[0] == '\0')
     {
-        (void)snprintf(_host->error, sizeof(_host->error), "failed");
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "failed");
     }
 
-    d_awk_value_set_number(_out, -1.0);
+    d_awk_value_set_number(_out,
+                           -1.0);
 
     return true;
 }
 
-/*
-d_internal_clear
-  Clears the last failure, as each call but ninja_error() does first, so
-that ninja_error() is "" after a call that did not fail.
-*/
+/**
+ * @brief Clears the last failure, as each call but ninja_error() does first, so
+ *        that ninja_error() is "" after a call that did not fail.
+ *
+ * @param[in,out] _user  the caller's data, as it was given.
+ */
 static
-void d_internal_clear(
+void
+d_internal_clear(
     void* _user
 )
 {
@@ -163,48 +197,79 @@ void d_internal_clear(
     return;
 }
 
-/*
-d_internal_set_text, d_internal_set_input, d_internal_set_number
-  Gives a string; text of a file, which compares as a number when it looks
-like one, as a field does; or a number.
-*/
+/**
+ * @brief Gives a string.
+ *
+ * @param[out] _out   receives the string.
+ * @param[in]  _text  the text.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_set_text(
+bool
+d_internal_set_text(
     struct dj_awk_value* _out,
     const char*          _text
 )
 {
-    return d_awk_value_set_string(_out, (_text) ? _text : "",
+    return d_awk_value_set_string(_out,
+                                  (_text) ? _text : "",
                                   (_text) ? strlen(_text) : 0u);
 }
 
+/**
+ * @brief Gives text of the file, which compares as a number when it looks like
+ *        one, as a field does.
+ *
+ * @param[out] _out     receives the text.
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_set_input(
+bool
+d_internal_set_input(
     struct dj_awk_value* _out,
     const char*          _text,
     size_t               _length
 )
 {
-    return d_awk_value_set_input(_out, _text, _length);
+    return d_awk_value_set_input(_out,
+                                 _text,
+                                 _length);
 }
 
+/**
+ * @brief Gives a number.
+ *
+ * @param[out] _out     receives the number.
+ * @param[in]  _number  the number.
+ * @return true, always.
+ */
 static
-bool d_internal_set_number(
+bool
+d_internal_set_number(
     struct dj_awk_value* _out,
     double               _number
 )
 {
-    d_awk_value_set_number(_out, _number);
+    d_awk_value_set_number(_out,
+                           _number);
 
     return true;
 }
 
-/*
-d_internal_set_owned
-  Gives a text made for the caller, and frees it; -1 for one not made.
-*/
+/**
+ * @brief Gives a text made for the caller, and frees it; -1 for one not made.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the text, or -1.
+ * @param[in,out] _text  the text, taken: freed.
+ * @param[in]     _why   why, when there is no text.
+ * @return true, always.
+ */
 static
-bool d_internal_set_owned(
+bool
+d_internal_set_owned(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     char*                 _text,
@@ -214,22 +279,31 @@ bool d_internal_set_owned(
     // a text that could not be made
     if (!_text)
     {
-        return d_internal_fail(_host, _out, _why);
+        return d_internal_fail(_host,
+                               _out,
+                               _why);
     }
 
-    const bool set = d_internal_set_input(_out, _text, strlen(_text));
+    const bool set = d_internal_set_input(_out,
+                                          _text,
+                                          strlen(_text));
 
     free(_text);
 
     return set;
 }
 
-/*
-d_internal_field
-  A field's place among a table of names; `_count` for none.
-*/
+/**
+ * @brief A field's place among a table of names; `_count` for none.
+ *
+ * @param[in] _field  the field's name.
+ * @param[in] _names  the table's names.
+ * @param[in] _count  how many there are.
+ * @return the field's place; `_count` for none.
+ */
 static
-size_t d_internal_field(
+size_t
+d_internal_field(
     const char*        _field,
     const char* const* _names,
     size_t             _count
@@ -239,7 +313,8 @@ size_t d_internal_field(
     for (size_t at = 0u; at < _count; ++at)
     {
         // the field's
-        if (strcmp(_field, _names[at]) == 0)
+        if (strcmp(_field,
+                   _names[at]) == 0)
         {
             return at;
         }
@@ -248,30 +323,43 @@ size_t d_internal_field(
     return _count;
 }
 
-/*
-d_internal_unknown_field
-  Gives "" for a field not known, ninja_error() saying so.
-*/
+/**
+ * @brief Gives "" for a field not known, ninja_error() saying so.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives "".
+ * @param[in]     _field  the field's name.
+ * @return true, always.
+ */
 static
-bool d_internal_unknown_field(
+bool
+d_internal_unknown_field(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     const char*           _field
 )
 {
-    (void)snprintf(_host->error, sizeof(_host->error), "no field %s",
+    (void)snprintf(_host->error,
+                   sizeof(_host->error),
+                   "no field %s",
                    _field);
 
-    return d_awk_value_set_string(_out, "", 0u);
+    return d_awk_value_set_string(_out,
+                                  "",
+                                  0u);
 }
 
-/*
-d_internal_add_line
-  Adds an item to lines being joined, a line ending before all but the
-first.
-*/
+/**
+ * @brief Adds an item to lines being joined, a line ending before all but the
+ *        first.
+ *
+ * @param[in,out] _lines   the lines being joined; failed when memory runs out.
+ * @param[in]     _text    the item.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ */
 static
-void d_internal_add_line(
+void
+d_internal_add_line(
     struct dj_internal_lines* _lines,
     const char*               _text,
     size_t                    _length
@@ -296,7 +384,8 @@ void d_internal_add_line(
             wanted *= 2u;
         }
 
-        char* const grown = realloc(_lines->text, wanted);
+        char* const grown = realloc(_lines->text,
+                                    wanted);
 
         // memory that ran out fails the list
         if (!grown)
@@ -316,7 +405,9 @@ void d_internal_add_line(
         _lines->text[_lines->length++] = '\n';
     }
 
-    memcpy(&_lines->text[_lines->length], _text, _length);
+    memcpy(&_lines->text[_lines->length],
+           _text,
+           _length);
     _lines->length               += _length;
     _lines->text[_lines->length]  = '\0';
     _lines->count++;
@@ -324,12 +415,17 @@ void d_internal_add_line(
     return;
 }
 
-/*
-d_internal_give_lines
-  Gives the lines joined, and frees them.
-*/
+/**
+ * @brief Gives the lines joined, and frees them.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[out]    _out    receives the lines, or -1.
+ * @param[in,out] _lines  the lines; freed.
+ * @return true, always.
+ */
 static
-bool d_internal_give_lines(
+bool
+d_internal_give_lines(
     struct dj_host_ninja*     _host,
     struct dj_awk_value*      _out,
     struct dj_internal_lines* _lines
@@ -340,7 +436,9 @@ bool d_internal_give_lines(
     {
         free(_lines->text);
 
-        return d_internal_fail(_host, _out, "out of memory");
+        return d_internal_fail(_host,
+                               _out,
+                               "out of memory");
     }
 
     const bool set = d_awk_value_set_string(_out,
@@ -353,12 +451,15 @@ bool d_internal_give_lines(
     return set;
 }
 
-/*
-d_internal_section
-  A section by its name, or -1 for a name none has.
-*/
+/**
+ * @brief A section by its name, or -1 for a name none has.
+ *
+ * @param[in] _name  the section's name.
+ * @return the section; -1 for a name none has.
+ */
 static
-int d_internal_section(
+int
+d_internal_section(
     const char* _name
 )
 {
@@ -367,8 +468,10 @@ int d_internal_section(
         "output", "implicit_output", "input", "implicit", "order_only",
         "validation", "target", "file"
     };
-    const size_t             count = sizeof(names) / sizeof(names[0]);
-    const size_t             found = d_internal_field(_name, names, count);
+    const size_t             count   = sizeof(names) / sizeof(names[0]);
+    const size_t             found   = d_internal_field(_name,
+                                                        names,
+                                                        count);
 
     return (found < count) ? (int)found : -1;
 }
@@ -378,12 +481,17 @@ int d_internal_section(
 // 3.  FILES
 //==============================================================================
 
-/*
-d_internal_file
-  The file a handle names, or NULL, ninja_error() saying why.
-*/
+/**
+ * @brief The file a handle names, or NULL, ninja_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @return the file; NULL, ninja_error() saying why, for a handle that names
+ *         none.
+ */
 static
-struct dj_ninja_doc* d_internal_file(
+struct dj_ninja_doc*
+d_internal_file(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _handle
 )
@@ -395,8 +503,10 @@ struct dj_ninja_doc* d_internal_file(
          (handle > _host->file_count) ||
          (!_host->files[handle - 1u]) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "no file has the handle %s", d_internal_text(_handle));
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "no file has the handle %s",
+                       d_internal_text(_handle));
 
         return NULL;
     }
@@ -404,12 +514,18 @@ struct dj_ninja_doc* d_internal_file(
     return _host->files[handle - 1u];
 }
 
-/*
-d_internal_add_file
-  Keeps a file, and gives its handle.
-*/
+/**
+ * @brief Keeps a file, and gives its handle.
+ *
+ * @param[in,out] _host  the extension's state.
+ * @param[out]    _out   receives the file's handle, or -1 when it cannot be
+ *                       kept, ninja_error() saying why.
+ * @param[in,out] _doc   the document, taken: freed when it cannot be kept.
+ * @return true, always.
+ */
 static
-bool d_internal_add_file(
+bool
+d_internal_add_file(
     struct dj_host_ninja* _host,
     struct dj_awk_value*  _out,
     struct dj_ninja_doc*  _doc
@@ -418,17 +534,19 @@ bool d_internal_add_file(
     // room for one more
     if (_host->file_count >= _host->file_capacity)
     {
-        const size_t         wanted = (_host->file_capacity > 0u)
-                                          ? (_host->file_capacity * 2u) : 8u;
+        const size_t          wanted = (_host->file_capacity > 0u)
+                                           ? (_host->file_capacity * 2u) : 8u;
         struct dj_ninja_doc** grown  = realloc(_host->files,
-                                              wanted * sizeof(*grown));
+                                               wanted * sizeof(*grown));
 
         // a file that cannot be kept is freed, and the handle not given
         if (!grown)
         {
             d_ninja_doc_free(_doc);
 
-            return d_internal_fail(_host, _out, "out of memory");
+            return d_internal_fail(_host,
+                                   _out,
+                                   "out of memory");
         }
 
         _host->files         = grown;
@@ -437,14 +555,29 @@ bool d_internal_add_file(
 
     _host->files[_host->file_count++] = _doc;
 
-    return d_internal_set_number(_out, (double)_host->file_count);
+    return d_internal_set_number(_out,
+                                 (double)_host->file_count);
 }
 
-/*
-ninja_open(path), ninja_new(path[, text])
-*/
+/**
+ * @brief ninja_open(path): a file from disk: its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_open(
+bool
+d_internal_ninja_open(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -455,27 +588,50 @@ bool d_internal_ninja_open(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    char                        why[512] = {0};
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     struct dj_ninja_doc* const doc = d_ninja_doc_read(d_internal_text(_args[0]),
-                                                     why, sizeof(why));
+                                                      why,
+                                                      sizeof(why));
 
     // why it did not read
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_add_file(host, _out, doc);
+    return d_internal_add_file(host,
+                               _out,
+                               doc);
 }
 
+/**
+ * @brief ninja_new(path[, text]): a file not yet on disk, of the text: its
+ *        handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_new(
+bool
+d_internal_ninja_new(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -486,9 +642,9 @@ bool d_internal_ninja_new(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    char* const                path = d_internal_copy_arg(_args[0]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    char* const                 path     = d_internal_copy_arg(_args[0]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -496,33 +652,58 @@ bool d_internal_ninja_new(
     // a path that could not be copied
     if (!path)
     {
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    size_t                    length = 0;
-    const char* const         text   = (_count > 1u)
-                                           ? d_awk_value_text(_args[1], NULL,
-                                                              &length)
-                                           : "";
-    struct dj_ninja_doc* const doc    = d_ninja_doc_make(path, text, length,
-                                                        why, sizeof(why));
+    size_t                     length = 0;
+    const char* const          text   = (_count > 1u)
+                                            ? d_awk_value_text(_args[1],
+                                                               NULL,
+                                                               &length)
+                                            : "";
+    struct dj_ninja_doc* const doc    = d_ninja_doc_make(path,
+                                                         text,
+                                                         length,
+                                                         why,
+                                                         sizeof(why));
 
     free(path);
 
     // why it could not be made
     if (!doc)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
-    return d_internal_add_file(host, _out, doc);
+    return d_internal_add_file(host,
+                               _out,
+                               doc);
 }
 
-/*
-ninja_save(f[, path]), ninja_close(f), ninja_error()
-*/
+/**
+ * @brief ninja_save(f[, path]): saves a file: 1 written, 0 unchanged, -1
+ *        failed.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_save(
+bool
+d_internal_ninja_save(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -533,9 +714,10 @@ bool d_internal_ninja_save(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host = _user;
-    struct dj_ninja_doc* const  doc  = d_internal_file(host, _args[0]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_doc* const  doc      = d_internal_file(host,
+                                                           _args[0]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
@@ -543,28 +725,50 @@ bool d_internal_ninja_save(
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const enum dj_ninja_saved saved = d_ninja_doc_save(
-                                         doc,
-                                         (_count > 1u)
-                                             ? d_internal_text(_args[1])
-                                             : NULL,
-                                         why, sizeof(why));
+        doc,
+        (_count > 1u)
+            ? d_internal_text(_args[1])
+            : NULL,
+        why,
+        sizeof(why));
 
     // why it could not be written
     if (saved == D_NINJA_SAVE_FAILED)
     {
-        return d_internal_fail(host, _out, why);
+        return d_internal_fail(host,
+                               _out,
+                               why);
     }
 
     return d_internal_set_number(_out,
                                  (saved == D_NINJA_SAVE_WRITTEN) ? 1.0 : 0.0);
 }
 
+/**
+ * @brief ninja_close(f): closes a file: 1, or 0 for no file.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_close(
+bool
+d_internal_ninja_close(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -576,7 +780,7 @@ bool d_internal_ninja_close(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const host   = _user;
-    const size_t               handle = d_internal_index(_args[0]);
+    const size_t                handle = d_internal_index(_args[0]);
 
     (void)_count;
     (void)_problem;
@@ -587,17 +791,36 @@ bool d_internal_ninja_close(
          (handle > host->file_count) ||
          (!host->files[handle - 1u]) )
     {
-        return d_internal_set_number(_out, 0.0);
+        return d_internal_set_number(_out,
+                                     0.0);
     }
 
     d_ninja_doc_free(host->files[handle - 1u]);
     host->files[handle - 1u] = NULL;
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
+/**
+ * @brief ninja_error(): why the last call failed; "" when it did not.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_error(
+bool
+d_internal_ninja_error(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -613,16 +836,23 @@ bool d_internal_ninja_error(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_set_text(_out, host->error);
+    return d_internal_set_text(_out,
+                               host->error);
 }
 
-/*
-d_internal_file_fact
-  A fact of a file: 0 its path, 1 its text, 2 its changes, 3 its
-statements, 4 its comments.
-*/
+/**
+ * @brief A fact of a file: 0 its path, 1 its text, 2 its changes, 3 its
+ *        statements, 4 its comments.
+ *
+ * @param[in,out] _user    the extension's state.
+ * @param[in]     _handle  the file's handle.
+ * @param[out]    _out     receives the fact.
+ * @param[in]     _fact    which: 0 to 4.
+ * @return true, always.
+ */
 static
-bool d_internal_file_fact(
+bool
+d_internal_file_fact(
     void*                _user,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _out,
@@ -630,26 +860,33 @@ bool d_internal_file_fact(
 )
 {
     struct dj_host_ninja* const      host = _user;
-    const struct dj_ninja_doc* const doc  = d_internal_file(host, _handle);
+    const struct dj_ninja_doc* const doc  = d_internal_file(host,
+                                                            _handle);
 
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    size_t                      length  = 0;
-    const char* const           text    = d_ninja_doc_text(doc, &length);
+    size_t                       length  = 0;
+    const char* const            text    = d_ninja_doc_text(doc,
+                                                            &length);
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
 
     // a table of the facts
     switch (_fact)
     {
         case 0:
-            return d_internal_set_text(_out, d_ninja_doc_path(doc));
+            return d_internal_set_text(_out,
+                                       d_ninja_doc_path(doc));
 
         case 1:
-            return d_awk_value_set_string(_out, text, length);
+            return d_awk_value_set_string(_out,
+                                          text,
+                                          length);
 
         case 2:
             return d_internal_set_number(_out,
@@ -663,15 +900,32 @@ bool d_internal_file_fact(
             break;
     }
 
-    return d_internal_set_number(_out, (double)records->comment_count);
+    return d_internal_set_number(_out,
+                                 (double)records->comment_count);
 }
 
-/*
-ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
-ninja_comments(f)
-*/
+/**
+ * @brief ninja_path(f), ninja_text(f), ninja_changes(f), ninja_statements(f),
+ *        ninja_comments(f): what a file is, by the field each names: its path,
+ *        its text, how many changes it has kept, and how many statements and
+ *        comments it holds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_path(
+bool
+d_internal_ninja_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -686,11 +940,31 @@ bool d_internal_ninja_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 0);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                0);
 }
 
+/**
+ * @brief ninja_text(f): the file's text.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_text(
+bool
+d_internal_ninja_text(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -705,11 +979,31 @@ bool d_internal_ninja_text(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 1);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                1);
 }
 
+/**
+ * @brief ninja_changes(f): how many changes the file has taken.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_changes(
+bool
+d_internal_ninja_changes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -724,11 +1018,31 @@ bool d_internal_ninja_changes(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 2);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                2);
 }
 
+/**
+ * @brief ninja_statements(f): how many statements the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_statements(
+bool
+d_internal_ninja_statements(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -743,11 +1057,31 @@ bool d_internal_ninja_statements(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 3);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                3);
 }
 
+/**
+ * @brief ninja_comments(f): how many comments the file has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_comments(
+bool
+d_internal_ninja_comments(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -762,7 +1096,10 @@ bool d_internal_ninja_comments(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_file_fact(_user, _args[0], _out, 4);
+    return d_internal_file_fact(_user,
+                                _args[0],
+                                _out,
+                                4);
 }
 
 
@@ -770,20 +1107,27 @@ bool d_internal_ninja_comments(
 // 4.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_statement_at
-  The statement a handle and an index name, and its records, or NULL,
-ninja_error() saying why.
-*/
+/**
+ * @brief The statement a handle and an index name, and its records, or NULL,
+ *        ninja_error() saying why.
+ *
+ * @param[in,out] _host         the extension's state.
+ * @param[in]     _handle       the file's handle.
+ * @param[in]     _index        the statement's index, from 1.
+ * @param[out]    _out_records  receives the records it is in.
+ * @return the statement; NULL, ninja_error() saying why, when there is none.
+ */
 static
-const struct dj_ninja_statement* d_internal_statement_at(
+const struct dj_ninja_statement*
+d_internal_statement_at(
     struct dj_host_ninja*   _host,
     struct dj_awk_value*    _handle,
     struct dj_awk_value*    _index,
     const struct dj_ninja** _out_records
 )
 {
-    const struct dj_ninja_doc* const doc = d_internal_file(_host, _handle);
+    const struct dj_ninja_doc* const doc = d_internal_file(_host,
+                                                           _handle);
 
     // a handle to no file
     if (!doc)
@@ -792,13 +1136,14 @@ const struct dj_ninja_statement* d_internal_statement_at(
     }
 
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
-    const size_t                n       = d_internal_index(_index);
+    const size_t                 n       = d_internal_index(_index);
 
     // a statement the file has
     if ( (n == 0u) ||
          (n > records->statement_count) )
     {
-        (void)snprintf(_host->error, sizeof(_host->error),
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
                        "the file has no statement %s",
                        d_internal_text(_index));
 
@@ -810,12 +1155,17 @@ const struct dj_ninja_statement* d_internal_statement_at(
     return &records->statements[n - 1u];
 }
 
-/*
-d_internal_unparsed
-  A value unparsed, for the caller to free; "" for none.
-*/
+/**
+ * @brief A value unparsed, for the caller to free; "" for none.
+ *
+ * @param[in] _ninja  the records.
+ * @param[in] _value  the value's index.
+ * @return the value, for the caller to free; "" for none; NULL when memory runs
+ *         out.
+ */
 static
-char* d_internal_unparsed(
+char*
+d_internal_unparsed(
     const struct dj_ninja* _ninja,
     size_t                 _value
 )
@@ -823,7 +1173,8 @@ char* d_internal_unparsed(
     // no value is ""
     if (_value == D_NINJA_NONE)
     {
-        return calloc(1u, 1u);
+        return calloc(1u,
+                      1u);
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
@@ -832,18 +1183,25 @@ char* d_internal_unparsed(
     // the value, unparsed
     if (out)
     {
-        (void)d_ninja_unparse(_ninja, value, out);
+        (void)d_ninja_unparse(_ninja,
+                              value,
+                              out);
     }
 
     return out;
 }
 
-/*
-d_internal_set_written
-  Gives a value as written.
-*/
+/**
+ * @brief Gives a value as written.
+ *
+ * @param[out] _out    receives the value as written.
+ * @param[in]  _ninja  the records.
+ * @param[in]  _value  the value's index.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_set_written(
+bool
+d_internal_set_written(
     struct dj_awk_value*   _out,
     const struct dj_ninja* _ninja,
     size_t                 _value
@@ -852,22 +1210,33 @@ bool d_internal_set_written(
     // no value is ""
     if (_value == D_NINJA_NONE)
     {
-        return d_awk_value_set_string(_out, "", 0u);
+        return d_awk_value_set_string(_out,
+                                      "",
+                                      0u);
     }
 
     const struct dj_ninja_value* const value = &_ninja->values[_value];
 
-    return d_internal_set_input(_out, &_ninja->text[value->start],
+    return d_internal_set_input(_out,
+                                &_ninja->text[value->start],
                                 value->end - value->start);
 }
 
-/*
-d_internal_statement_field
-  One field of a statement.
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief One field of a statement.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _ninja      the records.
+ * @param[in]     _statement  the statement.
+ * @param[in]     _field      the field's name.
+ * @param[out]    _out        receives the field's value.
+ * @return true, always.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
-bool d_internal_statement_field(
+bool
+d_internal_statement_field(
     struct dj_host_ninja*            _host,
     const struct dj_ninja*           _ninja,
     const struct dj_ninja_statement* _statement,
@@ -880,10 +1249,12 @@ bool d_internal_statement_field(
         "kind", "name", "value", "value_text", "text", "line", "end_line",
         "paths", "bindings"
     };
-    const size_t             count = sizeof(fields) / sizeof(fields[0]);
+    const size_t             count    = sizeof(fields) / sizeof(fields[0]);
 
     // a table of the fields
-    switch (d_internal_field(_field, fields, count))
+    switch (d_internal_field(_field,
+                             fields,
+                             count))
     {
         case 0:
             return d_internal_set_text(_out,
@@ -896,13 +1267,16 @@ bool d_internal_statement_field(
                                             _statement->name_start);
 
         case 2:
-            return d_internal_set_owned(_host, _out,
+            return d_internal_set_owned(_host,
+                                        _out,
                                         d_internal_unparsed(_ninja,
                                                             _statement->value),
                                         "out of memory");
 
         case 3:
-            return d_internal_set_written(_out, _ninja, _statement->value);
+            return d_internal_set_written(_out,
+                                          _ninja,
+                                          _statement->value);
 
         case 4:
             return d_awk_value_set_string(_out,
@@ -911,10 +1285,12 @@ bool d_internal_statement_field(
                                               _statement->start);
 
         case 5:
-            return d_internal_set_number(_out, (double)_statement->line);
+            return d_internal_set_number(_out,
+                                         (double)_statement->line);
 
         case 6:
-            return d_internal_set_number(_out, (double)_statement->end_line);
+            return d_internal_set_number(_out,
+                                         (double)_statement->end_line);
 
         case 7:
             return d_internal_set_number(_out,
@@ -928,14 +1304,30 @@ bool d_internal_statement_field(
             break;
     }
 
-    return d_internal_unknown_field(_host, _out, _field);
+    return d_internal_unknown_field(_host,
+                                    _out,
+                                    _field);
 }
 
-/*
-ninja_statement(f, n, field)
-*/
+/**
+ * @brief ninja_statement(f, n, field): one field of a statement.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_statement(
+bool
+d_internal_ninja_statement(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -948,37 +1340,53 @@ bool d_internal_ninja_statement(
 
     struct dj_host_ninja* const host    = _user;
     const struct dj_ninja*      records = NULL;
-    char* const                field   = d_internal_copy_arg(_args[2]);
+    char* const                 field   = d_internal_copy_arg(_args[2]);
 
     (void)_count;
 
     // the field's name, copied
     if (!field)
     {
-        (void)snprintf(_problem, _capacity, "out of memory");
+        (void)snprintf(_problem,
+                       _capacity,
+                       "out of memory");
 
         return false;
     }
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const bool                            ok        =
-        (statement) ? d_internal_statement_field(host, records, statement,
-                                                 field, _out)
-                    : d_internal_fail(host, _out, host->error);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const bool                             ok        =
+        (statement) ? d_internal_statement_field(host,
+                                                 records,
+                                                 statement,
+                                                 field,
+                                                 _out)
+                    : d_internal_fail(host,
+                                      _out,
+                                      host->error);
 
     free(field);
 
     return ok;
 }
 
-/*
-d_internal_names
-  Whether a statement is of a name: a variable's, a rule's or a pool's, a
-build's outputs, an include's or a subninja's file, a default's targets.
-*/
+/**
+ * @brief Whether a statement is of a name: a variable's, a rule's or a pool's,
+ *        a build's outputs, an include's or a subninja's file, a default's
+ *        targets.
+ *
+ * @param[in] _ninja      the records.
+ * @param[in] _statement  the statement.
+ * @param[in] _name       the name.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_names(
+bool
+d_internal_names(
     const struct dj_ninja*           _ninja,
     const struct dj_ninja_statement* _statement,
     const char*                      _name
@@ -994,7 +1402,8 @@ bool d_internal_names(
         {
             return ( ((_statement->name_end - _statement->name_start) ==
                       span) &&
-                     (memcmp(&_ninja->text[_statement->name_start], _name,
+                     (memcmp(&_ninja->text[_statement->name_start],
+                             _name,
                              span) == 0) );
         }
     }
@@ -1002,7 +1411,8 @@ bool d_internal_names(
     bool found = false;
 
     // each path that names it
-    for (size_t at = 0; (!found) && (at < _statement->path_count); ++at)
+    for (size_t at = 0; ( (!found)                      &&
+                          (at < _statement->path_count) ); ++at)
     {
         const struct dj_ninja_path* const path =
             &_ninja->paths[_statement->first_path + at];
@@ -1010,22 +1420,39 @@ bool d_internal_names(
                            (path->section != D_NINJA_IMPLICIT) &&
                            (path->section != D_NINJA_ORDER_ONLY) &&
                            (path->section != D_NINJA_VALIDATION)
-                               ? d_internal_unparsed(_ninja, path->value)
+                               ? d_internal_unparsed(_ninja,
+                                                     path->value)
                                : NULL;
 
         found = ( (text) &&
-                  (strcmp(text, _name) == 0) );
+                  (strcmp(text,
+                          _name) == 0) );
         free(text);
     }
 
     return found;
 }
 
-/*
-ninja_find(f, kind[, name[, after]])
-*/
+/**
+ * @brief ninja_find(f, kind[, name[, after]]): the first statement after
+ *        `after` of the kind, and of the name; 0 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_find(
+bool
+d_internal_ninja_find(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1037,9 +1464,10 @@ bool d_internal_ninja_find(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const      host = _user;
-    const struct dj_ninja_doc* const doc  = d_internal_file(host, _args[0]);
-    char* const                     kind = d_internal_copy_arg(_args[1]);
-    char* const                     name = (_count > 2u)
+    const struct dj_ninja_doc* const doc  = d_internal_file(host,
+                                                            _args[0]);
+    char* const                      kind = d_internal_copy_arg(_args[1]);
+    char* const                      name = (_count > 2u)
                                                ? d_internal_copy_arg(_args[2])
                                                : NULL;
 
@@ -1047,35 +1475,43 @@ bool d_internal_ninja_find(
     (void)_capacity;
 
     // a file, and the names copied
-    if ( (!doc) ||
-         (!kind) ||
-         ( (_count > 2u) && (!name) ) )
+    if ( (!doc)      ||
+         (!kind)     ||
+         ( (_count > 2u) &&
+           (!name) ) )
     {
         free(kind);
         free(name);
 
-        return d_internal_fail(host, _out, (doc) ? "out of memory"
-                                                 : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (doc) ? "out of memory"
+                                     : host->error);
     }
 
     const struct dj_ninja* const records = d_ninja_doc_records(doc);
-    const size_t                after   = (_count > 3u)
-                                              ? d_internal_index(_args[3])
-                                              : 0u;
-    size_t                      found   = 0;
+    const size_t                 after   = (_count > 3u)
+                                               ? d_internal_index(_args[3])
+                                               : 0u;
+    size_t                       found   = 0;
 
     // the first after the place, of the kind and the name
     for (size_t at = after;
-         (found == 0u) && (at < records->statement_count);
+         ( (found == 0u)                   &&
+           (at < records->statement_count) );
          ++at)
     {
         const struct dj_ninja_statement* const statement =
             &records->statements[at];
 
         // the kind's, and the name's when one is given
-        if ( (strcmp(d_ninja_kind_name(statement->kind), kind) == 0) &&
-             ( (!name) || (name[0] == '\0') ||
-               (d_internal_names(records, statement, name)) ) )
+        if ( (strcmp(d_ninja_kind_name(statement->kind),
+                     kind) == 0)          &&
+             ( (!name)                  ||
+               (name[0] == '\0')        ||
+               (d_internal_names(records,
+                                 statement,
+                                 name)) ) )
         {
             found = at + 1u;
         }
@@ -1084,7 +1520,8 @@ bool d_internal_ninja_find(
     free(kind);
     free(name);
 
-    return d_internal_set_number(_out, (double)found);
+    return d_internal_set_number(_out,
+                                 (double)found);
 }
 
 
@@ -1092,11 +1529,26 @@ bool d_internal_ninja_find(
 // 5.  PATHS AND BINDINGS
 //==============================================================================
 
-/*
-ninja_paths(f, n[, section])
-*/
+/**
+ * @brief ninja_paths(f, n[, section]): how many paths a statement has, of a
+ *        section.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_paths(
+bool
+d_internal_ninja_paths(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1114,12 +1566,17 @@ bool d_internal_ninja_paths(
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has
     if (!statement)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const int section = (_count > 2u)
@@ -1130,10 +1587,14 @@ bool d_internal_ninja_paths(
     // a section named that none is
     if (section == -1)
     {
-        (void)snprintf(host->error, sizeof(host->error), "no section %s",
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "no section %s",
                        d_internal_text(_args[2]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // each path of the section, or every path
@@ -1144,15 +1605,33 @@ bool d_internal_ninja_paths(
                     section) ) ? 1u : 0u;
     }
 
-    return d_internal_set_number(_out, (double)count);
+    return d_internal_set_number(_out,
+                                 (double)count);
 }
 
-/*
-ninja_path_at(f, n, k[, field])
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_path_at(f, n, k[, field]): a statement's k-th path's field: its
+ *        text as written, by default, its value unparsed, its section, or its
+ *        line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
-bool d_internal_ninja_path_at(
+bool
+d_internal_ninja_path_at(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1164,18 +1643,22 @@ bool d_internal_ninja_path_at(
     d_internal_clear(_user);
 
     static const char* const fields[] = { "text", "value", "section", "line" };
+
     struct dj_host_ninja* const host    = _user;
     const struct dj_ninja*      records = NULL;
-    char* const                field   = (_count > 3u)
-                                             ? d_internal_copy_arg(_args[3])
-                                             : NULL;
+    char* const                 field   = (_count > 3u)
+                                              ? d_internal_copy_arg(_args[3])
+                                              : NULL;
 
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const size_t                          k         =
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const size_t                           k         =
         d_internal_index(_args[2]);
 
     // a path the statement has
@@ -1185,14 +1668,17 @@ bool d_internal_ninja_path_at(
     {
         free(field);
 
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (statement) ? "the statement has no such path"
                                            : host->error);
     }
 
     const struct dj_ninja_path* const path =
         &records->paths[statement->first_path + k - 1u];
-    const size_t which = d_internal_field((field) ? field : "text", fields,
+
+    const size_t which = d_internal_field((field) ? field : "text",
+                                          fields,
                                           4u);
     bool         ok    = false;
 
@@ -1200,11 +1686,14 @@ bool d_internal_ninja_path_at(
     switch (which)
     {
         case 0:
-            ok = d_internal_set_written(_out, records, path->value);
+            ok = d_internal_set_written(_out,
+                                        records,
+                                        path->value);
             break;
 
         case 1:
-            ok = d_internal_set_owned(host, _out,
+            ok = d_internal_set_owned(host,
+                                      _out,
                                       d_internal_unparsed(records,
                                                           path->value),
                                       "out of memory");
@@ -1224,7 +1713,9 @@ bool d_internal_ninja_path_at(
             break;
 
         default:
-            ok = d_internal_unknown_field(host, _out, field);
+            ok = d_internal_unknown_field(host,
+                                          _out,
+                                          field);
             break;
     }
 
@@ -1233,11 +1724,25 @@ bool d_internal_ninja_path_at(
     return ok;
 }
 
-/*
-ninja_bindings(f, n)
-*/
+/**
+ * @brief ninja_bindings(f, n): how many bindings a statement has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_bindings(
+bool
+d_internal_ninja_bindings(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1256,23 +1761,46 @@ bool d_internal_ninja_bindings(
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has
     if (!statement)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)statement->binding_count);
+    return d_internal_set_number(_out,
+                                 (double)statement->binding_count);
 }
 
-/*
-ninja_binding(f, n, k[, field])
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_binding(f, n, k[, field]): a statement's k-th binding's field:
+ *        its name, by default, its text as written, its value unparsed, or its
+ *        line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
-bool d_internal_ninja_binding(
+bool
+d_internal_ninja_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1283,19 +1811,22 @@ bool d_internal_ninja_binding(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] = { "name", "text", "value", "line" };
-    struct dj_host_ninja* const host    = _user;
-    const struct dj_ninja*      records = NULL;
-    char* const                field   = (_count > 3u)
-                                             ? d_internal_copy_arg(_args[3])
-                                             : NULL;
+    static const char* const    fields[] = { "name", "text", "value", "line" };
+    struct dj_host_ninja* const host     = _user;
+    const struct dj_ninja*      records  = NULL;
+    char* const                 field    = (_count > 3u)
+                                               ? d_internal_copy_arg(_args[3])
+                                               : NULL;
 
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
-    const size_t                          k         =
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
+    const size_t                           k         =
         d_internal_index(_args[2]);
 
     // a binding the statement has
@@ -1305,7 +1836,8 @@ bool d_internal_ninja_binding(
     {
         free(field);
 
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (statement) ? "the statement has no such "
                                              "binding"
                                            : host->error);
@@ -1313,10 +1845,12 @@ bool d_internal_ninja_binding(
 
     const struct dj_ninja_binding* const binding =
         &records->bindings[statement->first_binding + k - 1u];
-    bool                                ok      = false;
+    bool                                 ok      = false;
 
     // a table of the fields
-    switch (d_internal_field((field) ? field : "name", fields, 4u))
+    switch (d_internal_field((field) ? field : "name",
+                             fields,
+                             4u))
     {
         case 0:
             ok = d_internal_set_input(_out,
@@ -1326,22 +1860,28 @@ bool d_internal_ninja_binding(
             break;
 
         case 1:
-            ok = d_internal_set_written(_out, records, binding->value);
+            ok = d_internal_set_written(_out,
+                                        records,
+                                        binding->value);
             break;
 
         case 2:
-            ok = d_internal_set_owned(host, _out,
+            ok = d_internal_set_owned(host,
+                                      _out,
                                       d_internal_unparsed(records,
                                                           binding->value),
                                       "out of memory");
             break;
 
         case 3:
-            ok = d_internal_set_number(_out, (double)binding->line);
+            ok = d_internal_set_number(_out,
+                                       (double)binding->line);
             break;
 
         default:
-            ok = d_internal_unknown_field(host, _out, field);
+            ok = d_internal_unknown_field(host,
+                                          _out,
+                                          field);
             break;
     }
 
@@ -1350,11 +1890,26 @@ bool d_internal_ninja_binding(
     return ok;
 }
 
-/*
-ninja_find_binding(f, n, name)
-*/
+/**
+ * @brief ninja_find_binding(f, n, name): the last binding of the name; 0 for
+ *        none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_find_binding(
+bool
+d_internal_ninja_find_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1367,14 +1922,17 @@ bool d_internal_ninja_find_binding(
 
     struct dj_host_ninja* const host    = _user;
     const struct dj_ninja*      records = NULL;
-    char* const                name    = d_internal_copy_arg(_args[2]);
+    char* const                 name    = d_internal_copy_arg(_args[2]);
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
     const struct dj_ninja_statement* const statement =
-        d_internal_statement_at(host, _args[0], _args[1], &records);
+        d_internal_statement_at(host,
+                                _args[0],
+                                _args[1],
+                                &records);
 
     // a statement the file has, and the name copied
     if ( (!statement) ||
@@ -1382,8 +1940,10 @@ bool d_internal_ninja_find_binding(
     {
         free(name);
 
-        return d_internal_fail(host, _out, (statement) ? "out of memory"
-                                                       : host->error);
+        return d_internal_fail(host,
+                               _out,
+                               (statement) ? "out of memory"
+                                           : host->error);
     }
 
     const size_t span  = strlen(name);
@@ -1397,7 +1957,9 @@ bool d_internal_ninja_find_binding(
 
         // the name's
         if ( ((binding->name_end - binding->name_start) == span) &&
-             (memcmp(&records->text[binding->name_start], name, span) == 0) )
+             (memcmp(&records->text[binding->name_start],
+                     name,
+                     span) == 0) )
         {
             found = at + 1u;
         }
@@ -1405,7 +1967,8 @@ bool d_internal_ninja_find_binding(
 
     free(name);
 
-    return d_internal_set_number(_out, (double)found);
+    return d_internal_set_number(_out,
+                                 (double)found);
 }
 
 
@@ -1413,11 +1976,26 @@ bool d_internal_ninja_find_binding(
 // 6.  COMMENTS
 //==============================================================================
 
-/*
-ninja_comment(f, i, field)
-*/
+/**
+ * @brief ninja_comment(f, i, field): one field of a comment: text, body, line
+ *        or statement.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_comment(
+bool
+d_internal_ninja_comment(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1428,13 +2006,14 @@ bool d_internal_ninja_comment(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const         fields[] =
     {
         "text", "body", "line", "statement"
     };
-    struct dj_host_ninja* const      host  = _user;
-    const struct dj_ninja_doc* const doc   = d_internal_file(host, _args[0]);
-    const size_t                    index = d_internal_index(_args[1]);
+    struct dj_host_ninja* const      host     = _user;
+    const struct dj_ninja_doc* const doc      = d_internal_file(host,
+                                                                _args[0]);
+    const size_t                     index    = d_internal_index(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -1445,7 +2024,8 @@ bool d_internal_ninja_comment(
          (index == 0u) ||
          (index > d_ninja_doc_records(doc)->comment_count) )
     {
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (doc) ? "the file has no such comment"
                                      : host->error);
     }
@@ -1453,10 +2033,12 @@ bool d_internal_ninja_comment(
     const struct dj_ninja* const         records = d_ninja_doc_records(doc);
     const struct dj_ninja_comment* const comment =
         &records->comments[index - 1u];
-    const char* const                   field   = d_internal_text(_args[2]);
+    const char* const                    field   = d_internal_text(_args[2]);
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 4u))
+    switch (d_internal_field(field,
+                             fields,
+                             4u))
     {
         case 0:
             return d_awk_value_set_string(_out,
@@ -1469,7 +2051,8 @@ bool d_internal_ninja_comment(
                                           comment->end - comment->start - 1u);
 
         case 2:
-            return d_internal_set_number(_out, (double)comment->line);
+            return d_internal_set_number(_out,
+                                         (double)comment->line);
 
         case 3:
             return d_internal_set_number(_out,
@@ -1481,7 +2064,9 @@ bool d_internal_ninja_comment(
             break;
     }
 
-    return d_internal_unknown_field(host, _out, field);
+    return d_internal_unknown_field(host,
+                                    _out,
+                                    field);
 }
 
 
@@ -1489,7 +2074,7 @@ bool d_internal_ninja_comment(
 // 7.  CHANGES
 //==============================================================================
 
-// d_internal_edit
+// dj_internal_edit
 //   enum: the changes ninja_set_value ... ninja_remove make.
 enum dj_internal_edit
 {
@@ -1505,13 +2090,16 @@ enum dj_internal_edit
     D_INTERNAL_REMOVE
 };
 
-/*
-d_internal_less_one
-  An index from 1 as an index from 0; one that names nothing, 0 here, is
-past any the file has.
-*/
+/**
+ * @brief An index from 1 as an index from 0; one that names nothing, 0 here, is
+ *        past any the file has.
+ *
+ * @param[in] _value  the index, as an awk value.
+ * @return the index from 0; D_NINJA_NONE for one that names nothing.
+ */
 static
-size_t d_internal_less_one(
+size_t
+d_internal_less_one(
     struct dj_awk_value* _value
 )
 {
@@ -1520,12 +2108,19 @@ size_t d_internal_less_one(
     return (index > 0u) ? (index - 1u) : D_NINJA_NONE;
 }
 
-/*
-d_internal_insert_path
-  A path inserted as the kth of its named section.
-*/
+/**
+ * @brief A path inserted as the kth of its named section.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _args  the call's arguments: the handle, the statement, the
+ *                       section's name and the place.
+ * @param[in]     _text  the path.
+ * @return true when the change was kept; false otherwise, the document saying
+ *         why.
+ */
 static
-bool d_internal_insert_path(
+bool
+d_internal_insert_path(
     struct dj_ninja_doc*  _doc,
     struct dj_awk_value** _args,
     const char*           _text
@@ -1539,25 +2134,37 @@ bool d_internal_insert_path(
         return false;
     }
 
-    return d_ninja_doc_insert_path(_doc, d_internal_less_one(_args[1]),
+    return d_ninja_doc_insert_path(_doc,
+                                   d_internal_less_one(_args[1]),
                                    (enum dj_ninja_section)section,
-                                   d_internal_less_one(_args[3]), _text);
+                                   d_internal_less_one(_args[3]),
+                                   _text);
 }
 
-/*
-d_internal_edit_doc
-  Makes a change to a document, its indices from 0; `_name` and `_text`
-are the copies of the arguments the change takes.
-  Long as it is a table of the changes, each a call.
-*/
-static bool
+/**
+ * @brief Makes a change to a document, its indices from 0; `_name` and `_text`
+ *        are the copies of the arguments the change takes.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _edit   the change.
+ * @param[in,out] _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[in]     _name   the change's name, copied.
+ * @param[in]     _text   the change's text, copied.
+ * @return true when the change was kept; false otherwise, the document saying
+ *         why.
+ *
+ * Long as it is a table of the changes, each a call.
+ */
+static
+bool
 d_internal_edit_doc(
     struct dj_ninja_doc*  _doc,
     enum dj_internal_edit _edit,
     struct dj_awk_value** _args,
-    size_t               _count,
-    const char*          _name,
-    const char*          _text
+    size_t                _count,
+    const char*           _name,
+    const char*           _text
 )
 {
     const size_t n = d_internal_less_one(_args[1]);
@@ -1566,54 +2173,77 @@ d_internal_edit_doc(
     switch (_edit)
     {
         case D_INTERNAL_SET_VALUE:
-            return d_ninja_doc_set_value(_doc, n, _text);
+            return d_ninja_doc_set_value(_doc,
+                                         n,
+                                         _text);
 
         case D_INTERNAL_SET_NAME:
-            return d_ninja_doc_set_name(_doc, n, _text);
+            return d_ninja_doc_set_name(_doc,
+                                        n,
+                                        _text);
 
         case D_INTERNAL_SET_BINDING:
-            return d_ninja_doc_set_binding(_doc, n, _name, _text);
+            return d_ninja_doc_set_binding(_doc,
+                                           n,
+                                           _name,
+                                           _text);
 
         case D_INTERNAL_REMOVE_BINDING:
-            return d_ninja_doc_remove_binding(_doc, n, _name);
+            return d_ninja_doc_remove_binding(_doc,
+                                              n,
+                                              _name);
 
         case D_INTERNAL_SET_PATH:
-            return d_ninja_doc_set_path(_doc, n, d_internal_less_one(_args[2]),
+            return d_ninja_doc_set_path(_doc,
+                                        n,
+                                        d_internal_less_one(_args[2]),
                                         _text);
 
         case D_INTERNAL_INSERT_PATH:
-            return d_internal_insert_path(_doc, _args, _text);
+            return d_internal_insert_path(_doc,
+                                          _args,
+                                          _text);
 
         case D_INTERNAL_REMOVE_PATH:
-            return d_ninja_doc_remove_path(_doc, n,
+            return d_ninja_doc_remove_path(_doc,
+                                           n,
                                            d_internal_less_one(_args[2]));
 
         case D_INTERNAL_INSERT:
-            return d_ninja_doc_insert_statements(_doc, n, _text);
+            return d_ninja_doc_insert_statements(_doc,
+                                                 n,
+                                                 _text);
 
         case D_INTERNAL_REPLACE:
-            return d_ninja_doc_set_statement(_doc, n, _text);
+            return d_ninja_doc_set_statement(_doc,
+                                             n,
+                                             _text);
 
         case D_INTERNAL_REMOVE:
         default:
             break;
     }
 
-    return d_ninja_doc_remove_statements(_doc, n,
+    return d_ninja_doc_remove_statements(_doc,
+                                         n,
                                          (_count > 2u)
                                              ? d_internal_less_one(_args[2])
                                              : n);
 }
 
-/*
-d_internal_edit_arguments
-  Which arguments hold a change's name and its text: 0 for none.
-*/
-static void
+/**
+ * @brief Which arguments hold a change's name and its text: 0 for none.
+ *
+ * @param[in]  _edit      the change.
+ * @param[out] _out_name  receives the name's argument.
+ * @param[out] _out_text  receives the text's argument.
+ */
+static
+void
 d_internal_edit_arguments(
     enum dj_internal_edit _edit,
-    size_t*              _out_name,
-    size_t*              _out_text
+    size_t*               _out_name,
+    size_t*               _out_text
 )
 {
     static const size_t names[] = { 0u, 0u, 2u, 2u, 0u, 0u, 0u, 0u, 0u, 0u };
@@ -1625,43 +2255,58 @@ d_internal_edit_arguments(
     return;
 }
 
-/*
-d_internal_edit
-  A change, by what it is, to the file the first argument names.
-*/
-static bool
+/**
+ * @brief A change, by what it is, to the file the first argument names.
+ *
+ * @param[in,out] _user   the extension's state.
+ * @param[in]     _args   the call's arguments.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives 1 for a change kept, or -1.
+ * @param[in]     _edit   the change.
+ * @return true, always.
+ */
+static
+bool
 d_internal_edit(
-    void*                _user,
+    void*                 _user,
     struct dj_awk_value** _args,
-    size_t               _count,
+    size_t                _count,
     struct dj_awk_value*  _out,
     enum dj_internal_edit _edit
 )
 {
     struct dj_host_ninja* const host = _user;
-    struct dj_ninja_doc* const  doc  = d_internal_file(host, _args[0]);
-    size_t                     name = 0;
-    size_t                     text = 0;
+    struct dj_ninja_doc* const  doc  = d_internal_file(host,
+                                                       _args[0]);
+    size_t                      name = 0;
+    size_t                      text = 0;
 
     // a handle to no file
     if (!doc)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // a path's section by a name it has
     if ( (_edit == D_INTERNAL_INSERT_PATH) &&
          (d_internal_section(d_internal_text(_args[2])) < 0) )
     {
-        (void)snprintf(host->error, sizeof(host->error),
+        (void)snprintf(host->error,
+                       sizeof(host->error),
                        "no section %s: output, implicit_output, input, "
                        "implicit, order_only, validation or target",
                        d_internal_text(_args[2]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    d_internal_edit_arguments(_edit, &name, &text);
+    d_internal_edit_arguments(_edit,
+                              &name,
+                              &text);
 
     char* const named   = (name > 0u) ? d_internal_copy_arg(_args[name])
                                       : NULL;
@@ -1669,16 +2314,23 @@ d_internal_edit(
                                       : NULL;
 
     // the arguments copied
-    if ( ( (name > 0u) && (!named) ) ||
-         ( (text > 0u) && (!written) ) )
+    if ( ( (name > 0u) &&
+           (!named) )   ||
+         ( (text > 0u) &&
+           (!written) ) )
     {
         free(named);
         free(written);
 
-        return d_internal_fail(host, _out, "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
     }
 
-    const bool ok = d_internal_edit_doc(doc, _edit, _args, _count,
+    const bool ok = d_internal_edit_doc(doc,
+                                        _edit,
+                                        _args,
+                                        _count,
                                         (named) ? named : "",
                                         (written) ? written : "");
 
@@ -1688,19 +2340,40 @@ d_internal_edit(
     // refused: the document says why
     if (!ok)
     {
-        return d_internal_fail(host, _out, d_ninja_doc_problem(doc));
+        return d_internal_fail(host,
+                               _out,
+                               d_ninja_doc_problem(doc));
     }
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
-/*
-ninja_set_value, ninja_set_name, ninja_set_binding, ninja_remove_binding,
-ninja_set_path, ninja_insert_path, ninja_remove_path, ninja_insert,
-ninja_replace, ninja_remove
-*/
+/**
+ * @brief ninja_set_value(f, n, text), ninja_set_name(f, n, name),
+ *        ninja_set_binding(f, n, name, text), ninja_remove_binding(f, n, name),
+ *        ninja_set_path(f, n, k, text), ninja_insert_path(f, n, section, k,
+ *        text), ninja_remove_path(f, n, k), ninja_insert(f, n, text),
+ *        ninja_replace(f, n, text), ninja_remove(f, n[, last]): a change to a
+ *        statement's value, name, bindings or paths, or to the statements
+ *        themselves: 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_set_value(
+bool
+d_internal_ninja_set_value(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1714,11 +2387,33 @@ bool d_internal_ninja_set_value(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_VALUE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_VALUE);
 }
 
+/**
+ * @brief ninja_set_name(f, n, name): a variable's, rule's or pool's name, or
+ *        the rule a build uses; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_set_name(
+bool
+d_internal_ninja_set_name(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1732,11 +2427,32 @@ bool d_internal_ninja_set_name(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_NAME);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_NAME);
 }
 
+/**
+ * @brief ninja_set_binding(f, n, name, text): a binding's value; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_set_binding(
+bool
+d_internal_ninja_set_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1750,12 +2466,33 @@ bool d_internal_ninja_set_binding(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_SET_BINDING);
 }
 
+/**
+ * @brief ninja_remove_binding(f, n, name): every binding of the name; 1 kept,
+ *        or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_remove_binding(
+bool
+d_internal_ninja_remove_binding(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1769,12 +2506,32 @@ bool d_internal_ninja_remove_binding(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_REMOVE_BINDING);
 }
 
+/**
+ * @brief ninja_set_path(f, n, k, text): a path; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_set_path(
+bool
+d_internal_ninja_set_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1788,11 +2545,33 @@ bool d_internal_ninja_set_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_SET_PATH);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_SET_PATH);
 }
 
+/**
+ * @brief ninja_insert_path(f, n, section, k, text): a path, the kth of its
+ *        section; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_insert_path(
+bool
+d_internal_ninja_insert_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1806,12 +2585,32 @@ bool d_internal_ninja_insert_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_INSERT_PATH);
 }
 
+/**
+ * @brief ninja_remove_path(f, n, k): a path; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_remove_path(
+bool
+d_internal_ninja_remove_path(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1825,12 +2624,33 @@ bool d_internal_ninja_remove_path(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out,
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
                            D_INTERNAL_REMOVE_PATH);
 }
 
+/**
+ * @brief ninja_insert(f, n, text): statements before statement n; 1 kept, or
+ *        -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_insert(
+bool
+d_internal_ninja_insert(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1844,11 +2664,33 @@ bool d_internal_ninja_insert(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_INSERT);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_INSERT);
 }
 
+/**
+ * @brief ninja_replace(f, n, text): one statement for another of its kind; 1
+ *        kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_replace(
+bool
+d_internal_ninja_replace(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1862,11 +2704,32 @@ bool d_internal_ninja_replace(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_REPLACE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_REPLACE);
 }
 
+/**
+ * @brief ninja_remove(f, n[, last]): statements n to `last`; 1 kept, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_remove(
+bool
+d_internal_ninja_remove(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -1880,7 +2743,11 @@ bool d_internal_ninja_remove(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_edit(_user, _args, _count, _out, D_INTERNAL_REMOVE);
+    return d_internal_edit(_user,
+                           _args,
+                           _count,
+                           _out,
+                           D_INTERNAL_REMOVE);
 }
 
 
@@ -1888,246 +2755,26 @@ bool d_internal_ninja_remove(
 // 8.  WRITING
 //==============================================================================
 
-/*
-ninja_escape(text[, how])
-*/
+/**
+ * @brief ninja_escape(text[, how]): a text escaped as a path, or as a value; -1
+ *        for what cannot be written so.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_escape(
-    void*                 _user,
-    struct dj_awk_value** _args,
-    size_t                _count,
-    struct dj_awk_value*  _out,
-    char*                 _problem,
-    size_t                _capacity
-)
-{
-    d_internal_clear(_user);
-
-    struct dj_host_ninja* const host = _user;
-    size_t                     length = 0;
-    char* const                text   = d_internal_copy_arg(_args[0]);
-    const char* const          how    = (_count > 1u)
-                                            ? d_internal_text(_args[1])
-                                            : "path";
-
-    (void)_problem;
-    (void)_capacity;
-
-    // the text copied
-    if (!text)
-    {
-        return d_internal_fail(host, _out, "out of memory");
-    }
-
-    const bool  path    = (strcmp(how, "path") == 0);
-    const bool  newline = (strcmp(how, "newline") == 0);
-    char* const escaped = d_ninja_escape(text, strlen(text), path, newline,
-                                         &length);
-
-    free(text);
-
-    // a text ninja has no way to write so
-    if (!escaped)
-    {
-        return d_internal_fail(host, _out,
-                               (path) ? "a path cannot hold a `|`, a newline, "
-                                        "a CR or a NUL"
-                                      : "a value cannot hold a CR or a NUL, "
-                                        "nor a newline unless written `$^`");
-    }
-
-    const bool set = d_awk_value_set_string(_out, escaped, length);
-
-    free(escaped);
-
-    return set;
-}
-
-/*
-ninja_canonical(path[, win32]), ninja_shell_escape(path[, win32])
-*/
-static
-bool d_internal_ninja_canonical(
-    void*                 _user,
-    struct dj_awk_value** _args,
-    size_t                _count,
-    struct dj_awk_value*  _out,
-    char*                 _problem,
-    size_t                _capacity
-)
-{
-    d_internal_clear(_user);
-
-    size_t            length = 0;
-    const char* const path   = d_awk_value_text(_args[0], NULL, &length);
-    char* const       out    = malloc(length + 3u);
-    const bool        win32  = (_count > 1u) &&
-                               (d_awk_value_number(_args[1]) != 0.0);
-
-    (void)_problem;
-    (void)_capacity;
-
-    // room for the path
-    if (!out)
-    {
-        return d_internal_fail(_user, _out, "out of memory");
-    }
-
-    const size_t span = d_ninja_canonical(path, length, win32, out);
-    const bool   set  = d_awk_value_set_string(_out, out, span);
-
-    free(out);
-
-    return set;
-}
-
-static
-bool d_internal_ninja_shell_escape(
-    void*                 _user,
-    struct dj_awk_value** _args,
-    size_t                _count,
-    struct dj_awk_value*  _out,
-    char*                 _problem,
-    size_t                _capacity
-)
-{
-    d_internal_clear(_user);
-
-    size_t            length = 0;
-    const char* const path   = d_awk_value_text(_args[0], NULL, &length);
-    const bool        win32  = (_count > 1u) &&
-                               (d_awk_value_number(_args[1]) != 0.0);
-    size_t            span   = 0;
-    char* const       out    = d_ninja_shell_escape(path, length, win32,
-                                                    &span);
-
-    (void)_problem;
-    (void)_capacity;
-
-    // room for the path
-    if (!out)
-    {
-        return d_internal_fail(_user, _out, "out of memory");
-    }
-
-    const bool set = d_awk_value_set_string(_out, out, span);
-
-    free(out);
-
-    return set;
-}
-
-
-//==============================================================================
-// 9.  BUILDS
-//==============================================================================
-
-/*
-d_internal_graph
-  The build a handle names, or NULL, ninja_error() saying why.
-*/
-static
-struct dj_ninja_graph* d_internal_graph(
-    struct dj_host_ninja* _host,
-    struct dj_awk_value*  _handle
-)
-{
-    const size_t handle = d_internal_index(_handle);
-
-    // a handle in the list, to a build not let go
-    if ( (handle == 0u) ||
-         (handle > _host->graph_count) ||
-         (!_host->graphs[handle - 1u]) )
-    {
-        (void)snprintf(_host->error, sizeof(_host->error),
-                       "no build has the handle %s", d_internal_text(_handle));
-
-        return NULL;
-    }
-
-    return _host->graphs[handle - 1u];
-}
-
-/*
-ninja_load(path[, directory[, version]])
-*/
-static
-bool d_internal_ninja_load(
-    void*                 _user,
-    struct dj_awk_value** _args,
-    size_t                _count,
-    struct dj_awk_value*  _out,
-    char*                 _problem,
-    size_t                _capacity
-)
-{
-    d_internal_clear(_user);
-
-    struct dj_host_ninja* const host      = _user;
-    char* const                path      = d_internal_copy_arg(_args[0]);
-    char* const                directory = (_count > 1u)
-                                               ? d_internal_copy_arg(_args[1])
-                                               : NULL;
-    char* const                version   = (_count > 2u)
-                                               ? d_internal_copy_arg(_args[2])
-                                               : NULL;
-    char                       why[768];
-
-    (void)_problem;
-    (void)_capacity;
-
-    struct dj_ninja_options options;
-
-    options.directory = ( (directory) && (directory[0] != '\0') ) ? directory
-                                                                  : NULL;
-    options.version   = ( (version) && (version[0] != '\0') ) ? version
-                                                              : NULL;
-    options.win32     = false;
-
-    struct dj_ninja_graph* const graph =
-        (path) ? d_ninja_load(path, &options, why, sizeof(why)) : NULL;
-
-    free(path);
-    free(directory);
-    free(version);
-
-    // why it would not load
-    if (!graph)
-    {
-        return d_internal_fail(host, _out, why);
-    }
-
-    // room for one more
-    if (host->graph_count >= host->graph_capacity)
-    {
-        const size_t           wanted = (host->graph_capacity > 0u)
-                                            ? (host->graph_capacity * 2u)
-                                            : 4u;
-        struct dj_ninja_graph** grown  = realloc(host->graphs,
-                                                wanted * sizeof(*grown));
-
-        // a build that cannot be kept is let go
-        if (!grown)
-        {
-            d_ninja_graph_free(graph);
-
-            return d_internal_fail(host, _out, "out of memory");
-        }
-
-        host->graphs         = grown;
-        host->graph_capacity = wanted;
-    }
-
-    host->graphs[host->graph_count++] = graph;
-
-    return d_internal_set_number(_out, (double)host->graph_count);
-}
-
-/*
-ninja_unload(g)
-*/
-static
-bool d_internal_ninja_unload(
+bool
+d_internal_ninja_escape(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2139,7 +2786,347 @@ bool d_internal_ninja_unload(
     d_internal_clear(_user);
 
     struct dj_host_ninja* const host   = _user;
-    const size_t               handle = d_internal_index(_args[0]);
+    size_t                      length = 0;
+    char* const                 text   = d_internal_copy_arg(_args[0]);
+    const char* const           how    = (_count > 1u)
+                                             ? d_internal_text(_args[1])
+                                             : "path";
+
+    (void)_problem;
+    (void)_capacity;
+
+    // the text copied
+    if (!text)
+    {
+        return d_internal_fail(host,
+                               _out,
+                               "out of memory");
+    }
+
+    const bool  path    = (strcmp(how,
+                                  "path") == 0);
+    const bool  newline = (strcmp(how,
+                                  "newline") == 0);
+    char* const escaped = d_ninja_escape(text,
+                                         strlen(text),
+                                         path,
+                                         newline,
+                                         &length);
+
+    free(text);
+
+    // a text ninja has no way to write so
+    if (!escaped)
+    {
+        return d_internal_fail(host,
+                               _out,
+                               (path) ? "a path cannot hold a `|`, a newline, "
+                                        "a CR or a NUL"
+                                      : "a value cannot hold a CR or a NUL, "
+                                        "nor a newline unless written `$^`");
+    }
+
+    const bool set = d_awk_value_set_string(_out,
+                                            escaped,
+                                            length);
+
+    free(escaped);
+
+    return set;
+}
+
+/**
+ * @brief ninja_canonical(path[, win32]): a path in ninja's canonical form.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
+static
+bool
+d_internal_ninja_canonical(
+    void*                 _user,
+    struct dj_awk_value** _args,
+    size_t                _count,
+    struct dj_awk_value*  _out,
+    char*                 _problem,
+    size_t                _capacity
+)
+{
+    d_internal_clear(_user);
+
+    size_t            length = 0;
+    const char* const path   = d_awk_value_text(_args[0],
+                                                NULL,
+                                                &length);
+    char* const       out    = malloc(length + 3u);
+    const bool        win32  = ( (_count > 1u)                         &&
+                                 (d_awk_value_number(_args[1]) != 0.0) );
+
+    (void)_problem;
+    (void)_capacity;
+
+    // room for the path
+    if (!out)
+    {
+        return d_internal_fail(_user,
+                               _out,
+                               "out of memory");
+    }
+
+    const size_t span = d_ninja_canonical(path,
+                                          length,
+                                          win32,
+                                          out);
+    const bool   set  = d_awk_value_set_string(_out,
+                                               out,
+                                               span);
+
+    free(out);
+
+    return set;
+}
+
+/**
+ * @brief ninja_shell_escape(path[, win32]): a path as ninja writes it into a
+ *        command.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
+static
+bool
+d_internal_ninja_shell_escape(
+    void*                 _user,
+    struct dj_awk_value** _args,
+    size_t                _count,
+    struct dj_awk_value*  _out,
+    char*                 _problem,
+    size_t                _capacity
+)
+{
+    d_internal_clear(_user);
+
+    size_t            length = 0;
+    const char* const path   = d_awk_value_text(_args[0],
+                                                NULL,
+                                                &length);
+    const bool        win32  = ( (_count > 1u)                         &&
+                                 (d_awk_value_number(_args[1]) != 0.0) );
+    size_t            span   = 0;
+    char* const       out    = d_ninja_shell_escape(path,
+                                                    length,
+                                                    win32,
+                                                    &span);
+
+    (void)_problem;
+    (void)_capacity;
+
+    // room for the path
+    if (!out)
+    {
+        return d_internal_fail(_user,
+                               _out,
+                               "out of memory");
+    }
+
+    const bool set = d_awk_value_set_string(_out,
+                                            out,
+                                            span);
+
+    free(out);
+
+    return set;
+}
+
+
+//==============================================================================
+// 9.  BUILDS
+//==============================================================================
+
+/**
+ * @brief The build a handle names, or NULL, ninja_error() saying why.
+ *
+ * @param[in,out] _host    the extension's state.
+ * @param[in]     _handle  the build's handle.
+ * @return the build; NULL, ninja_error() saying why, for a handle that names
+ *         none.
+ */
+static
+struct dj_ninja_graph*
+d_internal_graph(
+    struct dj_host_ninja* _host,
+    struct dj_awk_value*  _handle
+)
+{
+    const size_t handle = d_internal_index(_handle);
+
+    // a handle in the list, to a build not let go
+    if ( (handle == 0u) ||
+         (handle > _host->graph_count) ||
+         (!_host->graphs[handle - 1u]) )
+    {
+        (void)snprintf(_host->error,
+                       sizeof(_host->error),
+                       "no build has the handle %s",
+                       d_internal_text(_handle));
+
+        return NULL;
+    }
+
+    return _host->graphs[handle - 1u];
+}
+
+/**
+ * @brief ninja_load(path[, directory[, version]]): a build from its manifest:
+ *        its handle, or -1.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
+static
+bool
+d_internal_ninja_load(
+    void*                 _user,
+    struct dj_awk_value** _args,
+    size_t                _count,
+    struct dj_awk_value*  _out,
+    char*                 _problem,
+    size_t                _capacity
+)
+{
+    d_internal_clear(_user);
+
+    struct dj_host_ninja* const host      = _user;
+    char* const                 path      = d_internal_copy_arg(_args[0]);
+    char* const                 directory = (_count > 1u)
+                                                ? d_internal_copy_arg(_args[1])
+                                                : NULL;
+    char* const                 version   = (_count > 2u)
+                                                ? d_internal_copy_arg(_args[2])
+                                                : NULL;
+    char                        why[768]  = {0};
+
+    (void)_problem;
+    (void)_capacity;
+
+    struct dj_ninja_options options = {0};
+
+    options.directory = ( (directory)            &&
+                          (directory[0] != '\0') ) ? directory
+                                                                  : NULL;
+    options.version   = ( (version)            &&
+                          (version[0] != '\0') ) ? version
+                                                              : NULL;
+    options.win32     = false;
+
+    struct dj_ninja_graph* const graph =
+        (path) ? d_ninja_load(path,
+                              &options,
+                              why,
+                              sizeof(why)) : NULL;
+
+    free(path);
+    free(directory);
+    free(version);
+
+    // why it would not load
+    if (!graph)
+    {
+        return d_internal_fail(host,
+                               _out,
+                               why);
+    }
+
+    // room for one more
+    if (host->graph_count >= host->graph_capacity)
+    {
+        const size_t            wanted = (host->graph_capacity > 0u)
+                                             ? (host->graph_capacity * 2u)
+                                             : 4u;
+        struct dj_ninja_graph** grown  = realloc(host->graphs,
+                                                 wanted * sizeof(*grown));
+
+        // a build that cannot be kept is let go
+        if (!grown)
+        {
+            d_ninja_graph_free(graph);
+
+            return d_internal_fail(host,
+                                   _out,
+                                   "out of memory");
+        }
+
+        host->graphs         = grown;
+        host->graph_capacity = wanted;
+    }
+
+    host->graphs[host->graph_count++] = graph;
+
+    return d_internal_set_number(_out,
+                                 (double)host->graph_count);
+}
+
+/**
+ * @brief ninja_unload(g): unloads a build: 1, or 0 for no build.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
+static
+bool
+d_internal_ninja_unload(
+    void*                 _user,
+    struct dj_awk_value** _args,
+    size_t                _count,
+    struct dj_awk_value*  _out,
+    char*                 _problem,
+    size_t                _capacity
+)
+{
+    d_internal_clear(_user);
+
+    struct dj_host_ninja* const host   = _user;
+    const size_t                handle = d_internal_index(_args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2150,21 +3137,30 @@ bool d_internal_ninja_unload(
          (handle > host->graph_count) ||
          (!host->graphs[handle - 1u]) )
     {
-        return d_internal_set_number(_out, 0.0);
+        return d_internal_set_number(_out,
+                                     0.0);
     }
 
     d_ninja_graph_free(host->graphs[handle - 1u]);
     host->graphs[handle - 1u] = NULL;
 
-    return d_internal_set_number(_out, 1.0);
+    return d_internal_set_number(_out,
+                                 1.0);
 }
 
-/*
-d_internal_node_lines
-  Nodes' paths, a line each.
-*/
+/**
+ * @brief Nodes' paths, a line each.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _graph  the build.
+ * @param[in]     _nodes  the nodes.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_node_lines(
+bool
+d_internal_node_lines(
     struct dj_host_ninja*        _host,
     const struct dj_ninja_graph* _graph,
     const size_t*                _nodes,
@@ -2177,20 +3173,31 @@ bool d_internal_node_lines(
     // each node's path
     for (size_t at = 0; at < _count; ++at)
     {
-        const char* const path = d_ninja_node_path(_graph, _nodes[at]);
+        const char* const path = d_ninja_node_path(_graph,
+                                                   _nodes[at]);
 
-        d_internal_add_line(&lines, path, strlen(path));
+        d_internal_add_line(&lines,
+                            path,
+                            strlen(path));
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
-/*
-d_internal_number_lines
-  Indices, each one more, a line each.
-*/
+/**
+ * @brief Indices, each one more, a line each.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _items  the indices.
+ * @param[in]     _count  how many there are.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_number_lines(
+bool
+d_internal_number_lines(
     struct dj_host_ninja* _host,
     const size_t*         _items,
     size_t                _count,
@@ -2202,21 +3209,41 @@ bool d_internal_number_lines(
     // each index, from 1
     for (size_t at = 0; at < _count; ++at)
     {
-        char         number[32];
-        const size_t length = (size_t)snprintf(number, sizeof(number), "%zu",
-                                               _items[at] + 1u);
+        char         number[32] = {0};
+        const size_t length     = (size_t)snprintf(number,
+                                                   sizeof(number),
+                                                   "%zu",
+                                                   _items[at] + 1u);
 
-        d_internal_add_line(&lines, number, length);
+        d_internal_add_line(&lines,
+                            number,
+                            length);
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
-/*
-ninja_edges(g), ninja_nodes(g)
-*/
+/**
+ * @brief ninja_edges(g): how many edges a build has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_edges(
+bool
+d_internal_ninja_edges(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2229,7 +3256,7 @@ bool d_internal_ninja_edges(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2238,14 +3265,34 @@ bool d_internal_ninja_edges(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)d_ninja_edge_count(graph));
+    return d_internal_set_number(_out,
+                                 (double)d_ninja_edge_count(graph));
 }
 
+/**
+ * @brief ninja_nodes(g): how many nodes a build has.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_nodes(
+bool
+d_internal_ninja_nodes(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2258,7 +3305,7 @@ bool d_internal_ninja_nodes(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2267,27 +3314,38 @@ bool d_internal_ninja_nodes(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_number(_out, (double)d_ninja_node_count(graph));
+    return d_internal_set_number(_out,
+                                 (double)d_ninja_node_count(graph));
 }
 
-/*
-d_internal_edge_at
-  The edge a handle and an index name, from 0, or D_NINJA_NONE,
-ninja_error() saying why.
-*/
+/**
+ * @brief The edge a handle and an index name, from 0, or D_NINJA_NONE,
+ *        ninja_error() saying why.
+ *
+ * @param[in,out] _host       the extension's state.
+ * @param[in]     _handle     the build's handle.
+ * @param[in]     _index      the edge's index, from 1.
+ * @param[out]    _out_graph  receives the build.
+ * @return the edge's index; D_NINJA_NONE, ninja_error() saying why, when there
+ *         is none.
+ */
 static
-size_t d_internal_edge_at(
+size_t
+d_internal_edge_at(
     struct dj_host_ninja*   _host,
     struct dj_awk_value*    _handle,
     struct dj_awk_value*    _index,
     struct dj_ninja_graph** _out_graph
 )
 {
-    struct dj_ninja_graph* const graph = d_internal_graph(_host, _handle);
-    const size_t                e     = d_internal_index(_index);
+    struct dj_ninja_graph* const graph = d_internal_graph(_host,
+                                                          _handle);
+    const size_t                 e     = d_internal_index(_index);
 
     // a build loaded, and an edge it has
     if ( (!graph) ||
@@ -2297,7 +3355,8 @@ size_t d_internal_edge_at(
         // an edge not there says so
         if (graph)
         {
-            (void)snprintf(_host->error, sizeof(_host->error),
+            (void)snprintf(_host->error,
+                           sizeof(_host->error),
                            "the build has no edge %s",
                            d_internal_text(_index));
         }
@@ -2310,12 +3369,29 @@ size_t d_internal_edge_at(
     return e - 1u;
 }
 
-/*
-ninja_edge(g, e, field)
-  Long as it is a table of the fields, each a line or two.
-*/
+/**
+ * @brief ninja_edge(g, e, field): a loaded graph's edge's field: its rule,
+ *        whether it is phony, its pool, file and line, or its outputs and
+ *        inputs of each kind, a path to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ *
+ * Long as it is a table of the fields, each a line or two.
+ */
 static
-bool d_internal_ninja_edge(
+bool
+d_internal_ninja_edge(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2326,20 +3402,23 @@ bool d_internal_ninja_edge(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const    fields[] =
     {
         "outputs", "implicit_outputs", "inputs", "implicit", "order_only",
         "validations", "rule", "phony", "pool", "file", "line"
     };
-    struct dj_host_ninja* const host  = _user;
-    struct dj_ninja_graph*      graph = NULL;
-    char* const                field = d_internal_copy_arg(_args[2]);
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_graph*      graph    = NULL;
+    char* const                 field    = d_internal_copy_arg(_args[2]);
 
     (void)_count;
     (void)_problem;
     (void)_capacity;
 
-    const size_t edge = d_internal_edge_at(host, _args[0], _args[1], &graph);
+    const size_t edge = d_internal_edge_at(host,
+                                           _args[0],
+                                           _args[1],
+                                           &graph);
 
     // an edge the build has, and the field copied
     if ( (edge == D_NINJA_NONE) ||
@@ -2347,49 +3426,68 @@ bool d_internal_ninja_edge(
     {
         free(field);
 
-        return d_internal_fail(host, _out, (field) ? host->error
-                                                   : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (field) ? host->error
+                                       : "out of memory");
     }
 
-    const size_t which = d_internal_field(field, fields, 11u);
+    const size_t which = d_internal_field(field,
+                                          fields,
+                                          11u);
     bool         ok    = false;
 
     // a table of the fields: the six sections, then the rest
     if (which < 6u)
     {
         const size_t* nodes = NULL;
-        const size_t  count = d_ninja_edge_nodes(graph, edge,
+        const size_t  count = d_ninja_edge_nodes(graph,
+                                                 edge,
                                                  (enum dj_ninja_section)which,
                                                  &nodes);
 
-        ok = d_internal_node_lines(host, graph, nodes, count, _out);
+        ok = d_internal_node_lines(host,
+                                   graph,
+                                   nodes,
+                                   count,
+                                   _out);
     }
     else if (which == 6u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_rule(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_rule(graph,
+                                                   edge));
     }
     else if (which == 7u)
     {
         ok = d_internal_set_number(_out,
-                                   (d_ninja_edge_phony(graph, edge)) ? 1.0
+                                   (d_ninja_edge_phony(graph,
+                                                       edge)) ? 1.0
                                                                      : 0.0);
     }
     else if (which == 8u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_pool(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_pool(graph,
+                                                   edge));
     }
     else if (which == 9u)
     {
-        ok = d_internal_set_text(_out, d_ninja_edge_file(graph, edge));
+        ok = d_internal_set_text(_out,
+                                 d_ninja_edge_file(graph,
+                                                   edge));
     }
     else if (which == 10u)
     {
         ok = d_internal_set_number(_out,
-                                   (double)d_ninja_edge_line(graph, edge));
+                                   (double)d_ninja_edge_line(graph,
+                                                             edge));
     }
     else
     {
-        ok = d_internal_unknown_field(host, _out, field);
+        ok = d_internal_unknown_field(host,
+                                      _out,
+                                      field);
     }
 
     free(field);
@@ -2397,11 +3495,26 @@ bool d_internal_ninja_edge(
     return ok;
 }
 
-/*
-ninja_edge_var(g, e, name[, raw])
-*/
+/**
+ * @brief ninja_edge_var(g, e, name[, raw]): a binding evaluated as ninja does,
+ *        $in and $out shell-escaped unless raw; -1 for a cycle.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_edge_var(
+bool
+d_internal_ninja_edge_var(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2412,17 +3525,20 @@ bool d_internal_ninja_edge_var(
 {
     d_internal_clear(_user);
 
-    struct dj_host_ninja* const host  = _user;
-    struct dj_ninja_graph*      graph = NULL;
-    char* const                name  = d_internal_copy_arg(_args[2]);
-    char                       why[512];
+    struct dj_host_ninja* const host     = _user;
+    struct dj_ninja_graph*      graph    = NULL;
+    char* const                 name     = d_internal_copy_arg(_args[2]);
+    char                        why[512] = {0};
 
     (void)_problem;
     (void)_capacity;
 
-    const size_t edge = d_internal_edge_at(host, _args[0], _args[1], &graph);
-    const bool   raw  = (_count > 3u) &&
-                        (d_awk_value_number(_args[3]) != 0.0);
+    const size_t edge = d_internal_edge_at(host,
+                                           _args[0],
+                                           _args[1],
+                                           &graph);
+    const bool   raw  = ( (_count > 3u)                         &&
+                          (d_awk_value_number(_args[3]) != 0.0) );
 
     // an edge the build has, and the name copied
     if ( (edge == D_NINJA_NONE) ||
@@ -2430,23 +3546,47 @@ bool d_internal_ninja_edge_var(
     {
         free(name);
 
-        return d_internal_fail(host, _out, (name) ? host->error
-                                                  : "out of memory");
+        return d_internal_fail(host,
+                               _out,
+                               (name) ? host->error
+                                      : "out of memory");
     }
 
-    char* const value = d_ninja_edge_binding(graph, edge, name, !raw, why,
+    char* const value = d_ninja_edge_binding(graph,
+                                             edge,
+                                             name,
+                                             !raw,
+                                             why,
                                              sizeof(why));
 
     free(name);
 
-    return d_internal_set_owned(host, _out, value, why);
+    return d_internal_set_owned(host,
+                                _out,
+                                value,
+                                why);
 }
 
-/*
-ninja_node(g, n, field)
-*/
+/**
+ * @brief ninja_node(g, n, field): one field of a node: path, in_edge, out_edges
+ *        or validation_edges.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_node(
+bool
+d_internal_ninja_node(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2457,14 +3597,14 @@ bool d_internal_ninja_node(
 {
     d_internal_clear(_user);
 
-    static const char* const fields[] =
+    static const char* const           fields[] =
     {
         "path", "in_edge", "out_edges", "validation_edges"
     };
-    struct dj_host_ninja* const        host  = _user;
-    const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
-    const size_t                      n     = d_internal_index(_args[1]);
+    struct dj_host_ninja* const        host     = _user;
+    const struct dj_ninja_graph* const graph    = d_internal_graph(host,
+                                                                   _args[0]);
+    const size_t                       n        = d_internal_index(_args[1]);
 
     (void)_count;
     (void)_problem;
@@ -2475,7 +3615,8 @@ bool d_internal_ninja_node(
          (n == 0u) ||
          (n > d_ninja_node_count(graph)) )
     {
-        return d_internal_fail(host, _out,
+        return d_internal_fail(host,
+                               _out,
                                (graph) ? "the build has no such node"
                                        : host->error);
     }
@@ -2485,15 +3626,19 @@ bool d_internal_ninja_node(
     size_t            count = 0;
 
     // a table of the fields
-    switch (d_internal_field(field, fields, 4u))
+    switch (d_internal_field(field,
+                             fields,
+                             4u))
     {
         case 0:
-            return d_internal_set_text(_out, d_ninja_node_path(graph,
-                                                               n - 1u));
+            return d_internal_set_text(_out,
+                                       d_ninja_node_path(graph,
+                                                         n - 1u));
 
         case 1:
         {
-            const size_t edge = d_ninja_node_in_edge(graph, n - 1u);
+            const size_t edge = d_ninja_node_in_edge(graph,
+                                                     n - 1u);
 
             return d_internal_set_number(_out,
                                          (edge == D_NINJA_NONE)
@@ -2501,27 +3646,54 @@ bool d_internal_ninja_node(
         }
 
         case 2:
-            count = d_ninja_node_out_edges(graph, n - 1u, &edges);
+            count = d_ninja_node_out_edges(graph,
+                                           n - 1u,
+                                           &edges);
 
-            return d_internal_number_lines(host, edges, count, _out);
+            return d_internal_number_lines(host,
+                                           edges,
+                                           count,
+                                           _out);
 
         case 3:
-            count = d_ninja_node_validation_edges(graph, n - 1u, &edges);
+            count = d_ninja_node_validation_edges(graph,
+                                                  n - 1u,
+                                                  &edges);
 
-            return d_internal_number_lines(host, edges, count, _out);
+            return d_internal_number_lines(host,
+                                           edges,
+                                           count,
+                                           _out);
 
         default:
             break;
     }
 
-    return d_internal_unknown_field(host, _out, field);
+    return d_internal_unknown_field(host,
+                                    _out,
+                                    field);
 }
 
-/*
-ninja_find_node(g, path)
-*/
+/**
+ * @brief ninja_find_node(g, path): a node by its path, made canonical first; 0
+ *        for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_find_node(
+bool
+d_internal_ninja_find_node(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2534,8 +3706,8 @@ bool d_internal_ninja_find_node(
 
     struct dj_host_ninja* const        host   = _user;
     const struct dj_ninja_graph* const graph  = d_internal_graph(host,
-                                                                _args[0]);
-    size_t                            length = 0;
+                                                                 _args[0]);
+    size_t                             length = 0;
 
     (void)_count;
     (void)_problem;
@@ -2544,25 +3716,38 @@ bool d_internal_ninja_find_node(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    const char* const path = d_awk_value_text(_args[1], NULL, &length);
-    const size_t      node = d_ninja_node_find(graph, path, length);
+    const char* const path = d_awk_value_text(_args[1],
+                                              NULL,
+                                              &length);
+    const size_t      node = d_ninja_node_find(graph,
+                                               path,
+                                               length);
 
     return d_internal_set_number(_out,
                                  (node == D_NINJA_NONE) ? 0.0
                                                         : (double)(node + 1u));
 }
 
-/*
-d_internal_build_list
-  One of a build's lists, a line each: 0 its defaults, 1 its roots, 2 its
-rules, 3 its pools, 4 its files, 5 its warnings.
-  Long as it is a table of the lists.
-*/
+/**
+ * @brief One of a build's lists, a line each: 0 its defaults, 1 its roots, 2
+ *        its rules, 3 its pools, 4 its files, 5 its warnings.
+ *
+ * @param[in,out] _user    the extension's state.
+ * @param[in]     _handle  the build's handle.
+ * @param[out]    _out     receives the lines.
+ * @param[in]     _list    which: 0 to 5.
+ * @return true, always.
+ *
+ * Long as it is a table of the lists.
+ */
 static
-bool d_internal_build_list(
+bool
+d_internal_build_list(
     void*                _user,
     struct dj_awk_value* _handle,
     struct dj_awk_value* _out,
@@ -2571,23 +3756,31 @@ bool d_internal_build_list(
 {
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _handle);
+                                                                _handle);
     struct dj_internal_lines           lines = { NULL, 0u, 0u, 0u, false };
-    const size_t*                     nodes = NULL;
+    const size_t*                      nodes = NULL;
 
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // a table of the lists: two of nodes, four of names
     if (_list < 2)
     {
-        const size_t count = (_list == 0) ? d_ninja_defaults(graph, &nodes)
-                                          : d_ninja_roots(graph, &nodes);
+        const size_t count = (_list == 0) ? d_ninja_defaults(graph,
+                                                             &nodes)
+                                          : d_ninja_roots(graph,
+                                                          &nodes);
 
-        return d_internal_node_lines(host, graph, nodes, count, _out);
+        return d_internal_node_lines(host,
+                                     graph,
+                                     nodes,
+                                     count,
+                                     _out);
     }
 
     const size_t count = (_list == 2) ? d_ninja_rule_count(graph)
@@ -2598,27 +3791,51 @@ bool d_internal_build_list(
     // each name
     for (size_t at = 0; at < count; ++at)
     {
-        const char* const name = (_list == 2) ? d_ninja_rule_name(graph, at)
-                               : (_list == 3) ? d_ninja_pool_name(graph, at)
-                               : (_list == 4) ? d_ninja_file_path(graph, at)
-                               :                d_ninja_warning(graph, at);
+        const char* const name = (_list == 2) ? d_ninja_rule_name(graph,
+                                                                  at)
+                               : (_list == 3) ? d_ninja_pool_name(graph,
+                                                                  at)
+                               : (_list == 4) ? d_ninja_file_path(graph,
+                                                                  at)
+                               :                d_ninja_warning(graph,
+                                                                at);
 
         // the default pool, which has no name, is not listed
         if (name[0] != '\0')
         {
-            d_internal_add_line(&lines, name, strlen(name));
+            d_internal_add_line(&lines,
+                                name,
+                                strlen(name));
         }
     }
 
-    return d_internal_give_lines(host, _out, &lines);
+    return d_internal_give_lines(host,
+                                 _out,
+                                 &lines);
 }
 
-/*
-ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
-ninja_files(g), ninja_warnings(g)
-*/
+/**
+ * @brief ninja_defaults(g), ninja_roots(g), ninja_rules(g), ninja_pools(g),
+ *        ninja_files(g), ninja_warnings(g): a loaded graph's defaults, roots,
+ *        rules, pools, files or warnings, each one to a line; the default pool,
+ *        which has no name, not among the pools.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_defaults(
+bool
+d_internal_ninja_defaults(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2633,11 +3850,31 @@ bool d_internal_ninja_defaults(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 0);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 0);
 }
 
+/**
+ * @brief ninja_roots(g): a build's roots, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_roots(
+bool
+d_internal_ninja_roots(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2652,11 +3889,31 @@ bool d_internal_ninja_roots(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 1);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 1);
 }
 
+/**
+ * @brief ninja_rules(g): a build's rules, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_rules(
+bool
+d_internal_ninja_rules(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2671,11 +3928,32 @@ bool d_internal_ninja_rules(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 2);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 2);
 }
 
+/**
+ * @brief ninja_pools(g): a build's pools, one to a line, the default not among
+ *        them.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_pools(
+bool
+d_internal_ninja_pools(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2690,11 +3968,31 @@ bool d_internal_ninja_pools(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 3);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 3);
 }
 
+/**
+ * @brief ninja_files(g): the files a build read, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_files(
+bool
+d_internal_ninja_files(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2709,11 +4007,31 @@ bool d_internal_ninja_files(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 4);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 4);
 }
 
+/**
+ * @brief ninja_warnings(g): a build's warnings, one to a line.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_warnings(
+bool
+d_internal_ninja_warnings(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2728,15 +4046,22 @@ bool d_internal_ninja_warnings(
     (void)_problem;
     (void)_capacity;
 
-    return d_internal_build_list(_user, _args[0], _out, 5);
+    return d_internal_build_list(_user,
+                                 _args[0],
+                                 _out,
+                                 5);
 }
 
-/*
-d_internal_rule_named
-  The rule of a name among a build's, or D_NINJA_NONE.
-*/
+/**
+ * @brief The rule of a name among a build's, or D_NINJA_NONE.
+ *
+ * @param[in] _graph  the build.
+ * @param[in] _name   the rule's name.
+ * @return the rule's index; D_NINJA_NONE for none.
+ */
 static
-size_t d_internal_rule_named(
+size_t
+d_internal_rule_named(
     const struct dj_ninja_graph* _graph,
     const char*                  _name
 )
@@ -2745,7 +4070,9 @@ size_t d_internal_rule_named(
     for (size_t at = 0; at < d_ninja_rule_count(_graph); ++at)
     {
         // the one of the name
-        if (strcmp(d_ninja_rule_name(_graph, at), _name) == 0)
+        if (strcmp(d_ninja_rule_name(_graph,
+                                     at),
+                   _name) == 0)
         {
             return at;
         }
@@ -2754,13 +4081,19 @@ size_t d_internal_rule_named(
     return D_NINJA_NONE;
 }
 
-/*
-d_internal_rule_names
-  The names a rule binds, a line each, in the order ninja lists the names a
-rule may bind.
-*/
+/**
+ * @brief The names a rule binds, a line each, in the order ninja lists the
+ *        names a rule may bind.
+ *
+ * @param[in,out] _host   the extension's state.
+ * @param[in]     _graph  the build.
+ * @param[in]     _rule   the rule's index.
+ * @param[out]    _out    receives the lines.
+ * @return true when set; false when memory runs out.
+ */
 static
-bool d_internal_rule_names(
+bool
+d_internal_rule_names(
     struct dj_host_ninja*        _host,
     const struct dj_ninja_graph* _graph,
     size_t                       _rule,
@@ -2772,30 +4105,51 @@ bool d_internal_rule_names(
         "command", "depfile", "dyndep", "description", "deps", "generator",
         "pool", "restat", "rspfile", "rspfile_content", "msvc_deps_prefix"
     };
-    struct dj_internal_lines  lines = { NULL, 0u, 0u, 0u, false };
+    struct dj_internal_lines lines   = { NULL, 0u, 0u, 0u, false };
 
     // each name a rule may bind, listed where it binds it
     for (size_t at = 0; at < (sizeof(names) / sizeof(names[0])); ++at)
     {
-        char* const value = d_ninja_rule_binding(_graph, _rule, names[at]);
+        char* const value = d_ninja_rule_binding(_graph,
+                                                 _rule,
+                                                 names[at]);
 
         // a binding the rule has
         if (value)
         {
-            d_internal_add_line(&lines, names[at], strlen(names[at]));
+            d_internal_add_line(&lines,
+                                names[at],
+                                strlen(names[at]));
         }
 
         free(value);
     }
 
-    return d_internal_give_lines(_host, _out, &lines);
+    return d_internal_give_lines(_host,
+                                 _out,
+                                 &lines);
 }
 
-/*
-ninja_rule(g, name[, binding])
-*/
+/**
+ * @brief ninja_rule(g, name[, binding]): a rule's binding as written, -1 for
+ *        one it has not; with none named, the names it binds.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_rule(
+bool
+d_internal_ninja_rule(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2808,7 +4162,7 @@ bool d_internal_ninja_rule(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_problem;
     (void)_capacity;
@@ -2816,7 +4170,9 @@ bool d_internal_ninja_rule(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const size_t rule = d_internal_rule_named(graph,
@@ -2825,38 +4181,68 @@ bool d_internal_ninja_rule(
     // a rule the build has
     if (rule == D_NINJA_NONE)
     {
-        (void)snprintf(host->error, sizeof(host->error),
-                       "the build has no rule %s", d_internal_text(_args[1]));
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "the build has no rule %s",
+                       d_internal_text(_args[1]));
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     // with no binding named, the names it binds
     if (_count < 3u)
     {
-        return d_internal_rule_names(host, graph, rule, _out);
+        return d_internal_rule_names(host,
+                                     graph,
+                                     rule,
+                                     _out);
     }
 
     const char* const binding = d_internal_text(_args[2]);
-    char* const       value   = d_ninja_rule_binding(graph, rule, binding);
+    char* const       value   = d_ninja_rule_binding(graph,
+                                                     rule,
+                                                     binding);
 
     // a binding the rule has not
     if (!value)
     {
-        (void)snprintf(host->error, sizeof(host->error),
-                       "the rule binds no %s", binding);
+        (void)snprintf(host->error,
+                       sizeof(host->error),
+                       "the rule binds no %s",
+                       binding);
 
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_owned(host, _out, value, "out of memory");
+    return d_internal_set_owned(host,
+                                _out,
+                                value,
+                                "out of memory");
 }
 
-/*
-ninja_pool(g, name), ninja_variable(g, name)
-*/
+/**
+ * @brief ninja_pool(g, name): a pool's depth; -1 for none.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_pool(
+bool
+d_internal_ninja_pool(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2869,7 +4255,7 @@ bool d_internal_ninja_pool(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2878,7 +4264,9 @@ bool d_internal_ninja_pool(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
     const char* const name  = d_internal_text(_args[1]);
@@ -2887,15 +4275,36 @@ bool d_internal_ninja_pool(
     // the pool of the name
     for (size_t at = 0; at < d_ninja_pool_count(graph); ++at)
     {
-        depth = (strcmp(d_ninja_pool_name(graph, at), name) == 0)
-                    ? d_ninja_pool_depth(graph, at) : depth;
+        depth = (strcmp(d_ninja_pool_name(graph,
+                                          at),
+                        name) == 0)
+                    ? d_ninja_pool_depth(graph,
+                                         at) : depth;
     }
 
-    return d_internal_set_number(_out, (double)depth);
+    return d_internal_set_number(_out,
+                                 (double)depth);
 }
 
+/**
+ * @brief ninja_variable(g, name): a variable of the top scope.
+ *
+ * @param[in,out] _user      the extension's state, as it registered the
+ *                           function.
+ * @param[in]     _args      the call's arguments, evaluated, in the order it
+ *                           gave them.
+ * @param[in]     _count     how many arguments `_args` holds, within the
+ *                           function's declared range.
+ * @param[out]    _out       receives the result.
+ * @param[out]    _problem   receives the diagnostic when the call cannot mean
+ *                           anything.
+ * @param[in]     _capacity  the size of `_problem`.
+ * @return true; false for a call that cannot mean anything, `_problem` saying
+ *         why.
+ */
 static
-bool d_internal_ninja_variable(
+bool
+d_internal_ninja_variable(
     void*                 _user,
     struct dj_awk_value** _args,
     size_t                _count,
@@ -2908,7 +4317,7 @@ bool d_internal_ninja_variable(
 
     struct dj_host_ninja* const        host  = _user;
     const struct dj_ninja_graph* const graph = d_internal_graph(host,
-                                                               _args[0]);
+                                                                _args[0]);
 
     (void)_count;
     (void)_problem;
@@ -2917,10 +4326,13 @@ bool d_internal_ninja_variable(
     // a build loaded
     if (!graph)
     {
-        return d_internal_fail(host, _out, host->error);
+        return d_internal_fail(host,
+                               _out,
+                               host->error);
     }
 
-    return d_internal_set_owned(host, _out,
+    return d_internal_set_owned(host,
+                                _out,
                                 d_ninja_variable(graph,
                                                  d_internal_text(_args[1])),
                                 "out of memory");
@@ -2931,12 +4343,15 @@ bool d_internal_ninja_variable(
 // 10. THE EXTENSION
 //==============================================================================
 
-/*
-d_internal_functions
-  The extension's host functions, as a program calls them.
-*/
+/**
+ * @brief The extension's host functions, as a program calls them.
+ *
+ * @param[out] _out_count  receives how many there are.
+ * @return the table; static.
+ */
 static
-const struct dj_awk_host_function* d_internal_functions(
+const struct dj_awk_host_function*
+d_internal_functions(
     size_t* _out_count
 )
 {
@@ -2997,12 +4412,23 @@ const struct dj_awk_host_function* d_internal_functions(
     return functions;
 }
 
-struct dj_host_ninja* d_host_ninja_new(void)
+/*
+d_host_ninja_new
+  Zeroed: no file or build yet, the tables allocated as the first is kept.
+*/
+struct dj_host_ninja*
+d_host_ninja_new(void)
 {
-    return calloc(1u, sizeof(struct dj_host_ninja));
+    return calloc(1u,
+                  sizeof(struct dj_host_ninja));
 }
 
-void d_host_ninja_free(
+/*
+d_host_ninja_free
+  Every file and build it holds open, then the tables, then the state.
+*/
+void
+d_host_ninja_free(
     struct dj_host_ninja* _host
 )
 {
@@ -3031,12 +4457,18 @@ void d_host_ninja_free(
     return;
 }
 
-bool d_host_ninja_install(
+/*
+d_host_ninja_install
+  d_internal_functions' table, added to the interpreter whole, with the state as
+each function's user data.
+*/
+bool
+d_host_ninja_install(
     struct dj_host_ninja* _host,
     struct dj_awk_interp* _interp
 )
 {
-    size_t                                  count     = 0;
+    size_t                                   count     = 0;
     const struct dj_awk_host_function* const functions =
         d_internal_functions(&count);
 
@@ -3047,5 +4479,8 @@ bool d_host_ninja_install(
         return false;
     }
 
-    return d_awk_interp_add_functions(_interp, functions, count, _host);
+    return d_awk_interp_add_functions(_interp,
+                                      functions,
+                                      count,
+                                      _host);
 }

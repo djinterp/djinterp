@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             observer_tests_traits.cpp
+* djinterp [paradigm]                                  observer_tests_traits.cpp
 *
 *   Capability traits (section 6): the fine-grained SFINAE detectors, the
 * public _v aliases, and the composite identity traits (is_observable,

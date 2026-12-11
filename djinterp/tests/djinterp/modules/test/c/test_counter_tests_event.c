@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                  test_counter_tests_event.c
+* djinterp [test]                                     test_counter_tests_event.c
 *
 * The test_counter suite, block "event": test_counter_event.h's two bindings,
 * bound on the event core as any handler is.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_endpoint.h
+* djinterp [net]                                                  ftp_endpoint.h
 *
 * FTP data-connection endpoints: PORT, PASV, EPRT, and EPSV.
 *   Parses and formats the address-and-port encodings of RFC 959 and RFC 2428
@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_endpoint.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -63,7 +63,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_endpoint.c.
 D_EXTERN_C_BEGIN
 
@@ -134,8 +134,8 @@ enum dj_ftp_address_family
 struct dj_ftp_endpoint
 {
     enum dj_ftp_address_family family;                       // see above
-    uint16_t                  port;                         // host order
-    char                      address[D_FTP_ADDRESS_SIZE];  // text or ""
+    uint16_t                   port;                         // host order
+    char                       address[D_FTP_ADDRESS_SIZE];  // text or ""
 };
 
 
@@ -218,7 +218,7 @@ d_ftp_parse_eprt(
 
 // 3.2    Formatting
 //------------------------------------------------------------------------------
-// Each appends to `_out` and returns D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT
+// each appends to `_out` and returns D_FTP_OK, D_FTP_ERROR_INVALID_ARGUMENT
 // for an endpoint the encoding cannot carry (a zero port always; any family
 // but IPv4 for PORT and PASV), or D_FTP_ERROR_BUFFER_TOO_SMALL. The PORT and
 // EPRT forms are command arguments; the PASV and EPSV forms are reply texts,

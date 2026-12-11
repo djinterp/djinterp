@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                               test_common.h
+* djinterp [test]                                                  test_common.h
 *
 *   The DTest vocabulary both faces share: the status (dj_test_status) and two
 * identifier types (dj_test_type_id and dj_test_callable_id), whose widths the

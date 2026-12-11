@@ -12,18 +12,16 @@
 #     B  the banner: its rules, its title line (the file's own name on
 #        character 80), its fields at character 14, its path (the file's own),
 #        its dates (YYYY.MM.DD, ending on character 80), the two blank lines
-#        before path:; its tag, the one its path derives (ruled 2026.11.17):
-#        [<language>][<module>], the language the c or cpp folder in the path
-#        (config/c/ counts), else the extension, the module the first folder
-#        under it without modules/ or core/, util/ as utility, or, in a
-#        nested module's folder, the nested module (rulings 51 and 52: a
-#        folder below modules/ declared by its manifest under
-#        build/cmake/djinterp/modules/, [c][net.http.http3]); env, tools/
-#        (every tool, and inc/ui) and config/'s own files their own module;
-#        a file directly in a language folder its language alone, and re_std
-#        [re_std]; tests and runners as their subject's path. Until the tree's
-#        banners are converted (banner_tags.py), a one-bracket tag is still
-#        accepted
+#        before path:; its tag, the one its path derives (ruled 2026.11.17,
+#        its language dropped by decision 102 of 2026.12.11): [<module>],
+#        the first folder under the c or cpp folder without modules/ or
+#        core/, util/ as utility, or, in a nested module's folder, the
+#        nested module (rulings 51 and 52: a folder below modules/ declared
+#        by its manifest under build/cmake/djinterp/modules/,
+#        [net.http.http3]); env, tools/ (every tool, and inc/ui) and
+#        config/'s own files their own module; a file directly in a language
+#        folder, the framework's root among them, [core], and re_std
+#        [re_std]; tests and runners as their subject's path
 #     G  a header's include guard: missing, or not the one its path derives
 #        (djinterp's headers: DJINTERP_, then C_ for the C tree and nothing for
 #        the C++ tree, CONFIG_ and C_ or CPP_ for config/, the folders without
@@ -38,7 +36,7 @@
 #     config/, under each root, since the module move of 2026.12.03)
 #     derives its tag and its guard from the place it had before the
 #     move (c/modules/<module>/, env/<module>/, ...), so that neither
-#     changed: [c][net], DJINTERP_C_NET_HTTP_H
+#     changed: [net], DJINTERP_C_NET_HTTP_H
 #     R  an include of djinterp.h or djinterp.hpp whose comment is not
 #        "// framework root" (a source's own header says
 #        "// corresponding header")
@@ -101,7 +99,7 @@
 # path:      /scripts/ci/check_style.py
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.10
+#                                                            revised: 2026.12.11
 #*******************************************************************************
 import argparse
 import collections
@@ -129,7 +127,6 @@ RULE_CLOSE = '*' * 79 + '/'
 TITLE = re.compile(r'^\* djinterp (\[[^\]]*\](?:\[[^\]]*\])?) +(\S+)$')
 # a one-bracket tag that isn't the derived one is accepted until the tree's
 # banners are converted by banner_tags.py (2026.11.20), then refused
-ONE_BRACKET_ACCEPTED = True
 DATE = re.compile(r'^\d{4}\.\d{2}\.\d{2}$')
 INCLUDE = re.compile(r'^\s*#\s*include\s*([<"])([^>"]+)[>"](.*)$')
 GUARD = re.compile(r'^\s*#\s*ifndef\s+(\w+)\s*$')
@@ -316,13 +313,13 @@ def derive_guard(path):
 
 
 def derive_tag(path):
-    """The banner tag a file's path derives (ruled 2026.11.17), or None where
-    the path is outside the trees the rule covers."""
+    """The banner tag a file's path derives (ruled 2026.11.17; decision 102
+    of 2026.12.11 dropped its language), or None where the path is outside
+    the trees the rule covers."""
     parts = unmoved(path).split('/')
     extension = os.path.splitext(parts[-1])[1]
     if extension not in EXTENSIONS:
         return None
-    language = 'c' if extension in ('.h', '.c') else 'cpp'
     folders = parts[:-1]
     if folders[:4] == ['build', 'cmake', 'config', 'testing']:
         folders = folders[4:]
@@ -339,45 +336,37 @@ def derive_tag(path):
     if top == 're_std':
         return '[re_std]'
     if top in ('ui', 'dawk'):
-        return '[%s][tools]' % tag_language(folders[1:], language)
+        return '[tools]'
     if top == 'parse':
-        return '[%s][parse]' % language
+        return '[parse]'
     if top == 'util':
-        return '[%s][utility]' % language
+        return '[utility]'
     if top == 'djinterp':
         folders = folders[1:]
     elif top not in ('c', 'cpp'):
         return None
     if not folders:
-        return '[%s]' % language
+        return '[core]'
     if folders[0] == 'config':
         folders = folders[1:]
         if not folders or folders[0] not in ('c', 'cpp', 'env', 'tools'):
-            return '[%s][config]' % language
+            return '[config]'
     if folders[0] == 'tools':
-        return '[%s][tools]' % tag_language(folders[1:], language)
+        return '[tools]'
     if folders[0] == 'env':
-        return '[%s][env]' % language
+        return '[env]'
     if folders[0] not in ('c', 'cpp'):
         return None
-    language, rest = folders[0], folders[1:]
+    rest = folders[1:]
     below_modules = rest[:1] == ['modules']
     while rest and rest[0] in ('modules', 'core'):
         rest = rest[1:]
     if not rest:
-        return '[%s]' % language
+        return '[core]'
     module = 'utility' if rest[0] == 'util' else rest[0]
     if below_modules:
         module = nested_module(rest)
-    return '[%s][%s]' % (language, module)
-
-
-def tag_language(folders, fallback):
-    """The first c or cpp folder among folders, else fallback."""
-    for folder in folders:
-        if folder in ('c', 'cpp'):
-            return folder
-    return fallback
+    return '[%s]' % module
 
 
 def check_banner(path, lines, report):
@@ -407,8 +396,7 @@ def check_banner(path, lines, report):
                len(banner[1]))
     if title:
         tag, want = title.group(1), derive_tag(path)
-        if (want is not None and tag != want and
-                not (ONE_BRACKET_ACCEPTED and tag.count('[') == 1)):
+        if want is not None and tag != want:
             report('B', 2, 'the tag is %s; the path derives %s' % (tag, want))
 
     fields = {}

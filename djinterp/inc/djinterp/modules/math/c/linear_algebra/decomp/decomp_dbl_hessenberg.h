@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     decomp_dbl_hessenberg.h
+* djinterp [math]                                        decomp_dbl_hessenberg.h
 *
 * One part of decomp.h (S436): the double family's balancing and
 * Hessenberg form on the C library, and their names.
@@ -50,6 +50,7 @@
 // the parts before this one whose names it uses
 #include "./decomp_dbl_hessenberg_pure.h"
 #include "./decomp_dbl_eigensystem_pure.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

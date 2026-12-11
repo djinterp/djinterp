@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                                  crypto.h
+* djinterp [crypto]                                                     crypto.h
 *
 *   General-purpose cryptography for djinterp and its users: hashing,
 * message authentication (HMAC), key derivation (HKDF), keys from passwords

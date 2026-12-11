@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                              test_layout_suite.hpp
+* djinterp [test.output]                                   test_layout_suite.hpp
 *
 * The layout subframework's own test module.
 *   The layout subframework's own tests, and the new home of the two demos

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                          reactor_tests.hpp
+* djinterp [net]                                               reactor_tests.hpp
 *
 * Tests of net/reactor.hpp: the reactor, and an event_server echoing over
 * loopback.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/reactor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_REACTOR_TESTS_HPP
@@ -35,6 +35,12 @@ tests_reactor_dispatch();
 bool
 tests_reactor_echo();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_reactor_spec();
 

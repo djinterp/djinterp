@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_time.c
+* djinterp [desc]                                                    desc_time.c
 *
 *   L19 A, the gate on reading time: the corpus read with desc's English, each
 * sentence in D_PROBE_ROUNDS rounds spread over the run, a round reading it

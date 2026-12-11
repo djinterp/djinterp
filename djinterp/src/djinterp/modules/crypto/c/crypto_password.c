@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                         crypto_password.c
+* djinterp [crypto]                                            crypto_password.c
 *
 *   Keys from passwords: PBKDF2 (RFC 8018), built on HMAC over the context's
 * hash, and scrypt (RFC 7914). scrypt's two PBKDF2 steps use the context's

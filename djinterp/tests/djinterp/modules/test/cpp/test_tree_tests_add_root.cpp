@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                              test_tree_tests_add_root.cpp
+* djinterp [test]                                   test_tree_tests_add_root.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_tree_tests_add_root.cpp

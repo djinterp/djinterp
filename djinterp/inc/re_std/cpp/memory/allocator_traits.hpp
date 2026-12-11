@@ -50,11 +50,25 @@
 *   allocate_at_least  (C++23). Trivial wrapper around allocate; will
 *                      ship alongside the rest of the C++23 surface.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::allocator_traits, re_std::rebind_alloc and
+* re_std::rebind_traits, part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/allocator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_TRAITS_HPP
@@ -65,19 +79,19 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include <cstddef>  // size_t
-    #include "re_std/cpp/memory/pointer_traits.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/type_traits/void_t.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
-    #include "re_std/cpp/type_traits/is_empty.hpp"
-    #include "re_std/cpp/type_traits/make_unsigned.hpp"
-    #include "re_std/cpp/utility/declval.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include <cstddef>                               // size_t
+    #include "./pointer_traits.hpp"                  // pointer_traits
+    #include "./destroy_at.hpp"                      // destroy_at
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../type_traits/void_t.hpp"             // void_t
+    #include "../type_traits/enable_if.hpp"          // enable_if
+    #include "../type_traits/is_empty.hpp"           // is_empty
+    #include "../type_traits/make_unsigned.hpp"      // make_unsigned
+    #include "../utility/declval.hpp"                // declval
+    #include "../utility/forward.hpp"                // forward
 
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-        #include "re_std/cpp/memory/construct_at.hpp"
+        #include "./construct_at.hpp"  // construct_at
     #elif RE_STD_HAS_HEADER_NEW
         // std
         #include <new>  // placement new
@@ -300,7 +314,7 @@ namespace internal
     template<typename A, typename U, typename = void>
     struct alloc_rebind_substituted
     {
-        // Primary: ill-formed if A is not a class template specialisation.
+        // primary: ill-formed if A is not a class template specialisation.
         // The pattern below catches the common case.
     };
 
@@ -515,7 +529,7 @@ namespace internal
     >::type
     alloc_max_size_dispatch(const A&, ...)
     {
-        // Fallback formula matches the C++17 wording. size_type is
+        // fallback formula matches the C++17 wording. size_type is
         // required to be unsigned, so (size_type)-1 is its max.
         return static_cast<SizeType>(-1) / sizeof(ValueType);
     }
@@ -675,7 +689,7 @@ struct allocator_traits
     // construct
     // -------------------------------------------------------------------------
 
-    // Two overloads, dispatched on whether Alloc has a member construct.
+    // two overloads, dispatched on whether Alloc has a member construct.
     //
     // The fallback is `::new((void*)p) U(args...)` on C++11..C++17 and
     // `re_std::construct_at(p, args...)` on C++20+. The C++20 standard

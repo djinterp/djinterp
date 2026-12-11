@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 net_common.h
+* djinterp [net]                                                    net_common.h
 *
 * The net foundation: what every networking module shares; net.h is the
 * subframework's umbrella, and includes it.
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/modules/net/c/net_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -172,7 +172,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONSTANTS
 //==============================================================================
-// The version, and the sizes cfg_net.h resolves, republished as size_t
+// the version, and the sizes cfg_net.h resolves, republished as size_t
 // constants. A caller sizes its own buffers with these.
 
 // 1.1    Version
@@ -258,7 +258,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  VOCABULARY
 //==============================================================================
-// Plain data with nothing to destroy. Every enumeration's values are pinned:
+// plain data with nothing to destroy. Every enumeration's values are pinned:
 // the C++ layer defines its own enumerators as these, and backends store
 // them.
 
@@ -434,7 +434,7 @@ enum dj_net_protocol
 // nonzero count may accompany an error, when bytes moved before it struck.
 struct dj_net_io_result
 {
-    size_t           count;  // bytes transferred
+    size_t            count;  // bytes transferred
     enum dj_net_error error;  // D_NET_OK on success
 };
 
@@ -449,7 +449,7 @@ struct dj_net_io_result
 // `host` NUL-terminated.
 struct dj_net_endpoint
 {
-    char                host[D_NET_HOST_MAX + 1];  // NUL-terminated
+    char                 host[D_NET_HOST_MAX + 1];  // NUL-terminated
     dj_net_port          port;                      // host byte order
     enum dj_net_protocol protocol;                  // the transport
 };
@@ -458,7 +458,7 @@ struct dj_net_endpoint
 //==============================================================================
 // 3.  CONNECTIONS
 //==============================================================================
-// The live, polymorphic I/O object every backend produces. A backend defines
+// the live, polymorphic I/O object every backend produces. A backend defines
 // a struct whose first member is a struct dj_net_connection, and a table of
 // operations that struct's functions fill in; a pointer to the backend's
 // struct then converts to a pointer to its first member and back. Callers
@@ -572,7 +572,7 @@ struct dj_net_connection
 //==============================================================================
 // 4.  ERRORS, RESULTS, AND ADDRESSES
 //==============================================================================
-// Pure functions over the vocabulary: none performs I/O. The endpoint text
+// pure functions over the vocabulary: none performs I/O. The endpoint text
 // functions come in two forms. The record forms read and fill a
 // dj_net_endpoint; the _parts forms work on spans, so the C++ layer parses and
 // formats its std::string endpoints through the same code without copying.
@@ -692,21 +692,45 @@ d_net_port_format(
 // host, and an empty span for NULL. d_net_endpoint_is_unix tells whether the
 // protocol is D_NET_PROTOCOL_UNIX; d_net_endpoint_equal compares all three
 // fields, and is true of two NULLs.
+/**
+ * @brief Empties an endpoint: no host, port 0, TCP.
+ *
+ * @param[out] _endpoint  the endpoint; NULL is ignored.
+ */
 void
 d_net_endpoint_init(
     struct dj_net_endpoint* _endpoint
 );
 
+/**
+ * @brief Gives a span over an endpoint's host.
+ *
+ * @param[in] _endpoint  the endpoint.
+ * @return the span, inside the endpoint's storage; empty for NULL.
+ */
 struct dj_pack_text
 d_net_endpoint_host(
     const struct dj_net_endpoint* _endpoint
 );
 
+/**
+ * @brief Whether an endpoint's protocol is D_NET_PROTOCOL_UNIX.
+ *
+ * @param[in] _endpoint  the endpoint.
+ * @return true if it is; false otherwise, and for NULL.
+ */
 bool
 d_net_endpoint_is_unix(
     const struct dj_net_endpoint* _endpoint
 );
 
+/**
+ * @brief Whether two endpoints have the same host, port and protocol.
+ *
+ * @param[in] _a  one endpoint.
+ * @param[in] _b  the other.
+ * @return true if they do, and for two NULLs; false otherwise.
+ */
 bool
 d_net_endpoint_equal(
     const struct dj_net_endpoint* _a,
@@ -842,7 +866,7 @@ d_net_endpoint_format(
 //==============================================================================
 // 5.  CONNECTION OPERATIONS
 //==============================================================================
-// How callers reach a connection. Every call accepts NULL, and a connection
+// how callers reach a connection. Every call accepts NULL, and a connection
 // whose table lacks a required operation: they fail the way a closed
 // connection would, never by crashing.
 
@@ -864,9 +888,14 @@ d_net_connection_init(
     const struct dj_net_connection_vtable* _vtable
 );
 
-// d_net_connection_is_complete - whether a connection's table supplies the
-// four required operations, as d_net_connection_init insists; false for
-// NULL. A module handed a connection checks it with this before keeping it.
+/**
+ * @brief Whether a connection's table supplies the four required operations.
+ *
+ * @note A module handed a connection checks it with this before keeping it.
+ *
+ * @param[in] _connection  the connection.
+ * @return true if it does; false otherwise, and for NULL.
+ */
 bool
 d_net_connection_is_complete(
     const struct dj_net_connection* _connection
@@ -920,6 +949,12 @@ d_net_connection_write(
 // d_net_connection_is_open is false for NULL and for an incomplete
 // connection. d_net_connection_close releases the resource, and does
 // nothing for NULL or an incomplete connection; it may be called again.
+/**
+ * @brief Whether a connection is open.
+ *
+ * @param[in] _connection  the connection.
+ * @return true if it is; false otherwise, for NULL and for an incomplete one.
+ */
 bool
 d_net_connection_is_open(
     const struct dj_net_connection* _connection
@@ -1014,7 +1049,7 @@ d_net_connection_destroy(
 //==============================================================================
 // 6.  STREAM ALGORITHMS
 //==============================================================================
-// Loops over the section 5 calls, so they work on every backend. Each takes
+// loops over the section 5 calls, so they work on every backend. Each takes
 // an optional counter reporting how far it got, in bytes, so that a caller
 // whose connection is non-blocking can resume after D_NET_ERROR_WOULD_BLOCK.
 // Scratch space is a stack buffer of D_NET_IO_CHUNK bytes; nothing
@@ -1271,14 +1306,19 @@ d_net_read_frame_sink(
 //==============================================================================
 // 8.  CHARACTERS
 //==============================================================================
-// Each takes a char as the protocols' text holds it, signed or not; an octet
+// each takes a char as the protocols' text holds it, signed or not; an octet
 // past 0x7F is in no class, and folds to itself.
 
 // 8.1    Classes
 //------------------------------------------------------------------------------
 // 8.1.1
 // d_net_ascii_is_digit
-//   function: whether `_c` is a decimal digit, 0 to 9.
+/**
+ * @brief Whether a character is a decimal digit, 0 to 9.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 D_INLINE
 bool
 d_net_ascii_is_digit(
@@ -1291,7 +1331,12 @@ d_net_ascii_is_digit(
 
 // 8.1.2
 // d_net_ascii_is_alpha
-//   function: whether `_c` is a letter, A to Z or a to z.
+/**
+ * @brief Whether a character is a letter, A to Z or a to z.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 D_INLINE
 bool
 d_net_ascii_is_alpha(
@@ -1306,7 +1351,12 @@ d_net_ascii_is_alpha(
 
 // 8.1.3
 // d_net_ascii_is_alnum
-//   function: whether `_c` is a letter or a digit.
+/**
+ * @brief Whether a character is a letter or a digit.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 D_INLINE
 bool
 d_net_ascii_is_alnum(
@@ -1319,8 +1369,12 @@ d_net_ascii_is_alnum(
 
 // 8.1.4
 // d_net_ascii_is_blank
-//   function: whether `_c` is a space or a horizontal tab: RFC 5234's WSP,
-// the whitespace inside a line that HTTP, FTP and their kin allow.
+/**
+ * @brief Whether a character is a space or a horizontal tab, RFC 5234's WSP.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 D_INLINE
 bool
 d_net_ascii_is_blank(
@@ -1333,9 +1387,14 @@ d_net_ascii_is_blank(
 
 // 8.1.5
 // d_net_ascii_is_space
-//   function: whether `_c` is a space, a horizontal tab, a carriage return or
-// a line feed: WSP and the line breaks, as PEM's lines and pasted text bring
-// them. Not the vertical tab or the form feed, which isspace() would add.
+/**
+ * @brief Whether a character is a space, a horizontal tab, a carriage return or
+ *        a line feed.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise, the vertical tab and the form feed
+ *         included.
+ */
 D_INLINE
 bool
 d_net_ascii_is_space(
@@ -1351,8 +1410,12 @@ d_net_ascii_is_space(
 //------------------------------------------------------------------------------
 // 8.2.1
 // d_net_ascii_lower
-//   function: `_c` folded to lower case if it is one of the 26 capitals, and
-// unchanged otherwise.
+/**
+ * @brief Folds a character to lower case if it is one of the 26 capitals.
+ *
+ * @param[in] _c  the character.
+ * @return the folded character, or `_c` unchanged.
+ */
 D_INLINE
 char
 d_net_ascii_lower(
@@ -1377,8 +1440,12 @@ enum dj_net_hex_flag
 
 // 8.3.2
 // d_net_hex_value
-//   function: the value of the hexadecimal digit `_c`, of either case, or -1
-// for any other character.
+/**
+ * @brief Gives a hexadecimal digit's value, of either case.
+ *
+ * @param[in] _c  the character.
+ * @return the value, 0 to 15, or -1 for any other character.
+ */
 D_INLINE
 int
 d_net_hex_value(
@@ -1405,7 +1472,12 @@ d_net_hex_value(
 
 // 8.3.3
 // d_net_hex_is_digit
-//   function: whether `_c` is a hexadecimal digit, of either case.
+/**
+ * @brief Whether a character is a hexadecimal digit, of either case.
+ *
+ * @param[in] _c  the character.
+ * @return true if it is; false otherwise.
+ */
 D_INLINE
 bool
 d_net_hex_is_digit(
@@ -1417,8 +1489,13 @@ d_net_hex_is_digit(
 
 // 8.3.4
 // d_net_hex_digit
-//   function: the digit for the value `_value`, 0 to 15, in the case
-// `_flags` asks for; '\0' for a value past 15.
+/**
+ * @brief Gives the digit for a value, in the case the flags ask for.
+ *
+ * @param[in] _value  the value, 0 to 15.
+ * @param[in] _flags  the hex flags; D_NET_HEX_UPPER asks for capitals.
+ * @return the digit, or '\0' for a value past 15.
+ */
 D_INLINE
 char
 d_net_hex_digit(
@@ -1452,6 +1529,14 @@ d_net_hex_digit(
 // written; d_net_ascii_istarts whether a span begins with one. A span that
 // is NULL but not empty, or a NULL string, is equal to nothing and begins
 // with nothing.
+/**
+ * @brief Whether two spans are equal, ASCII case ignored.
+ *
+ * @param[in] _a  one span.
+ * @param[in] _b  the other.
+ * @return true if they are; false otherwise, and for a span that is NULL but
+ *         not empty.
+ */
 D_NODISCARD
 bool
 d_net_ascii_ieq(
@@ -1459,6 +1544,15 @@ d_net_ascii_ieq(
     struct dj_pack_text _b
 );
 
+/**
+ * @brief Whether a span equals a NUL-terminated string, ASCII case ignored, as
+ *        protocol keywords are written.
+ *
+ * @param[in] _text  the span; a NUL in it never matches.
+ * @param[in] _cstr  the string.
+ * @return true if they are equal; false otherwise, and for a NULL string or a
+ *         span that is NULL but not empty.
+ */
 D_NODISCARD
 bool
 d_net_ascii_ieq_cstr(
@@ -1466,6 +1560,15 @@ d_net_ascii_ieq_cstr(
     const char*         _cstr
 );
 
+/**
+ * @brief Whether a span begins with a NUL-terminated string, ASCII case
+ *        ignored.
+ *
+ * @param[in] _text    the span.
+ * @param[in] _prefix  the string.
+ * @return true if it does; false otherwise, and for a NULL string or a span
+ *         that is NULL but not empty.
+ */
 D_NODISCARD
 bool
 d_net_ascii_istarts(
@@ -1482,12 +1585,26 @@ d_net_ascii_istarts(
 // (d_net_ascii_is_space), line breaks included, as pasted text needs. A span
 // that is NULL comes back as it went; one that is nothing but such characters
 // narrows to the empty span at its end.
+/**
+ * @brief Narrows a span past the blanks at both ends, as HTTP trims a field
+ *        value.
+ *
+ * @param[in] _text  the span; its characters are not touched.
+ * @return the narrowed span; a NULL span as it came.
+ */
 D_NODISCARD
 struct dj_pack_text
 d_net_ascii_trim(
     struct dj_pack_text _text
 );
 
+/**
+ * @brief Narrows a span past the spaces and line breaks at both ends, as pasted
+ *        text needs.
+ *
+ * @param[in] _text  the span; its characters are not touched.
+ * @return the narrowed span; a NULL span as it came.
+ */
 D_NODISCARD
 struct dj_pack_text
 d_net_ascii_trim_space(

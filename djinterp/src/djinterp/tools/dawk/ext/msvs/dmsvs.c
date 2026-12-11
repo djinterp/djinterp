@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmsvs.c
+* djinterp [tools]                                                       dmsvs.c
 *
 * Reads Visual Studio's files into records: see dmsvs.h.
 *   An XML file is read with dxml's scanner into an element tree, each
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/ext/msvs/dmsvs.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/msvs/dmsvs.h"  // corresponding header
 // std
@@ -38,18 +38,18 @@
 struct dj_internal_reader
 {
     struct dj_msvs* msvs;
-    size_t         element_capacity;
-    size_t         project_capacity;
-    size_t         folder_capacity;
-    size_t         section_capacity;
-    size_t         dependency_capacity;
-    size_t         configuration_capacity;
-    size_t         counted;
-    size_t         line;
-    size_t         line_start;
-    char*          problem;
-    size_t         capacity;
-    bool           failed;
+    size_t          element_capacity;
+    size_t          project_capacity;
+    size_t          folder_capacity;
+    size_t          section_capacity;
+    size_t          dependency_capacity;
+    size_t          configuration_capacity;
+    size_t          counted;
+    size_t          line;
+    size_t          line_start;
+    char*           problem;
+    size_t          capacity;
+    bool            failed;
 };
 
 
@@ -57,12 +57,19 @@ struct dj_internal_reader
 // 1.  HELPERS
 //==============================================================================
 
-/*
-d_internal_fail
-  Records where reading stopped and why; the first failure is the one kept.
-*/
+/**
+ * @brief Records where reading stopped and why; the first failure is the one
+ *        kept.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _line    the line, counted from 1.
+ * @param[in]     _column  the column, counted from 1.
+ * @param[in]     _why     why.
+ * @return false, always.
+ */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_internal_reader* _reader,
     size_t                     _line,
     size_t                     _column,
@@ -80,9 +87,11 @@ bool d_internal_fail(
         if ( (_reader->problem) &&
              (_reader->capacity > 0u) )
         {
-            (void)snprintf(_reader->problem, _reader->capacity,
+            (void)snprintf(_reader->problem,
+                           _reader->capacity,
                            "line %lu, column %lu: %s",
-                           (unsigned long)_line, (unsigned long)_column,
+                           (unsigned long)_line,
+                           (unsigned long)_column,
                            _why);
         }
     }
@@ -90,13 +99,18 @@ bool d_internal_fail(
     return false;
 }
 
-/*
-d_internal_line_at
-  Counts lines up to `_at`, which never goes back, and gives the line it is
-on; `_column`, when given, receives its column.
-*/
+/**
+ * @brief Counts lines up to `_at`, which never goes back, and gives the line it
+ *        is on; `_column`, when given, receives its column.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _at      the place.
+ * @param[out]    _column  receives the place's column; may be NULL.
+ * @return the line, counted from 1.
+ */
 static
-size_t d_internal_line_at(
+size_t
+d_internal_line_at(
     struct dj_internal_reader* _reader,
     size_t                     _at,
     size_t*                    _column
@@ -134,12 +148,18 @@ size_t d_internal_line_at(
     return _reader->line;
 }
 
-/*
-d_internal_grow
-  Makes room for one more record in an array of `_size`-byte records.
-*/
+/**
+ * @brief Makes room for one more record in an array of `_size`-byte records.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
-bool d_internal_grow(
+bool
+d_internal_grow(
     void**  _array,
     size_t* _capacity,
     size_t  _count,
@@ -153,7 +173,8 @@ bool d_internal_grow(
     }
 
     const size_t wanted = (*_capacity == 0u) ? 16u : (*_capacity * 2u);
-    void* const  grown  = realloc(*_array, wanted * _size);
+    void* const  grown  = realloc(*_array,
+                                  wanted * _size);
 
     // the records so far stay where they were when memory runs out
     if (!grown)
@@ -167,12 +188,16 @@ bool d_internal_grow(
     return true;
 }
 
-/*
-d_internal_copy
-  A string of its own, of `_length` bytes from `_text`.
-*/
+/**
+ * @brief A string of its own, of `_length` bytes from `_text`.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the copy, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_copy(
+char*
+d_internal_copy(
     const char* _text,
     size_t      _length
 )
@@ -184,7 +209,9 @@ char* d_internal_copy(
     {
         if (_length > 0u)
         {
-            memcpy(copy, _text, _length);
+            memcpy(copy,
+                   _text,
+                   _length);
         }
 
         copy[_length] = '\0';
@@ -193,12 +220,16 @@ char* d_internal_copy(
     return copy;
 }
 
-/*
-d_internal_lower_guid
-  A GUID as the records keep one: lower case, without braces.
-*/
+/**
+ * @brief A GUID as the records keep one: lower case, without braces.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the GUID, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_lower_guid(
+char*
+d_internal_lower_guid(
     const char* _text,
     size_t      _length
 )
@@ -215,24 +246,34 @@ char* d_internal_lower_guid(
         length -= 2u;
     }
 
-    char* const guid = d_internal_copy(from, length);
+    char* const guid = d_internal_copy(from,
+                                       length);
 
     // each letter lowered, the rest as it is
-    for (size_t at = 0; (guid) && (at < length); ++at)
+    for (size_t at = 0; ( (guid)        &&
+                          (at < length) ); ++at)
     {
-        guid[at] = ( (guid[at] >= 'A') && (guid[at] <= 'Z') )
+        guid[at] = ( (guid[at] >= 'A') &&
+                     (guid[at] <= 'Z') )
                  ? (char)(guid[at] - 'A' + 'a') : guid[at];
     }
 
     return guid;
 }
 
-/*
-d_internal_same_text
-  ASCII case folding, which is all a GUID or a configuration needs.
-*/
+/**
+ * @brief Whether two texts are the same in any case: ASCII case folding, which
+ *        is all a GUID or a configuration needs.
+ *
+ * @param[in] _left          the one text.
+ * @param[in] _left_length   its length.
+ * @param[in] _right         the other.
+ * @param[in] _right_length  its length.
+ * @return true when they are; false otherwise.
+ */
 static
-bool d_internal_same_text(
+bool
+d_internal_same_text(
     const char* _left,
     size_t      _left_length,
     const char* _right,
@@ -251,9 +292,11 @@ bool d_internal_same_text(
         char left  = _left[at];
         char right = _right[at];
 
-        left  = ( (left >= 'A') && (left <= 'Z') )
+        left  = ( (left >= 'A') &&
+                  (left <= 'Z') )
               ? (char)(left - 'A' + 'a') : left;
-        right = ( (right >= 'A') && (right <= 'Z') )
+        right = ( (right >= 'A') &&
+                  (right <= 'Z') )
               ? (char)(right - 'A' + 'a') : right;
 
         // one letter apart is apart
@@ -266,12 +309,16 @@ bool d_internal_same_text(
     return true;
 }
 
-/*
-d_internal_ends_with
-  Whether a name ends in a suffix, in any case.
-*/
+/**
+ * @brief Whether a name ends in a suffix, in any case.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _suffix  the suffix.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_ends_with(
+bool
+d_internal_ends_with(
     const char* _name,
     const char* _suffix
 )
@@ -280,7 +327,9 @@ bool d_internal_ends_with(
     const size_t suffix = strlen(_suffix);
 
     return ( (name > suffix) &&
-             (d_internal_same_text(&_name[name - suffix], suffix, _suffix,
+             (d_internal_same_text(&_name[name - suffix],
+                                   suffix,
+                                   _suffix,
                                    suffix)) );
 }
 
@@ -331,7 +380,8 @@ d_msvs_kind_of(
     for (size_t at = 0; at < (sizeof(endings) / sizeof(endings[0])); ++at)
     {
         // the first ending that matches is the kind
-        if (d_internal_ends_with(_path, endings[at].suffix))
+        if (d_internal_ends_with(_path,
+                                 endings[at].suffix))
         {
             return endings[at].kind;
         }
@@ -345,41 +395,58 @@ d_msvs_kind_of(
 // 3.  XML
 //==============================================================================
 
-/*
-d_internal_is_name_start, d_internal_is_name_char
-  The bytes an XML name may begin with, and hold: ASCII's letters, `_` and
-`:`, digits, `.` and `-` after the first, and any byte of a character past
-ASCII.
-*/
+/**
+ * @brief Whether a byte may begin an XML name: ASCII's letters, `_` and `:`,
+ *        and any byte of a character past ASCII.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_name_start(
+bool
+d_internal_is_name_start(
     unsigned char _byte
 )
 {
-    return ( ( (_byte >= 'A') && (_byte <= 'Z') ) ||
-             ( (_byte >= 'a') && (_byte <= 'z') ) ||
-             (_byte == '_')                       ||
-             (_byte == ':')                       ||
+    return ( ( (_byte >= 'A') &&
+               (_byte <= 'Z') ) ||
+             ( (_byte >= 'a') &&
+               (_byte <= 'z') ) ||
+             (_byte == '_')     ||
+             (_byte == ':')     ||
              (_byte >= 0x80u) );
 }
 
+/**
+ * @brief Whether a byte may stand in an XML name past its first: one that may
+ *        begin it, a digit, `.` or `-`.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_name_char(
+bool
+d_internal_is_name_char(
     unsigned char _byte
 )
 {
-    return ( (d_internal_is_name_start(_byte))    ||
-             ( (_byte >= '0') && (_byte <= '9') ) ||
-             (_byte == '.')                       ||
+    return ( (d_internal_is_name_start(_byte)) ||
+             ( (_byte >= '0') &&
+               (_byte <= '9') )                ||
+             (_byte == '.')                    ||
              (_byte == '-') );
 }
 
-/*
-d_internal_name_sound
-  Whether a span is an XML name.
-*/
+/**
+ * @brief Whether a span is an XML name.
+ *
+ * @param[in] _name    the name.
+ * @param[in] _length  the length of `_name`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_name_sound(
+bool
+d_internal_name_sound(
     const char* _name,
     size_t      _length
 )
@@ -404,14 +471,18 @@ bool d_internal_name_sound(
     return true;
 }
 
-/*
-d_internal_reference_length
-  The length of the reference at `_text`, its `&` and `;` included: a
-predefined entity, or a character reference to a character XML allows; 0
-when no such reference begins there.
-*/
+/**
+ * @brief The length of the reference at `_text`, its `&` and `;` included: a
+ *        predefined entity, or a character reference to a character XML allows;
+ *        0 when no such reference begins there.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the reference's length; 0 when no such reference begins there.
+ */
 static
-size_t d_internal_reference_length(
+size_t
+d_internal_reference_length(
     const char* _text,
     size_t      _length
 )
@@ -428,7 +499,9 @@ size_t d_internal_reference_length(
 
         // a predefined entity, whole
         if ( (_length >= span) &&
-             (memcmp(_text, named[at], span) == 0) )
+             (memcmp(_text,
+                     named[at],
+                     span) == 0) )
         {
             return span;
         }
@@ -455,15 +528,20 @@ size_t d_internal_reference_length(
         int        value = -1;
 
         // a digit of the reference's base
-        if ( (digit >= '0') && (digit <= '9') )
+        if ( (digit >= '0') &&
+             (digit <= '9') )
         {
             value = digit - '0';
         }
-        else if ( (hex) && (digit >= 'a') && (digit <= 'f') )
+        else if ( (hex)          &&
+                  (digit >= 'a') &&
+                  (digit <= 'f') )
         {
             value = digit - 'a' + 10;
         }
-        else if ( (hex) && (digit >= 'A') && (digit <= 'F') )
+        else if ( (hex)          &&
+                  (digit >= 'A') &&
+                  (digit <= 'F') )
         {
             value = digit - 'A' + 10;
         }
@@ -480,14 +558,17 @@ size_t d_internal_reference_length(
 
     // digits, a `;`, and a character XML allows: no control but tab and
     // the line endings, no surrogate, nothing past Unicode
-    if ( (at == first)        ||
-         (at >= _length)      ||
-         (_text[at] != ';')   ||
-         ( (code < 0x20ul) &&
-           (code != 0x09ul) && (code != 0x0Aul) && (code != 0x0Dul) ) ||
-         ( (code >= 0xD800ul) && (code <= 0xDFFFul) )                 ||
-         (code == 0xFFFEul)   ||
-         (code == 0xFFFFul)   ||
+    if ( (at == first)          ||
+         (at >= _length)        ||
+         (_text[at] != ';')     ||
+         ( (code < 0x20ul)  &&
+           (code != 0x09ul) &&
+           (code != 0x0Aul) &&
+           (code != 0x0Dul) )   ||
+         ( (code >= 0xD800ul) &&
+           (code <= 0xDFFFul) ) ||
+         (code == 0xFFFEul)     ||
+         (code == 0xFFFFul)     ||
          (code > 0x10FFFFul) )
     {
         return 0u;
@@ -496,14 +577,18 @@ size_t d_internal_reference_length(
     return at + 1u;
 }
 
-/*
-d_internal_text_problem
-  What is wrong with character data, if anything: an `&` that begins no
-reference, or `]]>`, which only a CDATA section may end with.  `_at`
-receives where.
-*/
+/**
+ * @brief What is wrong with character data, if anything: an `&` that begins no
+ *        reference, or `]]>`, which only a CDATA section may end with.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
-const char* d_internal_text_problem(
+const char*
+d_internal_text_problem(
     const char* _text,
     size_t      _length,
     size_t*     _at
@@ -514,7 +599,8 @@ const char* d_internal_text_problem(
     {
         // an `&` must begin a reference
         if ( (_text[at] == '&') &&
-             (d_internal_reference_length(&_text[at], _length - at) == 0u) )
+             (d_internal_reference_length(&_text[at],
+                                          _length - at) == 0u) )
         {
             *_at = at;
 
@@ -523,7 +609,9 @@ const char* d_internal_text_problem(
 
         // and `]]>` ends nothing outside CDATA
         if ( ((at + 2u) < _length) &&
-             (memcmp(&_text[at], "]]>", 3u) == 0) )
+             (memcmp(&_text[at],
+                     "]]>",
+                     3u) == 0) )
         {
             *_at = at;
 
@@ -534,29 +622,39 @@ const char* d_internal_text_problem(
     return NULL;
 }
 
-/*
-d_internal_attributes_problem
-  What is wrong with an element's attributes, if anything: each must be a
-name, `=` and a quoted value, once each, the value holding no `<` and no
-`&` that begins no reference.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with an element's attributes, if anything: each must be
+ *        a name, `=` and a quoted value, once each, the value holding no `<`
+ *        and no `&` that begins no reference.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ *
+ * Long as each attribute is read and checked in turn: its name, its `=`, its
+ * quotes and its value.
+ */
 static
-const char* d_internal_attributes_problem(
+const char*
+d_internal_attributes_problem(
     const char* _text,
     size_t      _length,
     size_t*     _at
 )
 {
-    size_t names[64][2];
-    size_t count = 0;
-    size_t at    = 0;
+    size_t names[64][2] = {0};
+    size_t count        = 0;
+    size_t at           = 0;
 
     // one attribute at a time
     while (at < _length)
     {
         // space separates attributes
-        if ( (_text[at] == ' ')  || (_text[at] == '\t') ||
-             (_text[at] == '\r') || (_text[at] == '\n') )
+        if ( (_text[at] == ' ')  ||
+             (_text[at] == '\t') ||
+             (_text[at] == '\r') ||
+             (_text[at] == '\n') )
         {
             at++;
             continue;
@@ -565,10 +663,12 @@ const char* d_internal_attributes_problem(
         const size_t name = at;
 
         // a name runs to `=` or space
-        while ( (at < _length)     &&
-                (_text[at] != '=') &&
-                (_text[at] != ' ') && (_text[at] != '\t') &&
-                (_text[at] != '\r') && (_text[at] != '\n') )
+        while ( (at < _length)      &&
+                (_text[at] != '=')  &&
+                (_text[at] != ' ')  &&
+                (_text[at] != '\t') &&
+                (_text[at] != '\r') &&
+                (_text[at] != '\n') )
         {
             at++;
         }
@@ -576,7 +676,8 @@ const char* d_internal_attributes_problem(
         *_at = name;
 
         // and is a name
-        if (!d_internal_name_sound(&_text[name], at - name))
+        if (!d_internal_name_sound(&_text[name],
+                                   at - name))
         {
             return "an attribute's name is not an XML name";
         }
@@ -586,7 +687,8 @@ const char* d_internal_attributes_problem(
         {
             // which no attribute before it had
             if ( (names[before][1] == (at - name)) &&
-                 (memcmp(&_text[names[before][0]], &_text[name],
+                 (memcmp(&_text[names[before][0]],
+                         &_text[name],
                          at - name) == 0) )
             {
                 return "an attribute given twice";
@@ -602,9 +704,11 @@ const char* d_internal_attributes_problem(
         }
 
         // past the space before `=`
-        while ( (at < _length) &&
-                ( (_text[at] == ' ') || (_text[at] == '\t') ||
-                  (_text[at] == '\r') || (_text[at] == '\n') ) )
+        while ( (at < _length)          &&
+                ( (_text[at] == ' ')  ||
+                  (_text[at] == '\t') ||
+                  (_text[at] == '\r') ||
+                  (_text[at] == '\n') ) )
         {
             at++;
         }
@@ -619,16 +723,19 @@ const char* d_internal_attributes_problem(
         at++;
 
         // past the space after it
-        while ( (at < _length) &&
-                ( (_text[at] == ' ') || (_text[at] == '\t') ||
-                  (_text[at] == '\r') || (_text[at] == '\n') ) )
+        while ( (at < _length)          &&
+                ( (_text[at] == ' ')  ||
+                  (_text[at] == '\t') ||
+                  (_text[at] == '\r') ||
+                  (_text[at] == '\n') ) )
         {
             at++;
         }
 
         // then a value in quotes of either kind
-        if ( (at >= _length) ||
-             ( (_text[at] != '"') && (_text[at] != '\'') ) )
+        if ( (at >= _length)         ||
+             ( (_text[at] != '"')  &&
+               (_text[at] != '\'') ) )
         {
             return "an attribute is not name=\"value\"";
         }
@@ -648,7 +755,8 @@ const char* d_internal_attributes_problem(
             }
 
             if ( (_text[at] == '&') &&
-                 (d_internal_reference_length(&_text[at], _length - at)
+                 (d_internal_reference_length(&_text[at],
+                                              _length - at)
                   == 0u) )
             {
                 return "an & that begins no reference";
@@ -668,9 +776,11 @@ const char* d_internal_attributes_problem(
         at++;
 
         // and the next attribute stands apart from it
-        if ( (at < _length) &&
-             (_text[at] != ' ') && (_text[at] != '\t') &&
-             (_text[at] != '\r') && (_text[at] != '\n') )
+        if ( (at < _length)      &&
+             (_text[at] != ' ')  &&
+             (_text[at] != '\t') &&
+             (_text[at] != '\r') &&
+             (_text[at] != '\n') )
         {
             *_at = at;
 
@@ -681,14 +791,22 @@ const char* d_internal_attributes_problem(
     return NULL;
 }
 
-/*
-d_internal_pseudo
-  Reads one of a declaration's pseudo-attributes at `*_at`: space, the name
-given, `=`, and a quoted value, setting the value's span.  Gives false,
-leaving `*_at` as it was, when that name does not come next.
-*/
+/**
+ * @brief Reads one of a declaration's pseudo-attributes at `*_at`: space, the
+ *        name given, `=`, and a quoted value, setting the value's span.
+ *
+ * @param[in]     _text          the text.
+ * @param[in]     _length        the length of `_text`, in bytes.
+ * @param[in,out] _at            the place; moved past it when read.
+ * @param[in]     _name          the pseudo-attribute's name.
+ * @param[out]    _value         receives where the value starts.
+ * @param[out]    _value_length  receives its length.
+ * @return true when read; false, `*_at` as it was, when that name does not come
+ *         next.
+ */
 static
-bool d_internal_pseudo(
+bool
+d_internal_pseudo(
     const char* _text,
     size_t      _length,
     size_t*     _at,
@@ -701,24 +819,30 @@ bool d_internal_pseudo(
     const size_t span = strlen(_name);
 
     // space must come first
-    if ( (at >= _length) ||
-         ( (_text[at] != ' ') && (_text[at] != '\t') &&
-           (_text[at] != '\r') && (_text[at] != '\n') ) )
+    if ( (at >= _length)         ||
+         ( (_text[at] != ' ')  &&
+           (_text[at] != '\t') &&
+           (_text[at] != '\r') &&
+           (_text[at] != '\n') ) )
     {
         return false;
     }
 
     // past the space before the pseudo-attribute's name
-    while ( (at < _length) &&
-            ( (_text[at] == ' ') || (_text[at] == '\t') ||
-              (_text[at] == '\r') || (_text[at] == '\n') ) )
+    while ( (at < _length)          &&
+            ( (_text[at] == ' ')  ||
+              (_text[at] == '\t') ||
+              (_text[at] == '\r') ||
+              (_text[at] == '\n') ) )
     {
         at++;
     }
 
     // then the name
     if ( ((at + span) > _length) ||
-         (memcmp(&_text[at], _name, span) != 0) )
+         (memcmp(&_text[at],
+                 _name,
+                 span) != 0) )
     {
         return false;
     }
@@ -726,9 +850,11 @@ bool d_internal_pseudo(
     at += span;
 
     // past the space before `=`
-    while ( (at < _length) &&
-            ( (_text[at] == ' ') || (_text[at] == '\t') ||
-              (_text[at] == '\r') || (_text[at] == '\n') ) )
+    while ( (at < _length)          &&
+            ( (_text[at] == ' ')  ||
+              (_text[at] == '\t') ||
+              (_text[at] == '\r') ||
+              (_text[at] == '\n') ) )
     {
         at++;
     }
@@ -743,16 +869,19 @@ bool d_internal_pseudo(
     at++;
 
     // past the space after it
-    while ( (at < _length) &&
-            ( (_text[at] == ' ') || (_text[at] == '\t') ||
-              (_text[at] == '\r') || (_text[at] == '\n') ) )
+    while ( (at < _length)          &&
+            ( (_text[at] == ' ')  ||
+              (_text[at] == '\t') ||
+              (_text[at] == '\r') ||
+              (_text[at] == '\n') ) )
     {
         at++;
     }
 
     // then a quoted value
-    if ( (at >= _length) ||
-         ( (_text[at] != '"') && (_text[at] != '\'') ) )
+    if ( (at >= _length)         ||
+         ( (_text[at] != '"')  &&
+           (_text[at] != '\'') ) )
     {
         return false;
     }
@@ -780,15 +909,28 @@ bool d_internal_pseudo(
     return true;
 }
 
-/*
-d_internal_declaration_problem
-  What is wrong with the XML declaration, if anything.  It stands first in
-the file, is named in lower case, and gives, in this order, its version,
-1.0 or another 1.x, an encoding if any - which must be UTF-8, the one
-encoding this reader reads - and standalone, yes or no, if any.
-*/
+/**
+ * @brief What is wrong with the XML declaration, if anything.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _offset  the declaration's place.
+ * @param[in]  _first   the place of the file's first byte past a byte-order
+ *                      mark.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ *
+ * It stands first in the file, is named in lower case, and gives, in this
+ * order, its version, 1.0 or another 1.x, an encoding if any - which must be
+ * UTF-8, the one encoding this reader reads - and standalone, yes or no, if
+ * any.
+ *
+ * Long as each part of an XML declaration - its version, its encoding, its
+ * standalone - is checked in turn.
+ */
 static
-const char* d_internal_declaration_problem(
+const char*
+d_internal_declaration_problem(
     const char* _text,
     size_t      _length,
     size_t      _offset,
@@ -796,10 +938,10 @@ const char* d_internal_declaration_problem(
     size_t*     _at
 )
 {
-    size_t at     = 5u;
-    size_t value  = 0;
-    size_t span   = 0;
-    size_t inner  = (_length >= 2u) ? (_length - 2u) : 0u;
+    size_t       at    = 5u;
+    size_t       value = 0;
+    size_t       span  = 0;
+    const size_t inner = (_length >= 2u) ? (_length - 2u) : 0u;
 
     *_at = 0u;
 
@@ -810,13 +952,20 @@ const char* d_internal_declaration_problem(
     }
 
     // the declaration begins `<?xml`
-    if (memcmp(_text, "<?xml", 5u) != 0)
+    if (memcmp(_text,
+               "<?xml",
+               5u) != 0)
     {
         return "an XML declaration that is not well formed";
     }
 
     // the version, 1. and digits
-    if (!d_internal_pseudo(_text, inner, &at, "version", &value, &span))
+    if (!d_internal_pseudo(_text,
+                           inner,
+                           &at,
+                           "version",
+                           &value,
+                           &span))
     {
         *_at = at;
 
@@ -847,14 +996,22 @@ const char* d_internal_declaration_problem(
     }
 
     // the encoding, if given: UTF-8, in any case
-    if (d_internal_pseudo(_text, inner, &at, "encoding", &value, &span))
+    if (d_internal_pseudo(_text,
+                          inner,
+                          &at,
+                          "encoding",
+                          &value,
+                          &span))
     {
         // the encoding UTF-8, in any case
-        if ( (span != 5u) ||
-             ( (_text[value] != 'u') && (_text[value] != 'U') ) ||
-             ( (_text[value + 1u] != 't') && (_text[value + 1u] != 'T') ) ||
-             ( (_text[value + 2u] != 'f') && (_text[value + 2u] != 'F') ) ||
-             (_text[value + 3u] != '-') ||
+        if ( (span != 5u)                   ||
+             ( (_text[value] != 'u') &&
+               (_text[value] != 'U') )      ||
+             ( (_text[value + 1u] != 't') &&
+               (_text[value + 1u] != 'T') ) ||
+             ( (_text[value + 2u] != 'f') &&
+               (_text[value + 2u] != 'F') ) ||
+             (_text[value + 3u] != '-')     ||
              (_text[value + 4u] != '8') )
         {
             *_at = value;
@@ -864,11 +1021,22 @@ const char* d_internal_declaration_problem(
     }
 
     // standalone, if given: yes or no
-    if (d_internal_pseudo(_text, inner, &at, "standalone", &value, &span))
+    if (d_internal_pseudo(_text,
+                          inner,
+                          &at,
+                          "standalone",
+                          &value,
+                          &span))
     {
         // standalone yes or no
-        if ( !( ( (span == 3u) && (memcmp(&_text[value], "yes", 3u) == 0) ) ||
-                ( (span == 2u) && (memcmp(&_text[value], "no", 2u) == 0) ) ) )
+        if ( !( ( (span == 3u)      &&
+                  (memcmp(&_text[value],
+                          "yes",
+                          3u) == 0) ) ||
+                ( (span == 2u)      &&
+                  (memcmp(&_text[value],
+                          "no",
+                          2u) == 0) ) ) )
         {
             *_at = value;
 
@@ -877,9 +1045,11 @@ const char* d_internal_declaration_problem(
     }
 
     // and nothing more but space
-    while ( (at < inner) &&
-            ( (_text[at] == ' ') || (_text[at] == '\t') ||
-              (_text[at] == '\r') || (_text[at] == '\n') ) )
+    while ( (at < inner)            &&
+            ( (_text[at] == ' ')  ||
+              (_text[at] == '\t') ||
+              (_text[at] == '\r') ||
+              (_text[at] == '\n') ) )
     {
         at++;
     }
@@ -895,14 +1065,22 @@ const char* d_internal_declaration_problem(
     return NULL;
 }
 
-/*
-d_internal_markup_problem
-  What is wrong with a comment, an instruction or a declaration, if
-anything: a comment holds no `--`, an instruction is named by a name, and
-the XML declaration is sound.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with a comment, an instruction or a declaration, if
+ *        anything: a comment holds no `--`, an instruction is named by a name,
+ *        and the XML declaration is sound.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _offset  the markup's place.
+ * @param[in]  _first   the place of the file's first byte past a byte-order
+ *                      mark.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
-const char* d_internal_markup_problem(
+const char*
+d_internal_markup_problem(
     const char* _text,
     size_t      _length,
     size_t      _offset,
@@ -914,7 +1092,9 @@ const char* d_internal_markup_problem(
 
     // a comment holds no `--`, nor ends `--->`
     if ( (_length >= 7u) &&
-         (memcmp(_text, "<!--", 4u) == 0) )
+         (memcmp(_text,
+                 "<!--",
+                 4u) == 0) )
     {
         // each `--` within the comment
         for (size_t at = 4u; (at + 3u) < _length; ++at)
@@ -946,9 +1126,12 @@ const char* d_internal_markup_problem(
         }
 
         // a name, then space or the instruction's end
-        if ( (!d_internal_name_sound(&_text[2], target - 2u)) ||
-             ( (_text[target] != ' ') && (_text[target] != '\t') &&
-               (_text[target] != '\r') && (_text[target] != '\n') &&
+        if ( (!d_internal_name_sound(&_text[2],
+                                     target - 2u)) ||
+             ( (_text[target] != ' ')     &&
+               (_text[target] != '\t')    &&
+               (_text[target] != '\r')    &&
+               (_text[target] != '\n')    &&
                ( ((target + 2u) != _length) ||
                  (_text[target] != '?') ) ) )
         {
@@ -959,25 +1142,37 @@ const char* d_internal_markup_problem(
 
         // one named xml, in any case, is the declaration
         if ( ((target - 2u) == 3u) &&
-             ( (_text[2] == 'x') || (_text[2] == 'X') ) &&
-             ( (_text[3] == 'm') || (_text[3] == 'M') ) &&
-             ( (_text[4] == 'l') || (_text[4] == 'L') ) )
+             ( (_text[2] == 'x') ||
+               (_text[2] == 'X') ) &&
+             ( (_text[3] == 'm') ||
+               (_text[3] == 'M') ) &&
+             ( (_text[4] == 'l') ||
+               (_text[4] == 'L') ) )
         {
-            return d_internal_declaration_problem(_text, _length, _offset,
-                                                  _first, _at);
+            return d_internal_declaration_problem(_text,
+                                                  _length,
+                                                  _offset,
+                                                  _first,
+                                                  _at);
         }
     }
 
     return NULL;
 }
 
-/*
-d_internal_document_problem
-  What is wrong with the text as a whole, if anything: a control character
-XML allows nowhere, or bytes that are not UTF-8.  `_at` receives where.
-*/
+/**
+ * @brief What is wrong with the text as a whole, if anything: a control
+ *        character XML allows nowhere, or bytes that are not UTF-8.
+ *
+ * @param[in]  _text    the text.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ * @param[in]  _from    where to look from.
+ * @param[out] _at      receives where, when something is wrong.
+ * @return what is wrong; NULL when nothing is.
+ */
 static
-const char* d_internal_document_problem(
+const char*
+d_internal_document_problem(
     const char* _text,
     size_t      _length,
     size_t      _from,
@@ -995,7 +1190,9 @@ const char* d_internal_document_problem(
 
         // a control character but tab and the line endings
         if ( (byte < 0x20u) &&
-             (byte != '\t') && (byte != '\n') && (byte != '\r') )
+             (byte != '\t') &&
+             (byte != '\n') &&
+             (byte != '\r') )
         {
             return "a control character XML does not allow";
         }
@@ -1008,17 +1205,22 @@ const char* d_internal_document_problem(
         }
 
         // a lead byte, and the continuation bytes it calls for
-        const size_t follow = ( (byte >= 0xC2u) && (byte <= 0xDFu) ) ? 1u
-                            : ( (byte >= 0xE0u) && (byte <= 0xEFu) ) ? 2u
-                            : ( (byte >= 0xF0u) && (byte <= 0xF4u) ) ? 3u
+        const size_t follow = ( (byte >= 0xC2u) &&
+                                (byte <= 0xDFu) ) ? 1u
+                            : ( (byte >= 0xE0u) &&
+                                (byte <= 0xEFu) ) ? 2u
+                            : ( (byte >= 0xF0u) &&
+                                (byte <= 0xF4u) ) ? 3u
                             :                                          0u;
-        bool sound = (follow > 0u) && ((at + follow) < (_length + 1u));
+        bool         sound  = ( (follow > 0u)                    &&
+                                ((at + follow) < (_length + 1u)) );
 
         // each continuation byte the lead byte calls for
-        for (size_t next = 1; (sound) && (next <= follow); ++next)
+        for (size_t next = 1; ( (sound)          &&
+                                (next <= follow) ); ++next)
         {
-            sound = ( (at + next) < _length ) &&
-                    ( ((unsigned char)_text[at + next] & 0xC0u) == 0x80u );
+            sound = ( ( (at + next) < _length )                              &&
+                      ( ((unsigned char)_text[at + next] & 0xC0u) == 0x80u ) );
         }
 
         // a character cut short, or overlong, is not UTF-8
@@ -1033,13 +1235,20 @@ const char* d_internal_document_problem(
     return NULL;
 }
 
-/*
-d_internal_new_element
-  Adds an element for a start or empty-element tag, linked beneath the
-element open, if any.
-*/
+/**
+ * @brief Adds an element for a start or empty-element tag, linked beneath the
+ *        element open, if any.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in]     _token       the tag.
+ * @param[in]     _parent      the open element's index, or D_MSVS_NONE.
+ * @param[in,out] _last_child  the open element's last child; the new one.
+ * @param[in]     _depth       the element's depth.
+ * @return the element's index; D_MSVS_NONE when memory runs out.
+ */
 static
-size_t d_internal_new_element(
+size_t
+d_internal_new_element(
     struct dj_internal_reader* _reader,
     const struct dj_xml_token* _token,
     size_t                     _parent,
@@ -1050,23 +1259,28 @@ size_t d_internal_new_element(
     struct dj_msvs* const msvs = _reader->msvs;
 
     // the element is recorded with room for it
-    if (!d_internal_grow((void**)&msvs->elements, &_reader->element_capacity,
-                         msvs->element_count, sizeof(*msvs->elements)))
+    if (!d_internal_grow((void**)&msvs->elements,
+                         &_reader->element_capacity,
+                         msvs->element_count,
+                         sizeof(*msvs->elements)))
     {
         return D_MSVS_NONE;
     }
 
-    const size_t                 which   = msvs->element_count++;
+    const size_t                  which   = msvs->element_count++;
     struct dj_msvs_element* const element = &msvs->elements[which];
-    size_t                       column  = 0;
+    size_t                        column  = 0;
 
-    memset(element, 0, sizeof(*element));
+    memset(element,
+           0,
+           sizeof(*element));
     element->start             = _token->start;
     element->name              = (size_t)(_token->name - msvs->text);
     element->name_length       = _token->name_length;
     element->attributes        = (size_t)(_token->attributes - msvs->text);
     element->attributes_length = _token->attributes_length;
-    element->line              = d_internal_line_at(_reader, _token->start,
+    element->line              = d_internal_line_at(_reader,
+                                                    _token->start,
                                                     &column);
     element->column            = column;
     element->depth             = _depth;
@@ -1096,12 +1310,16 @@ size_t d_internal_new_element(
     return which;
 }
 
-/*
-d_internal_blank
-  Whether a span holds only space.
-*/
+/**
+ * @brief Whether a span holds only space.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_blank(
+bool
+d_internal_blank(
     const char* _text,
     size_t      _length
 )
@@ -1122,51 +1340,69 @@ bool d_internal_blank(
     return true;
 }
 
-/*
-d_internal_read_xml
-  The element tree: start tags open elements and end tags close them, each
-end tag the one its open element needs; one root, and nothing but space,
-comments and declarations outside it.
-*/
+/**
+ * @brief The element tree: start tags open elements and end tags close them,
+ *        each end tag the one its open element needs; one root, and nothing but
+ *        space, comments and declarations outside it.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _from    where the text starts, past a byte-order mark.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * Long as every token the scanner gives is read into the tree in one loop, each
+ * kind a few lines.
+ */
 static
-bool d_internal_read_xml(
+bool
+d_internal_read_xml(
     struct dj_internal_reader* _reader,
     size_t                     _from
 )
 {
-    struct dj_msvs* const msvs  = _reader->msvs;
-    size_t*              open  = NULL;
-    size_t               open_capacity = 0;
-    size_t*              last  = NULL;
-    size_t               last_capacity = 0;
-    size_t               depth = 0;
-    size_t               roots = 0;
-    struct dj_xml         xml;
-    struct dj_xml_token   token;
-    bool                 ok    = true;
+    struct dj_msvs* const msvs          = _reader->msvs;
+    size_t*               open          = NULL;
+    size_t                open_capacity = 0;
+    size_t*               last          = NULL;
+    size_t                last_capacity = 0;
+    size_t                depth         = 0;
+    size_t                roots         = 0;
+    struct dj_xml         xml           = {0};
+    struct dj_xml_token   token         = {0};
+    bool                  ok            = true;
 
-    memset(&token, 0, sizeof(token));
+    memset(&token,
+           0,
+           sizeof(token));
 
-    size_t            where   = 0;
-    const char* const whole   = d_internal_document_problem(msvs->text,
-                                                            msvs->length,
-                                                            _from, &where);
+    size_t            where = 0;
+    const char* const whole = d_internal_document_problem(msvs->text,
+                                                          msvs->length,
+                                                          _from,
+                                                          &where);
 
     // the text as a whole must be text XML allows
     if (whole)
     {
         size_t       column = 0;
-        const size_t line   = d_internal_line_at(_reader, where, &column);
+        const size_t line   = d_internal_line_at(_reader,
+                                                 where,
+                                                 &column);
 
-        return d_internal_fail(_reader, line, column, whole);
+        return d_internal_fail(_reader,
+                               line,
+                               column,
+                               whole);
     }
 
-    d_xml_begin(&xml, msvs->text, msvs->length);
+    d_xml_begin(&xml,
+                msvs->text,
+                msvs->length);
     xml.at = _from;
 
     // every token the scanner gives, until one fails
     while ( (ok) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         size_t column = 0;
 
@@ -1175,11 +1411,15 @@ bool d_internal_read_xml(
         {
             const size_t wanted = (last_capacity == 0u)
                                 ? 64u : (last_capacity * 2u);
-            size_t* const grown = realloc(last, wanted * sizeof(size_t));
+            size_t* const grown = realloc(last,
+                                          wanted * sizeof(size_t));
 
             if (!grown)
             {
-                ok = d_internal_fail(_reader, 0u, 0u, "out of memory");
+                ok = d_internal_fail(_reader,
+                                     0u,
+                                     0u,
+                                     "out of memory");
                 break;
             }
 
@@ -1200,16 +1440,21 @@ bool d_internal_read_xml(
             if (problem)
             {
                 const size_t line = d_internal_line_at(
-                                        _reader,
-                                        (size_t)(token.text - msvs->text)
-                                        + where, &column);
+                    _reader,
+                    (size_t)(token.text - msvs->text)
+                    + where,
+                    &column);
 
-                ok = d_internal_fail(_reader, line, column, problem);
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
+                                     problem);
                 break;
             }
 
             if ( (depth == 0u) &&
-                 (!d_internal_blank(token.text, token.text_length)) )
+                 (!d_internal_blank(token.text,
+                                    token.text_length)) )
             {
                 size_t stray = token.start;
 
@@ -1222,10 +1467,13 @@ bool d_internal_read_xml(
                     stray++;
                 }
 
-                const size_t line = d_internal_line_at(_reader, stray,
+                const size_t line = d_internal_line_at(_reader,
+                                                       stray,
                                                        &column);
 
-                ok = d_internal_fail(_reader, line, column,
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
                                      "text stands outside the root "
                                      "element");
             }
@@ -1240,7 +1488,9 @@ bool d_internal_read_xml(
             const char* const problem =
                 d_internal_markup_problem(&msvs->text[token.start],
                                           token.end - token.start,
-                                          token.start, _from, &where);
+                                          token.start,
+                                          _from,
+                                          &where);
 
             if (problem)
             {
@@ -1248,7 +1498,10 @@ bool d_internal_read_xml(
                                                        token.start + where,
                                                        &column);
 
-                ok = d_internal_fail(_reader, line, column, problem);
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
+                                     problem);
                 break;
             }
 
@@ -1256,12 +1509,16 @@ bool d_internal_read_xml(
         }
 
         // a tag's name must be a name
-        if (!d_internal_name_sound(token.name, token.name_length))
+        if (!d_internal_name_sound(token.name,
+                                   token.name_length))
         {
-            const size_t line = d_internal_line_at(_reader, token.start,
+            const size_t line = d_internal_line_at(_reader,
+                                                   token.start,
                                                    &column);
 
-            ok = d_internal_fail(_reader, line, column,
+            ok = d_internal_fail(_reader,
+                                 line,
+                                 column,
                                  "a tag's name is not an XML name");
             break;
         }
@@ -1283,19 +1540,26 @@ bool d_internal_read_xml(
                                                  - msvs->text) + where,
                                         &column);
 
-                ok = d_internal_fail(_reader, line, column, problem);
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
+                                     problem);
                 break;
             }
         }
 
         // an end tag holds its name alone
         if ( (token.kind == D_XML_CLOSE) &&
-             (!d_internal_blank(token.attributes, token.attributes_length)) )
+             (!d_internal_blank(token.attributes,
+                                token.attributes_length)) )
         {
-            const size_t line = d_internal_line_at(_reader, token.start,
+            const size_t line = d_internal_line_at(_reader,
+                                                   token.start,
                                                    &column);
 
-            ok = d_internal_fail(_reader, line, column,
+            ok = d_internal_fail(_reader,
+                                 line,
+                                 column,
                                  "an end tag holding more than its name");
             break;
         }
@@ -1306,10 +1570,13 @@ bool d_internal_read_xml(
              (depth == 0u) &&
              (++roots > 1u) )
         {
-            const size_t line = d_internal_line_at(_reader, token.start,
+            const size_t line = d_internal_line_at(_reader,
+                                                   token.start,
                                                    &column);
 
-            ok = d_internal_fail(_reader, line, column,
+            ok = d_internal_fail(_reader,
+                                 line,
+                                 column,
                                  "a second root element");
             break;
         }
@@ -1320,13 +1587,18 @@ bool d_internal_read_xml(
         {
             const size_t parent = (depth > 0u) ? open[depth - 1u]
                                                : D_MSVS_NONE;
-            const size_t which  = d_internal_new_element(_reader, &token,
-                                                         parent, last,
+            const size_t which  = d_internal_new_element(_reader,
+                                                         &token,
+                                                         parent,
+                                                         last,
                                                          depth);
 
             if (which == D_MSVS_NONE)
             {
-                ok = d_internal_fail(_reader, 0u, 0u, "out of memory");
+                ok = d_internal_fail(_reader,
+                                     0u,
+                                     0u,
+                                     "out of memory");
                 break;
             }
 
@@ -1343,10 +1615,15 @@ bool d_internal_read_xml(
                                                             token.end - 1u,
                                                             NULL);
             }
-            else if (!d_internal_grow((void**)&open, &open_capacity, depth,
+            else if (!d_internal_grow((void**)&open,
+                                      &open_capacity,
+                                      depth,
                                       sizeof(size_t)))
             {
-                ok = d_internal_fail(_reader, 0u, 0u, "out of memory");
+                ok = d_internal_fail(_reader,
+                                     0u,
+                                     0u,
+                                     "out of memory");
                 break;
             }
             else
@@ -1361,13 +1638,16 @@ bool d_internal_read_xml(
         // an end tag closes the element open, which must be its own
         if (token.kind == D_XML_CLOSE)
         {
-            const size_t line = d_internal_line_at(_reader, token.start,
+            const size_t line = d_internal_line_at(_reader,
+                                                   token.start,
                                                    &column);
 
             // an end tag with nothing open is one too many
             if (depth == 0u)
             {
-                ok = d_internal_fail(_reader, line, column,
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
                                      "an end tag with no element open");
                 break;
             }
@@ -1377,12 +1657,14 @@ bool d_internal_read_xml(
 
             // and one for an element of another name ends the wrong one
             if ( (element->name_length != token.name_length) ||
-                 (memcmp(&msvs->text[element->name], token.name,
+                 (memcmp(&msvs->text[element->name],
+                         token.name,
                          token.name_length) != 0) )
             {
-                char why[160];
+                char why[160] = {0};
 
-                (void)snprintf(why, sizeof(why),
+                (void)snprintf(why,
+                               sizeof(why),
                                "</%.*s> ends <%.*s>",
                                (int)((token.name_length < 60u)
                                      ? token.name_length : 60u),
@@ -1390,14 +1672,18 @@ bool d_internal_read_xml(
                                (int)((element->name_length < 60u)
                                      ? element->name_length : 60u),
                                &msvs->text[element->name]);
-                ok = d_internal_fail(_reader, line, column, why);
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     column,
+                                     why);
                 break;
             }
 
             element->content_end = token.start;
             element->end         = token.end;
             element->end_line    = d_internal_line_at(_reader,
-                                                      token.end - 1u, NULL);
+                                                      token.end - 1u,
+                                                      NULL);
             depth--;
         }
     }
@@ -1410,9 +1696,12 @@ bool d_internal_read_xml(
         const size_t line   = d_internal_line_at(_reader,
                                                  (token.start < msvs->length)
                                                  ? token.start
-                                                 : msvs->length, &column);
+                                                 : msvs->length,
+                                                 &column);
 
-        ok = d_internal_fail(_reader, line, column,
+        ok = d_internal_fail(_reader,
+                             line,
+                             column,
                              "markup that is not well formed");
     }
 
@@ -1423,7 +1712,9 @@ bool d_internal_read_xml(
         const struct dj_msvs_element* const element =
             &msvs->elements[open[depth - 1u]];
 
-        ok = d_internal_fail(_reader, element->line, element->column,
+        ok = d_internal_fail(_reader,
+                             element->line,
+                             element->column,
                              "an element is never closed");
     }
 
@@ -1432,10 +1723,14 @@ bool d_internal_read_xml(
          (roots == 0u) )
     {
         size_t       column = 0;
-        const size_t line   = d_internal_line_at(_reader, msvs->length,
+        const size_t line   = d_internal_line_at(_reader,
+                                                 msvs->length,
                                                  &column);
 
-        ok = d_internal_fail(_reader, line, column, "no root element");
+        ok = d_internal_fail(_reader,
+                             line,
+                             column,
+                             "no root element");
     }
 
     free(open);
@@ -1449,12 +1744,19 @@ bool d_internal_read_xml(
 // 4.  SOLUTIONS
 //==============================================================================
 
-/*
-d_internal_add_text
-  Adds a string to one of the solution's lists.
-*/
+/**
+ * @brief Adds a string to one of the solution's lists.
+ *
+ * @param[in,out] _list      the list; replaced when it grows.
+ * @param[in,out] _count     how many it holds.
+ * @param[in,out] _capacity  its capacity.
+ * @param[in]     _text      the string.
+ * @param[in]     _length    the length of `_text`, in bytes.
+ * @return true when added; false when memory runs out.
+ */
 static
-bool d_internal_add_text(
+bool
+d_internal_add_text(
     char***     _list,
     size_t*     _count,
     size_t*     _capacity,
@@ -1463,12 +1765,16 @@ bool d_internal_add_text(
 )
 {
     // the string is kept with room for it
-    if (!d_internal_grow((void**)_list, _capacity, *_count, sizeof(char*)))
+    if (!d_internal_grow((void**)_list,
+                         _capacity,
+                         *_count,
+                         sizeof(char*)))
     {
         return false;
     }
 
-    char* const copy = d_internal_copy(_text, _length);
+    char* const copy = d_internal_copy(_text,
+                                       _length);
 
     if (!copy)
     {
@@ -1480,12 +1786,21 @@ bool d_internal_add_text(
     return true;
 }
 
-/*
-d_internal_add_project
-  Adds a project, owning the strings it is given; NULL ones become "".
-*/
+/**
+ * @brief Adds a project, owning the strings it is given; NULL ones become "".
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _name    the project's name, taken.
+ * @param[in,out] _path    its path, taken.
+ * @param[in,out] _type    its type, taken.
+ * @param[in,out] _id      its id, taken.
+ * @param[in,out] _folder  the folders holding it, taken.
+ * @param[in]     _line    its line.
+ * @return the project; NULL when memory runs out.
+ */
 static
-struct dj_msvs_project* d_internal_add_project(
+struct dj_msvs_project*
+d_internal_add_project(
     struct dj_internal_reader* _reader,
     char*                      _name,
     char*                      _path,
@@ -1498,9 +1813,14 @@ struct dj_msvs_project* d_internal_add_project(
     struct dj_msvs* const msvs = _reader->msvs;
 
     // the project needs room, and every string it holds
-    if ( (!_name) || (!_path) || (!_type) || (!_id) || (!_folder) ||
+    if ( (!_name)                                    ||
+         (!_path)                                    ||
+         (!_type)                                    ||
+         (!_id)                                      ||
+         (!_folder)                                  ||
          (!d_internal_grow((void**)&msvs->projects,
-                           &_reader->project_capacity, msvs->project_count,
+                           &_reader->project_capacity,
+                           msvs->project_count,
                            sizeof(*msvs->projects))) )
     {
         free(_name);
@@ -1532,12 +1852,18 @@ struct dj_msvs_project* d_internal_add_project(
     return project;
 }
 
-/*
-d_internal_add_folder
-  Adds a folder, owning the strings it is given; NULL ones fail.
-*/
+/**
+ * @brief Adds a folder, owning the strings it is given; NULL ones fail.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _path    the folder's path, taken.
+ * @param[in,out] _id      its id, taken.
+ * @param[in]     _line    its line.
+ * @return the folder; NULL when a string is NULL or memory runs out.
+ */
 static
-struct dj_msvs_folder* d_internal_add_folder(
+struct dj_msvs_folder*
+d_internal_add_folder(
     struct dj_internal_reader* _reader,
     char*                      _path,
     char*                      _id,
@@ -1547,9 +1873,12 @@ struct dj_msvs_folder* d_internal_add_folder(
     struct dj_msvs* const msvs = _reader->msvs;
 
     // the folder needs room, and both its strings
-    if ( (!_path) || (!_id) ||
-         (!d_internal_grow((void**)&msvs->folders, &_reader->folder_capacity,
-                           msvs->folder_count, sizeof(*msvs->folders))) )
+    if ( (!_path)                                   ||
+         (!_id)                                     ||
+         (!d_internal_grow((void**)&msvs->folders,
+                           &_reader->folder_capacity,
+                           msvs->folder_count,
+                           sizeof(*msvs->folders))) )
     {
         free(_path);
         free(_id);
@@ -1569,12 +1898,15 @@ struct dj_msvs_folder* d_internal_add_folder(
     return folder;
 }
 
-/*
-d_internal_stem
-  A path's file name without its extension.
-*/
+/**
+ * @brief A path's file name without its extension.
+ *
+ * @param[in] _path  the path.
+ * @return the stem, for the caller to free; NULL when it cannot be allocated.
+ */
 static
-char* d_internal_stem(
+char*
+d_internal_stem(
     const char* _path
 )
 {
@@ -1591,18 +1923,26 @@ char* d_internal_stem(
         }
     }
 
-    const char* const dot = strrchr(name, '.');
+    const char* const dot = strrchr(name,
+                                    '.');
 
-    return d_internal_copy(name, (dot && (dot > name))
-                                 ? (size_t)(dot - name) : strlen(name));
+    return d_internal_copy(name,
+                           ( (dot)        &&
+                             (dot > name) )
+                           ? (size_t)(dot - name) : strlen(name));
 }
 
-/*
-d_internal_decoded_attribute
-  An attribute's value, decoded, as a string of its own; "" when absent.
-*/
+/**
+ * @brief An attribute's value, decoded, as a string of its own; "" when absent.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element.
+ * @param[in] _name     the attribute's name.
+ * @return the value, for the caller to free; NULL when memory runs out.
+ */
 static
-char* d_internal_decoded_attribute(
+char*
+d_internal_decoded_attribute(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     const char*                   _name
@@ -1612,44 +1952,58 @@ char* d_internal_decoded_attribute(
     size_t length = 0;
 
     // an attribute that is not there is ""
-    if (!d_msvs_attribute(_msvs, _element, _name, &start, &length))
+    if (!d_msvs_attribute(_msvs,
+                          _element,
+                          _name,
+                          &start,
+                          &length))
     {
-        return d_internal_copy("", 0u);
+        return d_internal_copy("",
+                               0u);
     }
 
     char* const value = malloc(length + 1u);
 
     if (value)
     {
-        (void)d_msvs_value(_msvs, start, length, value);
+        (void)d_msvs_value(_msvs,
+                           start,
+                           length,
+                           value);
     }
 
     return value;
 }
 
-/*
-d_internal_read_slnx
-  The projects of a .slnx: every <Project> under the <Solution> or one of
-its <Folder>s, its <BuildDependency>s, and the configurations: every
-<BuildType> of <Configurations> with every <Platform>, Debug and Release
-when only platforms are named.
-*/
+/**
+ * @brief The projects of a .slnx: every <Project> under the <Solution> or one
+ *        of its <Folder>s, its <BuildDependency>s, and the configurations:
+ *        every <BuildType> of <Configurations> with every <Platform>, Debug and
+ *        Release when only platforms are named.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * Long as each element of a .slnx is read into the solution in one walk.
+ */
 static
-bool d_internal_read_slnx(
+bool
+d_internal_read_slnx(
     struct dj_internal_reader* _reader
 )
 {
-    struct dj_msvs* const msvs  = _reader->msvs;
-    char**               types = NULL;
-    size_t               type_count = 0;
-    size_t               type_capacity = 0;
-    char**               platforms = NULL;
-    size_t               platform_count = 0;
-    size_t               platform_capacity = 0;
-    bool                 ok    = true;
+    struct dj_msvs* const msvs              = _reader->msvs;
+    char**                types             = NULL;
+    size_t                type_count        = 0;
+    size_t                type_capacity     = 0;
+    char**                platforms         = NULL;
+    size_t                platform_count    = 0;
+    size_t                platform_capacity = 0;
+    bool                  ok                = true;
 
     // every element, in document order
-    for (size_t at = 0; (ok) && (at < msvs->element_count); ++at)
+    for (size_t at = 0; ( (ok)                       &&
+                          (at < msvs->element_count) ); ++at)
     {
         const struct dj_msvs_element* const element = &msvs->elements[at];
         const struct dj_msvs_element* const parent  =
@@ -1658,39 +2012,57 @@ bool d_internal_read_slnx(
 
         // the build types and platforms the solution names
         if ( (parent) &&
-             (d_msvs_is(msvs, parent, "Configurations")) &&
-             ( (d_msvs_is(msvs, element, "BuildType")) ||
-               (d_msvs_is(msvs, element, "Platform")) ) )
+             (d_msvs_is(msvs,
+                        parent,
+                        "Configurations")) &&
+             ( (d_msvs_is(msvs,
+                          element,
+                          "BuildType")) ||
+               (d_msvs_is(msvs,
+                          element,
+                          "Platform")) ) )
         {
-            char* const name = d_internal_decoded_attribute(msvs, element,
+            char* const name = d_internal_decoded_attribute(msvs,
+                                                            element,
                                                             "Name");
-            const bool  type = d_msvs_is(msvs, element, "BuildType");
+            const bool  type = d_msvs_is(msvs,
+                                         element,
+                                         "BuildType");
 
-            ok = (name != NULL) &&
-                 (d_internal_add_text(type ? &types : &platforms,
-                                      type ? &type_count : &platform_count,
-                                      type ? &type_capacity
-                                           : &platform_capacity,
-                                      name, strlen(name)));
+            ok = ( (name != NULL)                      &&
+                   (d_internal_add_text(type ? &types : &platforms,
+                                        type ? &type_count : &platform_count,
+                                        type ? &type_capacity
+                                             : &platform_capacity,
+                                        name,
+                                        strlen(name))) );
             free(name);
             continue;
         }
 
         // a folder, by the path it names
         if ( (parent) &&
-             (d_msvs_is(msvs, parent, "Solution")) &&
-             (d_msvs_is(msvs, element, "Folder")) )
+             (d_msvs_is(msvs,
+                        parent,
+                        "Solution")) &&
+             (d_msvs_is(msvs,
+                        element,
+                        "Folder")) )
         {
-            char* const id    = d_internal_decoded_attribute(msvs, element,
+            char* const id    = d_internal_decoded_attribute(msvs,
+                                                             element,
                                                              "Id");
-            char* const ident = (id) ? d_internal_lower_guid(id, strlen(id))
+            char* const ident = (id) ? d_internal_lower_guid(id,
+                                                             strlen(id))
                                      : NULL;
+
             struct dj_msvs_folder* const folder =
                 d_internal_add_folder(_reader,
                                       d_internal_decoded_attribute(msvs,
                                                                    element,
                                                                    "Name"),
-                                      ident, element->line);
+                                      ident,
+                                      element->line);
 
             free(id);
             ok = (folder != NULL);
@@ -1706,31 +2078,44 @@ bool d_internal_read_slnx(
         }
 
         // a project, within a folder or not
-        if (!d_msvs_is(msvs, element, "Project"))
+        if (!d_msvs_is(msvs,
+                       element,
+                       "Project"))
         {
             continue;
         }
 
-        char* const path    = d_internal_decoded_attribute(msvs, element,
+        char* const path    = d_internal_decoded_attribute(msvs,
+                                                           element,
                                                            "Path");
-        char* const display = d_internal_decoded_attribute(msvs, element,
+        char* const display = d_internal_decoded_attribute(msvs,
+                                                           element,
                                                            "DisplayName");
-        char* const type    = d_internal_decoded_attribute(msvs, element,
+        char* const type    = d_internal_decoded_attribute(msvs,
+                                                           element,
                                                            "Type");
-        char* const id      = d_internal_decoded_attribute(msvs, element,
+        char* const id      = d_internal_decoded_attribute(msvs,
+                                                           element,
                                                            "Id");
         char* const folder  = ( (parent) &&
-                                (d_msvs_is(msvs, parent, "Folder")) )
-                            ? d_internal_decoded_attribute(msvs, parent,
+                                (d_msvs_is(msvs,
+                                           parent,
+                                           "Folder")) )
+                            ? d_internal_decoded_attribute(msvs,
+                                                           parent,
                                                            "Name")
-                            : d_internal_copy("", 0u);
-        char* const name    = ( (display) && (display[0] != '\0') )
-                            ? d_internal_copy(display, strlen(display))
+                            : d_internal_copy("",
+                                              0u);
+        char* const name    = ( (display)            &&
+                                (display[0] != '\0') )
+                            ? d_internal_copy(display,
+                                              strlen(display))
                             : ( (path) ? d_internal_stem(path) : NULL );
         char* const guid    = (type) ? d_internal_lower_guid(type,
                                                              strlen(type))
                                      : NULL;
-        char* const ident   = (id) ? d_internal_lower_guid(id, strlen(id))
+        char* const ident   = (id) ? d_internal_lower_guid(id,
+                                                           strlen(id))
                                    : NULL;
 
         free(display);
@@ -1738,7 +2123,12 @@ bool d_internal_read_slnx(
         free(id);
 
         struct dj_msvs_project* const project =
-            d_internal_add_project(_reader, name, path, guid, ident, folder,
+            d_internal_add_project(_reader,
+                                   name,
+                                   path,
+                                   guid,
+                                   ident,
+                                   folder,
                                    element->line);
 
         ok = (project != NULL);
@@ -1753,24 +2143,29 @@ bool d_internal_read_slnx(
 
         // its dependencies, each a project's path
         for (size_t child = element->first_child;
-             (ok) && (child != D_MSVS_NONE);
+             ( (ok)                   &&
+               (child != D_MSVS_NONE) );
              child = msvs->elements[child].next_sibling)
         {
             // only <BuildDependency> names a dependency
-            if (!d_msvs_is(msvs, &msvs->elements[child], "BuildDependency"))
+            if (!d_msvs_is(msvs,
+                           &msvs->elements[child],
+                           "BuildDependency"))
             {
                 continue;
             }
 
             char* const depends = d_internal_decoded_attribute(
-                                      msvs, &msvs->elements[child],
-                                      "Project");
+                msvs,
+                &msvs->elements[child],
+                "Project");
 
-            ok = (depends != NULL) &&
-                 (d_internal_add_text(&msvs->dependencies,
-                                      &msvs->dependency_count,
-                                      &_reader->dependency_capacity,
-                                      depends, strlen(depends)));
+            ok = ( (depends != NULL)                      &&
+                   (d_internal_add_text(&msvs->dependencies,
+                                        &msvs->dependency_count,
+                                        &_reader->dependency_capacity,
+                                        depends,
+                                        strlen(depends))) );
             free(depends);
 
             if (ok)
@@ -1785,31 +2180,43 @@ bool d_internal_read_slnx(
          (type_count == 0u) &&
          (platform_count > 0u) )
     {
-        ok = (d_internal_add_text(&types, &type_count, &type_capacity,
-                                  "Debug", 5u)) &&
-             (d_internal_add_text(&types, &type_count, &type_capacity,
-                                  "Release", 7u));
+        ok = ( (d_internal_add_text(&types,
+                                    &type_count,
+                                    &type_capacity,
+                                    "Debug",
+                                    5u)) &&
+               (d_internal_add_text(&types,
+                                    &type_count,
+                                    &type_capacity,
+                                    "Release",
+                                    7u)) );
     }
 
     // each build type on each platform, or alone when none is named
-    for (size_t type = 0; (ok) && (type < type_count); ++type)
+    for (size_t type = 0; ( (ok)                &&
+                            (type < type_count) ); ++type)
     {
         // each platform, or none when none is named
         for (size_t platform = 0;
-             (ok) && (platform < ((platform_count > 0u) ? platform_count
-                                                         : 1u));
+             ( (ok)                                       &&
+               (platform < ((platform_count > 0u) ? platform_count
+                                                   : 1u)) );
              ++platform)
         {
-            char         both[256];
-            const size_t length =
-                (size_t)snprintf(both, sizeof(both), "%s%s%s", types[type],
+            char         both[256] = {0};
+            const size_t length    =
+                (size_t)snprintf(both,
+                                 sizeof(both),
+                                 "%s%s%s",
+                                 types[type],
                                  (platform_count > 0u) ? "|" : "",
                                  (platform_count > 0u) ? platforms[platform]
                                                        : "");
 
             ok = d_internal_add_text(&msvs->configurations,
                                      &msvs->configuration_count,
-                                     &_reader->configuration_capacity, both,
+                                     &_reader->configuration_capacity,
+                                     both,
                                      (length < sizeof(both))
                                      ? length : (sizeof(both) - 1u));
         }
@@ -1832,13 +2239,16 @@ bool d_internal_read_slnx(
     // memory, not the file, is all that can fail here
     if (!ok)
     {
-        return d_internal_fail(_reader, 0u, 0u, "out of memory");
+        return d_internal_fail(_reader,
+                               0u,
+                               0u,
+                               "out of memory");
     }
 
     return true;
 }
 
-// d_internal_sln_folder
+// dj_internal_sln_folder
 //   struct: a .sln solution folder, or a nesting of one thing in another;
 //   a folder's `record` is its record among the folders.
 struct dj_internal_sln_folder
@@ -1849,12 +2259,19 @@ struct dj_internal_sln_folder
     size_t record;
 };
 
-/*
-d_internal_quoted
-  The next "..." on a line at or after `*_at`, moving past it.
-*/
+/**
+ * @brief The next "..." on a line at or after `*_at`, moving past it.
+ *
+ * @param[in]     _line    the line.
+ * @param[in]     _length  the length of `_line`, in bytes.
+ * @param[in,out] _at      where to look from; moved past the quotes.
+ * @param[out]    _start   receives where the text inside starts.
+ * @param[out]    _span    receives its length.
+ * @return true when there is one; false otherwise.
+ */
 static
-bool d_internal_quoted(
+bool
+d_internal_quoted(
     const char* _line,
     size_t      _length,
     size_t*     _at,
@@ -1899,12 +2316,17 @@ bool d_internal_quoted(
     return true;
 }
 
-/*
-d_internal_trimmed
-  A line without its leading and trailing space.
-*/
+/**
+ * @brief A line without its leading and trailing space.
+ *
+ * @param[in]  _line        the line's text.
+ * @param[in]  _length      the length of `_line`, in bytes.
+ * @param[out] _out         receives the result.
+ * @param[out] _out_length  receives the length, in bytes.
+ */
 static
-void d_internal_trimmed(
+void
+d_internal_trimmed(
     const char*  _line,
     size_t       _length,
     const char** _out,
@@ -1915,15 +2337,17 @@ void d_internal_trimmed(
     size_t to   = _length;
 
     // past the space it begins with
-    while ( (from < to) &&
-            ( (_line[from] == ' ') || (_line[from] == '\t') ) )
+    while ( (from < to)               &&
+            ( (_line[from] == ' ')  ||
+              (_line[from] == '\t') ) )
     {
         from++;
     }
 
     // back over the space it ends with
-    while ( (to > from) &&
-            ( (_line[to - 1u] == ' ')  || (_line[to - 1u] == '\t') ||
+    while ( (to > from)                  &&
+            ( (_line[to - 1u] == ' ')  ||
+              (_line[to - 1u] == '\t') ||
               (_line[to - 1u] == '\r') ) )
     {
         to--;
@@ -1935,12 +2359,17 @@ void d_internal_trimmed(
     return;
 }
 
-/*
-d_internal_starts
-  Whether a trimmed line begins with a word.
-*/
+/**
+ * @brief Whether a trimmed line begins with a word.
+ *
+ * @param[in] _line    the line's text.
+ * @param[in] _length  the length of `_line`, in bytes.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_starts(
+bool
+d_internal_starts(
     const char* _line,
     size_t      _length,
     const char* _word
@@ -1949,31 +2378,48 @@ bool d_internal_starts(
     const size_t span = strlen(_word);
 
     return ( (_length >= span) &&
-             (memcmp(_line, _word, span) == 0) );
+             (memcmp(_line,
+                     _word,
+                     span) == 0) );
 }
 
-/*
-d_internal_is
-  Whether a trimmed line is a word and nothing more.
-*/
+/**
+ * @brief Whether a trimmed line is a word and nothing more.
+ *
+ * @param[in] _line    the line's text.
+ * @param[in] _length  the length of `_line`, in bytes.
+ * @param[in] _word    the word.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is(
+bool
+d_internal_is(
     const char* _line,
     size_t      _length,
     const char* _word
 )
 {
     return ( (_length == strlen(_word)) &&
-             (d_internal_starts(_line, _length, _word)) );
+             (d_internal_starts(_line,
+                                _length,
+                                _word)) );
 }
 
-/*
-d_internal_nesting
-  The folders holding a thing, outward from it, as "/outer/inner/": "/" for
-a thing nested in none.
-*/
+/**
+ * @brief The folders holding a thing, outward from it, as "/outer/inner/": "/"
+ *        for a thing nested in none.
+ *
+ * @param[in]  _folders       the solution's folders.
+ * @param[in]  _folder_count  how many there are.
+ * @param[in]  _nests         the nesting records.
+ * @param[in]  _nest_count    how many there are.
+ * @param[in]  _id            the thing's id.
+ * @param[out] _out           receives the folders, terminated.
+ * @param[in]  _capacity      the size of `_out`.
+ */
 static
-void d_internal_nesting(
+void
+d_internal_nesting(
     const struct dj_internal_sln_folder* _folders,
     size_t                               _folder_count,
     const struct dj_internal_sln_folder* _nests,
@@ -1986,7 +2432,9 @@ void d_internal_nesting(
     const char* id    = _id;
     size_t      steps = 0;
 
-    (void)snprintf(_out, _capacity, "/");
+    (void)snprintf(_out,
+                   _capacity,
+                   "/");
 
     // a nesting that loops is cut short
     while (steps++ < 64u)
@@ -1996,7 +2444,8 @@ void d_internal_nesting(
         // what holds it, by its id
         for (size_t nest = 0; nest < _nest_count; ++nest)
         {
-            if (strcmp(_nests[nest].id, id) == 0)
+            if (strcmp(_nests[nest].id,
+                       id) == 0)
             {
                 parent = _nests[nest].parent;
                 break;
@@ -2014,7 +2463,8 @@ void d_internal_nesting(
         // the folder that is, by its id
         for (size_t folder = 0; folder < _folder_count; ++folder)
         {
-            if (strcmp(_folders[folder].id, parent) == 0)
+            if (strcmp(_folders[folder].id,
+                       parent) == 0)
             {
                 name = _folders[folder].name;
                 break;
@@ -2028,14 +2478,19 @@ void d_internal_nesting(
         }
 
         // the folder found goes before those already found
-        char         rest[512];
-        const size_t written = (size_t)snprintf(rest, sizeof(rest), "/%s%s",
-                                                name, _out);
+        char         rest[512] = {0};
+        const size_t written   = (size_t)snprintf(rest,
+                                                  sizeof(rest),
+                                                  "/%s%s",
+                                                  name,
+                                                  _out);
 
         // the path is kept while it fits
         if (written < _capacity)
         {
-            memcpy(_out, rest, written + 1u);
+            memcpy(_out,
+                   rest,
+                   written + 1u);
         }
 
         id = parent;
@@ -2044,13 +2499,21 @@ void d_internal_nesting(
     return;
 }
 
-/*
-d_internal_add_section
-  Records a global section opening on a line, by the name in its
-parentheses.
-*/
+/**
+ * @brief Records a global section opening on a line, by the name in its
+ *        parentheses.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _text     the line.
+ * @param[in]     _length   the length of `_text`, in bytes.
+ * @param[in]     _start    the line's start.
+ * @param[in]     _content  where the section's content starts.
+ * @param[in]     _line     the line's number.
+ * @return true when recorded; false when memory runs out, the reader failed.
+ */
 static
-bool d_internal_add_section(
+bool
+d_internal_add_section(
     struct dj_internal_reader* _reader,
     const char*                _text,
     size_t                     _length,
@@ -2060,23 +2523,30 @@ bool d_internal_add_section(
 )
 {
     struct dj_msvs* const msvs  = _reader->msvs;
-    const char* const    open  = memchr(_text, '(', _length);
-    const char* const    close = (open)
-                                 ? memchr(open, ')',
-                                          _length - (size_t)(open - _text))
-                                 : NULL;
+    const char* const     open  = memchr(_text,
+                                         '(',
+                                         _length);
+    const char* const     close = (open)
+                                  ? memchr(open,
+                                           ')',
+                                           _length - (size_t)(open - _text))
+                                  : NULL;
 
     // the section needs room
-    if (!d_internal_grow((void**)&msvs->sections, &_reader->section_capacity,
-                         msvs->section_count, sizeof(*msvs->sections)))
+    if (!d_internal_grow((void**)&msvs->sections,
+                         &_reader->section_capacity,
+                         msvs->section_count,
+                         sizeof(*msvs->sections)))
     {
         return false;
     }
 
-    char* const name = ( (open) && (close) )
+    char* const name = ( (open)  &&
+                         (close) )
                      ? d_internal_copy(open + 1,
                                        (size_t)(close - open) - 1u)
-                     : d_internal_copy("", 0u);
+                     : d_internal_copy("",
+                                       0u);
 
     // a name that cannot be copied is memory run out
     if (!name)
@@ -2097,60 +2567,96 @@ bool d_internal_add_section(
     return true;
 }
 
-/*
-d_internal_read_sln
-  The projects of a .sln, a line at a time: Project("{type}") = "name",
-"path", "{id}" up to EndProject, with the dependencies its
-ProjectSection(ProjectDependencies) lists; then Global, and its sections:
-SolutionConfigurationPlatforms for the configurations, NestedProjects for
-the folders.  A solution folder is a project of a type of its own, and is
-read as a folder.  Each record keeps the bytes its lines span.
-*/
+// dj_internal_sln_where
+//   enum: the part of a solution file a line falls in.
+enum dj_internal_sln_where
+{
+    D_INTERNAL_SLN_TOP = 0,
+    D_INTERNAL_SLN_PROJECT,
+    D_INTERNAL_SLN_DEPENDS,
+    D_INTERNAL_SLN_CONFIGS,
+    D_INTERNAL_SLN_NESTED,
+    D_INTERNAL_SLN_SECTION
+};
+
+// dj_internal_sln_opened
+//   enum: what the last Project line opened: nothing yet, a project, or a
+// solution folder.
+enum dj_internal_sln_opened
+{
+    D_INTERNAL_SLN_NOTHING = 0,
+    D_INTERNAL_SLN_A_PROJECT,
+    D_INTERNAL_SLN_A_FOLDER
+};
+
+/**
+ * @brief The projects of a .sln, a line at a time: Project("{type}") = "name",
+ *        "path", "{id}" up to EndProject, with the dependencies its
+ *        ProjectSection(ProjectDependencies) lists; then Global, and its
+ *        sections: SolutionConfigurationPlatforms for the configurations,
+ *        NestedProjects for the folders.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _from    where the text starts, past a byte-order mark.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * A solution folder is a project of a type of its own, and is read as a folder.
+ * Each record keeps the bytes its lines span.
+ *
+ * Long as a .sln is read a line at a time - its projects, sections and Global -
+ * then its dependencies and folders resolved.
+ */
 static
-bool d_internal_read_sln(
+bool
+d_internal_read_sln(
     struct dj_internal_reader* _reader,
     size_t                     _from
 )
 {
-    struct dj_msvs* const          msvs     = _reader->msvs;
-    struct dj_internal_sln_folder* folders  = NULL;
-    size_t                        folder_count    = 0;
-    size_t                        folder_capacity = 0;
-    struct dj_internal_sln_folder* nests    = NULL;
-    size_t                        nest_count      = 0;
-    size_t                        nest_capacity   = 0;
-    char**                        ids      = NULL;   // dependencies, by id
-    size_t                        id_capacity     = 0;
-    size_t                        at       = _from;
-    size_t                        line     = 1;
-    enum { D_TOP, D_PROJECT, D_DEPENDS, D_CONFIGS, D_NESTED, D_SECTION }
-                                  where    = D_TOP;
-    enum { D_NOTHING, D_A_PROJECT, D_A_FOLDER }
-                                  opened   = D_NOTHING;
-    bool                          header   = false;
-    bool                          global   = false;
-    bool                          ok       = true;
-    size_t                        open_line = 0;
+    struct dj_msvs* const          msvs            = _reader->msvs;
+    struct dj_internal_sln_folder* folders         = NULL;
+    size_t                         folder_count    = 0;
+    size_t                         folder_capacity = 0;
+    struct dj_internal_sln_folder* nests           = NULL;
+    size_t                         nest_count      = 0;
+    size_t                         nest_capacity   = 0;
+
+    char**                      ids         = NULL;   // dependencies, by id
+    size_t                      id_capacity = 0;
+    size_t                      at          = _from;
+    size_t                      line        = 1;
+    enum dj_internal_sln_where  where       = D_INTERNAL_SLN_TOP;
+    enum dj_internal_sln_opened opened      = D_INTERNAL_SLN_NOTHING;
+    bool                        header      = false;
+    bool                        global      = false;
+    bool                        ok          = true;
+    size_t                      open_line   = 0;
 
     // one line at a time
     while ( (ok) &&
             (at < msvs->length) )
     {
-        const char* const raw   = &msvs->text[at];
-        const char* const ends  = memchr(raw, '\n', msvs->length - at);
-        const size_t      span  = (ends) ? (size_t)(ends - raw)
+        const char* const raw    = &msvs->text[at];
+        const char* const ends   = memchr(raw,
+                                          '\n',
+                                          msvs->length - at);
+        const size_t      span   = (ends) ? (size_t)(ends - raw)
                                          : (msvs->length - at);
-        const size_t      next  = (ends) ? (at + span + 1u) : msvs->length;
-        const char*       text  = NULL;
+        const size_t      next   = (ends) ? (at + span + 1u) : msvs->length;
+        const char*       text   = NULL;
         size_t            length = 0;
 
-        d_internal_trimmed(raw, span, &text, &length);
+        d_internal_trimmed(raw,
+                           span,
+                           &text,
+                           &length);
 
         // the first line ending says how the file ends its lines
         if ( (line == 1u) &&
              (ends) )
         {
-            msvs->crlf = ( (span > 0u) && (raw[span - 1u] == '\r') );
+            msvs->crlf = ( (span > 0u)              &&
+                           (raw[span - 1u] == '\r') );
         }
 
         // blank lines and comments are nothing
@@ -2166,35 +2672,46 @@ bool d_internal_read_sln(
         if (!header)
         {
             // the header, which every .sln begins with
-            if (!d_internal_starts(text, length,
+            if (!d_internal_starts(text,
+                                   length,
                                    "Microsoft Visual Studio Solution File"))
             {
-                ok = d_internal_fail(_reader, line, 1u,
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     1u,
                                      "not a Visual Studio solution");
                 break;
             }
 
             header = true;
         }
-        else if ( (where == D_TOP) &&
+        else if ( (where == D_INTERNAL_SLN_TOP) &&
                   (!global) &&
-                  (d_internal_starts(text, length, "Project(")) )
+                  (d_internal_starts(text,
+                                     length,
+                                     "Project(")) )
         {
-            size_t cursor = 0;
-            size_t parts[4][2];
-            bool   whole  = true;
+            size_t cursor      = 0;
+            size_t parts[4][2] = {0};
+            bool   whole       = true;
 
             // the type, the name, the path and the id, each quoted
-            for (size_t part = 0; (whole) && (part < 4u); ++part)
+            for (size_t part = 0; ( (whole)     &&
+                                    (part < 4u) ); ++part)
             {
-                whole = d_internal_quoted(text, length, &cursor,
-                                          &parts[part][0], &parts[part][1]);
+                whole = d_internal_quoted(text,
+                                          length,
+                                          &cursor,
+                                          &parts[part][0],
+                                          &parts[part][1]);
             }
 
             // four quoted parts, or the line is not a project's
             if (!whole)
             {
-                ok = d_internal_fail(_reader, line, 1u,
+                ok = d_internal_fail(_reader,
+                                     line,
+                                     1u,
                                      "a Project line is not "
                                      "Project(\"{type}\") = \"name\", "
                                      "\"path\", \"{id}\"");
@@ -2208,25 +2725,34 @@ bool d_internal_read_sln(
 
             // a solution folder is a folder, and nothing more
             if ( (type) &&
-                 (strcmp(type, D_INTERNAL_FOLDER_TYPE) == 0) )
+                 (strcmp(type,
+                         D_INTERNAL_FOLDER_TYPE) == 0) )
             {
-                char* const own = (id) ? d_internal_copy(id, strlen(id))
+                char* const own = (id) ? d_internal_copy(id,
+                                                         strlen(id))
                                        : NULL;
                 struct dj_msvs_folder* const folder =
-                    d_internal_add_folder(_reader, d_internal_copy("", 0u),
-                                          own, line);
+                    d_internal_add_folder(_reader,
+                                          d_internal_copy("",
+                                                          0u),
+                                          own,
+                                          line);
 
                 free(type);
-                ok = (id != NULL) && (folder != NULL) &&
-                     (d_internal_grow((void**)&folders, &folder_capacity,
-                                      folder_count, sizeof(*folders)));
+                ok = ( (id != NULL)                        &&
+                       (folder != NULL)                    &&
+                       (d_internal_grow((void**)&folders,
+                                        &folder_capacity,
+                                        folder_count,
+                                        sizeof(*folders))) );
 
                 if (ok)
                 {
                     folder->start                = at;
                     folders[folder_count].id     = id;
                     folders[folder_count].name   =
-                        d_internal_copy(&text[parts[1][0]], parts[1][1]);
+                        d_internal_copy(&text[parts[1][0]],
+                                        parts[1][1]);
                     folders[folder_count].parent = NULL;
                     folders[folder_count].record = msvs->folder_count - 1u;
                     ok = (folders[folder_count++].name != NULL);
@@ -2236,16 +2762,22 @@ bool d_internal_read_sln(
                     free(id);
                 }
 
-                opened = D_A_FOLDER;
+                opened = D_INTERNAL_SLN_A_FOLDER;
             }
             else
             {
                 struct dj_msvs_project* const project =
                     d_internal_add_project(
                         _reader,
-                        d_internal_copy(&text[parts[1][0]], parts[1][1]),
-                        d_internal_copy(&text[parts[2][0]], parts[2][1]),
-                        type, id, d_internal_copy("", 0u), line);
+                        d_internal_copy(&text[parts[1][0]],
+                                        parts[1][1]),
+                        d_internal_copy(&text[parts[2][0]],
+                                        parts[2][1]),
+                        type,
+                        id,
+                        d_internal_copy("",
+                                        0u),
+                        line);
 
                 ok = (project != NULL);
 
@@ -2254,41 +2786,49 @@ bool d_internal_read_sln(
                     project->start = at;
                 }
 
-                opened = D_A_PROJECT;
+                opened = D_INTERNAL_SLN_A_PROJECT;
             }
 
-            where     = D_PROJECT;
+            where     = D_INTERNAL_SLN_PROJECT;
             open_line = line;
         }
-        else if ( (where == D_PROJECT) &&
-                  (opened == D_A_PROJECT) &&
-                  (d_internal_starts(text, length,
+        else if ( (where == D_INTERNAL_SLN_PROJECT) &&
+                  (opened == D_INTERNAL_SLN_A_PROJECT) &&
+                  (d_internal_starts(text,
+                                     length,
                                      "ProjectSection(ProjectDependencies)")) )
         {
             msvs->projects[msvs->project_count - 1u].depends = at;
-            where = D_DEPENDS;
+            where = D_INTERNAL_SLN_DEPENDS;
         }
-        else if ( (where == D_PROJECT) &&
-                  (d_internal_starts(text, length, "ProjectSection(")) )
+        else if ( (where == D_INTERNAL_SLN_PROJECT) &&
+                  (d_internal_starts(text,
+                                     length,
+                                     "ProjectSection(")) )
         {
-            where = D_SECTION;
+            where = D_INTERNAL_SLN_SECTION;
         }
-        else if ( ( (where == D_DEPENDS) || (where == D_SECTION) ) &&
-                  (!global) &&
-                  (d_internal_starts(text, length, "EndProjectSection")) )
+        else if ( ( (where == D_INTERNAL_SLN_DEPENDS) ||
+                    (where == D_INTERNAL_SLN_SECTION) )                 &&
+                  (!global)                                &&
+                  (d_internal_starts(text,
+                                     length,
+                                     "EndProjectSection")) )
         {
             // the dependencies end where their section does
-            if (where == D_DEPENDS)
+            if (where == D_INTERNAL_SLN_DEPENDS)
             {
                 msvs->projects[msvs->project_count - 1u].depends_close = at;
             }
 
-            where = D_PROJECT;
+            where = D_INTERNAL_SLN_PROJECT;
         }
-        else if (where == D_DEPENDS)
+        else if (where == D_INTERNAL_SLN_DEPENDS)
         {
-            const char* const equals = memchr(text, '=', length);
-            const char*       left   = NULL;
+            const char* const equals    = memchr(text,
+                                                 '=',
+                                                 length);
+            const char*       left      = NULL;
             size_t            span_left = 0;
 
             // a line of the section that is no dependency is passed over
@@ -2299,18 +2839,25 @@ bool d_internal_read_sln(
                 continue;
             }
 
-            d_internal_trimmed(text, (size_t)(equals - text), &left,
+            d_internal_trimmed(text,
+                               (size_t)(equals - text),
+                               &left,
                                &span_left);
 
             // a dependency of the project open, by its id
-            char* const id = d_internal_lower_guid(left, span_left);
+            char* const id = d_internal_lower_guid(left,
+                                                   span_left);
 
-            ok = (id != NULL) &&
-                 (d_internal_grow((void**)&ids, &id_capacity,
-                                  msvs->dependency_count, sizeof(char*))) &&
-                 (d_internal_add_text(&msvs->dependencies,
-                                      &msvs->dependency_count,
-                                      &_reader->dependency_capacity, "", 0u));
+            ok = ( (id != NULL)                     &&
+                   (d_internal_grow((void**)&ids,
+                                    &id_capacity,
+                                    msvs->dependency_count,
+                                    sizeof(char*))) &&
+                   (d_internal_add_text(&msvs->dependencies,
+                                        &msvs->dependency_count,
+                                        &_reader->dependency_capacity,
+                                        "",
+                                        0u)) );
 
             if (ok)
             {
@@ -2322,11 +2869,13 @@ bool d_internal_read_sln(
                 free(id);
             }
         }
-        else if ( (where == D_PROJECT) &&
-                  (d_internal_is(text, length, "EndProject")) )
+        else if ( (where == D_INTERNAL_SLN_PROJECT) &&
+                  (d_internal_is(text,
+                                 length,
+                                 "EndProject")) )
         {
             // the record ends past its last line
-            if (opened == D_A_PROJECT)
+            if (opened == D_INTERNAL_SLN_A_PROJECT)
             {
                 msvs->projects[msvs->project_count - 1u].end = next;
             }
@@ -2335,88 +2884,116 @@ bool d_internal_read_sln(
                 msvs->folders[msvs->folder_count - 1u].end = next;
             }
 
-            where  = D_TOP;
-            opened = D_NOTHING;
+            where  = D_INTERNAL_SLN_TOP;
+            opened = D_INTERNAL_SLN_NOTHING;
         }
-        else if ( (where == D_TOP) &&
+        else if ( (where == D_INTERNAL_SLN_TOP) &&
                   (!global) &&
-                  (d_internal_is(text, length, "Global")) )
+                  (d_internal_is(text,
+                                 length,
+                                 "Global")) )
         {
             msvs->global_start = at;
             global             = true;
             open_line          = line;
         }
-        else if ( (where == D_TOP) &&
+        else if ( (where == D_INTERNAL_SLN_TOP) &&
                   (global) &&
-                  (d_internal_is(text, length, "EndGlobal")) )
+                  (d_internal_is(text,
+                                 length,
+                                 "EndGlobal")) )
         {
             msvs->global_close = at;
             msvs->global_end   = next;
             global             = false;
         }
-        else if ( (where == D_TOP) &&
-                  (d_internal_starts(text, length, "GlobalSection(")) )
+        else if ( (where == D_INTERNAL_SLN_TOP) &&
+                  (d_internal_starts(text,
+                                     length,
+                                     "GlobalSection(")) )
         {
-            where = (d_internal_starts(text, length,
+            where = (d_internal_starts(text,
+                                       length,
                                        "GlobalSection("
                                        "SolutionConfigurationPlatforms)"))
-                  ? D_CONFIGS
-                  : (d_internal_starts(text, length,
+                  ? D_INTERNAL_SLN_CONFIGS
+                  : (d_internal_starts(text,
+                                       length,
                                        "GlobalSection(NestedProjects)"))
-                  ? D_NESTED
-                  : D_SECTION;
+                  ? D_INTERNAL_SLN_NESTED
+                  : D_INTERNAL_SLN_SECTION;
             open_line = line;
-            ok        = d_internal_add_section(_reader, text, length, at,
-                                               next, line);
+            ok        = d_internal_add_section(_reader,
+                                               text,
+                                               length,
+                                               at,
+                                               next,
+                                               line);
         }
-        else if ( ( (where == D_CONFIGS) || (where == D_NESTED) ||
-                    (where == D_SECTION) ) &&
-                  (d_internal_starts(text, length, "EndGlobalSection")) )
+        else if ( ( (where == D_INTERNAL_SLN_CONFIGS) ||
+                    (where == D_INTERNAL_SLN_NESTED)  ||
+                    (where == D_INTERNAL_SLN_SECTION) )                &&
+                  (d_internal_starts(text,
+                                     length,
+                                     "EndGlobalSection")) )
         {
             struct dj_msvs_section* const section =
                 &msvs->sections[msvs->section_count - 1u];
 
             section->close = at;
             section->end   = next;
-            where          = D_TOP;
+            where          = D_INTERNAL_SLN_TOP;
         }
-        else if ( ( (where == D_CONFIGS) || (where == D_NESTED) ) &&
-                  (memchr(text, '=', length) != NULL) )
+        else if ( ( (where == D_INTERNAL_SLN_CONFIGS) ||
+                    (where == D_INTERNAL_SLN_NESTED) )  &&
+                  (memchr(text,
+                          '=',
+                          length) != NULL) )
         {
-            const char* const equals = memchr(text, '=', length);
-            const char*       left   = NULL;
-            size_t            span_left = 0;
-            const char*       right  = NULL;
+            const char* const equals     = memchr(text,
+                                                  '=',
+                                                  length);
+            const char*       left       = NULL;
+            size_t            span_left  = 0;
+            const char*       right      = NULL;
             size_t            span_right = 0;
 
-            d_internal_trimmed(text, (size_t)(equals - text), &left,
+            d_internal_trimmed(text,
+                               (size_t)(equals - text),
+                               &left,
                                &span_left);
             d_internal_trimmed(equals + 1,
                                length - (size_t)(equals - text) - 1u,
-                               &right, &span_right);
+                               &right,
+                               &span_right);
 
             // a configuration, or a thing nested in a folder
-            if (where == D_CONFIGS)
+            if (where == D_INTERNAL_SLN_CONFIGS)
             {
                 ok = d_internal_add_text(&msvs->configurations,
                                          &msvs->configuration_count,
                                          &_reader->configuration_capacity,
-                                         left, span_left);
+                                         left,
+                                         span_left);
             }
             else
             {
-                ok = d_internal_grow((void**)&nests, &nest_capacity,
-                                     nest_count, sizeof(*nests));
+                ok = d_internal_grow((void**)&nests,
+                                     &nest_capacity,
+                                     nest_count,
+                                     sizeof(*nests));
 
                 if (ok)
                 {
                     nests[nest_count].id     =
-                        d_internal_lower_guid(left, span_left);
+                        d_internal_lower_guid(left,
+                                              span_left);
                     nests[nest_count].parent =
-                        d_internal_lower_guid(right, span_right);
+                        d_internal_lower_guid(right,
+                                              span_right);
                     nests[nest_count].name   = NULL;
-                    ok = (nests[nest_count].id != NULL) &&
-                         (nests[nest_count].parent != NULL);
+                    ok = ( (nests[nest_count].id != NULL)     &&
+                           (nests[nest_count].parent != NULL) );
                     nest_count++;
                 }
             }
@@ -2430,34 +3007,42 @@ bool d_internal_read_sln(
     if ( (ok) &&
          (!header) )
     {
-        ok = d_internal_fail(_reader, 1u, 1u,
+        ok = d_internal_fail(_reader,
+                             1u,
+                             1u,
                              "not a Visual Studio solution");
     }
 
-    if ( (ok) &&
-         ( (where != D_TOP) || (global) ) )
+    if ( (ok)         &&
+         ( (where != D_INTERNAL_SLN_TOP) ||
+           (global) ) )
     {
-        ok = d_internal_fail(_reader, open_line, 1u,
-                             (where != D_TOP)
+        ok = d_internal_fail(_reader,
+                             open_line,
+                             1u,
+                             (where != D_INTERNAL_SLN_TOP)
                              ? "a project or section is never ended"
                              : "Global is never ended");
     }
 
     // dependencies by id become dependencies by path, where the id is known
-    for (size_t which = 0; (ok) && (which < msvs->dependency_count); ++which)
+    for (size_t which = 0; ( (ok)                             &&
+                             (which < msvs->dependency_count) ); ++which)
     {
         const char* path = ids[which];
 
         for (size_t project = 0; project < msvs->project_count; ++project)
         {
-            if (strcmp(msvs->projects[project].id, ids[which]) == 0)
+            if (strcmp(msvs->projects[project].id,
+                       ids[which]) == 0)
             {
                 path = msvs->projects[project].path;
                 break;
             }
         }
 
-        char* const copy = d_internal_copy(path, strlen(path));
+        char* const copy = d_internal_copy(path,
+                                           strlen(path));
 
         ok = (copy != NULL);
 
@@ -2469,21 +3054,29 @@ bool d_internal_read_sln(
     }
 
     // each project's folder: the names of the folders holding it, outward
-    for (size_t project = 0; (ok) && (project < msvs->project_count);
+    for (size_t project = 0; ( (ok)                            &&
+                               (project < msvs->project_count) );
          ++project)
     {
-        char path[512];
+        char path[512] = {0};
 
-        d_internal_nesting(folders, folder_count, nests, nest_count,
-                           msvs->projects[project].id, path, sizeof(path));
+        d_internal_nesting(folders,
+                           folder_count,
+                           nests,
+                           nest_count,
+                           msvs->projects[project].id,
+                           path,
+                           sizeof(path));
 
         // a project at the top has no folder
-        if (strcmp(path, "/") == 0)
+        if (strcmp(path,
+                   "/") == 0)
         {
             continue;
         }
 
-        char* const folder = d_internal_copy(path, strlen(path));
+        char* const folder = d_internal_copy(path,
+                                             strlen(path));
 
         ok = (folder != NULL);
 
@@ -2495,20 +3088,30 @@ bool d_internal_read_sln(
     }
 
     // and each folder's path: the folders holding it, then its own name
-    for (size_t which = 0; (ok) && (which < folder_count); ++which)
+    for (size_t which = 0; ( (ok)                   &&
+                             (which < folder_count) ); ++which)
     {
-        char         path[512];
-        char         own[600];
-        const size_t record = folders[which].record;
+        char         path[512] = {0};
+        char         own[600]  = {0};
+        const size_t record    = folders[which].record;
 
-        d_internal_nesting(folders, folder_count, nests, nest_count,
-                           folders[which].id, path, sizeof(path));
+        d_internal_nesting(folders,
+                           folder_count,
+                           nests,
+                           nest_count,
+                           folders[which].id,
+                           path,
+                           sizeof(path));
 
-        const size_t written = (size_t)snprintf(own, sizeof(own), "%s%s/",
-                                                path, folders[which].name);
-        char* const  copy    = d_internal_copy(own, (written < sizeof(own))
-                                                    ? written
-                                                    : (sizeof(own) - 1u));
+        const size_t written = (size_t)snprintf(own,
+                                                sizeof(own),
+                                                "%s%s/",
+                                                path,
+                                                folders[which].name);
+        char* const  copy    = d_internal_copy(own,
+                                               (written < sizeof(own))
+                                               ? written
+                                               : (sizeof(own) - 1u));
 
         ok = (copy != NULL);
 
@@ -2531,7 +3134,8 @@ bool d_internal_read_sln(
         free(nests[which].parent);
     }
 
-    for (size_t which = 0; (ids) && (which < msvs->dependency_count);
+    for (size_t which = 0; ( (ids)                            &&
+                             (which < msvs->dependency_count) );
          ++which)
     {
         free(ids[which]);
@@ -2545,7 +3149,10 @@ bool d_internal_read_sln(
     if ( (!ok) &&
          (!_reader->failed) )
     {
-        return d_internal_fail(_reader, 0u, 0u, "out of memory");
+        return d_internal_fail(_reader,
+                               0u,
+                               0u,
+                               "out of memory");
     }
 
     return ok;
@@ -2560,15 +3167,17 @@ bool d_internal_read_sln(
 d_msvs_read
   XML or .sln by the text's first byte that is not space, after any
 byte-order mark.
+  Long as the text, its form, its root and a solution's projects are each a
+step.
 */
 bool
 d_msvs_read(
     struct dj_msvs*   _out,
-    const char*      _text,
-    size_t           _length,
+    const char*       _text,
+    size_t            _length,
     enum dj_msvs_kind _kind,
-    char*            _problem,
-    size_t           _capacity
+    char*             _problem,
+    size_t            _capacity
 )
 {
     // parameter validation first
@@ -2577,7 +3186,9 @@ d_msvs_read(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
+    memset(_out,
+           0,
+           sizeof(*_out));
     _out->text         = (_text) ? _text : "";
     _out->length       = (_text) ? _length : 0u;
     _out->kind         = _kind;
@@ -2591,9 +3202,11 @@ d_msvs_read(
         _problem[0] = '\0';
     }
 
-    struct dj_internal_reader reader;
+    struct dj_internal_reader reader = {0};
 
-    memset(&reader, 0, sizeof(reader));
+    memset(&reader,
+           0,
+           sizeof(reader));
     reader.msvs     = _out;
     reader.line     = 1u;
     reader.problem  = _problem;
@@ -2615,9 +3228,11 @@ d_msvs_read(
 
     size_t first = from;
 
-    while ( (first < _out->length) &&
-            ( (_out->text[first] == ' ')  || (_out->text[first] == '\t') ||
-              (_out->text[first] == '\r') || (_out->text[first] == '\n') ) )
+    while ( (first < _out->length)          &&
+            ( (_out->text[first] == ' ')  ||
+              (_out->text[first] == '\t') ||
+              (_out->text[first] == '\r') ||
+              (_out->text[first] == '\n') ) )
     {
         first++;
     }
@@ -2631,30 +3246,42 @@ d_msvs_read(
         if ( (_kind != D_MSVS_OTHER) &&
              (_kind != D_MSVS_SOLUTION) )
         {
-            return d_internal_fail(&reader, 1u, 1u,
+            return d_internal_fail(&reader,
+                                   1u,
+                                   1u,
                                    "an MSBuild file must be XML");
         }
 
         _out->kind = D_MSVS_SOLUTION;
 
-        return d_internal_read_sln(&reader, from);
+        return d_internal_read_sln(&reader,
+                                   from);
     }
 
-    if (!d_internal_read_xml(&reader, from))
+    if (!d_internal_read_xml(&reader,
+                             from))
     {
         return false;
     }
 
-    const struct dj_msvs_element* const root = &_out->elements[0];
-    const bool solution = d_msvs_is(_out, root, "Solution");
-    const bool project  = d_msvs_is(_out, root, "Project");
+    const struct dj_msvs_element* const root     = &_out->elements[0];
+    const bool                          solution = d_msvs_is(_out,
+                                                             root,
+                                                             "Solution");
+    const bool                          project  = d_msvs_is(_out,
+                                                             root,
+                                                             "Project");
 
     // the root says what the file is, and must agree with its name
-    if ( ( (_kind == D_MSVS_SOLUTION) && (!solution) ) ||
-         ( (_kind != D_MSVS_SOLUTION) && (_kind != D_MSVS_OTHER) &&
+    if ( ( (_kind == D_MSVS_SOLUTION) &&
+           (!solution) ) ||
+         ( (_kind != D_MSVS_SOLUTION) &&
+           (_kind != D_MSVS_OTHER)    &&
            (!project) ) )
     {
-        return d_internal_fail(&reader, root->line, root->column,
+        return d_internal_fail(&reader,
+                               root->line,
+                               root->column,
                                (_kind == D_MSVS_SOLUTION)
                                ? "a solution's root must be <Solution>"
                                : "an MSBuild file's root must be "
@@ -2681,7 +3308,8 @@ d_msvs_read(
 d_msvs_release
   Frees what the reading made; the text was never the reader's.
 */
-void d_msvs_release(
+void
+d_msvs_release(
     struct dj_msvs* _msvs
 )
 {
@@ -2727,7 +3355,9 @@ void d_msvs_release(
     free(_msvs->sections);
     free(_msvs->dependencies);
     free(_msvs->configurations);
-    memset(_msvs, 0, sizeof(*_msvs));
+    memset(_msvs,
+           0,
+           sizeof(*_msvs));
 
     return;
 }
@@ -2741,7 +3371,8 @@ void d_msvs_release(
 d_msvs_is
   Exact, as XML names compare.
 */
-bool d_msvs_is(
+bool
+d_msvs_is(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     const char*                   _name
@@ -2758,14 +3389,17 @@ bool d_msvs_is(
     const size_t span = strlen(_name);
 
     return ( (_element->name_length == span) &&
-             (memcmp(&_msvs->text[_element->name], _name, span) == 0) );
+             (memcmp(&_msvs->text[_element->name],
+                     _name,
+                     span) == 0) );
 }
 
 /*
 d_msvs_attribute
   Walks the attributes as name, `=`, quoted value, which reading checked.
 */
-bool d_msvs_attribute(
+bool
+d_msvs_attribute(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     const char*                   _name,
@@ -2781,17 +3415,22 @@ bool d_msvs_attribute(
         return false;
     }
 
-    struct dj_xml_token token;
-    const char*        value  = NULL;
-    size_t             length = 0;
+    struct dj_xml_token token  = {0};
+    const char*         value  = NULL;
+    size_t              length = 0;
 
-    memset(&token, 0, sizeof(token));
+    memset(&token,
+           0,
+           sizeof(token));
     token.kind              = D_XML_START;
     token.attributes        = &_msvs->text[_element->attributes];
     token.attributes_length = _element->attributes_length;
 
     // the attribute, where it is
-    if (!d_xml_attribute(&token, _name, &value, &length))
+    if (!d_xml_attribute(&token,
+                         _name,
+                         &value,
+                         &length))
     {
         return false;
     }
@@ -2802,15 +3441,24 @@ bool d_msvs_attribute(
     return true;
 }
 
-/*
-d_internal_decode
-  Decodes raw XML text as an XML processor must: every line ending, CR LF or
-a lone CR, is LF; in an attribute's value, each tab and line ending is then
-a space; and a reference is the character it names, which no normalizing
-touches.  CDATA has its line endings normalized and nothing else.
-*/
+/**
+ * @brief Decodes raw XML text as an XML processor must: every line ending, CR
+ *        LF or a lone CR, is LF; in an attribute's value, each tab and line
+ *        ending is then a space; and a reference is the character it names,
+ *        which no normalizing touches.
+ *
+ * @param[in]  _raw        the raw text.
+ * @param[in]  _length     the length of `_raw`, in bytes.
+ * @param[in]  _attribute  whether it is an attribute's value.
+ * @param[in]  _cdata      whether it is a CDATA section.
+ * @param[out] _out        receives the decoded text; it holds the raw length.
+ * @return the length decoded.
+ *
+ * CDATA has its line endings normalized and nothing else.
+ */
 static
-size_t d_internal_decode(
+size_t
+d_internal_decode(
     const char* _raw,
     size_t      _length,
     bool        _attribute,
@@ -2862,7 +3510,8 @@ size_t d_internal_decode(
             if ( (end < _length) &&
                  (_raw[end] == ';') )
             {
-                used += d_xml_decode(&_raw[at], (end - at) + 1u,
+                used += d_xml_decode(&_raw[at],
+                                     (end - at) + 1u,
                                      &_out[used]);
                 at    = end + 1u;
                 continue;
@@ -2880,7 +3529,8 @@ size_t d_internal_decode(
 d_msvs_value
   An attribute's value, decoded as XML decodes one.
 */
-size_t d_msvs_value(
+size_t
+d_msvs_value(
     const struct dj_msvs* _msvs,
     size_t                _start,
     size_t                _length,
@@ -2894,8 +3544,11 @@ size_t d_msvs_value(
         return 0u;
     }
 
-    const size_t length = d_internal_decode(&_msvs->text[_start], _length,
-                                            true, false, _out);
+    const size_t length = d_internal_decode(&_msvs->text[_start],
+                                            _length,
+                                            true,
+                                            false,
+                                            _out);
 
     _out[length] = '\0';
 
@@ -2907,7 +3560,8 @@ d_msvs_text
   The text of an element holding no element: its character data decoded,
 its CDATA as it stands but for its line endings, its comments left out.
 */
-size_t d_msvs_text(
+size_t
+d_msvs_text(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     char*                         _out
@@ -2921,15 +3575,17 @@ size_t d_msvs_text(
         return 0u;
     }
 
-    struct dj_xml       xml;
-    struct dj_xml_token token;
-    size_t             used = 0;
+    struct dj_xml       xml   = {0};
+    struct dj_xml_token token = {0};
+    size_t              used  = 0;
 
-    d_xml_begin(&xml, &_msvs->text[_element->content_start],
+    d_xml_begin(&xml,
+                &_msvs->text[_element->content_start],
                 _element->content_end - _element->content_start);
 
     while ( (_element->child_count == 0u) &&
-            (d_xml_next(&xml, &token)) )
+            (d_xml_next(&xml,
+                        &token)) )
     {
         // text is decoded, and CDATA taken as it stands
         if (token.kind != D_XML_TEXT)
@@ -2937,8 +3593,11 @@ size_t d_msvs_text(
             continue;
         }
 
-        used += d_internal_decode(token.text, token.text_length, false,
-                                  token.cdata, &_out[used]);
+        used += d_internal_decode(token.text,
+                                  token.text_length,
+                                  false,
+                                  token.cdata,
+                                  &_out[used]);
     }
 
     _out[used] = '\0';
@@ -2950,7 +3609,8 @@ size_t d_msvs_text(
 d_msvs_child
   The first child so named.
 */
-size_t d_msvs_child(
+size_t
+d_msvs_child(
     const struct dj_msvs* _msvs,
     size_t                _element,
     const char*           _name
@@ -2968,7 +3628,9 @@ size_t d_msvs_child(
          child = _msvs->elements[child].next_sibling)
     {
         // the first so named is the one
-        if (d_msvs_is(_msvs, &_msvs->elements[child], _name))
+        if (d_msvs_is(_msvs,
+                      &_msvs->elements[child],
+                      _name))
         {
             return child;
         }
@@ -2981,13 +3643,15 @@ size_t d_msvs_child(
 d_msvs_is_name
   XML's Name production, as the reader holds a tag's name to it.
 */
-bool d_msvs_is_name(
+bool
+d_msvs_is_name(
     const char* _text,
     size_t      _length
 )
 {
     return ( (_text) &&
-             (d_internal_name_sound(_text, _length)) );
+             (d_internal_name_sound(_text,
+                                    _length)) );
 }
 
 
@@ -2995,12 +3659,19 @@ bool d_msvs_is_name(
 // 7.  CONDITIONS
 //==============================================================================
 
-/*
-d_internal_quote_at
-  Reads a single-quoted string at `*_at`, past any space, moving past it.
-*/
+/**
+ * @brief Reads a single-quoted string at `*_at`, past any space, moving past
+ *        it.
+ *
+ * @param[in]     _text    the text.
+ * @param[in,out] _at      where to read from; moved past the string.
+ * @param[out]    _start   receives where the text inside starts.
+ * @param[out]    _length  receives its length.
+ * @return true when one was read; false otherwise.
+ */
 static
-bool d_internal_quote_at(
+bool
+d_internal_quote_at(
     const char* _text,
     size_t*     _at,
     size_t*     _start,
@@ -3045,6 +3716,8 @@ bool d_internal_quote_at(
 /*
 d_msvs_condition_of
   'A'=='B', one side the configuration's properties and the other plain.
+  Long as a condition is read as MSBuild writes one: its sides, its operator
+and what it tests.
 */
 enum dj_msvs_condition
 d_msvs_condition_of(
@@ -3061,8 +3734,10 @@ d_msvs_condition_of(
 
     size_t at = 0;
 
-    while ( (_condition[at] == ' ')  || (_condition[at] == '\t') ||
-            (_condition[at] == '\r') || (_condition[at] == '\n') )
+    while ( (_condition[at] == ' ')  ||
+            (_condition[at] == '\t') ||
+            (_condition[at] == '\r') ||
+            (_condition[at] == '\n') )
     {
         at++;
     }
@@ -3073,13 +3748,16 @@ d_msvs_condition_of(
         return D_MSVS_ALWAYS;
     }
 
-    size_t left_start  = 0;
-    size_t left_length = 0;
-    size_t right_start = 0;
+    size_t left_start   = 0;
+    size_t left_length  = 0;
+    size_t right_start  = 0;
     size_t right_length = 0;
 
     // 'left' == 'right', and nothing else
-    if (!d_internal_quote_at(_condition, &at, &left_start, &left_length))
+    if (!d_internal_quote_at(_condition,
+                             &at,
+                             &left_start,
+                             &left_length))
     {
         return D_MSVS_UNKNOWN;
     }
@@ -3098,13 +3776,18 @@ d_msvs_condition_of(
 
     at += 2u;
 
-    if (!d_internal_quote_at(_condition, &at, &right_start, &right_length))
+    if (!d_internal_quote_at(_condition,
+                             &at,
+                             &right_start,
+                             &right_length))
     {
         return D_MSVS_UNKNOWN;
     }
 
-    while ( (_condition[at] == ' ')  || (_condition[at] == '\t') ||
-            (_condition[at] == '\r') || (_condition[at] == '\n') )
+    while ( (_condition[at] == ' ')  ||
+            (_condition[at] == '\t') ||
+            (_condition[at] == '\r') ||
+            (_condition[at] == '\n') )
     {
         at++;
     }
@@ -3132,23 +3815,26 @@ d_msvs_condition_of(
 
     for (int swap = 0; swap < 2; ++swap)
     {
-        const char* const   property = &_condition[(swap) ? right_start
-                                                          : left_start];
-        const size_t        property_length = (swap) ? right_length
-                                                     : left_length;
-        const char* const   value    = &_condition[(swap) ? left_start
-                                                          : right_start];
-        const size_t        value_length = (swap) ? left_length
-                                                  : right_length;
+        const char* const property        = &_condition[(swap) ? right_start
+                                                               : left_start];
+        const size_t      property_length = (swap) ? right_length
+                                                   : left_length;
+        const char* const value           = &_condition[(swap) ? left_start
+                                                               : right_start];
+        const size_t      value_length    = (swap) ? left_length
+                                                   : right_length;
 
         for (size_t which = 0; which < (sizeof(sides) / sizeof(sides[0]));
              ++which)
         {
             // one side the properties, the other no property at all
-            if ( (!d_internal_same_text(property, property_length,
+            if ( (!d_internal_same_text(property,
+                                        property_length,
                                         sides[which].text,
                                         strlen(sides[which].text))) ||
-                 (memchr(value, '$', value_length) != NULL) )
+                 (memchr(value,
+                         '$',
+                         value_length) != NULL) )
             {
                 continue;
             }
@@ -3156,9 +3842,13 @@ d_msvs_condition_of(
             if ( (_out_tested) &&
                  (_capacity > 0u) )
             {
-                (void)snprintf(_out_tested, _capacity, "%s%.*s%s",
-                               sides[which].before, (int)value_length,
-                               value, sides[which].after);
+                (void)snprintf(_out_tested,
+                               _capacity,
+                               "%s%.*s%s",
+                               sides[which].before,
+                               (int)value_length,
+                               value,
+                               sides[which].after);
             }
 
             return D_MSVS_CONFIGURATION;
@@ -3173,7 +3863,8 @@ d_msvs_config_matches
   Each half compared without case, `*` matching any; a configuration named
 without a platform is any platform's.
 */
-bool d_msvs_config_matches(
+bool
+d_msvs_config_matches(
     const char* _tested,
     const char* _config
 )
@@ -3185,29 +3876,39 @@ bool d_msvs_config_matches(
         return false;
     }
 
-    const char* const tested_bar = strchr(_tested, '|');
-    const char* const config_bar = strchr(_config, '|');
+    const char* const tested_bar           = strchr(_tested,
+                                                    '|');
+    const char* const config_bar           = strchr(_config,
+                                                    '|');
     const size_t      tested_configuration = (tested_bar)
                                            ? (size_t)(tested_bar - _tested)
                                            : strlen(_tested);
     const size_t      config_configuration = (config_bar)
                                            ? (size_t)(config_bar - _config)
                                            : strlen(_config);
-    const char* const tested_platform = (tested_bar) ? (tested_bar + 1)
+    const char* const tested_platform      = (tested_bar) ? (tested_bar + 1)
                                                      : "*";
-    const char* const config_platform = (config_bar) ? (config_bar + 1)
+    const char* const config_platform      = (config_bar) ? (config_bar + 1)
                                                      : "*";
 
     const bool configuration =
-        ( (tested_configuration == 1u) && (_tested[0] == '*') )   ||
-        ( (config_configuration == 1u) && (_config[0] == '*') )   ||
-        (d_internal_same_text(_tested, tested_configuration, _config,
-                              config_configuration));
+        ( ( (tested_configuration == 1u) &&
+            (_tested[0] == '*') )                      ||
+          ( (config_configuration == 1u) &&
+            (_config[0] == '*') )                      ||
+          (d_internal_same_text(_tested,
+                                tested_configuration,
+                                _config,
+                                config_configuration)) );
     const bool platform =
-        (strcmp(tested_platform, "*") == 0)                       ||
-        (strcmp(config_platform, "*") == 0)                       ||
-        (d_internal_same_text(tested_platform, strlen(tested_platform),
-                              config_platform, strlen(config_platform)));
+        ( (strcmp(tested_platform,
+                  "*") == 0)                              ||
+          (strcmp(config_platform,
+                  "*") == 0)                              ||
+          (d_internal_same_text(tested_platform,
+                                strlen(tested_platform),
+                                config_platform,
+                                strlen(config_platform))) );
 
     return ( (configuration) &&
              (platform) );
@@ -3217,7 +3918,8 @@ bool d_msvs_config_matches(
 d_msvs_compare_paths
   Byte by byte, each folded to lower case and `/` to `\`.
 */
-int d_msvs_compare_paths(
+int
+d_msvs_compare_paths(
     const char* _left,
     const char* _right
 )
@@ -3231,9 +3933,11 @@ int d_msvs_compare_paths(
 
         left  = (left == '/') ? '\\' : left;
         right = (right == '/') ? '\\' : right;
-        left  = ( (left >= 'A') && (left <= 'Z') ) ? (left - 'A' + 'a')
+        left  = ( (left >= 'A') &&
+                  (left <= 'Z') ) ? (left - 'A' + 'a')
                                                    : left;
-        right = ( (right >= 'A') && (right <= 'Z') ) ? (right - 'A' + 'a')
+        right = ( (right >= 'A') &&
+                  (right <= 'Z') ) ? (right - 'A' + 'a')
                                                      : right;
 
         // the first difference, or the end of both, decides
@@ -3263,12 +3967,16 @@ struct dj_internal_sha1
     uint64_t total;
 };
 
-/*
-d_internal_rotate
-  A 32-bit word rotated left.
-*/
+/**
+ * @brief A 32-bit word rotated left.
+ *
+ * @param[in] _word  the word.
+ * @param[in] _by    how many bits.
+ * @return the word rotated.
+ */
 static
-uint32_t d_internal_rotate(
+uint32_t
+d_internal_rotate(
     uint32_t _word,
     unsigned _by
 )
@@ -3276,16 +3984,18 @@ uint32_t d_internal_rotate(
     return (uint32_t)((_word << _by) | (_word >> (32u - _by)));
 }
 
-/*
-d_internal_sha1_block
-  Takes one 64-byte block into the state: FIPS 180-4, 6.1.2.
-*/
+/**
+ * @brief Takes one 64-byte block into the state: FIPS 180-4, 6.1.2.
+ *
+ * @param[in,out] _sha1  the hash.
+ */
 static
-void d_internal_sha1_block(
+void
+d_internal_sha1_block(
     struct dj_internal_sha1* _sha1
 )
 {
-    uint32_t words[80];
+    uint32_t words[80] = {0};
 
     for (size_t at = 0; at < 16u; ++at)
     {
@@ -3298,7 +4008,8 @@ void d_internal_sha1_block(
     for (size_t at = 16u; at < 80u; ++at)
     {
         words[at] = d_internal_rotate(words[at - 3u] ^ words[at - 8u] ^
-                                      words[at - 14u] ^ words[at - 16u], 1u);
+                                      words[at - 14u] ^ words[at - 16u],
+                                      1u);
     }
 
     uint32_t a = _sha1->state[0];
@@ -3334,12 +4045,14 @@ void d_internal_sha1_block(
             added = 0xCA62C1D6u;
         }
 
-        const uint32_t next = d_internal_rotate(a, 5u) + mixed + e + added +
+        const uint32_t next = d_internal_rotate(a,
+                                                5u) + mixed + e + added +
                               words[at];
 
         e = d;
         d = c;
-        c = d_internal_rotate(b, 30u);
+        c = d_internal_rotate(b,
+                              30u);
         b = a;
         a = next;
     }
@@ -3354,12 +4067,16 @@ void d_internal_sha1_block(
     return;
 }
 
-/*
-d_internal_sha1_take
-  Takes bytes into the hash.
-*/
+/**
+ * @brief Takes bytes into the hash.
+ *
+ * @param[in,out] _sha1    the hash.
+ * @param[in]     _bytes   the bytes.
+ * @param[in]     _length  the length of `_bytes`, in bytes.
+ */
 static
-void d_internal_sha1_take(
+void
+d_internal_sha1_take(
     struct dj_internal_sha1* _sha1,
     const uint8_t*           _bytes,
     size_t                   _length
@@ -3381,12 +4098,15 @@ void d_internal_sha1_take(
     return;
 }
 
-/*
-d_internal_sha1_finish
-  Pads the message with its length and gives the 20-byte digest.
-*/
+/**
+ * @brief Pads the message with its length and gives the 20-byte digest.
+ *
+ * @param[in,out] _sha1    the hash.
+ * @param[out]    _digest  receives the 20 bytes.
+ */
 static
-void d_internal_sha1_finish(
+void
+d_internal_sha1_finish(
     struct dj_internal_sha1* _sha1,
     uint8_t*                 _digest
 )
@@ -3434,33 +4154,40 @@ d_msvs_guid
   RFC 9562's version 5: SHA-1 over the namespace and the name, its first
 sixteen bytes marked with the version and the variant.
 */
-void d_msvs_guid(
+void
+d_msvs_guid(
     const char* _seed,
     size_t      _length,
     char*       _out
 )
 {
     // djinterp's namespace: 0e0b6c4d-6a2f-5d8e-9b1c-7f3a2d6e4c58
-    static const uint8_t space[16] =
+    static const uint8_t    space[16]  =
     {
         0x0eu, 0x0bu, 0x6cu, 0x4du, 0x6au, 0x2fu, 0x5du, 0x8eu,
         0x9bu, 0x1cu, 0x7fu, 0x3au, 0x2du, 0x6eu, 0x4cu, 0x58u
     };
-    static const char digits[] = "0123456789abcdef";
-    struct dj_internal_sha1 sha1;
-    uint8_t                digest[20];
+    static const char       digits[]   = "0123456789abcdef";
+    struct dj_internal_sha1 sha1       = {0};
+    uint8_t                 digest[20] = {0};
 
-    memset(&sha1, 0, sizeof(sha1));
+    memset(&sha1,
+           0,
+           sizeof(sha1));
     sha1.state[0] = 0x67452301u;
     sha1.state[1] = 0xEFCDAB89u;
     sha1.state[2] = 0x98BADCFEu;
     sha1.state[3] = 0x10325476u;
     sha1.state[4] = 0xC3D2E1F0u;
 
-    d_internal_sha1_take(&sha1, space, sizeof(space));
-    d_internal_sha1_take(&sha1, (const uint8_t*)((_seed) ? _seed : ""),
+    d_internal_sha1_take(&sha1,
+                         space,
+                         sizeof(space));
+    d_internal_sha1_take(&sha1,
+                         (const uint8_t*)((_seed) ? _seed : ""),
                          (_seed) ? _length : 0u);
-    d_internal_sha1_finish(&sha1, digest);
+    d_internal_sha1_finish(&sha1,
+                           digest);
 
     digest[6] = (uint8_t)((digest[6] & 0x0Fu) | 0x50u);
     digest[8] = (uint8_t)((digest[8] & 0x3Fu) | 0x80u);
@@ -3470,7 +4197,10 @@ void d_msvs_guid(
     for (size_t at = 0; at < 16u; ++at)
     {
         // the groups are 8, 4, 4, 4 and 12 digits
-        if ( (at == 4u) || (at == 6u) || (at == 8u) || (at == 10u) )
+        if ( (at == 4u)  ||
+             (at == 6u)  ||
+             (at == 8u)  ||
+             (at == 10u) )
         {
             _out[used++] = '-';
         }
@@ -3495,12 +4225,16 @@ struct dj_internal_parts
     size_t      count;
 };
 
-/*
-d_internal_split
-  Splits a path at `/` and `\`.
-*/
+/**
+ * @brief Splits a path at `/` and `\`.
+ *
+ * @param[in]  _path  the path.
+ * @param[out] _out   receives the path's parts.
+ * @return true when split; false when it has too many parts.
+ */
 static
-bool d_internal_split(
+bool
+d_internal_split(
     const char*               _path,
     struct dj_internal_parts* _out
 )
@@ -3535,15 +4269,19 @@ bool d_internal_split(
             to++;
         }
 
-        const size_t span    = to - from;
-        const bool   dot     = (span == 1u) && (_path[from] == '.');
-        const bool   up      = (span == 2u) && (_path[from] == '.') &&
-                               (_path[from + 1u] == '.');
-        const bool   back    = (up) && (_out->count > 0u) &&
-                               !( (_out->lengths[_out->count - 1u] == 2u) &&
+        const size_t span = to - from;
+        const bool   dot  = ( (span == 1u)         &&
+                              (_path[from] == '.') );
+        const bool   up   = ( (span == 2u)              &&
+                              (_path[from] == '.')      &&
+                              (_path[from + 1u] == '.') );
+        const bool   back = ( (up)                     &&
+                              (_out->count > 0u)       &&
+                              (!( (_out->lengths[_out->count - 1u] == 2u) &&
                                   (memcmp(&_path[_out->starts[_out->count
                                                               - 1u]],
-                                          "..", 2u) == 0) );
+                                          "..",
+                                          2u) == 0) )) );
 
         // an empty part or `.` is nothing; `..` takes back the part before
         if (back)
@@ -3568,15 +4306,17 @@ bool d_internal_split(
 d_msvs_relative
   Climbs from the directory to where it and the path part, then down the
 rest of the path.
+  Long as the two paths are parted, climbed back and joined in turn.
 */
-char* d_msvs_relative(
+char*
+d_msvs_relative(
     const char* _directory,
     const char* _path,
     char        _separator
 )
 {
-    struct dj_internal_parts from;
-    struct dj_internal_parts to;
+    struct dj_internal_parts from = {0};
+    struct dj_internal_parts to   = {0};
 
     // both must be given
     if ( (!_directory) ||
@@ -3585,12 +4325,14 @@ char* d_msvs_relative(
         return NULL;
     }
 
-    if (!d_internal_split(_directory, &from))
+    if (!d_internal_split(_directory,
+                          &from))
     {
         return NULL;
     }
 
-    if (!d_internal_split(_path, &to))
+    if (!d_internal_split(_path,
+                          &to))
     {
         free(from.starts);
         free(from.lengths);
@@ -3615,9 +4357,11 @@ char* d_msvs_relative(
 
     for (size_t at = common; at < from.count; ++at)
     {
-        sound = sound &&
-                !( (from.lengths[at] == 2u) &&
-                   (memcmp(&from.text[from.starts[at]], "..", 2u) == 0) );
+        sound = ( (sound)                  &&
+                  (!( (from.lengths[at] == 2u) &&
+                      (memcmp(&from.text[from.starts[at]],
+                              "..",
+                              2u) == 0) )) );
     }
 
     size_t length = 2u;
@@ -3632,10 +4376,11 @@ char* d_msvs_relative(
         length += to.lengths[at] + 1u;
     }
 
-    char* const out = (sound) ? malloc(length) : NULL;
+    char* const out  = (sound) ? malloc(length) : NULL;
     size_t      used = 0;
 
-    for (size_t at = common; (out) && (at < from.count); ++at)
+    for (size_t at = common; ( (out)             &&
+                               (at < from.count) ); ++at)
     {
         // each part of the directory past the common ones is climbed
         if (used > 0u)
@@ -3647,14 +4392,17 @@ char* d_msvs_relative(
         out[used++] = '.';
     }
 
-    for (size_t at = common; (out) && (at < to.count); ++at)
+    for (size_t at = common; ( (out)           &&
+                               (at < to.count) ); ++at)
     {
         if (used > 0u)
         {
             out[used++] = _separator;
         }
 
-        memcpy(&out[used], &to.text[to.starts[at]], to.lengths[at]);
+        memcpy(&out[used],
+               &to.text[to.starts[at]],
+               to.lengths[at]);
         used += to.lengths[at];
     }
 
@@ -3684,7 +4432,8 @@ d_msvs_escape
 markup's two, the quote around a value, and character references for what
 line-ending and value normalization would change.
 */
-size_t d_msvs_escape(
+size_t
+d_msvs_escape(
     const char* _text,
     size_t      _length,
     char        _quote,
@@ -3720,7 +4469,8 @@ size_t d_msvs_escape(
         {
             // a byte is escaped where it would not read back as itself
             if ( (references[which].byte == _text[at]) &&
-                 ( (_quote != '\0') || (!references[which].value_only) ) )
+                 ( (_quote != '\0')                ||
+                   (!references[which].value_only) ) )
             {
                 reference = references[which].reference;
                 break;
@@ -3743,7 +4493,9 @@ size_t d_msvs_escape(
 
         const size_t span = strlen(reference);
 
-        memcpy(&_out[used], reference, span);
+        memcpy(&_out[used],
+               reference,
+               span);
         used += span;
     }
 

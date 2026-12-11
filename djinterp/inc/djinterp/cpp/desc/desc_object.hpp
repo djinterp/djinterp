@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                           desc_object.hpp
+* djinterp [desc]                                                desc_object.hpp
 *
 *   desc's root in C++: DObject, the one base of every C++ object of desc's
 * that has an identity - a language, a session, a lexicon, a receiver, a source

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              pattern_tests_traits.cpp
+* djinterp [paradigm]                                   pattern_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_traits.cpp

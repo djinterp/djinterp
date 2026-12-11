@@ -4,11 +4,25 @@
 * rend function header:
 * rend(c) — reverse-iteration end. Pairs with rbegin(c).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/rend.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REND_HPP
@@ -20,10 +34,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <initializer_list>
+    #include <cstddef>           // size_t
+    #include <initializer_list>  // initializer_list
 
-    #include "re_std/cpp/iterator/reverse_iterator.hpp"
+    #include "./reverse_iterator.hpp"  // reverse_iterator
 
 
 namespace re_std

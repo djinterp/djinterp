@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                              cfg_crypto.h
+* djinterp [crypto]                                                 cfg_crypto.h
 *
 *   Build-time configuration for the crypto module (modules/crypto/c): which
 * backend a context takes when its caller names none, which of the system's

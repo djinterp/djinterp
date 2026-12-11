@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                  desc_say.c
+* djinterp [desc]                                                     desc_say.c
 *
 *   desc's writer, and its styles. A term is written by a construction whose
 * meaning it fits: the construction's $n are bound to the term's parts, and its

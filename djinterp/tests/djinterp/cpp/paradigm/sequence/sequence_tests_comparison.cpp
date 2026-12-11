@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                         sequence_tests_comparison.cpp
+* djinterp [paradigm]                              sequence_tests_comparison.cpp
 *
 *   Comparison: the friend operator== (same size AND element-wise equal) and
 * operator!=, which is defined as its negation. Both size mismatch and element

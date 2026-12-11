@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                       dio_tests.h
+* djinterp [core]                                                    dio_tests.h
 *
 * dio.h's suite in DTest's C face (modules/test/c/test_suite.h).
 *   The first block tests the framework's own checked scanf engine (style #38,

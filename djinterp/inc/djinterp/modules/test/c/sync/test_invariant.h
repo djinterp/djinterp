@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                       test_invariant.h
+* djinterp [test.sync]                                          test_invariant.h
 *
 * Invariants held over time for C suites: a monitor that polls a predicate on
 * a thread of its own while a workload runs, and two guards that threads

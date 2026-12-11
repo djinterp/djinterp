@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                theme.hpp
+* djinterp [tools]                                                     theme.hpp
 *
 * Dear ImGui's look, by theme - dark or light - and colour scheme.
 *   The theme and the scheme are the window's, not the sheet's: the scheme

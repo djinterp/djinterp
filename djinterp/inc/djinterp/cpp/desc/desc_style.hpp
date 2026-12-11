@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                            desc_style.hpp
+* djinterp [desc]                                                 desc_style.hpp
 *
 *   desc's styles in C++: DStyle, how a session writes, held by value.
 *

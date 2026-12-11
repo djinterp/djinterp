@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                             postgres_schema.h
+* djinterp [db]                                                postgres_schema.h
 *
 * Tables, columns, indexes, views, triggers and sequences in a PostgreSQL
 * schema.

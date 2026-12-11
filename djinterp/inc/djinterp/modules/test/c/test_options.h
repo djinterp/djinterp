@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                              test_options.h
+* djinterp [test]                                                 test_options.h
 *
 * The C test framework's option set: packed message and settings flags, and a
 * map of overrides for the registry's config keys.

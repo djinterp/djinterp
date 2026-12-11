@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                           desc_common.hpp
+* djinterp [desc]                                                desc_common.hpp
 *
 *   What every part of desc's C++ face shares: its namespace, the statuses
 * desc reports, and the one way a C writer's text becomes a std::string.

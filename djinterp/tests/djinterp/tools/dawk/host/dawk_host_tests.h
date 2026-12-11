@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          dawk_host_tests.h
+* djinterp [tools]                                             dawk_host_tests.h
 *
 * The suite for dawk's host face, in DTest's C spec form: what a program that
 * runs awk inside itself - awk's djin, or a front end - uses of the
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -24,8 +24,9 @@ TABLE OF CONTENTS
 =================
 1.  FIXTURES
     --------
-    1.  d_tests_dawk_sink
-    2.  d_tests_dawk_run
+    1.  Sinks and runs
+         1.  d_tests_dawk_sink
+         2.  d_tests_dawk_run
 2.  TESTS
     -----
     1.  Output
@@ -61,7 +62,9 @@ D_EXTERN_C_BEGIN
 // 1.  FIXTURES
 //==============================================================================
 
-// 1.1
+// 1.1    Sinks and runs
+//------------------------------------------------------------------------------
+// 1.1.1
 // d_tests_dawk_sink
 //   struct: a sink that keeps what it is given, counts writes and flushes,
 // and refuses as a test asks.
@@ -77,12 +80,34 @@ struct d_tests_dawk_sink
 };
 
 // the sink's write and flush, its user a struct d_tests_dawk_sink
-bool d_tests_dawk_sink_write(void*       _user,
-                             const char* _text,
-                             size_t      _length);
-bool d_tests_dawk_sink_flush(void* _user);
+/**
+ * @brief The sink's write: keeps the bytes, unless this write is one to refuse
+ *        or they do not fit.
+ *
+ * @param[in,out] _user    the sink.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  the length of `_text`, in bytes.
+ * @return true when kept; false when refused, or they do not fit.
+ */
+bool
+d_tests_dawk_sink_write(
+    void*       _user,
+    const char* _text,
+    size_t      _length
+);
 
-// 1.2
+/**
+ * @brief The sink's flush: counted, and failing when a test asks.
+ *
+ * @param[in,out] _user  the sink.
+ * @return true; false when the test asks the flush to fail.
+ */
+bool
+d_tests_dawk_sink_flush(
+    void* _user
+);
+
+// 1.1.2
 // d_tests_dawk_run
 //   struct: a program, its run, and the sink the run writes to.
 struct d_tests_dawk_run
@@ -93,16 +118,58 @@ struct d_tests_dawk_run
 };
 
 // parses _source and makes its run, writing to the run's own sink
-bool d_tests_dawk_open(struct d_tests_dawk_run* _run,
-                       const char*              _source);
+/**
+ * @brief Parses a source and makes its run, writing to the run's own sink.
+ *
+ * @param[out] _run     receives the run.
+ * @param[in]  _source  the program's source.
+ * @return true when the run is ready; false when the source does not parse or
+ *         the run cannot be made.
+ */
+bool
+d_tests_dawk_open(
+    struct d_tests_dawk_run* _run,
+    const char*              _source
+);
+
 // frees what d_tests_dawk_open made
-void d_tests_dawk_close(struct d_tests_dawk_run* _run);
+/**
+ * @brief Releases what d_tests_dawk_open made.
+ *
+ * @param[in,out] _run  the run.
+ */
+void
+d_tests_dawk_close(
+    struct d_tests_dawk_run* _run
+);
+
 // whether the sink holds exactly _expected
-bool d_tests_dawk_wrote(const struct d_tests_dawk_run* _run,
-                        const char*                    _expected);
+/**
+ * @brief Whether a run's sink holds exactly what is expected.
+ *
+ * @param[in] _run       the run.
+ * @param[in] _expected  what is expected.
+ * @return true when it does; false otherwise.
+ */
+bool
+d_tests_dawk_wrote(
+    const struct d_tests_dawk_run* _run,
+    const char*                    _expected
+);
+
 // whether the run's error names _part
-bool d_tests_dawk_error_has(const struct d_tests_dawk_run* _run,
-                            const char*                    _part);
+/**
+ * @brief Whether a run's error names a part.
+ *
+ * @param[in] _run   the run.
+ * @param[in] _part  the part.
+ * @return true when it does; false otherwise.
+ */
+bool
+d_tests_dawk_error_has(
+    const struct d_tests_dawk_run* _run,
+    const char*                    _part
+);
 
 
 //==============================================================================
@@ -111,64 +178,137 @@ bool d_tests_dawk_error_has(const struct d_tests_dawk_run* _run,
 
 // 2.1    Output
 //------------------------------------------------------------------------------
-bool d_tests_dawk_output_print(void);
-bool d_tests_dawk_output_unredirected(void);
-bool d_tests_dawk_output_redirected(void);
-bool d_tests_dawk_output_flush(void);
-bool d_tests_dawk_output_refused(void);
-bool d_tests_dawk_output_flush_fails(void);
-bool d_tests_dawk_output_reset(void);
+bool
+d_tests_dawk_output_print(void);
+
+bool
+d_tests_dawk_output_unredirected(void);
+
+bool
+d_tests_dawk_output_redirected(void);
+
+bool
+d_tests_dawk_output_flush(void);
+
+bool
+d_tests_dawk_output_refused(void);
+
+bool
+d_tests_dawk_output_flush_fails(void);
+
+bool
+d_tests_dawk_output_reset(void);
 
 // 2.2    Input
 //------------------------------------------------------------------------------
-bool d_tests_dawk_input_texts(void);
-bool d_tests_dawk_input_rs(void);
-bool d_tests_dawk_input_rs_regex(void);
-bool d_tests_dawk_input_argv(void);
-bool d_tests_dawk_input_operands(void);
-bool d_tests_dawk_input_getline(void);
-bool d_tests_dawk_input_refused(void);
+bool
+d_tests_dawk_input_texts(void);
+
+bool
+d_tests_dawk_input_rs(void);
+
+bool
+d_tests_dawk_input_rs_regex(void);
+
+bool
+d_tests_dawk_input_argv(void);
+
+bool
+d_tests_dawk_input_operands(void);
+
+bool
+d_tests_dawk_input_getline(void);
+
+bool
+d_tests_dawk_input_refused(void);
 
 // 2.3    Variables
 //------------------------------------------------------------------------------
-bool d_tests_dawk_variable_as_given(void);
-bool d_tests_dawk_variable_numeric(void);
-bool d_tests_dawk_variable_refused(void);
+bool
+d_tests_dawk_variable_as_given(void);
+
+bool
+d_tests_dawk_variable_numeric(void);
+
+bool
+d_tests_dawk_variable_refused(void);
 
 // 2.4    The frame
 //------------------------------------------------------------------------------
-bool d_tests_dawk_frame_declared(void);
-bool d_tests_dawk_frame_defaults(void);
-bool d_tests_dawk_frame_bound(void);
-bool d_tests_dawk_frame_as_given(void);
-bool d_tests_dawk_frame_once(void);
-bool d_tests_dawk_frame_child(void);
-bool d_tests_dawk_frame_registry(void);
-bool d_tests_dawk_frame_refused(void);
+bool
+d_tests_dawk_frame_declared(void);
+
+bool
+d_tests_dawk_frame_defaults(void);
+
+bool
+d_tests_dawk_frame_bound(void);
+
+bool
+d_tests_dawk_frame_as_given(void);
+
+bool
+d_tests_dawk_frame_once(void);
+
+bool
+d_tests_dawk_frame_child(void);
+
+bool
+d_tests_dawk_frame_registry(void);
+
+bool
+d_tests_dawk_frame_refused(void);
 
 // 2.5    The block-end scanner
 //------------------------------------------------------------------------------
-bool d_tests_dawk_scan_closed(void);
-bool d_tests_dawk_scan_unclosed(void);
-bool d_tests_dawk_scan_lexical(void);
-bool d_tests_dawk_scan_span(void);
-bool d_tests_dawk_scan_parser(void);
-bool d_tests_dawk_scan_refused(void);
+bool
+d_tests_dawk_scan_closed(void);
+
+bool
+d_tests_dawk_scan_unclosed(void);
+
+bool
+d_tests_dawk_scan_lexical(void);
+
+bool
+d_tests_dawk_scan_span(void);
+
+bool
+d_tests_dawk_scan_parser(void);
+
+bool
+d_tests_dawk_scan_refused(void);
 
 // 2.6    The error sink
 //------------------------------------------------------------------------------
-bool d_tests_dawk_errors_print(void);
-bool d_tests_dawk_errors_flush(void);
-bool d_tests_dawk_errors_refused(void);
-bool d_tests_dawk_errors_flush_fails(void);
-bool d_tests_dawk_errors_reset(void);
+bool
+d_tests_dawk_errors_print(void);
+
+bool
+d_tests_dawk_errors_flush(void);
+
+bool
+d_tests_dawk_errors_refused(void);
+
+bool
+d_tests_dawk_errors_flush_fails(void);
+
+bool
+d_tests_dawk_errors_reset(void);
 
 // 2.7    The poll
 //------------------------------------------------------------------------------
-bool d_tests_dawk_poll_every(void);
-bool d_tests_dawk_poll_stops(void);
-bool d_tests_dawk_poll_records(void);
-bool d_tests_dawk_poll_none(void);
+bool
+d_tests_dawk_poll_every(void);
+
+bool
+d_tests_dawk_poll_stops(void);
+
+bool
+d_tests_dawk_poll_records(void);
+
+bool
+d_tests_dawk_poll_none(void);
 
 
 //==============================================================================

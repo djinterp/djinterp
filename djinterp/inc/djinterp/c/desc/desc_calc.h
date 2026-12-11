@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_calc.h
+* djinterp [desc]                                                    desc_calc.h
 *
 *   Sums in sentences (desc's parser plan, step 6; L20 A). Where a sentence
 * has a number, it may say a sum instead - "push 2 plus 3", "push the sum of

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                           test_common_tests_constexpr.cpp
+* djinterp [test]                                test_common_tests_constexpr.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests_constexpr.cpp

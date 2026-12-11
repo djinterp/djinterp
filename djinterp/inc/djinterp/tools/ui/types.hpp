@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                types.hpp
+* djinterp [tools]                                                     types.hpp
 *
 *   Foundational, UI-framework-agnostic types shared across the djinterp::ui
 * visualization module: the `scalar` value type, the `rgb`/`rgba` colour types
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/types.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_TYPES_HPP
@@ -54,12 +54,12 @@
 #include <cstddef>  // std::size_t
 // djinterp
 #include "../../cpp/djinterp.hpp"                       // framework root
-#include "../../cpp/util/color/color_rgb.hpp"      // rgb, rgba, lerp, channel_t
-#include "../../modules/math/cpp/linear_algebra/vector.hpp"     // linalg::vector
+#include "../../cpp/util/color/color_rgb.hpp"  // DRgb, DRgba, lerp, channel_t
+#include "../../modules/math/cpp/linear_algebra/vector.hpp"  // linalg::vector
 #include "../../modules/math/cpp/linear_algebra/transform.hpp"  // linalg::to_array
 #include "../../modules/math/cpp/geometry/geometry_common.hpp"  // math::aabb
-#include "../../modules/math/cpp/geometry/ray.hpp"              // math::ray, intersect_aabb
-#include "../../modules/render/cpp/camera.hpp"                      // render3d::camera, viewport
+#include "../../modules/math/cpp/geometry/ray.hpp"  // math::ray, intersect_aabb
+#include "../../modules/render/cpp/camera.hpp"  // render3d::camera, viewport
 
 
 NS_DJINTERP
@@ -74,14 +74,14 @@ using DScalar = double;
 //   type: the linear-RGB colour the visualization layer paints with,
 // re-exported from the djinterp colour module. Its channels are the module's
 // `channel_t` (float), independent of `DScalar`.
-using DRgb = ::djinterp::rgb;
+using DRgb = ::djinterp::DRgb;
 
 // DRgba
 //   type: the straight-alpha transport colour, re-exported from the djinterp
 // colour module, its alpha doubling as opacity. It default-constructs to
 // transparent black, so colours are always set explicitly rather than left
 // to default.
-using DRgba = ::djinterp::rgba;
+using DRgba = ::djinterp::DRgba;
 
 // DVec
 //   type: a fixed-size vector: the math subframework's linalg::vector, with

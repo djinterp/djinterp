@@ -18,11 +18,25 @@
 *   std added it in C++20 as constexpr; re_std back-ports to C++11 and
 * is constexpr from C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_width, part of re_std's <bit>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_width.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -32,8 +46,8 @@ TABLE OF CONTENTS
     ---------
 */
 
-#ifndef RE_STD_BIT_BIT_WIDTH_HPP
-#define RE_STD_BIT_BIT_WIDTH_HPP 1
+#ifndef RE_STD_BIT_WIDTH_HPP
+#define RE_STD_BIT_WIDTH_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -41,7 +55,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./bit_internal.hpp"
+#include "./bit_internal.hpp"  // bit_enable, bit_width_rec
 
 
 namespace re_std
@@ -67,4 +81,4 @@ bit_width(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_BIT_BIT_WIDTH_HPP
+#endif  // RE_STD_BIT_WIDTH_HPP

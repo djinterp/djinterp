@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 cli_help.h
+* djinterp [tools]                                                    cli_help.h
 *
 * A program's description as JSON, for the tools that are built from it:
 * its man pages, its wiki pages, and the checks a page's prose is held to
@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_help.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -77,9 +77,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 // djinterp
-#include "../../../c/djinterp.h"                                // framework root
+#include "../../../c/djinterp.h"  // framework root
 #include "../../../modules/parse/c/cli/arg_parser/arg_common.h"  // dj_arg_buffer
-#include "./cli_program.h"                                      // dj_cli_program
+#include "./cli_program.h"        // dj_cli_program
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int64_t
 

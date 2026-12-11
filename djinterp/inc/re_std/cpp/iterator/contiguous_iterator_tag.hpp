@@ -18,11 +18,25 @@
 * C++20 they get random_access_iterator_tag (which is what std does
 * on those tiers as well).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::contiguous_iterator_tag, part of re_std's
+* <iterator>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/contiguous_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_CONTIGUOUS_ITERATOR_TAG_HPP
@@ -33,7 +47,7 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-    #include "re_std/cpp/iterator/random_access_iterator_tag.hpp"
+    #include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
 
 
 namespace re_std

@@ -10,11 +10,25 @@
 *   PORTABILITY:
 *   C++11+. Variable spelling C++14+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bidirectional_range and
+* re_std::bidirectional_range_v, part of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/bidirectional_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,10 +49,10 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./range.hpp"
-#include "./iterator_t.hpp"
+#include "../type_traits/type_traits.hpp"   // false_type, is_base_of
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "./range.hpp"                      // range
+#include "./iterator_t.hpp"                 // iterator_t
 
 namespace re_std
 {
@@ -46,12 +60,17 @@ namespace re_std
 namespace internal
 {
 
+// bidirectional_range_impl
+//   struct: false: the answer where Type is not a range.
 template<typename Type,
          bool IsRange = range<Type>::value>
 struct bidirectional_range_impl
     : false_type
 {};
 
+// bidirectional_range_impl<Type, true>
+//   struct: whether a range's iterator category derives from
+// bidirectional_iterator_tag.
 template<typename Type>
 struct bidirectional_range_impl<Type, true>
     : is_base_of<bidirectional_iterator_tag,
@@ -65,6 +84,9 @@ struct bidirectional_range_impl<Type, true>
 // 1.  BIDIRECTIONAL_RANGE
 //==============================================================================
 
+// bidirectional_range
+//   struct: whether Type is a range whose iterator can step back, as C++20
+// std::ranges::bidirectional_range.
 template<typename Type>
 struct bidirectional_range
     : internal::bidirectional_range_impl<Type>

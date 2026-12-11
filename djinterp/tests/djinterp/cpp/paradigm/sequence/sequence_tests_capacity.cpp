@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                           sequence_tests_capacity.cpp
+* djinterp [paradigm]                                sequence_tests_capacity.cpp
 *
 *   Capacity: size and empty. Both are thin forwards to the underlying vector,
 * so what is worth pinning is that they stay in step with every operation the

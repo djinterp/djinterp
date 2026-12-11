@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [tests]                                            msvc_no_dialog.cpp
+* djinterp [core]                                             msvc_no_dialog.cpp
 *
 *   Linked into every test program MSVC builds (djinterp_add_test_executable),
 * so that a test that fails in the C runtime says so on standard error and

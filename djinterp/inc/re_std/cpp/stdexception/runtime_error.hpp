@@ -9,25 +9,38 @@
 * from re_std::exception otherwise, reusing the non-allocating message
 * holder defined alongside logic_error.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::runtime_error, part of re_std's <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/runtime_error.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STDEXCEPTION_RUNTIME_ERROR_HPP
 #define RE_STD_STDEXCEPTION_RUNTIME_ERROR_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "../exception/exception.hpp"
-#include "logic_error.hpp" // for re_std::internal::fixed_message in the fallback
+#include "../../config.hpp"            // RE_STD_* configuration
+#include "../exception/exception.hpp"  // exception
+#include "logic_error.hpp"  // internal::fixed_message, for the fallback
 
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // runtime_error
 
 
 namespace re_std
@@ -43,7 +56,7 @@ namespace re_std
 {
     // runtime_error
     //   class: standalone fallback deriving from re_std::exception.
-    //   Exposes the const char* constructor only (no <string> dependency).
+    // Exposes the const char* constructor only (no <string> dependency).
     class runtime_error : public exception
     {
     public:

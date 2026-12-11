@@ -35,11 +35,25 @@
 * guaranteed toward zero - which since C++11 is also what / and % do, so
 * the family's original reason for existing has largely lapsed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::integer_arithmetic, part of re_std's
+* <cstdlib>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdlib/integer_arithmetic.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_INTEGER_ARITHMETIC_HPP
@@ -51,7 +65,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // abs
 
 
 namespace re_std

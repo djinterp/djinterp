@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                       number_to_string_en.c
+* djinterp [text]                                          number_to_string_en.c
 *
 * English number words: the word tables, and the writers behind
 * number_to_string_en.h.
@@ -22,6 +22,7 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // UINT64_C
+
 
 // dj_nts_en_word
 //   struct: a word of the tables below, and its length in bytes.

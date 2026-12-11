@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                  ftp_reply.c
+* djinterp [net]                                                     ftp_reply.c
 *
 * Implementation of the reply handling declared in ftp_reply.h.
 *   The parser holds each line's first four bytes back until the line shows
@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_reply.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_reply.h"  // corresponding header
 // std
@@ -136,7 +136,7 @@ static const struct dj_ftp_internal_reply_text REPLY_TEXTS[] =
 //   struct: a negative reply code and the error it means.
 struct dj_ftp_internal_reply_error
 {
-    unsigned         code;   // the three-digit code
+    unsigned          code;   // the three-digit code
     enum dj_ftp_error error;  // what it means to a client
 };
 
@@ -880,7 +880,7 @@ d_ftp_error_from_reply(
 )
 {
     const enum dj_ftp_reply_class reply_class = d_ftp_reply_class_of(_code);
-    const size_t                 count       =
+    const size_t                  count       =
         sizeof(REPLY_ERRORS) / sizeof(REPLY_ERRORS[0]);
 
     // not a reply code at all

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dtree.h
+* djinterp [tools]                                                       dtree.h
 *
 * Filesystem tree record source:
 *   Declares the one entry point that fills a dj_awk_source with a walk over a
@@ -8,11 +8,26 @@
 *   The walk reads directories through dfs.h, behind this seam, so the
 * conforming core never links it.
 *
+* HOW TO USE
+* ----------
+*   A source made here gives dawk each file under a directory as a record:
+*     struct dj_awk_source source;
+*     if (d_awk_source_tree_init(&source, "src"))
+*         // each record is a file's path, depth first
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dtree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -38,7 +53,16 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
-bool d_awk_source_tree_init(
+/**
+ * @brief Makes a source of every file under a directory, walked depth first.
+ *
+ * @param[out] _source  the descriptor, caller-owned; only the walk's state
+ *                      behind it is allocated.
+ * @param[in]  _root    the directory's path.
+ * @return true when the walk is ready; false when it cannot be allocated.
+ */
+bool
+d_awk_source_tree_init(
     struct dj_awk_source* _source,
     const char*           _root
 );

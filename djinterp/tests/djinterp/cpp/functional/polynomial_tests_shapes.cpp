@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         polynomial_tests_shapes.cpp
+* djinterp [functional]                              polynomial_tests_shapes.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_shapes.cpp

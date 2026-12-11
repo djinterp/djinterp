@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   daudit.c
+* djinterp [tools]                                                      daudit.c
 *
 * Repair audit:
 *   Each check restates what a repair kind may do in the simplest form that
@@ -11,33 +11,43 @@
 * path:      /src/djinterp/tools/dawk/daudit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/daudit.h"  // corresponding header
 // std
 #include <string.h>  // strlen, strncmp, memcmp
 
 
-/*
-d_internal_blank
-*/
+/**
+ * @brief Whether a character is a blank: a space or a tab.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_blank(
+bool
+d_internal_blank(
     char _c
 )
 {
-    return ((_c == ' ') || (_c == '\t'));
+    return ( (_c == ' ')  ||
+             (_c == '\t') );
 }
 
-/*
-d_internal_same_runs
-  Reports whether two lines hold the same sequence of non-blank runs.  This is
-the whole of what a geometric repair may preserve: it may move text, and it
-may not change, join, split or reorder it.  Gluing a value to its label joins
-two runs into one, and fails here.
-*/
+/**
+ * @brief Reports whether two lines hold the same sequence of non-blank runs.
+ *
+ * @param[in] _a  the one line.
+ * @param[in] _b  the other.
+ * @return true when they do; false otherwise.
+ *
+ * This is the whole of what a geometric repair may preserve: it may move text,
+ * and it may not change, join, split or reorder it.  Gluing a value to its
+ * label joins two runs into one, and fails here.
+ */
 static
-bool d_internal_same_runs(
+bool
+d_internal_same_runs(
     const char* _a,
     const char* _b
 )
@@ -45,27 +55,38 @@ bool d_internal_same_runs(
     size_t i = 0;
     size_t j = 0;
 
+    // run by run, blanks between them aside
     for (;;)
     {
-        while ((_a[i] != '\0') && (d_internal_blank(_a[i])))
+        // blanks before the next run, in the one
+        while ( (_a[i] != '\0')           &&
+                (d_internal_blank(_a[i])) )
         {
             ++i;
         }
 
-        while ((_b[j] != '\0') && (d_internal_blank(_b[j])))
+        // and in the other
+        while ( (_b[j] != '\0')           &&
+                (d_internal_blank(_b[j])) )
         {
             ++j;
         }
 
-        if ((_a[i] == '\0') || (_b[j] == '\0'))
+        // either ended: the same only if both did
+        if ( (_a[i] == '\0') ||
+             (_b[j] == '\0') )
         {
-            return ((_a[i] == '\0') && (_b[j] == '\0'));
+            return ( (_a[i] == '\0') &&
+                     (_b[j] == '\0') );
         }
 
         // both runs, compared character by character to their ends
-        while ( (_a[i] != '\0') && (!d_internal_blank(_a[i])) &&
-                (_b[j] != '\0') && (!d_internal_blank(_b[j])) )
+        while ( (_a[i] != '\0')            &&
+                (!d_internal_blank(_a[i])) &&
+                (_b[j] != '\0')            &&
+                (!d_internal_blank(_b[j])) )
         {
+            // a character that differs
             if (_a[i] != _b[j])
             {
                 return false;
@@ -76,9 +97,12 @@ bool d_internal_same_runs(
         }
 
         // a run that ends in one line and not the other has been split/joined
-        const bool a_end = ((_a[i] == '\0') || (d_internal_blank(_a[i])));
-        const bool b_end = ((_b[j] == '\0') || (d_internal_blank(_b[j])));
+        const bool a_end = ( (_a[i] == '\0')           ||
+                             (d_internal_blank(_a[i])) );
+        const bool b_end = ( (_b[j] == '\0')           ||
+                             (d_internal_blank(_b[j])) );
 
+        // runs that end in different places were joined or split
         if (a_end != b_end)
         {
             return false;
@@ -86,12 +110,15 @@ bool d_internal_same_runs(
     }
 }
 
-/*
-d_internal_fill_char
-  The fill of a rule is its most frequent character.
-*/
+/**
+ * @brief The fill of a rule is its most frequent character.
+ *
+ * @param[in] _line  the rule's line.
+ * @return the character; the earliest of the most frequent, on a tie.
+ */
 static
-char d_internal_fill_char(
+char
+d_internal_fill_char(
     const char* _line
 )
 {
@@ -99,10 +126,12 @@ char d_internal_fill_char(
     char   best        = '\0';
     size_t best_count  = 0;
 
+    // each character counted
     for (const unsigned char* at = (const unsigned char*)_line; *at; ++at)
     {
         ++counts[*at];
 
+        // the commonest is the fill
         if (counts[*at] > best_count)
         {
             best       = (char)*at;
@@ -113,21 +142,28 @@ char d_internal_fill_char(
     return best;
 }
 
-/*
-d_internal_same_fill
-  A fill repair may change how long the fill run is and nothing else.  With
-every fill character removed, the two lines must be identical, and the fill
-in the result must be a single run.
-*/
+/**
+ * @brief Whether a fill repair changed only how long the fill run is.
+ *
+ * @param[in] _before  the line before the repair.
+ * @param[in] _after   the line after it.
+ * @return true when it did; false otherwise.
+ *
+ * With every fill character removed the two lines must be identical, and the
+ * fill in the result must be a single run.
+ */
 static
-bool d_internal_same_fill(
+bool
+d_internal_same_fill(
     const char* _before,
     const char* _after
 )
 {
     const char fill = d_internal_fill_char(_before);
 
-    if ((fill == '\0') || (d_internal_fill_char(_after) != fill))
+    // both lines filled, with the same character
+    if ( (fill == '\0')                         ||
+         (d_internal_fill_char(_after) != fill) )
     {
         return false;
     }
@@ -135,6 +171,7 @@ bool d_internal_same_fill(
     size_t i = 0;
     size_t j = 0;
 
+    // fill runs aside, the rest must agree
     for (;;)
     {
         while (_before[i] == fill)
@@ -147,11 +184,13 @@ bool d_internal_same_fill(
             ++j;
         }
 
+        // a character that differs
         if (_before[i] != _after[j])
         {
             return false;
         }
 
+        // both ended together
         if (_before[i] == '\0')
         {
             break;
@@ -162,29 +201,40 @@ bool d_internal_same_fill(
     }
 
     // the fill in the result is one contiguous run
-    const char* const first = strchr(_after, fill);
+    const char* const first = strchr(_after,
+                                     fill);
     const char*       end   = first;
 
-    while ((end) && (*end == fill))
+    while ( (end)          &&
+            (*end == fill) )
     {
         ++end;
     }
 
-    return ((end) && (strchr(end, fill) == NULL));
+    return ( (end)                  &&
+             (strchr(end,
+                     fill) == NULL) );
 }
 
-/*
-d_internal_at
-  Reports whether `_text` occurs in `_line` at `_head`.
-*/
+/**
+ * @brief Reports whether `_text` occurs in `_line` at `_head`.
+ *
+ * @param[in] _line  the line's text.
+ * @param[in] _head  the column it starts at, counted from 0.
+ * @param[in] _run   its length, in bytes.
+ * @param[in] _text  the text.
+ * @return true when it does; false otherwise, or past the line's end.
+ */
 static
-bool d_internal_at(
+bool
+d_internal_at(
     const char* _line,
     size_t      _head,
     size_t      _run,
     const char* _text
 )
 {
+    // nothing expected matches anywhere
     if (!_text)
     {
         return true;
@@ -192,15 +242,23 @@ bool d_internal_at(
 
     return ( ((_head + _run) <= strlen(_line)) &&
              (strlen(_text) == _run) &&
-             (strncmp(_line + _head, _text, _run) == 0) );
+             (strncmp(_line + _head,
+                      _text,
+                      _run) == 0) );
 }
 
-/*
-d_internal_matches
-  Reports whether `_after` is exactly the concatenation of up to five pieces.
-*/
+/**
+ * @brief Reports whether `_after` is exactly the concatenation of up to five
+ *        pieces.
+ *
+ * @param[in] _after  the line.
+ * @param[in] _p      the pieces; a NULL piece ends them.
+ * @param[in] _n      each piece's length, in bytes.
+ * @return true when it is; false otherwise.
+ */
 static
-bool d_internal_matches(
+bool
+d_internal_matches(
     const char* _after,
     const char* _p[5],
     size_t      _n[5]
@@ -208,6 +266,7 @@ bool d_internal_matches(
 {
     size_t at = 0;
 
+    // each fixed piece, in order
     for (size_t piece = 0; piece < 5u; ++piece)
     {
         if (_n[piece] == 0)
@@ -215,7 +274,10 @@ bool d_internal_matches(
             continue;
         }
 
-        if (memcmp(_after + at, _p[piece], _n[piece]) != 0)
+        // a piece not where the claim puts it
+        if (memcmp(_after + at,
+                   _p[piece],
+                   _n[piece]) != 0)
         {
             return false;
         }
@@ -231,13 +293,16 @@ bool d_internal_matches(
     return (_after[at] == '\0');
 }
 
-/*
-d_internal_single_word_comment
-  Reports whether `_text` is blank, then one block comment holding a single
-identifier and nothing else, then blank.
-*/
+/**
+ * @brief Reports whether `_text` is blank, then one block comment holding a
+ *        single identifier and nothing else, then blank.
+ *
+ * @param[in] _text  the text.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_single_word_comment(
+bool
+d_internal_single_word_comment(
     const char* _text
 )
 {
@@ -246,7 +311,10 @@ bool d_internal_single_word_comment(
         ++_text;
     }
 
-    if (strncmp(_text, "/*", 2u) != 0)
+    // a comment must open
+    if (strncmp(_text,
+                "/*",
+                2u) != 0)
     {
         return false;
     }
@@ -260,13 +328,18 @@ bool d_internal_single_word_comment(
 
     const char* const word = _text;
 
-    while ( ((*_text >= 'A') && (*_text <= 'Z')) ||
-            ((*_text >= 'a') && (*_text <= 'z')) ||
-            ((*_text >= '0') && (*_text <= '9')) || (*_text == '_') )
+    while ( ( (*_text >= 'A') &&
+              (*_text <= 'Z') ) ||
+            ( (*_text >= 'a') &&
+              (*_text <= 'z') ) ||
+            ( (*_text >= '0') &&
+              (*_text <= '9') ) ||
+            (*_text == '_') )
     {
         ++_text;
     }
 
+    // with one word in it
     if (_text == word)
     {
         return false;
@@ -277,7 +350,10 @@ bool d_internal_single_word_comment(
         ++_text;
     }
 
-    if (strncmp(_text, "*/", 2u) != 0)
+    // and close
+    if (strncmp(_text,
+                "*/",
+                2u) != 0)
     {
         return false;
     }
@@ -292,7 +368,17 @@ bool d_internal_single_word_comment(
     return (*_text == '\0');
 }
 
-bool d_audit_verify(
+/*
+d_audit_verify
+  The claim is checked first against the line before the repair: the run it
+names must be where it says.  Then each kind restates in the simplest form it
+can what that kind may change, deliberately unlike the code that repairs, so a
+bug the two shared would have to be made twice.
+  Long as a dispatch on the repair's kind is: geometry, fill, substitution,
+swap and insertion each verified a few lines apart.
+*/
+bool
+d_audit_verify(
     const char*                  _before,
     const char*                  _after,
     const struct dj_audit_claim* _claim,
@@ -301,11 +387,15 @@ bool d_audit_verify(
 {
     const char* reason = NULL;
 
-    if ((!_before) || (!_after) || (!_claim))
+    if ( (!_before) ||
+         (!_after)  ||
+         (!_claim) )
     {
         reason = "no claim";
     }
-    else if (!d_internal_at(_before, _claim->head, _claim->run,
+    else if (!d_internal_at(_before,
+                            _claim->head,
+                            _claim->run,
                             _claim->expect))
     {
         // the run the repair meant to change is not where it thought
@@ -313,11 +403,13 @@ bool d_audit_verify(
     }
     else
     {
+        // each kind of repair, checked its own way
         switch (_claim->kind)
         {
             case D_AUDIT_GEOMETRY:
             {
-                if (!d_internal_same_runs(_before, _after))
+                if (!d_internal_same_runs(_before,
+                                          _after))
                 {
                     reason = "a geometric repair changed, joined or split text";
                 }
@@ -327,7 +419,8 @@ bool d_audit_verify(
 
             case D_AUDIT_FILL:
             {
-                if (!d_internal_same_fill(_before, _after))
+                if (!d_internal_same_fill(_before,
+                                          _after))
                 {
                     reason = "a fill repair changed more than the fill";
                 }
@@ -345,7 +438,10 @@ bool d_audit_verify(
                                      strlen(_before) - _claim->head
                                      - _claim->run, 0, 0 };
 
-                if ((!_claim->value) || (!d_internal_matches(_after, p, n)))
+                if ( (!_claim->value)         ||
+                     (!d_internal_matches(_after,
+                                          p,
+                                          n)) )
                 {
                     reason = "a substitution changed more than its run";
                 }
@@ -361,7 +457,9 @@ bool d_audit_verify(
                 const size_t b1 = b0 + _claim->run2;
 
                 if ((a1 > b0) ||
-                    (!d_internal_at(_before, b0, _claim->run2,
+                    (!d_internal_at(_before,
+                                    b0,
+                                    _claim->run2,
                                     _claim->expect2)))
                 {
                     reason = "a swap's runs overlap or are misplaced";
@@ -373,7 +471,9 @@ bool d_audit_verify(
                 size_t      n[5] = { a0, _claim->run2, b0 - a1, _claim->run,
                                      strlen(_before) - b1 };
 
-                if (!d_internal_matches(_after, p, n))
+                if (!d_internal_matches(_after,
+                                        p,
+                                        n))
                 {
                     reason = "a swap changed more than its two runs";
                 }
@@ -389,12 +489,16 @@ bool d_audit_verify(
                 // single-word block comment
                 bool rest_ok = true;
 
-                for (const char* at = rest; (*at) && (rest_ok); ++at)
+                // what follows the insertion must be blank
+                for (const char* at = rest; ( (*at)     &&
+                                              (rest_ok) ); ++at)
                 {
                     rest_ok = d_internal_blank(*at);
                 }
 
-                if ((!rest_ok) && (_claim->replaces))
+                // or a one-word comment it replaces
+                if ( (!rest_ok)         &&
+                     (_claim->replaces) )
                 {
                     rest_ok = d_internal_single_word_comment(rest);
                 }
@@ -405,8 +509,11 @@ bool d_audit_verify(
                                      _claim->value ? strlen(_claim->value) : 0,
                                      0, 0, 0 };
 
-                if ((!rest_ok) || (!_claim->value) ||
-                    (!d_internal_matches(_after, p, n)))
+                if ( (!rest_ok)               ||
+                     (!_claim->value)         ||
+                     (!d_internal_matches(_after,
+                                          p,
+                                          n)) )
                 {
                     reason = "an insertion discarded text or placed more than "
                              "it claimed";
@@ -421,6 +528,7 @@ bool d_audit_verify(
         }
     }
 
+    // why, when asked
     if (_out_reason)
     {
         *_out_reason = reason;

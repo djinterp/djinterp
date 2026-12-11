@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        curl_tests_main.cpp
+* djinterp [net]                                             curl_tests_main.cpp
 *
 * Runs the libcurl binding's C++ tests.
 *
@@ -7,7 +7,7 @@
 * path:      /tests/djinterp/modules/net/cpp/curl/curl_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./curl_tests.hpp"  // the suite
 // std
@@ -29,10 +29,12 @@ tests_curl_without_libcurl()
     D_TEST_SKIP("no libcurl: nothing to test");
 }
 
-/*
-tests_curl_without_libcurl_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without libcurl runs, which says
+ *        there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_curl_without_libcurl_spec()

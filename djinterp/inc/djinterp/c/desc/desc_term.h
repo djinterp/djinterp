@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_term.h
+* djinterp [desc]                                                    desc_term.h
 *
 *   What a sentence means: a term. A term is a symbol, an exact number, a text,
 * or a list of terms, so a meaning is written as an s-expression - (kind keeper

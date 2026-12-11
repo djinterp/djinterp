@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                   test_suite_tests_output.c
+* djinterp [test]                                      test_suite_tests_output.c
 *
 * test_suite.h's suite, section 6: where the report goes, and the columns a
 * cell takes.

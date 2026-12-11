@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                    math_tests_sincos_refs.h
+* djinterp [math]                                       math_tests_sincos_refs.h
 *
 *   The double family's sine and cosine references (chunk 71), for
 * t_circular.c: arguments x, each a finite double, with sin x and cos x,

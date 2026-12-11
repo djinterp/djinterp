@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                              override.hpp
+* djinterp [meta]                                                   override.hpp
 *
 *   Foundational, container-agnostic override-policy module.  An "override
 * policy" is the abstract notion of "given a BASE element and a DELTA

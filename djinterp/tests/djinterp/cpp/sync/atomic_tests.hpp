@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                          atomic_tests.hpp
+* djinterp [sync]                                               atomic_tests.hpp
 *
 *   Unit-test declarations for core/sync/atomic.hpp.  Every test is a niladic
 * predicate returning true on pass (the DReportBuilder::run signature); all

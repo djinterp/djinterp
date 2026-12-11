@@ -23,11 +23,25 @@
 *
 *   INTERFACE ASSUMPTIONS: see ADAPTOR_ASSUMPTIONS.txt in this directory.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ranges::common_view, part of re_std's
+* <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/common_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_COMMON_VIEW_HPP
@@ -38,12 +52,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/common_iterator.hpp"
-#include "./view_interface.hpp"
-#include "./ranges_access.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
+#include "../type_traits/type_traits.hpp"   // type_traits
+#include "../iterator/common_iterator.hpp"  // common_iterator
+#include "./view_interface.hpp"             // view_interface
+#include "./ranges_access.hpp"              // begin, end
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./sentinel_t.hpp"                 // sentinel_t
 
 
 namespace re_std
@@ -56,17 +70,52 @@ namespace ranges
 template<typename View>
 class common_view : public view_interface<common_view<View> >
 {
-    View m_base;
-
 public:
+    // iterator
+    //   type: a common_iterator, of one type for the view's begin and end.
     typedef common_iterator<iterator_t<View>, sentinel_t<View> > iterator;
 
-    common_view() : m_base() {}
-    explicit common_view(View base) : m_base(static_cast<View&&>(base)) {}
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
+    common_view()
+        : m_base()
+    {}
 
-    //   Both ends are the SAME type - that is the entire point.
-    iterator begin() { return iterator(ranges::begin(m_base)); }
-    iterator end()   { return iterator(ranges::end(m_base)); }
+    /**
+     * @brief Constructs the view over _base.
+     *
+     * @param[in] _base  the view whose ends to make one type.
+     */
+    explicit
+    common_view(
+        View _base
+    )
+        : m_base(static_cast<View&&>(_base))
+    {}
+
+    /**
+     * @brief Returns a common_iterator at the underlying view's first element.
+     *
+     * @return an iterator of the type end() returns.
+     */
+    iterator begin()
+    {
+        return iterator(ranges::begin(m_base));
+    }
+
+    /**
+     * @brief Returns a common_iterator holding the underlying view's sentinel.
+     *
+     * @return the end, of the same type as begin().
+     */
+    iterator end()
+    {
+        return iterator(ranges::end(m_base));
+    }
+
+private:
+    View m_base;
 };
 
 }  // ranges

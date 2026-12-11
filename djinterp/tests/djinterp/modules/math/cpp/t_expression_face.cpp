@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                     t_expression_face.cpp
+* djinterp [math]                                          t_expression_face.cpp
 *
 *   Tests for math/expression.hpp, the compile-time core, at every level from
 * C++98 (step 29, 5a; S430). Below C++11 the header is empty. From C++11:

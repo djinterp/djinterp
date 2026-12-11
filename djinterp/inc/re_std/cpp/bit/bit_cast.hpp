@@ -40,11 +40,25 @@
 *   PORTABILITY:
 *   std added bit_cast in C++20; re_std back-ports it to C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_cast, part of re_std's <bit>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_cast.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,8 +70,8 @@ TABLE OF CONTENTS
     --------
 */
 
-#ifndef RE_STD_BIT_BIT_CAST_HPP
-#define RE_STD_BIT_BIT_CAST_HPP 1
+#ifndef RE_STD_BIT_CAST_HPP
+#define RE_STD_BIT_CAST_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -65,11 +79,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstring>
+#include <cstring>  // memcpy
 
 // re_std
-#include "../type_traits/enable_if.hpp"
-#include "../type_traits/remove_cv.hpp"
+#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../type_traits/remove_cv.hpp"  // remove_cv
 
 
 namespace re_std
@@ -92,7 +106,7 @@ namespace re_std
     #endif
 #endif
 
-// Local stand-in for re_std::is_trivially_copyable, which is catalogued
+// local stand-in for re_std::is_trivially_copyable, which is catalogued
 // but not implemented. Delete this block when that trait ships.
 #ifndef RE_STD_HAS_IS_TRIVIALLY_COPYABLE_INTRINSIC
     #if defined(__has_builtin)
@@ -164,4 +178,4 @@ bit_cast(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_BIT_BIT_CAST_HPP
+#endif  // RE_STD_BIT_CAST_HPP

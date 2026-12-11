@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_listing.h
+* djinterp [net]                                                   ftp_listing.h
 *
 * FTP directory listings: Unix, DOS, MLSx, and bare names.
 *   Detects the dialect of a listing line and parses it into an entry - type,
@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_listing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -77,7 +77,7 @@ TABLE OF CONTENTS
 // once per translation unit, so that net's gated headers agree.
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_listing.c.
 D_EXTERN_C_BEGIN
 
@@ -133,10 +133,10 @@ struct dj_ftp_entry
     struct dj_pack_text    unique;       // MLSx "unique" fact
     struct dj_pack_text    permissions;  // MLSx "perm" fact, e.g. "adfrw"
     enum dj_ftp_entry_type type;         // what the entry names
-    uint64_t              size;         // size in bytes
+    uint64_t               size;         // size in bytes
     struct dj_ftp_time     modified;     // last modification time
-    uint32_t              mode;         // Unix mode bits, e.g. 0755
-    unsigned              known;        // D_FTP_ENTRY_KNOWN_* bits
+    uint32_t               mode;         // Unix mode bits, e.g. 0755
+    unsigned               known;        // D_FTP_ENTRY_KNOWN_* bits
 };
 
 // 1.2    Dialects and results

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dxml.h
+* djinterp [tools]                                                        dxml.h
 *
 * XML, read as a stream of tokens.
 *   Enough of XML to find elements and read their attributes and text in the
@@ -14,11 +14,29 @@
 *   A stand-in, local to dawk: XML belongs to the parse tier, and when that
 * tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A buffer is scanned token by token; nothing is allocated:
+*     struct dj_xml x;
+*     struct dj_xml_token t;
+*     d_xml_begin(&x, text, length);
+*     while (d_xml_next(&x, &t))
+*         if (d_xml_is(&t, "sld") && d_xml_attribute(&t, "name", &v, &n))
+*             // v and n: the attribute's raw value
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dxml.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -76,15 +94,15 @@ enum dj_xml_kind
 struct dj_xml_token
 {
     enum dj_xml_kind kind;
-    size_t          start;
-    size_t          end;
-    const char*     name;
-    size_t          name_length;
-    const char*     attributes;
-    size_t          attributes_length;
-    const char*     text;
-    size_t          text_length;
-    bool            cdata;
+    size_t           start;
+    size_t           end;
+    const char*      name;
+    size_t           name_length;
+    const char*      attributes;
+    size_t           attributes_length;
+    const char*      text;
+    size_t           text_length;
+    bool             cdata;
 };
 
 // 1.2    Scanner
@@ -110,12 +128,32 @@ struct dj_xml
 // d_xml_next yields the token at the cursor and moves past it; it returns
 // false at the end of the buffer and on malformed markup, which the token's
 // kind tells apart, and keeps returning it.
-void d_xml_begin(
+/**
+ * @brief Starts a scan of a buffer of XML.
+ *
+ * @param[out] _xml     the scan.
+ * @param[in]  _text    the buffer, borrowed: it must stay as it is while it is
+ *                      scanned.
+ * @param[in]  _length  the length of `_text`, in bytes.
+ */
+void
+d_xml_begin(
     struct dj_xml* _xml,
     const char*    _text,
     size_t         _length
 );
-bool d_xml_next(
+
+/**
+ * @brief Yields the token at the cursor and moves past it.
+ *
+ * @param[in,out] _xml  the XML reader.
+ * @param[out]    _out  receives the token; its kind tells the end from
+ *                      malformed markup.
+ * @return true for a token; false at the end of the buffer and on malformed
+ *         markup, and from then on.
+ */
+bool
+d_xml_next(
     struct dj_xml*       _xml,
     struct dj_xml_token* _out
 );
@@ -125,11 +163,32 @@ bool d_xml_next(
 // d_xml_is compares an element's local name: `sld` matches <sld> and <p:sld>.
 // d_xml_attribute finds an attribute by its name as written, `r:id`
 // included, and gives its value raw, between the quotes, entities encoded.
-bool d_xml_is(
+/**
+ * @brief Compares an element's local name: `sld` matches <sld> and <p:sld>.
+ *
+ * @param[in] _token       the token.
+ * @param[in] _local_name  the local name.
+ * @return true when the token is an element of that local name; false
+ *         otherwise.
+ */
+bool
+d_xml_is(
     const struct dj_xml_token* _token,
     const char*                _local_name
 );
-bool d_xml_attribute(
+
+/**
+ * @brief Finds an attribute by its name as written, `r:id` included.
+ *
+ * @param[in]  _token       the token.
+ * @param[in]  _name        the attribute's name.
+ * @param[out] _out_value   receives its value raw, between the quotes, entities
+ *                          encoded.
+ * @param[out] _out_length  receives the value's length, in bytes.
+ * @return true when found; false otherwise.
+ */
+bool
+d_xml_attribute(
     const struct dj_xml_token* _token,
     const char*                _name,
     const char**               _out_value,
@@ -150,7 +209,8 @@ bool d_xml_attribute(
  *                      `_length` bytes.
  * @return the number of bytes written.
  */
-size_t d_xml_decode(
+size_t
+d_xml_decode(
     const char* _raw,
     size_t      _length,
     char*       _out

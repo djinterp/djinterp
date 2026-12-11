@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                  program.h
+* djinterp [parse]                                                     program.h
 *
 * The instruction stream a family's driver runs, and the container that holds
 * one.
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/c/program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -94,14 +94,13 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"    // framework root
 #include "../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_PROGRAM_* knobs
 #include "./charset.h"              // dj_parse_charset, the class operand
-#include "./diagnostic.h"           // the channel verification reports
-                                    // through
-#include "./machine.h"              // dj_parse_op_set, what a program is
-                                    // verified and disassembled against
+#include "./diagnostic.h"           // the channel verification reports through
+#include "./machine.h"  // dj_parse_op_set, what a program is verified and disassembled against
 #include "./pool.h"                 // dj_parse_pool, the variable operands
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint16_t, int32_t,
                                                    // uint8_t, uint32_t, ...
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

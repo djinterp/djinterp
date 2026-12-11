@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              memento_tests_runner.cpp
+* djinterp [paradigm]                                   memento_tests_runner.cpp
 *
 *   Entry point for the memento pattern unit-test module. Defines
 * DTEST_SPEC_MODE so the suite header compiles its memento_spec() provider,

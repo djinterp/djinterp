@@ -9,11 +9,24 @@
 *   PORTABILITY:
 *   Requires alias templates AND decltype. Available C++11+ only.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::sentinel_t, part of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/sentinel_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -32,8 +45,8 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../utility/declval.hpp"
-#include "../iterator/end.hpp"
+#include "../utility/declval.hpp"  // declval
+#include "../iterator/end.hpp"     // end
 
 namespace re_std
 {

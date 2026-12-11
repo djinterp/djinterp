@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                            dstring_tests_concat.c
+* djinterp [core]                                         dstring_tests_concat.c
 *
 *
 * path:      /tests/djinterp/c/dstring_tests_concat.c

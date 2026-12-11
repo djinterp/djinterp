@@ -34,11 +34,25 @@
 * terms of the C++20 iterator concepts, but the adaptor itself needs only
 * iterator_traits, which re_std has from C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::counted_iterator, re_std::iterator_type and
+* re_std::operator, part of re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/counted_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_COUNTED_ITERATOR_HPP
@@ -49,11 +63,11 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./iterator_traits.hpp"
-#include "./default_sentinel.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./iterator_traits.hpp"           // iterator_traits
+#include "./default_sentinel.hpp"          // default_sentinel_t
 
 
 namespace re_std
@@ -85,10 +99,10 @@ public:
 
     RE_STD_CONSTEXPR const Iter& base() const { return m_current; }
 
-    //   Steps REMAINING, not steps taken.
+    //   steps REMAINING, not steps taken.
     RE_STD_CONSTEXPR difference_type count() const RE_STD_NOEXCEPT { return m_length; }
 
-    //   The non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
+    //   the non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
     // that is not a stylistic choice: in C++11 `constexpr` on a member
     // function IMPLIES const, so marking both overloads RE_STD_CONSTEXPR makes
     // them the same signature and the class fails to compile - at C++11 only.
@@ -184,7 +198,7 @@ operator+(typename iterator_traits<Iter>::difference_type n,
 { return it + n; }
 
 // ---- comparisons ---------------------------------------------------------
-//   Two counted_iterators compare by COUNT, not by the underlying iterator:
+//   two counted_iterators compare by COUNT, not by the underlying iterator:
 // that is what makes the comparison valid for input iterators, whose
 // underlying == may not be meaningful across copies.
 
@@ -218,7 +232,7 @@ RE_STD_CONSTEXPR bool operator>=(const counted_iterator<Iter1>& a,
                             const counted_iterator<Iter2>& b)
 { return b.count() >= a.count(); }
 
-//   Exhaustion.
+//   exhaustion.
 template<typename Iter>
 RE_STD_CONSTEXPR bool operator==(const counted_iterator<Iter>& a, default_sentinel_t)
 { return a.count() == 0; }

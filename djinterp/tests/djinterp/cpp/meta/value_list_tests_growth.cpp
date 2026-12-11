@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                               value_list_tests_growth.cpp
+* djinterp [meta]                                    value_list_tests_growth.cpp
 *
 *   Section IV - growth: append, prepend, and the four concat overloads.
 *

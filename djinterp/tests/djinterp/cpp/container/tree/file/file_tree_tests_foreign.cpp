@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          file_tree_tests_foreign.cpp
+* djinterp [container]                               file_tree_tests_foreign.cpp
 *
 *   The apple, ios and windows scanners, off their platforms. On a host that
 * is not Windows this unit allows every foreign backend before including the
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_foreign.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
@@ -73,7 +73,7 @@ bool tests_file_tree_foreign_off_platform()
     DFileTree<DOperatingSystem::ios>   ios;
     DFileTree<DOperatingSystem::windows10> windows;
 
-    D_FT_CHECK(s.ok);
+    D_FT_CHECK(s.m_ok);
 
     native.scan(s.path());
     apple.scan(s.path());

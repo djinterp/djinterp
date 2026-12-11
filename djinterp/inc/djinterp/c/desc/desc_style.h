@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                desc_style.h
+* djinterp [desc]                                                   desc_style.h
 *
 *   How desc writes: a style. A style says which of a grammar's ways of
 * saying a meaning is chosen (its tone, and constructions preferred by name),

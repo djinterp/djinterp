@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                           libc_transcript.c
+* djinterp [wasm]                                              libc_transcript.c
 *
 * The small C library's transcript: the same program built natively, against
 * the platform's C library, and for wasm32, against the small one, prints

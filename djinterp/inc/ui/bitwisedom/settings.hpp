@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             settings.hpp
+* djinterp [tools]                                                  settings.hpp
 *
 * The settings registries: every sheet-wide setting, and every one of the
 * window's own, by path.
@@ -59,6 +59,7 @@
                                                    // NAMES_BY_VALUE
 #include <djinterp/tools/bitwisedom/sheet.hpp>     // DSheet, DRgba
 #include "./shell.hpp"                             // shell_state
+
 
 namespace bitwisedom
 {

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                           desc_session_tests_receiver.cpp
+* djinterp [desc]                                desc_session_tests_receiver.cpp
 *
 *   Tests of a receiver written in C++: a tally that adds numbers and says its
 * total, offered readings through the C core as any receiver is. It checks that

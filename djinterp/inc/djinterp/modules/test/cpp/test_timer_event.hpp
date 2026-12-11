@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                      test_timer_event.hpp
+* djinterp [test]                                           test_timer_event.hpp
 *
 * The event tie-in for DTest's timer, on the C++ face.
 *   A start and a stop handler on one test timer time the span between two

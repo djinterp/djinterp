@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                          ostream_template.h
+* djinterp [text]                                             ostream_template.h
 *
 * Templates onto a stream: text with named fields in it, compiled once into a
 * small program and run as often as there is something to print.
@@ -158,6 +158,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint16_t;
                                                 // INT64_MAX, int64_t, uint64_t
+
 
 D_EXTERN_C_BEGIN
 

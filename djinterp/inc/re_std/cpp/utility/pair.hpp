@@ -29,11 +29,25 @@
 *
 *   piecewise_construct: not provided (depends on tuple).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::pair, re_std::first_type,
+* re_std::second_type and re_std::operator, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PAIR_HPP
@@ -41,16 +55,16 @@
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "swap.hpp"
+#include "swap.hpp"          // swap
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "move.hpp"
-    #include "forward.hpp"
-    #include "../type_traits/is_nothrow_move_assignable.hpp"
+    #include "move.hpp"     // move
+    #include "forward.hpp"  // forward
+    #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
-    #include "../type_traits/is_nothrow_move_constructible.hpp"
+    #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
 #endif
 
 
@@ -154,7 +168,7 @@ struct pair
 
     // pair(pair&&)
     //   function: move ctor (no noexcept - is_nothrow_move_constructible
-    //   unavailable without variadic templates).
+    // unavailable without variadic templates).
     RE_STD_CONSTEXPR pair(pair&& _other)
         : first(re_std::move(_other.first)),
           second(re_std::move(_other.second))
@@ -228,8 +242,8 @@ struct pair
 
     // swap
     //   function: member-wise swap with another pair. No noexcept -
-    //   would need is_nothrow_swappable, which re_std does not yet
-    //   provide.
+    // would need is_nothrow_swappable, which re_std does not yet
+    // provide.
     void swap(pair& _other)
     {
         re_std::swap(first, _other.first);
@@ -264,8 +278,8 @@ RE_STD_CONSTEXPR bool operator!=(const pair<T1, T2>& _lhs,
 
 // operator<
 //   function: lexicographic less-than. Equivalent to comparing
-//   (first, second) as a 2-tuple. Implemented in terms of operator<
-//   only, so it works for types that supply only operator<.
+// (first, second) as a 2-tuple. Implemented in terms of operator<
+// only, so it works for types that supply only operator<.
 template<typename T1, typename T2>
 RE_STD_CONSTEXPR bool operator<(const pair<T1, T2>& _lhs,
                            const pair<T1, T2>& _rhs)

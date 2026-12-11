@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.syntax]                               syntax_tests_labels.c
+* djinterp [parse.syntax]                                  syntax_tests_labels.c
 *
 * The syntax items' suite, block "labels": the levels of what a `case` or a
 * `default` holds (the note of 11-10). A braced block right after a label is the

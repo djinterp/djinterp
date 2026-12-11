@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                      complex_kernels_pure.h
+* djinterp [math]                                         complex_kernels_pure.h
 *
 * One part of complex_number.h (S436): the functions' kernels in pure
 * arithmetic, in long double: exp, log, sqrt and pow.
@@ -58,6 +58,7 @@ TABLE OF CONTENTS
                                               // d_internal_math_negative_*
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

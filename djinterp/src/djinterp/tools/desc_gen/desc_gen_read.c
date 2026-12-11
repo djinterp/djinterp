@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            desc_gen_read.c
+* djinterp [tools]                                               desc_gen_read.c
 *
 *   desc_gen's reading of a language's data, as gen_desc.py read it: the
 * feature dimensions (features.dims), a language (language.def), a lists

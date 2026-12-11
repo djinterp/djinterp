@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_common_tests_event.cpp
+* djinterp [test]                                    test_common_tests_event.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_common_tests_event.cpp

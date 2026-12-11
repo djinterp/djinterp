@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           desc_gen_write.c
+* djinterp [tools]                                              desc_gen_write.c
 *
 *   desc_gen's pieces of writing, as gen_desc.py wrote them: djinterp's banner,
 * its paragraphs filled as Python's textwrap fills them; a C string literal

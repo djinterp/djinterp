@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                        test_report_tests_check.cpp
+* djinterp [test.output]                             test_report_tests_check.cpp
 *
 *   Section II of the DTestReport suite: the check.
 *

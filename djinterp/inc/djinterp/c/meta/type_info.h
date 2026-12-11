@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                                 type_info.h
+* djinterp [meta]                                                    type_info.h
 *
 *   The umbrella header of the bit-efficient type information: it includes
 * type_info_common.h, the definitions both faces share, and under C the C

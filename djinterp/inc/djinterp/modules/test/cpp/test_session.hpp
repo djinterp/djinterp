@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                          test_session.hpp
+* djinterp [test]                                               test_session.hpp
 *
 * The test session: the top-level run-time context for running tests.
 *   A session owns a test tree, keeps options for the whole run, counts the

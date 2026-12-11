@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                   graph_tests_handle.c
+* djinterp [container]                                      graph_tests_handle.c
 *
 * The graph suite, block "handle": graph.h's handles, its options and the
 * graphs they make or refuse, its properties, the hooks that drop and copy

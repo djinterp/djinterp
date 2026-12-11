@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                            abnf_check.c
+* djinterp [parsegen]                                               abnf_check.c
 *
 *   What is checked once every spec of a grammar is read: the core rules
 * the specs named are added; every rule named must be defined, and every
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/c/abnf_check.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // corresponding header
 // std
@@ -294,7 +294,8 @@ d_parsegen_abnf_check_internal_unit(
     // a sequence derives one of its members alone when every other can be empty
     if (n->kind == (uint16_t)D_PARSEGEN_NODE_SEQUENCE)
     {
-        for (int32_t c = n->child; c != D_PARSEGEN_NO_NODE;
+        for (int32_t c = n->child;
+             c != D_PARSEGEN_NO_NODE;
              c = _cycles->g->nodes[c].next)
         {
             if (!d_parsegen_abnf_check_internal_nullable(_cycles,
@@ -339,8 +340,9 @@ d_parsegen_abnf_check_internal_unit(
     }
 
     // every child of what is left can derive the node alone
-    for (int32_t c = n->child; ( (c != D_PARSEGEN_NO_NODE) &&
-                                 (*_depth < _room) );
+    for (int32_t c = n->child;
+         ( (c != D_PARSEGEN_NO_NODE) &&
+           (*_depth < _room) );
          c = _cycles->g->nodes[c].next)
     {
         _stack[(*_depth)++] = c;
@@ -841,9 +843,9 @@ d_parsegen_abnf_internal_frontend_read(
              (read != 0) ) ? -1 : 0;
 }
 
-// d_parsegen_abnf_ops
+// dj_parsegen_abnf_ops
 //   constant: the ABNF frontend's operations table.
-const struct dj_parsegen_frontend_ops d_parsegen_abnf_ops =
+const struct dj_parsegen_frontend_ops dj_parsegen_abnf_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_frontend_ops),
     d_parsegen_abnf_internal_frontend_read
@@ -873,7 +875,7 @@ d_parsegen_abnf_stage(void)
                      D_PARSEGEN_CHARACTER_CLASS  |
                      D_PARSEGEN_CASE_INSENSITIVE |
                      D_PARSEGEN_UNICODE;
-    stage.table    = &d_parsegen_abnf_ops;
+    stage.table    = &dj_parsegen_abnf_ops;
     stage.ctx      = NULL;
 
     return stage;

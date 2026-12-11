@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                        pop.h
+* djinterp [net]                                                           pop.h
 *
 * The shared POP3 kernel: tier 0 of the POP modules.
 *   Everything a POP3 client, server, proxy, or test double has in common,
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/net/c/pop/pop.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -182,7 +182,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  PROTOCOL CONSTANTS
 //==============================================================================
-// Numbers fixed by the RFCs: RFC 1939 (POP3), RFC 2449 (extension mechanism),
+// numbers fixed by the RFCs: RFC 1939 (POP3), RFC 2449 (extension mechanism),
 // RFC 2595 (STLS), RFC 3206 (SYS and AUTH codes), RFC 5034 (SASL AUTH), and
 // RFC 6856 (UTF8 and LANG). Nothing in this section is configurable.
 
@@ -217,6 +217,8 @@ D_EXTERN_C_BEGIN
 // D_POP_KEYWORD_MIN / D_POP_KEYWORD_MAX
 //   constant: the length bounds of a command keyword (RFC 2449 section 3).
 #define D_POP_KEYWORD_MIN            3
+// D_POP_KEYWORD_MAX
+//   constant: the upper bound.
 #define D_POP_KEYWORD_MAX            4
 
 // 1.2.4
@@ -277,7 +279,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 2.  ERRORS
 //==============================================================================
-// Two kinds of failure, kept apart as in compress_common.h. A FORMAL failure
+// two kinds of failure, kept apart as in compress_common.h. A FORMAL failure
 // says the exchange is not valid POP3 - a malformed line, a command outside
 // its state. A MECHANICAL failure says the exchange may be fine and the
 // machinery ran short - a small buffer, a connection that would block or
@@ -328,26 +330,61 @@ enum dj_pop_error
 // INVALID_ARGUMENT are their namesakes; a stream that ended or was lost -
 // CLOSED, CONNECTION_RESET, CONNECTION_ABORTED - is CLOSED; anything else,
 // an unknown value included, is TRANSPORT.
+/**
+ * @brief Names a status, for messages.
+ *
+ * @param[in] _error  the status.
+ * @return the name, static; "unknown status" for a value outside the enum.
+ */
 const char*
 d_pop_error_string(
     enum dj_pop_error _error
 );
 
+/**
+ * @brief Whether a failure is formal: the server refused, or the exchange broke
+ *        POP's rules.
+ *
+ * @param[in] _error  the status.
+ * @return true for a failure below the mechanical floor; false for D_POP_OK and
+ *         the mechanical ones.
+ */
 bool
 d_pop_error_is_formal(
     enum dj_pop_error _error
 );
 
+/**
+ * @brief Whether a failure is mechanical: the transport or the caller, not the
+ *        protocol.
+ *
+ * @param[in] _error  the status.
+ * @return true from D_POP_ERROR_MECHANICAL_FLOOR on; false otherwise.
+ */
 bool
 d_pop_error_is_mechanical(
     enum dj_pop_error _error
 );
 
+/**
+ * @brief Maps a status to the dj_net_error net.h's rules give it.
+ *
+ * @param[in] _error  the status.
+ * @return the error; D_NET_ERROR_UNKNOWN for a value outside the enum.
+ */
 enum dj_net_error
 d_pop_error_to_net(
     enum dj_pop_error _error
 );
 
+/**
+ * @brief Gives the status a connection's dj_net_error is here, by net.h's rules
+ *        the other way.
+ *
+ * @param[in] _error  the connection's error.
+ * @return D_POP_OK for D_NET_OK, and the status each error maps back to;
+ *         D_POP_ERROR_TRANSPORT for the rest and a value outside the enum.
+ */
 enum dj_pop_error
 d_pop_error_from_net(
     enum dj_net_error _error
@@ -357,7 +394,7 @@ d_pop_error_from_net(
 //==============================================================================
 // 3.  SESSION MODEL
 //==============================================================================
-// The RFC 1939 state machine and the command vocabulary, described once as
+// the RFC 1939 state machine and the command vocabulary, described once as
 // data. A client consults it to know what it may send and whether a body
 // follows; a server consults the same table to know what it must refuse and
 // whether it must send a body. Keeping one table is what stops the two sides
@@ -470,33 +507,77 @@ struct dj_pop_command_info
 // d_pop_command_info_of returns NULL only for D_POP_COMMAND_UNKNOWN and values
 // outside the enumeration; d_pop_command_from_keyword matches case-
 // insensitively and returns D_POP_COMMAND_UNKNOWN when nothing matches.
+/**
+ * @brief Gives a command's table row.
+ *
+ * @param[in] _command  the command.
+ * @return the row, static; NULL for D_POP_COMMAND_UNKNOWN and a value outside
+ *         the enum.
+ */
 const struct dj_pop_command_info*
 d_pop_command_info_of(
     enum dj_pop_command _command
 );
 
+/**
+ * @brief Gives a command's keyword, in upper case.
+ *
+ * @param[in] _command  the command.
+ * @return the keyword, static; NULL where there is none.
+ */
 const char*
 d_pop_command_keyword(
     enum dj_pop_command _command
 );
 
+/**
+ * @brief Finds the command a keyword names, in any case.
+ *
+ * @param[in] _keyword  the keyword.
+ * @return the command; D_POP_COMMAND_UNKNOWN when none matches.
+ */
 enum dj_pop_command
 d_pop_command_from_keyword(
     struct dj_pack_text _keyword
 );
 
+/**
+ * @brief Whether a command may be sent in a state.
+ *
+ * @param[in] _command  the command.
+ * @param[in] _state    the state.
+ * @return true if it may; false otherwise, and for a command or state outside
+ *         the enum.
+ */
 bool
 d_pop_command_is_allowed(
     enum dj_pop_command _command,
     enum dj_pop_state   _state
 );
 
+/**
+ * @brief Whether a +OK reply to a command carries a multi-line body.
+ *
+ * @note A -ERR reply never carries a body, which is the caller's to check.
+ *
+ * @param[in] _command    the command.
+ * @param[in] _arg_count  how many arguments it was sent with; LIST and UIDL
+ *                        answer one message on a line.
+ * @return true if the command's rule gives a body with that many arguments;
+ *         false otherwise, and for an unknown command.
+ */
 bool
 d_pop_command_expects_body(
     enum dj_pop_command _command,
     size_t              _arg_count
 );
 
+/**
+ * @brief Names a session state.
+ *
+ * @param[in] _state  the state.
+ * @return the name, static; "INVALID" for a value outside the enum.
+ */
 const char*
 d_pop_state_name(
     enum dj_pop_state _state
@@ -528,7 +609,7 @@ d_pop_state_next(
 //==============================================================================
 // 4.  EXTENSIONS
 //==============================================================================
-// The RFC 2449 extension mechanism: response codes a server may bracket onto a
+// the RFC 2449 extension mechanism: response codes a server may bracket onto a
 // -ERR line, and the capability list a server returns to CAPA.
 
 // 4.1    Extended response codes
@@ -578,6 +659,8 @@ enum dj_pop_capability
 //   constant: sentinels for dj_pop_capabilities' numeric fields - the
 // capability was not advertised, and EXPIRE NEVER, respectively.
 #define D_POP_VALUE_ABSENT (-1)
+// D_POP_EXPIRE_NEVER
+//   constant: EXPIRE NEVER's sentinel.
 #define D_POP_EXPIRE_NEVER (-2)
 
 // 4.2.3
@@ -602,17 +685,39 @@ struct dj_pop_capabilities
 //------------------------------------------------------------------------------
 // capability queries - never fail, never allocate. d_pop_capability_keyword
 // returns NULL for a value that is not exactly one dj_pop_capability bit.
+/**
+ * @brief Empties a capability record: nothing advertised.
+ *
+ * @note Absent numeric fields read D_POP_VALUE_ABSENT, not 0: a LOGIN-DELAY of
+ *       0 is a real advertisement.
+ *
+ * @param[out] _caps  the record; NULL is ignored.
+ */
 void
 d_pop_capabilities_init(
     struct dj_pop_capabilities* _caps
 );
 
+/**
+ * @brief Whether a record advertises a capability.
+ *
+ * @param[in] _caps  the record.
+ * @param[in] _cap   the capability.
+ * @return true if it does; false otherwise, and for NULL.
+ */
 bool
 d_pop_capabilities_has(
     const struct dj_pop_capabilities* _caps,
     enum dj_pop_capability            _cap
 );
 
+/**
+ * @brief Gives a capability's keyword.
+ *
+ * @param[in] _cap  the capability, one bit.
+ * @return the keyword, static; NULL for a value that is not exactly one
+ *         dj_pop_capability bit.
+ */
 const char*
 d_pop_capability_keyword(
     enum dj_pop_capability _cap
@@ -655,6 +760,11 @@ enum dj_pop_feature
 };
 
 // build query - a constant mask of dj_pop_feature bits
+/**
+ * @brief Gives what this build of POP supports.
+ *
+ * @return a constant mask of dj_pop_feature bits.
+ */
 uint32_t
 d_pop_build_features(void);
 
@@ -662,7 +772,7 @@ d_pop_build_features(void);
 //==============================================================================
 // 5.  WIRE RECORDS
 //==============================================================================
-// Both directions of the line grammar. Parsers take a line WITHOUT its CRLF,
+// both directions of the line grammar. Parsers take a line WITHOUT its CRLF,
 // as d_pop_reader_read_line delivers it, and fill a record whose text members
 // BORROW from that line: they are valid exactly as long as the line is.
 // Formatters follow the two-call buffer protocol of compress_common.h: pass
@@ -682,7 +792,7 @@ struct dj_pop_command_line
     enum dj_pop_command command;
     struct dj_pack_text keyword;
     struct dj_pack_text args[D_POP_ARGS_MAX];
-    size_t             arg_count;
+    size_t              arg_count;
 };
 
 // 5.1.2
@@ -812,11 +922,26 @@ d_pop_response_format(
 // response-code names - total, never fail. _name returns NULL for NONE and
 // UNKNOWN; _from_text matches case-insensitively and yields UNKNOWN for an
 // unrecognized non-empty code and NONE for empty text.
+/**
+ * @brief Gives a response code's name.
+ *
+ * @param[in] _code  the code.
+ * @return the name, static; NULL for NONE, UNKNOWN and a value outside the
+ *         enum.
+ */
 const char*
 d_pop_resp_code_name(
     enum dj_pop_resp_code _code
 );
 
+/**
+ * @brief Finds the response code a text names, in any case.
+ *
+ * @param[in] _text  the text, without its brackets.
+ * @return the code; D_POP_RESP_CODE_NONE for empty text, and
+ *         D_POP_RESP_CODE_UNKNOWN for a code not recognized, an unknown
+ *         hierarchical child included.
+ */
 enum dj_pop_resp_code
 d_pop_resp_code_from_text(
     struct dj_pack_text _text
@@ -963,6 +1088,13 @@ d_pop_uid_listing_format(
 );
 
 // uid validation - 1 to D_POP_UID_MAX characters, each 0x21 to 0x7E
+/**
+ * @brief Whether a text is a valid unique-id (RFC 1939, section 7).
+ *
+ * @param[in] _uid  the text.
+ * @return true for 1 to D_POP_UID_MAX characters, each 0x21 to 0x7E; false
+ *         otherwise.
+ */
 bool
 d_pop_uid_is_valid(
     struct dj_pack_text _uid
@@ -972,7 +1104,7 @@ d_pop_uid_is_valid(
 //==============================================================================
 // 6.  CONNECTIONS
 //==============================================================================
-// The byte stream a session runs over is a net.h connection: a socket
+// the byte stream a session runs over is a net.h connection: a socket
 // module's, a TLS session as one, net_memory.h's pipe for a test. Nothing
 // above this section knows which. A connection may be blocking or
 // non-blocking: a non-blocking one answers WOULD_BLOCK, and every consumer
@@ -1070,16 +1202,34 @@ struct dj_pop_body_encoder
 // 7.3    Body operations
 //------------------------------------------------------------------------------
 // initialization - never fail
+/**
+ * @brief Readies a decoder for a body, at a line's start.
+ *
+ * @param[out] _decoder  the decoder; NULL is ignored.
+ */
 void
 d_pop_body_decoder_init(
     struct dj_pop_body_decoder* _decoder
 );
 
+/**
+ * @brief Whether a decoder has consumed the body's terminator.
+ *
+ * @param[in] _decoder  the decoder.
+ * @return true if it has; false otherwise, and for NULL.
+ */
 bool
 d_pop_body_decoder_is_done(
     const struct dj_pop_body_decoder* _decoder
 );
 
+/**
+ * @brief Readies an encoder for a body, at a line's start.
+ *
+ * @note Finishing at once writes only ".CRLF", an empty body.
+ *
+ * @param[out] _encoder  the encoder; NULL is ignored.
+ */
 void
 d_pop_body_encoder_init(
     struct dj_pop_body_encoder* _encoder
@@ -1148,7 +1298,7 @@ d_pop_body_encode_finish(
 //==============================================================================
 // 8.  READER
 //==============================================================================
-// The single input buffer of a session. Status lines and bodies are read
+// the single input buffer of a session. Status lines and bodies are read
 // through the same reader because they share the stream: a +OK line and the
 // start of its body typically arrive in one read, and with PIPELINING the
 // next response may follow the body in the same read. Whatever is read and
@@ -1168,20 +1318,36 @@ d_pop_body_encode_finish(
 struct dj_pop_reader
 {
     struct dj_net_line_buffer lines;
-    int32_t                  strict;
-    int32_t                  discarding;
+    int32_t                   strict;
+    int32_t                   discarding;
     enum dj_net_error         net_error;
-    char                     buffer[D_POP_LINE_CAPACITY];
+    char                      buffer[D_POP_LINE_CAPACITY];
 };
 
 // 8.2    Reader operations
 //------------------------------------------------------------------------------
 // initialization and inspection - never fail
+/**
+ * @brief Readies a reader: an empty buffer, at the configured default
+ *        strictness.
+ *
+ * @param[out] _reader  the reader; NULL is ignored.
+ */
 void
 d_pop_reader_init(
     struct dj_pop_reader* _reader
 );
 
+/**
+ * @brief Counts the bytes read from the connection and not yet consumed.
+ *
+ * @note Not 0 after a body means the peer pipelined; before handing the stream
+ *       to TLS after STLS, it must be 0, or plaintext would be read as a
+ *       handshake.
+ *
+ * @param[in] _reader  the reader.
+ * @return the count; 0 for NULL.
+ */
 size_t
 d_pop_reader_buffered(
     const struct dj_pop_reader* _reader

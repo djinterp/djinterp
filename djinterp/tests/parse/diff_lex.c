@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                                 diff_lex.c
+* djinterp [parse]                                                    diff_lex.c
 *
 * Self-consistency differential: extents must tile the source, and the.
 *

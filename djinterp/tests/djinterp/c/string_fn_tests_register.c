@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                        string_fn_tests_register.c
+* djinterp [core]                                     string_fn_tests_register.c
 *
 * string_fn.h's suite, block "register": the register's decisions on
 * string_fn.

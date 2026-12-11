@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ssh_channel.h
+* djinterp [net]                                                   ssh_channel.h
 *
 * SSH channels: the services that run inside an authenticated session.
 *   A session channel takes exactly one of exec, a subsystem such as
@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -105,11 +105,11 @@ struct dj_ssh_channel
 {
     struct dj_net_connection  base;         // the net.h view; must stay first
     struct dj_ssh_session*    session;      // the session it runs in
-    void*                    handle;       // engine channel
+    void*                     handle;       // engine channel
     enum dj_ssh_channel_state state;        // where it is
-    bool                     requested;    // exec, subsystem, or shell sent
-    bool                     eof_sent;     // nothing more will be written
-    int                      exit_status;  // from the server; -1 before close
+    bool                      requested;    // exec, subsystem, or shell sent
+    bool                      eof_sent;     // nothing more will be written
+    int                       exit_status;  // from the server; -1 before close
     enum dj_ssh_error         failure;      // behind its last failure
 };
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   checks.c
+* djinterp [tools]                                                      checks.c
 *
 * What bitwisedom's checks share, declared in checks.h: the runner's own
 * arguments, texts that grow, and programs started with their arguments as

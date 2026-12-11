@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]              test_report_runner_tests_document.cpp
+* djinterp [test.output]                   test_report_runner_tests_document.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/output/test_report_runner_tests_document.cpp

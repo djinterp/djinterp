@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                         dhost_articulate.h
+* djinterp [tools]                                            dhost_articulate.h
 *
 * The Articulate Storyline driver of the storyline extension.
 *   A .story file is a ZIP package of XML parts and media, in the manner of
@@ -25,11 +25,27 @@
 * replacement of a different length may need its timeline adjusted in
 * Storyline.
 *
+* HOW TO USE
+* ----------
+*   The story extension's driver for Storyline's .story files; a host gives it
+* to d_story_open among the drivers it asks:
+*     const struct dj_story_driver* drivers[] = { d_articulate_driver() };
+*     struct dj_story* s = d_story_open("course.story", drivers, 1,
+*                                       problem, sizeof(problem));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/story/dhost_articulate.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -53,8 +69,15 @@ TABLE OF CONTENTS
 
 // 1.1    The driver
 //------------------------------------------------------------------------------
-// The driver claims a file whose name ends in .story, in any case; the
+// the driver claims a file whose name ends in .story, in any case; the
 // descriptor is static, and outlives every story opened with it.
-const struct dj_story_driver* d_articulate_driver(void);
+/**
+ * @brief The Articulate Storyline driver: it claims a file whose name ends in
+ *        .story, in any case.
+ *
+ * @return the descriptor; static, and outliving every story opened with it.
+ */
+const struct dj_story_driver*
+d_articulate_driver(void);
 
 #endif  // DJINTERP_TOOLS_DAWK_EXT_STORY_DHOST_ARTICULATE_H

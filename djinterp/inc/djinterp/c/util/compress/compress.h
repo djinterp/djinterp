@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                               compress.h
+* djinterp [utility]                                                  compress.h
 *
 * The C face of the compression kernel: tier 1a.
 *   Ergonomics only. Every line here expands to a call into compress_common.h;
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/c/util/compress/compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -136,11 +136,11 @@ TABLE OF CONTENTS
 #define D_PACK_TRY(_expr)                                                      \
     do                                                                         \
     {                                                                          \
-        enum dj_pack_status d_internal_s = (_expr);                            \
+        enum dj_pack_status dj_internal_s = (_expr);                           \
                                                                                \
-        if (d_internal_s != D_PACK_STATUS_OK)                                  \
+        if (dj_internal_s != D_PACK_STATUS_OK)                                 \
         {                                                                      \
-            return d_internal_s;                                               \
+            return dj_internal_s;                                              \
         }                                                                      \
     }                                                                          \
     while (0)
@@ -388,9 +388,6 @@ d_internal_codec_from_any(
  *
  * @param[in] _codec  the codec.
  * @return _codec.
- *
- * the enumerator arm of D_CODEC - the identity, present so both arms of the
- * _Generic are function calls and the macro has one shape.
  */
 D_INLINE
 enum dj_codec_id

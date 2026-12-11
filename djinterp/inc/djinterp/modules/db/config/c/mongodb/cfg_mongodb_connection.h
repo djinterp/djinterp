@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                      cfg_mongodb_connection.h
+* djinterp [db]                                         cfg_mongodb_connection.h
 *
 * Build-time configuration for modules/db/c/mongodb/mongodb_connection.h: what a
 * connection d_mongodb_connect makes is set up with before it is handed back.

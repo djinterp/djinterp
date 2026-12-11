@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                           host_win32.cpp
+* djinterp [tools]                                                host_win32.cpp
 *
 * The window's host on Windows: Win32 and Direct3D 11, with nothing to
 * install.

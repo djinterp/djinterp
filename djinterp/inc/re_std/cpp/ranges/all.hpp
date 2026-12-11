@@ -21,21 +21,35 @@
 *     when R is an lvalue non-view range, and owning_view<decay_t<R>>
 *     when R is an rvalue non-view range.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::views::all_fn, re_std::views::all and
+* re_std::views::all_t, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/all.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-0.  INTERNAL: ALL_DISPATCH
+1.  INTERNAL: ALL_DISPATCH
     ----------------------
-1.  VIEWS::ALL
+2.  VIEWS::ALL
     ----------
-2.  ALL_T (alias)
+3.  ALL_T (ALIAS)
     -------------
 */
 
@@ -47,11 +61,12 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./view.hpp"
-#include "./ref_view.hpp"
-#include "./owning_view.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_reference,
+                                           // is_lvalue_reference, decay
+#include "./view.hpp"                      // view
+#include "./ref_view.hpp"                  // ref_view
+#include "./owning_view.hpp"               // owning_view
+#include "./range_adaptor_closure.hpp"     // range_adaptor_closure
 
 
 namespace re_std
@@ -59,7 +74,7 @@ namespace re_std
 
 
 //==============================================================================
-// 0.  INTERNAL: ALL_DISPATCH
+// 1.  INTERNAL: ALL_DISPATCH
 //==============================================================================
 
 namespace internal
@@ -75,43 +90,76 @@ template<typename R,
          bool IsLvalueRef = is_lvalue_reference<R>::value>
 struct all_dispatch;
 
-// case A: R is already a view (lvalue or rvalue). Forward as a
-// decay_t<R> — copy from lvalue (requires copyable view), move
-// from rvalue.
-template<typename R, bool IsLvalueRef>
+// all_dispatch<R, true, IsLvalueRef>
+//   struct: R is a view: passed through as its decayed type, copied from an
+// lvalue, moved from an rvalue.
+template<typename R,
+         bool IsLvalueRef>
 struct all_dispatch<R, true, IsLvalueRef>
 {
+    // type
+    //   type: the view type, decayed: the view passes through.
     typedef typename decay<R>::type type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Passes a view through: copies it from an lvalue, moves it from an
+     *        rvalue.
+     *
+     * @param[in] _r  the view.
+     * @return the view, decayed.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return static_cast<R&&>(_r);
     }
 };
 
-// case B: R is an lvalue non-view range. Wrap in ref_view.
+// all_dispatch<R, false, true>
+//   struct: R is an lvalue range that is not a view: wrapped in a ref_view.
 template<typename R>
 struct all_dispatch<R, false, true>
 {
+    // type
+    //   type: ref_view of the range.
     typedef ref_view<typename remove_reference<R>::type> type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Wraps an lvalue range that is not a view in a ref_view.
+     *
+     * @param[in] _r  the range; it must outlive the ref_view.
+     * @return a ref_view of _r.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return type(_r);
     }
 };
 
-// case C: R is an rvalue non-view range. Wrap in owning_view via
-// move.
+// all_dispatch<R, false, false>
+//   struct: R is an rvalue range that is not a view: moved into an owning_view.
 template<typename R>
 struct all_dispatch<R, false, false>
 {
+    // type
+    //   type: owning_view of the range.
     typedef owning_view<typename decay<R>::type> type;
 
-    static RE_STD_CONSTEXPR type
-    call(R&& _r)
+    /**
+     * @brief Moves an rvalue range that is not a view into an owning_view.
+     *
+     * @param[in] _r  the range, moved from.
+     * @return an owning_view holding _r.
+     */
+    static RE_STD_CONSTEXPR
+    type call(
+        R&& _r
+    )
     {
         return type(static_cast<R&&>(_r));
     }
@@ -121,7 +169,7 @@ struct all_dispatch<R, false, false>
 
 
 //==============================================================================
-// 1.  VIEWS::ALL
+// 2.  VIEWS::ALL
 //==============================================================================
 
 namespace views
@@ -132,10 +180,17 @@ namespace views
     //     r | views::all  ==  views::all(r)
     struct all_fn : range_adaptor_closure<all_fn>
     {
+        /**
+         * @brief Turns _r into a view, as views::all does: the view itself, a
+         *        ref_view of an lvalue range, or an owning_view of an rvalue
+         *        one.
+         *
+         * @param[in] _r  the range.
+         * @return the view.
+         */
         template<typename R>
         RE_STD_CONSTEXPR
-        typename internal::all_dispatch<R>::type
-        operator()(
+        typename internal::all_dispatch<R>::type operator()(
             R&& _r
         ) const
         {
@@ -157,7 +212,7 @@ namespace views
 
 
 //==============================================================================
-// 2.  ALL_T (alias)
+// 3.  ALL_T (ALIAS)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES

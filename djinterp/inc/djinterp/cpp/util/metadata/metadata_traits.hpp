@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                    metadata_traits.hpp
+* djinterp [utility]                                         metadata_traits.hpp
 *
 * Traits that ask whether a type carries metadata, and of what type.
 *   A type is classified by the three names it may expose: `metadata`,
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/util/metadata/metadata_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 
 // the floor, for now: below C++11 this file is empty rather than an error.
 // Every level compiles first; a port down waits until something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                        env.c
+* djinterp [env]                                                           env.c
 *
 * djinterp environment detection: the debug report.
 *   Under D_DEBUG, print_compiler_info prints what env.h detected: the

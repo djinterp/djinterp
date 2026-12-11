@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                         desc_of_mem_tests.c
+* djinterp [desc]                                            desc_of_mem_tests.c
 *
 *   The suite of desc's describers of memory's types (desc/of/mem_desc.h),
 * in DTest's C face. First each type against its describer's record of it,

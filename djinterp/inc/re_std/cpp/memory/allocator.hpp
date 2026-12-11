@@ -49,11 +49,26 @@
 *                               throw bad_alloc.
 *   re_std::addressof            for address().
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::allocator,
+* re_std::propagate_on_container_move_assignment and re_std::is_always_equal,
+* part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_HPP
@@ -63,7 +78,7 @@
 #include <cstddef>  // size_t, ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/memory/addressof.hpp"
+#include "./addressof.hpp"   // addressof
 
 #if RE_STD_HAS_HEADER_NEW
     // std
@@ -77,8 +92,8 @@
 #endif
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "re_std/cpp/type_traits/integral_constant.hpp"
-    #include "re_std/cpp/utility/forward.hpp"
+    #include "../type_traits/integral_constant.hpp"  // integral_constant
+    #include "../utility/forward.hpp"                // forward
 #endif
 
 namespace re_std
@@ -101,7 +116,7 @@ public:
     typedef std::size_t     size_type;
     typedef std::ptrdiff_t  difference_type;
 
-    // Deprecated in std C++17, removed in std C++20. Re_std retains for
+    // deprecated in std C++17, removed in std C++20. Re_std retains for
     // portability with code that names them directly.
     typedef T*             pointer;
     typedef const T*       const_pointer;
@@ -113,7 +128,7 @@ public:
         typedef true_type   is_always_equal;
     #endif
 
-    // C++98-style rebind nested struct. Retained on every tier so that
+    // c++98-style rebind nested struct. Retained on every tier so that
     // C++98 code (and re_std::allocator_traits's substitution fallback)
     // can name allocator<U>::rebind<V>::other portably.
     template<typename U>
@@ -126,24 +141,24 @@ public:
     // construction / destruction
     // -------------------------------------------------------------------------
 
-    // Default ctor.
+    // default ctor.
     allocator() RE_STD_NOEXCEPT
     {
     }
 
-    // Copy ctor.
+    // copy ctor.
     allocator(const allocator&) RE_STD_NOEXCEPT
     {
     }
 
-    // Converting ctor: build allocator<T> from allocator<U>. Stateless
+    // converting ctor: build allocator<T> from allocator<U>. Stateless
     // so the body is empty.
     template<typename U>
     allocator(const allocator<U>&) RE_STD_NOEXCEPT
     {
     }
 
-    // Dtor.
+    // dtor.
     ~allocator()
     {
     }
@@ -169,8 +184,8 @@ public:
 
     // allocate
     //   function: obtain raw uninitialised storage for _n objects of T.
-    //   Throws bad_alloc on failure (or returns 0 when <new> is
-    //   unavailable, since bad_alloc is then unavailable too).
+    // Throws bad_alloc on failure (or returns 0 when <new> is
+    // unavailable, since bad_alloc is then unavailable too).
     //
     //   Constexpr from C++20+: matches std and supports constexpr-new
     //   contexts.
@@ -180,7 +195,7 @@ public:
         pointer allocate(size_type _n)
     #endif
     {
-        // Overflow check: if _n * sizeof(T) would wrap size_type, ask
+        // overflow check: if _n * sizeof(T) would wrap size_type, ask
         // for too-few bytes and silently corrupt. Catch it here.
         if (_n > this->max_size())
         {
@@ -192,7 +207,7 @@ public:
                 // this one - callers do not check for a null result
                 std::abort();
             #else
-                // No <new> means no bad_alloc. Return 0 and trust the
+                // no <new> means no bad_alloc. Return 0 and trust the
                 // caller to check; this is the only signalling channel
                 // available on this tier.
                 return 0;
@@ -202,7 +217,7 @@ public:
         #if RE_STD_HAS_HEADER_NEW
             return static_cast<pointer>(::operator new(_n * sizeof(T)));
         #else
-            // Without <new>, ::operator new is still callable on most
+            // without <new>, ::operator new is still callable on most
             // hosted impls (it's a builtin), but we can't be sure. Fall
             // back to returning 0; no portable allocation primitive.
             (void)_n;
@@ -212,8 +227,8 @@ public:
 
     // deallocate
     //   function: release storage previously obtained from allocate().
-    //   _n should match the original allocate(_n); ignored on this
-    //   implementation, present for sized-deallocation interop.
+    // _n should match the original allocate(_n); ignored on this
+    // implementation, present for sized-deallocation interop.
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr void deallocate(pointer _p, size_type _n) RE_STD_NOEXCEPT
     #else
@@ -286,7 +301,7 @@ public:
 
 // allocator<void>
 //   class: void specialisation. Cannot allocate or deallocate, but
-//   provides the rebind machinery so that code generic in the element
+// provides the rebind machinery so that code generic in the element
 //   type can name allocator<void>::rebind<T>::other.
 //
 //   Deprecated in std C++17, removed in std C++20. Re_std retains for
@@ -306,7 +321,7 @@ public:
     };
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        // The trait typedefs are well-defined for void too, and tuple /
+        // the trait typedefs are well-defined for void too, and tuple /
         // optional generic-allocator code may name them.
         typedef true_type propagate_on_container_move_assignment;
         typedef true_type is_always_equal;
@@ -330,7 +345,7 @@ public:
 // operator==  /  operator!=
 // =============================================================================
 
-// All instances of allocator<T> compare equal. Cross-element-type
+// all instances of allocator<T> compare equal. Cross-element-type
 // comparison is allowed and also returns true (per the standard,
 // stateless allocators that share the same value-type pattern compare
 // equal regardless of T).

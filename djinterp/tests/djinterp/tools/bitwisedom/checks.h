@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   checks.h
+* djinterp [tools]                                                      checks.h
 *
 * bitwisedom's checks that run its programs: the command line by transcript,
 * each generated header compiled, each bitfield read and written back, and

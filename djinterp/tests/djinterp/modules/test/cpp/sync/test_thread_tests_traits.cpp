@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                         test_thread_tests_traits.cpp
+* djinterp [test.sync]                              test_thread_tests_traits.cpp
 *
 *   Section TU: the folded threadsafe-testable SFINAE trait surface
 * (djinterp::test::traits).  Each axis is asserted with a positive probe (the

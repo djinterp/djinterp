@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                            container_codes.c
+* djinterp [log]                                               container_codes.c
 *
 *   The log's table for the C containers, defined (container_codes.h).
 *

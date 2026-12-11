@@ -41,26 +41,43 @@
 *   STD IS C++17; re_std IS C++11 - a six-year back-port, and constexpr six
 * years early with it.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_BASE_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_BASE_HPP 1
+#ifndef RE_STD_OPTIONAL_BASE_HPP
+#define RE_STD_OPTIONAL_BASE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../memory/addressof.hpp"
-#include "./in_place.hpp"
-#include "./nullopt.hpp"
+#include "../type_traits/type_traits.hpp"  // is_trivially_destructible,
+                                           // is_trivially_copyable,
+                                           // is_nothrow_move_constructible,
+                                           // is_nothrow_move_assignable
+#include "../utility/utility.hpp"          // operator
+#include "../memory/addressof.hpp"         // addressof
+#include "./in_place.hpp"                  // in_place_t
+#include "./nullopt.hpp"                   // nullopt
 
 
 namespace re_std
@@ -116,6 +133,7 @@ struct optional_storage
             m_value.~Type();
             m_engaged = false;
         }
+
         return;
     }
 
@@ -154,7 +172,7 @@ struct optional_storage<Type, true>
         : m_value(static_cast<Args&&>(args)...), m_engaged(true)
     {}
 
-    //   No ~optional_storage() here.  That omission is the entire point of the
+    //   no ~optional_storage() here.  That omission is the entire point of the
     // specialisation - declaring even an empty one would make the destructor
     // non-trivial and cost optional<int> its literal-type status.
 
@@ -198,6 +216,7 @@ struct optional_base : optional_storage<Type>
         {
             this->construct(other.m_value);
         }
+
         return;
     }
 
@@ -208,12 +227,13 @@ struct optional_base : optional_storage<Type>
         {
             this->construct(static_cast<Type&&>(other.m_value));
         }
+
         return;
     }
 
     optional_base& operator=(const optional_base& other)
     {
-        //   Four cases, and the engaged-to-engaged one must ASSIGN rather than
+        //   four cases, and the engaged-to-engaged one must ASSIGN rather than
         // destroy-and-reconstruct: assignment is what Type's own operator=
         // exists for, and reconstructing would lose the strong guarantee a
         // throwing copy assignment might otherwise provide.
@@ -229,6 +249,7 @@ struct optional_base : optional_storage<Type>
         {
             this->destroy();
         }
+
         return *this;
     }
 
@@ -248,6 +269,7 @@ struct optional_base : optional_storage<Type>
         {
             this->destroy();
         }
+
         return *this;
     }
 };
@@ -277,4 +299,4 @@ struct optional_base<Type, true> : optional_storage<Type>
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_BASE_HPP
+#endif  // RE_STD_OPTIONAL_BASE_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                                           dtime.c
+* djinterp [core]                                                        dtime.c
 *
 * Definitions for the declarations in `dtime.h`.
 *   Each platform-dependent function is defined once per platform - Windows,

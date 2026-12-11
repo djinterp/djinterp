@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                            test_suite_limits_tests_limits.c
+* djinterp [test]                               test_suite_limits_tests_limits.c
 *
 * The test_suite_limits suite: the watchdog, which this file meets in a child
 * process of its own, since it ends the process it watches; and isolation,

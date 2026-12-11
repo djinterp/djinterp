@@ -8,11 +8,25 @@
 *
 *   Value: static_cast<size_t>(-1).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant_npos, part of re_std's <variant>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_npos.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -22,11 +36,11 @@ TABLE OF CONTENTS
     ------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_NPOS_HPP
-#define RE_STD_VARIANT_VARIANT_NPOS_HPP 1
+#ifndef RE_STD_VARIANT_NPOS_HPP
+#define RE_STD_VARIANT_NPOS_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
@@ -47,4 +61,4 @@ RE_STD_CONSTEXPR std::size_t variant_npos = static_cast<std::size_t>(-1);
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_NPOS_HPP
+#endif  // RE_STD_VARIANT_NPOS_HPP

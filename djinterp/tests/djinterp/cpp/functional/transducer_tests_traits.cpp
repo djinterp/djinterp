@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                         transducer_tests_traits.cpp
+* djinterp [functional]                              transducer_tests_traits.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/transducer_tests_traits.cpp

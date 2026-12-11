@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                             arena_tests_concepts.cpp
+* djinterp [container]                                  arena_tests_concepts.cpp
 *
 * arena_concepts.hpp: the payload and link-policy concepts, and the node,
 * arena and cross-arena concepts. Each forwards to arena_traits.hpp, so these

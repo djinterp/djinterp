@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                  text_intern_tests_intern.c
+* djinterp [text]                                     text_intern_tests_intern.c
 *
 * The text_intern suite: every block, as the table is small.
 *

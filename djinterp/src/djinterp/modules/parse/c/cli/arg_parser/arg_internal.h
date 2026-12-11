@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.cli]                                         arg_internal.h
+* djinterp [parse.cli]                                            arg_internal.h
 *
 * Private helpers shared by the argument parser's C sources.
 *   Locale-independent ASCII classification, span trimming and comparison,
@@ -244,6 +244,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t,
                                                                 // uintmax_t
+
 
 // linkage: declared inside the C linkage block so that a C++ test unit
 // links against the C definitions.

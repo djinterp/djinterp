@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                probe_link.c
+* djinterp [wasm]                                                   probe_link.c
 *
 * A function nothing defines: with imports.txt as the link's allow-list, the
 * link must fail, naming it, rather than make it an import no host has.

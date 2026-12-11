@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                          file_stat.hpp
+* djinterp [filesys]                                               file_stat.hpp
 *
 * djinterp::DFileStatus - what the filesystem knows about a path, captured
 * once (roadmap Phase 5).
@@ -99,6 +99,7 @@ TABLE OF CONTENTS
                                         // dj_stat_t, S_IS*
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t to uint64_t
+
 
 NS_DJINTERP
 

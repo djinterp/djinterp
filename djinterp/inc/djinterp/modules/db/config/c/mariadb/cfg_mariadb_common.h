@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                          cfg_mariadb_common.h
+* djinterp [db]                                             cfg_mariadb_common.h
 *
 * Build-time configuration shared by every module of djinterp's MariaDB/MySQL
 * layer (modules/db/c/mariadb/mariadb_*.h).

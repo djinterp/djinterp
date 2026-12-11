@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                   ftp_path.h
+* djinterp [net]                                                      ftp_path.h
 *
 * FTP pathnames: quoting and resolution.
 *   The doubled-quote pathname encoding of 257 replies (RFC 959 Appendix II),
@@ -49,7 +49,7 @@ TABLE OF CONTENTS
 #include "./ftp_common.h"            // dj_ftp_error, dj_ftp_buffer
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_path.c.
 D_EXTERN_C_BEGIN
 

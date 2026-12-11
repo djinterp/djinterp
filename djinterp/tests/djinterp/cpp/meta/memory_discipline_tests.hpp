@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                               memory_discipline_tests.hpp
+* djinterp [meta]                                    memory_discipline_tests.hpp
 *
 *   Declarations, fixtures, the per-suite assertion macro and the spec for the
 * memory_discipline.hpp unit tests.  Two faces, selected by DTEST_SPEC_MODE:
@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_META_MEMORY_DISCIPLINE_TESTS_
@@ -123,7 +123,7 @@ bool str_eq(
 // detection signal.
 struct md_unknown
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DMdNone
@@ -269,8 +269,8 @@ struct md_member_constants
 {
     static constexpr int strategy_storage_kind = 0;
 
-    bool supports_individual_release;
-    bool pointer_stable;
+    bool m_supports_individual_release;
+    bool m_pointer_stable;
 
     void* allocate(
         std::size_t

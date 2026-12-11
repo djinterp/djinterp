@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                smtp_client.h
+* djinterp [net]                                                   smtp_client.h
 *
 * djinterp SMTP client.
 *   A submission and relay client for RFC 5321 with the extensions a modern
@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -126,7 +126,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONFIGURATION
 //==============================================================================
-// How a client connects, secures its channel, and proves who it is.
+// how a client connects, secures its channel, and proves who it is.
 
 // 1.1    Security modes
 //------------------------------------------------------------------------------
@@ -183,17 +183,17 @@ struct dj_smtp_credentials
 // of its own: its sessions over TCP need one, and never 25.
 struct dj_smtp_client_options
 {
-    const char*                 host;                 // or a socket's path
-    unsigned int                port;                 // 0: by security mode
+    const char*                  host;                 // or a socket's path
+    unsigned int                 port;                 // 0: by security mode
     enum dj_smtp_security        security;
     const struct dj_tls_context* tls;                  // NULL: plaintext only
-    const char*                 server_name;          // NULL: host
-    const char*                 helo_domain;          // NULL: this machine
-    long                        connect_timeout_ms;
-    long                        io_timeout_ms;
-    bool                        allow_insecure_auth;  // AUTH without TLS
+    const char*                  server_name;          // NULL: host
+    const char*                  helo_domain;          // NULL: this machine
+    long                         connect_timeout_ms;
+    long                         io_timeout_ms;
+    bool                         allow_insecure_auth;  // AUTH without TLS
     enum dj_smtp_dialect         dialect;              // SMTP, or LMTP
-    bool                        local;                // `host` is a socket
+    bool                         local;                // `host` is a socket
 };
 
 // dj_smtp_client_attach_options
@@ -204,9 +204,9 @@ struct dj_smtp_client_options
 // borrowed for the call.
 struct dj_smtp_client_attach_options
 {
-    bool                secure;               // the stream is encrypted
-    const char*         helo_domain;          // NULL: hello() names one
-    bool                allow_insecure_auth;  // AUTH without TLS
+    bool                 secure;               // the stream is encrypted
+    const char*          helo_domain;          // NULL: hello() names one
+    bool                 allow_insecure_auth;  // AUTH without TLS
     enum dj_smtp_dialect dialect;              // SMTP, or LMTP
 };
 
@@ -214,7 +214,7 @@ struct dj_smtp_client_attach_options
 //==============================================================================
 // 2.  TRANSACTIONS
 //==============================================================================
-// One message: who it is from, who it is for, and what became of each.
+// one message: who it is from, who it is for, and what became of each.
 
 // 2.1    Envelope
 //------------------------------------------------------------------------------
@@ -239,7 +239,7 @@ struct dj_smtp_envelope
 // recipient.
 struct dj_smtp_recipient_status
 {
-    unsigned int         code;
+    unsigned int          code;
     struct dj_smtp_status status;
 };
 
@@ -255,12 +255,12 @@ struct dj_smtp_recipient_status
 struct dj_smtp_send_report
 {
     struct dj_smtp_recipient_status* recipients;
-    size_t                          accepted;    // recipients accepted
-    unsigned int                    data_code;   // the last final reply's
+    size_t                           accepted;    // recipients accepted
+    unsigned int                     data_code;   // the last final reply's
                                                  // code; 0 if the data was
                                                  // not sent
     struct dj_smtp_recipient_status* deliveries;  // final replies, or NULL
-    size_t                          delivered;   // recipients delivered to
+    size_t                           delivered;   // recipients delivered to
 };
 
 
@@ -308,14 +308,14 @@ struct dj_smtp_client
     struct dj_smtp_reply        reply;
     enum dj_smtp_client_state   state;
     enum dj_tls_error           tls_status;           // why TLS failed
-    bool                       owns_tcp;             // connect() opened `tcp`
-    bool                       has_tls;              // `tls` is live
-    bool                       secure;               // channel encrypted
-    bool                       allow_insecure_auth;
-    bool                       authenticated;
-    bool                       utf8;                 // SMTPUTF8 transaction
+    bool                        owns_tcp;             // connect() opened `tcp`
+    bool                        has_tls;              // `tls` is live
+    bool                        secure;               // channel encrypted
+    bool                        allow_insecure_auth;
+    bool                        authenticated;
+    bool                        utf8;                 // SMTPUTF8 transaction
     enum dj_smtp_dialect        dialect;              // SMTP, or LMTP
-    size_t                     accepted;             // RCPTs accepted in the
+    size_t                      accepted;             // RCPTs accepted in the
                                                      // open transaction
     char                       helo[D_SMTP_DOMAIN_MAX + 1u];
 };
@@ -325,11 +325,24 @@ struct dj_smtp_client
 // initialization - neither fails; NULL is ignored. Options default to
 // SMTP over TCP, STARTTLS and the D_SMTP_CLIENT_*_TIMEOUT_MS limits,
 // without a context.
+/**
+ * @brief Fills a client's options with the defaults.
+ *
+ * @note The defaults: SMTP over TCP, STARTTLS, no TLS context, the
+ *       D_SMTP_CLIENT_*_TIMEOUT_MS limits, and AUTH in the clear refused.
+ *
+ * @param[out] _options  the options; NULL is ignored.
+ */
 void
 d_smtp_client_options_init(
     struct dj_smtp_client_options* _options
 );
 
+/**
+ * @brief Makes a closed client, in SMTP's dialect.
+ *
+ * @param[out] _client  the client; NULL is ignored.
+ */
 void
 d_smtp_client_init(
     struct dj_smtp_client* _client
@@ -686,6 +699,14 @@ d_smtp_client_close(
 // d_smtp_client_tls_session - the TLS session this client made, which tells
 // what was negotiated and, after D_SMTP_ERROR_TLS, why it failed; NULL
 // before one was made, after close, or for NULL
+/**
+ * @brief Gives the TLS session a client made.
+ *
+ * @param[in] _client  the client.
+ * @return the session, borrowed: it tells what was negotiated and, after
+ *         D_SMTP_ERROR_TLS, why it failed; NULL before one was made, after
+ *         close, and for NULL.
+ */
 const struct dj_tls_session*
 d_smtp_client_tls_session(
     const struct dj_smtp_client* _client

@@ -14,11 +14,25 @@
 *   PORTABILITY:
 *   C++11, matching std.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ratio_subtract, part of re_std's <ratio>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio_subtract.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -28,8 +42,8 @@ TABLE OF CONTENTS
     --------------
 */
 
-#ifndef RE_STD_RATIO_RATIO_SUBTRACT_HPP
-#define RE_STD_RATIO_RATIO_SUBTRACT_HPP 1
+#ifndef RE_STD_RATIO_SUBTRACT_HPP
+#define RE_STD_RATIO_SUBTRACT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -37,8 +51,8 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./ratio.hpp"
-#include "./ratio_add.hpp"
+#include "./ratio.hpp"      // ratio
+#include "./ratio_add.hpp"  // ratio_add
 
 
 namespace re_std
@@ -61,4 +75,4 @@ struct ratio_subtract
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_SUBTRACT_HPP
+#endif  // RE_STD_RATIO_SUBTRACT_HPP

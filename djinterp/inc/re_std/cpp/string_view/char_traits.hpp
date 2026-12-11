@@ -27,11 +27,25 @@
 * char32_t int_type aliases (uint_least16_t / uint_least32_t). <cwchar>
 * for wchar_t's int_type (wint_t) and WEOF.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::char_traits, re_std::not_eof, re_std::lt and
+* re_std::compare, part of re_std's <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/char_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -56,14 +70,14 @@ TABLE OF CONTENTS
 
 // std
 // std (fundamental types only)
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 
 namespace re_std
 {
-//   Opened here 2026-08-25. This file previously began its
+//   opened here 2026-08-25. This file previously began its
 // namespaced content without opening re_std, so everything above
 // the first closing brace lived at GLOBAL SCOPE, and that brace
 // closed a namespace that was never opened.
@@ -139,6 +153,7 @@ namespace internal
                 {
                     return -1;
                 }
+
                 if (lt(_s2[_i], _s1[_i]))
                 {
                     return 1;
@@ -196,6 +211,7 @@ namespace internal
             {
                 return _dst;
             }
+
             if (_dst < _src)
             {
                 for (std::size_t _i = 0; _i < _count; ++_i)
@@ -210,6 +226,7 @@ namespace internal
                     assign(_dst[_i - 1], _src[_i - 1]);
                 }
             }
+
             return _dst;
         }
 
@@ -362,6 +379,7 @@ struct char_traits<char>
             {
                 return -1;
             }
+
             if (lt(_s2[_i], _s1[_i]))
             {
                 return 1;
@@ -404,11 +422,11 @@ struct char_traits<char>
 }  // re_std
 
 // std (fundamental types — wchar_t int_type / WEOF)
-#include <cwchar>
+#include <cwchar>  // wint_t, WEOF
 
 namespace re_std
 {
-//   Reopened 2026-08-25. The closing brace above exists so <cwchar> is
+//   reopened 2026-08-25. The closing brace above exists so <cwchar> is
 // included at global scope, but nothing reopened re_std afterwards,
 // leaving char_traits<wchar_t> at global scope.
 
@@ -444,7 +462,7 @@ struct char_traits<wchar_t>
 // re_std (uint_least16_t / uint_least32_t), at global scope: the header
 // opens namespace re_std itself
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../cstdint/cstdint.hpp"
+    #include "../cstdint/cstdint.hpp"  // uint_least16_t, uint_least32_t
 #endif
 
 // opened outside the C++11 gate below: the brace closing it is outside it

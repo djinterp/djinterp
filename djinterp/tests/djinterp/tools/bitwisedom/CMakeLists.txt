@@ -36,6 +36,8 @@
 # DTest's update mode, the runner's `--update`, rewrites a transcript that
 # differs, its output lines only, and fails the run, noted "updated": run a
 # cli_* test's command, as `ctest -V` prints it, with `--update` added.
+#   The model's suite is a module of DTest's C face as well, with a main of
+# its own. Both link DTest's C face, built once here as bitwisedom_dtest.
 #   The window's test, ui_smoke, is build/ui's, beside the window: it needs
 # uxoxo, which the djinterp tree does not.
 #
@@ -46,31 +48,55 @@
 #*******************************************************************************
 
 #-------------------------------------------------------------------------------
-# the checks' runner, on DTest's C face
+# DTest's C face, once, for the checks' runner and the model's suite
 #-------------------------------------------------------------------------------
 # DTest's C face and what it calls beyond the runtime's portable forms and
 # filesys, which the kit links, are the lists DTest keeps beside its library
-# (test_sources.cmake); the runner is C at djinterp's floor
+# (test_sources.cmake); they are C at djinterp's floor
 include("${DJINTERP_ROOT}/build/cmake/djinterp/test_sources.cmake")
 find_package(Threads)
 
-add_executable(bitwisedom_checks
-    checks.c
-    checks_builds.c
-    checks_cli.c
-    checks_runner.c
+add_library(bitwisedom_dtest STATIC
     ${DJINTERP_C_TEST_SOURCES}
     ${DJINTERP_C_TEST_REACHED_SOURCES})
-bitwisedom_output(bitwisedom_checks)
-target_link_libraries(bitwisedom_checks PRIVATE djinterp::headers djinterp::cli)
-set_target_properties(bitwisedom_checks PROPERTIES
+bitwisedom_output(bitwisedom_dtest)
+target_link_libraries(bitwisedom_dtest PUBLIC djinterp::headers djinterp::cli)
+set_target_properties(bitwisedom_dtest PROPERTIES
     C_STANDARD          99
     C_STANDARD_REQUIRED ON
     C_EXTENSIONS        OFF)
 
 if(Threads_FOUND)
-    target_link_libraries(bitwisedom_checks PRIVATE Threads::Threads)
+    target_link_libraries(bitwisedom_dtest PUBLIC Threads::Threads)
 endif()
+
+if(MSVC)
+    target_compile_options(bitwisedom_dtest PRIVATE /utf-8)
+else()
+    target_compile_options(bitwisedom_dtest PRIVATE
+                           -Wall -Wextra -pedantic -Werror=undef)
+
+    if(UNIX AND NOT APPLE)
+        target_compile_definitions(bitwisedom_dtest PUBLIC
+                                   _XOPEN_SOURCE=700)
+    endif()
+endif()
+
+
+#-------------------------------------------------------------------------------
+# the checks' runner, on DTest's C face
+#-------------------------------------------------------------------------------
+add_executable(bitwisedom_checks
+    checks.c
+    checks_builds.c
+    checks_cli.c
+    checks_runner.c)
+bitwisedom_output(bitwisedom_checks)
+target_link_libraries(bitwisedom_checks PRIVATE bitwisedom_dtest)
+set_target_properties(bitwisedom_checks PROPERTIES
+    C_STANDARD          99
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS        OFF)
 
 if(MSVC)
     target_compile_options(bitwisedom_checks PRIVATE /utf-8)
@@ -81,11 +107,6 @@ if(MSVC)
 else()
     target_compile_options(bitwisedom_checks PRIVATE
                            -Wall -Wextra -pedantic -Werror=undef)
-
-    if(UNIX AND NOT APPLE)
-        target_compile_definitions(bitwisedom_checks PRIVATE
-                                   _XOPEN_SOURCE=700)
-    endif()
 endif()
 
 
@@ -106,14 +127,19 @@ foreach(_level 17 20 23)
 
     add_executable(bitwisedom_model_tests_${_level} model_tests.cpp)
     bitwisedom_output(bitwisedom_model_tests_${_level})
-    target_link_libraries(bitwisedom_model_tests_${_level} PRIVATE ${_core})
+    target_link_libraries(bitwisedom_model_tests_${_level} PRIVATE
+                          ${_core}
+                          bitwisedom_dtest)
     bitwisedom_apply_compiler_defaults(bitwisedom_model_tests_${_level}
                                       OWN CXX_STANDARD ${_level})
 
+    # every section passed, and as many as the suite has: a section that
+    # stopped being compiled fails the run, not shrinks it
     add_test(NAME model_c++${_level}
              COMMAND bitwisedom_model_tests_${_level})
     set_tests_properties(model_c++${_level} PROPERTIES
-        PASS_REGULAR_EXPRESSION "passed: 42   failed: 0")
+        PASS_REGULAR_EXPRESSION
+            "tests: +42 \\(42 passed, 0 failed, 0 skipped\\)")
 endforeach()
 
 
@@ -280,10 +306,10 @@ endforeach()
 #-------------------------------------------------------------------------------
 # the large examples, there and back
 #-------------------------------------------------------------------------------
-# Each file in the resource examples/large folder, and each test sheet, is a bitfield as
-# bitwis(e)dom writes one, so read and written back it is the same bytes:
-# nothing of it is lost on the way in, and the script that made it lays it
-# out as the writer does.
+# Each file in the resource examples/large folder, and each test sheet, is a
+# bitfield as bitwis(e)dom writes one, so read and written back it is the
+# same bytes: nothing of it is lost on the way in, and the script that made
+# it lays it out as the writer does.
 file(GLOB _large_files "${BITWISEDOM_EXAMPLES_DIR}/large/*.bitfield.json")
 
 foreach(_file ${_large_files} ${_test_sheets})

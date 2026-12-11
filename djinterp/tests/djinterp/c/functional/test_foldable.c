@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                       test_foldable.c
+* djinterp [functional]                                          test_foldable.c
 *
 *   Conformance for the tier 3 Foldable and Alternative interfaces over the
 * maybe and result carriers: one monoid folds every carrier, a width mismatch

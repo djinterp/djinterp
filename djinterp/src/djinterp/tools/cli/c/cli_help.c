@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 cli_help.c
+* djinterp [tools]                                                    cli_help.c
 *
 * A program's description as JSON, declared in cli_help.h: the writer, then
 * the description, from the program's parser and its registry.
@@ -12,11 +12,11 @@
 * path:      /src/djinterp/tools/cli/c/cli_help.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.11.22
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // corresponding header
 // std
-#include <math.h>    // isfinite
+#include <math.h>     // isfinite
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdio.h>    // snprintf
@@ -28,7 +28,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // dj_arg_parser
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_validator.h"  // choices
-#include "./cli_internal.h"  // d_cli_internal_exit_meanings
+#include "./cli_internal.h"  // dj_cli_internal_exit_meanings
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
@@ -639,7 +639,7 @@ d_cli_json_real(
 
 /*
 d_cli_json_bool
-  A truth value, as `true` or `false`.
+  d_internal_cli_json_value's check, then the literal and its length.
 */
 void
 d_cli_json_bool(
@@ -660,7 +660,7 @@ d_cli_json_bool(
 
 /*
 d_cli_json_null
-  `null`.
+  d_internal_cli_json_value's check, then the literal.
 */
 void
 d_cli_json_null(
@@ -1781,6 +1781,84 @@ d_internal_cli_help_setting(
     return;
 }
 
+/**
+ * @brief Writes each setting the program reads: the root's first, then each
+ *        djin's, in the order the registry lists them.
+ *
+ * @param[in,out] _json  the writer, inside `settings`'s array.
+ * @param[in]     _own   the program's own prefix; empty for none.
+ */
+static
+void
+d_internal_cli_help_each_setting(
+    struct dj_cli_json* _json,
+    const char*         _own
+)
+{
+    struct dj_option_env_registry* const registry =
+        d_option_env_registry();
+    const struct dj_option_env* const    root     =
+        d_option_env_registry_frame(registry);
+    const uint32_t                       count    =
+        d_option_env_registry_count(registry);
+
+    // each of the root's settings
+    for (uint32_t k = 0u;
+         ( (root != NULL) &&
+           (k < root->var_count) );
+         ++k)
+    {
+        d_internal_cli_help_setting(_json,
+                                    root->vars[k],
+                                    NULL,
+                                    _own);
+    }
+
+    // then each djin's frame
+    for (uint32_t i = 0u; i < count; ++i)
+    {
+        const struct dj_option_env* const frame =
+            d_option_env_registry_at(registry,
+                                     i);
+
+        // each of its settings
+        for (uint32_t k = 0u;
+             ( (frame != NULL)       &&
+               (frame->name != NULL) &&
+               (k < frame->var_count) );
+             ++k)
+        {
+            d_internal_cli_help_setting(_json,
+                                        frame->vars[k],
+                                        frame->name,
+                                        _own);
+        }
+    }
+
+    return;
+}
+
+#else
+
+/**
+ * @brief Writes no setting: there is no option core.
+ *
+ * @param[in,out] _json  unused.
+ * @param[in]     _own   unused.
+ */
+static
+void
+d_internal_cli_help_each_setting(
+    struct dj_cli_json* _json,
+    const char*         _own
+)
+{
+    (void)_json;
+    (void)_own;
+
+    return;
+}
+
 #endif  // RE_STD_HAS_INT64
 
 /**
@@ -1802,59 +1880,14 @@ d_internal_cli_help_settings(
     d_cli_json_member(_json,
                       "settings");
     d_cli_json_array(_json);
-
-#if RE_STD_HAS_INT64
-    {
-        struct dj_option_env_registry* const registry =
-            d_option_env_registry();
-        const struct dj_option_env* const    root     =
-            d_option_env_registry_frame(registry);
-        const uint32_t                       count    =
-            d_option_env_registry_count(registry);
-
-        // each of the root's settings
-        for (uint32_t k = 0u;
-             ( (root != NULL) &&
-               (k < root->var_count) );
-             ++k)
-        {
-            d_internal_cli_help_setting(_json,
-                                        root->vars[k],
-                                        NULL,
-                                        _own);
-        }
-
-        // then each djin's frame
-        for (uint32_t i = 0u; i < count; ++i)
-        {
-            const struct dj_option_env* const frame =
-                d_option_env_registry_at(registry,
-                                         i);
-
-            // each of its settings
-            for (uint32_t k = 0u;
-                 ( (frame != NULL)       &&
-                   (frame->name != NULL) &&
-                   (k < frame->var_count) );
-                 ++k)
-            {
-                d_internal_cli_help_setting(_json,
-                                            frame->vars[k],
-                                            frame->name,
-                                            _own);
-            }
-        }
-    }
-#else
-    (void)_own;
-#endif
-
+    d_internal_cli_help_each_setting(_json,
+                                     _own);
     d_cli_json_end(_json);
 
     return;
 }
 
-// d_internal_cli_help_read
+// dj_internal_cli_help_read
 //   constant: the variables the kit reads besides the settings', each with
 // the system it is read on, NULL for every one, and what it does.
 static const struct
@@ -1862,7 +1895,7 @@ static const struct
     const char* name;
     const char* system;
     const char* summary;
-} d_internal_cli_help_read[] =
+} dj_internal_cli_help_read[] =
 {
     { "NO_COLOR", NULL,
       "set and not empty: no colour, unless --color=always asks for it" },
@@ -1901,22 +1934,22 @@ d_internal_cli_help_variables(
 
     // each variable the kit reads
     for (size_t i = 0u;
-         i < sizeof(d_internal_cli_help_read) /
-             sizeof(d_internal_cli_help_read[0]);
+         i < sizeof(dj_internal_cli_help_read) /
+             sizeof(dj_internal_cli_help_read[0]);
          ++i)
     {
         d_cli_json_object(_json);
         d_cli_json_member(_json,
                           "name");
         d_cli_json_string(_json,
-                          d_internal_cli_help_read[i].name);
+                          dj_internal_cli_help_read[i].name);
         d_internal_cli_help_text(_json,
                                  "system",
-                                 d_internal_cli_help_read[i].system);
+                                 dj_internal_cli_help_read[i].system);
         d_cli_json_member(_json,
                           "summary");
         d_cli_json_string(_json,
-                          d_internal_cli_help_read[i].summary);
+                          dj_internal_cli_help_read[i].summary);
         d_cli_json_end(_json);
     }
 
@@ -1975,7 +2008,7 @@ d_internal_cli_help_tail(
         d_cli_json_member(_json,
                           "meaning");
         d_cli_json_string(_json,
-                          d_cli_internal_exit_meanings[i]);
+                          dj_cli_internal_exit_meanings[i]);
         d_cli_json_end(_json);
     }
 

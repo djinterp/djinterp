@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                                        kv.h
+* djinterp [meta]                                                           kv.h
 *
 * Reading and writing a datum at an offset and a width the caller supplies,
 * without the alignment, aliasing, endian, sign-extension and overflow faults
@@ -167,6 +167,7 @@ TABLE OF CONTENTS
 #include "../../../re_std/c/cstdint/dstdint.h"  // int8_t, int16_t, int32_t,
                                                 // int64_t, uint8_t, uint16_t,
                                                 // uint32_t, uint64_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

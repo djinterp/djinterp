@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                  drepair.h
+* djinterp [tools]                                                     drepair.h
 *
 * Repairs a rule states for its own findings.
 *   A rule whose every match is a finding declares `violation`. That names no
@@ -38,11 +38,30 @@
 * find. This is the edit collection dedit.h says its single-line path would
 * one day need.
 *
+* HOW TO USE
+* ----------
+*   A plan is kept per file: each failed rule that states a repair is noted, and
+* the plan is applied once, from the file's last line up:
+*     struct dj_repair_plan plan;
+*     d_repair_plan_init(&plan);
+*     d_repair_plan_note(&plan, sheet, tree, node, rule);   // per finding
+*     n = d_repair_plan_apply(&plan, path, touched, count, &refused);
+*     d_repair_plan_free(&plan);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time; each rule's `repair`
+* declaration says what is done.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/drepair.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -156,8 +175,8 @@ struct dj_repair_edit
 struct dj_repair_plan
 {
     struct dj_repair_edit* edits;
-    size_t                count;
-    size_t                capacity;
+    size_t                 count;
+    size_t                 capacity;
 };
 
 
@@ -169,13 +188,33 @@ struct dj_repair_plan
 //------------------------------------------------------------------------------
 // a plan starts empty, is cleared between files and keeps its storage until
 // freed; none of the three can fail
-void d_repair_plan_init(
+/**
+ * @brief Starts a plan empty, with no storage yet.
+ *
+ * @param[out] _plan  the plan.
+ */
+void
+d_repair_plan_init(
     struct dj_repair_plan* _plan
 );
-void d_repair_plan_clear(
+
+/**
+ * @brief Forgets a plan's edits and keeps its storage for the next file.
+ *
+ * @param[in,out] _plan  the plan.
+ */
+void
+d_repair_plan_clear(
     struct dj_repair_plan* _plan
 );
-void d_repair_plan_free(
+
+/**
+ * @brief Releases a plan's storage; the plan is empty again and may be reused.
+ *
+ * @param[in,out] _plan  the plan.
+ */
+void
+d_repair_plan_free(
     struct dj_repair_plan* _plan
 );
 
@@ -192,13 +231,15 @@ void d_repair_plan_free(
  * @return `true` if an edit was noted; `false` if the rule states no repair,
  *         the repair does not apply to this node, or memory ran out.
  */
-bool d_repair_plan_note(
+bool
+d_repair_plan_note(
     struct dj_repair_plan*     _plan,
     const struct dj_dss_sheet* _sheet,
     struct dj_node_tree*       _tree,
     uint32_t                   _node,
     const struct dj_dss_rule*  _rule
 );
+
 /**
  * @brief Reports whether a rule says how its findings are repaired.
  *
@@ -212,7 +253,8 @@ bool d_repair_plan_note(
  * @return `true` if the rule carries a `repair` declaration with a value,
  *         `false` otherwise.
  */
-bool d_repair_stated(
+bool
+d_repair_stated(
     const struct dj_dss_sheet* _sheet,
     const struct dj_dss_rule*  _rule
 );
@@ -236,7 +278,8 @@ bool d_repair_stated(
  * @return the number of lines added, removed or rewritten.
  * @post Every node measured from `_path` before the call is stale.
  */
-size_t d_repair_plan_apply(
+size_t
+d_repair_plan_apply(
     struct dj_repair_plan* _plan,
     const char*            _path,
     const uint32_t*        _touched,

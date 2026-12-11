@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                                    carrier_tests_type.cpp
+* djinterp [meta]                                         carrier_tests_type.cpp
 *
 *
 * path:      /tests/djinterp/cpp/meta/carrier_tests_type.cpp

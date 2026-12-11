@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                          pipeline_tests_factory.cpp
+* djinterp [functional]                               pipeline_tests_factory.cpp
 *
 * Convenience factory tests (section II):
 *   test_factory - the free pipeline_from(container) and

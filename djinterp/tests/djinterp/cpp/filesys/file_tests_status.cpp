@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                  file_tests_status.cpp
+* djinterp [filesys]                                       file_tests_status.cpp
 *
 *   III. FILE_STATUS (file_stat.hpp) - one stat, then as many questions as you
 * like, every answer describing the same snapshot.

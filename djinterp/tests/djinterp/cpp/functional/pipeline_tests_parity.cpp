@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                           pipeline_tests_parity.cpp
+* djinterp [functional]                                pipeline_tests_parity.cpp
 *
 * Parity tests: the C++ face against the C kernel.
 *   test_parity_c_kernel - the same chains of map, filter, take, skip, fold

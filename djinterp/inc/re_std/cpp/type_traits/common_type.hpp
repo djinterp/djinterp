@@ -42,11 +42,25 @@
 *   DEPENDENCIES:
 *   decay, remove_reference, is_same, void_t, re_std::declval.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::common_type and re_std::common_type_t, part
+* of re_std's <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/common_type.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_COMMON_TYPE_HPP
@@ -58,11 +72,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./decay.hpp"
-#include "./remove_reference.hpp"
-#include "./is_same.hpp"
-#include "./void_t.hpp"
-#include "../utility/declval.hpp"
+#include "./decay.hpp"             // decay
+#include "./remove_reference.hpp"  // remove_reference
+#include "./is_same.hpp"           // is_same
+#include "./void_t.hpp"            // void_t
+#include "../utility/declval.hpp"  // declval
 
 
 namespace re_std

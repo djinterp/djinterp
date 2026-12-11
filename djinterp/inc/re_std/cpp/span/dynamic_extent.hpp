@@ -6,11 +6,25 @@
 * re_std::span, selecting the run-time-sized (rather than fixed-extent)
 * specialization. Equal to (size_t)-1, matching std::dynamic_extent.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::dynamic_extent, part of re_std's <span>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/dynamic_extent.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_DYNAMIC_EXTENT_HPP
@@ -30,12 +44,12 @@ namespace re_std
 
     // dynamic_extent
     //   constant: size_t sentinel marking a span whose size is tracked at
-    //   run time. Defined as (size_t)-1 to avoid a <limits> dependency;
-    //   identical in value to std::numeric_limits<size_t>::max(). On
-    //   C++17+ it is an inline variable (ODR-safe, external linkage,
-    //   matching std); on C++11/14 it is a plain constexpr namespace-scope
-    //   constant (internal linkage), which is sufficient since it is only
-    //   ever consumed by value as a template argument or in comparisons.
+    // run time. Defined as (size_t)-1 to avoid a <limits> dependency;
+    // identical in value to std::numeric_limits<size_t>::max(). On
+    // C++17+ it is an inline variable (ODR-safe, external linkage,
+    // matching std); on C++11/14 it is a plain constexpr namespace-scope
+    // constant (internal linkage), which is sufficient since it is only
+    // ever consumed by value as a template argument or in comparisons.
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
     inline constexpr std::size_t dynamic_extent = static_cast<std::size_t>(-1);
 #else

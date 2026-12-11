@@ -21,11 +21,24 @@
 *   PORTABILITY:
 *   Requires variadic templates and rvalue references (C++11+).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_cat, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_cat.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -37,8 +50,8 @@ TABLE OF CONTENTS
     ---------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_CAT_HPP
-#define RE_STD_TUPLE_TUPLE_CAT_HPP 1
+#ifndef RE_STD_TUPLE_CAT_HPP
+#define RE_STD_TUPLE_CAT_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -47,16 +60,16 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "../utility/integer_sequence.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "./tuple_size.hpp"
-#include "./tuple_element.hpp"
-#include "./tuple_get.hpp"
-#include "../type_traits/decay.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "./tuple.hpp"                           // tuple
+#include "../utility/integer_sequence.hpp"       // index_sequence
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "./tuple_size.hpp"                      // tuple_size
+#include "./tuple_element.hpp"                   // tuple_element
+#include "./tuple_get.hpp"                       // get
+#include "../type_traits/decay.hpp"              // decay
+#include "../type_traits/remove_reference.hpp"   // remove_reference
 
 namespace re_std
 {
@@ -65,7 +78,7 @@ namespace re_std
 //==============================================================================
 // 1.  INTERNAL HELPERS
 //==============================================================================
-// The private index_seq / make_index_seq pair that used to live here has
+// the private index_seq / make_index_seq pair that used to live here has
 // been retired in favour of re_std::index_sequence and
 // re_std::make_index_sequence from <utility> (completed 2026-08-25).
 // The public versions are linear-depth rather than the O(N) recursion
@@ -148,12 +161,11 @@ auto
 tuple_cat(
     A&& _a
 )
-    -> decltype(
-        internal::build_indexed_tuple(
-            static_cast<A&&>(_a),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<A>::type>::value
-            >()))
+    -> decltype(internal::build_indexed_tuple(
+                    static_cast<A&&>(_a),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<A>::type>::value
+                    >()))
 {
     return internal::build_indexed_tuple(
         static_cast<A&&>(_a),
@@ -172,16 +184,15 @@ tuple_cat(
     A&& _a,
     B&& _b
 )
-    -> decltype(
-        internal::tuple_cat_impl_2(
-            static_cast<A&&>(_a),
-            static_cast<B&&>(_b),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<A>::type>::value
-            >(),
-            re_std::make_index_sequence<
-                tuple_size<typename remove_reference<B>::type>::value
-            >()))
+    -> decltype(internal::tuple_cat_impl_2(
+                    static_cast<A&&>(_a),
+                    static_cast<B&&>(_b),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<A>::type>::value
+                    >(),
+                    re_std::make_index_sequence<
+                        tuple_size<typename remove_reference<B>::type>::value
+                    >()))
 {
     return internal::tuple_cat_impl_2(
         static_cast<A&&>(_a),
@@ -220,22 +231,19 @@ tuple_cat(
     C&&        _c,
     Rest&&...  _rest
 )
-    -> decltype(
-        tuple_cat(
-            tuple_cat(static_cast<A&&>(_a),
-                      static_cast<B&&>(_b)),
-            static_cast<C&&>(_c),
-            static_cast<Rest&&>(_rest)...))
+    -> decltype(tuple_cat(tuple_cat(static_cast<A&&>(_a),
+                                    static_cast<B&&>(_b)),
+                          static_cast<C&&>(_c),
+                          static_cast<Rest&&>(_rest)...))
 {
-    return tuple_cat(
-        tuple_cat(static_cast<A&&>(_a),
-                  static_cast<B&&>(_b)),
-        static_cast<C&&>(_c),
-        static_cast<Rest&&>(_rest)...);
+    return tuple_cat(tuple_cat(static_cast<A&&>(_a),
+                               static_cast<B&&>(_b)),
+                     static_cast<C&&>(_c),
+                     static_cast<Rest&&>(_rest)...);
 }
 
 }  // re_std
 
 #endif  // variadic templates && rvalue references
 
-#endif  // RE_STD_TUPLE_TUPLE_CAT_HPP
+#endif  // RE_STD_TUPLE_CAT_HPP

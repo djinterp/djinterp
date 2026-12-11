@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             starttls_tests.c
+* djinterp [net]                                                starttls_tests.c
 *
 * The section of net's STARTTLS suite, in DTest's C face: every test, in
 * the order run, each a test of its own in module starttls. A watchdog
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/starttls/starttls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./starttls_tests.h"  // the suite
 // djinterp
@@ -85,11 +85,15 @@ static const struct dj_tests_starttls_case D_TESTS_STARTTLS_OPENSSL_CASES[] =
       d_tests_starttls_openssl_client_cert }
 };
 
-/*
-d_tests_starttls_run_cases
-  Runs the `_count` tests of `_cases` in order, each in a test of its own.
-True if every one passed.
-*/
+/**
+ * @brief Runs the `_count` tests of `_cases` in order, each in a test of its
+ *        own.
+ *
+ * @param[in]     _cases  the tests.
+ * @param[in]     _count  how many.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every one passed; false otherwise.
+ */
 static
 bool
 d_tests_starttls_run_cases(

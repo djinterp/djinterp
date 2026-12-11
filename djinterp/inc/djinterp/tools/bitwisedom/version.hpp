@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                              version.hpp
+* djinterp [tools]                                                   version.hpp
 *
 * The version every part of bitwisedom is built at.
 *   One string, so that `bitwisedom --version` and the window's module agree:

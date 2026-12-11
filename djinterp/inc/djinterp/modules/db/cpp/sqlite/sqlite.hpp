@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                                  sqlite.hpp
+* djinterp [db]                                                       sqlite.hpp
 *
 * djinterp SQLite connection module:
 *   The SQLite connection, sqlite_connection, over the SQLite layer's C++
@@ -144,6 +144,7 @@ TABLE OF CONTENTS
 #include "../database_connection.hpp"            // database_connection
 #include "../database_statement.hpp"             // prepared_statement,
                                                  // failure_kind
+
 
 NS_DJINTERP
 NS_DB

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                  t_expr_face_matrices.hpp
+* djinterp [math]                                       t_expr_face_matrices.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * section 11's first third: the matrix kind, its storage, and the literals. The

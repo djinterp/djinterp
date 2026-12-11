@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                dvalue_tests_containers.c
+* djinterp [utility]                                   dvalue_tests_containers.c
 *
 * The dvalue suite's lists and tables: growth, order, removal, and walks over
 * a table that changes under them.

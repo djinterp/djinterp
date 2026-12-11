@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          smtp_tests_reader.c
+* djinterp [net]                                             smtp_tests_reader.c
 *
 * djinterp SMTP kernel tests - the line reader.
 *   Tests of smtp_reader.c over net_tests_peer.h's scripted peer:
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/smtp/smtp_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./smtp_tests.h"  // the suite
 // djinterp
@@ -24,10 +24,14 @@
 #include <string.h>   // memcpy, memset, strcmp, strlen, strspn
 
 
-/*
-d_tests_smtp_line_is
-  Reads one line, which must come back as `_status` holding `_expected`.
-*/
+/**
+ * @brief Reads one line, which must come back as `_status` holding `_expected`.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[in]     _status    the status expected.
+ * @param[in]     _expected  the line expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_line_is(
@@ -36,8 +40,8 @@ d_tests_smtp_line_is(
     const char*            _expected
 )
 {
-    char                    line[16] = { 0 };
-    size_t                  length   = 99u;
+    char                     line[16] = { 0 };
+    size_t                   length   = 99u;
     const enum dj_smtp_error read     = d_smtp_reader_line(_reader,
                                                            line,
                                                            sizeof(line),
@@ -49,13 +53,16 @@ d_tests_smtp_line_is(
                      _expected) == 0) );
 }
 
-/*
-d_tests_smtp_reader_ends
-  Whether a reader at its peer's last line, unfinished, gives up what it
-holds of it as CLOSED, then reads only CLOSED, with no cause; and whether,
-started again over `_connection`, it has forgotten the last line's
-terminator and holds nothing.
-*/
+/**
+ * @brief Whether a reader at its peer's last line, unfinished, gives up what it
+ *        holds of it as CLOSED, then reads only CLOSED, with no cause; and
+ *        whether, started again over `_connection`, it has forgotten the last
+ *        line's terminator and holds nothing.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_smtp_reader_ends(
@@ -97,12 +104,12 @@ d_tests_smtp_reader_lines(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "dj_smtp_reader (lines)";
+    const char* const         TEST   = "dj_smtp_reader (lines)";
     struct dj_tests_net_peer* peer   = d_tests_smtp_peer("220 a\r\n250-b\n"
-                                                        "250 c\r\n\r\n"
-                                                        "partial");
+                                                         "250 c\r\n\r\n"
+                                                         "partial");
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     result = true;
+    bool                      result = true;
 
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
@@ -157,18 +164,22 @@ d_tests_smtp_reader_lines(
     return result;
 }
 
-/*
-d_tests_smtp_edge
-  A peer whose first turn is a line of `_count` 'a's and a CR, exactly the
-reader's buffer, and whose second is the LF that ends it and one more line.
-*/
+/**
+ * @brief A peer whose first turn is a line of `_count` 'a's and a CR, exactly
+ *        the reader's buffer, and whose second is the LF that ends it and one
+ *        more line.
+ *
+ * @param[in] _count  how many 'a's.
+ * @return the peer, for d_tests_net_peer_free; NULL when it cannot be made.
+ */
 static
 struct dj_tests_net_peer*
 d_tests_smtp_edge(
     size_t _count
 )
 {
-    static unsigned char     bytes[D_SMTP_READER_BUFFER] = { 0 };
+    static unsigned char bytes[D_SMTP_READER_BUFFER] = { 0 };
+
     struct dj_tests_net_peer* peer = d_tests_net_peer_new();
 
     memset(bytes,
@@ -193,11 +204,15 @@ d_tests_smtp_edge(
     return peer;
 }
 
-/*
-d_tests_smtp_edge_line
-  Reads the edge peer's long line into `_capacity` bytes: its status, its
-length, and whether the line after it is still found.
-*/
+/**
+ * @brief Reads the edge peer's long line into `_capacity` bytes: its status,
+ *        its length, and whether the line after it is still found.
+ *
+ * @param[in] _capacity  the size of the line read into.
+ * @param[in] _status    the status expected.
+ * @param[in] _length    the length expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_edge_line(
@@ -206,13 +221,15 @@ d_tests_smtp_edge_line(
     size_t             _length
 )
 {
-    static char              line[D_SMTP_READER_BUFFER + 8u] = { 0 };
-    struct dj_tests_net_peer* peer   = d_tests_smtp_edge(
-                                          D_SMTP_READER_BUFFER - 1u);
-    struct dj_smtp_reader     reader = { .connection = NULL };
-    size_t                   length = 0;
-    bool                     held   = false;
+    static char line[D_SMTP_READER_BUFFER + 8u] = { 0 };
 
+    struct dj_tests_net_peer* peer   = d_tests_smtp_edge(
+                                           D_SMTP_READER_BUFFER - 1u);
+    struct dj_smtp_reader     reader = { .connection = NULL };
+    size_t                    length = 0;
+    bool                      held   = false;
+
+    // the reader runs only over a peer made
     if (peer)
     {
         d_smtp_reader_init(&reader,
@@ -234,13 +251,17 @@ d_tests_smtp_edge_line(
     return held;
 }
 
-/*
-d_tests_smtp_spilled_line
-  Reads a line of 6000 'b's - said in two turns, the first filling the
-reader's buffer - into `_capacity` bytes of the heap, which hold no more:
-its status, its length, whether what was kept is all 'b's, and whether the
-line after it is still found.
-*/
+/**
+ * @brief Reads a line of 6000 'b's - said in two turns, the first filling the
+ *        reader's buffer - into `_capacity` bytes of the heap, which hold no
+ *        more: its status, its length, whether what was kept is all 'b's, and
+ *        whether the line after it is still found.
+ *
+ * @param[in] _capacity  the size of the line read into.
+ * @param[in] _status    the status expected.
+ * @param[in] _length    the length expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_spilled_line(
@@ -249,13 +270,14 @@ d_tests_smtp_spilled_line(
     size_t             _length
 )
 {
-    static char              bytes[D_SMTP_READER_BUFFER] = { 0 };
-    static char              rest[1909u]                 = { 0 };
+    static char bytes[D_SMTP_READER_BUFFER] = { 0 };
+    static char rest[1909u]                 = { 0 };
+
     struct dj_tests_net_peer* peer   = d_tests_net_peer_new();
-    char* const              line   = malloc(_capacity);
+    char* const               line   = malloc(_capacity);
     struct dj_smtp_reader     reader = { .connection = NULL };
-    size_t                   length = 0;
-    bool                     whole  = false;
+    size_t                    length = 0;
+    bool                      whole  = false;
 
     memset(bytes,
            'b',
@@ -321,16 +343,17 @@ d_tests_smtp_reader_limits(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "dj_smtp_reader (limits)";
+    const char* const         TEST       = "dj_smtp_reader (limits)";
     struct dj_tests_net_peer* peer       = d_tests_smtp_peer(
-                                              "0123456789\r\nok\r\n"
-                                              "a\rb\r\n");
+                                               "0123456789\r\nok\r\n"
+                                               "a\rb\r\n");
     struct dj_smtp_reader     reader     = { .connection = NULL };
-    char                     line[8]    = { 0 };
-    size_t                   length     = 0;
-    bool                     long_lines = false;
-    bool                     result     = true;
+    char                      line[8]    = { 0 };
+    size_t                    length     = 0;
+    bool                      long_lines = false;
+    bool                      result     = true;
 
+    // the reader runs only over a peer made
     if (peer)
     {
         d_smtp_reader_init(&reader,
@@ -385,12 +408,15 @@ d_tests_smtp_reader_limits(
     return result;
 }
 
-/*
-d_tests_smtp_reader_refusals
-  Every argument the reader refuses, and the queries on NULL. A reader
-without a connection refuses to read, and keeps no cause: nothing failed
-beneath it.
-*/
+/**
+ * @brief Every argument the reader refuses, and the queries on NULL.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when every check held; false otherwise.
+ *
+ * A reader without a connection refuses to read, and keeps no cause: nothing
+ * failed beneath it.
+ */
 static
 bool
 d_tests_smtp_reader_refusals(
@@ -398,8 +424,8 @@ d_tests_smtp_reader_refusals(
 )
 {
     struct dj_smtp_reader unbound = { .connection = NULL };
-    char                 line[8] = { 0 };
-    size_t               length  = 0;
+    char                  line[8] = { 0 };
+    size_t                length  = 0;
 
     d_smtp_reader_init(&unbound,
                        NULL);
@@ -429,13 +455,19 @@ d_tests_smtp_reader_refusals(
              (d_smtp_reader_pending(NULL) == 0u) );
 }
 
-/*
-d_tests_smtp_reader_cause
-  A reader over a peer that says `_script` and then stalls - or, with
-`_lies`, claims more than each read had room for - must fail its first
-read with `_status`, giving up `_held` and holding nothing more, and keep
-`_cause` until it starts again.
-*/
+/**
+ * @brief A reader over a peer that says `_script` and then stalls - or, with
+ *        `_lies`, claims more than each read had room for - must fail its first
+ *        read with `_status`, giving up `_held` and holding nothing more, and
+ *        keep `_cause` until it starts again.
+ *
+ * @param[in] _script  what the peer says.
+ * @param[in] _lies    whether the peer claims more than each read had room for.
+ * @param[in] _status  the status expected.
+ * @param[in] _held    the text expected to be held.
+ * @param[in] _cause   the connection's error expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_smtp_reader_cause(
@@ -448,7 +480,7 @@ d_tests_smtp_reader_cause(
 {
     struct dj_tests_net_peer* peer   = d_tests_net_peer_new();
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     failed = false;
+    bool                      failed = false;
 
     if ( (peer) &&
          (d_tests_net_peer_say(peer,
@@ -492,11 +524,11 @@ d_tests_smtp_reader_failures(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "dj_smtp_reader (failures)";
+    const char* const         TEST   = "dj_smtp_reader (failures)";
     struct dj_tests_net_peer* peer   = d_tests_smtp_peer("a\r\nb\r\n");
     struct dj_smtp_reader     reader = { .connection = NULL };
-    bool                     kept   = false;
-    bool                     result = true;
+    bool                      kept   = false;
+    bool                      result = true;
 
     if (peer)
     {

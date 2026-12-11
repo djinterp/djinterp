@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                        sequence_tests_subsequence.cpp
+* djinterp [paradigm]                             sequence_tests_subsequence.cpp
 *
 *   Subsequence extraction: sub, head and tail. All three return a NEW sequence
 * (head and tail are defined in terms of sub, which copies out of the source's

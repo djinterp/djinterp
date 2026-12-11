@@ -15,11 +15,25 @@
 *   Introduced in C++23. re_std back-ports to C++11+ via the existing
 * compiler intrinsics, which all major compilers have shipped for years.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unreachable, part of re_std's <utility>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/unreachable.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_UNREACHABLE_HPP
@@ -40,10 +54,10 @@ namespace re_std
 
 // unreachable
 //   function: marks a code path as unreachable. [[noreturn]] hints
-//   the compiler that control does not return; the body actually
-//   invokes the platform's "unreachable" intrinsic to produce the
-//   same optimisation hint at the IR level. On unknown compilers,
-//   falls back to an infinite loop.
+// the compiler that control does not return; the body actually
+// invokes the platform's "unreachable" intrinsic to produce the
+// same optimisation hint at the IR level. On unknown compilers,
+// falls back to an infinite loop.
 [[noreturn]] inline void unreachable() noexcept
 {
     #if defined(RE_STD_COMPILER_GCC) \
@@ -53,7 +67,7 @@ namespace re_std
     #elif defined(RE_STD_COMPILER_MSVC)
         __assume(0);
     #else
-        // Fallback: infinite loop. Satisfies [[noreturn]] without
+        // fallback: infinite loop. Satisfies [[noreturn]] without
         // hitting fall-off-end UB.
         for ( ; ; ) {}
     #endif

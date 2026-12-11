@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                   env_curl.h
+* djinterp [env]                                                      env_curl.h
 *
 * djinterp libcurl environment detection.
 *   The single home for all compile-time detection tied to cURL / libcurl,
@@ -199,7 +199,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 3.  VERSION-GATED API SURFACE
 //==============================================================================
-// The notable additive C APIs, each keyed to the release that introduced it.
+// the notable additive C APIs, each keyed to the release that introduced it.
 // They are reliable at compile time, since an installed header of a given
 // version declares the symbol, but say nothing about runtime success.
 

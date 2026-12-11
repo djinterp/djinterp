@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 smtp_tests.c
+* djinterp [net]                                                    smtp_tests.c
 *
 * The section of net's SMTP suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module smtp, between the TLS

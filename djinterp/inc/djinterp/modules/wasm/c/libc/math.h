@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                      math.h
+* djinterp [wasm]                                                         math.h
 *
 * What IEEE 754 itself defines exactly (sqrt, floor, ceil, trunc, fabs,
 * and fmod, the exact remainder) and the classifying macros. Nothing

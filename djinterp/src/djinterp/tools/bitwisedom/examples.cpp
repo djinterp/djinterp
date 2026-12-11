@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             examples.cpp
+* djinterp [tools]                                                  examples.cpp
 *
 * Twenty-one sheets that show what a sheet can hold.
 *   uart_cr is a control register: flags, ranges with named values,
@@ -31,18 +31,20 @@
 * path:      /src/djinterp/tools/bitwisedom/examples.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.07
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/examples.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
 #include <cstddef>      // std::size_t
+#include <string>       // std::string, std::to_string
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
+#include <vector>       // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // read_json_sheet
 
 
 namespace bitwisedom
@@ -73,8 +75,6 @@ struct DMake
      *
      * @param[in] _row  the row.
      * @return its id.
-     *
-     * A row, at the end of the group being filled.
      */
     int add(
         const DRow& _row
@@ -94,8 +94,6 @@ struct DMake
      * @param[in] _prefix  its prefix.
      * @param[in] _note    its note.
      * @return its id.
-     *
-     * A group at the sheet's top, which the rows that follow go into.
      */
     int open(
         const std::string& _name,
@@ -124,8 +122,6 @@ struct DMake
      * @param[in] _bit   its index.
      * @param[in] _note  its note.
      * @return its id.
-     *
-     * A bit, by its index.
      */
     int bit(
         const std::string& _name,
@@ -150,8 +146,6 @@ struct DMake
      * @param[in] _width  its width.
      * @param[in] _note   its note.
      * @return its id.
-     *
-     * A range, by its lowest bit and its width.
      */
     int range(
         const std::string& _name,
@@ -213,8 +207,6 @@ struct DMake
      * @param[in] _number  its number.
      * @param[in] _note    its note.
      * @return its id.
-     *
-     * A value in a range, as nothing but a number: the common case.
      */
     int number(
         const std::string& _name,
@@ -237,8 +229,6 @@ struct DMake
      * @param[in] _expr  the expression.
      * @param[in] _note  its note.
      * @return its id.
-     *
-     * A symbol whose value an expression gives.
      */
     int expr(
         const std::string& _name,
@@ -262,8 +252,6 @@ struct DMake
      * @param[in] _value  its bits.
      * @param[in] _note   its note.
      * @return its id.
-     *
-     * A literal: its bits.
      */
     int literal(
         const std::string& _name,
@@ -287,8 +275,6 @@ struct DMake
      * @param[in] _value  its number.
      * @param[in] _note   its note.
      * @return its id.
-     *
-     * A literal written as the negative number it is.
      */
     int negative(
         const std::string& _name,
@@ -314,8 +300,6 @@ struct DMake
      * @param[in] _body    its body.
      * @param[in] _note    its note.
      * @return its id.
-     *
-     * A macro: its parameters and its body.
      */
     int macro(
         const std::string& _name,

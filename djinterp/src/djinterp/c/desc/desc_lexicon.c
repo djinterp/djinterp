@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_lexicon.c
+* djinterp [desc]                                                 desc_lexicon.c
 *
 *   desc's lexicons: entries, every form of each indexed by its key (the form
 * lower-cased, its words joined by single spaces), the .lex text read and

@@ -20,25 +20,39 @@
 *   STD IS C++20; re_std IS C++20 - hard ceiling, operator<=> is a core
 * language feature.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP 1
+#ifndef RE_STD_OPTIONAL_THREE_WAY_HPP
+#define RE_STD_OPTIONAL_THREE_WAY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "./optional.hpp"
-#include "./nullopt.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../compare/compare"              // compare
+#include "./optional.hpp"                  // optional
+#include "./nullopt.hpp"                   // nullopt_t
 
 
 namespace re_std
@@ -84,4 +98,4 @@ operator<=>(const optional<Type>& a, const Other& b)
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_THREE_WAY_HPP
+#endif  // RE_STD_OPTIONAL_THREE_WAY_HPP

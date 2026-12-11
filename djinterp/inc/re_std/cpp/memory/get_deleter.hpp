@@ -18,11 +18,25 @@
 *   header is empty — there's no way to compare deleter types without
 *   typeid.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/get_deleter.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_GET_DELETER_HPP
@@ -34,9 +48,9 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER && RE_STD_HAS_RTTI
 
     // std
-    #include <typeinfo>
+    #include <typeinfo>  // typeid
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
+    #include "./shared_ptr.hpp"  // shared_ptr
 
 
 namespace re_std

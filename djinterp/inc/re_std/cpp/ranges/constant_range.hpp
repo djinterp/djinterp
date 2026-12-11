@@ -12,14 +12,28 @@
 *               same_as<range_reference_t<R>, range_const_reference_t<R>>.
 *
 *   PORTABILITY:
-*   - C++11+; depends on input_range (Phase R2), range_reference_t
-*     (Phase R1), range_const_reference_t (Phase R23).
+*   - C++11+; depends on input_range, range_reference_t and
+*     range_const_reference_t.
+*
+* HOW TO USE
+* ----------
+*   Include this header for re_std::constant_range and re_std::constant_range_v,
+* part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
 *
 *
 * path:      /inc/re_std/cpp/ranges/constant_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_CONSTANT_RANGE_HPP
@@ -30,10 +44,11 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./input_range.hpp"
-#include "./range_reference_t.hpp"
-#include "./range_const_reference_t.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, enable_if, is_same,
+                                           // true_type
+#include "./input_range.hpp"               // input_range
+#include "./range_reference_t.hpp"         // range_reference_t
+#include "./range_const_reference_t.hpp"   // range_const_reference_t
 
 
 namespace re_std
@@ -42,19 +57,23 @@ namespace re_std
 // constant_range<R>
 //   trait: true iff R is an input_range AND its reference type
 // already equals its const-projected reference type.
-template<typename R, typename = void>
+template<typename R,
+         typename = void>
 struct constant_range : false_type
 {};
 
+// constant_range<R>
+//   struct: true where R is an input range whose reference type is its const
+// reference type: its elements cannot be written through it.
 template<typename R>
 struct constant_range<
     R,
     typename enable_if<
-        input_range<R>::value
-        && is_same<
+        ( (input_range<R>::value) &&
+          (is_same<
                range_reference_t<R>,
                range_const_reference_t<R>
-           >::value,
+           >::value) ),
         void
     >::type
 > : true_type

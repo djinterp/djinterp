@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                              registry.h
+* djinterp [parsegen]                                                 registry.h
 *
 * The table of stages a pipeline can be built from, and how one is chosen.
 *   A frontend reads a notation. A pass rewrites a grammar. A family plans a
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -92,12 +92,13 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>                    // size_t, NULL
 // djinterp
-#include "../../parse/c/diagnostic.h"  // the channel a failed query explains
-                                       // itself through
-#include "./feature.h"                 // dj_parsegen_features, and the
-                                       // subsystem umbrella
+#include "../../parse/c/diagnostic.h"  // the channel a failed query explains itself through
+#include "./feature.h"                 // dj_parsegen_features,
+                                       // and the subsystem umbrella
 // re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t, uint8_t
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
+                                                   // uint8_t
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

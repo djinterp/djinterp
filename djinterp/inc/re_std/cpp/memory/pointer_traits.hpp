@@ -32,11 +32,25 @@
 * code that needs pointer_traits must itself be gated on
 * RE_STD_LANG_IS_CPP11_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::pointer_traits, part of re_std's <memory>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/pointer_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_POINTER_TRAITS_HPP
@@ -46,11 +60,11 @@
 #include <cstddef>  // ptrdiff_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/memory/addressof.hpp"
+#include "./addressof.hpp"   // addressof
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/type_traits/void_t.hpp"
+    #include "../type_traits/void_t.hpp"  // void_t
 
 
 namespace re_std
@@ -64,7 +78,7 @@ namespace internal
 {
 
     // ---------- element_type detection ----------
-    //   If Ptr::element_type is defined, use it. Otherwise extract
+    //   if Ptr::element_type is defined, use it. Otherwise extract
     //   the first template argument from Ptr.
 
     template<typename Ptr, typename = void>
@@ -83,7 +97,7 @@ namespace internal
         typedef typename Ptr::element_type type;
     };
 
-    // Head-arg extraction. Specialises on a class template instantiated
+    // head-arg extraction. Specialises on a class template instantiated
     // with one or more type arguments; yields the first arg.
     template<typename Ptr>
     struct ptr_head_arg
@@ -100,7 +114,7 @@ namespace internal
         typedef Head type;
     };
 
-    // Compose: prefer ptr_element_type::type, else ptr_head_arg::type.
+    // compose: prefer ptr_element_type::type, else ptr_head_arg::type.
     template<typename Ptr, typename = void>
     struct ptr_element_type_or_head
         : ptr_head_arg<Ptr>
@@ -117,7 +131,7 @@ namespace internal
     };
 
     // ---------- difference_type detection ----------
-    //   If Ptr::difference_type is defined, use it; else ptrdiff_t.
+    //   if Ptr::difference_type is defined, use it; else ptrdiff_t.
 
     template<typename Ptr, typename = void>
     struct ptr_difference_type
@@ -136,7 +150,7 @@ namespace internal
     };
 
     // ---------- rebind detection ----------
-    //   If Ptr::template rebind<U> exists, use it.
+    //   if Ptr::template rebind<U> exists, use it.
     //   Else: re-instantiate Ptr's class template, substituting U
     //         for the head argument.
 

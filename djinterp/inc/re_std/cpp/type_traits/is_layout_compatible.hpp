@@ -28,17 +28,31 @@
 *   TypeA and TypeB shall each be a complete type, cv void, or an array of
 * unknown bound.  This mirrors std and cannot be enforced portably.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_layout_compatible, part of re_std's
+* <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_layout_compatible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_LAYOUT_COMPATIBLE_HPP
 #define RE_STD_TYPE_TRAITS_IS_LAYOUT_COMPATIBLE_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration

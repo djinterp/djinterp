@@ -34,11 +34,24 @@
 *   EXIT_SUCCESS and EXIT_FAILURE are macros and have no re_std::
 * spelling; including this header makes them available as <cstdlib> does.
 *
+* HOW TO USE
+* ----------
+*   Include this header for its macros, RE_STD_HAS_QUICK_EXIT.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdlib/process_control.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_PROCESS_CONTROL_HPP
@@ -50,7 +63,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // abort, exit
 
 
 // RE_STD_HAS_QUICK_EXIT

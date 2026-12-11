@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                             functor.h
+* djinterp [functional]                                                functor.h
 *
 * Tier 3, completed: Functor, Applicative and Monad as runtime dictionaries.
 *

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    ftp_url.h
+* djinterp [net]                                                       ftp_url.h
 *
 * FTP URLs (RFC 1738, RFC 3986): ftp://, ftps://, and ftpes://.
 *   Splits a URL into scheme, credentials, host, port, path, and ;type= code
@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -60,7 +60,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint16_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_url.c.
 D_EXTERN_C_BEGIN
 
@@ -93,12 +93,12 @@ struct dj_ftp_url
     struct dj_pack_text password;      // password, if has_password
     struct dj_pack_text host;          // host; an IPv6 literal's brackets go
     struct dj_pack_text path;          // path after the authority's '/'
-    uint16_t           port;          // explicit port, if has_port
-    char               type_code;     // ';type=' code: 'a', 'i', 'd', or 0
-    bool               has_user;      // a user name was given, maybe empty
-    bool               has_password;  // a ':' followed the user name
-    bool               has_port;      // an explicit port was given
-    bool               ipv6_literal;  // the host was written in brackets
+    uint16_t            port;          // explicit port, if has_port
+    char                type_code;     // ';type=' code: 'a', 'i', 'd', or 0
+    bool                has_user;      // a user name was given, maybe empty
+    bool                has_password;  // a ':' followed the user name
+    bool                has_port;      // an explicit port was given
+    bool                ipv6_literal;  // the host was written in brackets
 };
 
 
@@ -108,13 +108,26 @@ struct dj_ftp_url
 
 // 2.1    Schemes
 //------------------------------------------------------------------------------
-// The port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
+// the port a scheme implies (990 for ftps, 21 otherwise, 0 for none), and the
 // control-connection security it asks for.
+/**
+ * @brief Gives the port a scheme implies.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return 990 for ftps, 21 for ftp and ftpes, 0 for a value outside the enum.
+ */
 uint16_t
 d_ftp_scheme_default_port(
     enum dj_ftp_scheme _scheme
 );
 
+/**
+ * @brief Gives the control connection's security a scheme asks for.
+ *
+ * @param[in] _scheme  the scheme.
+ * @return implicit TLS for ftps, explicit for ftpes, none otherwise; options
+ *         may still ask for explicit TLS.
+ */
 enum dj_ftp_security
 d_ftp_scheme_security(
     enum dj_ftp_scheme _scheme

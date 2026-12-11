@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_traits_tests_shape.cpp
+* djinterp [test]                                    test_traits_tests_shape.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_shape.cpp

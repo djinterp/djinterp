@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.archive]                   test_archive_tests_sniffers.cpp
+* djinterp [test.archive]                        test_archive_tests_sniffers.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_sniffers.cpp
@@ -593,7 +593,7 @@ bool tests_archive_sniffers_agree_with_real_containers()
 
     // zip, if this build writes one
     if (dj::try_archive<dj::formats::zip>(items, blob,
-                                          dj::archive_options()) ==
+                                          dj::DArchiveOptions()) ==
         dj::status_ok)
     {
         D_TA_CHECK(dt::looks_like_zip(blob));
@@ -622,7 +622,7 @@ bool tests_archive_sniffers_agree_with_real_containers()
     blob.clear();
 
     if (dj::try_archive<dj::formats::tar>(items, blob,
-                                          dj::archive_options()) ==
+                                          dj::DArchiveOptions()) ==
         dj::status_ok)
     {
         D_TA_CHECK(dt::tar_has_ustar_magic(blob));
@@ -647,7 +647,7 @@ bool tests_archive_sniffers_agree_with_real_containers()
     blob.clear();
 
     if (dj::try_archive<dj::formats::gz>(one, blob,
-                                         dj::archive_options()) ==
+                                         dj::DArchiveOptions()) ==
         dj::status_ok)
     {
         D_TA_CHECK(dt::looks_like_gzip(blob));

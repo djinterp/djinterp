@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                              atomic_tests_concurrency.cpp
+* djinterp [sync]                                   atomic_tests_concurrency.cpp
 *
 *   Section VI - behaviour under real thread contention.  The single-threaded
 * sections prove the API contract; these prove the types are actually atomic

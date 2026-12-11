@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                      table_tests.hpp
+* djinterp [container]                                           table_tests.hpp
 *
 * Shared header for the container/table/ suite: the D_TBL_CHECK macro and its
 * routing function, tbl_throws, the declarations of every section's tests,

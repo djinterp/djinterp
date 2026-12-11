@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dcascade.h
+* djinterp [tools]                                                    dcascade.h
 *
 * The cascade: which declaration wins, per node and property, computed once.
 *   A host records each (node, rule) match; d_cascade_rank orders every node's
@@ -11,11 +11,31 @@
 * property within its rule).  Computed values follow CSS inheritance: an
 * inherited property nobody declares takes its parent's.
 *
+* HOW TO USE
+* ----------
+*   Made once per sheet; for each file, reset to its node count, fed every
+* (node, rule) match, ranked, then asked who wins:
+*     struct dj_cascade* c = d_cascade_new(sheet, D_CASCADE_FIRST);
+*     d_cascade_reset(c, d_node_count(tree));
+*     d_cascade_add(c, node, rule, specificity);    // per match
+*     d_cascade_rank(c);
+*     winner = d_cascade_winning_rule(c, node, property);
+*     d_cascade_free(c);
+*
+* OPTIONS
+* -------
+*   The policy, given to d_cascade_new: D_CASCADE_FIRST, the linter's;
+* D_CASCADE_ALL, every declaration counts; D_CASCADE_CSS, CSS's own order.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dcascade.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.09.29
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -24,7 +44,9 @@ TABLE OF CONTENTS
 1.  TYPES
     -----
     1.  Enumerations
+         1.  dj_cascade_policy
     2.  Opaque types
+         1.  dj_cascade
 2.  OPERATIONS
     ----------
     1.  Lifecycle
@@ -82,11 +104,19 @@ struct dj_cascade;
  * @param[in] _policy  a dj_cascade_policy.
  * @return the cascade, or `NULL` if allocation failed.
  */
-struct dj_cascade* d_cascade_new(
+struct dj_cascade*
+d_cascade_new(
     const struct dj_dss_sheet* _sheet,
     enum dj_cascade_policy     _policy
 );
-void d_cascade_free(
+
+/**
+ * @brief Releases a cascade.
+ *
+ * @param[in,out] _cascade  the cascade; NULL is accepted, as free accepts it.
+ */
+void
+d_cascade_free(
     struct dj_cascade* _cascade
 );
 
@@ -99,10 +129,12 @@ void d_cascade_free(
  * @param[in]     _node_count  the tree's node count.
  * @return `true` on success, `false` if allocation failed.
  */
-bool d_cascade_reset(
+bool
+d_cascade_reset(
     struct dj_cascade* _cascade,
     size_t             _node_count
 );
+
 /**
  * @brief Records that a rule matches a node, in any order.
  *
@@ -113,43 +145,79 @@ bool d_cascade_reset(
  *                              the CSS policy only.
  * @return `true` on success, `false` if allocation failed.
  */
-bool d_cascade_add(
+bool
+d_cascade_add(
     struct dj_cascade* _cascade,
     uint32_t           _node,
     uint32_t           _rule,
     uint32_t           _specificity
 );
+
 /**
  * @brief Orders every node's matches best first; the queries need it.
  *
  * @param[in,out] _cascade  the cascade.
  * @return `true` on success, `false` if allocation failed.
  */
-bool d_cascade_rank(
+bool
+d_cascade_rank(
     struct dj_cascade* _cascade
 );
 
 // 2.3    Queries
 //------------------------------------------------------------------------------
 // a node's matching rules, best first; the count, with *_out_rules set
-size_t d_cascade_matched(
+/**
+ * @brief A node's matching rules, best first.
+ *
+ * @param[in]  _cascade    the cascade.
+ * @param[in]  _node       the node's index.
+ * @param[out] _out_rules  receives the rules, as indices into the sheet;
+ *                         unchanged when none match.
+ * @return how many rules match the node.
+ */
+size_t
+d_cascade_matched(
     const struct dj_cascade* _cascade,
     uint32_t                 _node,
     const uint32_t**         _out_rules
 );
+
 // the best-ranked matching rule declaring the property, or D_DSS_NO_INDEX
-uint32_t d_cascade_winning_rule(
+/**
+ * @brief The best-ranked matching rule that declares a property.
+ *
+ * @param[in] _cascade   the cascade.
+ * @param[in] _node      the node's index.
+ * @param[in] _property  the property.
+ * @return the rule; D_DSS_NO_INDEX when no matching rule declares the property.
+ */
+uint32_t
+d_cascade_winning_rule(
     const struct dj_cascade* _cascade,
     uint32_t                 _node,
     uint32_t                 _property
 );
+
 // whether a rule's declarations of the property count; always under ALL
-bool d_cascade_wins(
+/**
+ * @brief Whether a rule's declarations of a property count for a node; under
+ *        D_CASCADE_ALL every matching rule's do.
+ *
+ * @param[in] _cascade   the cascade.
+ * @param[in] _node      the node's index.
+ * @param[in] _rule      the rule.
+ * @param[in] _property  the property.
+ * @return true if so; false otherwise.
+ */
+bool
+d_cascade_wins(
     const struct dj_cascade* _cascade,
     uint32_t                 _node,
     uint32_t                 _rule,
     uint32_t                 _property
 );
+
 /**
  * @brief The declaration that decides a property at a node.
  *
@@ -161,7 +229,8 @@ bool d_cascade_wins(
  * @return the declaration's index, or `D_DSS_NO_INDEX` when the property
  *         takes its initial value.
  */
-uint32_t d_cascade_computed(
+uint32_t
+d_cascade_computed(
     const struct dj_cascade* _cascade,
     struct dj_node_tree*     _tree,
     uint32_t                 _node,

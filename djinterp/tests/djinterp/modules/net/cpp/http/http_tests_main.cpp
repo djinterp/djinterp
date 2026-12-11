@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        http_tests_main.cpp
+* djinterp [net]                                             http_tests_main.cpp
 *
 * The runner for net/http/http.hpp's tests.
 *   Runs the suite through DTest, which reports each test and the tally.

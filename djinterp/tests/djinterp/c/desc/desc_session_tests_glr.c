@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                    desc_session_tests_glr.c
+* djinterp [desc]                                       desc_session_tests_glr.c
 *
 *   Step 5's parser tested (desc_glr.c, the parser plan's step 5): a session
 * reads with it, and with the chart reader it replaced, kept as its oracle,

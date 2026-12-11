@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_term.c
+* djinterp [desc]                                                    desc_term.c
 *
 *   desc's terms: made in an arena, copied, read from and written as
 * s-expressions, compared, and searched for a part by its head. Symbols are the

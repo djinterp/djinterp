@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                desc_rules.c
+* djinterp [desc]                                                   desc_rules.c
 *
 *   desc's rules of form: a language's morphology, as desc_gen makes it
 * tables from res/desc/<tag>/morphology.rules, applied to a word. A form's

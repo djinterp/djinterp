@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                    desc_session_tests.cpp
+* djinterp [desc]                                         desc_session_tests.cpp
 *
 *   Tests of desc's C++ face itself: sessions and reports, ties, the reader
 * a session reads with, terms, lexicons, styles and English, each

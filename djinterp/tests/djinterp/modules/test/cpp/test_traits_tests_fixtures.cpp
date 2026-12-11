@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_traits_tests_fixtures.cpp
+* djinterp [test]                                 test_traits_tests_fixtures.cpp
 *
 *
 * path:      /tests/djinterp/modules/test/cpp/test_traits_tests_fixtures.cpp

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                 desc_session_tests_elicit.c
+* djinterp [desc]                                    desc_session_tests_elicit.c
 *
 *   desc's word form tested (desc_elicit.h; the parser plan's step 8): its
 * questions read and refused as desc_elicit.abnf says; a verb's frames, the

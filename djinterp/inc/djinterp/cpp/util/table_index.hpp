@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][utility]                                        table_index.hpp
+* djinterp [utility]                                             table_index.hpp
 *
 * Database-style secondary indices over lookup-table columns.
 *

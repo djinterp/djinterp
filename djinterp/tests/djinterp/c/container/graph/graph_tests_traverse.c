@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                 graph_tests_traverse.c
+* djinterp [container]                                    graph_tests_traverse.c
 *
 * The graph suite, block "traverse": graph_traverse.h's searches, each run
 * over the suite's graph with a logging visitor and its log compared with the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 heat.hpp
+* djinterp [tools]                                                      heat.hpp
 *
 * Where a run spent its work: the run as a djinterp::ui visit space.
 *   Each trace step happens at an input position, inside some rule's code. The

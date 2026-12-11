@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                           extractor.h
+* djinterp [functional]                                              extractor.h
 *
 * Extractors (projections) and the contravariant mapping that consumes them.
 *   An extractor reads one feature out of a value: `Source -> Target`. That is

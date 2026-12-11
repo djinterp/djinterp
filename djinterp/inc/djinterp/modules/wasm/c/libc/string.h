@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    string.h
+* djinterp [wasm]                                                       string.h
 *
 * The <string.h> functions djinterp's portable modules use, for a wasm32
 * build that has no C library of its own.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                     desc_of_filesys_tests.c
+* djinterp [desc]                                        desc_of_filesys_tests.c
 *
 *   The suite of desc's describers of filesys's types
 * (desc/of/filesys_desc.h), in DTest's C face: each type against its

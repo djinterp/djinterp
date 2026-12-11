@@ -23,12 +23,39 @@
 *   re_std::views::chunk_by(r, pred) — direct form.
 *   re_std::views::chunk_by(pred)    — bound form for pipe syntax.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::chunk_by_view and re_std::views::chunk_by,
+* part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/chunk_by_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+1.  CHUNK_BY_VIEW
+    -------------
+    1.  Nested iterator
+    2.  Nested sentinel
+2.  CHUNK_BY_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+    ---------------------------------------------
+3.  VIEWS::CHUNK_BY
+    ---------------
+*/
 
 #ifndef RE_STD_RANGES_CHUNK_BY_VIEW_HPP
 #define RE_STD_RANGES_CHUNK_BY_VIEW_HPP 1
@@ -38,23 +65,25 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "./view_interface.hpp"
-#include "./iterator_t.hpp"
-#include "./sentinel_t.hpp"
-#include "./subrange.hpp"
-#include "./movable_box.hpp"
-#include "./all.hpp"
-#include "./range_adaptor_closure.hpp"
+#include "../type_traits/type_traits.hpp"   // decay, conditional, is_base_of
+#include "../iterator/iterator_traits.hpp"  // iterator_traits,
+                                            // bidirectional_iterator_tag
+#include "./view_interface.hpp"             // view_interface
+#include "./iterator_t.hpp"                 // iterator_t
+#include "./sentinel_t.hpp"                 // sentinel_t
+#include "./subrange.hpp"                   // subrange, prev
+#include "./movable_box.hpp"                // movable_box
+#include "./all.hpp"                        // all_dispatch
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
 
 
 namespace re_std
 {
 
-// ===========================================================================
-// I.   CHUNK_BY_VIEW
-// ===========================================================================
+
+//==============================================================================
+// 1.  CHUNK_BY_VIEW
+//==============================================================================
 
 // chunk_by_view<View, Pred>
 //   class: groups adjacent elements of View whose pairwise
@@ -64,18 +93,16 @@ template<typename View,
 class chunk_by_view : public view_interface<chunk_by_view<View, Pred> >
 {
 public:
-    typedef View   base_view;
-    typedef Pred   predicate_type;
+    // base_view
+    //   type: the type of the view adapted.
+    typedef View base_view;
 
-private:
-    View                           m_base;
-    internal::movable_box<Pred>    m_pred;
+    // predicate_type
+    //   type: the type of the predicate.
+    typedef Pred predicate_type;
 
-public:
-    // =======================================================
-    // I.A   NESTED ITERATOR
-    // =======================================================
-
+    // 1.1  Nested iterator
+    //--------------------------------------------------------------------------
     // iterator
     //   class: holds (chunk_start, chunk_end, parent). Each chunk
     // is the maximal prefix from chunk_start where every adjacent
@@ -83,66 +110,53 @@ public:
     class iterator
     {
     private:
-        // _bidi_clamp — clamps RA underlyings to bidi (R28 pattern).
+        // bidi_clamp
+        //   struct: the iterator category, clamped: a random-access or stronger
+        // one comes out bidirectional, as a chunk_by iterator cannot jump.
         template<typename Cat>
-        struct _bidi_clamp
+        struct bidi_clamp
         {
-            typedef Cat type;
+            // type
+            //   type: bidirectional_iterator_tag where Cat derives from it,
+            // Cat otherwise.
+            typedef typename conditional<
+                is_base_of<bidirectional_iterator_tag, Cat>::value,
+                bidirectional_iterator_tag,
+                Cat
+            >::type type;
         };
 
     public:
-        typedef typename _bidi_clamp<
+        // iterator_category
+        //   type: the iterator's category tag.
+        typedef typename bidi_clamp<
                               typename iterator_traits<
                                             iterator_t<View>
                                         >::iterator_category
                           >::type                       iterator_category;
+
+        // value_type
+        //   type: the type of an element.
         typedef subrange<iterator_t<View>,
                          iterator_t<View> >            value_type;
+
+        // difference_type
+        //   type: the signed distance between two iterators.
         typedef typename iterator_traits<
                               iterator_t<View>
                           >::difference_type            difference_type;
-        typedef value_type                              reference;
-        typedef void                                    pointer;
 
-    private:
-        iterator_t<View>           m_start;
-        iterator_t<View>           m_chunk_end;
-        iterator_t<View>           m_base_begin;  // R28: enables operator-- to stop at the very first chunk
-        chunk_by_view const*        m_parent;
+        // reference
+        //   type: what dereferencing an iterator gives.
+        typedef value_type reference;
 
-        // find_chunk_end
-        //   function: from m_start, scan forward looking for the
-        // first adjacent pair (prev, cur) where the predicate
-        // returns false; m_chunk_end becomes the position of cur.
-        // If the scan reaches the end, m_chunk_end becomes the
-        // underlying end.
-        void
-        find_chunk_end()
-        {
-            sentinel_t<View> base_end = re_std::end(m_parent->m_base);
-            if (m_start == base_end)
-            {
-                m_chunk_end = m_start;
-                return;
-            }
-            iterator_t<View> prev = m_start;
-            iterator_t<View> cur  = m_start;
-            ++cur;
-            while (cur != base_end)
-            {
-                if (!(*(m_parent->m_pred))(*prev, *cur))
-                {
-                    m_chunk_end = cur;
-                    return;
-                }
-                prev = cur;
-                ++cur;
-            }
-            m_chunk_end = cur;  // reached base_end
-        }
+        // pointer
+        //   type: void: the iterator has no operator->.
+        typedef void pointer;
 
-    public:
-        // default ctor
+        /**
+         * @brief Constructs an iterator that refers to no element.
+         */
         RE_STD_CONSTEXPR
         iterator()
             : m_start(),
@@ -151,9 +165,18 @@ public:
               m_parent(RE_STD_NULLPTR)
         {}
 
-        // value ctor
+        /**
+         * @brief Constructs an iterator at the chunk that starts at _start, and
+         *        finds where that chunk ends.
+         *
+         * @param[in] _parent  the chunk_by_view the iterator walks; it must
+         *                     outlive the iterator.
+         * @param[in] _start  the chunk's first position.
+         * @param[in] _base_begin  the underlying view's first position, the
+         *                         limit of walking back.
+         */
         iterator(
-            chunk_by_view const*  _parent,
+            chunk_by_view const* _parent,
             iterator_t<View>     _start,
             iterator_t<View>     _base_begin
         )
@@ -162,260 +185,453 @@ public:
               m_base_begin(_base_begin),
               m_parent(_parent)
         {
-            find_chunk_end();
+            m_find_chunk_end();
         }
 
-        RE_STD_CONSTEXPR iterator_t<View>
-        base() const
+        /**
+         * @brief Returns the current chunk's first position.
+         *
+         * @return the underlying iterator at the start of the chunk.
+         */
+        RE_STD_CONSTEXPR
+        iterator_t<View> base() const
         {
             return m_start;
         }
 
-        RE_STD_CONSTEXPR reference
-        operator*() const
+        /**
+         * @brief Returns the current chunk.
+         *
+         * @return a subrange from the chunk's start to its end.
+         */
+        RE_STD_CONSTEXPR
+        reference operator*() const
         {
-            return reference(m_start, m_chunk_end);
+            return reference(m_start,
+                             m_chunk_end);
         }
 
-        // operator++ (pre)
-        iterator&
-        operator++()
+        /**
+         * @brief Moves to the next chunk, and finds where it ends.
+         *
+         * @return *this.
+         */
+        iterator& operator++()
         {
             m_start = m_chunk_end;
-            find_chunk_end();
+            m_find_chunk_end();
+
             return *this;
         }
 
-        iterator
-        operator++(int)
+        /**
+         * @brief Advances the iterator to the next element.
+         *
+         * @return the iterator as it was before the increment.
+         */
+        iterator operator++(
+            int
+        )
         {
             iterator tmp = *this;
             ++(*this);
+
             return tmp;
         }
 
-        // operator-- (pre, bidirectional path)
-        //   function: walks backward from m_start past elements
-        // where the adjacent-pair predicate holds, stopping at the
-        // chunk boundary (first false predicate going back) or at
-        // m_base_begin. The previous chunk's end becomes the
-        // current m_start.
-        //
-        //   Compiles only when iterator_t<View> supports operator--.
-        //   Undefined if invoked at the begin iterator.
-        iterator&
-        operator--()
+        /**
+         * @brief Moves back to the previous chunk: walks back from this one's
+         *        start while the predicate holds for each adjacent pair, to the
+         *        first pair it rejects or to the first position.
+         *
+         * @note It compiles only where the underlying iterator can step back,
+         *       and must not be called at the first chunk.
+         *
+         * @return *this.
+         */
+        iterator& operator--()
         {
-            // The previous chunk's end is exactly the current
+            // the previous chunk's end is exactly the current
             // m_start (since chunk boundaries are between adjacent
             // pairs where the predicate is false).
             iterator_t<View> new_chunk_end = m_start;
 
-            // Step back into the previous chunk's last element.
+            // step back into the previous chunk's last element.
             --m_start;
 
-            // Walk back through the previous chunk: as long as
+            // walk back through the previous chunk: as long as
             // pred(*prev, *m_start) holds, prev is in the same chunk.
             while (m_start != m_base_begin)
             {
                 iterator_t<View> prev = m_start;
                 --prev;
-                if (!(*(m_parent->m_pred))(*prev, *m_start))
+                // a pair the predicate rejects: the previous chunk starts here
+                if (!(*(m_parent->m_pred))(*prev,
+                                           *m_start))
                 {
-                    // Boundary between prev and m_start — m_start
+                    // boundary between prev and m_start — m_start
                     // is the chunk start.
                     break;
                 }
+
                 m_start = prev;
             }
 
             m_chunk_end = new_chunk_end;
+
             return *this;
         }
 
-        iterator
-        operator--(int)
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        iterator operator--(
+            int
+        )
         {
             iterator tmp = *this;
             --(*this);
+
             return tmp;
         }
 
-        RE_STD_CONSTEXPR bool
-        operator==(
+        /**
+         * @brief Compares two iterators for equality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when both refer to the same position.
+         */
+        RE_STD_CONSTEXPR
+        bool operator==(
             iterator const& _rhs
         ) const
         {
             return (m_start == _rhs.m_start);
         }
 
-        RE_STD_CONSTEXPR bool
-        operator!=(
+        /**
+         * @brief Compares two iterators for inequality.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when they refer to different positions.
+         */
+        RE_STD_CONSTEXPR
+        bool operator!=(
             iterator const& _rhs
         ) const
         {
             return (m_start != _rhs.m_start);
         }
+
+    private:
+        /**
+         * @brief Scans from the chunk's start for the first adjacent pair the
+         *        predicate rejects, and keeps the second of the pair as the
+         *        chunk's end, or the underlying end if there is none.
+         */
+        void m_find_chunk_end()
+        {
+            sentinel_t<View> base_end = re_std::end(m_parent->m_base);
+            // at the underlying end there is no chunk to scan
+            if (m_start == base_end)
+            {
+                m_chunk_end = m_start;
+
+                return;
+            }
+
+            iterator_t<View> prev = m_start;
+            iterator_t<View> cur  = m_start;
+            ++cur;
+            // walk on while adjacent pairs stay in one chunk
+            while (cur != base_end)
+            {
+                // the first pair the predicate rejects ends the chunk
+                if (!(*(m_parent->m_pred))(*prev,
+                                           *cur))
+                {
+                    m_chunk_end = cur;
+
+                    return;
+                }
+
+                prev = cur;
+                ++cur;
+            }
+            // reached base_end
+            m_chunk_end = cur;
+
+            return;
+        }
+
+        iterator_t<View> m_start;
+        iterator_t<View> m_chunk_end;
+        // the first position, where operator-- stops
+        iterator_t<View>     m_base_begin;
+        chunk_by_view const* m_parent;
     };
 
-    // =======================================================
-    // I.B   NESTED SENTINEL
-    // =======================================================
-
+    // 1.2  Nested sentinel
+    //--------------------------------------------------------------------------
+    // sentinel
+    //   class: the chunk_by_view's sentinel, which the iterator meets at the
+    // end.
     class sentinel
     {
-    private:
-        sentinel_t<View>  m_end;
-
     public:
+        /**
+         * @brief Constructs a sentinel over a value-initialized end.
+         */
         RE_STD_CONSTEXPR
         sentinel()
             : m_end()
         {}
 
+        /**
+         * @brief Constructs a sentinel at the underlying range's end.
+         *
+         * @param[in] _e  the underlying view's sentinel.
+         */
         RE_STD_CONSTEXPR explicit
         sentinel(
-            sentinel_t<View>  _e
+            sentinel_t<View> _e
         )
             : m_end(_e)
         {}
 
-        RE_STD_CONSTEXPR sentinel_t<View>
-        base() const
+        /**
+         * @brief Returns the underlying sentinel.
+         *
+         * @return a copy of the underlying sentinel.
+         */
+        RE_STD_CONSTEXPR
+        sentinel_t<View> base() const
         {
             return m_end;
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return (_it.base() == _s.m_end);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            iterator const&  _it,
-            sentinel const&  _s
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _it  the iterator.
+         * @param[in] _s  the sentinel.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            iterator const& _it,
+            sentinel const& _s
         )
         {
             return !(_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator==(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is at the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator==(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return (_it == _s);
         }
 
-        friend RE_STD_CONSTEXPR bool
-        operator!=(
-            sentinel const&  _s,
-            iterator const&  _it
+        /**
+         * @brief Tests whether the iterator has not reached the sentinel.
+         *
+         * @param[in] _s  the sentinel.
+         * @param[in] _it  the iterator.
+         * @return true when the iterator is short of the end.
+         */
+        friend RE_STD_CONSTEXPR
+        bool operator!=(
+            sentinel const& _s,
+            iterator const& _it
         )
         {
             return !(_it == _s);
         }
+
+    private:
+        sentinel_t<View> m_end;
     };
 
-public:
-    // default ctor
+    /**
+     * @brief Constructs the view over a value-initialized base.
+     */
     RE_STD_CONSTEXPR
     chunk_by_view()
         : m_base(),
           m_pred()
     {}
 
-    // value ctor
+    /**
+     * @brief Constructs the view that splits _base between each two adjacent
+     *        elements _pred rejects.
+     *
+     * @param[in] _base  the view to adapt.
+     * @param[in] _pred  the predicate two adjacent elements of one chunk
+     *                   satisfy.
+     */
     RE_STD_CONSTEXPR
     chunk_by_view(
-        View  _base,
-        Pred  _pred
+        View _base,
+        Pred _pred
     )
         : m_base(static_cast<View&&>(_base)),
           m_pred(static_cast<Pred&&>(_pred))
     {}
 
-    RE_STD_CONSTEXPR View
-    base() const
+    /**
+     * @brief Returns the underlying view.
+     *
+     * @return a copy of the underlying view.
+     */
+    RE_STD_CONSTEXPR
+    View base() const
     {
         return m_base;
     }
 
-    RE_STD_CONSTEXPR Pred const&
-    pred() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns the stored predicate.
+     *
+     * @return a const reference to the predicate.
+     */
+    RE_STD_CONSTEXPR
+    Pred const& pred() const RE_STD_NOEXCEPT
     {
         return *m_pred;
     }
 
-    // begin / end
-    iterator
-    begin() const
+    /**
+     * @brief Returns an iterator to the view's first element.
+     *
+     * @return an iterator to the first chunk.
+     */
+    iterator begin() const
     {
-        return iterator(this, re_std::begin(m_base), re_std::begin(m_base));
+        return iterator(this,
+                        re_std::begin(m_base),
+                        re_std::begin(m_base));
     }
 
-    RE_STD_CONSTEXPR sentinel
-    end() const
+    /**
+     * @brief Returns the end of the view.
+     *
+     * @return the position past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel end() const
     {
         return sentinel(re_std::end(m_base));
     }
+
+private:
+    View                        m_base;
+    internal::movable_box<Pred> m_pred;
 };
 
-// ===========================================================================
-// II.  CHUNK_BY_CLOSURE (bound form for pipe syntax)
-// ===========================================================================
+
+//==============================================================================
+// 2.  CHUNK_BY_CLOSURE (BOUND FORM FOR PIPE SYNTAX)
+//==============================================================================
 
 namespace internal
 {
 
+// chunk_by_closure
+//   struct: the closure views::chunk_by(_pred) returns, holding the predicate
+// for a pipe.
 template<typename Pred>
 struct chunk_by_closure : range_adaptor_closure<chunk_by_closure<Pred> >
 {
-    Pred pred;
-
+    /**
+     * @brief Constructs the closure with a value-initialized predicate.
+     */
     RE_STD_CONSTEXPR
     chunk_by_closure()
-        : pred()
+        : m_pred()
     {}
 
+    /**
+     * @brief Constructs the closure holding _p.
+     *
+     * @param[in] _p  the predicate two adjacent elements of one chunk satisfy.
+     */
     RE_STD_CONSTEXPR explicit
     chunk_by_closure(
         Pred _p
     )
-        : pred(static_cast<Pred&&>(_p))
+        : m_pred(static_cast<Pred&&>(_p))
     {}
 
+    /**
+     * @brief Splits _r between each two adjacent elements the held predicate
+     *        rejects.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @return a chunk_by_view over _r.
+     */
     template<typename R>
     RE_STD_CONSTEXPR_INLINE
-    chunk_by_view<typename internal::all_dispatch<R>::type, Pred>
-    operator()(
-        R&&  _r
+    chunk_by_view<typename internal::all_dispatch<R>::type, Pred> operator()(
+        R&& _r
     ) const
     {
         typedef typename internal::all_dispatch<R>::type view_type;
+
         return chunk_by_view<view_type, Pred>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
-            pred
+            m_pred
         );
     }
+
+    Pred m_pred;
 };
 
 }  // internal
 
-// ===========================================================================
-// III. VIEWS::CHUNK_BY
-// ===========================================================================
+
+//==============================================================================
+// 3.  VIEWS::CHUNK_BY
+//==============================================================================
 
 namespace views
 {
-    // views::chunk_by(_r, _pred)  [direct form]
+    /**
+     * @brief Splits _r between each two adjacent elements _pred rejects, as
+     *        views::chunk_by does.
+     *
+     * @param[in] _r  the range: a view, or a range views::all can wrap.
+     * @param[in] _pred  the predicate two adjacent elements of one chunk
+     *                   satisfy.
+     * @return a chunk_by_view over _r.
+     */
     template<typename R,
              typename Pred>
     RE_STD_CONSTEXPR_INLINE
@@ -426,15 +642,23 @@ namespace views
         Pred&& _pred
     )
     {
-        typedef typename internal::all_dispatch<R>::type  view_type;
-        typedef typename decay<Pred>::type                pred_type;
+        typedef typename internal::all_dispatch<R>::type view_type;
+        typedef typename decay<Pred>::type pred_type;
+
         return chunk_by_view<view_type, pred_type>(
             internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
             static_cast<Pred&&>(_pred)
         );
     }
 
-    // views::chunk_by(_pred)  [bound form]
+    /**
+     * @brief Binds _pred for a pipe: r | views::chunk_by(_pred) splits r
+     *        between each two adjacent elements _pred rejects.
+     *
+     * @param[in] _pred  the predicate two adjacent elements of one chunk
+     *                   satisfy.
+     * @return a closure that does so to the range it is applied to.
+     */
     template<typename Pred>
     RE_STD_CONSTEXPR_INLINE
     internal::chunk_by_closure<typename decay<Pred>::type>

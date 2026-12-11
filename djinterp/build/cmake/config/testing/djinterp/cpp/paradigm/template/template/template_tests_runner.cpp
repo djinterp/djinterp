@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                             template_tests_runner.cpp
+* djinterp [paradigm]                                  template_tests_runner.cpp
 *
 *   Entry point for the template-source-sink algebra unit-test module.  Defines
 * DTEST_SPEC_MODE so the suite header compiles its template_spec() provider,

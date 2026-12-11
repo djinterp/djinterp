@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                     crypto_commoncrypto.c
+* djinterp [crypto]                                        crypto_commoncrypto.c
 *
 *   Apple's CommonCrypto as a provider (crypto_internal.h, 2.3): SHA-256 and
 * SHA-512 through CC_SHA256_* and CC_SHA512_*, and random bytes through

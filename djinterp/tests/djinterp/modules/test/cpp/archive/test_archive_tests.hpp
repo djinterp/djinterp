@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.archive]                            test_archive_tests.hpp
+* djinterp [test.archive]                                 test_archive_tests.hpp
 *
 *   Suite header for test_archive.hpp - the shared verification surface for
 * the archive facade.  Declares every test body, supplies the fixtures the
@@ -415,7 +415,7 @@ bool ta_format_contract_holds(
 {
     dj::byte_blob blob;
     const dj::status cs = dj::try_archive<_Format>(_in, blob,
-                                                   dj::archive_options());
+                                                   dj::DArchiveOptions());
 
     if (cs != dj::status_ok)
     {

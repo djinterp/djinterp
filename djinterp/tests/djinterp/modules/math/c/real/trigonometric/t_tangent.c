@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                 t_tangent.c
+* djinterp [math]                                                    t_tangent.c
 *
 *   Conformance harness for c/math/tangent.h. For float, tan_pure and atan_pure
 * must be the correctly rounded result - the long double library's, rounded

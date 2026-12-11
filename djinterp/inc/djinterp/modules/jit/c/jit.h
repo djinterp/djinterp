@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][jit]                                                        jit.h
+* djinterp [jit]                                                           jit.h
 *
 * djinterp portable JIT core (executable-memory + code buffer):
 *   The architecture-independent half of the djinterp JIT. It turns the
@@ -73,6 +73,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t to uint64_t,
                                                    // RE_STD_HAS_INT64
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

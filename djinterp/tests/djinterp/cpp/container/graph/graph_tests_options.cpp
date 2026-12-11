@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                              graph_tests_options.cpp
+* djinterp [container]                                   graph_tests_options.cpp
 *
 * The C++ graph suite, block "options": what a DGraph's Options make it. Its
 * kind fixed in its type, and the kinds by name; the value it carries; the

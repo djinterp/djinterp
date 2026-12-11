@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                            sqlite_extension.c
+* djinterp [db]                                               sqlite_extension.c
 *
 *   A loadable SQLite extension, for the checks of extension loading in
 * modules/db/c/sqlite's suite and in the C++ harnesses over the layer: it adds

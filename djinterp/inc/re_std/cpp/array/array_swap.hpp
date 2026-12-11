@@ -17,11 +17,24 @@
 *   constexpr from C++20 (P1023, applied through to the member swap).
 * Pre-C++20 the qualifier degrades to empty via RE_STD_CONSTEXPR_CPP20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::swap, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_swap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -31,17 +44,17 @@ TABLE OF CONTENTS
     ---------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_SWAP_HPP
-#define RE_STD_ARRAY_ARRAY_SWAP_HPP 1
+#ifndef RE_STD_ARRAY_SWAP_HPP
+#define RE_STD_ARRAY_SWAP_HPP 1
 
 // FROM C++98: re_std::array is C++98's now (array.hpp), and its swap
 // with it.
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./array.hpp"
+#include "./array.hpp"  // array, swap
 
 
 namespace re_std
@@ -71,4 +84,4 @@ swap(
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_SWAP_HPP
+#endif  // RE_STD_ARRAY_SWAP_HPP

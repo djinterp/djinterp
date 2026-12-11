@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.output]                                    test_report.hpp
+* djinterp [test.output]                                         test_report.hpp
 *
 * The data model of a DTest run as it is reported.
 *   Where DTestTree and DTestSession model running (a forest of nodes a

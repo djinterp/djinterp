@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test.sync]                                      test_threadsafe.h
+* djinterp [test.sync]                                         test_threadsafe.h
 *
 * DTest's C helpers for testing threads and threadsafe behaviour, in one
 * include.

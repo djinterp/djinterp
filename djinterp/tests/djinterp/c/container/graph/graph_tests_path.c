@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                     graph_tests_path.c
+* djinterp [container]                                        graph_tests_path.c
 *
 * The graph suite, block "path": graph_path.h's weights, its four searches
 * and their refusals, and the readers of the paths they make, over the

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                     errno.h
+* djinterp [wasm]                                                        errno.h
 *
 * errno, for a wasm32 build: one module, one thread, so a plain global.
 *   The names are WASI's, all of them, and so are their numbers, so a module

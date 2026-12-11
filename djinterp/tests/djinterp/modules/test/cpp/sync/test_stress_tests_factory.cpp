@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                        test_stress_tests_factory.cpp
+* djinterp [test.sync]                             test_stress_tests_factory.cpp
 *
 *   Section TU: make_stress / make_timed_stress.
 *

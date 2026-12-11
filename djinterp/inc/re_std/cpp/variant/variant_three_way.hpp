@@ -26,25 +26,39 @@
 *   STD IS C++20; re_std IS C++20 - hard ceiling, operator<=> is a core
 * language feature.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <variant> at once: it
+* includes each header of its folder, variant/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_VARIANT_VARIANT_THREE_WAY_HPP
-#define RE_STD_VARIANT_VARIANT_THREE_WAY_HPP 1
+#ifndef RE_STD_VARIANT_THREE_WAY_HPP
+#define RE_STD_VARIANT_THREE_WAY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../compare/compare"
-#include "./variant.hpp"
-#include "./variant_get.hpp"
+#include "../type_traits/type_traits.hpp"  // apply
+#include "../compare/compare"              // compare
+#include "./variant.hpp"                   // variant
+#include "./variant_get.hpp"               // get
 
 
 namespace re_std
@@ -64,6 +78,7 @@ namespace internal
                 return static_cast<Category>(
                     re_std::get<Index>(a) <=> re_std::get<Index>(b));
             }
+
             return variant_cmp_dispatch<Category, Index + 1, Size>::apply(
                 a, b, index);
         }
@@ -75,7 +90,7 @@ namespace internal
         template<typename Variant>
         static Category apply(const Variant&, const Variant&, size_t)
         {
-            //   Unreachable: valueless is handled before dispatch.
+            //   unreachable: valueless is handled before dispatch.
             return static_cast<Category>(strong_ordering::equal);
         }
     };
@@ -93,7 +108,7 @@ operator<=>(const variant<Types...>& a, const variant<Types...>& b)
         typename compare_three_way_result<Types, Types>::type...>::type
         Category;
 
-    //   Valueless first - its index is variant_npos and would otherwise sort
+    //   valueless first - its index is variant_npos and would otherwise sort
     // above every real alternative.
     if (a.valueless_by_exception() && b.valueless_by_exception())
     { return static_cast<Category>(strong_ordering::equal); }
@@ -113,4 +128,4 @@ operator<=>(const variant<Types...>& a, const variant<Types...>& b)
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_THREE_WAY_HPP
+#endif  // RE_STD_VARIANT_THREE_WAY_HPP

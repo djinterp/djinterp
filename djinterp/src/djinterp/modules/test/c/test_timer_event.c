@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          test_timer_event.c
+* djinterp [test]                                             test_timer_event.c
 *
 * DTest's timer tie-in: two timer_event.h bindings on one test timer.
 *

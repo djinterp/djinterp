@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                     desc_session_tests_lr.c
+* djinterp [desc]                                        desc_session_tests_lr.c
 *
 *   desc's frontend to parsegen tested (desc_lr.h, the parser plan's steps 3
 * and 4): a small grammar's conflict found, named by its construction and the

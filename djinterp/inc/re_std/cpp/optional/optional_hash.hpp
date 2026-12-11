@@ -16,24 +16,38 @@
 * would collide every disengaged optional with the one holding a default-
 * constructed T.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <optional>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional_hash.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_OPTIONAL_OPTIONAL_HASH_HPP
-#define RE_STD_OPTIONAL_OPTIONAL_HASH_HPP 1
+#ifndef RE_STD_OPTIONAL_HASH_HPP
+#define RE_STD_OPTIONAL_HASH_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../functional/hash.hpp"
-#include "./optional.hpp"
+#include "../type_traits/type_traits.hpp"  // remove_const
+#include "../functional/hash.hpp"          // hash
+#include "./optional.hpp"                  // optional
 
 
 namespace re_std
@@ -47,7 +61,7 @@ struct hash<optional<Type> >
     typedef optional<Type> argument_type;
     typedef size_t          result_type;
 
-    //   The disengaged sentinel. Any fixed value works; this one is simply
+    //   the disengaged sentinel. Any fixed value works; this one is simply
     // unlikely to be produced by hashing a small integer.
     static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
 
@@ -63,4 +77,4 @@ struct hash<optional<Type> >
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_OPTIONAL_OPTIONAL_HASH_HPP
+#endif  // RE_STD_OPTIONAL_HASH_HPP

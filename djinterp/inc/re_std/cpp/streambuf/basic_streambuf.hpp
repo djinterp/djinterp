@@ -47,27 +47,42 @@
 *
 *   STD IS C++98; re_std IS C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::basic_streambuf, re_std::streambuf and
+* re_std::wstreambuf, part of re_std's <streambuf>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/streambuf/basic_streambuf.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP
 #define RE_STD_STREAMBUF_BASIC_STREAMBUF_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
-#include "../ios/ios_base.hpp"
-#include "../ios/stream_types.hpp"
-#include "../string_view/char_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
+#include "../ios/ios_base.hpp"             // ios_base, seekdir, openmode
+#include "../ios/stream_types.hpp"         // streamsize
+#include "../string_view/char_traits.hpp"  // char_traits, eq_int_type,
+                                           // to_int_type, eq
 
 
 namespace re_std
@@ -104,14 +119,14 @@ public:
     int pubsync() { return sync(); }
 
     // ---- get area ----------------------------------------------------
-    //   Characters immediately available without calling a virtual.
+    //   characters immediately available without calling a virtual.
     streamsize in_avail()
     {
         if (gptr() < egptr()) { return egptr() - gptr(); }
         return showmanyc();
     }
 
-    //   Advance, then peek. Note the ORDER - snextc consumes the current
+    //   advance, then peek. Note the ORDER - snextc consumes the current
     // character first, which is what makes it "next" rather than "get".
     int_type snextc()
     {
@@ -119,10 +134,11 @@ public:
         {
             return traits_type::eof();
         }
+
         return sgetc();
     }
 
-    //   Read and consume. Fast path is a pointer bump.
+    //   read and consume. Fast path is a pointer bump.
     int_type sbumpc()
     {
         if (gptr() < egptr())
@@ -131,23 +147,25 @@ public:
             gbump(1);
             return c;
         }
+
         return uflow();
     }
 
-    //   Peek without consuming. Fast path is a dereference.
+    //   peek without consuming. Fast path is a dereference.
     int_type sgetc()
     {
         if (gptr() < egptr())
         {
             return traits_type::to_int_type(*gptr());
         }
+
         return underflow();
     }
 
     streamsize sgetn(char_type* s, streamsize n) { return xsgetn(s, n); }
 
     // ---- putback -----------------------------------------------------
-    //   Fails rather than silently discarding when the character does not
+    //   fails rather than silently discarding when the character does not
     // match what was actually there - the putback area is only guaranteed to
     // hold what was read from it.
     int_type sputbackc(char_type c)
@@ -157,6 +175,7 @@ public:
             gbump(-1);
             return traits_type::to_int_type(*gptr());
         }
+
         return pbackfail(traits_type::to_int_type(c));
     }
 
@@ -167,6 +186,7 @@ public:
             gbump(-1);
             return traits_type::to_int_type(*gptr());
         }
+
         return pbackfail();
     }
 
@@ -179,6 +199,7 @@ public:
             pbump(1);
             return traits_type::to_int_type(c);
         }
+
         return overflow(traits_type::to_int_type(c));
     }
 
@@ -242,7 +263,7 @@ protected:
     // none"; -1 means "definitely none ever again".
     virtual streamsize showmanyc() { return 0; }
 
-    //   Default loops over sbumpc. A derived class with a contiguous buffer
+    //   default loops over sbumpc. A derived class with a contiguous buffer
     // should override this to memcpy - that is the single biggest win
     // available to an implementor.
     virtual streamsize xsgetn(char_type* s, streamsize n)
@@ -258,10 +279,10 @@ protected:
         return count;
     }
 
-    //   Peek: make a character available WITHOUT consuming it.
+    //   peek: make a character available WITHOUT consuming it.
     virtual int_type underflow() { return traits_type::eof(); }
 
-    //   Read: make one available AND consume it. Defined in terms of
+    //   read: make one available AND consume it. Defined in terms of
     // underflow so a derived class need only override that one.
     virtual int_type uflow()
     {
@@ -270,6 +291,7 @@ protected:
         {
             return traits_type::eof();
         }
+
         gbump(1);
         return c;
     }
@@ -287,6 +309,7 @@ protected:
             {
                 break;
             }
+
             ++count;
         }
         return count;
@@ -296,7 +319,7 @@ protected:
     { return traits_type::eof(); }
 
 private:
-    //   Non-copyable, per std: a buffer's pointers describe storage it does
+    //   non-copyable, per std: a buffer's pointers describe storage it does
     // not own, so copying one produces two objects aliasing the same area.
     basic_streambuf(const basic_streambuf&);
     basic_streambuf& operator=(const basic_streambuf&);

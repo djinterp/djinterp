@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               codec_common.c
+* djinterp [net]                                                  codec_common.c
 *
 * Definitions for codec_common.h: the codec's errors mapped onto net.h's.
 *
@@ -7,7 +7,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_common.h"  // corresponding header
 // djinterp
@@ -24,6 +24,7 @@ d_net_codec_error_to_net(
     enum dj_net_codec_error _error
 )
 {
+    // each codec status to the net error that means the same
     switch (_error)
     {
         case D_NET_CODEC_OK:

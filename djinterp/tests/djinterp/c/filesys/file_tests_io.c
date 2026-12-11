@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                          file_tests_io.c
+* djinterp [filesys]                                             file_tests_io.c
 *
 *   IV. Transfer (file_io) - moving bytes through a descriptor, at an offset,
 * or a whole file at a time.

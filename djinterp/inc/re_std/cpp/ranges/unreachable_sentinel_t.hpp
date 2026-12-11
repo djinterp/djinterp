@@ -16,11 +16,26 @@
 *     conflicts across translation units), or as a TU-local
 *     static constexpr instance on C++11/14.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unreachable_sentinel_t and
+* re_std::unreachable_sentinel, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/unreachable_sentinel_t.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -28,7 +43,7 @@ TABLE OF CONTENTS
 =================
 1.  UNREACHABLE_SENTINEL_T
     ----------------------
-2.  UNREACHABLE_SENTINEL (convenience constant)
+2.  UNREACHABLE_SENTINEL (CONVENIENCE CONSTANT)
     -------------------------------------------
 */
 
@@ -54,48 +69,64 @@ namespace re_std
 // the end-of-range marker for unbounded ranges.
 struct unreachable_sentinel_t
 {
-    // iterator == unreachable: always false
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: never equal.
+     *
+     * @return false.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         unreachable_sentinel_t const&,
         Iter const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }
 
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: never equal.
+     *
+     * @return false.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator==(
+    friend RE_STD_CONSTEXPR
+    bool operator==(
         Iter const&,
         unreachable_sentinel_t const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return false;
     }
 
-    // iterator != unreachable: always true
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: always
+     *        unequal.
+     *
+     * @return true.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         unreachable_sentinel_t const&,
         Iter const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return true;
     }
 
+    /**
+     * @brief Compares an iterator with the unreachable sentinel: always
+     *        unequal.
+     *
+     * @return true.
+     */
     template<typename Iter>
-    friend RE_STD_CONSTEXPR bool
-    operator!=(
+    friend RE_STD_CONSTEXPR
+    bool operator!=(
         Iter const&,
         unreachable_sentinel_t const&
-    )
-    RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT
     {
         return true;
     }
@@ -103,7 +134,7 @@ struct unreachable_sentinel_t
 
 
 //==============================================================================
-// 2.  UNREACHABLE_SENTINEL (convenience constant)
+// 2.  UNREACHABLE_SENTINEL (CONVENIENCE CONSTANT)
 //==============================================================================
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
@@ -111,7 +142,8 @@ struct unreachable_sentinel_t
 // unreachable_sentinel
 //   constant: inline constexpr instance. Matches the C++20
 // std::unreachable_sentinel convenience variable.
-inline RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
+inline RE_STD_CONSTEXPR
+unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
 
 #else
 
@@ -122,7 +154,8 @@ inline RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachabl
 // translation units. Address-taking yields a different pointer per
 // TU; equality semantics (the only meaningful operation) are
 // unaffected.
-static RE_STD_CONSTEXPR unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
+static RE_STD_CONSTEXPR
+unreachable_sentinel_t unreachable_sentinel = unreachable_sentinel_t();
 
 #endif
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                              rulesets.h
+* djinterp [parsegen]                                                 rulesets.h
 *
 * Facts by rule: nullable, FIRST and FOLLOW, over tokens or bytes.
 *   analysis.h answers what a byte grammar can begin with, in 256-bit charsets.

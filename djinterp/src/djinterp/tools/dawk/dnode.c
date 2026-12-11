@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dnode.c
+* djinterp [tools]                                                       dnode.c
 *
 * Node tree:
 *   Growable arrays of nodes and attributes plus an intern table, all indexed
@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/dnode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dnode.h"  // corresponding header
 // std
@@ -27,11 +27,11 @@
 //   struct: the arrays and the intern table behind them.
 struct dj_node_tree
 {
-    struct dj_node*            nodes;
-    size_t                    node_count;
-    size_t                    node_capacity;
+    struct dj_node* nodes;
+    size_t          node_count;
+    size_t          node_capacity;
 
-    struct dj_node_attribute*  attributes;
+    struct dj_node_attribute* attributes;
     size_t                    attribute_count;
     size_t                    attribute_capacity;
 
@@ -52,18 +52,23 @@ struct dj_node_tree
     bool                      owns_symbols;
 };
 
-/*
-d_internal_node_hash
-  FNV-1a over a counted string.
-*/
+/**
+ * @brief FNV-1a over a counted string.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the hash.
+ */
 static
-uint32_t d_internal_node_hash(
+uint32_t
+d_internal_node_hash(
     const char* _text,
     size_t      _length
 )
 {
     uint32_t hash = 2166136261u;
 
+    // FNV-1a, octet by octet
     for (size_t at = 0; at < _length; ++at)
     {
         hash ^= (unsigned char)_text[at];
@@ -73,12 +78,16 @@ uint32_t d_internal_node_hash(
     return hash;
 }
 
-/*
-d_internal_node_rehash
-  Doubles the bucket array and refiles every identifier.
-*/
+/**
+ * @brief Doubles the bucket array and refiles every identifier.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @return true when refiled; false when the larger array cannot be allocated,
+ *         the tree left as it was.
+ */
 static
-bool d_internal_node_rehash(
+bool
+d_internal_node_rehash(
     struct dj_node_tree* _tree
 )
 {
@@ -88,11 +97,13 @@ bool d_internal_node_rehash(
 
     uint32_t* const buckets = malloc(grown * sizeof(uint32_t));
 
+    // no room for the larger table
     if (!buckets)
     {
         return false;
     }
 
+    // every bucket empty
     for (size_t at = 0; at < grown; ++at)
     {
         buckets[at] = D_DSS_NO_INDEX;
@@ -103,13 +114,16 @@ bool d_internal_node_rehash(
     _tree->buckets     = buckets;
     _tree->bucket_mask = grown - 1u;
 
+    // then every text put back where it now hashes
     for (uint32_t id = 0; id < (uint32_t)_tree->id_count; ++id)
     {
         const char* const text = _tree->text + _tree->offsets[id];
 
-        size_t slot = d_internal_node_hash(text, strlen(text))
+        size_t slot = d_internal_node_hash(text,
+                                           strlen(text))
                     & _tree->bucket_mask;
 
+        // the next free bucket
         while (_tree->buckets[slot] != D_DSS_NO_INDEX)
         {
             slot = (slot + 1u) & _tree->bucket_mask;
@@ -124,19 +138,26 @@ bool d_internal_node_rehash(
 /*
 d_node_intern
   Returns the identifier for a counted string, adding it when new.
+  Long as the table's first making, its growth past two thirds full and the
+text buffer's growth stand beside the probe they serve, each a few lines.
 */
-uint32_t d_node_intern(
+uint32_t
+d_node_intern(
     struct dj_node_tree* _tree,
     const char*          _text,
     size_t               _length
 )
 {
-    if ((!_tree) || (!_text))
+    // no tree, or no text
+    if ( (!_tree) ||
+         (!_text) )
     {
         return D_DSS_NO_INDEX;
     }
 
-    if ((_tree->bucket_mask == 0) && (!d_internal_node_rehash(_tree)))
+    // the table is made on the first text
+    if ( (_tree->bucket_mask == 0)        &&
+         (!d_internal_node_rehash(_tree)) )
     {
         return D_DSS_NO_INDEX;
     }
@@ -150,14 +171,20 @@ uint32_t d_node_intern(
         }
     }
 
-    size_t slot = d_internal_node_hash(_text, _length) & _tree->bucket_mask;
+    size_t slot = d_internal_node_hash(_text,
+                                       _length) & _tree->bucket_mask;
 
+    // the text's bucket, or the first free one
     while (_tree->buckets[slot] != D_DSS_NO_INDEX)
     {
         const uint32_t    id    = _tree->buckets[slot];
         const char* const found = _tree->text + _tree->offsets[id];
 
-        if ((strlen(found) == _length) && (memcmp(found, _text, _length) == 0))
+        // already interned: its id
+        if ( (strlen(found) == _length) &&
+             (memcmp(found,
+                     _text,
+                     _length) == 0) )
         {
             return id;
         }
@@ -170,12 +197,14 @@ uint32_t d_node_intern(
         size_t grown = (_tree->text_capacity == 0) ? 2048u
                                                    : _tree->text_capacity;
 
+        // the text buffer doubles until the text fits
         while (grown < (_tree->text_used + _length + 1u))
         {
             grown *= 2u;
         }
 
-        char* const text = realloc(_tree->text, grown);
+        char* const text = realloc(_tree->text,
+                                   grown);
 
         if (!text)
         {
@@ -208,7 +237,9 @@ uint32_t d_node_intern(
 
     _tree->offsets[id] = (uint32_t)_tree->text_used;
 
-    memcpy(_tree->text + _tree->text_used, _text, _length);
+    memcpy(_tree->text + _tree->text_used,
+           _text,
+           _length);
 
     _tree->text[_tree->text_used + _length] = '\0';
     _tree->text_used                       += _length + 1u;
@@ -224,10 +255,12 @@ uint32_t d_node_intern(
 d_node_tree_new
   Allocates an empty tree.
 */
-struct dj_node_tree* d_node_tree_new(void)
+struct dj_node_tree*
+d_node_tree_new(void)
 {
     struct dj_text_intern* const symbols = d_text_intern_new();
 
+    // no symbol table, no tree
     if (!symbols)
     {
         return NULL;
@@ -251,7 +284,8 @@ struct dj_node_tree* d_node_tree_new(void)
 d_node_tree_new_shared
   The table outlives every clear: names are per run, texts per file.
 */
-struct dj_node_tree* d_node_tree_new_shared(
+struct dj_node_tree*
+d_node_tree_new_shared(
     struct dj_text_intern* _symbols
 )
 {
@@ -260,8 +294,10 @@ struct dj_node_tree* d_node_tree_new_shared(
         return NULL;
     }
 
-    struct dj_node_tree* const tree = calloc(1u, sizeof(struct dj_node_tree));
+    struct dj_node_tree* const tree = calloc(1u,
+                                             sizeof(struct dj_node_tree));
 
+    // a tree that shares symbols does not own them
     if (tree)
     {
         tree->symbols      = _symbols;
@@ -275,7 +311,8 @@ struct dj_node_tree* d_node_tree_new_shared(
 d_node_tree_free
   Releases the tree and everything it owns.
 */
-void d_node_tree_free(
+void
+d_node_tree_free(
     struct dj_node_tree* _tree
 )
 {
@@ -287,6 +324,7 @@ void d_node_tree_free(
         free(_tree->offsets);
         free(_tree->buckets);
 
+        // symbols only when the tree owns them
         if (_tree->owns_symbols)
         {
             d_text_intern_free(_tree->symbols);
@@ -304,7 +342,8 @@ d_node_tree_clear
 files reuses one set of buffers.  The origin counter is not reset: identity
 stays unique across every file in a run.
 */
-void d_node_tree_clear(
+void
+d_node_tree_clear(
     struct dj_node_tree* _tree
 )
 {
@@ -315,7 +354,9 @@ void d_node_tree_clear(
         _tree->text_used       = 0;
         _tree->id_count        = 0;
 
-        for (size_t at = 0; (_tree->buckets) && (at <= _tree->bucket_mask);
+        // every bucket empty again
+        for (size_t at = 0; ( (_tree->buckets)           &&
+                              (at <= _tree->bucket_mask) );
              ++at)
         {
             _tree->buckets[at] = D_DSS_NO_INDEX;
@@ -330,17 +371,21 @@ d_node_add
   Appends a node beneath a parent and links it as the parent's last child.
 Passing D_DSS_NO_INDEX as the parent creates a root.
 */
-uint32_t d_node_add(
+uint32_t
+d_node_add(
     struct dj_node_tree* _tree,
     uint32_t             _parent,
     const char*          _type
 )
 {
-    if ((!_tree) || (!_type))
+    // no tree, or no type
+    if ( (!_tree) ||
+         (!_type) )
     {
         return D_DSS_NO_INDEX;
     }
 
+    // a full node array grows first
     if (_tree->node_count == _tree->node_capacity)
     {
         const size_t grown = (_tree->node_capacity == 0)
@@ -348,7 +393,7 @@ uint32_t d_node_add(
                            : (_tree->node_capacity * 2u);
 
         struct dj_node* const nodes = realloc(_tree->nodes,
-                                             grown * sizeof(struct dj_node));
+                                              grown * sizeof(struct dj_node));
 
         if (!nodes)
         {
@@ -363,10 +408,13 @@ uint32_t d_node_add(
 
     struct dj_node* const node = &_tree->nodes[at];
 
-    memset(node, 0, sizeof(*node));
+    memset(node,
+           0,
+           sizeof(*node));
 
-    node->type            = d_text_intern_add(_tree->symbols, _type,
-                                            strlen(_type));
+    node->type            = d_text_intern_add(_tree->symbols,
+                                              _type,
+                                              strlen(_type));
     node->text            = D_DSS_NO_INDEX;
     node->parent          = _parent;
     node->first_child     = D_DSS_NO_INDEX;
@@ -387,6 +435,7 @@ uint32_t d_node_add(
     {
         struct dj_node* const parent = &_tree->nodes[_parent];
 
+        // the parent's first child, or the last one's next sibling
         if (parent->first_child == D_DSS_NO_INDEX)
         {
             parent->first_child   = at;
@@ -412,19 +461,25 @@ d_node_set_attribute
   Attaches an interned name/value pair.  A value that parses wholly as a
 number is kept as one too, so a numeric attribute comparison needs no second
 conversion at match time.
+  Long as a node's run of attributes is found, grown or moved to the end, then
+set, each a step.
 */
-bool d_node_set_attribute(
+bool
+d_node_set_attribute(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _name,
     const char*          _value
 )
 {
-    if ((!_tree) || (_node >= _tree->node_count) || (!_name))
+    if ( (!_tree)                     ||
+         (_node >= _tree->node_count) ||
+         (!_name) )
     {
         return false;
     }
 
+    // a full attribute array grows first
     if (_tree->attribute_count == _tree->attribute_capacity)
     {
         const size_t grown = (_tree->attribute_capacity == 0)
@@ -448,20 +503,26 @@ bool d_node_set_attribute(
 
     struct dj_node_attribute* const attribute = &_tree->attributes[at];
 
-    attribute->name    = d_text_intern_add(_tree->symbols, _name,
-                                         strlen(_name));
-    attribute->value   = _value ? d_node_intern(_tree, _value, strlen(_value))
+    attribute->name    = d_text_intern_add(_tree->symbols,
+                                           _name,
+                                           strlen(_name));
+    attribute->value   = _value ? d_node_intern(_tree,
+                                                _value,
+                                                strlen(_value))
                                 : D_DSS_NO_INDEX;
     attribute->number  = 0.0;
     attribute->numeric = false;
 
+    // a value that reads whole as a number is numeric too
     if (_value)
     {
         char* end = NULL;
 
-        const double parsed = strtod(_value, &end);
+        const double parsed = strtod(_value,
+                                     &end);
 
-        if ((end != _value) && (*end == '\0'))
+        if ( (end != _value) &&
+             (*end == '\0') )
         {
             attribute->number  = parsed;
             attribute->numeric = true;
@@ -478,6 +539,7 @@ bool d_node_set_attribute(
     if ( (node->attribute_count > 0) &&
          ((node->first_attribute + node->attribute_count) != at) )
     {
+        // a node's attributes must be contiguous: moved to the end with room
         if ((_tree->attribute_count + node->attribute_count + 1u)
             > _tree->attribute_capacity)
         {
@@ -542,36 +604,53 @@ bool d_node_set_attribute(
 d_node_set_text
   Interns a node's own source text.
 */
-bool d_node_set_text(
+bool
+d_node_set_text(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _text,
     size_t               _length
 )
 {
-    if ((!_tree) || (_node >= _tree->node_count) || (!_text))
+    if ( (!_tree)                     ||
+         (_node >= _tree->node_count) ||
+         (!_text) )
     {
         return false;
     }
 
-    _tree->nodes[_node].text = d_node_intern(_tree, _text, _length);
+    _tree->nodes[_node].text = d_node_intern(_tree,
+                                             _text,
+                                             _length);
 
     return (_tree->nodes[_node].text != D_DSS_NO_INDEX);
 }
 
-size_t d_node_count(
+/*
+d_node_count
+  A missing tree holds no nodes.
+*/
+size_t
+d_node_count(
     const struct dj_node_tree* _tree
 )
 {
     return _tree ? _tree->node_count : 0u;
 }
 
-struct dj_node* d_node_at(
+/*
+d_node_at
+  Bounds-checked: the node array grows, so a pointer into it is good only until
+the next node is added.
+*/
+struct dj_node*
+d_node_at(
     struct dj_node_tree* _tree,
     uint32_t             _at
 )
 {
-    if ((!_tree) || (_at >= _tree->node_count))
+    if ( (!_tree)                   ||
+         (_at >= _tree->node_count) )
     {
         return NULL;
     }
@@ -579,12 +658,18 @@ struct dj_node* d_node_at(
     return &_tree->nodes[_at];
 }
 
-const struct dj_node_attribute* d_node_attribute_at(
+/*
+d_node_attribute_at
+  Bounds-checked, as d_node_at is.
+*/
+const struct dj_node_attribute*
+d_node_attribute_at(
     const struct dj_node_tree* _tree,
     uint32_t                   _at
 )
 {
-    if ((!_tree) || (_at >= _tree->attribute_count))
+    if ( (!_tree)                        ||
+         (_at >= _tree->attribute_count) )
     {
         return NULL;
     }
@@ -592,12 +677,19 @@ const struct dj_node_attribute* d_node_attribute_at(
     return &_tree->attributes[_at];
 }
 
-const char* d_node_text(
+/*
+d_node_text
+  Bounds-checked against the ids the tree has given.
+*/
+const char*
+d_node_text(
     const struct dj_node_tree* _tree,
     uint32_t                   _id
 )
 {
-    if ((!_tree) || (!_tree->offsets) || (_id >= _tree->id_count))
+    if ( (!_tree)                 ||
+         (!_tree->offsets)        ||
+         (_id >= _tree->id_count) )
     {
         return "";
     }
@@ -605,39 +697,59 @@ const char* d_node_text(
     return _tree->text + _tree->offsets[_id];
 }
 
-uint32_t d_node_find_id(
+/*
+d_node_find_id
+  A lookup in the tree's symbol table, which adds nothing.
+*/
+uint32_t
+d_node_find_id(
     const struct dj_node_tree* _tree,
     const char*                _text
 )
 {
-    if ((!_tree) || (!_text))
+    if ( (!_tree) ||
+         (!_text) )
     {
         return D_DSS_NO_INDEX;
     }
 
-    return d_text_intern_find(_tree->symbols, _text, strlen(_text));
+    return d_text_intern_find(_tree->symbols,
+                              _text,
+                              strlen(_text));
 }
 
-uint32_t d_node_find_text(
+/*
+d_node_find_text
+  A lookup in the hash of texts, which adds nothing.
+*/
+uint32_t
+d_node_find_text(
     const struct dj_node_tree* _tree,
     const char*                _text
 )
 {
-    if ((!_tree) || (!_text) || (_tree->bucket_mask == 0))
+    // no tree, no text, or no table yet
+    if ( (!_tree)                  ||
+         (!_text)                  ||
+         (_tree->bucket_mask == 0) )
     {
         return D_DSS_NO_INDEX;
     }
 
     const size_t length = strlen(_text);
 
-    size_t slot = d_internal_node_hash(_text, length) & _tree->bucket_mask;
+    size_t slot = d_internal_node_hash(_text,
+                                       length) & _tree->bucket_mask;
 
     while (_tree->buckets[slot] != D_DSS_NO_INDEX)
     {
         const uint32_t    id    = _tree->buckets[slot];
         const char* const found = _tree->text + _tree->offsets[id];
 
-        if ((strlen(found) == length) && (memcmp(found, _text, length) == 0))
+        if ( (strlen(found) == length) &&
+             (memcmp(found,
+                     _text,
+                     length) == 0) )
         {
             return id;
         }
@@ -648,15 +760,26 @@ uint32_t d_node_find_text(
     return D_DSS_NO_INDEX;
 }
 
-const char* d_node_name(
+/*
+d_node_name
+  The symbol table's text for the symbol.
+*/
+const char*
+d_node_name(
     const struct dj_node_tree* _tree,
     uint32_t                   _symbol
 )
 {
-    return _tree ? d_text_intern_text(_tree->symbols, _symbol) : "";
+    return _tree ? d_text_intern_text(_tree->symbols,
+                                      _symbol) : "";
 }
 
-struct dj_text_intern* d_node_tree_symbols(
+/*
+d_node_tree_symbols
+  The table the tree was made with, its own or shared.
+*/
+struct dj_text_intern*
+d_node_tree_symbols(
     const struct dj_node_tree* _tree
 )
 {

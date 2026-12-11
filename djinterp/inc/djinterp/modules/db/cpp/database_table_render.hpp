@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                   database_table_render.hpp
+* djinterp [db]                                        database_table_render.hpp
 *
 * The database target of the container render fold, for the tables core/db
 * holds: a database_table seen as the tabular template, and the fold's two
@@ -86,6 +86,7 @@ TABLE OF CONTENTS
                                   // load_table
 #include "./database_table.hpp"   // database_table, table_schema,
                                   // column_info
+
 
 NS_DJINTERP
 NS_DB

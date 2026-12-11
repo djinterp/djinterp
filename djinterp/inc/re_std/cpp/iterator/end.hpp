@@ -4,11 +4,25 @@
 * end function header:
 * free-function end(container) — see begin.hpp for design notes.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::end, part of re_std's <iterator>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/end.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_END_HPP
@@ -21,7 +35,7 @@
 
     // std
     #include <cstddef>                      // size_t
-    // re_std
+                                            // re_std
     #include "../initializer_list/end.hpp"  // end(initializer_list<E>)
 
 

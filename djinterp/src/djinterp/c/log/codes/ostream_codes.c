@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][log]                                              ostream_codes.c
+* djinterp [log]                                                 ostream_codes.c
 *
 *   The log's table for the stream, defined (ostream_codes.h).
 *

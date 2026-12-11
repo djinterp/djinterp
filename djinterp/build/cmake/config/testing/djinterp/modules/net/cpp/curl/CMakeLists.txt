@@ -24,4 +24,7 @@ djinterp_cpp_net_program(NAME curl CURL
     C
         "${_net}/curl/curl.c"
         "${_net}/http/http.c"
-        "${_net}/tcp/tcp.c")
+        "${_net}/tcp/tcp.c"
+    CXX
+        # DCaughtException's members, which throw
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/net/cpp/curl/curl.cpp")

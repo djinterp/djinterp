@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_read.c
+* djinterp [desc]                                                    desc_read.c
 *
 *   desc's reader: every reading of a sentence. Each category is read from
 * each token at most once (the chart remembers what it read there), so a

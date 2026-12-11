@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          net_tests_support.h
+* djinterp [net]                                             net_tests_support.h
 *
 * The doubles the net foundation tests run against.
 *   A scripted in-memory connection that can cut reads and writes short, fail
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_SUPPORT_H
@@ -34,23 +34,23 @@ D_EXTERN_C_BEGIN
 struct dj_tests_net_mock
 {
     struct dj_net_connection base;             // must stay first
-    const unsigned char*    input;            // the bytes reads deliver
-    size_t                  input_size;       // how many there are
-    size_t                  input_at;         // how many were delivered
-    size_t                  read_limit;       // most bytes per read
+    const unsigned char*     input;            // the bytes reads deliver
+    size_t                   input_size;       // how many there are
+    size_t                   input_at;         // how many were delivered
+    size_t                   read_limit;       // most bytes per read
     enum dj_net_error        read_error;       // reported after the input
-    unsigned char*          output;           // where writes land
-    size_t                  output_capacity;  // its size
-    size_t                  output_length;    // how much was written
-    size_t                  write_limit;      // most bytes per write
+    unsigned char*           output;           // where writes land
+    size_t                   output_capacity;  // its size
+    size_t                   output_length;    // how much was written
+    size_t                   write_limit;      // most bytes per write
     enum dj_net_error        write_error;      // reported once it is full
-    size_t                  writes;           // writes that moved bytes
-    bool                    open;             // cleared by close
-    size_t                  closes;           // close calls
-    size_t                  shutdowns;        // shutdown calls
+    size_t                   writes;           // writes that moved bytes
+    bool                     open;             // cleared by close
+    size_t                   closes;           // close calls
+    size_t                   shutdowns;        // shutdown calls
     enum dj_net_shutdown     last_shutdown;    // the latest mode
-    size_t                  destroys;         // destroy calls
-    bool                    knows_local;      // answers its local endpoint
+    size_t                   destroys;         // destroy calls
+    bool                     knows_local;      // answers its local endpoint
 };
 
 // dj_tests_net_sink_buffer
@@ -71,12 +71,27 @@ struct dj_tests_net_sink_buffer
 // the count. A minimal one supplies only the four required operations.
 // d_tests_net_sink wraps a buffer as a sink; d_tests_net_pattern fills
 // memory with bytes that differ from one offset to the next.
+/**
+ * @brief Sets up a mock connection, open, its reads and writes pointed at
+ *        nothing.
+ *
+ * @param[out] _mock  the mock.
+ * @param[in]  _full  whether it has every operation, or read, write, is_open
+ *                    and close alone.
+ */
 void
 d_tests_net_mock_init(
     struct dj_tests_net_mock* _mock,
     bool                      _full
 );
 
+/**
+ * @brief Points a mock's reads at caller memory, from its start.
+ *
+ * @param[in,out] _mock  the mock.
+ * @param[in]     _data  the bytes to read.
+ * @param[in]     _size  how many.
+ */
 void
 d_tests_net_mock_input(
     struct dj_tests_net_mock* _mock,
@@ -84,6 +99,13 @@ d_tests_net_mock_input(
     size_t                    _size
 );
 
+/**
+ * @brief Points a mock's writes at caller memory, empty.
+ *
+ * @param[in,out] _mock      the mock.
+ * @param[out]    _buffer    receives what is written.
+ * @param[in]     _capacity  the size of `_buffer`.
+ */
 void
 d_tests_net_mock_output(
     struct dj_tests_net_mock* _mock,
@@ -91,11 +113,25 @@ d_tests_net_mock_output(
     size_t                    _capacity
 );
 
+/**
+ * @brief A sink over a buffer, emptied.
+ *
+ * @param[in,out] _buffer  the buffer.
+ * @return the sink.
+ */
 struct dj_pack_sink
 d_tests_net_sink(
     struct dj_tests_net_sink_buffer* _buffer
 );
 
+/**
+ * @brief Fills a buffer with a pattern in which every run of 256 bytes is
+ *        distinct, so a slip by any offset shows.
+ *
+ * @param[out] _buffer  receives the pattern.
+ * @param[in]  _size    how many bytes.
+ * @param[in]  _seed    where the pattern starts.
+ */
 void
 d_tests_net_pattern(
     unsigned char* _buffer,

@@ -18,11 +18,25 @@
 * error type is involved; catching bad_expected_access<void>& catches
 * any expected access failure regardless of E.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_expected_access, part of re_std's
+* <expected>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/expected/bad_expected_access.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -52,7 +66,7 @@ TABLE OF CONTENTS
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 

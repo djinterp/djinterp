@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          pop_tests_session.c
+* djinterp [net]                                             pop_tests_session.c
 *
 * A POP3 client and server talking over net_memory.h's pipe, in one thread.
 *   Both ends use only this module and net.h: each sends with the helpers,
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -28,10 +28,12 @@ struct dj_tests_pop_ends
     struct dj_pop_reader      client_reader;
 };
 
-/*
-d_tests_pop_greet
-  The server's greeting, as the client reads and parses it.
-*/
+/**
+ * @brief The server's greeting, as the client reads and parses it.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_greet(
@@ -60,18 +62,20 @@ d_tests_pop_greet(
                                   "<1.2@host>")) );
 }
 
-/*
-d_tests_pop_serve_retr
-  The server's half of a RETR: the command read and checked, then a status
-line and a stuffed body, encoded straight onto the connection.
-*/
+/**
+ * @brief The server's half of a RETR: the command read and checked, then a
+ *        status line and a stuffed body, encoded straight onto the connection.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_serve_retr(
     struct dj_tests_pop_ends* _ends
 )
 {
-    static const char           BODY[]  = "a\nb\r\n.c\r\n";
+    static const char            BODY[]  = "a\nb\r\n.c\r\n";
     struct dj_pack_text          line    = { NULL, 0u };
     struct dj_pop_command_line   command =
         { .command = D_POP_COMMAND_UNKNOWN };
@@ -103,11 +107,15 @@ d_tests_pop_serve_retr(
                                        out) == D_POP_OK) );
 }
 
-/*
-d_tests_pop_fetch
-  The client's half of a RETR: the command sent, the status line read, and
-the body decoded into `_body`, its stuffing and line endings undone.
-*/
+/**
+ * @brief The client's half of a RETR: the command sent, the status line read,
+ *        and the body decoded into `_body`, its stuffing and line endings
+ *        undone.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @param[out]    _body  receives the body.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_fetch(
@@ -143,11 +151,13 @@ d_tests_pop_fetch(
                                      "a\r\nb\r\n.c\r\n")) );
 }
 
-/*
-d_tests_pop_quit
-  QUIT, its answer, and the server's goodbye: after the last line the client
-reads the end of the stream, with nothing left buffered.
-*/
+/**
+ * @brief QUIT, its answer, and the server's goodbye: after the last line the
+ *        client reads the end of the stream, with nothing left buffered.
+ *
+ * @param[in,out] _ends  the two ends of the conversation.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_quit(
@@ -200,8 +210,8 @@ d_tests_pop_session(
 )
 {
     struct dj_net_pipe          pipe           = { .rings[0].size = 0u };
-    unsigned char              to_client[128] = { 0 };
-    unsigned char              to_server[128] = { 0 };
+    unsigned char               to_client[128] = { 0 };
+    unsigned char               to_server[128] = { 0 };
     struct dj_tests_pop_ends    ends           = { .server = NULL };
     struct dj_tests_pop_capture body           = { .length = 0u };
 

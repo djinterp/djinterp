@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                         test_builder_tests_assertions.cpp
+* djinterp [test]                              test_builder_tests_assertions.cpp
 *
 *   The predicate algebra conjoined into the current test.  assert_ (and its
 * intent-named twin test_fn) tells a deferred predicate - evaluated at run() -

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                   interpolate_tests.c
+* djinterp [functional]                                      interpolate_tests.c
 *
 *
 * path:      /tests/djinterp/c/functional/interpolate_tests.c

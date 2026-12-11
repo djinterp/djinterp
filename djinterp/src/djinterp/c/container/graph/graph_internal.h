@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                       graph_internal.h
+* djinterp [container]                                          graph_internal.h
 *
 *   The graph's insides, for its own sources alone: graph.c, which builds and
 * changes a dj_graph, and graph_traverse.c, graph_algo.c and graph_path.c,

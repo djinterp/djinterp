@@ -24,11 +24,25 @@
 * user-facing APIs that need to express alignment as a strong
 * parameter.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::align_val_t, part of re_std's <new>; it
+* needs C++17 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/align_val_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -42,13 +56,13 @@ TABLE OF CONTENTS
 #define RE_STD_NEW_ALIGN_VAL_T_HPP 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 // std
-#include <new>
+#include <new>  // placement new
 #endif
 
 

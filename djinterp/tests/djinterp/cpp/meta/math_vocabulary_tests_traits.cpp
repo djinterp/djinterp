@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][meta]                          math_vocabulary_tests_traits.cpp
+* djinterp [meta]                               math_vocabulary_tests_traits.cpp
 *
 *   Section II of math_vocabulary_tests.hpp: the traits over every member of
 * their enums, and the relation properties' bit operations.

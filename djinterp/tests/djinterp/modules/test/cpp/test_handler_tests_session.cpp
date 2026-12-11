@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                            test_handler_tests_session.cpp
+* djinterp [test]                                 test_handler_tests_session.cpp
 *
 *   Section IV (session / printer / sink).  start_session zeroes the counters
 * and fires DOnSessionStart; end_session fires DOnSessionEnd carrying the
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_handler_tests_session.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 // djinterp
@@ -42,7 +42,7 @@ struct DProbeHandler : public dt::DTestHandler
 {
     void install_printer_listeners() override
     {
-        DHandlerId _id = this->on<DProbeEvt>([]() { return verdict::pass; });
+        DHandlerId _id = this->on<DProbeEvt>([]() { return DVerdict::pass; });
         this->m_printer_listener_ids.push_back(_id);
     }
 };

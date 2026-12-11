@@ -43,11 +43,24 @@
 * value - `pair<T, T> p = minmax(a, b);` - which is well-formed on
 * C++11+ too via the converting constructor.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::minmax, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/minmax.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ALGORITHM_MINMAX_HPP
@@ -56,9 +69,9 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./minmax_element.hpp"
-#include "../utility/pair.hpp"
-#include "../initializer_list/initializer_list.hpp"
+#include "./minmax_element.hpp"                      // minmax_element
+#include "../utility/pair.hpp"                       // pair
+#include "../initializer_list/initializer_list.hpp"  // initializer_list
 
 
 //==============================================================================

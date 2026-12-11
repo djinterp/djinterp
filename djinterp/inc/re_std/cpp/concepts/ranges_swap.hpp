@@ -45,11 +45,25 @@
 *   std puts same_as, integral and the rest directly in std, so re_std puts
 * them directly in re_std - mirroring std is the rule.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::swap, part of re_std's <concepts>; it needs
+* C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/concepts/ranges_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_RANGES_SWAP_HPP
@@ -60,10 +74,12 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "./move_constructible.hpp"
-#include "./assignable_from.hpp"
+#include "../type_traits/type_traits.hpp"  // is_class, remove_reference,
+                                           // is_enum,
+                                           // is_nothrow_move_constructible
+#include "../utility/utility.hpp"    // operator, is_nothrow_move_assignable
+#include "./move_constructible.hpp"  // move_constructible
+#include "./assignable_from.hpp"     // assignable_from
 
 
 namespace re_std

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                   desc_session_tests_pack.c
+* djinterp [desc]                                      desc_session_tests_pack.c
 *
 *   Packs (desc_pack.h, the parser plan's step 7), tested: one loaded, read,
 * held twice and unloaded; two loaded in either order, to one grammar; a

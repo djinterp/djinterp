@@ -38,11 +38,25 @@
 * the classic six comparison operators from tuple_compare.hpp
 * remain the only comparison surface.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <tuple> at once: it
+* includes each header of its folder, tuple/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -54,8 +68,8 @@ TABLE OF CONTENTS
     -----------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_COMPARE_THREE_WAY_HPP
-#define RE_STD_TUPLE_TUPLE_COMPARE_THREE_WAY_HPP 1
+#ifndef RE_STD_TUPLE_COMPARE_THREE_WAY_HPP
+#define RE_STD_TUPLE_COMPARE_THREE_WAY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -63,13 +77,13 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
-#include "./tuple_get.hpp"
-#include "../compare/strong_ordering.hpp"
-#include "../compare/common_comparison_category.hpp"
-#include "../utility/declval.hpp"
+#include "./tuple.hpp"                     // tuple
+#include "./tuple_get.hpp"                 // get
+#include "../compare/strong_ordering.hpp"  // strong_ordering, internal
+#include "../compare/common_comparison_category.hpp"  // common_comparison_category
+#include "../utility/declval.hpp"          // declval
 
 
 namespace re_std
@@ -116,6 +130,7 @@ namespace internal
             {
                 return _c;
             }
+
             return tuple_3way_impl<I + 1, N, ResultT>(_t, _u, _identity);
         }
     }
@@ -156,4 +171,4 @@ operator<=>(
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#endif  // RE_STD_TUPLE_TUPLE_COMPARE_THREE_WAY_HPP
+#endif  // RE_STD_TUPLE_COMPARE_THREE_WAY_HPP

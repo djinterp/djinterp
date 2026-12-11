@@ -1,11 +1,11 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                           server_tests.cpp
+* djinterp [net]                                                server_tests.cpp
 *
 * Tests of net/server.hpp.
 *   A server answers on a loopback port, its run() on a thread of dmutex.h's;
 * the tests speak HTTP/1.1 to it over plain TCP connections of tcp.hpp's,
 * byte for byte, so nothing between them hides what the server sends; one
-* test serves https through tls_acceptor, the TLS suite's certificate on its
+* test serves https through DTlsAcceptor, the TLS suite's certificate on its
 * context, where the TLS kernel has its OpenSSL-family engine. The suite runs
 * from C++98. Link net_common.c, tcp.c and dmutex.c, the kernel (tls.c,
 * tls_openssl.c), sink_common.c and the codec, and with OpenSSL -lssl
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/cpp/server_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./server_tests.hpp"  // corresponding header
 // std
@@ -31,7 +31,7 @@
     // posix
     #include <unistd.h>  // getpid
     // djinterp
-    #include "../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // tls_acceptor
+    #include "../../../../../inc/djinterp/modules/net/cpp/tls/tls.hpp"  // DTlsAcceptor
     #include "./tls/tls_test_certificate.hpp"  // the certificate
 #endif  // D_INTERNAL_NET_HAS_INT64
 
@@ -53,16 +53,23 @@ namespace http = ::djinterp::net::http;
 
 NS_INTERNAL
 
-    // site
+    // DSite
     //   struct: the handler: /hello says hello, /echo sends the body back
     // with the method in a field, anything else is not found.
-    struct site
+    struct DSite
     {
-        net::response operator()(
-            const net::request& _request
+        /**
+         * @brief Answers a request: /hello says hello, /echo sends the body
+         *        back with the method in a field, anything else is not found.
+         *
+         * @param[in] _request  the request.
+         * @return the response: 200 for the two paths it knows, 404 otherwise.
+         */
+        net::DResponse operator()(
+            const net::DRequest& _request
         ) const
         {
-            net::response answer;
+            net::DResponse answer;
 
             // the two paths the site knows
             if (_request.url == "/hello")
@@ -74,7 +81,7 @@ NS_INTERNAL
             {
                 answer.status = 200;
                 answer.body   = _request.body;
-                answer.headers.push_back(net::header_field(
+                answer.headers.push_back(net::DHeaderField(
                                              "X-Method",
                                              net::to_string(_request.method)));
             }
@@ -87,57 +94,64 @@ NS_INTERNAL
         }
     };
 
-    // running
+    // DRunning
     //   struct: a server, its run()'s thread, and what run() returned.
-    struct running
+    struct DRunning
     {
-        running()
+        /**
+         * @brief Makes a server that has not run.
+         */
+        DRunning()
             : host(),
-              outcome(net::io_error::unknown),
+              outcome(net::DIoError::unknown),
               thread(),
               started(false)
         {}
 
-        http::server<>       host;
-        net::io_error::value outcome;
-        dj_thread_t           thread;
+        http::DServer<>      host;
+        net::DIoError::value outcome;
+        dj_thread_t          thread;
         bool                 started;
     };
 
-    /*
-    run_main
-      The server's thread.
-    */
+    /**
+     * @brief The server's thread.
+     *
+     * @param[in,out] _running  the running server, a DRunning.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     run_main(
         void* _running
     )
     {
-        running* const work = static_cast<running*>(_running);
+        DRunning* const work = static_cast<DRunning*>(_running);
 
-        work->outcome = work->host.run(http::request_handler(site()));
+        work->outcome = work->host.run(http::DRequestHandler(DSite()));
 
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Runs a server on loopback, with small caps on a request's head and body,
-    on a thread of its own; says whether it started.
-    */
+    /**
+     * @brief Runs a server on loopback, with small caps on a request's head and
+     *        body, on a thread of its own; says whether it started.
+     *
+     * @param[in,out] _live  the running server.
+     * @return true when it started.
+     */
     static
     bool
     start(
-        running& _live
+        DRunning& _live
     )
     {
         _live.host.options().max_header_bytes = 1024u;
         _live.host.options().max_body_bytes   = 4096u;
         _live.started =
-            ( (_live.host.bind(net::endpoint("127.0.0.1",
-                                             0u)) ==
-               net::io_error::none) &&
+            ( (_live.host.bind(net::DEndpoint("127.0.0.1",
+                                              0u)) ==
+               net::DIoError::none) &&
               (::d_thread_create(&_live.thread,
                                  &run_main,
                                  &_live) == 0) );
@@ -145,14 +159,15 @@ NS_INTERNAL
         return _live.started;
     }
 
-    /*
-    finish
-      Stops the server, and joins its thread when start ran one.
-    */
+    /**
+     * @brief Stops the server, and joins its thread when start ran one.
+     *
+     * @param[in,out] _live  the running server.
+     */
     static
     void
     finish(
-        running& _live
+        DRunning& _live
     )
     {
         _live.host.stop();
@@ -167,29 +182,35 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    dial
-      A TCP connection to the server.
-    */
+    /**
+     * @brief A TCP connection to the server.
+     *
+     * @param[in,out] _live  the running server.
+     * @param[out]    _out   receives the connection.
+     * @return true when it connected.
+     */
     static
     bool
     dial(
-        running&          _live,
-        net::open_result& _out
+        DRunning&         _live,
+        net::DOpenResult& _out
     )
     {
-        net::tcp_connector connector;
+        net::DTcpConnector connector;
 
         return (connector.connect(_live.host.local_endpoint(),
-                                  _out) == net::io_error::none);
+                                  _out) == net::DIoError::none);
     }
 
-    // reply
+    // DReply
     //   struct: one response as it came: the status line, the head, the
     // body by its Content-Length.
-    struct reply
+    struct DReply
     {
-        reply()
+        /**
+         * @brief Makes an empty reply: no status, head or body.
+         */
+        DReply()
             : status(),
               head(),
               body(),
@@ -202,14 +223,17 @@ NS_INTERNAL
         bool        complete;
     };
 
-    /*
-    field
-      A field's value in a response head, "" when absent.
-    */
+    /**
+     * @brief A field's value in a response head, "" when absent.
+     *
+     * @param[in] _reply  the reply.
+     * @param[in] _name   the field's name.
+     * @return the value; "" when the field is absent.
+     */
     static
     std::string
     field(
-        const reply&       _reply,
+        const DReply&      _reply,
         const std::string& _name
     )
     {
@@ -229,30 +253,37 @@ NS_INTERNAL
                                                    from) - from);
     }
 
-    /*
-    receive
-      Reads one response off a connection; a HEAD's body is not read. `_held`
-    keeps bytes read past one response for the next.
-    */
+    /**
+     * @brief Reads one response off a connection; a HEAD's body is not read.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in,out] _held        bytes read past one response, kept for the
+     *                             next.
+     * @param[in]     _head        whether the request was HEAD, whose response
+     *                             has no body.
+     * @return the reply.
+     *
+     * `_held` keeps bytes read past one response for the next.
+     */
     static
-    reply
+    DReply
     receive(
-        net::connection& _connection,
-        std::string&     _held,
-        bool             _head
+        net::DConnection& _connection,
+        std::string&      _held,
+        bool              _head
     )
     {
-        reply got;
-        char  chunk[2048] = {};
+        DReply got;
+        char   chunk[2048] = {};
 
         // the head, to its blank line
         while (_held.find("\r\n\r\n") == std::string::npos)
         {
-            const net::io_result r = _connection.read(chunk,
+            const net::DIoResult r = _connection.read(chunk,
                                                       sizeof(chunk));
 
             // the server closed, or failed, first
-            if ( (r.error != net::io_error::none) ||
+            if ( (r.error != net::DIoError::none) ||
                  (r.count == 0u) )
             {
                 return got;
@@ -281,11 +312,11 @@ NS_INTERNAL
         // the body, to its length
         while (_held.size() < length)
         {
-            const net::io_result r = _connection.read(chunk,
+            const net::DIoResult r = _connection.read(chunk,
                                                       sizeof(chunk));
 
             // the server closed, or failed, first
-            if ( (r.error != net::io_error::none) ||
+            if ( (r.error != net::DIoError::none) ||
                  (r.count == 0u) )
             {
                 return got;
@@ -304,79 +335,92 @@ NS_INTERNAL
         return got;
     }
 
-    /*
-    closed_after
-      Whether the server closes the connection next.
-    */
+    /**
+     * @brief Whether the server closes the connection next.
+     *
+     * @param[in,out] _connection  the connection.
+     * @return true when it does.
+     */
     static
     bool
     closed_after(
-        net::connection& _connection
+        net::DConnection& _connection
     )
     {
         char                 one = 0;
-        const net::io_result r   = _connection.read(&one,
+        const net::DIoResult r   = _connection.read(&one,
                                                     1u);
 
-        return ( (r.error == net::io_error::none) &&
+        return ( (r.error == net::DIoError::none) &&
                  (r.count == 0u) );
     }
 
-    /*
-    ask
-      Sends a request's text.
-    */
+    /**
+     * @brief Sends a request's text.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in]     _text        the request's text.
+     * @return true when all of it was written.
+     */
     static
     bool
     ask(
-        net::connection&   _connection,
+        net::DConnection&  _connection,
         const std::string& _text
     )
     {
         return (net::write_all(_connection,
-                               _text) == net::io_error::none);
+                               _text) == net::DIoError::none);
     }
 
 #if (D_INTERNAL_NET_HAS_INT64 == 1)
-    // secure
+    // DSecure
     //   struct: an https server with the test certificate, its thread, and
     // what run() returned.
-    struct secure
+    struct DSecure
     {
-        secure()
+        /**
+         * @brief Makes an https server that has not run.
+         */
+        DSecure()
             : host(),
-              outcome(net::io_error::unknown),
+              outcome(net::DIoError::unknown),
               thread(),
               started(false)
         {}
 
-        http::server<net::tls_acceptor<> > host;
-        net::io_error::value               outcome;
+        http::DServer<net::DTlsAcceptor<> > host;
+        net::DIoError::value                outcome;
         dj_thread_t                         thread;
-        bool                               started;
+        bool                                started;
     };
 
-    /*
-    secure_main
-      The https server's thread.
-    */
+    /**
+     * @brief The https server's thread.
+     *
+     * @param[in,out] _secure  the https server, a DSecure.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     secure_main(
         void* _secure
     )
     {
-        secure* const work = static_cast<secure*>(_secure);
+        DSecure* const work = static_cast<DSecure*>(_secure);
 
-        work->outcome = work->host.run(http::request_handler(site()));
+        work->outcome = work->host.run(http::DRequestHandler(DSite()));
 
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    pem_file
-      Writes PEM text to a new file; whether it all went.
-    */
+    /**
+     * @brief Writes PEM text to a new file; whether it all went.
+     *
+     * @param[in] _path  the path.
+     * @param[in] _text  the PEM text.
+     * @return true when all of it was written.
+     */
     static
     bool
     pem_file(
@@ -416,12 +460,12 @@ tests_server_requests
 bool
 tests_server_requests()
 {
-    internal::running live;
-    net::open_result  kept;
-    net::open_result  closing;
-    net::open_result  old;
-    std::string       held;
-    bool              result = true;
+    internal::DRunning live;
+    net::DOpenResult   kept;
+    net::DOpenResult   closing;
+    net::DOpenResult   old;
+    std::string        held;
+    bool               result = true;
 
     const bool started = internal::start(live);
     const bool dialed  = ( (started) &&
@@ -432,20 +476,20 @@ tests_server_requests()
             (internal::ask(*kept,
                            "GET /hello HTTP/1.1\r\nHost: x\r\n\r\n")) );
 
-    const internal::reply hello =
+    const internal::DReply hello =
         (dialed) ? internal::receive(*kept,
                                      held,
-                                     false) : internal::reply();
+                                     false) : internal::DReply();
 
     (void)( (dialed) &&
             (internal::ask(*kept,
                            "POST /echo HTTP/1.1\r\nHost: x\r\n"
                            "Content-Length: 3\r\n\r\nabc")) );
 
-    const internal::reply sized =
+    const internal::DReply sized =
         (dialed) ? internal::receive(*kept,
                                      held,
-                                     false) : internal::reply();
+                                     false) : internal::DReply();
 
     (void)( (dialed) &&
             (internal::ask(*kept,
@@ -454,59 +498,61 @@ tests_server_requests()
                            "3\r\nabc\r\n2;note=1\r\nde\r\n0\r\n"
                            "X-Trailer: 1\r\n\r\n")) );
 
-    const internal::reply chunked =
+    const internal::DReply chunked =
         (dialed) ? internal::receive(*kept,
                                      held,
-                                     false) : internal::reply();
+                                     false) : internal::DReply();
 
     (void)( (dialed) &&
             (internal::ask(*kept,
                            "HEAD /hello HTTP/1.1\r\nHost: x\r\n\r\n")) );
 
-    const internal::reply head =
+    const internal::DReply head =
         (dialed) ? internal::receive(*kept,
                                      held,
-                                     true) : internal::reply();
+                                     true) : internal::DReply();
 
     (void)( (dialed) &&
             (internal::ask(*kept,
                            "GET /nowhere HTTP/1.1\r\nHost: x\r\n\r\n")) );
 
-    const internal::reply missing =
+    const internal::DReply missing =
         (dialed) ? internal::receive(*kept,
                                      held,
-                                     false) : internal::reply();
+                                     false) : internal::DReply();
 
     kept.reset();
     held.clear();
 
-    const bool       closer = ( (started)                 &&
-                                (internal::dial(live,
-                                                closing)) &&
-                                (internal::ask(*closing,
-                                               "GET /hello HTTP/1.1\r\n"
-                                               "Host: x\r\n"
-                                               "Connection: close\r\n\r\n")) );
-    internal::reply  last   =
+    const bool             closer = ( (started)                 &&
+                                      (internal::dial(live,
+                                                      closing)) &&
+                                      (internal::ask(*closing,
+                                                     "GET /hello HTTP/1.1\r\n"
+                                                     "Host: x\r\n"
+                                                     "Connection: close\r\n"
+                                                     "\r\n")) );
+    const internal::DReply last   =
         (closer) ? internal::receive(*closing,
                                      held,
-                                     false) : internal::reply();
-    const bool       ended  = ( (closer)                           &&
-                                (internal::closed_after(*closing)) );
+                                     false) : internal::DReply();
+    const bool             ended  = ( (closer)                           &&
+                                      (internal::closed_after(*closing)) );
 
     held.clear();
 
-    const bool      older = ( (started)             &&
-                              (internal::dial(live,
-                                              old)) &&
-                              (internal::ask(*old,
-                                             "GET /hello HTTP/1.0\r\n\r\n")) );
-    internal::reply once  =
+    const bool             older = ( (started)             &&
+                                     (internal::dial(live,
+                                                     old)) &&
+                                     (internal::ask(*old,
+                                                    "GET /hello HTTP/1.0\r\n"
+                                                    "\r\n")) );
+    const internal::DReply once  =
         (older) ? internal::receive(*old,
                                     held,
-                                    false) : internal::reply();
-    const bool      done  = ( (older)                        &&
-                              (internal::closed_after(*old)) );
+                                    false) : internal::DReply();
+    const bool             done  = ( (older)                        &&
+                                     (internal::closed_after(*old)) );
 
     internal::finish(live);
     result = D_TESTS_NET_CHECK( (hello.complete)                           &&
@@ -547,7 +593,7 @@ tests_server_requests()
                                 (done),
                                 "close, and HTTP/1.0, end the connection") &&
              result;
-    result = D_TESTS_NET_CHECK(live.outcome == net::io_error::none,
+    result = D_TESTS_NET_CHECK(live.outcome == net::DIoError::none,
                                "stop() ends run() cleanly") && result;
 
     return result;
@@ -563,13 +609,13 @@ tests_server_refusals
 bool
 tests_server_refusals()
 {
-    internal::running live;
-    net::open_result  garbled;
-    net::open_result  headed;
-    net::open_result  heavy;
-    net::open_result  broken;
-    std::string       held;
-    bool              result = true;
+    internal::DRunning live;
+    net::DOpenResult   garbled;
+    net::DOpenResult   headed;
+    net::DOpenResult   heavy;
+    net::DOpenResult   broken;
+    std::string        held;
+    bool               result = true;
 
     const bool started = internal::start(live);
 
@@ -578,11 +624,11 @@ tests_server_refusals()
                                                garbled)) &&
                                (internal::ask(*garbled,
                                               "garbage\r\n\r\n")) );
-    internal::reply bad =
+    const internal::DReply bad =
         (sent_garble) ? internal::receive(*garbled,
                                           held,
                                           false)
-                      : internal::reply();
+                      : internal::DReply();
     const bool bad_closed = ( (sent_garble)                      &&
                               (internal::closed_after(*garbled)) );
 
@@ -597,11 +643,11 @@ tests_server_refusals()
                                               std::string(2000u,
                                                           'h') +
                                               "\r\n\r\n")) );
-    internal::reply long_head =
+    const internal::DReply long_head =
         (sent_header) ? internal::receive(*headed,
                                           held,
                                           false)
-                      : internal::reply();
+                      : internal::DReply();
 
     held.clear();
 
@@ -611,11 +657,11 @@ tests_server_refusals()
                              (internal::ask(*heavy,
                                             "POST /echo HTTP/1.1\r\n"
                                             "Content-Length: 9999\r\n\r\n")) );
-    internal::reply long_body =
+    const internal::DReply long_body =
         (sent_body) ? internal::receive(*heavy,
                                         held,
                                         false)
-                    : internal::reply();
+                    : internal::DReply();
 
     held.clear();
 
@@ -626,11 +672,11 @@ tests_server_refusals()
                                               "POST /echo HTTP/1.1\r\n"
                                               "Transfer-Encoding: chunked"
                                               "\r\n\r\nzz\r\n")) );
-    internal::reply bad_chunks =
+    const internal::DReply bad_chunks =
         (sent_chunks) ? internal::receive(*broken,
                                           held,
                                           false)
-                      : internal::reply();
+                      : internal::DReply();
 
     internal::finish(live);
     result = D_TESTS_NET_CHECK( (bad.complete)                                &&
@@ -664,26 +710,26 @@ tests_server_concurrency
 bool
 tests_server_concurrency()
 {
-    internal::running live;
-    net::open_result  idle;
-    net::open_result  busy;
-    std::string       held;
-    bool              result = true;
+    internal::DRunning live;
+    net::DOpenResult   idle;
+    net::DOpenResult   busy;
+    std::string        held;
+    bool               result = true;
 
-    const bool started = internal::start(live);
-    const bool parked  = ( (started) &&
-                           (internal::dial(live,
-                                           idle)) );
-    const bool asked   = ( (started)              &&
-                           (internal::dial(live,
-                                           busy)) &&
-                           (internal::ask(*busy,
-                                          "GET /hello HTTP/1.1\r\n"
-                                          "Host: x\r\n\r\n")) );
-    internal::reply served =
+    const bool             started = internal::start(live);
+    const bool             parked  = ( (started) &&
+                                       (internal::dial(live,
+                                                       idle)) );
+    const bool             asked   = ( (started)              &&
+                                       (internal::dial(live,
+                                                       busy)) &&
+                                       (internal::ask(*busy,
+                                                      "GET /hello HTTP/1.1\r\n"
+                                                      "Host: x\r\n\r\n")) );
+    const internal::DReply served  =
         (asked) ? internal::receive(*busy,
                                     held,
-                                    false) : internal::reply();
+                                    false) : internal::DReply();
 
     busy.reset();
     internal::finish(live);
@@ -695,7 +741,7 @@ tests_server_concurrency()
                                 (served.complete) &&
                                 (served.body == "hello"),
                                 "an idle connection holds up nobody") && result;
-    result = D_TESTS_NET_CHECK( (live.outcome == net::io_error::none) &&
+    result = D_TESTS_NET_CHECK( (live.outcome == net::DIoError::none) &&
                                 (ended),
                                 "stop() ends an idle connection, and run()") &&
              result;
@@ -707,7 +753,7 @@ tests_server_concurrency()
 /*
 tests_server_https
   Tests the following:
-  - server<tls_acceptor<>> with a certificate on its context serves a GET
+  - server<DTlsAcceptor<>> with a certificate on its context serves a GET
     to a TLS client, the handshake running on the connection's thread
   Without the OpenSSL-family engine there is nothing to serve, and the
 test is skipped.
@@ -716,54 +762,54 @@ bool
 tests_server_https()
 {
     // a build without the engine has no https to serve
-    if (!net::tls_context(net::tls_context::role::server).is_valid())
+    if (!net::DTlsContext(net::DTlsContext::DRole::server).is_valid())
     {
         D_TEST_SKIP("https: no OpenSSL-family engine");
     }
 
-    internal::secure live;
-    char             pid[32] = {};
-    const int        length  = std::sprintf(pid,
-                                            "%ld",
-                                            static_cast<long>(::getpid()));
-    const std::string stem  = "/tmp/djinterp_server_https_" +
+    internal::DSecure live;
+    char      pid[32] = {};
+    const int length  = std::sprintf(pid,
+                                     "%ld",
+                                     static_cast<long>(::getpid()));
+    const std::string stem    = "/tmp/djinterp_server_https_" +
                               std::string(pid,
                                           static_cast<std::size_t>(length));
-    const std::string cert  = stem + "_cert.pem";
-    const std::string key   = stem + "_key.pem";
-    bool              result = true;
+    const std::string cert    = stem + "_cert.pem";
+    const std::string key     = stem + "_key.pem";
+    bool              result  = true;
 
-    net::tls_context& context = live.host.acceptor().context();
+    net::DTlsContext& context = live.host.acceptor().context();
 
     live.started =
         ( (internal::pem_file(cert,
                               internal::tls_certificate_pem()))       &&
           (internal::pem_file(key,
                               internal::tls_key_pem()))               &&
-          (context.use_certificate_file(cert) == net::io_error::none) &&
-          (context.use_private_key_file(key) == net::io_error::none)  &&
-          (live.host.bind(net::endpoint("127.0.0.1",
-                                        0u)) == net::io_error::none)  &&
+          (context.use_certificate_file(cert) == net::DIoError::none) &&
+          (context.use_private_key_file(key) == net::DIoError::none)  &&
+          (live.host.bind(net::DEndpoint("127.0.0.1",
+                                         0u)) == net::DIoError::none)  &&
           (::d_thread_create(&live.thread,
                              &internal::secure_main,
                              &live) == 0) );
 
-    net::tls_connector<> connector;
-    net::open_result     opened;
+    net::DTlsConnector<> connector;
+    net::DOpenResult     opened;
     std::string          held;
 
     connector.set_verify(false);
 
     const bool asked = ( (live.started)                                     &&
                          (connector.connect(live.host.local_endpoint(),
-                                            opened) == net::io_error::none) &&
+                                            opened) == net::DIoError::none) &&
                          (internal::ask(*opened,
                                         "GET /hello HTTP/1.1\r\n"
                                         "Host: x\r\n\r\n")) );
-    internal::reply got =
+    const internal::DReply got =
         (asked) ? internal::receive(*opened,
                                     held,
-                                    false) : internal::reply();
+                                    false) : internal::DReply();
 
     opened.reset();
     live.host.stop();
@@ -780,7 +826,7 @@ tests_server_https()
     result = D_TESTS_NET_CHECK( (got.complete)                    &&
                                 (got.status == "HTTP/1.1 200 OK") &&
                                 (got.body == "hello")             &&
-                                (live.outcome == net::io_error::none),
+                                (live.outcome == net::DIoError::none),
                                 "https: a GET over TLS is served") && result;
 
     return result;

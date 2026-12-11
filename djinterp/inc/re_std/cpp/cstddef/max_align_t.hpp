@@ -25,11 +25,25 @@
 *
 *   C++11 FLOOR: the type does not exist in C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::max_align_t, part of re_std's <cstddef>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstddef/max_align_t.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_MAX_ALIGN_T_HPP
@@ -44,7 +58,7 @@
 // std
 //   permitted: fundamental types only.
 // std
-#include <cstddef>
+#include <cstddef>  // max_align_t
 
 // RE_STD_HAS_STD_MAX_ALIGN_T
 //   constant: 1 if std::max_align_t is declared by <cstddef>.

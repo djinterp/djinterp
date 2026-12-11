@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                           cfg_test_object.h
+* djinterp [test]                                              cfg_test_object.h
 *
 *   Configuration for the DTest node module.
 *

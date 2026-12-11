@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                        test_options_tests.h
+* djinterp [test]                                           test_options_tests.h
 *
 * test_options.h's suite, written against DTest's C face (test_suite.h).
 *   One section a block, in test_options.h's order: the flag macros, masks,

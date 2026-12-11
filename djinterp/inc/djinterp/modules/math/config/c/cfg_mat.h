@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                   cfg_mat.h
+* djinterp [math]                                                      cfg_mat.h
 *
 *   Build-time configuration of the fixed-size matrices' C core
 * (c/math/matrix.h): how far d_matrix_*_solve refines a solution. The solve

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                           file_ops.hpp
+* djinterp [filesys]                                                file_ops.hpp
 *
 * Whole-file operations - remove, rename, copy (roadmap Phase 7).
 *   These are free functions over paths, not a new handle type, so there is no
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 #include "file_common.hpp"             // DError, the D_* kit
 #include "../../c/filesys/file_ops.h"  // d_file_remove, d_file_unlink,
                                        // d_file_rename, d_file_copy
+
 
 NS_DJINTERP
 

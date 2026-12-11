@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                          desc_gen_module.c
+* djinterp [tools]                                             desc_gen_module.c
 *
 *   desc_gen's C for a module and for the specs, as gen_desc.py wrote it: a
 * module's pack in each language that has it, its parts in it, and the names

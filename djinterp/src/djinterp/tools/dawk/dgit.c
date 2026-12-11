@@ -1,10 +1,27 @@
-// SCRATCH STUB - see dgit.h.  Reports no history.
+/*******************************************************************************
+* djinterp [tools]                                                        dgit.c
+*
+* A scratch stub of dgit.h's three functions, so dcheck links without
+* reading git: no history is read, so every file is one git knows nothing of,
+* and no node is given a git fact.
+*
+*
+* path:      /src/djinterp/tools/dawk/dgit.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
+*                                                            revised: 2026.12.06
+*******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dgit.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
 
 
-struct dj_git_history* d_git_read(
+/*
+d_git_read
+  A stub: no history is read, so every file is one git knows nothing of.
+*/
+struct dj_git_history*
+d_git_read(
     const char* _root
 )
 {
@@ -13,7 +30,12 @@ struct dj_git_history* d_git_read(
     return NULL;
 }
 
-bool d_git_build(
+/*
+d_git_build
+  A stub: there is no history to build.
+*/
+bool
+d_git_build(
     const struct dj_git_history* _history,
     struct dj_node_tree*         _tree,
     uint32_t                     _file,
@@ -28,7 +50,12 @@ bool d_git_build(
     return false;
 }
 
-void d_git_free(
+/*
+d_git_free
+  A stub: d_git_read gives nothing to release.
+*/
+void
+d_git_free(
     struct dj_git_history* _history
 )
 {

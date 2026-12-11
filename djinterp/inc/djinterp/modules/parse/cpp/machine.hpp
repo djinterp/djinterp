@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][parse]                                              machine.hpp
+* djinterp [parse]                                                   machine.hpp
 *
 *   The C++ face of the execution substrate declared in machine.h.
 *   `machine` derives from dj_parse_machine and `op_set` from dj_parse_op_set,
@@ -82,6 +82,7 @@ TABLE OF CONTENTS
 #include "../c/machine.h"                         // the C substrate this layer faces
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t, uint32_t
+
 
 NS_DJINTERP
 NS_PARSE

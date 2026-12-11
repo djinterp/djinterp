@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                             cow_tests.hpp
+* djinterp [sync]                                                  cow_tests.hpp
 *
 *   Declarations for the cow.hpp unit-test suite, plus the helper types the
 * sections share.

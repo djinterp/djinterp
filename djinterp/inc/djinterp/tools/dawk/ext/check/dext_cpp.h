@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dext_cpp.h
+* djinterp [tools]                                                    dext_cpp.h
 *
 * The C++ extension: binds C++ source to a DSS node tree.
 *   Separate from the C extension and linkable without it; this file
@@ -11,11 +11,27 @@
 * is C in this tree; a host that knows a header is C++ binds it here
 * explicitly, which is what the path argument to d_ext_cpp_build is for.
 *
+* HOW TO USE
+* ----------
+*   dext_source.h calls it for a C++ file read from disk; a caller holding the
+* source in memory calls it directly, beneath a node of its own:
+*     if (d_ext_cpp_accepts(path))
+*         root = d_ext_cpp_build(tree, file, 0, &input, &stats);
+*
+* OPTIONS
+* -------
+*   The C++ level d_ext_cpp_build reads, a D_LEX_CPP* value such as D_LEX_CPP20;
+* zero reads the newest.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -49,9 +65,17 @@ TABLE OF CONTENTS
 // d_ext_cpp_build lexes a source as C++ at `_level` - zero for the newest -
 // and builds its tree beneath `_parent`, or beneath a new `file` node when
 // `_parent` is D_DSS_NO_INDEX.  The source is borrowed for the call only.
-bool d_ext_cpp_accepts(
+/**
+ * @brief Whether a path is C++, by its extension.
+ *
+ * @param[in] _path  the path.
+ * @return true when it is; false otherwise.
+ */
+bool
+d_ext_cpp_accepts(
     const char* _path
 );
+
 /**
  * @brief Builds the DSS node tree for C++ source.
  *
@@ -65,7 +89,8 @@ bool d_ext_cpp_accepts(
  * @param[out]    _out_stats  receives what was built; may be `NULL`.
  * @return the node the tree hangs from, or `D_DSS_NO_INDEX` on failure.
  */
-uint32_t d_ext_cpp_build(
+uint32_t
+d_ext_cpp_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     unsigned                          _level,

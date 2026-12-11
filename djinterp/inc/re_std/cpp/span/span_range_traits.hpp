@@ -10,17 +10,31 @@
 * specialisations; it now forwards to the single definition, and its
 * path keeps working.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <span> at once: it
+* includes each header of its folder, span/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/span_range_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SPAN_SPAN_RANGE_TRAITS_HPP
-#define RE_STD_SPAN_SPAN_RANGE_TRAITS_HPP 1
+#ifndef RE_STD_SPAN_RANGE_TRAITS_HPP
+#define RE_STD_SPAN_RANGE_TRAITS_HPP 1
 
 // re_std
 #include "./span_range_opt_in.hpp"  // span's opt-in
 
-#endif  // RE_STD_SPAN_SPAN_RANGE_TRAITS_HPP
+#endif  // RE_STD_SPAN_RANGE_TRAITS_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                             lr_tables.c
+* djinterp [parsegen]                                                lr_tables.c
 *
 *   d_parsegen_lr_build: the canonical grammar, the automaton and its
 * lookaheads, made into tables; conflicts found, matched against the
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -169,9 +169,11 @@ d_parsegen_lr_internal_reductions(
         d_parsegen_termset_clear(_set);
 
         // the item's lookahead: the FOLLOW of every goto it looks back to
-        for (; ( (at < _lalr->lookback_count)          &&
-                 (_lalr->lookback[at].state == _state) &&
-                 (_lalr->lookback[at].item == item) ); at++)
+        for (;
+             ( (at < _lalr->lookback_count)          &&
+               (_lalr->lookback[at].state == _state) &&
+               (_lalr->lookback[at].item == item) );
+             at++)
         {
             (void)d_parsegen_termset_unite(
                 _set,
@@ -734,8 +736,10 @@ d_parsegen_lr_internal_exact(
     _build->items_seen = seen;
 
     // each conflict, marked by whether IELR(1) has it
-    for (uint32_t at = 0u; ( (built) &&
-                             (at < _result->conflicts.count) ); at++)
+    for (uint32_t at = 0u;
+         ( (built) &&
+           (at < _result->conflicts.count) );
+         at++)
     {
         list[at].own = (uint32_t)d_parsegen_lr_internal_has_conflict(&exact,
                                                                      &list[at]);
@@ -2023,9 +2027,11 @@ d_parsegen_tables_key(
     key = (key ^ (uint64_t)kind) * 1099511628211ULL;
 
     // each start name, and a separator after it
-    for (uint32_t index = 0u; ( (_options != NULL)         &&
-                                (_options->starts != NULL) &&
-                                (index < _options->start_count) ); index++)
+    for (uint32_t index = 0u;
+         ( (_options != NULL)         &&
+           (_options->starts != NULL) &&
+           (index < _options->start_count) );
+         index++)
     {
         for (const char* at = _options->starts[index]; *at != '\0'; at++)
         {
@@ -2075,9 +2081,9 @@ d_parsegen_lr_internal_plan(
     return result;
 }
 
-// d_parsegen_lr_ops
+// dj_parsegen_lr_ops
 //   constant: the LR family's operations table.
-const struct dj_parsegen_family_ops d_parsegen_lr_ops =
+const struct dj_parsegen_family_ops dj_parsegen_lr_ops =
 {
     (uint32_t)sizeof(struct dj_parsegen_family_ops),
     d_parsegen_lr_internal_plan
@@ -2108,7 +2114,7 @@ d_parsegen_lr_stage(void)
     stage.rejects  = D_PARSEGEN_ORDERED_CHOICE      |
                      D_PARSEGEN_SYNTACTIC_PREDICATE |
                      D_PARSEGEN_HOST_ACTION;
-    stage.table    = &d_parsegen_lr_ops;
+    stage.table    = &dj_parsegen_lr_ops;
     stage.ctx      = NULL;
 
     return stage;

@@ -10,11 +10,25 @@
 *   C++11+ (via range + decltype detection on re_std::size).
 * C++14+ variable spelling sized_range_v<T>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::sized_range and re_std::sized_range_v, part
+* of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/sized_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,10 +49,11 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/declval.hpp"
-#include "../iterator/size.hpp"
-#include "./range.hpp"
+#include "../type_traits/type_traits.hpp"  // false_type, void_t, true_type,
+                                           // integral_constant
+#include "../utility/declval.hpp"          // declval
+#include "../iterator/size.hpp"            // size
+#include "./range.hpp"                     // range
 
 namespace re_std
 {
@@ -54,6 +69,8 @@ struct has_size
     : false_type
 {};
 
+// has_size<Type>
+//   struct: true where re_std::size can be called on a Type lvalue.
 template<typename Type>
 struct has_size<Type,
                 void_t<decltype(re_std::size(declval<Type&>()))> >

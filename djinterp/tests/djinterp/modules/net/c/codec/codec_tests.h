@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                codec_tests.h
+* djinterp [net]                                                   codec_tests.h
 *
 * Tests of net's codec: the digests, HMAC, and the comparison and
 * wiping that go with them; base64 in each of its variants; hex; ASCII's
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -126,6 +126,13 @@ struct dj_tests_codec_mac
 //   d_tests_codec_hex renders octets as lowercase hex, independently of the
 // codec; d_tests_codec_span_fill writes a span's octets to `_out` and returns
 // how many there are.
+/**
+ * @brief Renders octets as lowercase hex, independently of the codec.
+ *
+ * @param[in]  _bytes  the octets.
+ * @param[in]  _size   how many.
+ * @param[out] _out    receives the hex, terminated: 2 * `_size` + 1 bytes.
+ */
 void
 d_tests_codec_hex(
     const uint8_t* _bytes,
@@ -133,6 +140,14 @@ d_tests_codec_hex(
     char*          _out
 );
 
+/**
+ * @brief Writes a span's octets: text copied, a fill repeated, a run counting
+ *        up from 1.
+ *
+ * @param[in]  _span  the span.
+ * @param[out] _out   receives the octets.
+ * @return how many there are.
+ */
 size_t
 d_tests_codec_span_fill(
     const struct dj_tests_codec_span* _span,

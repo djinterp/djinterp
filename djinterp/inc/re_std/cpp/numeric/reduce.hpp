@@ -20,11 +20,25 @@
 *
 * added in std C++17.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::T, part of re_std's <numeric>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/reduce.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_REDUCE_HPP
@@ -35,14 +49,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/iterator_traits.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../iterator/iterator_traits.hpp"  // iterator_traits
+    #include "../utility/move.hpp"              // move
 
 
 namespace re_std
 {
 
-// Most-general overload: explicit init + custom op.
+// most-general overload: explicit init + custom op.
 template<typename InputIt, typename T, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 T reduce
 (
@@ -59,7 +73,7 @@ RE_STD_CONSTEXPR_CPP14 T reduce
     return _init;
 }
 
-// Default-op overload: explicit init, op = operator+.
+// default-op overload: explicit init, op = operator+.
 template<typename InputIt, typename T>
 RE_STD_CONSTEXPR_CPP14 T reduce
 (
@@ -75,7 +89,7 @@ RE_STD_CONSTEXPR_CPP14 T reduce
     return _init;
 }
 
-// Default-init / default-op overload.
+// default-init / default-op overload.
 //   The standard says: T = iterator_traits<It>::value_type, init = T().
 template<typename InputIt>
 RE_STD_CONSTEXPR_CPP14 typename iterator_traits<InputIt>::value_type

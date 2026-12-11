@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                           claude_tests.cpp
+* djinterp [net]                                                claude_tests.cpp
 *
 * Tests of the Claude clients, net/api/claude.hpp and claude_api.hpp.
 *   No call reaches Anthropic: a stand-in of net's TCP layer answers on a
@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/net/cpp/api/claude_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./claude_tests.hpp"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 #include <vector>   // std::vector
 // djinterp
 #include "../../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_acceptor
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpAcceptor
 
 
 // D_TESTS_NET_CHECK
@@ -45,10 +45,12 @@ namespace batch  = ::djinterp::net::vendor::claude::batch;
 
 NS_INTERNAL
 
-    /*
-    decimal
-      An unsigned number as text.
-    */
+    /**
+     * @brief An unsigned number as text.
+     *
+     * @param[in] _number  the number.
+     * @return the text.
+     */
     static
     std::string
     decimal(
@@ -64,12 +66,15 @@ NS_INTERNAL
                            static_cast<std::size_t>(length));
     }
 
-    // stand_in
+    // DStandIn
     //   struct: the loopback API: an acceptor, how many connections to
     // serve, how often the batch has been retrieved, and the last request.
-    struct stand_in
+    struct DStandIn
     {
-        stand_in()
+        /**
+         * @brief Makes a stand-in that has not run.
+         */
+        DStandIn()
             : acceptor(),
               serving(0u),
               retrieved(0u),
@@ -78,32 +83,38 @@ NS_INTERNAL
               started(false)
         {}
 
-        net::tcp_acceptor acceptor;
+        net::DTcpAcceptor acceptor;
         std::size_t       serving;
         std::size_t       retrieved;
         std::string       last;
-        dj_thread_t        thread;
+        dj_thread_t       thread;
         bool              started;
     };
 
-    /*
-    base
-      The stand-in's URL.
-    */
+    /**
+     * @brief The stand-in's URL.
+     *
+     * @param[in] _api  the stand-in.
+     * @return the URL.
+     */
     static
     std::string
     base(
-        const stand_in& _api
+        const DStandIn& _api
     )
     {
         return "http://127.0.0.1:" +
                decimal(_api.acceptor.local_endpoint().port);
     }
 
-    /*
-    reply
-      An HTTP/1.1 response with a body, closing the connection.
-    */
+    /**
+     * @brief An HTTP/1.1 response with a body, closing the connection.
+     *
+     * @param[in] _status  the status line's code and phrase.
+     * @param[in] _type    the Content-Type.
+     * @param[in] _body    the body.
+     * @return the response.
+     */
     static
     std::string
     reply(
@@ -138,14 +149,17 @@ NS_INTERNAL
         "data: {\"delta\":{\"text\":\"lo\"}}\r\n\r\n"
         "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
 
-    /*
-    answer
-      The stand-in's answer to one request.
-    */
+    /**
+     * @brief The stand-in's answer to one request.
+     *
+     * @param[in,out] _api      the stand-in, which records what it was asked.
+     * @param[in]     _request  the request's text.
+     * @return the response.
+     */
     static
     std::string
     answer(
-        stand_in&          _api,
+        DStandIn&          _api,
         const std::string& _request
     )
     {
@@ -230,14 +244,17 @@ NS_INTERNAL
                      "missing");
     }
 
-    /*
-    read_request
-      One request's head and its Content-Length body.
-    */
+    /**
+     * @brief One request's head and its Content-Length body.
+     *
+     * @param[in,out] _connection  the connection.
+     * @return the request; what arrived before the connection ended, when it
+     *         ended early.
+     */
     static
     std::string
     read_request(
-        net::connection& _connection
+        net::DConnection& _connection
     )
     {
         std::string request;
@@ -247,11 +264,11 @@ NS_INTERNAL
         // until the head, and then the body it announces, are in
         while (request.size() < needed)
         {
-            const net::io_result got = _connection.read(chunk,
+            const net::DIoResult got = _connection.read(chunk,
                                                         sizeof(chunk));
 
             // the client went away
-            if ( (got.error != net::io_error::none) ||
+            if ( (got.error != net::DIoError::none) ||
                  (got.count == 0u) )
             {
                 break;
@@ -280,25 +297,27 @@ NS_INTERNAL
         return request;
     }
 
-    /*
-    serve_main
-      The stand-in's thread: one request per connection.
-    */
+    /**
+     * @brief The stand-in's thread: one request per connection.
+     *
+     * @param[in,out] _api  the stand-in, a DStandIn.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     serve_main(
         void* _api
     )
     {
-        stand_in* const api = static_cast<stand_in*>(_api);
+        DStandIn* const api = static_cast<DStandIn*>(_api);
 
         // as many connections as asked for
         for (std::size_t i = 0u; i < api->serving; ++i)
         {
-            net::open_result accepted;
+            net::DOpenResult accepted;
 
             // a closed acceptor ends the serving
-            if (api->acceptor.accept(accepted) != net::io_error::none)
+            if (api->acceptor.accept(accepted) != net::DIoError::none)
             {
                 break;
             }
@@ -307,29 +326,32 @@ NS_INTERNAL
             (void)net::write_all(*accepted,
                                  answer(*api,
                                         api->last));
-            (void)accepted->shutdown(net::shutdown_mode::write);
+            (void)accepted->shutdown(net::DShutdownMode::write);
         }
 
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Binds the stand-in to loopback and serves `_count` connections on a thread
-    of its own; says whether it started.
-    */
+    /**
+     * @brief Binds the stand-in to loopback and serves `_count` connections on
+     *        a thread of its own; says whether it started.
+     *
+     * @param[in,out] _api    the stand-in.
+     * @param[in]     _count  how many connections to serve.
+     * @return true when it started.
+     */
     static
     bool
     start(
-        stand_in&   _api,
+        DStandIn&   _api,
         std::size_t _count
     )
     {
         _api.serving = _count;
         _api.started =
-            ( (_api.acceptor.bind(net::endpoint("127.0.0.1",
-                                                0u)) ==
-               net::io_error::none) &&
+            ( (_api.acceptor.bind(net::DEndpoint("127.0.0.1",
+                                                 0u)) ==
+               net::DIoError::none) &&
               (::d_thread_create(&_api.thread,
                                  &serve_main,
                                  &_api) == 0) );
@@ -337,15 +359,16 @@ NS_INTERNAL
         return _api.started;
     }
 
-    /*
-    finish
-      Closes the acceptor, which ends a loop still waiting, and joins the thread
-    when start ran one.
-    */
+    /**
+     * @brief Closes the acceptor, which ends a loop still waiting, and joins
+     *        the thread when start ran one.
+     *
+     * @param[in,out] _api  the stand-in.
+     */
     static
     void
     finish(
-        stand_in& _api
+        DStandIn& _api
     )
     {
         _api.acceptor.close();
@@ -360,18 +383,20 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    local
-      A client of the stand-in that takes no proxy.
-    */
+    /**
+     * @brief A client of the stand-in that takes no proxy.
+     *
+     * @param[in] _api  the stand-in.
+     * @return the client.
+     */
     static
-    claude::client
+    claude::DClient
     local(
-        const stand_in& _api
+        const DStandIn& _api
     )
     {
-        claude::client client("test-key",
-                              base(_api));
+        claude::DClient client("test-key",
+                               base(_api));
 
         client.options().bypass_proxy = true;
         client.options().timeout_ms   = 10000;
@@ -379,13 +404,19 @@ NS_INTERNAL
         return client;
     }
 
-    // events
+    // DEvents
     //   struct: the stream test's callback: records each event's name and
     // data, and the deltas' text.
-    struct events
+    struct DEvents
     {
+        /**
+         * @brief Makes the stream test's callback over the caller's records.
+         *
+         * @param[in,out] _names  where the names go, borrowed.
+         * @param[in,out] _text   where the deltas' text goes, borrowed.
+         */
         explicit
-        events(
+        DEvents(
             std::vector<std::string>* _names,
             std::string*              _text
         )
@@ -393,6 +424,13 @@ NS_INTERNAL
               text(_text)
         {}
 
+        /**
+         * @brief Records an event's name, and a delta's text.
+         *
+         * @param[in] _name  the event's name.
+         * @param[in] _data  the event's data.
+         * @return true: always go on.
+         */
         bool operator()(
             const std::string& _name,
             const std::string& _data
@@ -427,9 +465,9 @@ tests_claude_request
 bool
 tests_claude_request()
 {
-    claude::client          client("test-key",
+    const claude::DClient   client("test-key",
                                    "http://example.invalid");
-    claude::message_request request;
+    claude::DMessageRequest request;
     bool                    result = true;
 
     request.model       = "claude-test";
@@ -438,9 +476,9 @@ tests_claude_request()
     request.top_k       = 40;
     request.add_user("Hi \"there\"").add_assistant("Hello").add_user("Again");
 
-    const net::request built = client.build_request(request);
+    const net::DRequest built = client.build_request(request);
 
-    result = D_TESTS_NET_CHECK( (built.method == net::http_method::post)  &&
+    result = D_TESTS_NET_CHECK( (built.method == net::DHttpMethod::post)  &&
                                 (built.url ==
                                  "http://example.invalid/v1/messages")    &&
                                 (built.header("x-api-key") == "test-key") &&
@@ -479,23 +517,23 @@ tests_claude_send
 bool
 tests_claude_send()
 {
-    internal::stand_in api;
+    internal::DStandIn api;
     bool               result = true;
 
     const bool started = internal::start(api,
                                          2u);
 
-    claude::client          client = internal::local(api);
-    claude::message_request good;
-    claude::message_request bad;
+    const claude::DClient   client = internal::local(api);
+    claude::DMessageRequest good;
+    claude::DMessageRequest bad;
 
     good.add_user("Say hello");
     bad.model = "bad";
     bad.add_user("Say hello");
 
-    const claude::message_response hello = client.send(good);
+    const claude::DMessageResponse hello = client.send(good);
     const std::string              sent  = api.last;
-    const claude::message_response error = client.send(bad);
+    const claude::DMessageResponse error = client.send(bad);
 
     internal::finish(api);
     result = D_TESTS_NET_CHECK( (started)                        &&
@@ -531,7 +569,7 @@ tests_claude_stream
 bool
 tests_claude_stream()
 {
-    internal::stand_in       api;
+    internal::DStandIn       api;
     std::vector<std::string> names;
     std::string              text;
     bool                     result = true;
@@ -539,22 +577,22 @@ tests_claude_stream()
     const bool started = internal::start(api,
                                          1u);
 
-    claude::client           client = internal::local(api);
-    claude::message_request  request;
-    claude::message_response meta;
+    const claude::DClient    client = internal::local(api);
+    claude::DMessageRequest  request;
+    claude::DMessageResponse meta;
 
     request.add_user("Stream it");
 
-    const net::transport_error::value streamed =
+    const net::DTransportError::value streamed =
         client.stream(request,
-                      claude::sse_parser::event_fn(
-                          internal::events(&names,
-                                           &text)),
+                      claude::DSseParser::event_fn(
+                          internal::DEvents(&names,
+                                            &text)),
                       meta);
 
     internal::finish(api);
     result = D_TESTS_NET_CHECK( (started)                                &&
-                                (streamed == net::transport_error::none) &&
+                                (streamed == net::DTransportError::none) &&
                                 (names.size() == 4u)                     &&
                                 (names[0] == "message_start")            &&
                                 (names[3] == "message_stop")             &&
@@ -576,31 +614,31 @@ tests_claude_batches
 bool
 tests_claude_batches()
 {
-    internal::stand_in api;
+    internal::DStandIn api;
     bool               result = true;
 
     const bool started = internal::start(api,
                                          4u);
 
-    batch::client client("test-key",
-                         internal::base(api));
+    batch::DClient client("test-key",
+                          internal::base(api));
 
     client.options().bypass_proxy = true;
     client.options().timeout_ms   = 10000;
 
-    std::vector<batch::item> items;
-    claude::message_request  params;
+    std::vector<batch::DItem> items;
+    claude::DMessageRequest   params;
 
     params.add_user("one");
-    items.push_back(batch::item("first",
-                                params));
-    items.push_back(batch::item("second",
-                                params));
+    items.push_back(batch::DItem("first",
+                                 params));
+    items.push_back(batch::DItem("second",
+                                 params));
 
-    const batch::outcome done = client.submit_and_wait(items,
-                                                       batch::poll_config(
-                                                           20,
-                                                           5000));
+    const batch::DOutcome done = client.submit_and_wait(items,
+                                                        batch::DPollConfig(
+                                                            20,
+                                                            5000));
 
     internal::finish(api);
     result = D_TESTS_NET_CHECK( (started)                                   &&

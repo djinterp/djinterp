@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                graph_tests_graph.cpp
+* djinterp [container]                                     graph_tests_graph.cpp
 *
 * The C++ graph suite, block "graph": DGraph's handles, as values and as keys;
 * its kinds; its vertices and edges and the refusals each kind makes; moving

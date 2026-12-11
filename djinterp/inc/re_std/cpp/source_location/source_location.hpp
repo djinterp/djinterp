@@ -23,15 +23,29 @@
 * source_location, so identity with std::source_location buys nothing, and
 * owning the type keeps behaviour identical across every tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::source_location, part of re_std's
+* <source_location>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/source_location/source_location.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP
-#define RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP 1
+#ifndef RE_STD_SOURCE_LOCATION_HPP
+#define RE_STD_SOURCE_LOCATION_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -79,9 +93,9 @@ namespace re_std
 
         // current()
         //   function: returns a source_location for the call site. The
-        //   builtins are default arguments, so they bind to the *caller's*
-        //   position (the canonical std technique). constexpr (not consteval)
-        //   for portability to C++11.
+        // builtins are default arguments, so they bind to the *caller's*
+        // position (the canonical std technique). constexpr (not consteval)
+        // for portability to C++11.
         static constexpr source_location current(
             const char*    _file     = __builtin_FILE(),
             const char*    _function = __builtin_FUNCTION(),
@@ -123,4 +137,4 @@ namespace re_std
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SOURCE_LOCATION_SOURCE_LOCATION_HPP
+#endif  // RE_STD_SOURCE_LOCATION_HPP

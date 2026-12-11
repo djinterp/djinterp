@@ -33,11 +33,25 @@
 * one-byte strategy needs no hash at all, which is why default_searcher (no
 * table) reaches C++98 while the Boyer-Moore searchers stop at C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/searcher_detail.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_SEARCHER_DETAIL_HPP
@@ -48,8 +62,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "./hash.hpp"
+#include "../type_traits/type_traits.hpp"  // is_integral
+#include "./hash.hpp"                      // hash
 
 
 namespace re_std
@@ -92,6 +106,7 @@ public:
             searcher_buffer tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -113,6 +128,7 @@ public:
             other.m_data = 0;
             other.m_size = 0;
         }
+
         return *this;
     }
 
@@ -120,8 +136,8 @@ public:
 
     void swap(searcher_buffer& other) RE_STD_NOEXCEPT
     {
-        Type* d = m_data; m_data = other.m_data; other.m_data = d;
-        size_t s = m_size; m_size = other.m_size; other.m_size = s;
+        Type* const d = m_data; m_data = other.m_data; other.m_data = d;
+        const size_t s = m_size; m_size = other.m_size; other.m_size = s;
         return;
     }
 
@@ -147,7 +163,7 @@ template<typename Value,
                          && sizeof(Value) == 1)>
 class bad_char_table
 {
-    //   Open-addressed, linear-probed, power-of-two capacity.  Built once and
+    //   open-addressed, linear-probed, power-of-two capacity.  Built once and
     // then read-only, so there is no erase and no tombstone handling.
     searcher_buffer<Value>    m_keys;
     searcher_buffer<ptrdiff_t> m_vals;
@@ -170,7 +186,7 @@ public:
     bad_char_table(size_t pattern_size, Hash h, Pred p)
         : m_keys(), m_vals(), m_used(), m_mask(0), m_hash(h), m_pred(p)
     {
-        //   Capacity is the next power of two at least twice the pattern
+        //   capacity is the next power of two at least twice the pattern
         // length, so the load factor stays under 0.5 and linear probing does
         // not degrade.  A pattern of length 0 still needs one slot so that
         // slot_for has somewhere to land.
@@ -207,7 +223,7 @@ class bad_char_table<Value, Hash, Pred, true>
 {
     ptrdiff_t m_table[256];
 
-    //   Index via unsigned char so that a negative signed char maps into
+    //   index via unsigned char so that a negative signed char maps into
     // [0,256) rather than out of bounds - the classic char-signedness bug in
     // hand-written Boyer-Moore.
     static size_t index_of(const Value& v)

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 cli_edit.c
+* djinterp [tools]                                                    cli_edit.c
 *
 * The command-line kit's commands that change a file, declared in cli_edit.h.
 *   Defining is the parser's work, with help composed from what the command
@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_edit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_edit.h"  // corresponding header
 // std
@@ -24,8 +24,9 @@
 #include <stdlib.h>   // the hooks' malloc and free
 #include <string.h>   // memcpy, strlen
 // djinterp
-#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
-#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text, dj_pack_sink
+#include "../../../../../inc/djinterp/c/djinterp.h"          // framework root
+#include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text,
+                                                             // dj_pack_sink
 #include "../../../../../inc/djinterp/config/tools/cli/cfg_cli.h"  // D_INTERNAL_CLI_*
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // adding options
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
@@ -55,36 +56,36 @@ struct dj_cli_internal_edit_option
 };
 
 // A's operand, written back; B's, written to standard output
-static const char* const d_cli_internal_edit_back =
+static const char* const dj_cli_internal_edit_back =
     ", written back where it was read; - for standard input, written to "
     "standard output";
-static const char* const d_cli_internal_edit_output =
+static const char* const dj_cli_internal_edit_output =
     ", written to standard output, or with -i back where it was read; - for "
     "standard input";
 
 // A's `-o`; B's `-o`, `-i`; and `-n`, which names nothing
-static const struct dj_cli_internal_edit_option d_cli_internal_edit_out_a =
+static const struct dj_cli_internal_edit_option dj_cli_internal_edit_out_a =
 {
     "-o,--out",
     "write ",
     " to FILE, - for standard output, and leave the one read as it was",
     "FILE"
 };
-static const struct dj_cli_internal_edit_option d_cli_internal_edit_out_b =
+static const struct dj_cli_internal_edit_option dj_cli_internal_edit_out_b =
 {
     "-o,--out",
     "write ",
     " to FILE, and leave the one read as it was",
     "FILE"
 };
-static const struct dj_cli_internal_edit_option d_cli_internal_edit_in_place =
+static const struct dj_cli_internal_edit_option dj_cli_internal_edit_in_place =
 {
     "-i,--in-place",
     "write ",
     " back where it was read",
     NULL
 };
-static const struct dj_cli_internal_edit_option d_cli_internal_edit_dry =
+static const struct dj_cli_internal_edit_option dj_cli_internal_edit_dry =
 {
     "-n,--dry-run",
     "write nothing; say what would change",
@@ -262,8 +263,8 @@ d_cli_edit_add_operand(
         d_cli_internal_edit_words(_what,
                                   "",
                                   (to_output)
-                                  ? d_cli_internal_edit_output
-                                  : d_cli_internal_edit_back);
+                                  ? dj_cli_internal_edit_output
+                                  : dj_cli_internal_edit_back);
     struct dj_arg_option* const operand =
         (words != NULL)
         ? d_arg_command_add_option(_command,
@@ -316,7 +317,7 @@ d_cli_edit_add_options(
                            ? d_cli_internal_edit_add(
                                  _program,
                                  _command,
-                                 &d_cli_internal_edit_in_place,
+                                 &dj_cli_internal_edit_in_place,
                                  _what,
                                  &_edit->in_place)
                            : D_ARG_OK;
@@ -327,8 +328,8 @@ d_cli_edit_add_options(
         status = d_cli_internal_edit_add(_program,
                                          _command,
                                          (to_output)
-                                         ? &d_cli_internal_edit_out_b
-                                         : &d_cli_internal_edit_out_a,
+                                         ? &dj_cli_internal_edit_out_b
+                                         : &dj_cli_internal_edit_out_a,
                                          _what,
                                          &_edit->out);
     }
@@ -345,7 +346,7 @@ d_cli_edit_add_options(
     return (status == D_ARG_OK)
            ? d_cli_internal_edit_add(_program,
                                      _command,
-                                     &d_cli_internal_edit_dry,
+                                     &dj_cli_internal_edit_dry,
                                      _what,
                                      &_edit->dry_run)
            : status;

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                                   tangent.h
+* djinterp [math]                                                      tangent.h
 *
 * Tangent and arc-tangent: the C core's tan, atan and atan2, for float,
 * double and long double.

@@ -19,11 +19,25 @@
 *   PORTABILITY:
 *   C++11 baseline.  The _v spelling is C++14+, as elsewhere.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_base_of and re_std::is_base_of_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_base_of.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.27
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -41,13 +55,13 @@ TABLE OF CONTENTS
 #define RE_STD_TYPE_TRAITS_IS_BASE_OF_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./integral_constant.hpp"
-#include "./true_type.hpp"
-#include "./false_type.hpp"
-#include "./is_class.hpp"
-#include "./is_same.hpp"
-#include "./remove_cv.hpp"
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./is_class.hpp"           // is_class
+#include "./is_same.hpp"            // is_same
+#include "./remove_cv.hpp"          // remove_cv
 
 
 //==============================================================================

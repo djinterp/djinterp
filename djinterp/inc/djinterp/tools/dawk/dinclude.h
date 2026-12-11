@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dinclude.h
+* djinterp [tools]                                                    dinclude.h
 *
 * Include extension:
 *   Builds include groups: each maximal run of consecutive `#include` lines is
@@ -10,11 +10,25 @@
 *   An include with no summary carries an absent summary node, so the guide's
 * rule that every include has one can be stated and reported.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it on each C or C++ file after the file's node is built, and a
+* sheet reads its `include-group` and `include` nodes:
+*     d_include_build(tree, file, path);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dinclude.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -40,7 +54,18 @@ TABLE OF CONTENTS
 
 // 1.1    Construction
 //------------------------------------------------------------------------------
-uint32_t d_include_build(
+/**
+ * @brief Reads a file's #include lines and builds them, grouped as the file
+ *        groups them, beneath the file's node.
+ *
+ * @param[in,out] _tree  the node tree.
+ * @param[in]     _file  the file node's index.
+ * @param[in]     _path  the path.
+ * @return the node of the includes; D_DSS_NO_INDEX when the file cannot be
+ *         read.
+ */
+uint32_t
+d_include_build(
     struct dj_node_tree* _tree,
     uint32_t             _file,
     const char*          _path

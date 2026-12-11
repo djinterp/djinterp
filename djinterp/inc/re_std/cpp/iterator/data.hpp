@@ -11,11 +11,25 @@
 * level, but calling data() on a non-contiguous container yields
 * a pointer that does not generalise to the next element via ++.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::data, part of re_std's <iterator>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/data.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_DATA_HPP
@@ -27,8 +41,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     // std
-    #include <cstddef>
-    #include <initializer_list>
+    #include <cstddef>           // size_t
+    #include <initializer_list>  // initializer_list
 
 
 namespace re_std

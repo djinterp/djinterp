@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                              test_dparse.c
+* djinterp [tools]                                                 test_dparse.c
 *
 *   Unit tests for the scanner and parser.
 *     Each case is a program and the shape its tree should have, written in a
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -19,37 +19,42 @@
 #include <string.h>  // strlen, strcmp
 
 
-static int  g_checks = 0;
-static int  g_failed = 0;
-static char g_out[4096];
+static int    g_checks    = 0;
+static int    g_failed    = 0;
+static char   g_out[4096];
 static size_t g_used;
 
-/*
-d_tests_emit
-  Appends formatted text to the rendering buffer.
-
-Parameter(s):
-  _format: a printf format.
-Return:
-  none.
-*/
+/**
+ * @brief Appends formatted text to the rendering buffer.
+ *
+ * @param[in] _format  a printf format, and its values.
+ */
 static
-void d_tests_emit(
+void
+d_tests_emit(
     const char* _format,
     ...
 );
 
+// std
 #include <stdarg.h>  // va_list, va_start, va_end
 
+/*
+d_tests_emit
+  As vsnprintf writes, past what the buffer holds already; what does not fit is
+cut off.
+*/
 static
-void d_tests_emit(
+void
+d_tests_emit(
     const char* _format,
     ...
 )
 {
     va_list args;
 
-    va_start(args, _format);
+    va_start(args,
+             _format);
 
     const int written = vsnprintf(&g_out[g_used],
                                   sizeof(g_out) - g_used,
@@ -59,7 +64,8 @@ void d_tests_emit(
     va_end(args);
 
     // a truncated rendering still leaves the buffer terminated
-    if ((written > 0) && ((size_t)written < (sizeof(g_out) - g_used)))
+    if ( (written > 0)                                &&
+         ((size_t)written < (sizeof(g_out) - g_used)) )
     {
         g_used += (size_t)written;
     }
@@ -67,23 +73,26 @@ void d_tests_emit(
     return;
 }
 
+/**
+ * @brief Renders one node in the parenthesised form the expectations use.
+ *
+ * @param[in] _node  the node to render; may be NULL.
+ */
 static
-void d_tests_show(
+void
+d_tests_show(
     struct dj_awk_node* _node
 );
 
-/*
-d_tests_show_list
-  Renders a node's variadic children, separated.
-
-Parameter(s):
-  _node:      the node whose list to render.
-  _separator: the text placed between children.
-Return:
-  none.
-*/
+/**
+ * @brief Renders a node's variadic children, separated.
+ *
+ * @param[in] _node       the node whose list to render.
+ * @param[in] _separator  the text placed between children.
+ */
 static
-void d_tests_show_list(
+void
+d_tests_show_list(
     struct dj_awk_node* _node,
     const char*         _separator
 )
@@ -93,7 +102,8 @@ void d_tests_show_list(
         // the separator joins children rather than leading them
         if (at > 0)
         {
-            d_tests_emit("%s", _separator);
+            d_tests_emit("%s",
+                         _separator);
         }
 
         d_tests_show(_node->list[at]);
@@ -102,17 +112,14 @@ void d_tests_show_list(
     return;
 }
 
-/*
-d_tests_show
-  Renders one node in the parenthesised form the expectations use.
-
-Parameter(s):
-  _node: the node to render; may be NULL.
-Return:
-  none.
-*/
+/**
+ * @brief Renders one node in the parenthesised form the expectations use.
+ *
+ * @param[in] _node  the node to render; may be NULL.
+ */
 static
-void d_tests_show(
+void
+d_tests_show(
     struct dj_awk_node* _node
 )
 {
@@ -120,15 +127,20 @@ void d_tests_show(
     if (!_node)
     {
         d_tests_emit("_");
+
         return;
     }
 
     switch (_node->kind)
     {
-        case D_AWK_N_NUMBER: d_tests_emit("%g", _node->number);   break;
-        case D_AWK_N_STRING: d_tests_emit("\"%s\"", _node->text); break;
-        case D_AWK_N_REGEX:  d_tests_emit("/%s/", _node->text);   break;
-        case D_AWK_N_VAR:    d_tests_emit("%s", _node->text);     break;
+        case D_AWK_N_NUMBER: d_tests_emit("%g",
+                                          _node->number);   break;
+        case D_AWK_N_STRING: d_tests_emit("\"%s\"",
+                                          _node->text); break;
+        case D_AWK_N_REGEX:  d_tests_emit("/%s/",
+                                          _node->text);   break;
+        case D_AWK_N_VAR:    d_tests_emit("%s",
+                                          _node->text);     break;
         case D_AWK_N_NEXT:   d_tests_emit("next");                break;
         case D_AWK_N_BREAK:  d_tests_emit("break");               break;
         case D_AWK_N_CONTINUE: d_tests_emit("continue");          break;
@@ -140,15 +152,18 @@ void d_tests_show(
             break;
 
         case D_AWK_N_INDEX:
-            d_tests_emit("%s[", _node->a->text);
-            d_tests_show_list(_node, ",");
+            d_tests_emit("%s[",
+                         _node->a->text);
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit("]");
             break;
 
         case D_AWK_N_ASSIGN:
         case D_AWK_N_BINARY:
         case D_AWK_N_MATCH:
-            d_tests_emit("(%s ", d_awk_token_name(_node->op));
+            d_tests_emit("(%s ",
+                         d_awk_token_name(_node->op));
             d_tests_show(_node->a);
             d_tests_emit(" ");
             d_tests_show(_node->b);
@@ -156,7 +171,8 @@ void d_tests_show(
             break;
 
         case D_AWK_N_UNARY:
-            d_tests_emit("(%s ", d_awk_token_name(_node->op));
+            d_tests_emit("(%s ",
+                         d_awk_token_name(_node->op));
             d_tests_show(_node->a);
             d_tests_emit(")");
             break;
@@ -181,43 +197,53 @@ void d_tests_show(
 
         case D_AWK_N_GROUPLIST:
             d_tests_emit("list[");
-            d_tests_show_list(_node, ",");
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit("]");
             break;
 
         case D_AWK_N_IN:
             d_tests_emit("(in [");
-            d_tests_show_list(_node, ",");
-            d_tests_emit("] %s)", _node->b->text);
+            d_tests_show_list(_node,
+                              ",");
+            d_tests_emit("] %s)",
+                         _node->b->text);
             break;
 
         case D_AWK_N_PREINCR:
-            d_tests_emit("(pre%s ", d_awk_token_name(_node->op));
+            d_tests_emit("(pre%s ",
+                         d_awk_token_name(_node->op));
             d_tests_show(_node->a);
             d_tests_emit(")");
             break;
 
         case D_AWK_N_POSTINCR:
-            d_tests_emit("(post%s ", d_awk_token_name(_node->op));
+            d_tests_emit("(post%s ",
+                         d_awk_token_name(_node->op));
             d_tests_show(_node->a);
             d_tests_emit(")");
             break;
 
         case D_AWK_N_CALL:
-            d_tests_emit("%s(", _node->text);
-            d_tests_show_list(_node, ",");
+            d_tests_emit("%s(",
+                         _node->text);
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit(")");
             break;
 
         case D_AWK_N_BUILTIN:
-            d_tests_emit("@%s(", _node->text);
-            d_tests_show_list(_node, ",");
+            d_tests_emit("@%s(",
+                         _node->text);
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit(")");
             break;
 
         case D_AWK_N_BLOCK:
             d_tests_emit("{");
-            d_tests_show_list(_node, "; ");
+            d_tests_show_list(_node,
+                              "; ");
             d_tests_emit("}");
             break;
 
@@ -229,13 +255,15 @@ void d_tests_show(
         case D_AWK_N_PRINTF:
             d_tests_emit((_node->kind == D_AWK_N_PRINT) ? "print("
                                                         : "printf(");
-            d_tests_show_list(_node, ",");
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit(")");
 
             // a redirection is rendered so that dropping one is visible
             if (_node->b)
             {
-                d_tests_emit("%s", d_awk_token_name(_node->op));
+                d_tests_emit("%s",
+                             d_awk_token_name(_node->op));
                 d_tests_show(_node->b);
             }
 
@@ -283,7 +311,9 @@ void d_tests_show(
             break;
 
         case D_AWK_N_FORIN:
-            d_tests_emit("forin(%s in %s)", _node->a->text, _node->b->text);
+            d_tests_emit("forin(%s in %s)",
+                         _node->a->text,
+                         _node->b->text);
             d_tests_show(_node->d);
             break;
 
@@ -300,8 +330,10 @@ void d_tests_show(
             break;
 
         case D_AWK_N_DELETE:
-            d_tests_emit("del %s[", _node->a->text);
-            d_tests_show_list(_node, ",");
+            d_tests_emit("del %s[",
+                         _node->a->text);
+            d_tests_show_list(_node,
+                              ",");
             d_tests_emit("]");
             break;
 
@@ -330,29 +362,30 @@ void d_tests_show(
             break;
 
         case D_AWK_N_DELETE_ALL:
-            d_tests_emit("del %s", _node->a->text);
+            d_tests_emit("del %s",
+                         _node->a->text);
             break;
 
         default:
-            d_tests_emit("?%d", (int)_node->kind);
+            d_tests_emit("?%d",
+                         (int)_node->kind);
             break;
     }
 
     return;
 }
 
-/*
-d_tests_expect
-  Parses a program and compares its rendered tree against an expectation.
-
-Parameter(s):
-  _source:   the program text.
-  _expected: the expected rendering, or NULL to expect a parse failure.
-Return:
-  none.
-*/
+/**
+ * @brief Parses a program and compares its rendered tree against an
+ *        expectation.
+ *
+ * @param[in] _source    the program text.
+ * @param[in] _expected  the expected rendering, or NULL to expect a parse
+ *                       failure.
+ */
 static
-void d_tests_expect(
+void
+d_tests_expect(
     const char* _source,
     const char* _expected
 )
@@ -362,8 +395,8 @@ void d_tests_expect(
     g_checks++;
 
     struct dj_awk_program* program = d_awk_parse(_source,
-                                                strlen(_source),
-                                                "-");
+                                                 strlen(_source),
+                                                 "-");
 
     // a program that fails to parse matches only a NULL expectation
     if (!program)
@@ -440,13 +473,15 @@ void d_tests_expect(
     }
 
     // trim the separator the loop leaves behind
-    if ((g_used > 0) && (g_out[g_used - 1u] == ' '))
+    if ( (g_used > 0)                &&
+         (g_out[g_used - 1u] == ' ') )
     {
         g_out[--g_used] = '\0';
     }
 
     // compare the rendering against the expectation
-    if (strcmp(g_out, _expected) != 0)
+    if (strcmp(g_out,
+               _expected) != 0)
     {
         g_failed++;
         printf("  FAIL  %s\n        expected %s\n        got      %s\n",
@@ -471,7 +506,8 @@ d_tests_precedence
   - assignment associates to the right
 */
 static
-void d_tests_precedence(void)
+void
+d_tests_precedence(void)
 {
     printf("precedence\n");
 
@@ -493,7 +529,8 @@ void d_tests_precedence(void)
                    "BEGIN{(= x (?: 1 2 (?: 3 4 5)))}");
 
     // a < b < c is not a comparison against a truth value
-    d_tests_expect("BEGIN { x = 1 < 2 < 3 }", NULL);
+    d_tests_expect("BEGIN { x = 1 < 2 < 3 }",
+                   NULL);
 
     return;
 }
@@ -507,12 +544,15 @@ d_tests_patterns
   - a bare regular expression is a pattern in its own right
 */
 static
-void d_tests_patterns(void)
+void
+d_tests_patterns(void)
 {
     printf("patterns\n");
 
-    d_tests_expect("{ print }", "*{print()}");
-    d_tests_expect("/x/", "/x/");
+    d_tests_expect("{ print }",
+                   "*{print()}");
+    d_tests_expect("/x/",
+                   "/x/");
     d_tests_expect("NR==1, NR==3 { print }",
                    "(== NR 1),(== NR 3){print()}");
     d_tests_expect("$1 ~ /a/ && $2 !~ /b/ { n++ }",
@@ -521,7 +561,8 @@ void d_tests_patterns(void)
                    "BEGIN{(= x 1)} *{(= y 2)} END{(= z 3)}");
 
     // BEGIN and END are not patterns and cannot stand alone
-    d_tests_expect("BEGIN", NULL);
+    d_tests_expect("BEGIN",
+                   NULL);
 
     return;
 }
@@ -538,7 +579,8 @@ d_tests_statements
     and not a terminator before it
 */
 static
-void d_tests_statements(void)
+void
+d_tests_statements(void)
 {
     printf("statements\n");
 
@@ -571,7 +613,8 @@ void d_tests_statements(void)
                    "*{print((in [1,2] a))}");
 
     // a parenthesised list with no `in` after it is print's argument list
-    d_tests_expect("{ print (1,2) }",       "*{print(1,2)}");
+    d_tests_expect("{ print (1,2) }",
+                   "*{print(1,2)}");
     d_tests_expect("{ print ($1,$2) > \"f\" }",
                    "*{print($(1),$(2))>\"f\"}");
     d_tests_expect("{ printf (\"%s-%s\", $1, $2) }",
@@ -596,7 +639,8 @@ d_tests_getline
   - a token that cannot be a target concatenates rather than failing
 */
 static
-void d_tests_getline(void)
+void
+d_tests_getline(void)
 {
     printf("getline\n");
 
@@ -622,17 +666,23 @@ void d_tests_getline(void)
                    "*{print($(1))|\"sort\"}");
 
     // parentheses restore `>` as a comparison inside a print argument list
-    d_tests_expect("{ print $1 > \"f\" }",  "*{print($(1))>\"f\"}");
-    d_tests_expect("{ print ($1 > 2) }",    "*{print((> $(1) 2))}");
-    d_tests_expect("{ print length(a) > 0 }", "*{print(@length(a))>0}");
-    d_tests_expect("{ print (length(a) > 0) }", "*{print((> @length(a) 0))}");
+    d_tests_expect("{ print $1 > \"f\" }",
+                   "*{print($(1))>\"f\"}");
+    d_tests_expect("{ print ($1 > 2) }",
+                   "*{print((> $(1) 2))}");
+    d_tests_expect("{ print length(a) > 0 }",
+                   "*{print(@length(a))>0}");
+    d_tests_expect("{ print (length(a) > 0) }",
+                   "*{print((> @length(a) 0))}");
 
     // a token that cannot be a target is not an error: it concatenates,
     // which is what a reference awk does with `getline 3`
-    d_tests_expect("{ x = getline 3 }", "*{(= x (cat getline 3))}");
+    d_tests_expect("{ x = getline 3 }",
+                   "*{(= x (cat getline 3))}");
 
     // a target that parses but cannot be assigned to is an error
-    d_tests_expect("{ getline a++ }", NULL);
+    d_tests_expect("{ getline a++ }",
+                   NULL);
 
     return;
 }
@@ -648,7 +698,8 @@ d_tests_lexical
   - getline is rejected with a diagnostic rather than silently mis-parsed
 */
 static
-void d_tests_lexical(void)
+void
+d_tests_lexical(void)
 {
     printf("lexical rules\n");
 
@@ -679,19 +730,24 @@ void d_tests_lexical(void)
                    "BEGIN{(= x \"ab\")}");
 
     // a carriage return alone breaks no line, so it continues nothing
-    d_tests_expect("BEGIN { x = 1 + \\\r 2 }", NULL);
+    d_tests_expect("BEGIN { x = 1 + \\\r 2 }",
+                   NULL);
     d_tests_expect("BEGIN { x = \"\\101\\tB\" }",
                    "BEGIN{(= x \"A\tB\")}");
     d_tests_expect("{ n = split($0, a, /,/) }",
                    "*{(= n @split($(0),a,/,/))}");
 
     // POSIX reserves `function` and not `func`, so this program is legal
-    d_tests_expect("BEGIN { func = 5 }", "BEGIN{(= func 5)}");
+    d_tests_expect("BEGIN { func = 5 }",
+                   "BEGIN{(= func 5)}");
 
     // a malformed pattern is a program error, not a runtime one
-    d_tests_expect("$0 ~ /[a/ { print }", NULL);
-    d_tests_expect("{ 1 +* 2 }", NULL);
-    d_tests_expect("{ print \"unterminated }", NULL);
+    d_tests_expect("$0 ~ /[a/ { print }",
+                   NULL);
+    d_tests_expect("{ 1 +* 2 }",
+                   NULL);
+    d_tests_expect("{ print \"unterminated }",
+                   NULL);
 
     return;
 }
@@ -706,17 +762,25 @@ d_tests_builtins
     element, and a string constant is refused rather than crashing the run
 */
 static
-void d_tests_builtins(void)
+void
+d_tests_builtins(void)
 {
     printf("builtin calls\n");
 
-    d_tests_expect("BEGIN { x = atan2(1) }", NULL);
-    d_tests_expect("BEGIN { x = substr(\"a\", 1, 2, 3) }", NULL);
-    d_tests_expect("BEGIN { x = rand(1) }", NULL);
-    d_tests_expect("BEGIN { x = index(\"a\") }", NULL);
-    d_tests_expect("BEGIN { n = split(\"a b\", 1) }", NULL);
-    d_tests_expect("BEGIN { gsub(/a/, \"b\", \"banana\") }", NULL);
-    d_tests_expect("BEGIN { sub(/a/, \"b\", x y) }", NULL);
+    d_tests_expect("BEGIN { x = atan2(1) }",
+                   NULL);
+    d_tests_expect("BEGIN { x = substr(\"a\", 1, 2, 3) }",
+                   NULL);
+    d_tests_expect("BEGIN { x = rand(1) }",
+                   NULL);
+    d_tests_expect("BEGIN { x = index(\"a\") }",
+                   NULL);
+    d_tests_expect("BEGIN { n = split(\"a b\", 1) }",
+                   NULL);
+    d_tests_expect("BEGIN { gsub(/a/, \"b\", \"banana\") }",
+                   NULL);
+    d_tests_expect("BEGIN { sub(/a/, \"b\", x y) }",
+                   NULL);
     d_tests_expect("{ sub(/a/, \"b\", $2) }",
                    "*{@sub(/a/,\"b\",$(2))}");
     d_tests_expect("{ n = gsub(/a/, \"b\", t[1]) }",
@@ -736,7 +800,8 @@ Parameter(s):
 Return:
   Zero when every check passed, and one otherwise.
 */
-int main(void)
+int
+main(void)
 {
     d_tests_precedence();
     d_tests_patterns();
@@ -745,7 +810,9 @@ int main(void)
     d_tests_lexical();
     d_tests_builtins();
 
-    printf("\n%d checks, %d failed\n", g_checks, g_failed);
+    printf("\n%d checks, %d failed\n",
+           g_checks,
+           g_failed);
 
     return (g_failed == 0) ? 0 : 1;
 }

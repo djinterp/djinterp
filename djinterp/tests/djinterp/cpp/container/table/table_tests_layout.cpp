@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                               table_tests_layout.cpp
+* djinterp [container]                                    table_tests_layout.cpp
 *
 * table_layout.hpp: regions, their relations, layouts as covers, splits,
 * detection, and the runtime layout.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -237,7 +237,7 @@ bool tests_table_layout_runtime()
     DRuntimeLayout L;
     D_TBL_CHECK(L.wears_no_merges());
     // singleton
-    D_TBL_CHECK(L.owner_of(3, 4).row0 == 3 && L.owner_of(3, 4).col0 == 4);
+    D_TBL_CHECK(L.owner_of(3, 4).m_row0 == 3 && L.owner_of(3, 4).m_col0 == 4);
     D_TBL_CHECK(L.valid(10, 10));
 
     // the same "coordinate over x,y,z" merge, built as the parser would

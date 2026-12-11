@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             ftp_tests_fake.c
+* djinterp [net]                                                ftp_tests_fake.c
 *
 * The scripted transport of net's FTP and FTPS suites: a dj_net_connection
 * whose reads deliver a script and whose writes keep what they are sent,
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/ftp/ftp_tests_fake.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./ftp_tests_fake.h"  // corresponding header
 // std
@@ -26,11 +26,15 @@
 //   variable: the script, which d_tests_ftp_fake_on sets.
 struct dj_tests_ftp_fake g_ftp_fake;
 
-/*
-fake_read
-  Hands out the script's input from where the last read stopped, at most `_n`
-bytes; with none left, nothing, and the script's read error.
-*/
+/**
+ * @brief Hands out the script's input from where the last read stopped, at most
+ *        `_n` bytes; with none left, nothing, and the script's read error.
+ *
+ * @param[in]  _c  the fake's connection.
+ * @param[out] _b  receives the input.
+ * @param[in]  _n  how many bytes, at most.
+ * @return the read's result.
+ */
 static
 struct dj_net_io_result
 fake_read(
@@ -41,6 +45,8 @@ fake_read(
 {
     const size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
     (void)_c;
+
+    // the script's input used up: nothing, and its read error
     if (left == 0)
     {
         return d_net_io_result_make(0,
@@ -61,12 +67,16 @@ fake_read(
                                 D_NET_OK);
 }
 
-/*
-fake_write
-  Appends what is written to the script's output, at most its limit per write
-and the room left; a set write error, or a stall, takes nothing and answers that
-error.
-*/
+/**
+ * @brief Appends what is written to the script's output, at most its limit per
+ *        write and the room left; a set write error, or a stall, takes nothing
+ *        and answers that error.
+ *
+ * @param[in] _c  the fake's connection.
+ * @param[in] _d  the bytes.
+ * @param[in] _n  how many.
+ * @return the write's result.
+ */
 static
 struct dj_net_io_result
 fake_write(
@@ -76,6 +86,8 @@ fake_write(
 )
 {
     (void)_c;
+
+    // a set failure, or a stall, takes nothing
     if ( (g_ftp_fake.write_error != D_NET_OK) ||
          (g_ftp_fake.stalls) )
     {
@@ -83,6 +95,7 @@ fake_write(
                                     g_ftp_fake.write_error);
     }
 
+    // no more than the script lets one write take
     if ( (g_ftp_fake.limit)      &&
          (_n > g_ftp_fake.limit) )
     {
@@ -103,10 +116,12 @@ fake_write(
                                 D_NET_OK);
 }
 
-/*
-fake_is_open
-  The fake connection says it is always open.
-*/
+/**
+ * @brief Whether the fake connection is open: it always says it is.
+ *
+ * @param[in] _c  the fake's connection.
+ * @return true, always.
+ */
 static
 bool
 fake_is_open(
@@ -118,10 +133,11 @@ fake_is_open(
     return true;
 }
 
-/*
-fake_close
-  Closing the fake connection does nothing.
-*/
+/**
+ * @brief Closes the fake connection: nothing to do.
+ *
+ * @param[in] _c  the fake's connection.
+ */
 static
 void
 fake_close(

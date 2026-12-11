@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     complex_functions_c99.h
+* djinterp [math]                                        complex_functions_c99.h
 *
 * One part of complex_number.h (S436): C99's _Complex, every family (C
 * only).
@@ -60,6 +60,7 @@ TABLE OF CONTENTS
                                               // d_internal_math_negative_*
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

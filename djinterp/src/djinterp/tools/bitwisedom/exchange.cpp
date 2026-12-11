@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             exchange.cpp
+* djinterp [tools]                                                  exchange.cpp
 *
 * A bitfield as JSON for other programs, and from them.
 *   Reading a bitfield is two passes. The first makes every row, in order,
@@ -14,9 +14,9 @@
 * path:      /src/djinterp/tools/bitwisedom/exchange.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -24,10 +24,14 @@
 #include <algorithm>         // std::min, std::max
 #include <cstddef>           // std::size_t
 #include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <string_view>       // std::string_view
 #include <utility>           // std::move
+#include <vector>            // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/json.hpp>     // DJsonValue, parse_json
-#include <djinterp/tools/bitwisedom/persist.hpp>  // sheet_object, read_enum
+#include "../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                               // parse_json
+#include "../../../../inc/djinterp/tools/bitwisedom/persist.hpp"  // sheet_object, read_enum
 
 
 namespace bitwisedom
@@ -87,8 +91,6 @@ text_of(
  * @param[in] _lsb    the lowest bit.
  * @param[in] _width  the width.
  * @return the text.
- *
- * a span as a bitfield writes it: lowest..highest.
  */
 std::string
 bits_text(
@@ -132,8 +134,6 @@ integer_value(
  *
  * @param[in] _level  the level.
  * @return the name.
- *
- * a language level as the command line names it: c99, cpp17.
  */
 std::string
 level_word(
@@ -203,8 +203,8 @@ public:
      */
     bool run()
     {
-        const DJsonValue* width = m_in.find("width");
-        DI64              bits  = 0;
+        const DJsonValue* const width = m_in.find("width");
+        DI64                    bits  = 0;
 
         // no width, or not 1 to the widest
         if ( (width == nullptr) ||
@@ -243,7 +243,7 @@ public:
         read_generator(m_in.find("generator"),
                        m_sheet.gen);
 
-        const DJsonValue* rows = m_in.find("rows");
+        const DJsonValue* const rows = m_in.find("rows");
 
         // rows that do not read
         if ( (rows != nullptr) &&
@@ -536,8 +536,8 @@ private:
         int&               _out
     )
     {
-        const DJsonValue* found = _object.find(_key);
-        DI64              value = 0;
+        const DJsonValue* const found = _object.find(_key);
+        DI64                    value = 0;
 
         // not there
         if (found == nullptr)
@@ -911,11 +911,11 @@ private:
             return false;
         }
 
-        const int         id   = insert_row(m_sheet,
-                                            _parent,
-                                            -1,
-                                            made);
-        const DJsonValue* rows = _entry.find("rows");
+        const int               id   = insert_row(m_sheet,
+                                                  _parent,
+                                                  -1,
+                                                  made);
+        const DJsonValue* const rows = _entry.find("rows");
 
         return ( (rows == nullptr) ||
                  (m_read_rows(*rows,
@@ -1012,7 +1012,7 @@ private:
                                               ""), where });
         }
 
-        const DJsonValue* values = _entry.find("values");
+        const DJsonValue* const values = _entry.find("values");
 
         // its values do not read
         if ( (values != nullptr) &&
@@ -1024,7 +1024,7 @@ private:
             return false;
         }
 
-        const DJsonValue* children = _entry.find("rows");
+        const DJsonValue* const children = _entry.find("rows");
 
         return ( (children == nullptr) ||
                  (m_read_rows(*children,
@@ -1364,7 +1364,7 @@ private:
             return false;
         }
 
-        const DJsonValue* bias = _entry.find("bias");
+        const DJsonValue* const bias = _entry.find("bias");
 
         // a bias that is not an integer
         if ( (bias != nullptr) &&
@@ -1652,8 +1652,6 @@ private:
  * @param[in] _object   the object.
  * @param[in] _default  the default one.
  * @return those members.
- *
- * the members of an object that a default one does not have the same.
  */
 DJsonValue
 differences(
@@ -1666,7 +1664,7 @@ differences(
     // each member
     for (const DJsonMember& each : _object.members)
     {
-        const DJsonValue* was = _default.find(each.key);
+        const DJsonValue* const was = _default.find(each.key);
 
         // the default lacks it, or has it otherwise
         if ( (was == nullptr) ||
@@ -1899,8 +1897,6 @@ private:
      * @param[in,out] _object  the object written.
      * @param[in]     _key     the member's key.
      * @param[in]     _text    the text.
-     *
-     * a string member, when it is not empty.
      */
     static
     void m_maybe(
@@ -1925,8 +1921,6 @@ private:
      *
      * @param[in,out] _object  the object written.
      * @param[in]     _row     the row.
-     *
-     * the keys every row may have, where they are not the defaults.
      */
     static
     void m_common(
@@ -2616,7 +2610,7 @@ symbols_array(
     walk(_sheet,
          [&](const DRow& _row, const DRow&, int _depth)
          {
-             const DResolvedRow* resolved = _resolution.find(_row.id);
+             const DResolvedRow* const resolved = _resolution.find(_row.id);
 
              path.resize(static_cast<std::size_t>(_depth));
 
@@ -2804,7 +2798,7 @@ read_json_sheet(
     // an export: the sheet it holds
     if (format == EXPORT_FORMAT)
     {
-        const DJsonValue* held = in.find("sheet");
+        const DJsonValue* const held = in.find("sheet");
 
         out.shape = DJsonShape::everything;
 

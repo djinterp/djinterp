@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse]                                          parse_log_tests.h
+* djinterp [parse]                                             parse_log_tests.h
 *
 * Parse's log unit (parse_log.h) in DTest's C face (modules/test/c/
 * test_suite.h): its two tables, checked as the log checks a module's; the

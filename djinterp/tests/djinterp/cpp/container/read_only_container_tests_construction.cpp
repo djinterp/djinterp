@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]           read_only_container_tests_construction.cpp
+* djinterp [container]                read_only_container_tests_construction.cpp
 *
 *
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_construction.cpp

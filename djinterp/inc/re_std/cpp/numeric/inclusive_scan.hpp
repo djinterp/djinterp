@@ -17,11 +17,25 @@
 *
 * return value: iterator past the last destination written.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::T, part of re_std's <numeric>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/inclusive_scan.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_INCLUSIVE_SCAN_HPP
@@ -32,14 +46,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/iterator/iterator_traits.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "../iterator/iterator_traits.hpp"  // iterator_traits
+    #include "../utility/move.hpp"              // move
 
 
 namespace re_std
 {
 
-// Default-op (operator+).
+// default-op (operator+).
 template<typename InputIt, typename OutputIt>
 RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
 (
@@ -52,7 +66,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = re_std::move(_acc) + *_first;
@@ -61,7 +76,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     return _d_first;
 }
 
-// Custom-op without explicit init.
+// custom-op without explicit init.
 template<typename InputIt, typename OutputIt, typename BinOp>
 RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
 (
@@ -75,7 +90,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = _op(re_std::move(_acc), *_first);
@@ -84,7 +100,7 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     return _d_first;
 }
 
-// Custom-op with explicit init.
+// custom-op with explicit init.
 //   d[0] = op(init, src[0])
 //   d[i] = op(d[i-1], src[i])
 template<typename InputIt, typename OutputIt, typename BinOp, typename T>

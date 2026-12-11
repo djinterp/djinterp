@@ -19,11 +19,25 @@
 *   Both functions are constexpr from C++20+ (matches std). On C++11
 * and C++14 the bodies are non-constexpr because they iterate.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/destroy.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DESTROY_HPP
@@ -34,8 +48,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
+    #include "./addressof.hpp"   // addressof
+    #include "./destroy_at.hpp"  // destroy_at
 
 
 namespace re_std

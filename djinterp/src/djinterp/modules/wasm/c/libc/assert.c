@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][wasm]                                                    assert.c
+* djinterp [wasm]                                                       assert.c
 *
 * A failed assert: what failed, and where, said to the host before the trap.
 *

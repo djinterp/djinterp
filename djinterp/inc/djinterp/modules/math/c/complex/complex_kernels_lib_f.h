@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     complex_kernels_lib_f.h
+* djinterp [math]                                        complex_kernels_lib_f.h
 *
 * One part of complex_number.h (S436): the functions' kernels on the C
 * library, in float.
@@ -51,6 +51,7 @@
 // the parts before this one whose names it uses
 #include "./complex_arith.h"
 #include "./complex_kernels_pure.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

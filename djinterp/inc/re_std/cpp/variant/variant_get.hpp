@@ -18,11 +18,25 @@
 *   get<T> simply dispatches to get<I> where I is the index of T in
 * the alternative list — same approach std uses.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get and re_std::T, part of re_std's
+* <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_get.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -34,17 +48,17 @@ TABLE OF CONTENTS
     ---------------------------------------
 */
 
-#ifndef RE_STD_VARIANT_VARIANT_GET_HPP
-#define RE_STD_VARIANT_VARIANT_GET_HPP 1
+#ifndef RE_STD_VARIANT_GET_HPP
+#define RE_STD_VARIANT_GET_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include <cstddef>
-#include "./variant.hpp"
-#include "./bad_variant_access.hpp"
+#include <cstddef>                   // size_t
+#include "./variant.hpp"             // variant, va_type_at, T, index_of
+#include "./bad_variant_access.hpp"  // bad_variant_access
 
 
 namespace re_std
@@ -68,6 +82,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return _v.template _ref<I>();
 }
 
@@ -84,6 +99,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return _v.template _ref<I>();
 }
 
@@ -101,6 +117,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return static_cast<T&&>(_v.template _ref<I>());
 }
 
@@ -118,6 +135,7 @@ get(
         throw bad_variant_access();
 #endif
     }
+
     return static_cast<T const&&>(_v.template _ref<I>());
 }
 
@@ -172,4 +190,4 @@ get(
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_VARIANT_VARIANT_GET_HPP
+#endif  // RE_STD_VARIANT_GET_HPP

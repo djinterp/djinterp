@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                dregistry.h
+* djinterp [tools]                                                   dregistry.h
 *
 * Property registry:
 *   Evaluates one declaration against one matched node, and computes the
@@ -13,11 +13,25 @@
 * per rule, and it is what partitions a defect list into the part a tool can
 * close and the part it cannot.
 *
+* HOW TO USE
+* ----------
+*   The geometry properties' half of evaluation, called as dproperty.h's own:
+*     if (!d_registry_evaluate(sheet, tree, node, decl, &evaluated))
+*         d_registry_derive(sheet, tree, node, decl, want, sizeof(want));
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/dregistry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.09.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -48,7 +62,20 @@ TABLE OF CONTENTS
 
 // 1.1    Evaluation
 //------------------------------------------------------------------------------
-bool d_registry_evaluate(
+/**
+ * @brief Applies one geometry or presence declaration to one matched node.
+ *
+ * @param[in]  _sheet          the sheet.
+ * @param[in]  _tree           the node tree.
+ * @param[in]  _node           the node's index.
+ * @param[in]  _declaration    the declaration.
+ * @param[out] _out_evaluated  receives whether the property could be evaluated
+ *                             here.
+ * @return true when the node holds the declaration, or it could not be
+ *         evaluated; false when it fails.
+ */
+bool
+d_registry_evaluate(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -58,7 +85,20 @@ bool d_registry_evaluate(
 
 // 1.2    Derivation
 //------------------------------------------------------------------------------
-bool d_registry_derive(
+/**
+ * @brief Computes the value a `content:` declaration says a node should hold.
+ *
+ * @param[in]  _sheet        the sheet.
+ * @param[in]  _tree         the node tree.
+ * @param[in]  _node         the node's index.
+ * @param[in]  _declaration  the declaration.
+ * @param[out] _out          receives the text, terminated.
+ * @param[in]  _out_size     the size of `_out`.
+ * @return true when the value was derived; false when it needs a source this
+ *         build does not have, or does not fit.
+ */
+bool
+d_registry_derive(
     const struct dj_dss_sheet*       _sheet,
     struct dj_node_tree*             _tree,
     uint32_t                         _node,
@@ -66,14 +106,38 @@ bool d_registry_derive(
     char*                            _out,
     size_t                           _out_size
 );
-double d_registry_number(
+
+/**
+ * @brief A declaration's first numeric value.
+ *
+ * @param[in] _sheet        the sheet.
+ * @param[in] _declaration  the declaration.
+ * @return the number; -1 when the declaration carries none.
+ */
+double
+d_registry_number(
     const struct dj_dss_sheet*       _sheet,
     const struct dj_dss_declaration* _declaration
 );
 
 // 1.3    Repair
 //------------------------------------------------------------------------------
-bool d_registry_repair(
+/**
+ * @brief Computes the corrected text of a node that failed a geometry property.
+ *
+ * @param[in]  _tree       the node tree.
+ * @param[in]  _node       the node's index.
+ * @param[in]  _property   the property's name.
+ * @param[in]  _want       the value the property wants.
+ * @param[in]  _line_text  the text of the line the node sits on.
+ * @param[in]  _derived    the value a `content:` declaration derived, or NULL.
+ * @param[out] _out        receives the text, terminated.
+ * @param[in]  _out_size   the size of `_out`.
+ * @return true when a repair was derived; false when none is derivable without
+ *         asking a human.
+ */
+bool
+d_registry_repair(
     struct dj_node_tree* _tree,
     uint32_t             _node,
     const char*          _property,

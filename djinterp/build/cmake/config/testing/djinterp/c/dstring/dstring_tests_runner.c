@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dstring]                                   dstring_tests_runner.c
+* djinterp [dstring]                                      dstring_tests_runner.c
 *
 * The runner for dstring.h's suite: options, the spec, and the sections
 * the spec's module goes on to hold.

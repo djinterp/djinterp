@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_traits.hpp
+* djinterp [test]                                                test_traits.hpp
 *
 * The toolkit for testing traits.
 *   These are the shorthands and idioms a unit test needs to question a SFINAE

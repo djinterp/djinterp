@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                         sequence_tests_conversion.cpp
+* djinterp [paradigm]                              sequence_tests_conversion.cpp
 *
 *   Conversion: vec, a const view onto the underlying vector, and release,
 * which hands that vector out by move.

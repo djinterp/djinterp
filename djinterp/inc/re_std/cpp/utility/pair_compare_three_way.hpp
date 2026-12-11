@@ -27,11 +27,25 @@
 * as part of the original re_std::pair) remain the only comparison
 * surface.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/pair_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -50,10 +64,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // re_std
-#include "./pair.hpp"
-#include "./declval.hpp"
-#include "../compare/strong_ordering.hpp"
-#include "../compare/common_comparison_category.hpp"
+#include "./pair.hpp"                      // pair, operator
+#include "./declval.hpp"                   // declval
+#include "../compare/strong_ordering.hpp"  // strong_ordering
+#include "../compare/common_comparison_category.hpp"  // common_comparison_category
 
 
 namespace re_std
@@ -89,6 +103,7 @@ operator<=>(
     {
         return _r;
     }
+
     return static_cast<_R>(_lhs.second <=> _rhs.second);
 }
 

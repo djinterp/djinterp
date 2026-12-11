@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                        compress_common.h
+* djinterp [utility]                                           compress_common.h
 *
 * The shared compression kernel: tier 0.
 *   One definition of every codec identity, every option layout, and every
@@ -709,13 +709,13 @@ struct dj_gzip_options
 struct dj_compress_options
 {
     int32_t                     level;
-    struct dj_deflate_options    deflate;
-    struct dj_bzip2_options      bzip2;
-    struct dj_lzma_options       lzma;
-    struct dj_zstd_options       zstd;
-    struct dj_lz4_options        lz4;
-    struct dj_brotli_options     brotli;
-    struct dj_gzip_options       gzip;
+    struct dj_deflate_options   deflate;
+    struct dj_bzip2_options     bzip2;
+    struct dj_lzma_options      lzma;
+    struct dj_zstd_options      zstd;
+    struct dj_lz4_options       lz4;
+    struct dj_brotli_options    brotli;
+    struct dj_gzip_options      gzip;
 };
 
 // 4.1.9

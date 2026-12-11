@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                              test_deadlock_tests.hpp
+* djinterp [test.sync]                                   test_deadlock_tests.hpp
 *
 *   DTest suite header for inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * - the deadlock detection toolkit (a one-shot watchdog timer, a lock-order

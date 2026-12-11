@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                   math_tests_stumpff_refs.h
+* djinterp [math]                                      math_tests_stumpff_refs.h
 *
 *   The Stumpff functions' references (chunk 77), for t_stumpff.c: arguments
 * z, each a finite double, with c0(z) to c7(z), each correctly rounded from z

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                          sequence_tests_factories.cpp
+* djinterp [paradigm]                               sequence_tests_factories.cpp
 *
 *   The make_sequence factories: the variadic form, the pointer+count form, and
 * the C-array form (whose extent is deduced).

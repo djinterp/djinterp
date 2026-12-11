@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                              decode_tests_roundtrip.cpp
+* djinterp [binary]                                   decode_tests_roundtrip.cpp
 *
 *
 * path:      /tests/djinterp/cpp/binary/decode_tests_roundtrip.cpp
@@ -12,6 +12,7 @@
 #include "../../../../inc/djinterp/cpp/binary/encode.hpp"  // the write side, to
                                                            // prove decode
                                                            // inverts encode
+
 
 NS_DJINTERP
 NS_TESTING
@@ -28,7 +29,7 @@ bool rt_check(
 {
     DDecodeResult<_Type> _r = decode<_Type>(encode(_v));
 
-    return ( _r.ok && ( _r.value == _v ) );
+    return ( _r.m_ok && ( _r.m_value == _v ) );
 }
 
 /*
@@ -128,8 +129,8 @@ bool tests_decode_roundtrip_member()
     {
         DDecodeResult<DRtLeaf> _r =
             decode<DRtLeaf>(encode(DRtLeaf(_values[_i])));
-        D_DE_CHECK(_r.ok);
-        D_DE_CHECK(_r.value.payload == _values[_i]);
+        D_DE_CHECK(_r.m_ok);
+        D_DE_CHECK(_r.m_value.m_payload == _values[_i]);
     }
 
     return true;

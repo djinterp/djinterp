@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                   min_stack_desc.hpp
+* djinterp [container]                                        min_stack_desc.hpp
 *
 *   A min_stack you talk to, in C++: DMinStackDesc, which owns the stack of
 * exact numbers min_stack_desc.h speaks for, and gives its receiver.

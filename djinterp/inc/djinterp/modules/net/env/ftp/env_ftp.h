@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][env]                                                    env_ftp.h
+* djinterp [env]                                                       env_ftp.h
 *
 * FTP environment detection.
 *   What the FTP client can be built on: a TCP backend, from env_tcp.h, for
@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 1.  PREREQUISITES
 //==============================================================================
-// Each is #ifndef-guarded, so a value defined earlier wins.
+// each is #ifndef-guarded, so a value defined earlier wins.
 
 // 1.1    Layers
 //------------------------------------------------------------------------------
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 //==============================================================================
 // 2.  CAPABILITIES
 //==============================================================================
-// What the prerequisites add up to. Each is #ifndef-guarded.
+// what the prerequisites add up to. Each is #ifndef-guarded.
 
 // 2.1    Summaries
 //------------------------------------------------------------------------------

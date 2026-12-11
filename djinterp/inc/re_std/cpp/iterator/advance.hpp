@@ -20,22 +20,36 @@
 * constexpr to C++14 via RE_STD_CONSTEXPR_CPP14: these are void functions with
 * loops, which C++11's constexpr rules cannot hold.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/advance.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_ADVANCE_HPP
 #define RE_STD_ITERATOR_ADVANCE_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/iterator_traits.hpp"
-#include "re_std/cpp/iterator/input_iterator_tag.hpp"
-#include "re_std/cpp/iterator/bidirectional_iterator_tag.hpp"
-#include "re_std/cpp/iterator/random_access_iterator_tag.hpp"
+#include "../../config.hpp"                  // RE_STD_* configuration
+#include "./iterator_traits.hpp"             // iterator_traits
+#include "./input_iterator_tag.hpp"          // input_iterator_tag
+#include "./bidirectional_iterator_tag.hpp"  // bidirectional_iterator_tag
+#include "./random_access_iterator_tag.hpp"  // random_access_iterator_tag
 
 
 namespace re_std

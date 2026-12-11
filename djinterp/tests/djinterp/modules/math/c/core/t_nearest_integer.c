@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                         t_nearest_integer.c
+* djinterp [math]                                            t_nearest_integer.c
 *
 *   Conformance harness for c/math/nearest_integer.h. floor_pure, ceil_pure,
 * trunc_pure and round_pure must be exact, and so the C library's floor, ceil,

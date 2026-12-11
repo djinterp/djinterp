@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_session.h
+* djinterp [desc]                                                 desc_session.h
 *
 *   desc: djinterp's natural language. One lexer, one parser and one
 * intermediate form for every module and terp that takes words from people:

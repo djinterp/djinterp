@@ -46,11 +46,24 @@
 *   later batch). Once those land this file should call
 *   re_std::lower_bound and re_std::upper_bound directly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::stable_sort, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/stable_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -68,17 +81,17 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./rotate.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../functional/less.hpp"
+#include "./rotate.hpp"                     // rotate
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../functional/less.hpp"           // less
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
-    #include "../utility/move.hpp"
+    #include "../utility/move.hpp"  // move
 #endif
 
 
 namespace re_std
 {
-//   Opened here 2026-08-25. This file previously began its namespaced
+//   opened here 2026-08-25. This file previously began its namespaced
 // content without opening re_std, so everything above the first closing
 // brace lived at GLOBAL SCOPE, and that brace closed a namespace never
 // opened.
@@ -262,6 +275,7 @@ _stable_in_place_merge_(
         {
             iter_swap(_first, _middle);
         }
+
         return;
     }
 
@@ -334,6 +348,7 @@ _stable_sort_impl_(
         {
             _block_end = _last;
         }
+
         _stable_insertion_sort_(_it, _block_end, _comp);
         _it = _block_end;
     }
@@ -352,11 +367,13 @@ _stable_sort_impl_(
                 // tail block too short to need merging this pass
                 break;
             }
+
             RandomIt _end = _mid + _block;
             if (_end > _last)
             {
                 _end = _last;
             }
+
             _stable_in_place_merge_(_it, _mid, _end, _comp);
             _it = _end;
         }

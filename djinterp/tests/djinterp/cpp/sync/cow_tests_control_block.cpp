@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                               cow_tests_control_block.cpp
+* djinterp [sync]                                    cow_tests_control_block.cpp
 *
 *
 * path:      /tests/djinterp/cpp/sync/cow_tests_control_block.cpp

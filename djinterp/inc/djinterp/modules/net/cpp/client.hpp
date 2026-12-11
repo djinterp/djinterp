@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                                 client.hpp
+* djinterp [net]                                                      client.hpp
 *
 *   Foundational client-side module for the net subframework. A client is, at
 * its core, a factory that produces a live connection to an endpoint. This
@@ -10,12 +10,12 @@
 * CONTENTS (all in namespace djinterp::net):
 *   I.   connector concept (C++20)
 *   II.  connect() conveniences
-*   III. is_retryable + retry_policy + connect_with_retry()
+*   III. is_retryable + DRetryPolicy + connect_with_retry()
 *   IV.  client<Connector> facade
 *
 *   A concrete backend (e.g. a POSIX TCP connector) supplies
-* connect(endpoint, open_result&), which fills the result in place at every
-* level, and from C++11 connect(endpoint) -> open_result as well; everything
+* connect(endpoint, DOpenResult&), which fills the result in place at every
+* level, and from C++11 connect(endpoint) -> DOpenResult as well; everything
 * here is generic over the first, and each convenience has both forms too.
 * From C++20 the `connector` concept states the contract and constrains the
 * templates. The foundation is synchronous/blocking - an async connector is
@@ -27,15 +27,15 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/client.hpp"
-*     net::client<net::tcp_connector> c;
-*     net::open_result r = c.connect(endpoint);  // retried with backoff
+*     net::DClient<net::DTcpConnector> c;
+*     net::DOpenResult r = c.connect(endpoint);  // retried with backoff
 *   or net::connect_with_retry over any connector: a type whose
-* connect(endpoint, open_result&) fills the result in place. From C++20 the
+* connect(endpoint, DOpenResult&) fills the result in place. From C++20 the
 * connector concept checks it.
 *
 * OPTIONS
 * -------
-*   Each client's retry_policy: max_attempts, initial_delay_ms,
+*   Each client's DRetryPolicy: max_attempts, initial_delay_ms,
 * backoff_multiplier and max_delay_ms; is_retryable decides which errors are
 * tried again.
 *
@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/net/cpp/client.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 #include <string>  // std::string
 // djinterp
 #include "../../../c/sync/dmutex.h"  // d_thread_sleep
-#include "./net_common.hpp"          // connection, open_result, endpoint
+#include "./net_common.hpp"          // connection, DOpenResult, DEndpoint
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
     #include <concepts>  // std::same_as
@@ -89,17 +89,17 @@ NS_NET
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 // connector
 //   concept: anything that can produce a connection to an endpoint - a client
-// transport backend. connect(endpoint, open_result&) fills the result in
+// transport backend. connect(endpoint, DOpenResult&) fills the result in
 // place (an owned connection, or the error that prevented it) and returns
-// the error. tcp_connector, tls_connector and an in-process connector model
+// the error. DTcpConnector, DTlsConnector and an in-process connector model
 // it. C++20 and later; below, the templates take any type with that member.
 template<typename Type>
 concept connector = requires(Type&           _connector,
-                             const endpoint& _endpoint,
-                             open_result&    _out)
+                             const DEndpoint& _endpoint,
+                             DOpenResult&    _out)
 {
     { _connector.connect(_endpoint,
-                         _out) } -> std::same_as<io_error::value>;
+                         _out) } -> std::same_as<DIoError::value>;
 };
 
 // D_INTERNAL_NET_REQUIRES_CONNECTOR
@@ -123,22 +123,22 @@ concept connector = requires(Type&           _connector,
  * @param[in]     _port       the port.
  * @param[out]    _out        filled in place: the connection, or the error.
  * @param[in]     _proto      the transport, TCP unless told.
- * @return the error `_out` records, io_error::none on success.
+ * @return the error `_out` records, DIoError::none on success.
  */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
-io_error::value
+DIoError::value
 connect(
     Connector&         _connector,
     const std::string& _host,
-    port_type          _port,
-    open_result&       _out,
-    protocol::value    _proto = protocol::tcp
+    DPortType          _port,
+    DOpenResult&       _out,
+    DProtocol::value   _proto = DProtocol::tcp
 )
 {
-    return _connector.connect(endpoint(_host,
-                                       _port,
-                                       _proto),
+    return _connector.connect(DEndpoint(_host,
+                                        _port,
+                                        _proto),
                               _out);
 }
 
@@ -156,15 +156,15 @@ connect(
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 D_NODISCARD
-open_result
+DOpenResult
 connect(
     Connector&         _connector,
     const std::string& _host,
-    port_type          _port,
-    protocol::value    _proto = protocol::tcp
+    DPortType          _port,
+    DProtocol::value   _proto = DProtocol::tcp
 )
 {
-    open_result result;
+    DOpenResult result;
 
     (void)connect(_connector,
                   _host,
@@ -181,27 +181,34 @@ connect(
 // 3.  RETRY POLICY + CONNECT-WITH-RETRY
 //==============================================================================
 
-// is_retryable
-//   function: whether a connect failure is the kind worth retrying (a transient
-// transport condition) as opposed to a permanent one (bad argument, permission,
-// already closed). Used by connect_with_retry to avoid hammering on hopeless
-// errors.
+/**
+ * @brief Whether a connect failure is the kind worth retrying, a transient
+ *        transport condition, rather than a permanent one: a bad argument, a
+ *        refused permission, a connection already closed.
+ *
+ * @note connect_with_retry reads it, so as not to hammer on a hopeless error.
+ *
+ * @param[in] _error  the connect's error.
+ * @return true for a timeout, a refused, reset or aborted connection, an
+ *         unreachable host, a network down, or an interrupted call; false
+ *         otherwise.
+ */
 D_NODISCARD
 inline
 bool
 is_retryable(
-    io_error::value _error
+    DIoError::value _error
 )
 {
     switch (_error)
     {
-        case io_error::timed_out:
-        case io_error::connection_refused:
-        case io_error::connection_reset:
-        case io_error::connection_aborted:
-        case io_error::host_unreachable:
-        case io_error::network_down:
-        case io_error::interrupted:
+        case DIoError::timed_out:
+        case DIoError::connection_refused:
+        case DIoError::connection_reset:
+        case DIoError::connection_aborted:
+        case DIoError::host_unreachable:
+        case DIoError::network_down:
+        case DIoError::interrupted:
             return true;
 
         default:
@@ -209,27 +216,38 @@ is_retryable(
     }
 }
 
-// retry_policy
+// DRetryPolicy
 //   struct: controls connect_with_retry. `max_attempts` is the total number of
 // tries (>= 1; 0 is treated as 1). Between failed attempts the driver sleeps
 // `initial_delay_ms`, growing it by `backoff_multiplier` each round and capping
 // it at `max_delay_ms` (0 = uncapped). The default performs a SINGLE attempt -
 // opt into retries explicitly.
-struct retry_policy
+struct DRetryPolicy
 {
-    unsigned max_attempts;
-    long     initial_delay_ms;
-    double   backoff_multiplier;
-    long     max_delay_ms;
-
-    retry_policy()
+    /**
+     * @brief Makes the default policy: one attempt, so no retries; then 100 ms,
+     *        doubling, at most 5000 ms.
+     */
+    DRetryPolicy()
         : max_attempts(1),
           initial_delay_ms(100),
           backoff_multiplier(2.0),
           max_delay_ms(5000)
     {}
 
-    retry_policy(
+    /**
+     * @brief Makes a policy of the attempts and delays given.
+     *
+     * @param[in] _max_attempts        how many attempts in all; 1 means no
+     *                                 retry.
+     * @param[in] _initial_delay_ms    the delay before the second attempt, in
+     *                                 milliseconds.
+     * @param[in] _backoff_multiplier  what each delay is multiplied by for the
+     *                                 next.
+     * @param[in] _max_delay_ms        the delays' ceiling, in milliseconds; 0
+     *                                 or less for none.
+     */
+    DRetryPolicy(
         unsigned _max_attempts,
         long     _initial_delay_ms,
         double   _backoff_multiplier,
@@ -240,13 +258,21 @@ struct retry_policy
           backoff_multiplier(_backoff_multiplier),
           max_delay_ms(_max_delay_ms)
     {}
+
+    unsigned max_attempts;
+    long     initial_delay_ms;
+    double   backoff_multiplier;
+    long     max_delay_ms;
 };
 
 NS_INTERNAL
 
-    // pause_ms
-    //   function: sleeps the calling thread, through dmutex.h, at every
-    // level (std::this_thread is C++11's).
+    /**
+     * @brief Sleeps the calling thread, through dmutex.h, at every level;
+     *        std::this_thread is C++11's.
+     *
+     * @param[in] _milliseconds  how long, in milliseconds.
+     */
     inline
     void
     pause_ms(
@@ -263,14 +289,20 @@ NS_INTERNAL
         return;
     }
 
-    // next_delay
-    //   function: the delay after `_delay`, grown by the policy's multiplier
-    // and capped by its ceiling.
+    /**
+     * @brief The delay after `_delay`, grown by the policy's multiplier and
+     *        capped by its ceiling.
+     *
+     * @param[in] _delay   the delay just waited, in milliseconds.
+     * @param[in] _policy  the policy.
+     * @return the next delay, in milliseconds; never past 2147483647, nor past
+     *         the policy's ceiling when it has one.
+     */
     inline
     long
     next_delay(
         long                _delay,
-        const retry_policy& _policy
+        const DRetryPolicy& _policy
     )
     {
         const double next  = static_cast<double>(_delay) *
@@ -299,16 +331,16 @@ NS_END  // internal
  *                            attempts are spent or an error is not one to
  *                            retry.
  * @param[in]     _policy     the attempts and the backoff.
- * @return the error `_out` records, io_error::none on success.
+ * @return the error `_out` records, DIoError::none on success.
  */
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
-io_error::value
+DIoError::value
 connect_with_retry(
     Connector&          _connector,
-    const endpoint&     _endpoint,
-    open_result&        _out,
-    const retry_policy& _policy = retry_policy()
+    const DEndpoint&    _endpoint,
+    DOpenResult&        _out,
+    const DRetryPolicy& _policy = DRetryPolicy()
 )
 {
     const unsigned attempts =
@@ -319,11 +351,11 @@ connect_with_retry(
     // try, backing off between transient failures
     for (unsigned i = 0; i < attempts; ++i)
     {
-        const io_error::value tried = _connector.connect(_endpoint,
+        const DIoError::value tried = _connector.connect(_endpoint,
                                                          _out);
 
         // a connection, or a failure not worth retrying, ends it
-        if ( (tried == io_error::none) ||
+        if ( (tried == DIoError::none) ||
              (!is_retryable(tried)) )
         {
             return tried;
@@ -359,14 +391,14 @@ connect_with_retry(
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
 D_NODISCARD
-open_result
+DOpenResult
 connect_with_retry(
     Connector&          _connector,
-    const endpoint&     _endpoint,
-    const retry_policy& _policy = retry_policy()
+    const DEndpoint&    _endpoint,
+    const DRetryPolicy& _policy = DRetryPolicy()
 )
 {
-    open_result result;
+    DOpenResult result;
 
     (void)connect_with_retry(_connector,
                              _endpoint,
@@ -382,26 +414,36 @@ connect_with_retry(
 // 4.  CLIENT FACADE
 //==============================================================================
 
-// client
+// DClient
 //   class: a thin facade pairing a connector backend with a default retry
 // policy, so callers can just say connect(host, port). Owns its connector by
 // value; the backend type is fixed at compile time (static dispatch). For
 // runtime transport selection, instantiate with a connector that itself
 // type-erases, or hold connections through the abstract connection interface.
-// A connector that cannot be copied (tls_connector) is default-constructed
+// A connector that cannot be copied (DTlsConnector) is default-constructed
 // and configured through backend(), or from C++11 moved in.
 template<typename Connector>
 D_INTERNAL_NET_REQUIRES_CONNECTOR(Connector)
-class client
+class DClient
 {
 public:
-    client()
+    /**
+     * @brief Makes a client over a default-constructed connector, with the
+     *        default retry policy.
+     */
+    DClient()
         : m_connector(),
           m_retry()
     {}
 
+    /**
+     * @brief Makes a client over a copy of the connector, with the default
+     *        retry policy.
+     *
+     * @param[in] _connector  the connector to copy.
+     */
     explicit
-    client(
+    DClient(
         const Connector& _connector
     )
         : m_connector(_connector),
@@ -409,8 +451,14 @@ public:
     {}
 
 #if (D_MOVE_ENABLED == 1)
+    /**
+     * @brief Makes a client over the connector, moved in, with the default
+     *        retry policy (C++11).
+     *
+     * @param[in,out] _connector  the connector to take.
+     */
     explicit
-    client(
+    DClient(
         Connector&& _connector
     )
         : m_connector(static_cast<Connector&&>(_connector)),
@@ -418,10 +466,14 @@ public:
     {}
 #endif  // D_MOVE_ENABLED
 
-    // set_retry
-    //   function: sets the default retry policy. Returns *this for chaining.
-    client& set_retry(
-        const retry_policy& _policy
+    /**
+     * @brief Sets the default retry policy.
+     *
+     * @param[in] _policy  the policy, copied.
+     * @return *this, for chaining.
+     */
+    DClient& set_retry(
+        const DRetryPolicy& _policy
     )
     {
         m_retry = _policy;
@@ -429,16 +481,22 @@ public:
         return *this;
     }
 
-    // retry
-    //   function: the current default retry policy.
+    /**
+     * @brief The current default retry policy.
+     *
+     * @return the policy.
+     */
     D_NODISCARD
-    const retry_policy& retry() const
+    const DRetryPolicy& retry() const
     {
         return m_retry;
     }
 
-    // backend
-    //   function: access to the underlying connector.
+    /**
+     * @brief The underlying connector.
+     *
+     * @return the connector, for calls this client does not wrap.
+     */
     D_NODISCARD
     Connector& backend()
     {
@@ -453,11 +511,11 @@ public:
      *
      * @param[in]  _endpoint  where to connect.
      * @param[out] _out       the connection, or the last failure.
-     * @return the error `_out` records, io_error::none on success.
+     * @return the error `_out` records, DIoError::none on success.
      */
-    io_error::value connect(
-        const endpoint& _endpoint,
-        open_result&    _out
+    DIoError::value connect(
+        const DEndpoint& _endpoint,
+        DOpenResult&     _out
     )
     {
         return connect_with_retry(m_connector,
@@ -476,18 +534,18 @@ public:
      * @param[in]  _port   the port.
      * @param[out] _out    the connection, or the last failure.
      * @param[in]  _proto  the transport, TCP unless told.
-     * @return the error `_out` records, io_error::none on success.
+     * @return the error `_out` records, DIoError::none on success.
      */
-    io_error::value connect(
+    DIoError::value connect(
         const std::string& _host,
-        port_type          _port,
-        open_result&       _out,
-        protocol::value    _proto = protocol::tcp
+        DPortType          _port,
+        DOpenResult&       _out,
+        DProtocol::value   _proto = DProtocol::tcp
     )
     {
-        return connect(endpoint(_host,
-                                _port,
-                                _proto),
+        return connect(DEndpoint(_host,
+                                 _port,
+                                 _proto),
                        _out);
     }
 
@@ -500,11 +558,11 @@ public:
      * @return the connection, or the last failure.
      */
     D_NODISCARD
-    open_result connect(
-        const endpoint& _endpoint
+    DOpenResult connect(
+        const DEndpoint& _endpoint
     )
     {
-        open_result result;
+        DOpenResult result;
 
         (void)connect(_endpoint,
                       result);
@@ -522,21 +580,21 @@ public:
      * @return the connection, or the last failure.
      */
     D_NODISCARD
-    open_result connect(
+    DOpenResult connect(
         const std::string& _host,
-        port_type          _port,
-        protocol::value    _proto = protocol::tcp
+        DPortType          _port,
+        DProtocol::value   _proto = DProtocol::tcp
     )
     {
-        return connect(endpoint(_host,
-                                _port,
-                                _proto));
+        return connect(DEndpoint(_host,
+                                 _port,
+                                 _proto));
     }
 #endif  // D_MOVE_ENABLED
 
 private:
     Connector    m_connector;
-    retry_policy m_retry;
+    DRetryPolicy m_retry;
 };
 
 NS_END  // net

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                         test_defaults.hpp
+* djinterp [test]                                              test_defaults.hpp
 *
 * DTest's default vocabulary and its one-call runners.
 *   The six built-in test kinds and the framework's default kind set, the node

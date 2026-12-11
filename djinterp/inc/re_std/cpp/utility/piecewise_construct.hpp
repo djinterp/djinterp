@@ -24,24 +24,38 @@
 *   The ctor is explicit and defaulted so that `piecewise_construct_t{}` is
 * well-formed but an accidental `{}` will not silently convert.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::piecewise_construct_t, part of re_std's
+* <utility>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/piecewise_construct.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP
 #define RE_STD_UTILITY_PIECEWISE_CONSTRUCT_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "../type_traits/type_traits.hpp"
+#include "../type_traits/type_traits.hpp"  // type_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 

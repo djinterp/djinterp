@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                        file_stream.hpp
+* djinterp [filesys]                                             file_stream.hpp
 *
 * djinterp::DFile - an open file, owned.
 *   This is the RAII core of the C++ file layer (roadmap Phase 3), and it makes
@@ -96,6 +96,7 @@ TABLE OF CONTENTS
 #include "../../c/filesys/file_desc.h"  // d_file_descriptor_stream
 #include "../../c/filesys/file_stat.h"  // d_file_stat_fd, dj_stat_t
 #include "../../c/filesys/file_temp.h"  // d_file_temp_stream
+
 
 NS_DJINTERP
 

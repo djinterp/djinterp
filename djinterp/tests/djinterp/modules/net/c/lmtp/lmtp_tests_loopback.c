@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        lmtp_tests_loopback.c
+* djinterp [net]                                           lmtp_tests_loopback.c
 *
 * LMTP's client and server together, the server on a thread: over loopback
 * TCP, on a port the system chooses; over a unix-domain socket, as LMTP's
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_loopback.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -40,11 +40,13 @@ struct dj_tests_lmtp_server
     enum dj_smtp_error             result;
 };
 
-/*
-d_tests_lmtp_serve_thread
-  Server thread: accepts one connection, runs one session over it, then
-closes it.
-*/
+/**
+ * @brief Server thread: accepts one connection, runs one session over it, then
+ *        closes it.
+ *
+ * @param[in,out] _server  the server, as the thread was given it.
+ * @return D_THREAD_SUCCESS, always.
+ */
 static
 dj_thread_result_t
 d_tests_lmtp_serve_thread(
@@ -76,12 +78,18 @@ d_tests_lmtp_serve_thread(
     return D_THREAD_SUCCESS;
 }
 
-/*
-d_tests_lmtp_server_start
-  Listens on `_endpoint` - 127.0.0.1 on a port the system chooses, or a
-unix-domain socket's path - in LMTP or, without `_lmtp`, SMTP, and starts
-the server thread; false, with nothing left open, when either fails.
-*/
+/**
+ * @brief Listens on `_endpoint` - 127.0.0.1 on a port the system chooses, or a
+ *        unix-domain socket's path - in LMTP or, without `_lmtp`, SMTP, and
+ *        starts the server thread; false, with nothing left open, when either
+ *        fails.
+ *
+ * @param[in,out] _server    the server.
+ * @param[in]     _endpoint  where it listens.
+ * @param[in]     _lmtp      whether it speaks LMTP, not SMTP.
+ * @param[out]    _thread    receives the thread.
+ * @return true when started; false, nothing left open, otherwise.
+ */
 static
 bool
 d_tests_lmtp_server_start(
@@ -99,6 +107,7 @@ d_tests_lmtp_server_start(
     options.io_timeout_ms = 10000L;
     d_tcp_listener_init(&_server->listener);
 
+    // LMTP's defaults, or SMTP's
     if (_lmtp)
     {
         d_lmtp_server_config_init(&_server->config);
@@ -133,11 +142,13 @@ d_tests_lmtp_server_start(
     return false;
 }
 
-/*
-d_tests_lmtp_server_stop
-  Waits for the server thread, then closes its listener, which removes a
-unix-domain socket's path.
-*/
+/**
+ * @brief Waits for the server thread, then closes its listener, which removes a
+ *        unix-domain socket's path.
+ *
+ * @param[in,out] _server  the server.
+ * @param[in]     _thread  the thread.
+ */
 static
 void
 d_tests_lmtp_server_stop(
@@ -152,12 +163,16 @@ d_tests_lmtp_server_stop(
     return;
 }
 
-/*
-d_tests_lmtp_round
-  One client session against a started server: connect, send to bob,
-reject, full and carol, and quit; the client is left closed, its reply
-kept.
-*/
+/**
+ * @brief One client session against a started server: connect, send to bob,
+ *        reject, full and carol, and quit; the client is left closed, its reply
+ *        kept.
+ *
+ * @param[out] _client   the client; left closed.
+ * @param[in]  _options  the client's options.
+ * @param[out] _report   receives the send's report.
+ * @return D_SMTP_OK; the first failure otherwise.
+ */
 static
 enum dj_smtp_error
 d_tests_lmtp_round(
@@ -176,9 +191,11 @@ d_tests_lmtp_round(
         .recipients      = RECIPIENTS,
         .recipient_count = 4u
     };
+
     enum dj_smtp_error result = d_lmtp_client_connect(_client,
                                                       _options);
 
+    // each step only after the one before succeeded
     if (result == D_SMTP_OK)
     {
         result = d_lmtp_client_send(_client,
@@ -198,12 +215,15 @@ d_tests_lmtp_round(
     return result;
 }
 
-/*
-d_tests_lmtp_delivered
-  Whether a round's report and the server's mailboxes agree with what the
-test handler does: bob and carol delivered, reject refused at RCPT, full
-refused after the data, and the message intact.
-*/
+/**
+ * @brief Whether a round's report and the server's mailboxes agree with what
+ *        the test handler does: bob and carol delivered, reject refused at
+ *        RCPT, full refused after the data, and the message intact.
+ *
+ * @param[in] _report  the round's report.
+ * @param[in] _boxes   the server's mailboxes.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_delivered(
@@ -230,10 +250,12 @@ d_tests_lmtp_delivered(
                      "Subject: loop\r\n\r\n.dot\r\nend\r\n") == 0) );
 }
 
-/*
-d_tests_lmtp_options
-  LMTP's options, in plaintext, as client.example, with ten-second limits.
-*/
+/**
+ * @brief LMTP's options, in plaintext, as client.example, with ten-second
+ *        limits.
+ *
+ * @param[out] _options  the options.
+ */
 static
 void
 d_tests_lmtp_options(
@@ -274,6 +296,7 @@ d_tests_lmtp_loopback_tcp(
                                                    .deliveries = delivery };
     dj_thread_t                     thread      = {0};
 
+    // without sockets there is no loopback: skipped
     if (!d_tcp_available())
     {
         return d_test_suite_skip(_suite,
@@ -318,12 +341,15 @@ d_tests_lmtp_loopback_tcp(
                                _suite);
 }
 
-/*
-d_tests_lmtp_socket_path
-  A path for a unix-domain socket in the directory c/filesys gives for
-temporary files, made unlikely to be another run's by the time and the
-clock; false when it does not fit, or in a socket's 100 bytes.
-*/
+/**
+ * @brief A path for a unix-domain socket in the directory c/filesys gives for
+ *        temporary files, made unlikely to be another run's by the time and the
+ *        clock; false when it does not fit, or in a socket's 100 bytes.
+ *
+ * @param[out] _out       receives the path, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @return true when it fits; false otherwise.
+ */
 static
 bool
 d_tests_lmtp_socket_path(
@@ -374,9 +400,10 @@ d_tests_lmtp_loopback_unix(
     struct dj_smtp_recipient_status delivery[4] = { { .code = 0u } };
     struct dj_smtp_send_report      report      = { .recipients = rcpt,
                                                    .deliveries = delivery };
-    char                            path[128] = { 0 };
-    dj_thread_t                     thread    = {0};
+    char                            path[128]   = { 0 };
+    dj_thread_t                     thread      = {0};
 
+    // without sockets, or a path for one, skipped
     if ( (!d_tcp_available()) ||
          (!d_tests_lmtp_socket_path(path,
                                     sizeof(path))) )

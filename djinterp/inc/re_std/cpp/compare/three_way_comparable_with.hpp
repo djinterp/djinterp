@@ -31,11 +31,25 @@
 * builtin operator<=> yields std's categories and the language will never
 * produce re_std's. three_way_comparable.hpp documents the reasoning.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <compare> at once: it
+* includes each header of its folder, compare/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/three_way_comparable_with.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_THREE_WAY_COMPARABLE_WITH_HPP
@@ -47,13 +61,13 @@
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <compare>
+#include <compare>  // partial_ordering
 
 // re_std
-#include "./three_way_comparable.hpp"
-#include "../concepts/common_reference_with.hpp"
-#include "../type_traits/common_reference.hpp"
-#include "../type_traits/remove_reference.hpp"
+#include "./three_way_comparable.hpp"             // three_way_comparable
+#include "../concepts/common_reference_with.hpp"  // common_reference_with
+#include "../type_traits/common_reference.hpp"    // common_reference
+#include "../type_traits/remove_reference.hpp"    // remove_reference
 
 
 namespace re_std

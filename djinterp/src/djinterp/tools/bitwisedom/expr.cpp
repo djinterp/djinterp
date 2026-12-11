@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 expr.cpp
+* djinterp [tools]                                                      expr.cpp
 *
 * Integer expressions: tokenizer, recursive-descent parser, evaluator and
 * C printer.
@@ -12,16 +12,21 @@
 * path:      /src/djinterp/tools/bitwisedom/expr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.10.11
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/expr.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>  // std::min
-#include <cctype>     // std::isalnum, std::isalpha, std::isdigit, std::isspace
-#include <utility>    // std::move
+#include <algorithm>    // std::min
+#include <cctype>       // std::isalnum, std::isalpha, std::isdigit,
+                        // std::isspace
+#include <cstddef>      // std::size_t
+#include <string>       // std::string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 
 
 namespace bitwisedom
@@ -321,8 +326,6 @@ private:
      * @param[in] _op    its operator.
      * @param[in] _args  its operands' indices.
      * @return its index.
-     *
-     * A node, at the end of the expression's nodes.
      */
     int m_add_node(
         DExprOp          _op,
@@ -405,8 +408,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `|`, the lowest level, over `^`.
      */
     int m_parse_or(
         int _depth
@@ -422,8 +423,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `^`, over `&`.
      */
     int m_parse_xor(
         int _depth
@@ -439,8 +438,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `&`, over the shifts.
      */
     int m_parse_and(
         int _depth
@@ -456,8 +453,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `<<` and `>>`, over the sums.
      */
     int m_parse_shift(
         int _depth
@@ -474,8 +469,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `+` and `-`, over the products.
      */
     int m_parse_sum(
         int _depth
@@ -492,8 +485,6 @@ private:
      *
      * @param[in] _depth  how deeply the parse is nested.
      * @return the node's index; -1 when the parse fails.
-     *
-     * `*`, `/` and `%`, over the unary operators.
      */
     int m_parse_product(
         int _depth
@@ -1487,8 +1478,6 @@ print_node(
  * @param[in]     _expression  the expression.
  * @param[in]     _index       the node's index.
  * @param[in,out] _names       the names, added to.
- *
- * gathers names below one node, in order.
  */
 void
 collect_names(

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                            cfg_test_suite.h
+* djinterp [test]                                               cfg_test_suite.h
 *
 *   Build-time configuration for a DTest run (modules/test/c/test_suite.h,
 * and the C++ face's test_options.hpp, which takes its defaults from the same

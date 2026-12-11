@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          codec_tests_ascii.c
+* djinterp [net]                                             codec_tests_ascii.c
 *
 * Tests of codec_ascii.h: every character's classes and folding,
 * checked against the ASCII table itself, and comparison and trimming of
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/codec/codec_tests_ascii.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./codec_tests.h"  // the suite
 // std
@@ -19,10 +19,12 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_codec_text
-  A span over a NUL-terminated string.
-*/
+/**
+ * @brief A span over a NUL-terminated string.
+ *
+ * @param[in] _text  the string.
+ * @return the span.
+ */
 static
 struct dj_pack_text
 d_tests_codec_text(
@@ -35,12 +37,14 @@ d_tests_codec_text(
     return text;
 }
 
-/*
-d_tests_codec_class_holds
-  Whether the classes and the folding of the character with code `_code`, 0
-to 255, are what the ASCII table says: each class decided here by listing,
-not by range.
-*/
+/**
+ * @brief Whether the classes and the folding of the character with code
+ *        `_code`, 0 to 255, are what the ASCII table says: each class decided
+ *        here by listing, not by range.
+ *
+ * @param[in] _code  the character's code, 0 to 255.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_class_holds(
@@ -125,7 +129,7 @@ d_tests_codec_ascii_compare(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST     = "ASCII comparison";
+    const char* const         TEST     = "ASCII comparison";
     const struct dj_pack_text mixed    = d_tests_codec_text("Content-Type");
     const struct dj_pack_text broken   = { NULL,
                                           3 };
@@ -133,7 +137,7 @@ d_tests_codec_ascii_compare(
                                           0 };
     const struct dj_pack_text with_nul = { "AB\0",
                                           3 };
-    bool                     result   = true;
+    bool                      result   = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_net_ascii_ieq(mixed,
@@ -191,10 +195,15 @@ d_tests_codec_ascii_compare(
     return result;
 }
 
-/*
-d_tests_codec_trims_to
-  Whether `_trim` narrows `_text` to exactly `_expected`, as a part of it.
-*/
+/**
+ * @brief Whether `_trim` narrows `_text` to exactly `_expected`, as a part of
+ *        it.
+ *
+ * @param[in] _trim      the trimming function.
+ * @param[in] _text      the text.
+ * @param[in] _expected  the part expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_trims_to(
@@ -228,10 +237,10 @@ d_tests_codec_ascii_trim(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST   = "ASCII trimming";
+    const char* const         TEST   = "ASCII trimming";
     const struct dj_pack_text none   = { NULL,
                                         0 };
-    bool                     result = true;
+    bool                      result = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (d_tests_codec_trims_to(d_net_ascii_trim,
@@ -262,11 +271,15 @@ d_tests_codec_ascii_trim(
     return result;
 }
 
-/*
-d_tests_codec_trims_to_end
-  Whether `_trim` narrows `_length` characters at `_text`, every one of them
-trimmed, to the empty span at their end.
-*/
+/**
+ * @brief Whether `_trim` narrows `_length` characters at `_text`, every one of
+ *        them trimmed, to the empty span at their end.
+ *
+ * @param[in] _trim    the trimming function.
+ * @param[in] _text    the text.
+ * @param[in] _length  how many characters.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_codec_trims_to_end(
@@ -298,14 +311,14 @@ d_tests_codec_ascii_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST       = "ASCII edges";
+    const char* const         TEST       = "ASCII edges";
     const struct dj_pack_text abc        = d_tests_codec_text("abc");
     const struct dj_pack_text xbc        = d_tests_codec_text("xbc");
     const struct dj_pack_text broken     = { NULL,
                                             3 };
     const struct dj_pack_text short_span = { "abcd",
                                             3 };
-    bool                     result     = true;
+    bool                      result     = true;
 
     result = D_TESTS_NET_ASSERT(
                  ( (!d_net_ascii_ieq(broken,

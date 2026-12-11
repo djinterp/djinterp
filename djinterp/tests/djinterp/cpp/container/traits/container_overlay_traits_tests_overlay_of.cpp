@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]        container_overlay_traits_tests_overlay_of.cpp
+* djinterp [container]             container_overlay_traits_tests_overlay_of.cpp
 *
 *   Section IV - overlay_of, the overlay a container actually wears, assembled
 * from the per-axis verdicts (mu from multiplicity; gamma / delta from
@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_overlay_of.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -121,14 +121,14 @@ bool tests_overlay_of()
     // value() materialises the members faithfully
     {
         constexpr DOverlay v = overlay_of<std::map<int, int>>::value();
-        D_OVL_CHECK( (v.mult == overlay_of<std::map<int, int>>::mult) );
-        D_OVL_CHECK( (v.keyed == overlay_of<std::map<int, int>>::keyed) );
-        D_OVL_CHECK( (v.capacity_bounded == overlay_of<std::map<int, int>>::capacity_bounded) );
+        D_OVL_CHECK( (v.m_mult == overlay_of<std::map<int, int>>::mult) );
+        D_OVL_CHECK( (v.m_keyed == overlay_of<std::map<int, int>>::keyed) );
+        D_OVL_CHECK( (v.m_capacity_bounded == overlay_of<std::map<int, int>>::capacity_bounded) );
     }
     {
         constexpr DOverlay v = overlay_of<DDomainBoundedSeq>::value();
-        D_OVL_CHECK( (v.domain_bounded) );
-        D_OVL_CHECK( (v.capacity_bounded) );
+        D_OVL_CHECK( (v.m_domain_bounded) );
+        D_OVL_CHECK( (v.m_capacity_bounded) );
     }
 
     return _ovl_ok;

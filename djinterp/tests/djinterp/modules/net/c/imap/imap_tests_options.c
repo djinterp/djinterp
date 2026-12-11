@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         imap_tests_options.c
+* djinterp [net]                                            imap_tests_options.c
 *
 * Tests of the IMAP kernel's session pieces: the tags a client prefixes to
 * its commands, the option block every backend accepts, and the choice of
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/imap/imap_tests_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./imap_tests.h"  // the suite
 // djinterp
@@ -34,16 +34,16 @@ struct dj_tests_imap_prefix_case
 // zeroed block, NULL leaving a text empty - and what validating it gives.
 struct dj_tests_imap_options_case
 {
-    int32_t           security;
-    uint32_t          port;
-    uint32_t          mechanisms;
-    uint32_t          flags;
-    const char*       host;
-    const char*       username;
-    const char*       password;
-    const char*       token;
+    int32_t            security;
+    uint32_t           port;
+    uint32_t           mechanisms;
+    uint32_t           flags;
+    const char*        host;
+    const char*        username;
+    const char*        password;
+    const char*        token;
     enum dj_imap_error error;
-    const char*       what;
+    const char*        what;
 };
 
 // dj_tests_imap_auth_case
@@ -53,17 +53,17 @@ struct dj_tests_imap_options_case
 // d_imap_auth_select gives - a mechanism, or -1 when it fails.
 struct dj_tests_imap_auth_case
 {
-    const char*       capabilities;
-    uint32_t          permitted;
-    uint32_t          supported;
-    uint32_t          flags;
-    const char*       username;
-    const char*       password;
-    const char*       token;
-    bool              secure;
+    const char*        capabilities;
+    uint32_t           permitted;
+    uint32_t           supported;
+    uint32_t           flags;
+    const char*        username;
+    const char*        password;
+    const char*        token;
+    bool               secure;
     enum dj_imap_error error;
-    int               chosen;
-    const char*       what;
+    int                chosen;
+    const char*        what;
 };
 
 // EVERY_MECHANISM, NO_SCRAM, NAMED_ONLY, WEAK
@@ -285,7 +285,7 @@ d_tests_imap_tags_counter(
 {
     struct dj_imap_tagger tagger = { .next = 0u };
     struct dj_imap_tag    tag    = { .length = 0u };
-    bool                 result = true;
+    bool                  result = true;
 
     (void)d_imap_tagger_init(&tagger,
                              d_pack_text_from_cstr("x"));
@@ -316,11 +316,13 @@ d_tests_imap_tags_counter(
     const bool wrapped = (strcmp(tag.text,
                                  "x0001") == 0);
 
-    result = D_TESTS_NET_ASSERT((four) && (five),
+    result = D_TESTS_NET_ASSERT(( (four) &&
+                                  (five) ),
                                 "d_imap_tagger_next",
                                 "four digits, widening as needed",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((last) && (wrapped),
+    result = D_TESTS_NET_ASSERT(( (last) &&
+                                  (wrapped) ),
                                 "d_imap_tagger_next",
                                 "after 4294967295 the counter wraps to 1",
                                 _suite) && result;
@@ -343,9 +345,9 @@ d_tests_imap_tags_refusals(
 {
     struct dj_imap_tagger tagger   = { .next = 0u };
     struct dj_imap_tag    tag      = { .length = 0u };
-    const size_t         count    = sizeof(PREFIXES) / sizeof(PREFIXES[0]);
-    bool                 prefixes = true;
-    bool                 result   = true;
+    const size_t          count    = sizeof(PREFIXES) / sizeof(PREFIXES[0]);
+    bool                  prefixes = true;
+    bool                  result   = true;
 
     // each prefix, taken or refused
     for (size_t i = 0u; i < count; ++i)
@@ -382,7 +384,8 @@ d_tests_imap_tags_refusals(
                                 "d_imap_tagger_init",
                                 "takes ASTRING-CHARs but +, up to eight",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((nulls) && (corrupt),
+    result = D_TESTS_NET_ASSERT(( (nulls) &&
+                                  (corrupt) ),
                                 "d_imap_tagger_next",
                                 "refuses NULL and a corrupt tagger",
                                 _suite) && result;
@@ -407,7 +410,7 @@ d_tests_imap_tags(
     struct dj_imap_tagger tagger = { .next = 0u };
     struct dj_imap_tag    first  = { .length = 0u };
     struct dj_imap_tag    second = { .length = 0u };
-    bool                 result = true;
+    bool                  result = true;
 
     const bool issued =
         ( (d_imap_tagger_init(&tagger,
@@ -455,10 +458,12 @@ d_tests_imap_tags(
     return result;
 }
 
-/*
-d_tests_imap_options_row
-  The block a row describes, validated.
-*/
+/**
+ * @brief The block a row describes, validated.
+ *
+ * @param[in] _row  the row.
+ * @return the validation's result.
+ */
 static
 enum dj_imap_error
 d_tests_imap_options_row(
@@ -496,7 +501,7 @@ d_tests_imap_options_credentials(
     struct dj_imap_options    options = { .literal_limit = 0u };
     const struct dj_pack_text nul     = d_pack_text_from_span("a\0b",
                                                               3u);
-    bool                     refused = true;
+    bool                      refused = true;
 
     // each credential in turn holds the NUL
     for (int which = 0; which < 4; ++which)
@@ -537,7 +542,7 @@ d_tests_imap_options_ports(
 )
 {
     struct dj_imap_options options = { .literal_limit = 0u };
-    bool                  result  = true;
+    bool                   result  = true;
 
     d_imap_options_init(&options);
 
@@ -569,11 +574,14 @@ d_tests_imap_options_ports(
           (d_imap_security_default_port(
                (enum dj_imap_security)D_IMAP_SECURITY_COUNT) == 0u) );
 
-    result = D_TESTS_NET_ASSERT((tls) && (plain) && (explicit_port),
+    result = D_TESTS_NET_ASSERT(( (tls)   &&
+                                  (plain) &&
+                                  (explicit_port) ),
                                 "d_imap_options_port",
                                 "an explicit port, else the mode's default",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT((high) && (unknown),
+    result = D_TESTS_NET_ASSERT(( (high) &&
+                                  (unknown) ),
                                 "d_imap_options_port",
                                 "0 for a port or mode out of range",
                                 _suite) && result;
@@ -603,8 +611,8 @@ d_tests_imap_options(
                                       .port          = 7u,
                                       .security      = 2,
                                       .flags         = 7u };
-    const size_t          count   = sizeof(OPTIONS) / sizeof(OPTIONS[0]);
-    bool                  result  = true;
+    const size_t           count   = sizeof(OPTIONS) / sizeof(OPTIONS[0]);
+    bool                   result  = true;
 
     d_imap_options_init(NULL);
     d_imap_options_init(&options);
@@ -636,11 +644,13 @@ d_tests_imap_options(
     return result;
 }
 
-/*
-d_tests_imap_auth_row
-  A row's choice: its capabilities parsed and its options built, then the
-mechanism chosen compared with the row's.
-*/
+/**
+ * @brief A row's choice: its capabilities parsed and its options built, then
+ *        the mechanism chosen compared with the row's.
+ *
+ * @param[in] _row  the row.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_imap_auth_row(
@@ -695,9 +705,9 @@ d_tests_imap_auth_select(
     struct dj_imap_options      options      = { .literal_limit = 0u };
     struct dj_imap_capabilities capabilities = { .set = 0u };
     enum dj_imap_auth_mechanism chosen       = D_IMAP_AUTH_LOGIN_COMMAND;
-    const size_t               count        = sizeof(CHOICES) /
-                                              sizeof(CHOICES[0]);
-    bool                       result       = true;
+    const size_t                count        = sizeof(CHOICES) /
+                                               sizeof(CHOICES[0]);
+    bool                        result       = true;
 
     // each advertisement and set of credentials
     for (size_t i = 0u; i < count; ++i)

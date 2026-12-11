@@ -11,11 +11,25 @@
 * so both shared_ptrs share ownership: destroying the result decrements
 * the same use_count as destroying the source.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/static_pointer_cast.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_STATIC_POINTER_CAST_HPP
@@ -26,14 +40,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/shared_ptr.hpp"
-    #include "re_std/cpp/utility/move.hpp"
+    #include "./shared_ptr.hpp"     // shared_ptr
+    #include "../utility/move.hpp"  // move
 
 
 namespace re_std
 {
 
-// Const-ref overload — always available.
+// const-ref overload — always available.
 template<typename T, typename U>
 shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
 {
@@ -41,7 +55,7 @@ shared_ptr<T> static_pointer_cast(const shared_ptr<U>& _r) RE_STD_NOEXCEPT
     return shared_ptr<T>(_r, static_cast<_E*>(_r.get()));
 }
 
-// Rvalue overload — std added in C++20; re_std offers it whenever
+// rvalue overload — std added in C++20; re_std offers it whenever
 // rvalue references are available, since the underlying machinery
 // (rvalue aliasing ctor) is the same on every C++11+ tier.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES

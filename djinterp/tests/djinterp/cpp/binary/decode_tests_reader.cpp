@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][binary]                                 decode_tests_reader.cpp
+* djinterp [binary]                                      decode_tests_reader.cpp
 *
 * The decode.hpp suite's tests of DByteReader and of get_uint_be, the reader
 * and the big-endian field reader (the header's sections 2 and 5).

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                         test_thread_tests_thread.cpp
+* djinterp [test.sync]                              test_thread_tests_thread.cpp
 *
 *   Section TU: the DTestThread class and DTestThreadState enum.  Normal-mode
 * include of the suite header brings the header under test, the fixtures, and

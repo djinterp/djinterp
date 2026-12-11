@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                               reduce_tests_type.cpp
+* djinterp [functional]                                    reduce_tests_type.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/reduce_tests_type.cpp

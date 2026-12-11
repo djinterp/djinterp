@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                          cfg_test_counter.h
+* djinterp [test]                                             cfg_test_counter.h
 *
 *   Build-time configuration for DTest's counters (modules/test/c/
 * test_counter.h, and the C++ face's test_counter.hpp): the defaults every

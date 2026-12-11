@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][utility]                                    counter_tests_mutex.c
+* djinterp [utility]                                       counter_tests_mutex.c
 *
 * The counter suite, block "mutex": counter_mutex.h's guarded counters, each
 * test once per type, alone and under eight threads.

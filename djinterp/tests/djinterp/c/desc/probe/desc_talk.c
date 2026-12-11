@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_talk.c
+* djinterp [desc]                                                    desc_talk.c
 *
 *   A min_stack you talk to, a line at a time, in English: each line is read as
 * one or more sentences, offered to the stack, and the stack's replies are

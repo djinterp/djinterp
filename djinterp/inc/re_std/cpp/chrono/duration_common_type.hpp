@@ -29,11 +29,25 @@
 *   The gcd machinery is re_std::internal::ratio_gcd from <ratio>, reused
 * rather than reimplemented, and it is why <ratio> had to ship first.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::common_type, part of re_std's <chrono>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/duration_common_type.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_COMMON_TYPE_HPP
@@ -45,10 +59,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./duration.hpp"
-#include "../ratio/ratio.hpp"
-#include "../type_traits/common_type.hpp"
-#include "../cstdint/cstdint.hpp"
+#include "./duration.hpp"                  // duration
+#include "../ratio/ratio.hpp"              // ratio, ratio_gcd, ratio_abs
+#include "../type_traits/common_type.hpp"  // common_type
+#include "../cstdint/cstdint.hpp"          // intmax_t
 
 
 namespace re_std
@@ -73,7 +87,7 @@ namespace internal
             ratio_gcd<R1::den, R2::den>::value;
 
     public:
-        // Divide before multiplying - see the header comment.
+        // divide before multiplying - see the header comment.
         typedef ratio<s_gcd_num, (R1::den / s_gcd_den) * R2::den> type;
     };
 

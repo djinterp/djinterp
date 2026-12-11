@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                       graph_path.hpp
+* djinterp [container]                                            graph_path.hpp
 *
 *   Shortest paths over a DGraph (graph.hpp), from one vertex to every vertex
 * it reaches: by edge count, and by weight, with Dijkstra's algorithm for

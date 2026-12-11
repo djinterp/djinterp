@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][option]                                            t_option_env.c
+* djinterp [option]                                               t_option_env.c
 *
 *   The machine environment's C harness (c/option/option_env.h): declaring,
 * reading defaults, binding by value and by text, scopes, parent frames,
@@ -37,6 +37,7 @@
                                                               // stream
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, INT64_MIN
+
 
 // D_TESTS_OPTION_ENV_CHECK
 //   macro: one check: counts it, and prints the expression and line on

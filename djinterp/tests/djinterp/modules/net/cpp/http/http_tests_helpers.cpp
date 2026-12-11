@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                     http_tests_helpers.cpp
+* djinterp [net]                                          http_tests_helpers.cpp
 *
 * Checks the string helpers http.hpp and net_url.hpp keep for HTTP and URLs:
 * to_string's names, "" for an extension method, method_from_string ignoring
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/net/cpp/http/http_tests_helpers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/cpp/http/http.hpp"  // HTTP helpers
 // djinterp
@@ -37,10 +37,13 @@
 
 namespace net = ::djinterp::net;
 
-/*
-same
-  Whether two C strings hold the same text.
-*/
+/**
+ * @brief Whether two C strings hold the same text.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true when they do.
+ */
 static
 bool
 same(
@@ -52,10 +55,11 @@ same(
                         _expected) == 0);
 }
 
-/*
-every_method
-  Whether each method's token, in any mix of case, yields that method.
-*/
+/**
+ * @brief Whether each method's token, in any mix of case, yields that method.
+ *
+ * @return true when each does.
+ */
 static
 bool
 every_method()
@@ -63,24 +67,24 @@ every_method()
     static const struct
     {
         const char*             token;
-        net::http_method::value method;
+        net::DHttpMethod::value method;
     } cases[] =
     {
-        { "GET",     net::http_method::get     },
-        { "head",    net::http_method::head    },
-        { "Post",    net::http_method::post    },
-        { "pUT",     net::http_method::put     },
-        { "delete",  net::http_method::delete_ },
-        { "PATCH",   net::http_method::patch   },
-        { "options", net::http_method::options },
-        { "TRACE",   net::http_method::trace   },
-        { "connect", net::http_method::connect }
+        { "GET",     net::DHttpMethod::get     },
+        { "head",    net::DHttpMethod::head    },
+        { "Post",    net::DHttpMethod::post    },
+        { "pUT",     net::DHttpMethod::put     },
+        { "delete",  net::DHttpMethod::delete_ },
+        { "PATCH",   net::DHttpMethod::patch   },
+        { "options", net::DHttpMethod::options },
+        { "TRACE",   net::DHttpMethod::trace   },
+        { "connect", net::DHttpMethod::connect }
     };
 
     // each must be found, and must name its own method
     for (std::size_t i = 0; i < (sizeof(cases) / sizeof(cases[0])); ++i)
     {
-        net::http_method::value method = net::http_method::other;
+        net::DHttpMethod::value method = net::DHttpMethod::other;
 
         if ( (!net::method_from_string(cases[i].token,
                                        method)) ||
@@ -93,11 +97,12 @@ every_method()
     return true;
 }
 
-/*
-every_scheme
-  Whether each scheme's token, in any mix of case, yields that scheme, and
-other tokens yield unknown.
-*/
+/**
+ * @brief Whether each scheme's token, in any mix of case, yields that scheme,
+ *        and other tokens yield unknown.
+ *
+ * @return true when each does.
+ */
 static
 bool
 every_scheme()
@@ -105,19 +110,19 @@ every_scheme()
     static const struct
     {
         const char*            token;
-        net::url_scheme::value scheme;
+        net::DUrlScheme::value scheme;
     } cases[] =
     {
-        { "http",   net::url_scheme::http    },
-        { "HTTPS",  net::url_scheme::https   },
-        { "ws",     net::url_scheme::ws      },
-        { "WsS",    net::url_scheme::wss     },
-        { "ftp",    net::url_scheme::ftp     },
-        { "Ftps",   net::url_scheme::ftps    },
-        { "FILE",   net::url_scheme::file    },
-        { "data",   net::url_scheme::data    },
-        { "gopher", net::url_scheme::unknown },
-        { "",       net::url_scheme::unknown }
+        { "http",   net::DUrlScheme::http    },
+        { "HTTPS",  net::DUrlScheme::https   },
+        { "ws",     net::DUrlScheme::ws      },
+        { "WsS",    net::DUrlScheme::wss     },
+        { "ftp",    net::DUrlScheme::ftp     },
+        { "Ftps",   net::DUrlScheme::ftps    },
+        { "FILE",   net::DUrlScheme::file    },
+        { "data",   net::DUrlScheme::data    },
+        { "gopher", net::DUrlScheme::unknown },
+        { "",       net::DUrlScheme::unknown }
     };
 
     // each must name its own scheme
@@ -132,20 +137,21 @@ every_scheme()
     return true;
 }
 
-/*
-header_lookup
-  Whether header names match in any mix of ASCII case and only so, and
-set_header replaces the first match in place or appends.
-*/
+/**
+ * @brief Whether header names match in any mix of ASCII case and only so, and
+ *        set_header replaces the first match in place or appends.
+ *
+ * @return true when they do.
+ */
 static
 bool
 header_lookup()
 {
-    net::header_list list;
+    net::DHeaderList list;
 
-    list.push_back(net::header_field("Content-Type",
+    list.push_back(net::DHeaderField("Content-Type",
                                      "text/plain"));
-    list.push_back(net::header_field("x-api-key",
+    list.push_back(net::DHeaderField("x-api-key",
                                      "k"));
     net::set_header(list,
                     "CONTENT-TYPE",
@@ -166,9 +172,9 @@ header_lookup()
                                "accept") == &list[2]) );
 }
 
-// split_case
+// DSplitCase
 //   struct: a URL split_url accepts, and the parts it must give.
-struct split_case
+struct DSplitCase
 {
     const char* url;
     const char* userinfo;
@@ -177,17 +183,20 @@ struct split_case
     const char* path;
 };
 
-/*
-split_one
-  Whether split_url accepts a case's URL and splits it into the case's parts.
-*/
+/**
+ * @brief Whether split_url accepts a case's URL and splits it into the case's
+ *        parts.
+ *
+ * @param[in] _case  the case.
+ * @return true when it does.
+ */
 static
 bool
 split_one(
-    const split_case& _case
+    const DSplitCase& _case
 )
 {
-    net::url_parts parts;
+    net::DUrlParts parts;
 
     return ( (net::split_url(_case.url,
                              parts))                           &&
@@ -197,17 +206,18 @@ split_one(
              (parts.path == _case.path) );
 }
 
-/*
-split_urls
-  Whether split_url reads IP literals and zones, userinfo, ports, queries
-and fragments as RFC 3986 does, and refuses, leaving its output alone, a
-URL that does not parse or has no authority.
-*/
+/**
+ * @brief Whether split_url reads IP literals and zones, userinfo, ports,
+ *        queries and fragments as RFC 3986 does, and refuses, leaving its
+ *        output alone, a URL that does not parse or has no authority.
+ *
+ * @return true when every case does.
+ */
 static
 bool
 split_urls()
 {
-    static const split_case cases[] =
+    static const DSplitCase cases[] =
     {
         { "http://[::1]/",             "",        "::1",            0u,  "/"  },
         { "http://[fe80::1%25eth0]/x", "",        "fe80::1%25eth0", 0u,  "/x" },
@@ -224,7 +234,7 @@ split_urls()
         "//h/network-path",
         "http://[::1/"
     };
-    net::url_parts parts;
+    net::DUrlParts parts;
     bool           all = true;
 
     // each URL splits into its parts
@@ -262,11 +272,11 @@ static
 bool
 tests_http_helpers_names()
 {
-    const bool names = ( (same(net::to_string(net::http_method::delete_),
+    const bool names = ( (same(net::to_string(net::DHttpMethod::delete_),
                                "DELETE")) &&
-                         (same(net::to_string(net::http_method::other),
+                         (same(net::to_string(net::DHttpMethod::other),
                                ""))       &&
-                         (same(net::to_string(net::http_version::http_1_1),
+                         (same(net::to_string(net::DHttpVersion::http_1_1),
                                "HTTP/1.1")) );
 
     return D_TESTS_NET_CHECK(names,
@@ -284,11 +294,11 @@ static
 bool
 tests_http_helpers_lenient()
 {
-    net::http_method::value method = net::http_method::get;
+    net::DHttpMethod::value method = net::DHttpMethod::get;
 
     const bool lenient = ( (net::method_from_string("post",
                                                     method))  &&
-                           (method == net::http_method::post) &&
+                           (method == net::DHttpMethod::post) &&
                            (!net::method_from_string("PROPFIND",
                                                      method)) );
 
@@ -326,12 +336,12 @@ bool
 tests_http_helpers_statuses()
 {
     const bool statuses = ( (net::classify(404) ==
-                             net::http_status_class::client_error) &&
+                             net::DHttpStatusClass::client_error) &&
                             (net::classify(200) ==
-                             net::http_status_class::successful)   &&
+                             net::DHttpStatusClass::successful)   &&
                             (net::classify(99) ==
-                             net::http_status_class::none)         &&
-                            (same(net::reason_phrase(net::http_status::ok),
+                             net::DHttpStatusClass::none)         &&
+                            (same(net::reason_phrase(net::DHttpStatus::ok),
                                   "OK"))                           &&
                             (same(net::reason_phrase(404),
                                   "Not Found")) );

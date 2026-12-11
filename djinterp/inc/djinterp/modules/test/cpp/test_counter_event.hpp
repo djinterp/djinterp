@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                    test_counter_event.hpp
+* djinterp [test]                                         test_counter_event.hpp
 *
 * The event tie-in for DTest's counters, on the C++ face.
 *   Its handlers record an occurrence into a tally key, or move a test counter

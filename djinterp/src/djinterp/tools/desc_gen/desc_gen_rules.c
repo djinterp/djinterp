@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                           desc_gen_rules.c
+* djinterp [tools]                                              desc_gen_rules.c
 *
 *   desc_gen's reading of a language's morphology.rules, as gen_desc.py read
 * it: its letter classes, lists and heads, and its rules, each line's

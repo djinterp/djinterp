@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                table_tests_shape.cpp
+* djinterp [container]                                     table_tests_shape.cpp
 *
 * table_shape.hpp: the type-level shape.
 *

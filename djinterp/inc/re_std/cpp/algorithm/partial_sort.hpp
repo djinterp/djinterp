@@ -29,11 +29,24 @@
 *   helper that sort.hpp uses. When make_heap/sort_heap land this file
 *   should refactor.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partial_sort, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/partial_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -51,9 +64,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "./iter_swap.hpp"
-#include "../iterator/iterator_traits.hpp"
-#include "../functional/less.hpp"
+#include "./iter_swap.hpp"                  // iter_swap
+#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../functional/less.hpp"           // less
 
 
 namespace re_std
@@ -87,15 +100,18 @@ _partial_sift_down_(
         {
             break;
         }
+
         if ( ((_child + 1) < _length) &&
              _comp(*(_first + _child), *(_first + _child + 1)) )
         {
             ++_child;
         }
+
         if (!_comp(*(_first + _parent), *(_first + _child)))
         {
             break;
         }
+
         iter_swap(_first + _parent, _first + _child);
         _parent = _child;
     }
@@ -140,6 +156,7 @@ partial_sort(
             }
             iter_swap(_first, _min);
         }
+
         return;
     }
 

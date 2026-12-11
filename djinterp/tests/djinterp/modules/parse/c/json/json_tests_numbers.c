@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parse.json]                                  json_tests_numbers.c
+* djinterp [parse.json]                                     json_tests_numbers.c
 *
 * The JSON reader's suite, block "numbers": the grammar and its flags, what
 * it refuses and why, and a number's exact integer.

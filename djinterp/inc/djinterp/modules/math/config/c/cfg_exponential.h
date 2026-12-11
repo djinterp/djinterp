@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                           cfg_exponential.h
+* djinterp [math]                                              cfg_exponential.h
 *
 *   Build-time configuration of the exponential's C core
 * (c/math/exponential.h): which form the double family's fast functions,

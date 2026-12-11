@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][memory]                                              mem_common.c
+* djinterp [memory]                                                 mem_common.c
 *
 * The out-of-line half of mem_common.h: block views, checked arithmetic, slot
 * geometry, accounting, the hardening fills and the status names. It also

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                               test_object.h
+* djinterp [test]                                                  test_object.h
 *
 *   The shared test node: type identity, status, a deferred-callable handle,
 * and a metadata container.  The verdict is read out of the status, not stored

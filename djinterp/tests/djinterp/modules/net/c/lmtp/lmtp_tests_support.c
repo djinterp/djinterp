@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                         lmtp_tests_support.c
+* djinterp [net]                                            lmtp_tests_support.c
 *
 * What net's LMTP tests share: a peer that says its script at once, a
 * client opened as far as LHLO, the test server's handler, and the
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/lmtp/lmtp_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./lmtp_tests.h"  // the suite
 // std
@@ -67,6 +67,7 @@ d_tests_lmtp_open(
                                                      _connection,
                                                      NULL);
 
+    // the greeting is read only on a connection made
     if (result == D_SMTP_OK)
     {
         result = d_smtp_client_greeting(&_client->smtp);
@@ -77,10 +78,14 @@ d_tests_lmtp_open(
                                  : result;
 }
 
-/*
-d_tests_lmtp_copy
-  A text into a fixed field, cut to fit.
-*/
+/**
+ * @brief A text into a fixed field, cut to fit.
+ *
+ * @param[out] _out       receives the text, terminated.
+ * @param[in]  _capacity  the size of `_out`.
+ * @param[in]  _text      the text.
+ * @param[in]  _length    the length of `_text`, in bytes.
+ */
 static
 void
 d_tests_lmtp_copy(
@@ -101,10 +106,14 @@ d_tests_lmtp_copy(
     return;
 }
 
-/*
-d_tests_lmtp_on_rcpt
-  Refuses recipients whose local part starts with "reject".
-*/
+/**
+ * @brief Refuses recipients whose local part starts with "reject".
+ *
+ * @param[in,out] _context    the mailboxes.
+ * @param[in]     _session    the session's facts.
+ * @param[in]     _recipient  the recipient.
+ * @return 550 for a recipient refused; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_rcpt(
@@ -125,10 +134,17 @@ d_tests_lmtp_on_rcpt(
                     6u) == 0) ? 550u : 0u;
 }
 
-/*
-d_tests_lmtp_on_deliver
-  Records one recipient's delivery, refusing a full mailbox.
-*/
+/**
+ * @brief Records one recipient's delivery, refusing a full mailbox.
+ *
+ * @param[in,out] _context    the mailboxes.
+ * @param[in]     _session    the session's facts.
+ * @param[in]     _index      the recipient's index.
+ * @param[in]     _recipient  the recipient.
+ * @param[in]     _data       the message.
+ * @param[in]     _length     its length.
+ * @return 452 for a full mailbox; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_deliver(
@@ -141,10 +157,11 @@ d_tests_lmtp_on_deliver(
 )
 {
     struct dj_tests_lmtp_mailboxes* boxes = _context;
-    const size_t                   at    = boxes->deliveries;
+    const size_t                    at    = boxes->deliveries;
 
     (void)_session;
 
+    // past the record's room a delivery is only counted
     if (at < D_TESTS_LMTP_MAILBOXES)
     {
         boxes->index[at] = _index;
@@ -165,10 +182,15 @@ d_tests_lmtp_on_deliver(
                     4u) == 0) ? 452u : 0u;
 }
 
-/*
-d_tests_lmtp_on_message
-  Takes a message once for every recipient, refusing one that asks.
-*/
+/**
+ * @brief Takes a message once for every recipient, refusing one that asks.
+ *
+ * @param[in,out] _context  the mailboxes.
+ * @param[in]     _session  the session's facts.
+ * @param[in]     _data     the message.
+ * @param[in]     _length   its length.
+ * @return 554 for a message that asks to be refused; 0 otherwise.
+ */
 static
 unsigned int
 d_tests_lmtp_on_message(

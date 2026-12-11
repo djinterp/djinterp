@@ -22,11 +22,25 @@
 *   RAND_MAX is a macro and therefore has no re_std:: spelling; including
 * this header makes it available exactly as <cstdlib> does.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::random, part of re_std's <cstdlib>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdlib/random.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_RANDOM_HPP
@@ -38,7 +52,7 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstdlib>
+#include <cstdlib>  // abort
 
 
 namespace re_std

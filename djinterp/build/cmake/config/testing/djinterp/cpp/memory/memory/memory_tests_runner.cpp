@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][memory]                                 memory_tests_runner.cpp
+* djinterp [memory]                                      memory_tests_runner.cpp
 *
 * The runner for the C++ memory suite: one module spec, the suite's own,
 * run by DTest's C face.

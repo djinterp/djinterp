@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                                       sync_tests.hpp
+* djinterp [test.sync]                                            sync_tests.hpp
 *
 *   Aggregate suite header for the whole djinterp/modules/test/cpp/sync
 *   subframework.

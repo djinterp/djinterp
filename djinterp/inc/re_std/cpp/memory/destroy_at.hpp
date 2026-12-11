@@ -12,11 +12,25 @@
 * well-formed for array element access on a pointer-to-array, which
 * requires the C++20 array-overload semantics.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/destroy_at.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DESTROY_AT_HPP
@@ -27,9 +41,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/type_traits/is_array.hpp"
-    #include "re_std/cpp/type_traits/enable_if.hpp"
+    #include "./addressof.hpp"               // addressof
+    #include "../type_traits/is_array.hpp"   // is_array
+    #include "../type_traits/enable_if.hpp"  // enable_if
 
 
 namespace re_std
@@ -56,7 +70,7 @@ destroy_at(T* _p)
 // destroy_at  -  array overload (C++20+)
 // =============================================================================
 
-// On C++20+ the standard adds an array overload that destroys each
+// on C++20+ the standard adds an array overload that destroys each
 // element of *_p, in some order. The implementation is a forward loop;
 // element-wise destruction by `addressof(elem)->~U()` is itself a
 // `destroy_at` call, so this is recursive on remove_extent<T>.

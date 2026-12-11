@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                         crypto_internal.h
+* djinterp [crypto]                                            crypto_internal.h
 *
 *   What the crypto module's sources share and its users do not see: the
 * builtin provider, the operating system's random bytes, the self-tests,

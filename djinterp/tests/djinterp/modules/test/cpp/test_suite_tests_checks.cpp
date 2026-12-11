@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                               test_suite_tests_checks.cpp
+* djinterp [test]                                    test_suite_tests_checks.cpp
 *
 * test_suite.h from C++, section 1: D_TEST_REQUIRE and D_TEST_EXPECT with a
 * template's comma, which the preprocessor splits unless the macro takes its

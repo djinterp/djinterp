@@ -34,11 +34,24 @@
 *     type_traits/is_array.hpp     - is_array trait (for the assert)
 *     utility/integer_sequence.hpp - index_sequence machinery
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::to_array, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/to_array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -63,12 +76,12 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
-#include "./array.hpp"
-#include "../type_traits/remove_cv.hpp"
-#include "../type_traits/is_array.hpp"
-#include "../utility/integer_sequence.hpp"
+#include "./array.hpp"                            // array
+#include "../type_traits/remove_cv.hpp"           // remove_cv
+#include "../type_traits/is_array.hpp"            // is_array
+#include "../utility/integer_sequence.hpp"        // index_sequence
 #include "../utility/make_integer_sequence.hpp"   // make_index_sequence
 
 namespace re_std
@@ -132,9 +145,8 @@ to_array(
     static_assert(!re_std::is_array<Type>::value,
         "re_std::to_array: source array element type may not itself be an array");
 
-    return internal::to_array_lvalue(
-        _src,
-        re_std::make_index_sequence<N>{});
+    return internal::to_array_lvalue(_src,
+                                     re_std::make_index_sequence<N>{});
 }
 
 
@@ -155,9 +167,8 @@ to_array(
     static_assert(!re_std::is_array<Type>::value,
         "re_std::to_array: source array element type may not itself be an array");
 
-    return internal::to_array_rvalue(
-        static_cast<Type (&&)[N]>(_src),
-        re_std::make_index_sequence<N>{});
+    return internal::to_array_rvalue(static_cast<Type (&&)[N]>(_src),
+                                     re_std::make_index_sequence<N>{});
 }
 
 }  // re_std

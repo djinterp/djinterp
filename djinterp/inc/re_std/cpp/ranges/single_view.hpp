@@ -24,11 +24,25 @@
 * single_view<decay_t<T>>{static_cast<T&&>(t)}. Mirrors C++20
 * std::views::single as a constructor function.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::single_view and re_std::views::single, part
+* of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/single_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -36,7 +50,7 @@ TABLE OF CONTENTS
 =================
 1.  SINGLE_VIEW
     -----------
-2.  VIEWS::SINGLE (colocated CPO-like helper)
+2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
     -----------------------------------------
 */
 
@@ -49,10 +63,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 
-#include "../type_traits/type_traits.hpp"
-#include "./view_interface.hpp"
+#include "../type_traits/type_traits.hpp"  // decay
+#include "./view_interface.hpp"            // view_interface
 
 
 namespace re_std
@@ -70,20 +84,21 @@ namespace re_std
 template<typename Type>
 class single_view : public view_interface<single_view<Type> >
 {
-private:
-    Type m_value;
-
 public:
-    // default ctor
-    //   function: value-initialises the held Type. Requires Type
-    // to be default-constructible.
+    /**
+     * @brief Constructs the view holding a value-initialized Type, which must
+     *        be default-constructible.
+     */
     RE_STD_CONSTEXPR
     single_view()
         : m_value()
     {}
 
-    // value ctor (const&)
-    //   function: copies _t into the held value.
+    /**
+     * @brief Constructs the view holding a copy of _t.
+     *
+     * @param[in] _t  the value to hold.
+     */
     RE_STD_CONSTEXPR
     single_view(
         Type const& _t
@@ -94,6 +109,12 @@ public:
     // value ctor (&&)
     //   function: moves _t into the held value.
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
+    /**
+     * @brief Constructs the view holding _t, moved. Where the language has
+     *        rvalue references.
+     *
+     * @param[in] _t  the value to hold, moved from.
+     */
     RE_STD_CONSTEXPR
     single_view(
         Type&& _t
@@ -102,80 +123,115 @@ public:
     {}
 #endif
 
-    // begin / end / data — pointer pair to the held value.
-    RE_STD_CONSTEXPR_CPP14 Type*
-    begin()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer to the held value.
+     *
+     * @return the address of the value.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    Type* begin() RE_STD_NOEXCEPT
     {
         return &m_value;
     }
 
-    RE_STD_CONSTEXPR Type const*
-    begin() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer to the held value.
+     *
+     * @return the address of the value.
+     */
+    RE_STD_CONSTEXPR
+    Type const* begin() const RE_STD_NOEXCEPT
     {
         return &m_value;
     }
 
-    RE_STD_CONSTEXPR_CPP14 Type*
-    end()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer one past the held value.
+     *
+     * @return the address of the value, plus one.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    Type* end() RE_STD_NOEXCEPT
     {
         return (&m_value) + 1;
     }
 
-    RE_STD_CONSTEXPR Type const*
-    end() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer one past the held value.
+     *
+     * @return the address of the value, plus one.
+     */
+    RE_STD_CONSTEXPR
+    Type const* end() const RE_STD_NOEXCEPT
     {
         return (&m_value) + 1;
     }
 
-    RE_STD_CONSTEXPR_CPP14 Type*
-    data()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer to the held value.
+     *
+     * @return the address of the value.
+     */
+    RE_STD_CONSTEXPR_CPP14
+    Type* data() RE_STD_NOEXCEPT
     {
         return &m_value;
     }
 
-    RE_STD_CONSTEXPR Type const*
-    data() const
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns a pointer to the held value.
+     *
+     * @return the address of the value.
+     */
+    RE_STD_CONSTEXPR
+    Type const* data() const RE_STD_NOEXCEPT
     {
         return &m_value;
     }
 
-    // size
-    //   function: always 1.
-    static RE_STD_CONSTEXPR std::size_t
-    size()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns 1. Static: no instance is needed.
+     *
+     * @return 1.
+     */
+    static RE_STD_CONSTEXPR
+    std::size_t size() RE_STD_NOEXCEPT
     {
         return 1;
     }
 
-    // empty
-    //   function: always false. Shadows view_interface::empty.
-    static RE_STD_CONSTEXPR bool
-    empty()
-    RE_STD_NOEXCEPT
+    /**
+     * @brief Returns false. Hides view_interface's empty() with the constant
+     *        answer.
+     *
+     * @return false.
+     */
+    static RE_STD_CONSTEXPR
+    bool empty() RE_STD_NOEXCEPT
     {
         return false;
     }
+
+private:
+    Type m_value;
 };
 
 
 //==============================================================================
-// 2.  VIEWS::SINGLE (colocated CPO-like helper)
+// 2.  VIEWS::SINGLE (COLOCATED CPO-LIKE HELPER)
 //==============================================================================
 
 namespace views
 {
-    // views::single(_t)
-    //   function: returns single_view<decay_t<T>> constructed from
-    // _t. Decays array and function types per the C++20 contract,
-    // and strips references / cv so the resulting view stores a
-    // plain object.
+    /**
+     * @brief Returns a view of the one element _t, as views::single does.
+     *
+     * @note The element type is _t's, decayed: references and cv go, and arrays
+     *       and functions become pointers, so the view holds a plain object.
+     *
+     * @param[in] _t  the value, copied or moved into the view.
+     * @return a single_view holding _t.
+     */
     template<typename T>
     RE_STD_CONSTEXPR_INLINE
     single_view<typename decay<T>::type>

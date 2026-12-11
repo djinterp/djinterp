@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                test_counter_tests_counter.c
+* djinterp [test]                                   test_counter_tests_counter.c
 *
 * The test_counter suite, block "counter": the test counter, a counter.h
 * counter and the step one occurrence moves it by.

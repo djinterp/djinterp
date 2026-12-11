@@ -21,24 +21,38 @@
 * because it is additive and because the trait answering correctly is what lets
 * generic allocator-aware code compile against re_std::tuple at all.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::uses_allocator, part of re_std's <tuple>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_uses_allocator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP
-#define RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP 1
+#ifndef RE_STD_TUPLE_USES_ALLOCATOR_HPP
+#define RE_STD_TUPLE_USES_ALLOCATOR_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../memory/uses_allocator.hpp"
-#include "./tuple.hpp"
+#include "../type_traits/type_traits.hpp"  // true_type
+#include "../memory/uses_allocator.hpp"    // uses_allocator
+#include "./tuple.hpp"                     // tuple
 
 
 namespace re_std
@@ -54,4 +68,4 @@ struct uses_allocator<tuple<Types...>, Alloc> : true_type
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_TUPLE_TUPLE_USES_ALLOCATOR_HPP
+#endif  // RE_STD_TUPLE_USES_ALLOCATOR_HPP

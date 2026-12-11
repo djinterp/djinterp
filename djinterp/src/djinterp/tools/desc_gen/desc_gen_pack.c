@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                            desc_gen_pack.c
+* djinterp [tools]                                               desc_gen_pack.c
 *
 *   desc_gen's C for one language, as gen_desc.py wrote it: its pack,
 * desc_<tag>_data.c - its feature names and layout, its forms and the

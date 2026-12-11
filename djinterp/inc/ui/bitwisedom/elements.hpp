@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             elements.hpp
+* djinterp [tools]                                                  elements.hpp
 *
 * The application's own uxoxo elements: the bit grid, the flow view, the
 * code view, the docking, and three small controls.

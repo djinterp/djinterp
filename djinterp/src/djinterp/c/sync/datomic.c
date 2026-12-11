@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                                   datomic.c
+* djinterp [sync]                                                      datomic.c
 *
 * The atomic operations of datomic.h, for the backend datomic.h chose: the
 * primitives each backend spells differently, the stamps that build every

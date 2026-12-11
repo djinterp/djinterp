@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                          desc_lexicon.hpp
+* djinterp [desc]                                               desc_lexicon.hpp
 *
 *   desc's lexicons in C++: DLexicon, which owns one; DEntry, a view of one
 * of its words; and DSource, words a lexicon reads live from something else.

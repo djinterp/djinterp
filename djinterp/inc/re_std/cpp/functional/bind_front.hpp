@@ -19,11 +19,25 @@
 * templates and a tuple, both available since C++11.  std was simply late to
 * add it, so this is a nine-year back-port.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/bind_front.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_BIND_FRONT_HPP
@@ -34,12 +48,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "../utility/make_integer_sequence.hpp"
-#include "../tuple/tuple.hpp"
-#include "../tuple/tuple_get.hpp"
-#include "./invoke.hpp"
+#include "../type_traits/type_traits.hpp"        // decay
+#include "../utility/utility.hpp"                // index_sequence, operator
+#include "../utility/make_integer_sequence.hpp"  // make_index_sequence
+#include "../tuple/tuple.hpp"                    // tuple
+#include "../tuple/tuple_get.hpp"                // get
+#include "./invoke.hpp"                          // invoke
 
 
 namespace re_std
@@ -58,7 +72,7 @@ namespace internal
         Func            m_func;
         tuple<Bound...> m_bound;
 
-        //   Static so the const and non-const operator() overloads share one
+        //   static so the const and non-const operator() overloads share one
         // definition; Tup deduces as const when the object is.
         template<typename F, typename Tup, typename... Args, size_t... I>
         static RE_STD_CONSTEXPR_CPP14 auto expand(F& f, Tup& bound,

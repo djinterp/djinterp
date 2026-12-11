@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dext_cpp.c
+* djinterp [tools]                                                    dext_cpp.c
 *
 * Definitions for the non-inline declarations in dext_cpp.h.
 *
@@ -7,7 +7,7 @@
 * path:      /src/djinterp/tools/dawk/ext/check/dext_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.09.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/check/dext_cpp.h"  // corresponding header
 // std
@@ -17,15 +17,16 @@
 #include <string.h>   // strlen, strrchr, strcmp
 
 // djinterp
-#include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"
-#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"
+#include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_dialect, d_lex_cpp_default_level
+#include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // dj_source
 
 
 /*
 d_ext_cpp_accepts
   Reports whether a path names C++ source by its extension.
 */
-bool d_ext_cpp_accepts(
+bool
+d_ext_cpp_accepts(
     const char* _path
 )
 {
@@ -47,7 +48,8 @@ bool d_ext_cpp_accepts(
         return false;
     }
 
-    const char* const dot = strrchr(_path, '.');
+    const char* const dot = strrchr(_path,
+                                    '.');
 
     // a path with no extension is claimed by nothing
     if (!dot)
@@ -57,7 +59,8 @@ bool d_ext_cpp_accepts(
 
     for (size_t at = 0u; at < (sizeof(claimed) / sizeof(claimed[0])); ++at)
     {
-        if (strcmp(dot, claimed[at]) == 0)
+        if (strcmp(dot,
+                   claimed[at]) == 0)
         {
             return true;
         }
@@ -70,7 +73,8 @@ bool d_ext_cpp_accepts(
 d_ext_cpp_build
   Builds the node tree for C++ source.
 */
-uint32_t d_ext_cpp_build(
+uint32_t
+d_ext_cpp_build(
     struct dj_node_tree*              _tree,
     uint32_t                          _parent,
     unsigned                          _level,

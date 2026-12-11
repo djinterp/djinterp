@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][crypto]                                          crypto_openssl.c
+* djinterp [crypto]                                             crypto_openssl.c
 *
 *   OpenSSL's libcrypto as a provider (crypto_internal.h, 2.3), opened at
 * run time, so a build needs neither OpenSSL's headers nor its library.

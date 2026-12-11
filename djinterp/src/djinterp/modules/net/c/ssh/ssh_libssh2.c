@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ssh_libssh2.c
+* djinterp [net]                                                   ssh_libssh2.c
 *
 *   Definitions for ssh_libssh2.h: the libssh2 engine, an adapter from
 * the engine interface to libssh2's blocking API.
@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -53,13 +53,13 @@ enum
 // libssh2_userauth_list leaks the list the previous call returned.
 struct dj_ssh_internal_libssh2
 {
-    LIBSSH2_SESSION*                       session;         // libssh2's
+    LIBSSH2_SESSION*                        session;         // libssh2's
     struct dj_ssh_internal_libssh2_channel* channels;        // not yet freed
-    char*                                  methods;         // cached list
-    fn_ssh_prompt                          prompt;          // kbd-int only
-    void*                                  prompt_context;  // for prompt
-    const char*                            detail;          // or NULL
-    char                                   message[256];    // detail's text
+    char*                                   methods;         // cached list
+    fn_ssh_prompt                           prompt;          // kbd-int only
+    void*                                   prompt_context;  // for prompt
+    const char*                             detail;          // or NULL
+    char                                    message[256];    // detail's text
 };
 
 // dj_ssh_internal_libssh2_channel
@@ -119,11 +119,13 @@ d_ssh_internal_libssh2_map(
     int _code
 )
 {
+    // the several ways a key fails to load are one error to net
     if (d_ssh_internal_libssh2_is_key_error(_code))
     {
         return D_SSH_ERROR_KEY;
     }
 
+    // libssh2's codes to the errors net names
     switch (_code)
     {
         case LIBSSH2_ERROR_NONE:
@@ -208,6 +210,7 @@ d_ssh_internal_libssh2_fail(
                                      &length,
                                      0);
 
+    // libssh2's own message, cut to fit, when it gives one
     if ( (message) &&
          (length > 0) )
     {
@@ -245,6 +248,7 @@ d_ssh_internal_libssh2_length(
 
     *_length = 0;
 
+    // libssh2 counts lengths in an unsigned int
     if (length > (uint64_t)UINT_MAX)
     {
         return false;
@@ -274,6 +278,7 @@ d_ssh_internal_libssh2_prefer(
     const char*                     _list
 )
 {
+    // no list asked for: libssh2's defaults stand
     if (!_list)
     {
         return D_SSH_OK;
@@ -341,6 +346,7 @@ d_ssh_internal_libssh2_prefer_kex(
     {
         const char* const marker = d_ssh_internal_libssh2_markers[i];
 
+        // a marker the list already names takes no room
         if (!d_ssh_name_list_contains(_list,
                                       length,
                                       marker))
@@ -367,6 +373,7 @@ d_ssh_internal_libssh2_prefer_kex(
         const char* const marker = d_ssh_internal_libssh2_markers[i];
         const size_t      size   = strlen(marker);
 
+        // nor is it named twice
         if (!d_ssh_name_list_contains(_list,
                                       length,
                                       marker))
@@ -414,7 +421,7 @@ d_ssh_internal_libssh2_prefer_all(
                                      _algorithms->ciphers,
                                      _algorithms->macs,
                                      _algorithms->macs };
-    enum dj_ssh_error  status     =
+    enum dj_ssh_error status     =
         d_ssh_internal_libssh2_prefer_kex(_engine,
                                           _algorithms->kex);
 
@@ -465,6 +472,7 @@ d_ssh_internal_libssh2_create(
                                               NULL,
                                               engine);
 
+    // no libssh2 session: the engine goes with it
     if (!engine->session)
     {
         free(engine);
@@ -513,10 +521,11 @@ d_ssh_internal_libssh2_handshake(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    const int                            code   =
+    const int                             code   =
         libssh2_session_handshake(engine->session,
                                   (libssh2_socket_t)_socket);
 
+    // key exchange done
     if (code == 0)
     {
         return D_SSH_OK;
@@ -526,6 +535,7 @@ d_ssh_internal_libssh2_handshake(
         d_ssh_internal_libssh2_fail(engine,
                                     code);
 
+    // a broken link is the link's failure, not the handshake's
     if ( (status == D_SSH_ERROR_TRANSPORT) ||
          (status == D_SSH_ERROR_TIMED_OUT) ||
          (status == D_SSH_ERROR_OUT_OF_MEMORY) )
@@ -555,13 +565,14 @@ d_ssh_internal_libssh2_host_key(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    size_t                               length = 0;
-    int                                  type   = 0;
-    const char* const                    key    =
+    size_t                                length = 0;
+    int                                   type   = 0;
+    const char* const                     key    =
         libssh2_session_hostkey(engine->session,
                                 &length,
                                 &type);
 
+    // a server must present a key
     if ( (!key) ||
          (length == 0) )
     {
@@ -601,10 +612,11 @@ d_ssh_internal_libssh2_auth_methods(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    unsigned int                         length = 0;
+    unsigned int                          length = 0;
 
     *_methods = engine->methods;
 
+    // the list is asked for once; libssh2 would ask the server again
     if (engine->methods)
     {
         return D_SSH_OK;
@@ -620,6 +632,7 @@ d_ssh_internal_libssh2_auth_methods(
                                                    _user,
                                                    length);
 
+    // the list, the engine's own copy, kept for the session
     if (list)
     {
         const size_t size = strlen(list) + 1;
@@ -639,6 +652,7 @@ d_ssh_internal_libssh2_auth_methods(
         return D_SSH_OK;
     }
 
+    // no list, yet authenticated: "none" let the user in
     if (libssh2_userauth_authenticated(engine->session))
     {
         return D_SSH_OK;
@@ -669,8 +683,8 @@ d_ssh_internal_libssh2_auth_password(
 )
 {
     struct dj_ssh_internal_libssh2* const engine          = _handle;
-    unsigned int                         user_length     = 0;
-    unsigned int                         password_length = 0;
+    unsigned int                          user_length     = 0;
+    unsigned int                          password_length = 0;
 
     if ( (!d_ssh_internal_libssh2_length(_user,
                                          &user_length)) ||
@@ -717,7 +731,7 @@ d_ssh_internal_libssh2_auth_key_file(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    unsigned int                         length = 0;
+    unsigned int                          length = 0;
 
     if (!d_ssh_internal_libssh2_length(_user,
                                        &length))
@@ -761,7 +775,7 @@ d_ssh_internal_libssh2_try_identities(
 {
     struct libssh2_agent_publickey* previous = NULL;
     struct libssh2_agent_publickey* identity = NULL;
-    enum dj_ssh_error                status   = D_SSH_ERROR_UNSUPPORTED;
+    enum dj_ssh_error               status   = D_SSH_ERROR_UNSUPPORTED;
 
     // until the list ends, one is accepted, or the session breaks
     for (;;)
@@ -770,11 +784,13 @@ d_ssh_internal_libssh2_try_identities(
                                                     &identity,
                                                     previous);
 
+        // the agent's list has ended
         if (next == 1)
         {
             break;
         }
 
+        // a broken agent stops the search; a fatal break is reported
         if (next < 0)
         {
             const enum dj_ssh_error error =
@@ -788,6 +804,7 @@ d_ssh_internal_libssh2_try_identities(
                                                 _user,
                                                 identity);
 
+        // this identity let the user in
         if (code == 0)
         {
             return D_SSH_OK;
@@ -828,7 +845,7 @@ d_ssh_internal_libssh2_auth_agent(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    LIBSSH2_AGENT* const                 agent  =
+    LIBSSH2_AGENT* const                  agent  =
         libssh2_agent_init(engine->session);
 
     if (!agent)
@@ -839,6 +856,7 @@ d_ssh_internal_libssh2_auth_agent(
 
     enum dj_ssh_error status = D_SSH_ERROR_UNSUPPORTED;
 
+    // the agent's identities, once it answers and lists them
     if ( (libssh2_agent_connect(agent) == 0) &&
          (libssh2_agent_list_identities(agent) == 0) )
     {
@@ -891,7 +909,8 @@ d_ssh_internal_libssh2_answer(
 
     prompt[length] = '\0';
 
-    char       answer[D_SSH_INTERNAL_ANSWER_MAX] = { 0 };
+    char answer[D_SSH_INTERNAL_ANSWER_MAX] = { 0 };
+
     const bool answered = _engine->prompt(_engine->prompt_context,
                                           prompt,
                                           (_prompt->echo != 0),
@@ -998,7 +1017,7 @@ d_ssh_internal_libssh2_auth_interactive(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    unsigned int                         length = 0;
+    unsigned int                          length = 0;
 
     if (!d_ssh_internal_libssh2_length(_user,
                                        &length))
@@ -1048,7 +1067,7 @@ d_ssh_internal_libssh2_channel_open(
 )
 {
     struct dj_ssh_internal_libssh2* const engine  = _handle;
-    LIBSSH2_CHANNEL* const               channel =
+    LIBSSH2_CHANNEL* const                channel =
         (_host) ? libssh2_channel_direct_tcpip(engine->session,
                                                _host,
                                                (int)_port)
@@ -1111,8 +1130,8 @@ d_ssh_internal_libssh2_channel_request(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper      = _channel;
-    unsigned int                                 type_length  = 0;
-    unsigned int                                 value_length = 0;
+    unsigned int                                  type_length  = 0;
+    unsigned int                                  value_length = 0;
 
     if ( (!d_ssh_internal_libssh2_length(_type,
                                          &type_length)) ||
@@ -1155,7 +1174,7 @@ d_ssh_internal_libssh2_channel_pty(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    unsigned int                                 length  = 0;
+    unsigned int                                  length  = 0;
 
     if ( (!d_ssh_internal_libssh2_length(_term,
                                          &length)) ||
@@ -1204,9 +1223,9 @@ d_ssh_internal_libssh2_channel_read(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    const int                                    stream  =
+    const int                                     stream  =
         (_stream == D_SSH_STREAM_STDERR) ? SSH_EXTENDED_DATA_STDERR : 0;
-    const ssize_t                                got     =
+    const ssize_t                                 got     =
         libssh2_channel_read_ex(wrapper->channel,
                                 stream,
                                 (char*)_buffer,
@@ -1214,6 +1233,7 @@ d_ssh_internal_libssh2_channel_read(
 
     *_received = 0;
 
+    // data read
     if (got > 0)
     {
         *_received = (size_t)got;
@@ -1221,6 +1241,7 @@ d_ssh_internal_libssh2_channel_read(
         return D_SSH_OK;
     }
 
+    // nothing at all: the stream has ended
     if (got == 0)
     {
         return D_SSH_ERROR_CLOSED;
@@ -1253,7 +1274,7 @@ d_ssh_internal_libssh2_channel_write(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    const ssize_t                                put     =
+    const ssize_t                                 put     =
         libssh2_channel_write_ex(wrapper->channel,
                                  0,
                                  (const char*)_data,
@@ -1268,6 +1289,7 @@ d_ssh_internal_libssh2_channel_write(
         return D_SSH_OK;
     }
 
+    // a write that takes nothing has failed
     if (put == 0)
     {
         return D_SSH_ERROR_TRANSPORT;
@@ -1292,7 +1314,7 @@ d_ssh_internal_libssh2_channel_send_eof(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    const int                                    code    =
+    const int                                     code    =
         libssh2_channel_send_eof(wrapper->channel);
 
     return (code == 0) ? D_SSH_OK
@@ -1320,9 +1342,10 @@ d_ssh_internal_libssh2_channel_close(
 )
 {
     struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    int                                          code    =
+    int                                           code    =
         libssh2_channel_close(wrapper->channel);
 
+    // the server's own close awaited only once its EOF has come
     if ( (code == 0) &&
          (libssh2_channel_eof(wrapper->channel) == 1) )
     {
@@ -1389,7 +1412,7 @@ d_ssh_internal_libssh2_disconnect(
 )
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
-    const int                            code   =
+    const int                             code   =
         libssh2_session_disconnect_ex(engine->session,
                                       SSH_DISCONNECT_BY_APPLICATION,
                                       _reason,

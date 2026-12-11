@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                           test_runner.hpp
+* djinterp [test]                                                test_runner.hpp
 *
 * DTestRunner, DTest's run facade: running a suite is one call.
 *   A DTestRunner owns a DTestHandler (the tree walker and event dispatcher), a

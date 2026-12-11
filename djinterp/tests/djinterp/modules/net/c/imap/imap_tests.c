@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 imap_tests.c
+* djinterp [net]                                                    imap_tests.c
 *
 * The section of net's IMAP suite, in DTest's C face: every test, in the
 * order run, each a test of its own in module imap.

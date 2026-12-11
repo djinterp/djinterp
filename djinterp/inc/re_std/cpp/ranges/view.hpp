@@ -21,11 +21,25 @@
 *
 *   Both simplifications are documented in coverage_data.py.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::view and re_std::view_v, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -46,9 +60,11 @@ TABLE OF CONTENTS
 #if ( RE_STD_LANG_HAS_ALIAS_TEMPLATES && \
       RE_STD_LANG_IS_CPP11_OR_HIGHER )
 
-#include "../type_traits/type_traits.hpp"
-#include "./range.hpp"
-#include "./enable_view.hpp"
+#include "../type_traits/type_traits.hpp"  // integral_constant,
+                                           // is_move_constructible,
+                                           // is_default_constructible
+#include "./range.hpp"                     // range
+#include "./enable_view.hpp"               // enable_view
 
 namespace re_std
 {
@@ -66,10 +82,10 @@ namespace re_std
 template<typename Type>
 struct view
     : integral_constant<bool,
-                        range<Type>::value
-                          && is_move_constructible<Type>::value
-                          && is_default_constructible<Type>::value
-                          && enable_view<Type>::value>
+                        ( (range<Type>::value) &&
+                          (is_move_constructible<Type>::value) &&
+                          (is_default_constructible<Type>::value) &&
+                          (enable_view<Type>::value) )>
 {};
 
 

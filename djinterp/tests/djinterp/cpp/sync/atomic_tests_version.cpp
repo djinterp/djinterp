@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                  atomic_tests_version.cpp
+* djinterp [sync]                                       atomic_tests_version.cpp
 *
 *   Section II - DAtomicVersion.  The generation-counter wrapper mirrors
 * DAtomicSize but exposes fetch_add plus the documented bump() mutation

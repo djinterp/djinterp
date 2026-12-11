@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              pattern_tests_runner.cpp
+* djinterp [paradigm]                                   pattern_tests_runner.cpp
 *
 *   Entry point for the pattern primitive unit-test module. Defines
 * DTEST_SPEC_MODE so the suite header compiles its pattern_spec() provider,

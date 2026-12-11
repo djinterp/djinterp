@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                                     rcu_tests_threads.cpp
+* djinterp [sync]                                          rcu_tests_threads.cpp
 *
 *   Section VII of the rcu.hpp suite: DRcuProtected's per-thread slots. Each
 * thread that reads holds its own slot from its first read until it exits, its

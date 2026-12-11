@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                   dninja.c
+* djinterp [tools]                                                      dninja.c
 *
 * Reads the Ninja build language into records: see dninja.h.
 *   One pass over the text, by hand, as ninja's re2c lexer and its manifest
@@ -15,7 +15,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 // 1.1    Tokens
 //------------------------------------------------------------------------------
 // 1.1.1
-// d_internal_token
+// dj_internal_token
 //   enum: the tokens of ninja's lexer, in its order.
 enum dj_internal_token
 {
@@ -62,20 +62,20 @@ enum dj_internal_token
 struct dj_internal_reader
 {
     struct dj_ninja* ninja;
-    const char*     text;
-    size_t          length;
-    size_t          at;
-    size_t          last;
-    size_t          statement_capacity;
-    size_t          path_capacity;
-    size_t          binding_capacity;
-    size_t          value_capacity;
-    size_t          piece_capacity;
-    size_t          comment_capacity;
-    char*           problem;
-    size_t          capacity;
-    bool            failed;
-    bool            begun;
+    const char*      text;
+    size_t           length;
+    size_t           at;
+    size_t           last;
+    size_t           statement_capacity;
+    size_t           path_capacity;
+    size_t           binding_capacity;
+    size_t           value_capacity;
+    size_t           piece_capacity;
+    size_t           comment_capacity;
+    char*            problem;
+    size_t           capacity;
+    bool             failed;
+    bool             begun;
 };
 
 
@@ -83,12 +83,18 @@ struct dj_internal_reader
 // 2.  RECORDS
 //==============================================================================
 
-/*
-d_internal_grow
-  Room for one more record in an array that doubles as it fills.
-*/
+/**
+ * @brief Room for one more record in an array that doubles as it fills.
+ *
+ * @param[in,out] _array     the array; replaced when it grows.
+ * @param[in,out] _capacity  the array's capacity, in records.
+ * @param[in]     _count     how many records it holds.
+ * @param[in]     _size      a record's size.
+ * @return true when there is room; false when it cannot grow.
+ */
 static
-bool d_internal_grow(
+bool
+d_internal_grow(
     void**  _array,
     size_t* _capacity,
     size_t  _count,
@@ -102,7 +108,8 @@ bool d_internal_grow(
     }
 
     const size_t wanted = (*_capacity > 0u) ? (*_capacity * 2u) : 16u;
-    void* const  grown  = realloc(*_array, wanted * _size);
+    void* const  grown  = realloc(*_array,
+                                  wanted * _size);
 
     // memory that ran out
     if (!grown)
@@ -121,7 +128,8 @@ d_ninja_line_of
   The count of line starts at or before the place: a binary search of the
 table made when reading began.
 */
-size_t d_ninja_line_of(
+size_t
+d_ninja_line_of(
     const struct dj_ninja* _ninja,
     size_t                 _at
 )
@@ -157,12 +165,15 @@ size_t d_ninja_line_of(
     return low + 1u;
 }
 
-/*
-d_internal_lines
-  The table of line starts: one at 0, and one past each line feed.
-*/
+/**
+ * @brief The table of line starts: one at 0, and one past each line feed.
+ *
+ * @param[in,out] _ninja  the records.
+ * @return true when made; false when memory runs out.
+ */
 static
-bool d_internal_lines(
+bool
+d_internal_lines(
     struct dj_ninja* _ninja
 )
 {
@@ -206,13 +217,18 @@ bool d_internal_lines(
     return true;
 }
 
-/*
-d_internal_fail
-  Says why reading stopped, at the place ninja's lexer last read, as ninja
-words it; and gives false.
-*/
+/**
+ * @brief Says why reading stopped, at the place ninja's lexer last read, as
+ *        ninja words it; and gives false.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _at       the place.
+ * @param[in]     _message  ninja's words.
+ * @return false, always.
+ */
 static
-bool d_internal_fail(
+bool
+d_internal_fail(
     struct dj_internal_reader* _reader,
     size_t                     _at,
     const char*                _message
@@ -225,39 +241,55 @@ bool d_internal_fail(
     }
 
     _reader->failed            = true;
-    _reader->ninja->error_line = d_ninja_line_of(_reader->ninja, _at);
-    (void)snprintf(_reader->ninja->error, sizeof(_reader->ninja->error),
-                   "%s", _message);
+    _reader->ninja->error_line = d_ninja_line_of(_reader->ninja,
+                                                 _at);
+    (void)snprintf(_reader->ninja->error,
+                   sizeof(_reader->ninja->error),
+                   "%s",
+                   _message);
 
     // the reason, where there is room for it
     if ( (_reader->problem) &&
          (_reader->capacity > 0u) )
     {
-        (void)snprintf(_reader->problem, _reader->capacity, "line %zu: %s",
-                       _reader->ninja->error_line, _message);
+        (void)snprintf(_reader->problem,
+                       _reader->capacity,
+                       "line %zu: %s",
+                       _reader->ninja->error_line,
+                       _message);
     }
 
     return false;
 }
 
-/*
-d_internal_no_memory
-  Fails for memory that ran out.
-*/
+/**
+ * @brief Fails for memory that ran out.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return false, always.
+ */
 static
-bool d_internal_no_memory(
+bool
+d_internal_no_memory(
     struct dj_internal_reader* _reader
 )
 {
-    return d_internal_fail(_reader, _reader->at, "out of memory");
+    return d_internal_fail(_reader,
+                           _reader->at,
+                           "out of memory");
 }
 
-/*
-d_internal_add_comment
-  Records a comment line, `#` to its line ending.
-*/
+/**
+ * @brief Records a comment line, `#` to its line ending.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _start   the `#`'s place.
+ * @param[in]     _end     its line ending.
+ * @return true when recorded; false when memory runs out.
+ */
 static
-bool d_internal_add_comment(
+bool
+d_internal_add_comment(
     struct dj_internal_reader* _reader,
     size_t                     _start,
     size_t                     _end
@@ -267,7 +299,8 @@ bool d_internal_add_comment(
 
     // room for one more
     if (!d_internal_grow((void**)&ninja->comments,
-                         &_reader->comment_capacity, ninja->comment_count,
+                         &_reader->comment_capacity,
+                         ninja->comment_count,
                          sizeof(*ninja->comments)))
     {
         return d_internal_no_memory(_reader);
@@ -280,7 +313,8 @@ bool d_internal_add_comment(
     comment->end    = ( (_end > _start) &&
                         (_reader->text[_end - 1u] == '\r') ) ? (_end - 1u)
                                                              : _end;
-    comment->line   = d_ninja_line_of(ninja, _start);
+    comment->line   = d_ninja_line_of(ninja,
+                                      _start);
     comment->within = D_NINJA_NONE;
 
     return true;
@@ -291,25 +325,37 @@ bool d_internal_add_comment(
 // 3.  THE LEXER
 //==============================================================================
 
-/*
-d_internal_is_name_byte, d_internal_is_simple_byte
-  A byte of ninja's varname, `[a-zA-Z0-9_.-]`, and of its simple_varname,
-the same without `.`.
-*/
+/**
+ * @brief Whether a byte is one of ninja's simple_varname, `[a-zA-Z0-9_-]`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_simple_byte(
+bool
+d_internal_is_simple_byte(
     char _c
 )
 {
-    return ( ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= 'A') && (_c <= 'Z') ) ||
-             ( (_c >= '0') && (_c <= '9') ) ||
-             (_c == '_') ||
+    return ( ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) ||
+             (_c == '_')     ||
              (_c == '-') );
 }
 
+/**
+ * @brief Whether a byte is one of ninja's varname, `[a-zA-Z0-9_.-]`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_is_name_byte(
+bool
+d_internal_is_name_byte(
     char _c
 )
 {
@@ -317,12 +363,17 @@ bool d_internal_is_name_byte(
              (_c == '.') );
 }
 
-/*
-d_internal_name_run
-  How many bytes of names stand from a place.
-*/
+/**
+ * @brief How many bytes of names stand from a place.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @param[in] _simple  whether only simple_varname bytes count.
+ * @return how many.
+ */
 static
-size_t d_internal_name_run(
+size_t
+d_internal_name_run(
     const struct dj_internal_reader* _reader,
     size_t                           _at,
     bool                             _simple
@@ -341,13 +392,17 @@ size_t d_internal_name_run(
     return at - _at;
 }
 
-/*
-d_internal_byte
-  The byte at a place, or NUL past the end, as ninja's lexer reads its
-terminated input.
-*/
+/**
+ * @brief The byte at a place, or NUL past the end, as ninja's lexer reads its
+ *        terminated input.
+ *
+ * @param[in] _reader  the reader.
+ * @param[in] _at      the place.
+ * @return the byte.
+ */
 static
-char d_internal_byte(
+char
+d_internal_byte(
     const struct dj_internal_reader* _reader,
     size_t                           _at
 )
@@ -355,19 +410,22 @@ char d_internal_byte(
     return (_at < _reader->length) ? _reader->text[_at] : '\0';
 }
 
-/*
-d_internal_eat_whitespace
-  Ninja's EatWhitespace: blanks, and `$` line continuations.
-*/
+/**
+ * @brief Ninja's EatWhitespace: blanks, and `$` line continuations.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
-void d_internal_eat_whitespace(
+void
+d_internal_eat_whitespace(
     struct dj_internal_reader* _reader
 )
 {
     // each run of spaces, and each continuation
     for (;;)
     {
-        const char c = d_internal_byte(_reader, _reader->at);
+        const char c = d_internal_byte(_reader,
+                                       _reader->at);
 
         // a table of what is eaten: a space, `$` LF, `$` CR LF
         if (c == ' ')
@@ -375,13 +433,16 @@ void d_internal_eat_whitespace(
             _reader->at++;
         }
         else if ( (c == '$') &&
-                  (d_internal_byte(_reader, _reader->at + 1u) == '\n') )
+                  (d_internal_byte(_reader,
+                                   _reader->at + 1u) == '\n') )
         {
             _reader->at += 2u;
         }
         else if ( (c == '$') &&
-                  (d_internal_byte(_reader, _reader->at + 1u) == '\r') &&
-                  (d_internal_byte(_reader, _reader->at + 2u) == '\n') )
+                  (d_internal_byte(_reader,
+                                   _reader->at + 1u) == '\r') &&
+                  (d_internal_byte(_reader,
+                                   _reader->at + 2u) == '\n') )
         {
             _reader->at += 3u;
         }
@@ -394,18 +455,22 @@ void d_internal_eat_whitespace(
     return;
 }
 
-/*
-d_internal_keyword
-  The keyword a name of `_length` bytes is, or D_INTERNAL_IDENT: a
-keyword's rule wins over the name's only at the same length.
-*/
-static enum dj_internal_token
+/**
+ * @brief The keyword a name of `_length` bytes is, or D_INTERNAL_IDENT: a
+ *        keyword's rule wins over the name's only at the same length.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return the token.
+ */
+static
+enum dj_internal_token
 d_internal_keyword(
     const char* _text,
     size_t      _length
 )
 {
-    static const char* const        words[]  =
+    static const char* const            words[]  =
     {
         "build", "pool", "rule", "default", "include", "subninja"
     };
@@ -420,7 +485,9 @@ d_internal_keyword(
     {
         // the same bytes, and as many
         if ( (strlen(words[at]) == _length) &&
-             (memcmp(words[at], _text, _length) == 0) )
+             (memcmp(words[at],
+                     _text,
+                     _length) == 0) )
         {
             return tokens[at];
         }
@@ -429,13 +496,18 @@ d_internal_keyword(
     return D_INTERNAL_IDENT;
 }
 
-/*
-d_internal_comment_at
-  The end of a comment line from a place - blanks, `#`, the rest, and its
-line feed - or the place itself when none stands there.
-*/
+/**
+ * @brief The end of a comment line from a place - blanks, `#`, the rest, and
+ *        its line feed - or the place itself when none stands there.
+ *
+ * @param[in,out] _reader    the reader.
+ * @param[in]     _at        the place.
+ * @param[out]    _out_hash  receives the `#`'s place.
+ * @return the end; `_at` when no comment line stands there.
+ */
 static
-size_t d_internal_comment_at(
+size_t
+d_internal_comment_at(
     struct dj_internal_reader* _reader,
     size_t                     _at,
     size_t*                    _out_hash
@@ -444,25 +516,30 @@ size_t d_internal_comment_at(
     size_t p = _at;
 
     // the blanks before it
-    while (d_internal_byte(_reader, p) == ' ')
+    while (d_internal_byte(_reader,
+                           p) == ' ')
     {
         p++;
     }
 
     // a `#` opens it
-    if (d_internal_byte(_reader, p) != '#')
+    if (d_internal_byte(_reader,
+                        p) != '#')
     {
         return _at;
     }
 
-    const char* const feed = memchr(&_reader->text[p], '\n',
+    const char* const feed = memchr(&_reader->text[p],
+                                    '\n',
                                     _reader->length - p);
-    const char* const nul  = memchr(&_reader->text[p], '\0',
+    const char* const nul  = memchr(&_reader->text[p],
+                                    '\0',
                                     _reader->length - p);
 
     // a comment needs its line feed, before any NUL
-    if ( (!feed) ||
-         ( (nul) && (nul < feed) ) )
+    if ( (!feed)          ||
+         ( (nul)        &&
+           (nul < feed) ) )
     {
         return _at;
     }
@@ -472,26 +549,32 @@ size_t d_internal_comment_at(
     return (size_t)(feed - _reader->text) + 1u;
 }
 
-/*
-d_internal_read_token
-  Ninja's ReadToken: comment lines skipped and recorded, then the token at
-`at`, `last` left at its start, and the blanks after it eaten unless it
-ends a line or the file.
-  Long as it is a table of the tokens, each a line or two.
-*/
-static enum dj_internal_token
+/**
+ * @brief Ninja's ReadToken: comment lines skipped and recorded, then the token
+ *        at `at`, `last` left at its start, and the blanks after it eaten
+ *        unless it ends a line or the file.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return the token; D_INTERNAL_ERROR when none can be read.
+ *
+ * Long as it is a table of the tokens, each a line or two.
+ */
+static
+enum dj_internal_token
 d_internal_read_token(
     struct dj_internal_reader* _reader
 )
 {
     enum dj_internal_token token = D_INTERNAL_ERROR;
-    size_t                start = _reader->at;
+    size_t                 start = _reader->at;
 
     // past each comment line
     for (;;)
     {
         size_t       hash = 0;
-        const size_t end  = d_internal_comment_at(_reader, start, &hash);
+        const size_t end  = d_internal_comment_at(_reader,
+                                                  start,
+                                                  &hash);
 
         // no comment here: the token starts here
         if (end == start)
@@ -500,7 +583,9 @@ d_internal_read_token(
         }
 
         // a comment that could not be recorded stops the reading
-        if (!d_internal_add_comment(_reader, hash, end - 1u))
+        if (!d_internal_add_comment(_reader,
+                                    hash,
+                                    end - 1u))
         {
             return D_INTERNAL_ERROR;
         }
@@ -511,13 +596,17 @@ d_internal_read_token(
     size_t p = start;
 
     // the blanks a newline or an indent opens with
-    while (d_internal_byte(_reader, p) == ' ')
+    while (d_internal_byte(_reader,
+                           p) == ' ')
     {
         p++;
     }
 
-    const char   c    = d_internal_byte(_reader, p);
-    const size_t name = (p == start) ? d_internal_name_run(_reader, p, false)
+    const char   c    = d_internal_byte(_reader,
+                                        p);
+    const size_t name = (p == start) ? d_internal_name_run(_reader,
+                                                           p,
+                                                           false)
                                      : 0u;
 
     // a table of the tokens, as ninja's lexer orders them
@@ -527,7 +616,8 @@ d_internal_read_token(
         p++;
     }
     else if ( (c == '\r') &&
-              (d_internal_byte(_reader, p + 1u) == '\n') )
+              (d_internal_byte(_reader,
+                               p + 1u) == '\n') )
     {
         token = D_INTERNAL_NEWLINE;
         p += 2u;
@@ -538,7 +628,8 @@ d_internal_read_token(
     }
     else if (name > 0u)
     {
-        token = d_internal_keyword(&_reader->text[p], name);
+        token = d_internal_keyword(&_reader->text[p],
+                                   name);
         p    += name;
     }
     else if ( (c == '\0') &&
@@ -557,13 +648,15 @@ d_internal_read_token(
         p++;
     }
     else if ( (c == '|') &&
-              (d_internal_byte(_reader, p + 1u) == '@') )
+              (d_internal_byte(_reader,
+                               p + 1u) == '@') )
     {
         token = D_INTERNAL_PIPEAT;
         p += 2u;
     }
     else if ( (c == '|') &&
-              (d_internal_byte(_reader, p + 1u) == '|') )
+              (d_internal_byte(_reader,
+                               p + 1u) == '|') )
     {
         token = D_INTERNAL_PIPE2;
         p += 2u;
@@ -592,12 +685,14 @@ d_internal_read_token(
     return token;
 }
 
-/*
-d_internal_unread, d_internal_peek
-  Ninja's UnreadToken, back to the last token's start, and PeekToken.
-*/
+/**
+ * @brief Ninja's UnreadToken, back to the last token's start, and PeekToken.
+ *
+ * @param[in,out] _reader  the reader.
+ */
 static
-void d_internal_unread(
+void
+d_internal_unread(
     struct dj_internal_reader* _reader
 )
 {
@@ -606,7 +701,15 @@ void d_internal_unread(
     return;
 }
 
-static bool
+/**
+ * @brief Ninja's PeekToken: takes the token wanted, or puts back any other.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _token   the token wanted.
+ * @return true when it was taken; false otherwise.
+ */
+static
+bool
 d_internal_peek(
     struct dj_internal_reader* _reader,
     enum dj_internal_token     _token
@@ -623,11 +726,14 @@ d_internal_peek(
     return false;
 }
 
-/*
-d_internal_token_name
-  A token as ninja's messages name it.
-*/
-static const char*
+/**
+ * @brief A token as ninja's messages name it.
+ *
+ * @param[in] _token  the token.
+ * @return the name.
+ */
+static
+const char*
 d_internal_token_name(
     enum dj_internal_token _token
 )
@@ -642,33 +748,42 @@ d_internal_token_name(
     return names[_token];
 }
 
-/*
-d_internal_describe
-  Ninja's DescribeLastError: a tab says so; anything else is a lexing
-error.
-*/
+/**
+ * @brief Ninja's DescribeLastError: a tab says so; anything else is a lexing
+ *        error.
+ *
+ * @param[in] _reader  the reader.
+ * @return "tabs are not allowed, use spaces" for a tab; "lexing error"
+ *         otherwise.
+ */
 static
-const char* d_internal_describe(
+const char*
+d_internal_describe(
     const struct dj_internal_reader* _reader
 )
 {
-    return (d_internal_byte(_reader, _reader->last) == '\t')
+    return (d_internal_byte(_reader,
+                            _reader->last) == '\t')
                ? "tabs are not allowed, use spaces" : "lexing error";
 }
 
-/*
-d_internal_expect
-  Ninja's ExpectToken: the token wanted, or a failure that names the one
-found.
-*/
-static bool
+/**
+ * @brief Ninja's ExpectToken: the token wanted, or a failure that names the one
+ *        found.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _token   the token wanted.
+ * @return true when it was found; false otherwise, the reader failed.
+ */
+static
+bool
 d_internal_expect(
     struct dj_internal_reader* _reader,
     enum dj_internal_token     _token
 )
 {
-    const enum dj_internal_token found = d_internal_read_token(_reader);
-    char                        message[128];
+    const enum dj_internal_token found        = d_internal_read_token(_reader);
+    char                         message[128] = {0};
 
     // the token wanted
     if (found == _token)
@@ -676,28 +791,39 @@ d_internal_expect(
         return true;
     }
 
-    (void)snprintf(message, sizeof(message), "expected %s, got %s%s",
+    (void)snprintf(message,
+                   sizeof(message),
+                   "expected %s, got %s%s",
                    d_internal_token_name(_token),
                    d_internal_token_name(found),
                    (_token == D_INTERNAL_COLON) ? " ($ also escapes ':')"
                                                 : "");
 
-    return d_internal_fail(_reader, _reader->last, message);
+    return d_internal_fail(_reader,
+                           _reader->last,
+                           message);
 }
 
-/*
-d_internal_read_ident
-  Ninja's ReadIdent: a name at `at`, its span given, and the blanks after
-it eaten; false, `last` at the place, when no name stands there.
-*/
+/**
+ * @brief Ninja's ReadIdent: a name at `at`, its span given, and the blanks
+ *        after it eaten; false, `last` at the place, when no name stands there.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[out]    _out_start  receives the name's start.
+ * @param[out]    _out_end    receives its end.
+ * @return true when a name was read; false when none stands there.
+ */
 static
-bool d_internal_read_ident(
+bool
+d_internal_read_ident(
     struct dj_internal_reader* _reader,
     size_t*                    _out_start,
     size_t*                    _out_end
 )
 {
-    const size_t run = d_internal_name_run(_reader, _reader->at, false);
+    const size_t run = d_internal_name_run(_reader,
+                                           _reader->at,
+                                           false);
 
     _reader->last = _reader->at;
 
@@ -720,20 +846,29 @@ bool d_internal_read_ident(
 // 4.  VALUES
 //==============================================================================
 
-/*
-d_internal_add_piece
-  Adds a piece to the value being read: text runs into the text before it,
-as ninja's EvalString joins its text.
-*/
-static bool
+/**
+ * @brief Adds a piece to the value being read: text runs into the text before
+ *        it, as ninja's EvalString joins its text.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _value       the value being read.
+ * @param[in]     _kind        the piece's kind.
+ * @param[in]     _start       its start.
+ * @param[in]     _end         its end.
+ * @param[in]     _name_start  a reference's name's start.
+ * @param[in]     _name_end    its end.
+ * @return true when added; false when memory runs out.
+ */
+static
+bool
 d_internal_add_piece(
     struct dj_internal_reader* _reader,
     struct dj_ninja_value*     _value,
     enum dj_ninja_piece_kind   _kind,
-    size_t                    _start,
-    size_t                    _end,
-    size_t                    _name_start,
-    size_t                    _name_end
+    size_t                     _start,
+    size_t                     _end,
+    size_t                     _name_start,
+    size_t                     _name_end
 )
 {
     struct dj_ninja* const ninja = _reader->ninja;
@@ -750,8 +885,10 @@ d_internal_add_piece(
     }
 
     // room for one more
-    if (!d_internal_grow((void**)&ninja->pieces, &_reader->piece_capacity,
-                         ninja->piece_count, sizeof(*ninja->pieces)))
+    if (!d_internal_grow((void**)&ninja->pieces,
+                         &_reader->piece_capacity,
+                         ninja->piece_count,
+                         sizeof(*ninja->pieces)))
     {
         return d_internal_no_memory(_reader);
     }
@@ -768,14 +905,23 @@ d_internal_add_piece(
     return true;
 }
 
-/*
-d_internal_dollar
-  One `$` escape at `_at`: its length, and whether it is a reference, whose
-name is given; 0 for a bad escape, after ninja's message is made.
-  Long as it is a table of the escapes, each a line or two.
-*/
+/**
+ * @brief One `$` escape at `_at`: its length, and whether it is a reference,
+ *        whose name is given; 0 for a bad escape, after ninja's message is
+ *        made.
+ *
+ * @param[in,out] _reader          the reader.
+ * @param[in]     _at              the `$`'s place.
+ * @param[out]    _out_reference   receives whether it is a reference.
+ * @param[out]    _out_name_start  receives a reference's name's start.
+ * @param[out]    _out_name_end    receives its end.
+ * @return the escape's length; 0 for a bad escape.
+ *
+ * Long as it is a table of the escapes, each a line or two.
+ */
 static
-size_t d_internal_dollar(
+size_t
+d_internal_dollar(
     struct dj_internal_reader* _reader,
     size_t                     _at,
     bool*                      _out_reference,
@@ -783,7 +929,8 @@ size_t d_internal_dollar(
     size_t*                    _out_name_end
 )
 {
-    const char c = d_internal_byte(_reader, _at + 1u);
+    const char c = d_internal_byte(_reader,
+                                   _at + 1u);
     size_t     p = _at + 2u;
 
     *_out_reference = false;
@@ -799,10 +946,12 @@ size_t d_internal_dollar(
     else if (c == '^')
     {
         // a newline, for a file that requires ninja 1.14
-        if ( (_reader->ninja->major < 1) ||
-             ( (_reader->ninja->major == 1) && (_reader->ninja->minor < 14) ) )
+        if ( (_reader->ninja->major < 1)      ||
+             ( (_reader->ninja->major == 1) &&
+               (_reader->ninja->minor < 14) ) )
         {
-            (void)d_internal_fail(_reader, _at,
+            (void)d_internal_fail(_reader,
+                                  _at,
                                   "using $^ escape requires specifying "
                                   "'ninja_required_version' with version "
                                   "greater or equal 1.14");
@@ -814,12 +963,14 @@ size_t d_internal_dollar(
     }
     else if ( (c == '\n') ||
               ( (c == '\r') &&
-                (d_internal_byte(_reader, _at + 2u) == '\n') ) )
+                (d_internal_byte(_reader,
+                                 _at + 2u) == '\n') ) )
     {
         p = (c == '\n') ? (_at + 2u) : (_at + 3u);
 
         // the blanks that open the next line go with it
-        while (d_internal_byte(_reader, p) == ' ')
+        while (d_internal_byte(_reader,
+                               p) == ' ')
         {
             p++;
         }
@@ -828,11 +979,14 @@ size_t d_internal_dollar(
     }
     else if (c == '{')
     {
-        const size_t run = d_internal_name_run(_reader, _at + 2u, false);
+        const size_t run = d_internal_name_run(_reader,
+                                               _at + 2u,
+                                               false);
 
         // a name, and its `}`
         if ( (run > 0u) &&
-             (d_internal_byte(_reader, _at + 2u + run) == '}') )
+             (d_internal_byte(_reader,
+                              _at + 2u + run) == '}') )
         {
             *_out_reference  = true;
             *_out_name_start = _at + 2u;
@@ -843,7 +997,9 @@ size_t d_internal_dollar(
     }
     else if (d_internal_is_simple_byte(c))
     {
-        const size_t run = d_internal_name_run(_reader, _at + 1u, true);
+        const size_t run = d_internal_name_run(_reader,
+                                               _at + 1u,
+                                               true);
 
         *_out_reference  = true;
         *_out_name_start = _at + 1u;
@@ -852,19 +1008,24 @@ size_t d_internal_dollar(
         return run + 1u;
     }
 
-    (void)d_internal_fail(_reader, _at, "bad $-escape (literal $ must be "
-                                        "written as $$)");
+    (void)d_internal_fail(_reader,
+                          _at,
+                          "bad $-escape (literal $ must be "
+                          "written as $$)");
 
     return 0u;
 }
 
-/*
-d_internal_plain
-  Whether a byte is text to ReadEvalString, which ends a run only at `$`,
-space, `:`, a line ending, `|` or NUL.
-*/
+/**
+ * @brief Whether a byte is text to ReadEvalString, which ends a run only at
+ *        `$`, space, `:`, a line ending, `|` or NUL.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_plain(
+bool
+d_internal_plain(
     char _c
 )
 {
@@ -877,15 +1038,23 @@ bool d_internal_plain(
              (_c != '\0') );
 }
 
-/*
-d_internal_value_step
-  One step of ReadEvalString at `p`: the text, escape or reference there
-added to the value, `p` moved past it; 1 to go on, 0 at the value's end,
-`p` then at its delimiter, and -1 for a failure.
-  Long as it is a table of what may stand at the place.
-*/
+/**
+ * @brief One step of ReadEvalString at `p`: the text, escape or reference there
+ *        added to the value, `p` moved past it; 1 to go on, 0 at the value's
+ *        end, `p` then at its delimiter, and -1 for a failure.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _value   the value being read.
+ * @param[in]     _path    whether a path is being read, which ends at a space,
+ *                         `:` or `|` too.
+ * @param[in,out] _p       the place; moved past the step.
+ * @return 1 to go on; 0 at the end of the value; -1 for a failure.
+ *
+ * Long as it is a table of what may stand at the place.
+ */
 static
-int d_internal_value_step(
+int
+d_internal_value_step(
     struct dj_internal_reader* _reader,
     struct dj_ninja_value*     _value,
     bool                       _path,
@@ -893,7 +1062,8 @@ int d_internal_value_step(
 )
 {
     const size_t start = *_p;
-    const char   c     = d_internal_byte(_reader, start);
+    const char   c     = d_internal_byte(_reader,
+                                         start);
     size_t       p     = start;
 
     // a table of what stands here: text, a line ending, a delimiter, an
@@ -901,18 +1071,25 @@ int d_internal_value_step(
     if (d_internal_plain(c))
     {
         // the run of text
-        while (d_internal_plain(d_internal_byte(_reader, p)))
+        while (d_internal_plain(d_internal_byte(_reader,
+                                                p)))
         {
             p++;
         }
 
         *_p = p;
 
-        return (d_internal_add_piece(_reader, _value, D_NINJA_TEXT, start, p,
-                                     0u, 0u)) ? 1 : -1;
+        return (d_internal_add_piece(_reader,
+                                     _value,
+                                     D_NINJA_TEXT,
+                                     start,
+                                     p,
+                                     0u,
+                                     0u)) ? 1 : -1;
     }
     else if ( (c == '\r') &&
-              (d_internal_byte(_reader, start + 1u) == '\n') )
+              (d_internal_byte(_reader,
+                               start + 1u) == '\n') )
     {
         _reader->last = start;
         *_p           = (_path) ? start : (start + 2u);
@@ -936,16 +1113,24 @@ int d_internal_value_step(
 
         *_p = start + 1u;
 
-        return (d_internal_add_piece(_reader, _value, D_NINJA_TEXT, start,
-                                     start + 1u, 0u, 0u)) ? 1 : -1;
+        return (d_internal_add_piece(_reader,
+                                     _value,
+                                     D_NINJA_TEXT,
+                                     start,
+                                     start + 1u,
+                                     0u,
+                                     0u)) ? 1 : -1;
     }
     else if (c == '$')
     {
         bool         reference = false;
         size_t       from      = 0;
         size_t       to        = 0;
-        const size_t length    = d_internal_dollar(_reader, start, &reference,
-                                                   &from, &to);
+        const size_t length    = d_internal_dollar(_reader,
+                                                   start,
+                                                   &reference,
+                                                   &from,
+                                                   &to);
 
         // a bad escape fails the reading
         if (length == 0u)
@@ -955,36 +1140,51 @@ int d_internal_value_step(
 
         *_p = start + length;
 
-        return (d_internal_add_piece(_reader, _value,
+        return (d_internal_add_piece(_reader,
+                                     _value,
                                      (reference) ? D_NINJA_REFERENCE
                                                  : D_NINJA_TEXT,
-                                     start, start + length, from, to))
+                                     start,
+                                     start + length,
+                                     from,
+                                     to))
                    ? 1 : -1;
     }
     else if ( (c == '\0') &&
               (start >= _reader->length) )
     {
         _reader->last = start;
-        (void)d_internal_fail(_reader, start, "unexpected EOF");
+        (void)d_internal_fail(_reader,
+                              start,
+                              "unexpected EOF");
 
         return -1;
     }
 
     _reader->last = start;
-    (void)d_internal_fail(_reader, start, d_internal_describe(_reader));
+    (void)d_internal_fail(_reader,
+                          start,
+                          d_internal_describe(_reader));
 
     return -1;
 }
 
-/*
-d_internal_read_value
-  Ninja's ReadEvalString: a value, or a path, at `at`; its index is given.
-A path ends before a space, `:`, `|` or a line ending, and the blanks after
-it are eaten; a value ends at its line ending, which is read with it but is
-no part of it.
-*/
+/**
+ * @brief Ninja's ReadEvalString: a value, or a path, at `at`; its index is
+ *        given.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[in]     _path       whether to read a path.
+ * @param[out]    _out_value  receives the value's index.
+ * @return true when read; false otherwise, the reader failed.
+ *
+ * A path ends before a space, `:`, `|` or a line ending, and the blanks after
+ * it are eaten; a value ends at its line ending, which is read with it but is
+ * no part of it.
+ */
 static
-bool d_internal_read_value(
+bool
+d_internal_read_value(
     struct dj_internal_reader* _reader,
     bool                       _path,
     size_t*                    _out_value
@@ -993,15 +1193,17 @@ bool d_internal_read_value(
     struct dj_ninja* const ninja = _reader->ninja;
 
     // room for one more
-    if (!d_internal_grow((void**)&ninja->values, &_reader->value_capacity,
-                         ninja->value_count, sizeof(*ninja->values)))
+    if (!d_internal_grow((void**)&ninja->values,
+                         &_reader->value_capacity,
+                         ninja->value_count,
+                         sizeof(*ninja->values)))
     {
         return d_internal_no_memory(_reader);
     }
 
-    struct dj_ninja_value value;
-    size_t               p    = _reader->at;
-    int                  step = 1;
+    struct dj_ninja_value value = {0};
+    size_t                p     = _reader->at;
+    int                   step  = 1;
 
     value.start       = p;
     value.end         = p;
@@ -1011,7 +1213,10 @@ bool d_internal_read_value(
     // each piece, to the value's end
     while (step > 0)
     {
-        step = d_internal_value_step(_reader, &value, _path, &p);
+        step = d_internal_value_step(_reader,
+                                     &value,
+                                     _path,
+                                     &p);
     }
 
     // a failure is the step's to have said
@@ -1040,15 +1245,20 @@ bool d_internal_read_value(
 // 5.  STATEMENTS
 //==============================================================================
 
-/*
-d_internal_begin
-  A statement begun at `_start`, of a kind; NULL when memory runs out.
-*/
-static struct dj_ninja_statement*
+/**
+ * @brief A statement begun at `_start`, of a kind; NULL when memory runs out.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind.
+ * @param[in]     _start   where it starts.
+ * @return the statement; NULL when memory runs out.
+ */
+static
+struct dj_ninja_statement*
 d_internal_begin(
     struct dj_internal_reader* _reader,
     enum dj_ninja_kind         _kind,
-    size_t                    _start
+    size_t                     _start
 )
 {
     struct dj_ninja* const ninja = _reader->ninja;
@@ -1056,7 +1266,8 @@ d_internal_begin(
     // room for one more
     if (!d_internal_grow((void**)&ninja->statements,
                          &_reader->statement_capacity,
-                         ninja->statement_count, sizeof(*ninja->statements)))
+                         ninja->statement_count,
+                         sizeof(*ninja->statements)))
     {
         (void)d_internal_no_memory(_reader);
 
@@ -1066,10 +1277,13 @@ d_internal_begin(
     struct dj_ninja_statement* const statement =
         &ninja->statements[ninja->statement_count];
 
-    memset(statement, 0, sizeof(*statement));
+    memset(statement,
+           0,
+           sizeof(*statement));
     statement->kind          = _kind;
     statement->start         = _start;
-    statement->line          = d_ninja_line_of(ninja, _start);
+    statement->line          = d_ninja_line_of(ninja,
+                                               _start);
     statement->name_start    = _start;
     statement->name_end      = _start;
     statement->value         = D_NINJA_NONE;
@@ -1080,13 +1294,16 @@ d_internal_begin(
     return statement;
 }
 
-/*
-d_internal_finish
-  Keeps the statement begun: it ends at `_end`, and ninja reads next at
-`at`, past any comment.
-*/
+/**
+ * @brief Keeps the statement begun: it ends at `_end`, and ninja reads next at
+ *        `at`, past any comment.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _end     the offset where it ends.
+ */
 static
-void d_internal_finish(
+void
+d_internal_finish(
     struct dj_internal_reader* _reader,
     size_t                     _end
 )
@@ -1094,18 +1311,21 @@ void d_internal_finish(
     struct dj_ninja* const           ninja     = _reader->ninja;
     struct dj_ninja_statement* const statement =
         &ninja->statements[ninja->statement_count++];
-    size_t                          next      = _reader->at;
-    size_t                          hash      = 0;
+    size_t                           next      = _reader->at;
+    size_t                           hash      = 0;
 
     statement->end      = _end;
-    statement->end_line = d_ninja_line_of(ninja, (_end > statement->start)
-                                                     ? (_end - 1u) : _end);
+    statement->end_line = d_ninja_line_of(ninja,
+                                          (_end > statement->start)
+                                              ? (_end - 1u) : _end);
     _reader->begun      = false;
 
     // past the comment lines after it, as ninja's next token is
     for (;;)
     {
-        const size_t end = d_internal_comment_at(_reader, next, &hash);
+        const size_t end = d_internal_comment_at(_reader,
+                                                 next,
+                                                 &hash);
 
         // the token after the comments
         if (end == next)
@@ -1116,27 +1336,35 @@ void d_internal_finish(
         next = end;
     }
 
-    statement->next_line = d_ninja_line_of(ninja, next);
+    statement->next_line = d_ninja_line_of(ninja,
+                                           next);
 
     return;
 }
 
-/*
-d_internal_add_path
-  A path of the statement begun, in a section.
-*/
-static bool
+/**
+ * @brief A path of the statement begun, in a section.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _value    the path's value's index.
+ * @param[in]     _section  the section.
+ * @return true when added; false when memory runs out.
+ */
+static
+bool
 d_internal_add_path(
     struct dj_internal_reader* _reader,
-    size_t                    _value,
+    size_t                     _value,
     enum dj_ninja_section      _section
 )
 {
     struct dj_ninja* const ninja = _reader->ninja;
 
     // room for one more
-    if (!d_internal_grow((void**)&ninja->paths, &_reader->path_capacity,
-                         ninja->path_count, sizeof(*ninja->paths)))
+    if (!d_internal_grow((void**)&ninja->paths,
+                         &_reader->path_capacity,
+                         ninja->path_count,
+                         sizeof(*ninja->paths)))
     {
         return d_internal_no_memory(_reader);
     }
@@ -1149,16 +1377,21 @@ d_internal_add_path(
     return true;
 }
 
-/*
-d_internal_paths
-  The paths of a section, read until one is empty: true when at least one
-was read, which `_out_any` says.
-*/
-static bool
+/**
+ * @brief The paths of a section, read until one is empty: true when at least
+ *        one was read, which `_out_any` says.
+ *
+ * @param[in,out] _reader   the reader.
+ * @param[in]     _section  the section.
+ * @param[out]    _out_any  receives whether one was read.
+ * @return true when read; false for a failure.
+ */
+static
+bool
 d_internal_paths(
     struct dj_internal_reader* _reader,
     enum dj_ninja_section      _section,
-    bool*                     _out_any
+    bool*                      _out_any
 )
 {
     struct dj_ninja* const ninja = _reader->ninja;
@@ -1171,7 +1404,9 @@ d_internal_paths(
         size_t value = 0;
 
         // a path that could not be read
-        if (!d_internal_read_value(_reader, true, &value))
+        if (!d_internal_read_value(_reader,
+                                   true,
+                                   &value))
         {
             return false;
         }
@@ -1187,20 +1422,27 @@ d_internal_paths(
         *_out_any = true;
 
         // the path kept
-        if (!d_internal_add_path(_reader, value, _section))
+        if (!d_internal_add_path(_reader,
+                                 value,
+                                 _section))
         {
             return false;
         }
     }
 }
 
-/*
-d_internal_let
-  Ninja's ParseLet at `at`: a name, `=`, and a value to its line's end,
-whose index is given.
-*/
+/**
+ * @brief Ninja's ParseLet: a name, `=`, and a value to its line's end.
+ *
+ * @param[in,out] _reader          the reader.
+ * @param[out]    _out_name_start  receives the name's start.
+ * @param[out]    _out_name_end    receives its end.
+ * @param[out]    _out_value       receives the value's index.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_let(
+bool
+d_internal_let(
     struct dj_internal_reader* _reader,
     size_t*                    _out_name_start,
     size_t*                    _out_name_end,
@@ -1208,24 +1450,35 @@ bool d_internal_let(
 )
 {
     // a name
-    if (!d_internal_read_ident(_reader, _out_name_start, _out_name_end))
+    if (!d_internal_read_ident(_reader,
+                               _out_name_start,
+                               _out_name_end))
     {
-        return d_internal_fail(_reader, _reader->last,
+        return d_internal_fail(_reader,
+                               _reader->last,
                                "expected variable name");
     }
 
-    return ( (d_internal_expect(_reader, D_INTERNAL_EQUALS)) &&
-             (d_internal_read_value(_reader, false, _out_value)) );
+    return ( (d_internal_expect(_reader,
+                                D_INTERNAL_EQUALS)) &&
+             (d_internal_read_value(_reader,
+                                    false,
+                                    _out_value)) );
 }
 
-/*
-d_internal_bindings
-  The bindings indented beneath the statement begun, each line a binding,
-the comment lines among them skipped; the end of the last, or `_end`, is
-given.
-*/
+/**
+ * @brief The bindings indented beneath the statement begun, each line a
+ *        binding, the comment lines among them skipped; the end of the last, or
+ *        `_end`, is given.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _io_end  the statement's end; moved to the end of its last
+ *                         binding.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_bindings(
+bool
+d_internal_bindings(
     struct dj_internal_reader* _reader,
     size_t*                    _io_end
 )
@@ -1233,7 +1486,8 @@ bool d_internal_bindings(
     struct dj_ninja* const ninja = _reader->ninja;
 
     // each indented line
-    while (d_internal_peek(_reader, D_INTERNAL_INDENT))
+    while (d_internal_peek(_reader,
+                           D_INTERNAL_INDENT))
     {
         const size_t start = _reader->last;
         size_t       from  = 0;
@@ -1241,7 +1495,10 @@ bool d_internal_bindings(
         size_t       value = 0;
 
         // the binding, and room for it
-        if ( (!d_internal_let(_reader, &from, &to, &value)) ||
+        if ( (!d_internal_let(_reader,
+                              &from,
+                              &to,
+                              &value)) ||
              (!d_internal_grow((void**)&ninja->bindings,
                                &_reader->binding_capacity,
                                ninja->binding_count,
@@ -1255,8 +1512,10 @@ bool d_internal_bindings(
 
         binding->start      = start;
         binding->end        = _reader->at;
-        binding->line       = d_ninja_line_of(ninja, start);
-        binding->end_line   = d_ninja_line_of(ninja, _reader->last);
+        binding->line       = d_ninja_line_of(ninja,
+                                              start);
+        binding->end_line   = d_ninja_line_of(ninja,
+                                              _reader->last);
         binding->name_start = from;
         binding->name_end   = to;
         binding->value      = value;
@@ -1267,12 +1526,17 @@ bool d_internal_bindings(
     return true;
 }
 
-/*
-d_internal_binding_is
-  Whether a binding of the statement begun has a name.
-*/
+/**
+ * @brief Whether a binding of the statement begun has a name.
+ *
+ * @param[in] _reader   the reader.
+ * @param[in] _binding  the binding.
+ * @param[in] _name     the name.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_binding_is(
+bool
+d_internal_binding_is(
     const struct dj_internal_reader* _reader,
     const struct dj_ninja_binding*   _binding,
     const char*                      _name
@@ -1281,17 +1545,22 @@ bool d_internal_binding_is(
     const size_t span = strlen(_name);
 
     return ( ((_binding->name_end - _binding->name_start) == span) &&
-             (memcmp(&_reader->text[_binding->name_start], _name,
+             (memcmp(&_reader->text[_binding->name_start],
+                     _name,
                      span) == 0) );
 }
 
-/*
-d_internal_has_value
-  Whether the statement begun has a binding of a name whose value is not
-empty, as ninja's `bindings_[name].empty()` asks.
-*/
+/**
+ * @brief Whether the statement begun has a binding of a name whose value is not
+ *        empty, as ninja's `bindings_[name].empty()` asks.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _name    the name.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_has_value(
+bool
+d_internal_has_value(
     const struct dj_internal_reader* _reader,
     const char*                      _name
 )
@@ -1299,7 +1568,7 @@ bool d_internal_has_value(
     const struct dj_ninja* const           ninja     = _reader->ninja;
     const struct dj_ninja_statement* const statement =
         &ninja->statements[ninja->statement_count];
-    bool                                  has       = false;
+    bool                                   has       = false;
 
     // the last binding of the name is the one the rule keeps
     for (size_t at = 0; at < statement->binding_count; ++at)
@@ -1308,7 +1577,9 @@ bool d_internal_has_value(
             &ninja->bindings[statement->first_binding + at];
 
         // the name's
-        if (d_internal_binding_is(_reader, binding, _name))
+        if (d_internal_binding_is(_reader,
+                                  binding,
+                                  _name))
         {
             has = (ninja->values[binding->value].piece_count > 0u);
         }
@@ -1317,44 +1588,58 @@ bool d_internal_has_value(
     return has;
 }
 
-/*
-d_internal_check_bindings
-  Ninja's checks of a rule's or a pool's bindings, which it makes as it
-reads them: each may have only its own; a rule needs its command, and
-both or neither of rspfile and rspfile_content; a pool needs its depth.
-*/
-static bool
+/**
+ * @brief Ninja's checks of a rule's or a pool's bindings, which it makes as it
+ *        reads them: each may have only its own; a rule needs its command, and
+ *        both or neither of rspfile and rspfile_content; a pool needs its
+ *        depth.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: a rule or a pool.
+ * @param[in]     _next    where the statement's next line starts, which a
+ *                         failure names.
+ * @return true when they pass; false otherwise, the reader failed.
+ */
+static
+bool
 d_internal_check_bindings(
     struct dj_internal_reader* _reader,
     enum dj_ninja_kind         _kind,
-    size_t                    _next
+    size_t                     _next
 )
 {
-    const struct dj_ninja* const           ninja     = _reader->ninja;
-    const struct dj_ninja_statement* const statement =
+    const struct dj_ninja* const           ninja        = _reader->ninja;
+    const struct dj_ninja_statement* const statement    =
         &ninja->statements[ninja->statement_count];
-    bool                                  depth     = false;
-    char                                  message[192];
+    bool                                   depth        = false;
+    char                                   message[192] = {0};
 
     // each binding, one the statement may have
     for (size_t at = 0; at < statement->binding_count; ++at)
     {
         const struct dj_ninja_binding* const binding =
             &ninja->bindings[statement->first_binding + at];
+
         const char* const name = &_reader->text[binding->name_start];
         const size_t      span = binding->name_end - binding->name_start;
         const bool        own  = (_kind == D_NINJA_RULE)
-                                     ? d_ninja_is_reserved(name, span)
-                                     : d_internal_binding_is(_reader, binding,
+                                     ? d_ninja_is_reserved(name,
+                                                           span)
+                                     : d_internal_binding_is(_reader,
+                                                             binding,
                                                              "depth");
 
-        depth = (depth) || (own);
+        depth = ( (depth) ||
+                  (own) );
 
         // one it may not have, where ninja reads it
         if (!own)
         {
-            (void)snprintf(message, sizeof(message),
-                           "unexpected variable '%.*s'", (int)span, name);
+            (void)snprintf(message,
+                           sizeof(message),
+                           "unexpected variable '%.*s'",
+                           (int)span,
+                           name);
 
             return d_internal_fail(_reader,
                                    ninja->line_starts[binding->end_line - 1u],
@@ -1366,39 +1651,51 @@ d_internal_check_bindings(
     if (_kind == D_NINJA_POOL)
     {
         return (depth) ? true
-                       : d_internal_fail(_reader, _next,
+                       : d_internal_fail(_reader,
+                                         _next,
                                          "expected 'depth =' line");
     }
-    else if (d_internal_has_value(_reader, "rspfile") !=
-             d_internal_has_value(_reader, "rspfile_content"))
+    else if (d_internal_has_value(_reader,
+                                  "rspfile") !=
+             d_internal_has_value(_reader,
+                                  "rspfile_content"))
     {
-        return d_internal_fail(_reader, _next,
+        return d_internal_fail(_reader,
+                               _next,
                                "rspfile and rspfile_content need to be both "
                                "specified");
     }
-    else if (!d_internal_has_value(_reader, "command"))
+    else if (!d_internal_has_value(_reader,
+                                   "command"))
     {
-        return d_internal_fail(_reader, _next,
+        return d_internal_fail(_reader,
+                               _next,
                                "expected 'command =' line");
     }
 
     return true;
 }
 
-/*
-d_internal_named
-  A rule or a pool: its name, its line's end, and its bindings, checked
-as ninja checks them.
-*/
-static bool
+/**
+ * @brief A rule or a pool: its name, its line's end, and its bindings, checked
+ *        as ninja checks them.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: a rule or a pool.
+ * @return true when read; false otherwise, the reader failed.
+ */
+static
+bool
 d_internal_named(
     struct dj_internal_reader* _reader,
     enum dj_ninja_kind         _kind
 )
 {
     struct dj_ninja_statement* const statement =
-        d_internal_begin(_reader, _kind, _reader->last);
-    size_t                          end       = 0;
+        d_internal_begin(_reader,
+                         _kind,
+                         _reader->last);
+    size_t                           end       = 0;
 
     // room for it
     if (!statement)
@@ -1407,17 +1704,20 @@ d_internal_named(
     }
 
     // its name
-    if (!d_internal_read_ident(_reader, &statement->name_start,
+    if (!d_internal_read_ident(_reader,
+                               &statement->name_start,
                                &statement->name_end))
     {
-        return d_internal_fail(_reader, _reader->last,
+        return d_internal_fail(_reader,
+                               _reader->last,
                                (_kind == D_NINJA_RULE) ? "expected rule name"
                                                        : "expected pool "
                                                          "name");
     }
 
     // its line's end
-    if (!d_internal_expect(_reader, D_INTERNAL_NEWLINE))
+    if (!d_internal_expect(_reader,
+                           D_INTERNAL_NEWLINE))
     {
         return false;
     }
@@ -1426,40 +1726,51 @@ d_internal_named(
     end                   = _reader->at;
 
     // its bindings
-    if (!d_internal_bindings(_reader, &end))
+    if (!d_internal_bindings(_reader,
+                             &end))
     {
         return false;
     }
 
     // what ninja reads next is past the bindings, where it reports their
     // faults
-    if (!d_internal_check_bindings(_reader, _kind, _reader->at))
+    if (!d_internal_check_bindings(_reader,
+                                   _kind,
+                                   _reader->at))
     {
         return false;
     }
 
-    d_internal_finish(_reader, end);
+    d_internal_finish(_reader,
+                      end);
 
     return true;
 }
 
-/*
-d_internal_variable
-  A variable at the top level: its name, `=` and its value; the version a
-ninja_required_version asks for is kept, for `$^`.
-*/
+/**
+ * @brief A variable at the top level: its name, `=` and its value; the version
+ *        a ninja_required_version asks for is kept, for `$^`.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_variable(
+bool
+d_internal_variable(
     struct dj_internal_reader* _reader
 )
 {
     struct dj_ninja_statement* const statement =
-        d_internal_begin(_reader, D_NINJA_VARIABLE, _reader->at);
+        d_internal_begin(_reader,
+                         D_NINJA_VARIABLE,
+                         _reader->at);
 
     // room for it, and the let
     if ( (!statement) ||
-         (!d_internal_let(_reader, &statement->name_start,
-                          &statement->name_end, &statement->value)) )
+         (!d_internal_let(_reader,
+                          &statement->name_start,
+                          &statement->name_end,
+                          &statement->value)) )
     {
         return false;
     }
@@ -1471,62 +1782,76 @@ bool d_internal_variable(
     // the version a file requires, read as ninja's ParseVersion reads it
     if ( (span == 22u) &&
          (memcmp(&_reader->text[statement->name_start],
-                 "ninja_required_version", 22u) == 0) )
+                 "ninja_required_version",
+                 22u) == 0) )
     {
-        const struct dj_ninja_value* const value =
+        const struct dj_ninja_value* const value    =
             &_reader->ninja->values[statement->value];
-        char                              text[32];
-        size_t                            used = 0;
+        char                               text[32] = {0};
+        size_t                             used     = 0;
 
         // its text, its references read as nothing
         for (size_t at = 0; at < value->piece_count; ++at)
         {
-            const struct dj_ninja_piece* const piece =
+            const struct dj_ninja_piece* const piece    =
                 &_reader->ninja->pieces[value->first_piece + at];
-            char                              part[64];
+            char                               part[64] = {0};
 
             // text only, as much as is room for
             if ( (piece->kind == D_NINJA_TEXT) &&
                  ((piece->end - piece->start) < sizeof(part)) )
             {
-                const size_t got = d_ninja_text_of(_reader->ninja, piece,
+                const size_t got = d_ninja_text_of(_reader->ninja,
+                                                   piece,
                                                    part);
 
-                used += (size_t)snprintf(&text[used], sizeof(text) - used,
-                                         "%.*s", (int)got, part);
+                used += (size_t)snprintf(&text[used],
+                                         sizeof(text) - used,
+                                         "%.*s",
+                                         (int)got,
+                                         part);
                 used  = (used < sizeof(text)) ? used : (sizeof(text) - 1u);
             }
         }
 
         text[used] = '\0';
 
-        const char* const dot = strchr(text, '.');
+        const char* const dot = strchr(text,
+                                       '.');
 
         _reader->ninja->major = atoi(text);
         _reader->ninja->minor = (dot) ? atoi(&dot[1]) : 0;
     }
 
-    d_internal_finish(_reader, _reader->at);
+    d_internal_finish(_reader,
+                      _reader->at);
 
     return true;
 }
 
-/*
-d_internal_default
-  A default: its targets, at least one, and its line's end.
-*/
+/**
+ * @brief A default: its targets, at least one, and its line's end.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_default(
+bool
+d_internal_default(
     struct dj_internal_reader* _reader
 )
 {
     struct dj_ninja_statement* const statement =
-        d_internal_begin(_reader, D_NINJA_DEFAULT, _reader->last);
-    bool                            any       = false;
+        d_internal_begin(_reader,
+                         D_NINJA_DEFAULT,
+                         _reader->last);
+    bool                             any       = false;
 
     // room for it, and its targets
     if ( (!statement) ||
-         (!d_internal_paths(_reader, D_NINJA_TARGET, &any)) )
+         (!d_internal_paths(_reader,
+                            D_NINJA_TARGET,
+                            &any)) )
     {
         return false;
     }
@@ -1534,40 +1859,53 @@ bool d_internal_default(
     // a default needs a target
     if (!any)
     {
-        return d_internal_fail(_reader, _reader->last,
+        return d_internal_fail(_reader,
+                               _reader->last,
                                "expected target name");
     }
 
     // its line's end
-    if (!d_internal_expect(_reader, D_INTERNAL_NEWLINE))
+    if (!d_internal_expect(_reader,
+                           D_INTERNAL_NEWLINE))
     {
         return false;
     }
 
     statement->header_end = _reader->at;
-    d_internal_finish(_reader, _reader->at);
+    d_internal_finish(_reader,
+                      _reader->at);
 
     return true;
 }
 
-/*
-d_internal_file
-  An include or a subninja: its file, and its line's end.
-*/
-static bool
+/**
+ * @brief An include or a subninja: its file, and its line's end.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in]     _kind    the kind: an include or a subninja.
+ * @return true when read; false otherwise, the reader failed.
+ */
+static
+bool
 d_internal_file(
     struct dj_internal_reader* _reader,
     enum dj_ninja_kind         _kind
 )
 {
     struct dj_ninja_statement* const statement =
-        d_internal_begin(_reader, _kind, _reader->last);
-    size_t                          value     = 0;
+        d_internal_begin(_reader,
+                         _kind,
+                         _reader->last);
+    size_t                           value     = 0;
 
     // room for it, and its file, which may come to nothing
     if ( (!statement) ||
-         (!d_internal_read_value(_reader, true, &value)) ||
-         (!d_internal_add_path(_reader, value, D_NINJA_FILE)) )
+         (!d_internal_read_value(_reader,
+                                 true,
+                                 &value)) ||
+         (!d_internal_add_path(_reader,
+                               value,
+                               D_NINJA_FILE)) )
     {
         return false;
     }
@@ -1575,29 +1913,35 @@ d_internal_file(
     statement->value = value;
 
     // its line's end
-    if (!d_internal_expect(_reader, D_INTERNAL_NEWLINE))
+    if (!d_internal_expect(_reader,
+                           D_INTERNAL_NEWLINE))
     {
         return false;
     }
 
     statement->header_end = _reader->at;
-    d_internal_finish(_reader, _reader->at);
+    d_internal_finish(_reader,
+                      _reader->at);
 
     return true;
 }
 
-/*
-d_internal_sections
-  A build's sections after its outputs: `:`, its rule, its inputs, and the
-three that follow a pipe, each when its pipe stands there.
-*/
+/**
+ * @brief A build's sections after its outputs: `:`, its rule, its inputs, and
+ *        the three that follow a pipe, each when its pipe stands there.
+ *
+ * @param[in,out] _reader     the reader.
+ * @param[in,out] _statement  the build.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_sections(
+bool
+d_internal_sections(
     struct dj_internal_reader* _reader,
     struct dj_ninja_statement* _statement
 )
 {
-    static const enum dj_internal_token pipes[] =
+    static const enum dj_internal_token pipes[]    =
     {
         D_INTERNAL_PIPE, D_INTERNAL_PIPE2, D_INTERNAL_PIPEAT
     };
@@ -1605,24 +1949,29 @@ bool d_internal_sections(
     {
         D_NINJA_IMPLICIT, D_NINJA_ORDER_ONLY, D_NINJA_VALIDATION
     };
-    bool                               any = false;
+    bool                                any        = false;
 
     // the `:` and the rule's name
-    if (!d_internal_expect(_reader, D_INTERNAL_COLON))
+    if (!d_internal_expect(_reader,
+                           D_INTERNAL_COLON))
     {
         return false;
     }
 
     // the rule, by its name
-    if (!d_internal_read_ident(_reader, &_statement->name_start,
+    if (!d_internal_read_ident(_reader,
+                               &_statement->name_start,
                                &_statement->name_end))
     {
-        return d_internal_fail(_reader, _reader->last,
+        return d_internal_fail(_reader,
+                               _reader->last,
                                "expected build command name");
     }
 
     // the inputs
-    if (!d_internal_paths(_reader, D_NINJA_INPUT, &any))
+    if (!d_internal_paths(_reader,
+                          D_NINJA_INPUT,
+                          &any))
     {
         return false;
     }
@@ -1631,8 +1980,11 @@ bool d_internal_sections(
     for (size_t at = 0; at < (sizeof(pipes) / sizeof(pipes[0])); ++at)
     {
         // the pipe, and its paths
-        if ( (d_internal_peek(_reader, pipes[at])) &&
-             (!d_internal_paths(_reader, sections[at], &any)) )
+        if ( (d_internal_peek(_reader,
+                              pipes[at])) &&
+             (!d_internal_paths(_reader,
+                                sections[at],
+                                &any)) )
         {
             return false;
         }
@@ -1641,32 +1993,42 @@ bool d_internal_sections(
     return true;
 }
 
-/*
-d_internal_build
-  A build: its outputs, its implicit outputs after a `|`, the rest of its
-line, its line's end, and its bindings.
-*/
+/**
+ * @brief A build: its outputs, its implicit outputs after a `|`, the rest of
+ *        its line, its line's end, and its bindings.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return true when read; false otherwise, the reader failed.
+ */
 static
-bool d_internal_build(
+bool
+d_internal_build(
     struct dj_internal_reader* _reader
 )
 {
     struct dj_ninja_statement* const statement =
-        d_internal_begin(_reader, D_NINJA_BUILD, _reader->last);
-    bool                            outputs   = false;
-    bool                            implicit  = false;
-    size_t                          end       = 0;
+        d_internal_begin(_reader,
+                         D_NINJA_BUILD,
+                         _reader->last);
+    bool                             outputs   = false;
+    bool                             implicit  = false;
+    size_t                           end       = 0;
 
     // room for it, and its outputs
     if ( (!statement) ||
-         (!d_internal_paths(_reader, D_NINJA_OUTPUT, &outputs)) )
+         (!d_internal_paths(_reader,
+                            D_NINJA_OUTPUT,
+                            &outputs)) )
     {
         return false;
     }
 
     // its implicit outputs, after a pipe
-    if ( (d_internal_peek(_reader, D_INTERNAL_PIPE)) &&
-         (!d_internal_paths(_reader, D_NINJA_IMPLICIT_OUTPUT, &implicit)) )
+    if ( (d_internal_peek(_reader,
+                          D_INTERNAL_PIPE)) &&
+         (!d_internal_paths(_reader,
+                            D_NINJA_IMPLICIT_OUTPUT,
+                            &implicit)) )
     {
         return false;
     }
@@ -1675,12 +2037,16 @@ bool d_internal_build(
     if ( (!outputs) &&
          (!implicit) )
     {
-        return d_internal_fail(_reader, _reader->last, "expected path");
+        return d_internal_fail(_reader,
+                               _reader->last,
+                               "expected path");
     }
 
     // the rest of its line, its line's end, and its bindings
-    if ( (!d_internal_sections(_reader, statement)) ||
-         (!d_internal_expect(_reader, D_INTERNAL_NEWLINE)) )
+    if ( (!d_internal_sections(_reader,
+                               statement)) ||
+         (!d_internal_expect(_reader,
+                             D_INTERNAL_NEWLINE)) )
     {
         return false;
     }
@@ -1689,40 +2055,47 @@ bool d_internal_build(
     end                   = _reader->at;
 
     // its bindings
-    if (!d_internal_bindings(_reader, &end))
+    if (!d_internal_bindings(_reader,
+                             &end))
     {
         return false;
     }
 
-    d_internal_finish(_reader, end);
+    d_internal_finish(_reader,
+                      end);
 
     return true;
 }
 
-/*
-d_internal_statement
-  One statement, by the token that opens it; a line ending alone is none.
-1 for a statement read, 0 at the file's end, -1 for a failure.
-*/
+/**
+ * @brief One statement, by the token that opens it; a line ending alone is
+ *        none.
+ *
+ * @param[in,out] _reader  the reader.
+ * @return 1 for a statement read; 0 at the file's end; -1 for a failure.
+ */
 static
-int d_internal_statement(
+int
+d_internal_statement(
     struct dj_internal_reader* _reader
 )
 {
-    const enum dj_internal_token token = d_internal_read_token(_reader);
-    char                        message[64];
+    const enum dj_internal_token token       = d_internal_read_token(_reader);
+    char                         message[64] = {0};
 
     // a table of what opens a statement
     switch (token)
     {
         case D_INTERNAL_POOL:
-            return d_internal_named(_reader, D_NINJA_POOL) ? 1 : -1;
+            return d_internal_named(_reader,
+                                    D_NINJA_POOL) ? 1 : -1;
 
         case D_INTERNAL_BUILD:
             return d_internal_build(_reader) ? 1 : -1;
 
         case D_INTERNAL_RULE:
-            return d_internal_named(_reader, D_NINJA_RULE) ? 1 : -1;
+            return d_internal_named(_reader,
+                                    D_NINJA_RULE) ? 1 : -1;
 
         case D_INTERNAL_DEFAULT:
             return d_internal_default(_reader) ? 1 : -1;
@@ -1733,13 +2106,16 @@ int d_internal_statement(
             return d_internal_variable(_reader) ? 1 : -1;
 
         case D_INTERNAL_INCLUDE:
-            return d_internal_file(_reader, D_NINJA_INCLUDE) ? 1 : -1;
+            return d_internal_file(_reader,
+                                   D_NINJA_INCLUDE) ? 1 : -1;
 
         case D_INTERNAL_SUBNINJA:
-            return d_internal_file(_reader, D_NINJA_SUBNINJA) ? 1 : -1;
+            return d_internal_file(_reader,
+                                   D_NINJA_SUBNINJA) ? 1 : -1;
 
         case D_INTERNAL_ERROR:
-            (void)d_internal_fail(_reader, _reader->last,
+            (void)d_internal_fail(_reader,
+                                  _reader->last,
                                   d_internal_describe(_reader));
 
             return -1;
@@ -1754,19 +2130,25 @@ int d_internal_statement(
             break;
     }
 
-    (void)snprintf(message, sizeof(message), "unexpected %s",
+    (void)snprintf(message,
+                   sizeof(message),
+                   "unexpected %s",
                    d_internal_token_name(token));
-    (void)d_internal_fail(_reader, _reader->last, message);
+    (void)d_internal_fail(_reader,
+                          _reader->last,
+                          message);
 
     return -1;
 }
 
-/*
-d_internal_place_comments
-  Each comment among a statement's bindings is that statement's.
-*/
+/**
+ * @brief Each comment among a statement's bindings is that statement's.
+ *
+ * @param[in,out] _ninja  the records.
+ */
 static
-void d_internal_place_comments(
+void
+d_internal_place_comments(
     struct dj_ninja* _ninja
 )
 {
@@ -1795,7 +2177,13 @@ void d_internal_place_comments(
     return;
 }
 
-bool d_ninja_read(
+/*
+d_ninja_read
+  The line table first; then, a NUL being ninja's end of input, each statement
+to the file's end, the first failure ending it.
+*/
+bool
+d_ninja_read(
     struct dj_ninja* _out,
     const char*      _text,
     size_t           _length,
@@ -1803,7 +2191,7 @@ bool d_ninja_read(
     size_t           _capacity
 )
 {
-    struct dj_internal_reader reader;
+    struct dj_internal_reader reader = {0};
 
     // parameter validation first
     if (!_out)
@@ -1811,8 +2199,12 @@ bool d_ninja_read(
         return false;
     }
 
-    memset(_out, 0, sizeof(*_out));
-    memset(&reader, 0, sizeof(reader));
+    memset(_out,
+           0,
+           sizeof(*_out));
+    memset(&reader,
+           0,
+           sizeof(reader));
     _out->text       = (_text) ? _text : "";
     _out->length     = (_text) ? _length : 0u;
     reader.ninja     = _out;
@@ -1827,17 +2219,22 @@ bool d_ninja_read(
         return d_internal_no_memory(&reader);
     }
 
-    const char* const feed = memchr(_out->text, '\n', _out->length);
+    const char* const feed = memchr(_out->text,
+                                    '\n',
+                                    _out->length);
 
     _out->crlf = ( (feed) &&
                    (feed > _out->text) &&
                    (feed[-1] == '\r') );
 
     // a NUL is ninja's end of input, and no byte past it would be read
-    if (memchr(_out->text, '\0', _out->length))
+    if (memchr(_out->text,
+               '\0',
+               _out->length))
     {
         return d_internal_fail(&reader,
-                               (size_t)((const char*)memchr(_out->text, '\0',
+                               (size_t)((const char*)memchr(_out->text,
+                                                            '\0',
                                                             _out->length) -
                                         _out->text),
                                "a NUL byte, which ninja reads as the end of "
@@ -1853,12 +2250,18 @@ bool d_ninja_read(
     }
 
     d_internal_place_comments(_out);
-    _out->partial = (step < 0) && (reader.begun);
+    _out->partial = ( (step < 0)     &&
+                      (reader.begun) );
 
     return (step == 0);
 }
 
-void d_ninja_release(
+/*
+d_ninja_release
+  Every array, then the record emptied.
+*/
+void
+d_ninja_release(
     struct dj_ninja* _ninja
 )
 {
@@ -1875,7 +2278,9 @@ void d_ninja_release(
     free(_ninja->pieces);
     free(_ninja->comments);
     free(_ninja->line_starts);
-    memset(_ninja, 0, sizeof(*_ninja));
+    memset(_ninja,
+           0,
+           sizeof(*_ninja));
 
     return;
 }
@@ -1885,6 +2290,10 @@ void d_ninja_release(
 // 6.  NAMES AND VALUES
 //==============================================================================
 
+/*
+d_ninja_kind_name
+  A table, read by the kind.
+*/
 const char*
 d_ninja_kind_name(
     enum dj_ninja_kind _kind
@@ -1899,6 +2308,10 @@ d_ninja_kind_name(
                ? names[_kind] : "";
 }
 
+/*
+d_ninja_section_name
+  A table, read by the section.
+*/
 const char*
 d_ninja_section_name(
     enum dj_ninja_section _section
@@ -1914,7 +2327,12 @@ d_ninja_section_name(
                ? names[_section] : "";
 }
 
-bool d_ninja_is_name(
+/*
+d_ninja_is_name
+  Each byte checked as ninja's varname takes it.
+*/
+bool
+d_ninja_is_name(
     const char* _text,
     size_t      _length
 )
@@ -1939,7 +2357,12 @@ bool d_ninja_is_name(
     return true;
 }
 
-bool d_ninja_is_reserved(
+/*
+d_ninja_is_reserved
+  The name compared with each of the eleven.
+*/
+bool
+d_ninja_is_reserved(
     const char* _name,
     size_t      _length
 )
@@ -1955,7 +2378,9 @@ bool d_ninja_is_reserved(
     {
         // the same bytes, and as many
         if ( (strlen(names[at]) == _length) &&
-             (memcmp(names[at], _name, _length) == 0) )
+             (memcmp(names[at],
+                     _name,
+                     _length) == 0) )
         {
             return true;
         }
@@ -1970,7 +2395,8 @@ d_ninja_text_of
 newline, and a continuation, `$` and its line ending and the blanks after
 it, nothing.
 */
-size_t d_ninja_text_of(
+size_t
+d_ninja_text_of(
     const struct dj_ninja*       _ninja,
     const struct dj_ninja_piece* _piece,
     char*                        _out
@@ -2028,7 +2454,8 @@ d_ninja_unparse
   Text decoded, a reference written as `${name}`; a reference's own form
 is never longer than that, but `$x` is shorter, hence the room asked for.
 */
-size_t d_ninja_unparse(
+size_t
+d_ninja_unparse(
     const struct dj_ninja*       _ninja,
     const struct dj_ninja_value* _value,
     char*                        _out
@@ -2045,7 +2472,9 @@ size_t d_ninja_unparse(
         // a table of the two kinds
         if (piece->kind == D_NINJA_TEXT)
         {
-            used += d_ninja_text_of(_ninja, piece, &_out[used]);
+            used += d_ninja_text_of(_ninja,
+                                    piece,
+                                    &_out[used]);
         }
         else
         {
@@ -2053,7 +2482,9 @@ size_t d_ninja_unparse(
 
             _out[used++] = '$';
             _out[used++] = '{';
-            memcpy(&_out[used], &_ninja->text[piece->name_start], span);
+            memcpy(&_out[used],
+                   &_ninja->text[piece->name_start],
+                   span);
             used        += span;
             _out[used++] = '}';
         }
@@ -2069,12 +2500,21 @@ size_t d_ninja_unparse(
 // 7.  WRITING
 //==============================================================================
 
-/*
-d_internal_escape_byte
-  How one byte is written, into `_out`: its length, or 0 when it cannot be.
-*/
+/**
+ * @brief How one byte is written, into `_out`: its length, or 0 when it cannot
+ *        be.
+ *
+ * @param[in]  _c        the byte.
+ * @param[in]  _path     whether it is written in a path.
+ * @param[in]  _newline  whether a line ending may be written, as `$` and a
+ *                       newline.
+ * @param[in]  _first    whether it is the first byte.
+ * @param[out] _out      receives the bytes; room for two.
+ * @return how many bytes; 0 when it cannot be written.
+ */
 static
-size_t d_internal_escape_byte(
+size_t
+d_internal_escape_byte(
     char  _c,
     bool  _path,
     bool  _newline,
@@ -2084,9 +2524,13 @@ size_t d_internal_escape_byte(
 {
     // a table of the bytes: those with an escape, those with none, and the
     // rest, as they are
-    if ( (_c == '$') ||
-         ( (_path) && ( (_c == ' ') || (_c == ':') ) ) ||
-         ( (!_path) && (_c == ' ') && (_first) ) )
+    if ( (_c == '$')         ||
+         ( (_path)         &&
+           ( (_c == ' ') ||
+             (_c == ':') ) ) ||
+         ( (!_path)    &&
+           (_c == ' ') &&
+           (_first) ) )
     {
         _out[0] = '$';
         _out[1] = _c;
@@ -2102,10 +2546,11 @@ size_t d_internal_escape_byte(
 
         return 2u;
     }
-    else if ( (_c == '\n') ||
-              (_c == '\r') ||
-              (_c == '\0') ||
-              ( (_path) && (_c == '|') ) )
+    else if ( (_c == '\n')    ||
+              (_c == '\r')    ||
+              (_c == '\0')    ||
+              ( (_path)     &&
+                (_c == '|') ) )
     {
         return 0u;
     }
@@ -2115,7 +2560,13 @@ size_t d_internal_escape_byte(
     return 1u;
 }
 
-char* d_ninja_escape(
+/*
+d_ninja_escape
+  Each byte written as d_internal_escape_byte writes it; the first that cannot
+be ends it.
+*/
+char*
+d_ninja_escape(
     const char* _text,
     size_t      _length,
     bool        _path,
@@ -2137,8 +2588,11 @@ char* d_ninja_escape(
     // each byte, a value's leading space escaped too
     for (size_t at = 0; at < span; ++at)
     {
-        const size_t wrote = d_internal_escape_byte(text[at], _path, _newline,
-                                                    (at == 0u), &out[used]);
+        const size_t wrote = d_internal_escape_byte(text[at],
+                                                    _path,
+                                                    _newline,
+                                                    (at == 0u),
+                                                    &out[used]);
 
         // a byte ninja has no way to write
         if (wrote == 0u)
@@ -2167,27 +2621,38 @@ char* d_ninja_escape(
 // 8.  PATHS
 //==============================================================================
 
-/*
-d_internal_separator
-  Whether a byte separates a path's components: `/`, and `\` on Windows.
-*/
+/**
+ * @brief Whether a byte separates a path's components: `/`, and `\` on Windows.
+ *
+ * @param[in] _c      the character.
+ * @param[in] _win32  whether paths are Windows paths.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_separator(
+bool
+d_internal_separator(
     char _c,
     bool _win32
 )
 {
-    return ( (_c == '/') ||
-             ( (_win32) && (_c == '\\') ) );
+    return ( (_c == '/')      ||
+             ( (_win32)     &&
+               (_c == '\\') ) );
 }
 
-/*
-d_internal_back_up
-  Takes the destination back to the start of the component before it, as
-CanonicalizePath backs up over one for a `..`.
-*/
+/**
+ * @brief Takes the destination back to the start of the component before it, as
+ *        CanonicalizePath backs up over one for a `..`.
+ *
+ * @param[out] _out    the path being written.
+ * @param[in]  _dst    where the destination stands.
+ * @param[in]  _dst0   where it began.
+ * @param[in]  _win32  whether `\\` separates too.
+ * @return the destination, backed up.
+ */
 static
-size_t d_internal_back_up(
+size_t
+d_internal_back_up(
     const char* _out,
     size_t      _dst,
     size_t      _dst0,
@@ -2198,7 +2663,8 @@ size_t d_internal_back_up(
 
     // back past the component, to the separator before it or the start
     while ( (--dst > _dst0) &&
-            (!d_internal_separator(_out[dst - 1u], _win32)) )
+            (!d_internal_separator(_out[dst - 1u],
+                                   _win32)) )
     {
         // the decrement is the condition's
     }
@@ -2206,13 +2672,26 @@ size_t d_internal_back_up(
     return dst;
 }
 
-/*
-d_internal_component
-  One component of a path being made canonical, `_src` to `_next` with its
-separator, or to the end without one: dropped, backed over, or copied.
-*/
+/**
+ * @brief One component of a path being made canonical, `_src` to `_next` with
+ *        its separator, or to the end without one: dropped, backed over, or
+ *        copied.
+ *
+ * @param[in]     _path      the path.
+ * @param[in]     _src       the component's start.
+ * @param[in]     _next      its end, its separator past it.
+ * @param[in]     _last      whether it is the last.
+ * @param[in,out] _out       the path being written.
+ * @param[in]     _dst       where the destination stands.
+ * @param[in]     _dst0      where it began.
+ * @param[in,out] _io_count  how many components stand written; changed as one
+ *                           is copied or backed over.
+ * @param[in]     _win32     whether `\\` separates too.
+ * @return where the destination stands after.
+ */
 static
-size_t d_internal_component(
+size_t
+d_internal_component(
     const char* _path,
     size_t      _src,
     size_t      _next,
@@ -2227,8 +2706,9 @@ size_t d_internal_component(
     const size_t length = (_last) ? (_next - _src) : (_next - _src - 1u);
 
     // a table of the components: empty, `.`, `..`, and any other
-    if ( (length == 0u) ||
-         ( (length == 1u) && (_path[_src] == '.') ) )
+    if ( (length == 0u)           ||
+         ( (length == 1u)       &&
+           (_path[_src] == '.') ) )
     {
         return _dst;
     }
@@ -2241,7 +2721,10 @@ size_t d_internal_component(
         {
             *_io_count -= (_last) ? 0 : 1;
 
-            return d_internal_back_up(_out, _dst, _dst0, _win32);
+            return d_internal_back_up(_out,
+                                      _dst,
+                                      _dst0,
+                                      _win32);
         }
 
         _out[_dst]      = '.';
@@ -2257,7 +2740,9 @@ size_t d_internal_component(
     }
 
     *_io_count += 1;
-    memmove(&_out[_dst], &_path[_src], _next - _src);
+    memmove(&_out[_dst],
+            &_path[_src],
+            _next - _src);
 
     return _dst + (_next - _src);
 }
@@ -2270,7 +2755,8 @@ without a separator after it; a trailing separator dropped, and "." for
 nothing left.  Windows' `\` become `/`.
   Long as the leading part, the components, and the end are each a step.
 */
-size_t d_ninja_canonical(
+size_t
+d_ninja_canonical(
     const char* _path,
     size_t      _length,
     bool        _win32,
@@ -2292,14 +2778,18 @@ size_t d_ninja_canonical(
     }
 
     // a table of the leading parts: a root, kept; leading `../`, kept
-    if (d_internal_separator(_path[0], _win32))
+    if (d_internal_separator(_path[0],
+                             _win32))
     {
         const size_t lead = ( (_win32) &&
                               (_length >= 2u) &&
-                              (d_internal_separator(_path[1], true)) )
+                              (d_internal_separator(_path[1],
+                                                    true)) )
                                 ? 2u : 1u;
 
-        memcpy(_out, _path, lead);
+        memcpy(_out,
+               _path,
+               lead);
         src       = lead;
         dst       = lead;
         dst_start = lead;
@@ -2310,9 +2800,12 @@ size_t d_ninja_canonical(
         while ( ((src + 3u) <= _length) &&
                 (_path[src] == '.') &&
                 (_path[src + 1u] == '.') &&
-                (d_internal_separator(_path[src + 2u], _win32)) )
+                (d_internal_separator(_path[src + 2u],
+                                      _win32)) )
         {
-            memcpy(&_out[dst], &_path[src], 3u);
+            memcpy(&_out[dst],
+                   &_path[src],
+                   3u);
             src += 3u;
             dst += 3u;
         }
@@ -2327,7 +2820,8 @@ size_t d_ninja_canonical(
 
         // to its separator
         while ( (next < _length) &&
-                (!d_internal_separator(_path[next], _win32)) )
+                (!d_internal_separator(_path[next],
+                                       _win32)) )
         {
             next++;
         }
@@ -2338,17 +2832,32 @@ size_t d_ninja_canonical(
             break;
         }
 
-        dst = d_internal_component(_path, src, next + 1u, false, _out, dst,
-                                   dst0, &count, _win32);
+        dst = d_internal_component(_path,
+                                   src,
+                                   next + 1u,
+                                   false,
+                                   _out,
+                                   dst,
+                                   dst0,
+                                   &count,
+                                   _win32);
         src = next + 1u;
     }
 
-    dst = d_internal_component(_path, src, _length, true, _out, dst, dst0,
-                               &count, _win32);
+    dst = d_internal_component(_path,
+                               src,
+                               _length,
+                               true,
+                               _out,
+                               dst,
+                               dst0,
+                               &count,
+                               _win32);
 
     // a trailing separator goes, but not the root's
     if ( (dst > dst_start) &&
-         (d_internal_separator(_out[dst - 1u], _win32)) )
+         (d_internal_separator(_out[dst - 1u],
+                               _win32)) )
     {
         dst--;
     }
@@ -2360,7 +2869,8 @@ size_t d_ninja_canonical(
     }
 
     // Windows' backslashes, as ninja keeps them apart and writes `/`
-    for (size_t at = 0; (_win32) && (at < dst); ++at)
+    for (size_t at = 0; ( (_win32)   &&
+                          (at < dst) ); ++at)
     {
         _out[at] = (_out[at] == '\\') ? '/' : _out[at];
     }
@@ -2370,33 +2880,44 @@ size_t d_ninja_canonical(
     return dst;
 }
 
-/*
-d_internal_shell_safe
-  A byte a shell takes as itself: a letter, a digit, `_`, `+`, `-`, `.`,
-`/`.
-*/
+/**
+ * @brief Whether a shell takes a byte as itself: a letter, a digit, `_`, `+`,
+ *        `-`, `.` or `/`.
+ *
+ * @param[in] _c  the character.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_shell_safe(
+bool
+d_internal_shell_safe(
     char _c
 )
 {
-    return ( ( (_c >= 'A') && (_c <= 'Z') ) ||
-             ( (_c >= 'a') && (_c <= 'z') ) ||
-             ( (_c >= '0') && (_c <= '9') ) ||
-             (_c == '_') ||
-             (_c == '+') ||
-             (_c == '-') ||
-             (_c == '.') ||
+    return ( ( (_c >= 'A') &&
+               (_c <= 'Z') ) ||
+             ( (_c >= 'a') &&
+               (_c <= 'z') ) ||
+             ( (_c >= '0') &&
+               (_c <= '9') ) ||
+             (_c == '_')     ||
+             (_c == '+')     ||
+             (_c == '-')     ||
+             (_c == '.')     ||
              (_c == '/') );
 }
 
-/*
-d_internal_needs_quotes
-  Whether a path needs quoting: a byte a shell would not take as itself,
-or, on Windows, a space or a quote.
-*/
+/**
+ * @brief Whether a path needs quoting: a byte a shell would not take as itself,
+ *        or, on Windows, a space or a quote.
+ *
+ * @param[in] _path    the path.
+ * @param[in] _length  the length of `_path`, in bytes.
+ * @param[in] _win32   whether paths are Windows paths.
+ * @return true if so; false otherwise.
+ */
 static
-bool d_internal_needs_quotes(
+bool
+d_internal_needs_quotes(
     const char* _path,
     size_t      _length,
     bool        _win32
@@ -2406,8 +2927,11 @@ bool d_internal_needs_quotes(
     for (size_t at = 0; at < _length; ++at)
     {
         // one the shell would read otherwise
-        if ( ( (_win32) && ( (_path[at] == ' ') || (_path[at] == '"') ) ) ||
-             ( (!_win32) && (!d_internal_shell_safe(_path[at])) ) )
+        if ( ( (_win32)               &&
+               ( (_path[at] == ' ') ||
+                 (_path[at] == '"') ) )              ||
+             ( (!_win32)                           &&
+               (!d_internal_shell_safe(_path[at])) ) )
         {
             return true;
         }
@@ -2416,7 +2940,13 @@ bool d_internal_needs_quotes(
     return false;
 }
 
-char* d_ninja_shell_escape(
+/*
+d_ninja_shell_escape
+  The path as it stands when d_internal_shell_safe takes every byte; otherwise
+quoted, as the platform quotes.
+*/
+char*
+d_ninja_shell_escape(
     const char* _path,
     size_t      _length,
     bool        _win32,
@@ -2435,11 +2965,14 @@ char* d_ninja_shell_escape(
         return NULL;
     }
 
-    const bool quote = d_internal_needs_quotes(path, span, _win32);
+    const bool quote = d_internal_needs_quotes(path,
+                                               span,
+                                               _win32);
 
     out[used] = '"';
     used     += (quote) ? 1u : 0u;
-    out[0]    = ( (quote) && (!_win32) ) ? '\'' : out[0];
+    out[0]    = ( (quote)   &&
+                  (!_win32) ) ? '\'' : out[0];
 
     // each byte, a quote of the kind written escaped
     for (size_t at = 0; at < span; ++at)
@@ -2448,25 +2981,36 @@ char* d_ninja_shell_escape(
 
         // a table of the escapes: POSIX's `'`, and Windows' `"` after its
         // backslashes, each doubled
-        if ( (quote) && (!_win32) && (c == '\'') )
+        if ( (quote)     &&
+             (!_win32)   &&
+             (c == '\'') )
         {
-            memcpy(&out[used], "'\\'", 3u);
+            memcpy(&out[used],
+                   "'\\'",
+                   3u);
             used += 3u;
         }
-        else if ( (quote) && (_win32) && (c == '"') )
+        else if ( (quote)    &&
+                  (_win32)   &&
+                  (c == '"') )
         {
-            memset(&out[used], '\\', run + 1u);
+            memset(&out[used],
+                   '\\',
+                   run + 1u);
             used += run + 1u;
         }
 
-        run         = ( (_win32) && (c == '\\') ) ? (run + 1u) : 0u;
+        run         = ( (_win32)    &&
+                        (c == '\\') ) ? (run + 1u) : 0u;
         out[used++] = c;
     }
 
     // the backslashes before the closing quote doubled, and the quote
     if (quote)
     {
-        memset(&out[used], '\\', (_win32) ? run : 0u);
+        memset(&out[used],
+               '\\',
+               (_win32) ? run : 0u);
         used        += (_win32) ? run : 0u;
         out[used++]  = (_win32) ? '"' : '\'';
     }

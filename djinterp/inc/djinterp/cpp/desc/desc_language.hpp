@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                         desc_language.hpp
+* djinterp [desc]                                              desc_language.hpp
 *
 *   desc's languages in C++: DLanguage, a language as an object whose hooks
 * are virtual functions. A language is data first - a dj_desc_language, made

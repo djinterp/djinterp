@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                      t_container_ckd.c
+* djinterp [container]                                         t_container_ckd.c
 *
 *   Regression tests for the checked sizes in c/container and
 * c/functional, and for the four memory faults found while making them: each

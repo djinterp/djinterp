@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                              observer_tests_event.cpp
+* djinterp [paradigm]                                   observer_tests_event.cpp
 *
 *   Tier 1, event (section 4): a fixed-capacity inline array of callables keyed
 * by slot id. Covers construction, connect (ascending ids, no_slot when full),

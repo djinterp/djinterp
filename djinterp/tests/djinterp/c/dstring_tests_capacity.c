@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c]                                          dstring_tests_capacity.c
+* djinterp [core]                                       dstring_tests_capacity.c
 *
 *   Unit tests for dj_string capacity management functions:
 *     - d_string_reserve, huge requests included

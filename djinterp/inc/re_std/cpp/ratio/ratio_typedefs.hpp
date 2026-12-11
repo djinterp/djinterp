@@ -28,11 +28,25 @@
 * through 10^30); those need at least a 128-bit intmax_t and are not
 * provided here, since no platform re_std targets has one.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::atto, re_std::femto, re_std::pico and
+* re_std::nano, part of re_std's <ratio>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio_typedefs.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -46,8 +60,8 @@ TABLE OF CONTENTS
     -----------------------------------------------------
 */
 
-#ifndef RE_STD_RATIO_RATIO_TYPEDEFS_HPP
-#define RE_STD_RATIO_RATIO_TYPEDEFS_HPP 1
+#ifndef RE_STD_RATIO_TYPEDEFS_HPP
+#define RE_STD_RATIO_TYPEDEFS_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -55,10 +69,10 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <climits>
+#include <climits>  // CHAR_BIT
 
 // re_std
-#include "./ratio.hpp"
+#include "./ratio.hpp"             // ratio
 #include "../cstdint/cstdint.hpp"  // INTMAX_MAX
 
 
@@ -113,7 +127,7 @@ typedef ratio< 1000000000000000000, 1> exa;
 
 #else
 
-    // Signals to a consumer that zepto / yocto / zetta / yotta are absent
+    // signals to a consumer that zepto / yocto / zetta / yotta are absent
     // on this platform, so it can diagnose rather than fail to find them.
     #define RE_STD_HAS_WIDE_SI_PREFIXES 0
 
@@ -123,4 +137,4 @@ typedef ratio< 1000000000000000000, 1> exa;
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_RATIO_RATIO_TYPEDEFS_HPP
+#endif  // RE_STD_RATIO_TYPEDEFS_HPP

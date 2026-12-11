@@ -53,11 +53,25 @@
 *     env_cpp_features.h - fine-grained feature detection
 *     config.hpp         - RE_STD_CONSTEXPR, RE_STD_NOEXCEPT, RE_STD_NULLPTR
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::array, re_std::at, re_std::fill and
+* re_std::swap, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -78,8 +92,8 @@ III.  DEDUCTION GUIDE (C++17+)
       ------------------------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_HPP
-#define RE_STD_ARRAY_ARRAY_HPP 1
+#ifndef RE_STD_ARRAY_HPP
+#define RE_STD_ARRAY_HPP 1
 
 // FROM C++98: the owner's ruling was to port a header to C++98 where
 // something needs it, and math's geometry, whose floor is C++98, keeps its
@@ -88,11 +102,11 @@ III.  DEDUCTION GUIDE (C++17+)
 #include "../../config.hpp"  // RE_STD_* configuration
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t, ptrdiff_t
 // re_std
-#include "../iterator/reverse_iterator.hpp"
-#include "../type_traits/is_same.hpp"
-#include "../type_traits/enable_if.hpp"
+#include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
+#include "../type_traits/is_same.hpp"        // is_same
+#include "../type_traits/enable_if.hpp"      // enable_if
 
 
 // ===========================================================================
@@ -104,16 +118,16 @@ III.  DEDUCTION GUIDE (C++17+)
 
 #if RE_STD_HAS_EXCEPTIONS
     // std
-    #include <stdexcept>
+    #include <stdexcept>  // out_of_range
 #elif RE_STD_HAS_EXCEPTIONS
     // std
-    #include <exception>
+    #include <exception>  // exception
 #endif
 
 // ===========================================================================
 // 0.   COMPATIBILITY MACROS
 // ===========================================================================
-// Tier-specific constexpr qualifiers. Pending unification into the
+// tier-specific constexpr qualifiers. Pending unification into the
 // core qualifier table (see roadmap meta entry); locally redefined
 // here, matching the convention currently used across <iterator>,
 // <numeric>, <utility>, and most of <algorithm>.
@@ -545,4 +559,4 @@ array(Type, Rest...)
 
 }  // re_std
 
-#endif  // RE_STD_ARRAY_ARRAY_HPP
+#endif  // RE_STD_ARRAY_HPP

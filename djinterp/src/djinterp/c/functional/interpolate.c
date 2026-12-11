@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                         interpolate.c
+* djinterp [functional]                                            interpolate.c
 *
 * TBA
 *

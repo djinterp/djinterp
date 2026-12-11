@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                    dmsvs.h
+* djinterp [tools]                                                       dmsvs.h
 *
 * Visual Studio's files, read without loss.
 *   Two kinds of file. A solution - .slnx, which is XML, or .sln, Visual
@@ -29,11 +29,30 @@
 *   A stand-in, local to dawk: XML belongs to the parse tier, and when that
 * tier reads it, this unit gives way to it.
 *
+* HOW TO USE
+* ----------
+*   A file's text is read, as the kind its name says, into records, which borrow
+* the text, and released:
+*     struct dj_msvs m;
+*     if (d_msvs_read(&m, text, length, d_msvs_kind_of(path),
+*                     problem, sizeof(problem)))
+*         // m's projects, folders, configurations, or its elements
+*     d_msvs_release(&m);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as: a solution, a project, its filters, its user
+* file, or a property sheet, by its name in any case.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/msvs/dmsvs.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -215,17 +234,17 @@ struct dj_msvs
 {
     const char*             text;
     size_t                  length;
-    enum dj_msvs_kind        kind;
+    enum dj_msvs_kind       kind;
     bool                    xml;
     bool                    bom;
     bool                    crlf;
-    struct dj_msvs_element*  elements;
+    struct dj_msvs_element* elements;
     size_t                  element_count;
-    struct dj_msvs_project*  projects;
+    struct dj_msvs_project* projects;
     size_t                  project_count;
-    struct dj_msvs_folder*   folders;
+    struct dj_msvs_folder*  folders;
     size_t                  folder_count;
-    struct dj_msvs_section*  sections;
+    struct dj_msvs_section* sections;
     size_t                  section_count;
     size_t                  global_start;
     size_t                  global_close;
@@ -246,9 +265,17 @@ struct dj_msvs
 // 2.1    Reading
 //------------------------------------------------------------------------------
 // d_msvs_kind_of names a file's kind by its name, in any case.
-enum dj_msvs_kind d_msvs_kind_of(
+/**
+ * @brief A file's kind, by its name, in any case.
+ *
+ * @param[in] _path  the file's path.
+ * @return the kind; D_MSVS_OTHER for a name none has.
+ */
+enum dj_msvs_kind
+d_msvs_kind_of(
     const char* _path
 );
+
 /**
  * @brief Reads a Visual Studio file's text into records.
  *
@@ -269,7 +296,8 @@ enum dj_msvs_kind d_msvs_kind_of(
  * @param[in]  _capacity  the size of `_problem`.
  * @return `true` if the text was read whole; `false` otherwise.
  */
-bool d_msvs_read(
+bool
+d_msvs_read(
     struct dj_msvs*   _out,
     const char*       _text,
     size_t            _length,
@@ -277,7 +305,14 @@ bool d_msvs_read(
     char*             _problem,
     size_t            _capacity
 );
-void d_msvs_release(
+
+/**
+ * @brief Releases a file's records; the text was never the reader's.
+ *
+ * @param[in,out] _msvs  the records; left empty.
+ */
+void
+d_msvs_release(
     struct dj_msvs* _msvs
 );
 
@@ -291,37 +326,110 @@ void d_msvs_release(
 // more, returning the length written.  Decoding is XML's: line endings are
 // LF, and a value's tabs and line endings spaces, before references are
 // read, so a reference to either is kept.
-bool d_msvs_is(
+/**
+ * @brief Compares an element's name, which XML compares exactly.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element.
+ * @param[in] _name     the name.
+ * @return true when the element has that name; false otherwise.
+ */
+bool
+d_msvs_is(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     const char*                   _name
 );
-bool d_msvs_attribute(
+
+/**
+ * @brief Finds an element's attribute by its name, and gives its value raw,
+ *        between the quotes.
+ *
+ * @param[in]  _msvs        the records.
+ * @param[in]  _element     the element.
+ * @param[in]  _name        the attribute's name.
+ * @param[out] _out_start   receives where the value starts.
+ * @param[out] _out_length  receives its length.
+ * @return true when the element has it; false otherwise.
+ */
+bool
+d_msvs_attribute(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     const char*                   _name,
     size_t*                       _out_start,
     size_t*                       _out_length
 );
-size_t d_msvs_value(
+
+/**
+ * @brief Writes an attribute's value decoded.
+ *
+ * @note Decoding is XML's: line endings are LF, and a value's tabs and line
+ *       endings spaces, before references are read, so a reference to either is
+ *       kept.
+ *
+ * @param[in]  _msvs    the records.
+ * @param[in]  _start   where the raw value starts.
+ * @param[in]  _length  its length.
+ * @param[out] _out     receives the value; it holds the raw length and one
+ *                      more.
+ * @return the length written.
+ */
+size_t
+d_msvs_value(
     const struct dj_msvs* _msvs,
     size_t                _start,
     size_t                _length,
     char*                 _out
 );
-size_t d_msvs_text(
+
+/**
+ * @brief Writes an element's text decoded: its content, when it holds no
+ *        element.
+ *
+ * @note Decoding is XML's: line endings are LF, and a value's tabs and line
+ *       endings spaces, before references are read, so a reference to either is
+ *       kept.
+ *
+ * @param[in]  _msvs     the records.
+ * @param[in]  _element  the element.
+ * @param[out] _out      receives the text; it holds the raw length and one
+ *                       more.
+ * @return the length written; 0 for an element that holds one.
+ */
+size_t
+d_msvs_text(
     const struct dj_msvs*         _msvs,
     const struct dj_msvs_element* _element,
     char*                         _out
 );
+
 // d_msvs_child is the first child of `_element` named `_name`, or
 // D_MSVS_NONE; d_msvs_is_name is whether a text is an XML name.
-size_t d_msvs_child(
+/**
+ * @brief The first child of an element with a name.
+ *
+ * @param[in] _msvs     the records.
+ * @param[in] _element  the element's index.
+ * @param[in] _name     the name.
+ * @return the child's index; D_MSVS_NONE for none.
+ */
+size_t
+d_msvs_child(
     const struct dj_msvs* _msvs,
     size_t                _element,
     const char*           _name
 );
-bool d_msvs_is_name(
+
+/**
+ * @brief Whether a text is an XML name.
+ *
+ * @param[in] _text    the text.
+ * @param[in] _length  the length of `_text`, in bytes.
+ * @return true when it is; false otherwise.
+ */
+bool
+d_msvs_is_name(
     const char* _text,
     size_t      _length
 );
@@ -343,22 +451,44 @@ bool d_msvs_is_name(
  * @param[in]  _capacity   the size of `_out_tested`.
  * @return what the condition tests.
  */
-enum dj_msvs_condition d_msvs_condition_of(
+enum dj_msvs_condition
+d_msvs_condition_of(
     const char* _condition,
     char*       _out_tested,
     size_t      _capacity
 );
+
 // d_msvs_config_matches is whether a configuration a condition tests -
 // "Debug|x64", "Debug|*", "*|x64" - holds for one a caller names,
 // "Debug|x64", comparing without case, as MSBuild does.
-bool d_msvs_config_matches(
+/**
+ * @brief Whether a configuration a condition tests - "Debug|x64", "Debug|*",
+ *        "*|x64" - holds for one a caller names, comparing without case, as
+ *        MSBuild does.
+ *
+ * @param[in] _tested  the configuration the condition tests.
+ * @param[in] _config  the one the caller names, "Debug|x64".
+ * @return true when it holds; false otherwise.
+ */
+bool
+d_msvs_config_matches(
     const char* _tested,
     const char* _config
 );
+
 // d_msvs_compare_paths orders two files' names as Visual Studio and MSBuild
 // compare them - in any case, with `/` and `\` alike - below 0, 0 or
 // above, as strcmp does.
-int d_msvs_compare_paths(
+/**
+ * @brief Orders two files' names as Visual Studio and MSBuild compare them: in
+ *        any case, with `/` and `\\` alike.
+ *
+ * @param[in] _left   the one name.
+ * @param[in] _right  the other.
+ * @return below 0, 0 or above, as strcmp gives.
+ */
+int
+d_msvs_compare_paths(
     const char* _left,
     const char* _right
 );
@@ -380,11 +510,13 @@ int d_msvs_compare_paths(
  *                      "xxxxxxxx-xxxx-5xxx-yxxx-xxxxxxxxxxxx", terminated:
  *                      37 bytes.
  */
-void d_msvs_guid(
+void
+d_msvs_guid(
     const char* _seed,
     size_t      _length,
     char*       _out
 );
+
 /**
  * @brief Writes a path relative to a directory, as Visual Studio writes
  *        one: ..\..\inc\x.h.
@@ -402,11 +534,13 @@ void d_msvs_guid(
  * @return the relative path, allocated; `NULL` when memory runs out, or
  *         when the path climbs above where the two begin.
  */
-char* d_msvs_relative(
+char*
+d_msvs_relative(
     const char* _directory,
     const char* _path,
     char        _separator
 );
+
 /**
  * @brief Escapes text for XML: `&`, `<` and `>` everywhere, a carriage
  *        return everywhere, and in an attribute's value the quote around
@@ -420,7 +554,8 @@ char* d_msvs_relative(
  *                      bytes for each of the text's, and one more.
  * @return the length written.
  */
-size_t d_msvs_escape(
+size_t
+d_msvs_escape(
     const char* _text,
     size_t      _length,
     char        _quote,

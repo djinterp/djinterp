@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                             desc_language.h
+* djinterp [desc]                                                desc_language.h
 *
 *   A language: what desc's engine asks of a language, and nothing it knows
 * itself. The engine knows no words and no language. A language gives it a

@@ -19,11 +19,25 @@
 *   The implementation is recursive and avoids std::tuple_size /
 * std::get of std::tuple, instead using re_std's own.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <tuple> at once: it
+* includes each header of its folder, tuple/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -35,8 +49,8 @@ TABLE OF CONTENTS
     -----------------------
 */
 
-#ifndef RE_STD_TUPLE_TUPLE_COMPARE_HPP
-#define RE_STD_TUPLE_TUPLE_COMPARE_HPP 1
+#ifndef RE_STD_TUPLE_COMPARE_HPP
+#define RE_STD_TUPLE_COMPARE_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -45,9 +59,9 @@ TABLE OF CONTENTS
       RE_STD_LANG_HAS_RVALUE_REFERENCES )
 
 // std
-#include <cstddef>
+#include <cstddef>  // size_t
 // re_std
-#include "./tuple.hpp"
+#include "./tuple.hpp"          // tuple
 #include "./tuple_get.hpp"      // re_std::get<I>(tuple)
 
 namespace re_std
@@ -236,4 +250,4 @@ operator>=(
 
 #endif  // variadic templates && rvalue references
 
-#endif  // RE_STD_TUPLE_TUPLE_COMPARE_HPP
+#endif  // RE_STD_TUPLE_COMPARE_HPP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                    ssh_key.c
+* djinterp [net]                                                       ssh_key.c
 *
 *   Definitions for ssh_key.h: key types, SHA256 fingerprints, and the
 * secure random source that salts hashed known_hosts entries.
@@ -11,7 +11,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_key.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_key.h"  // corresponding header
 // std
@@ -53,6 +53,7 @@ d_ssh_key_type(
     size_t               _capacity
 )
 {
+    // a refusal leaves an empty type, where there is room
     if ( (_type) &&
          (_capacity > 0) )
     {
@@ -66,7 +67,7 @@ d_ssh_key_type(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    struct dj_ssh_reader  reader = { 0 };
+    struct dj_ssh_reader reader = { 0 };
     const unsigned char* name   = NULL;
     size_t               length = 0;
 
@@ -114,6 +115,7 @@ d_ssh_fingerprint(
     size_t               _capacity
 )
 {
+    // a refusal leaves an empty fingerprint, where there is room
     if ( (_text) &&
          (_capacity > 0) )
     {
@@ -128,9 +130,9 @@ d_ssh_fingerprint(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
-    const struct dj_pack_bytes key = { _key,
-                                      _size };
-    uint8_t                   digest[D_NET_DIGEST_SHA256_SIZE] = { 0 };
+    const struct dj_pack_bytes key                              = { _key,
+                                                                   _size };
+    uint8_t                    digest[D_NET_DIGEST_SHA256_SIZE] = { 0 };
 
     // the digest refuses only what the validation above already has
     if (!d_net_digest_compute(D_NET_DIGEST_SHA256,
@@ -348,12 +350,14 @@ d_ssh_random(
     size_t _size
 )
 {
+    // a NULL buffer only for nothing
     if ( (!_buffer) &&
          (_size > 0) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
+    // nothing asked, so the source is never touched
     if (_size == 0)
     {
         return D_SSH_OK;

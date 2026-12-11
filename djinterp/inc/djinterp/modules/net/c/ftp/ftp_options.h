@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                ftp_options.h
+* djinterp [net]                                                   ftp_options.h
 *
 * FTP client options.
 *   Backend-neutral settings for a client session - credentials, security,
@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/net/c/ftp/ftp_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -58,7 +58,7 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
-// Linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
+// linkage: declared inside D_EXTERN_C_BEGIN / D_EXTERN_C_END so that C++
 // translation units link against the C definitions in ftp_options.c.
 D_EXTERN_C_BEGIN
 
@@ -76,23 +76,23 @@ D_EXTERN_C_BEGIN
 // refuse to connect rather than silently weaken it.
 struct dj_ftp_options
 {
-    const char*           user;                 // NULL: "anonymous"
-    const char*           password;             // NULL: backend default
-    const char*           account;              // ACCT, if 332 asks for it
+    const char*            user;                 // NULL: "anonymous"
+    const char*            password;             // NULL: backend default
+    const char*            account;              // ACCT, if 332 asks for it
     enum dj_ftp_security   security;             // TLS on the control link
-    bool                  require_security;     // no fallback to plain FTP
+    bool                   require_security;     // no fallback to plain FTP
     enum dj_ftp_protection data_protection;      // PROT level under TLS
-    bool                  clear_control;        // CCC after logging in
+    bool                   clear_control;        // CCC after logging in
     enum dj_ftp_data_mode  data_mode;            // passive or active
     struct dj_ftp_type     type;                 // representation type
-    bool                  ignore_pasv_address;  // use the control peer
-    bool                  verify_peer;          // check the certificate
-    bool                  verify_host;          // check the host name
-    bool                  use_utf8;             // OPTS UTF8 ON if offered
-    bool                  create_directories;   // MKD missing parents
-    uint32_t              connect_timeout_ms;   // 0: no limit
-    uint32_t              response_timeout_ms;  // 0: no limit
-    uint32_t              idle_timeout_ms;      // 0: no limit
+    bool                   ignore_pasv_address;  // use the control peer
+    bool                   verify_peer;          // check the certificate
+    bool                   verify_host;          // check the host name
+    bool                   use_utf8;             // OPTS UTF8 ON if offered
+    bool                   create_directories;   // MKD missing parents
+    uint32_t               connect_timeout_ms;   // 0: no limit
+    uint32_t               response_timeout_ms;  // 0: no limit
+    uint32_t               idle_timeout_ms;      // 0: no limit
 };
 
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                        tree_path.hpp
+* djinterp [container]                                             tree_path.hpp
 *
 * Path operations for arena-backed trees:
 *   This header provides the arena_path_policy - a container_path

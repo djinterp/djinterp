@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [tests]                                test_compress_tests_runner.cpp
+* djinterp [test.compress]                        test_compress_tests_runner.cpp
 *
 *   The runner for the test_compress.hpp suite: a thin main() that selects the
 * suite header's provider face, builds a DTestOptionSet, and hands the spec to
@@ -25,6 +25,7 @@
 // djinterp
 #include "test_compress_tests.hpp"   // resolved via the INCLUDES the
                                      //   CMakeLists adds (the tests dir)
+
 
 int main()
 {

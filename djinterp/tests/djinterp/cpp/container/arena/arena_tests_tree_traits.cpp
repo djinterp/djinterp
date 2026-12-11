@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                          arena_tests_tree_traits.cpp
+* djinterp [container]                               arena_tests_tree_traits.cpp
 *
 * tree/arena_tree_traits.hpp and tree/arena_tree_concepts.hpp: the arena tree
 * protocol, the root-method probes, navigation by policy, DArenaTreeClass, and

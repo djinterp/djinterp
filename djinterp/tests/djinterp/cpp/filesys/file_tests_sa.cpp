@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                                      file_tests_sa.cpp
+* djinterp [filesys]                                           file_tests_sa.cpp
 *
 *   Unit tests for djinterp::file (inc/djinterp/cpp/file.hpp) and the
 * djinterp::error it reports through (inc/djinterp/cpp/error.hpp). One file for

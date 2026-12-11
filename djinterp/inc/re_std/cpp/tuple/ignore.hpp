@@ -18,11 +18,25 @@
 *   Requires C++11+ (declared inline since C++17, but the const-instance
 * form below is fine across all tiers >= C++11).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ignore, part of re_std's <tuple>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/ignore.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

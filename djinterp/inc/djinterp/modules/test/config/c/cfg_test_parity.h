@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                           cfg_test_parity.h
+* djinterp [test]                                              cfg_test_parity.h
 *
 *   Build-time configuration for the parity oracle: what may appear in a parity
 * record, and the sizes the kernel would otherwise hard-code.

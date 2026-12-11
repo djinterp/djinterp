@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                               dext_cmake.h
+* djinterp [tools]                                                  dext_cmake.h
 *
 * The CMake extension: binds a CMake file to a DSS node tree.
 *   A sheet that names `file[lang=cmake]` reads what dcmake reads, as nodes:
@@ -35,11 +35,26 @@
 * how a block is indented, whether an endif repeats its condition, are the
 * sheet's to say.
 *
+* HOW TO USE
+* ----------
+*   dcheck calls it for each file whose name is CMake's, after the file's node
+* is built; text already in memory takes d_ext_cmake_build:
+*     if (d_ext_cmake_accepts(path))
+*         d_ext_cmake_build_path(tree, file, path, &stats);
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/check/dext_cmake.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -95,9 +110,18 @@ struct dj_ext_cmake_stats
 //------------------------------------------------------------------------------
 // d_ext_cmake_accepts reports whether a path is CMake's by its name:
 // CMakeLists.txt, or a name ending in .cmake or .cmake.in.
-bool d_ext_cmake_accepts(
+/**
+ * @brief Whether a path is CMake's, by its name: CMakeLists.txt, or a name
+ *        ending in .cmake or .cmake.in.
+ *
+ * @param[in] _path  the path.
+ * @return true when it is; false otherwise.
+ */
+bool
+d_ext_cmake_accepts(
     const char* _path
 );
+
 /**
  * @brief Builds the DSS node tree for a CMake file's text.
  *
@@ -112,7 +136,8 @@ bool d_ext_cmake_accepts(
  * @param[out]    _out_stats  receives what was built; may be `NULL`.
  * @return the file node, or `D_DSS_NO_INDEX` when no node could be added.
  */
-uint32_t d_ext_cmake_build(
+uint32_t
+d_ext_cmake_build(
     struct dj_node_tree*       _tree,
     uint32_t                   _parent,
     const char*                _text,
@@ -120,11 +145,23 @@ uint32_t d_ext_cmake_build(
     const char*                _path,
     struct dj_ext_cmake_stats* _out_stats
 );
+
 // d_ext_cmake_build_path reads the file and builds its tree beneath a file
 // node a driver already holds, as d_ext_source_build does for C; a file
 // that cannot be read gets [lang] alone.  It returns the file node, or
 // `D_DSS_NO_INDEX` for a path that is not CMake's.
-uint32_t d_ext_cmake_build_path(
+/**
+ * @brief Reads a file and builds its tree beneath a file node a driver already
+ *        holds; a file that cannot be read gets [lang] alone.
+ *
+ * @param[in,out] _tree       the node tree.
+ * @param[in]     _file       the file node's index.
+ * @param[in]     _path       the path.
+ * @param[out]    _out_stats  receives what the build found; may be NULL.
+ * @return the file node; D_DSS_NO_INDEX for a path that is not CMake's.
+ */
+uint32_t
+d_ext_cmake_build_path(
     struct dj_node_tree*       _tree,
     uint32_t                   _file,
     const char*                _path,

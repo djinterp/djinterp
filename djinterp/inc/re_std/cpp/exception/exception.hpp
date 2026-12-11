@@ -11,15 +11,28 @@
 * (freestanding), re_std degrades to a minimal standalone base so that
 * dependent code still compiles.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::exception, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/exception.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
-#ifndef RE_STD_EXCEPTION_EXCEPTION_HPP
-#define RE_STD_EXCEPTION_EXCEPTION_HPP 1
+#ifndef RE_STD_EXCEPTION_HPP
+#define RE_STD_EXCEPTION_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -27,34 +40,46 @@
 #if RE_STD_HAS_EXCEPTIONS
 
     // std
-    #include <exception>
+    #include <exception>  // exception
 
 
 namespace re_std
 {
     // exception
     //   class: using-declaration from std::exception. Type identity is
-    //   preserved across the std/re_std boundary.
+    // preserved across the std/re_std boundary.
     using std::exception;
 
 }  // re_std
-#else // freestanding: no <exception>
+
+#else  // freestanding: no <exception>
 
 namespace re_std
 {
     // exception
-    //   class: minimal standalone base used only when <exception> is
-    //   unavailable. Does not participate in catch(std::exception&)
-    //   because there is no std::exception to relate to.
+    //   class: minimal standalone base, used only where <exception> is
+    // unavailable. It takes no part in catch (std::exception&): there is no
+    // std::exception to relate to.
     class exception
     {
     public:
+        /**
+         * @brief Constructs an exception.
+         */
         exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Destroys the exception.
+         */
         virtual ~exception() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Describes the exception.
+         *
+         * @return "unknown exception", a static string.
+         */
         virtual const char* what() const RE_STD_NOEXCEPT
         {
             return "unknown exception";
@@ -62,6 +87,7 @@ namespace re_std
     };
 
 }  // re_std
-#endif // RE_STD_HAS_EXCEPTIONS
 
-#endif  // RE_STD_EXCEPTION_EXCEPTION_HPP
+#endif  // RE_STD_HAS_EXCEPTIONS
+
+#endif  // RE_STD_EXCEPTION_HPP

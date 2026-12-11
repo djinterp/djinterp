@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][db]                                   database_tests_config.cpp
+* djinterp [db]                                        database_tests_config.cpp
 *
 *
 * path:      /tests/unintegrated/cpp/db/database_tests_config.cpp

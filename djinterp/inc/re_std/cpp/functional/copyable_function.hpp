@@ -33,11 +33,25 @@ qualifiers are honoured rather than ignored.
 * language one.  Everything else needs only variadic templates and
 * ref-qualified member functions, both C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::copyable_function and re_std::Target, part
+* of re_std's <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/copyable_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_COPYABLE_FUNCTION_HPP
@@ -48,10 +62,11 @@ qualifiers are honoured rather than ignored.
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"
-#include "../utility/utility.hpp"
-#include "./invoke.hpp"
-#include "./func_storage.hpp"
+#include "../type_traits/type_traits.hpp"  // enable_if, is_same, decay
+#include "../utility/utility.hpp"          // operator
+#include "./invoke.hpp"                    // invoke
+#include "./func_storage.hpp"              // func_buffer, func_ops,
+                                           // func_manager, func_ops_holder
 
 
 namespace re_std
@@ -79,8 +94,7 @@ class copyable_function<Result(Args...)>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -125,6 +139,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -142,6 +157,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -163,12 +179,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args)
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -234,6 +249,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -251,6 +267,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -272,12 +289,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -297,8 +313,7 @@ class copyable_function<Result(Args...) &>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -343,6 +358,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -360,6 +376,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -381,12 +398,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) &
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -452,6 +468,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -469,6 +486,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -490,12 +508,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const &
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -515,8 +532,7 @@ class copyable_function<Result(Args...) &&>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -561,6 +577,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -578,6 +595,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -599,12 +617,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) &&
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -670,6 +687,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -687,6 +705,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -708,12 +727,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const &&
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -736,8 +754,7 @@ class copyable_function<Result(Args...) noexcept>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -782,6 +799,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -799,6 +817,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -820,12 +839,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -891,6 +909,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -908,6 +927,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -929,12 +949,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -954,8 +973,7 @@ class copyable_function<Result(Args...) & noexcept>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -1000,6 +1018,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1017,6 +1036,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1038,12 +1058,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) & RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -1109,6 +1128,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1126,6 +1146,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1147,12 +1168,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const & RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -1172,8 +1192,7 @@ class copyable_function<Result(Args...) && noexcept>
                                  Args&&... args)
     {
         return static_cast<Result>(re_std::invoke(
-            static_cast<Target&&>(
-                internal::func_manager<Target>::get(buffer)),
+            static_cast<Target&&>(internal::func_manager<Target>::get(buffer)),
             static_cast<Args&&>(args)...));
     }
 
@@ -1218,6 +1237,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1235,6 +1255,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1256,12 +1277,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) && RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 
@@ -1327,6 +1347,7 @@ public:
             other.m_ops    = 0;
             other.m_invoke = 0;
         }
+
         return *this;
     }
 
@@ -1344,6 +1365,7 @@ public:
             copyable_function tmp(other);
             swap(tmp);
         }
+
         return *this;
     }
 
@@ -1365,12 +1387,11 @@ public:
 
     explicit operator bool() const RE_STD_NOEXCEPT { return m_ops != 0; }
 
-    //   Undefined when empty, per std - see the header note.
+    //   undefined when empty, per std - see the header note.
     Result operator()(Args... args) const && RE_STD_NOEXCEPT
     {
-        return m_invoke(
-            const_cast<internal::func_buffer&>(this->m_buffer),
-            static_cast<Args&&>(args)...);
+        return m_invoke(const_cast<internal::func_buffer&>(this->m_buffer),
+                        static_cast<Args&&>(args)...);
     }
 };
 

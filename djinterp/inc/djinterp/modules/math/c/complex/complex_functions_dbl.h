@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][math]                                     complex_functions_dbl.h
+* djinterp [math]                                        complex_functions_dbl.h
 *
 * One part of complex_number.h (S436): C99's complex functions, the double
 * family.
@@ -53,6 +53,7 @@
 #include "./complex_kernels_pure.h"
 #include "./complex_kernels_pure_functions.h"
 #include "./complex_kernels_lib_dbl.h"
+
 
 // no multiply and add fused by the compiler in this header, where it can be
 // told; the including file's state is restored at the end (math_common.h,

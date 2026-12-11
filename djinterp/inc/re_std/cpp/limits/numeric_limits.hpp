@@ -11,11 +11,25 @@
 *   <cfloat>), and infinity / NaN use compiler builtins. Works on C++98 up; the
 *   C++11 lowest() observer is back-ported to every tier (RE_STD AHEAD OF STD).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::numeric_limits, re_std::is_specialized,
+* re_std::is_signed and re_std::is_integer, part of re_std's <limits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_NUMERIC_LIMITS_HPP
@@ -24,19 +38,19 @@
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 // re_std
-#include "float_round_style.hpp"
-#include "float_denorm_style.hpp"
+#include "float_round_style.hpp"   // float_round_style
+#include "float_denorm_style.hpp"  // float_denorm_style
 
 
 // ---- value sources -------------------------------------------------------
-//   Primary path: compiler-predefined macros (zero standard headers, the
+//   primary path: compiler-predefined macros (zero standard headers, the
 // re_std ideal). Fallback path: the C fundamental-limits headers
 // <climits> / <cfloat> on compilers that do not predefine them (e.g. MSVC).
 #if defined(__CHAR_BIT__)
     #define RE_STD_CHAR_BIT __CHAR_BIT__
 #else
     // std
-    #include <climits>
+    #include <climits>  // CHAR_BIT
     #define RE_STD_CHAR_BIT CHAR_BIT
 #endif
 
@@ -118,7 +132,7 @@
     #endif
 #else
     // std
-    #include <cfloat>
+    #include <cfloat>  // FLT_MANT_DIG, FLT_MAX, FLT_EPSILON, DBL_MANT_DIG
     #define RE_STD_FLT_MANT_DIG  FLT_MANT_DIG
     #define RE_STD_FLT_DIG  FLT_DIG
     #define RE_STD_FLT_MIN_EXP  FLT_MIN_EXP

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][functional]                 structural_traits_tests_members.cpp
+* djinterp [functional]                      structural_traits_tests_members.cpp
 *
 *
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp

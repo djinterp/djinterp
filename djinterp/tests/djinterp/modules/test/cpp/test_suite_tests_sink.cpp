@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test]                                 test_suite_tests_sink.cpp
+* djinterp [test]                                      test_suite_tests_sink.cpp
 *
 * test_suite.h from C++, section 4: run_module's check sink. run_test runs a
 * test once with the sink installed, so the test's checks, skips and notes

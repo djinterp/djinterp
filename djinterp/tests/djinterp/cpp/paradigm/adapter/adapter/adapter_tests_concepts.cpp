@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                            adapter_tests_concepts.cpp
+* djinterp [paradigm]                                 adapter_tests_concepts.cpp
 *
 *   The C++20 concept surface (section 11): adaptable_to (value + structural
 * adaptability), adapter_for (the adaptee()/size() surface), function_adaptable

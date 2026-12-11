@@ -26,11 +26,25 @@
 *     array.hpp        - the array class
 *     <compare>        - common_comparison_category_t, strong_ordering
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <array> at once: it
+* includes each header of its folder, array/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_compare_three_way.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -40,8 +54,8 @@ TABLE OF CONTENTS
     -----------
 */
 
-#ifndef RE_STD_ARRAY_ARRAY_COMPARE_THREE_WAY_HPP
-#define RE_STD_ARRAY_ARRAY_COMPARE_THREE_WAY_HPP 1
+#ifndef RE_STD_ARRAY_COMPARE_THREE_WAY_HPP
+#define RE_STD_ARRAY_COMPARE_THREE_WAY_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -50,10 +64,11 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 // std
-#include <compare>
-#include <cstddef>
+#include <compare>  // strong_ordering
+#include <cstddef>  // size_t
+#include <utility>  // declval
 
-#include "./array.hpp"
+#include "./array.hpp"  // array
 
 
 namespace re_std
@@ -108,4 +123,4 @@ operator<=>(
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-#endif  // RE_STD_ARRAY_ARRAY_COMPARE_THREE_WAY_HPP
+#endif  // RE_STD_ARRAY_COMPARE_THREE_WAY_HPP

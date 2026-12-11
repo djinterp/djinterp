@@ -6,19 +6,33 @@
 * Derives from input_iterator_tag, so any algorithm taking input
 * iterators by tag dispatch will also accept forward iterators.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::forward_iterator_tag, part of re_std's
+* <iterator>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/forward_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP
 #define RE_STD_ITERATOR_FORWARD_ITERATOR_TAG_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "re_std/cpp/iterator/input_iterator_tag.hpp"
+#include "../../config.hpp"          // RE_STD_* configuration
+#include "./input_iterator_tag.hpp"  // input_iterator_tag
 
 
 namespace re_std

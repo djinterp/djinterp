@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               ftp_endpoint.c
+* djinterp [net]                                                  ftp_endpoint.c
 *
 * Implementation of the endpoint encodings declared in ftp_endpoint.h.
 *   Addresses are validated for their family before they are written, so no
@@ -10,7 +10,7 @@
 * path:      /src/djinterp/modules/net/c/ftp/ftp_endpoint.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ftp/ftp_endpoint.h"  // corresponding header
 // std
@@ -499,12 +499,13 @@ d_ftp_parse_port(
 
     const struct dj_pack_text text      = d_ftp_internal_trim(_text,
                                                               _length);
-    uint8_t                  values[6] = { 0 };
-    size_t                   end       = 0;
-    const bool               parsed    = d_ftp_internal_parse_tuple(text.data,
-                                                                    text.length,
-                                                                    values,
-                                                                    &end);
+    uint8_t                   values[6] = { 0 };
+    size_t                    end       = 0;
+
+    const bool parsed = d_ftp_internal_parse_tuple(text.data,
+                                                   text.length,
+                                                   values,
+                                                   &end);
 
     // exactly one tuple, with a usable port
     if ( (!parsed)                                  ||
@@ -634,7 +635,7 @@ d_ftp_parse_eprt(
     const struct dj_pack_text text      = d_ftp_internal_trim(_text,
                                                               _length);
     struct dj_pack_text       fields[3] = { { NULL, 0u } };
-    uint64_t                 protocol  = 0u;
+    uint64_t                  protocol  = 0u;
 
     // one delimiter, no digit, around three fields, the first a number
     if ( (text.length < 2u)                                   ||
@@ -689,7 +690,8 @@ d_ftp_format_port(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[D_FTP_PORT_ARGUMENT_SIZE] = { 0 };
+    char text[D_FTP_PORT_ARGUMENT_SIZE] = { 0 };
+
     struct dj_ftp_buffer local = { text, sizeof(text), 0u };
 
     d_ftp_internal_write_tuple(&local,
@@ -742,9 +744,10 @@ d_ftp_format_eprt(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[D_FTP_EPRT_ARGUMENT_SIZE] = { 0 };
-    struct dj_ftp_buffer local = { text, sizeof(text), 0u };
-    const char          protocol =
+    char text[D_FTP_EPRT_ARGUMENT_SIZE] = { 0 };
+
+    struct dj_ftp_buffer local    = { text, sizeof(text), 0u };
+    const char           protocol =
         (_endpoint->family == D_FTP_FAMILY_IPV4) ? '1' : '2';
 
     d_ftp_internal_append_char(&local,
@@ -795,7 +798,7 @@ d_ftp_format_pasv(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[64] = { 0 };
+    char                 text[64] = { 0 };
     struct dj_ftp_buffer local    = { text, sizeof(text), 0u };
 
     d_ftp_internal_append_text(&local,
@@ -828,7 +831,7 @@ d_ftp_format_epsv(
         return D_FTP_ERROR_INVALID_ARGUMENT;
     }
 
-    char                text[64] = { 0 };
+    char                 text[64] = { 0 };
     struct dj_ftp_buffer local    = { text, sizeof(text), 0u };
 
     d_ftp_internal_append_text(&local,

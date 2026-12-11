@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][test]                                                 test_cvar.h
+* djinterp [test]                                                    test_cvar.h
 *
 * The test registry: DTest's config and metadata schema, as one table.
 *   Each row is a key, its flag (a dj_test_config_key or a

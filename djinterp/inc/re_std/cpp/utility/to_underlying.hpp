@@ -17,11 +17,25 @@
 * the same macro - this matches the policy used by underlying_type
 * itself.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::to_underlying, part of re_std's <utility>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/to_underlying.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_TO_UNDERLYING_HPP
@@ -32,7 +46,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/underlying_type.hpp"
+#include "../type_traits/underlying_type.hpp"  // underlying_type,
+                                               // RE_STD_HAS_UNDERLYING_TYPE
 
 #if RE_STD_HAS_UNDERLYING_TYPE
 
@@ -46,7 +61,7 @@ namespace re_std
 
 // to_underlying
 //   function: casts an enumeration value to its underlying integral
-//   representation. Single-statement; constexpr-eligible from C++11.
+// representation. Single-statement; constexpr-eligible from C++11.
 template<typename Enum>
 RE_STD_CONSTEXPR
 typename underlying_type<Enum>::type

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                               text_region.h
+* djinterp [text]                                                  text_region.h
 *
 *   Text region: a part of a text that a program keeps, between two markers.
 *   A region is the lines between a begin marker and an end marker, each an

@@ -16,11 +16,25 @@
 *
 *   Requires rvalue references; gated accordingly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/exchange.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_EXCHANGE_HPP
@@ -31,8 +45,8 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "move.hpp"
-#include "forward.hpp"
+#include "move.hpp"     // move
+#include "forward.hpp"  // forward
 
 
 namespace re_std
@@ -46,7 +60,7 @@ namespace re_std
 
     // exchange (C++14+: relaxed constexpr permits multi-statement body)
     //   function: replaces obj's value with new_value and returns the
-    //   previous value.
+    // previous value.
     template<typename Type, typename Other>
     RE_STD_CONSTEXPR Type exchange(Type& _obj, Other&& _new_value)
     {

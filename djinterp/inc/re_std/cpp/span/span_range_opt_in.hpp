@@ -29,11 +29,25 @@
 *   std added both in C++20; re_std back-ports them to the C++11 tier the
 * ranges traits themselves ship on.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_borrowed_range and
+* re_std::enable_view, part of re_std's <span>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/span_range_opt_in.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -45,8 +59,8 @@ TABLE OF CONTENTS
     -----------------
 */
 
-#ifndef RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP
-#define RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP 1
+#ifndef RE_STD_SPAN_RANGE_OPT_IN_HPP
+#define RE_STD_SPAN_RANGE_OPT_IN_HPP 1
 
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -54,11 +68,12 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./span.hpp"
-#include "./dynamic_extent.hpp"
-#include "../ranges/enable_borrowed_range.hpp"
-#include "../ranges/enable_view.hpp"
-#include "../type_traits/true_type.hpp"
+#include <cstddef>                              // size_t
+#include "./span.hpp"                           // span
+#include "./dynamic_extent.hpp"                 // dynamic_extent
+#include "../ranges/enable_borrowed_range.hpp"  // enable_borrowed_range
+#include "../ranges/enable_view.hpp"            // enable_view
+#include "../type_traits/true_type.hpp"         // true_type
 
 
 namespace re_std
@@ -99,4 +114,4 @@ struct enable_view<span<Type, Extent> >
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#endif  // RE_STD_SPAN_SPAN_RANGE_OPT_IN_HPP
+#endif  // RE_STD_SPAN_RANGE_OPT_IN_HPP

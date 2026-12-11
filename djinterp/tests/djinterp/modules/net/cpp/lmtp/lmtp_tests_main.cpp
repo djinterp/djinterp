@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                        lmtp_tests_main.cpp
+* djinterp [net]                                             lmtp_tests_main.cpp
 *
 * Runs the LMTP C++ facade's tests; without a 64-bit integer type there
 * are none, and it says so.
@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/net/cpp/lmtp/lmtp_tests_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./lmtp_tests.hpp"  // the suite
 // std
@@ -32,10 +32,12 @@ tests_lmtp_without_int64()
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
 
-/*
-tests_lmtp_without_int64_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without a 64-bit integer type runs,
+ *        which says there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_lmtp_without_int64_spec()

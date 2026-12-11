@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                      test_deadlock_tests_factory.cpp
+* djinterp [test.sync]                           test_deadlock_tests_factory.cpp
 *
 *   Section TU: make_deadlock_watchdog.
 *

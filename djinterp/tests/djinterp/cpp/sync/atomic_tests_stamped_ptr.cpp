@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][sync]                              atomic_tests_stamped_ptr.cpp
+* djinterp [sync]                                   atomic_tests_stamped_ptr.cpp
 *
 *   Section IV - DAtomicStampedPtr<T>.  The ABA-defeating packed pointer is
 * the most edge-heavy type in the header, so this section is the largest:

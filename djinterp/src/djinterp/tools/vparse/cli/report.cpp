@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                               report.cpp
+* djinterp [tools]                                                    report.cpp
 *
 * Definitions for report.hpp.
 *   The JSON here is written, never read, so it is made as text: a value is

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                        buffer_common.h
+* djinterp [container]                                           buffer_common.h
 *
 * Common utilities and helper functions for buffer implementations.
 *
@@ -133,6 +133,7 @@ TABLE OF CONTENTS
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
 #include "../container_codes.h"                    // dj_container_status_t
                                                    // floor
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

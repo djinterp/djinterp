@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                      constexpr_iterator_concepts.hpp
+* djinterp [container]                           constexpr_iterator_concepts.hpp
 *
 * djinterp constexpr_iterator_concepts.hpp
 *

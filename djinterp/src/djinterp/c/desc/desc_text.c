@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                                 desc_text.c
+* djinterp [desc]                                                    desc_text.c
 *
 *   desc's text: what it adds to djinterp's arena (memory/arena.h), its
 * characters (UTF-8 as djinterp's d_source_utf8_decode reads it) and their

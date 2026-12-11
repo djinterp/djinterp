@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                          registry_tests_lookup_maint.c
+* djinterp [container]                             registry_tests_lookup_maint.c
 *
 *
 * path:      /tests/djinterp/c/container/registry/registry_tests_lookup_maint.c

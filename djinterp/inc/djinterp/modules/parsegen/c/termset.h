@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][parsegen]                                               termset.h
+* djinterp [parsegen]                                                  termset.h
 *
 * Sets of terminals of any width: the second facts representation.
 *   analysis.h's first sets are 256-bit charsets, because a byte grammar's
@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/termset.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -77,9 +77,9 @@ TABLE OF CONTENTS
 #include <stddef.h>      // size_t, NULL
 // djinterp
 #include "./parsegen.h"  // subsystem umbrella
-                         // dj_arena, for sets drawn from an arena
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
+
 
 // dj_arena
 //   struct: memory/arena.h's arena, which this header names only by pointer;

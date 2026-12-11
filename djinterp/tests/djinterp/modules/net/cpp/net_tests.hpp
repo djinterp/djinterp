@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][net]                                              net_tests.hpp
+* djinterp [net]                                                   net_tests.hpp
 *
 * djinterp net foundation C++ tests.
 *   Declarations for the tests of net/net.hpp: the vocabulary's agreement
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/cpp/net_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_NET_NET_TESTS_HPP
@@ -75,6 +75,12 @@ bool
 tests_net_url_endpoints();
 
 // the suite, over every file's tests, as DTest runs it
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_net_spec();
 

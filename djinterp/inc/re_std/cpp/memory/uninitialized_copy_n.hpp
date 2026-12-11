@@ -14,17 +14,31 @@
 * added in std C++11; re_std back-ports to C++98+ where pair is
 * available.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uninitialized_copy_n.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_UNINITIALIZED_COPY_N_HPP
 #define RE_STD_MEMORY_UNINITIALIZED_COPY_N_HPP 1
 
-// FLOOR, FOR NOW: below C++11 this header is empty rather than an error
+// floor, for now: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
 #include "../../config.hpp"  // RE_STD_* configuration
@@ -35,13 +49,13 @@
 #if RE_STD_HAS_HEADER_NEW
 
     // std
-    #include <cstddef>
-    #include <new>
+    #include <cstddef>  // size_t
+    #include <new>      // placement new
 
-    #include "re_std/cpp/memory/addressof.hpp"
-    #include "re_std/cpp/memory/destroy_at.hpp"
-    #include "re_std/cpp/memory/iter_value.hpp"
-    #include "re_std/cpp/utility/pair.hpp"
+    #include "./addressof.hpp"      // addressof
+    #include "./destroy_at.hpp"     // destroy_at
+    #include "./iter_value.hpp"     // iter_value
+    #include "../utility/pair.hpp"  // pair
 
 
 namespace re_std

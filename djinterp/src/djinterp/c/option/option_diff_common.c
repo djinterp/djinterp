@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][option]                                      option_diff_common.c
+* djinterp [option]                                         option_diff_common.c
 *
 * The difference algebra over option sets: the key-set delta, changed and
 * unchanged keys, the full difference with and without exemption, its
@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
@@ -27,6 +27,7 @@
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint64_t, UINT32_MAX
+
 
 // dj_internal_option_diff_sink
 //   struct: where an enumeration writes - keys or verdict entries, the
@@ -301,7 +302,7 @@ d_internal_option_diff_walk(
     {
         const struct dj_option* const base_option = &_base->options[i];
         const struct dj_option*       delta_option = NULL;
-        int32_t                      verdict      = D_OPTION_DIFF_REMOVED;
+        int32_t                       verdict      = D_OPTION_DIFF_REMOVED;
 
         if (d_option_set_find(_delta,
                               base_option->key,

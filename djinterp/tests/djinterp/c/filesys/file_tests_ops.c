@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][filesys]                                         file_tests_ops.c
+* djinterp [filesys]                                            file_tests_ops.c
 *
 *   XI. Operations (file_ops) - removing, moving, and duplicating whole files.
 * d_file_rename's overwrite flag is pinned in both directions: with it clear an

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                       net_tests_vocabulary.c
+* djinterp [net]                                          net_tests_vocabulary.c
 *
 * Tests of the net foundation's pure functions.
 *   Error phrases, result helpers, port and endpoint parsing and formatting,
@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_vocabulary.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./net_tests.h"  // corresponding header
 // std
@@ -19,10 +19,12 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_net_text
-  Spans a NUL-terminated literal.
-*/
+/**
+ * @brief Spans a NUL-terminated literal.
+ *
+ * @param[in] _text  the string.
+ * @return the span.
+ */
 static
 struct dj_pack_text
 d_tests_net_text(
@@ -34,10 +36,13 @@ d_tests_net_text(
     return text;
 }
 
-/*
-d_tests_net_text_is
-  Tells whether a span holds exactly the given literal.
-*/
+/**
+ * @brief Tells whether a span holds exactly the given literal.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_text_is(
@@ -53,10 +58,13 @@ d_tests_net_text_is(
                      length) == 0) );
 }
 
-/*
-d_tests_net_phrase_is
-  Tells whether an error's phrase is the given one.
-*/
+/**
+ * @brief Whether an error's phrase is the one expected.
+ *
+ * @param[in] _error     the error.
+ * @param[in] _expected  the phrase expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_net_phrase_is(
@@ -68,10 +76,12 @@ d_tests_net_phrase_is(
                    _expected) == 0);
 }
 
-/*
-d_tests_net_fill_host
-  Fills a buffer with `_length` copies of 'a' and a terminator.
-*/
+/**
+ * @brief Fills a buffer with `_length` copies of 'a' and a terminator.
+ *
+ * @param[out] _buffer  receives the 'a's, terminated.
+ * @param[in]  _length  how many 'a's.
+ */
 static
 void
 d_tests_net_fill_host(
@@ -173,17 +183,17 @@ d_tests_net_results(
     struct dj_test_suite* _suite
 )
 {
-    const char* const            TEST  = "dj_net_io_result";
-    const struct dj_net_io_result moved =
+    const char* const             TEST   = "dj_net_io_result";
+    const struct dj_net_io_result moved  =
         d_net_io_result_make(5u,
                              D_NET_OK);
-    const struct dj_net_io_result ended =
+    const struct dj_net_io_result ended  =
         d_net_io_result_make(0u,
                              D_NET_OK);
-    const struct dj_net_io_result torn  =
+    const struct dj_net_io_result torn   =
         d_net_io_result_make(3u,
                              D_NET_ERROR_CONNECTION_RESET);
-    bool                         result = true;
+    bool                          result = true;
 
     const bool ok  = ( (moved.count == 5u)         &&
                        (d_net_io_result_ok(moved)) &&
@@ -260,15 +270,15 @@ d_tests_net_ports(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const BAD[] =
+    static const char* const  BAD[]     =
     {
         "", "65536", "8a", "-1", " 80", "+80", "99999999999999999999"
     };
-    const char* const        TEST      = "dj_net_port";
+    const char* const         TEST      = "dj_net_port";
     const struct dj_pack_text null_text = { NULL, 3u };
     dj_net_port               port      = 7u;
-    bool                     refused   = true;
-    bool                     result    = true;
+    bool                      refused   = true;
+    bool                      result    = true;
 
     const bool parsed = ( (d_net_port_parse(d_tests_net_text("00080"),
                                             &port) == D_NET_OK) &&
@@ -315,12 +325,15 @@ d_tests_net_ports(
              (result) );
 }
 
-/*
-d_tests_net_endpoint_equality
-  The comparison half of d_tests_net_endpoint_records: a copy equals its
-original, NULL equals only NULL, and set_local refuses an empty path, then
-makes the copy a different endpoint.
-*/
+/**
+ * @brief The comparison half of d_tests_net_endpoint_records: a copy equals its
+ *        original, NULL equals only NULL, and set_local refuses an empty path,
+ *        then makes the copy a different endpoint.
+ *
+ * @param[in,out] _suite     the suite the checks are counted in.
+ * @param[in]     _endpoint  an endpoint to compare.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_net_endpoint_equality(
@@ -328,7 +341,7 @@ d_tests_net_endpoint_equality(
     const struct dj_net_endpoint* _endpoint
 )
 {
-    const char* const     TEST  = "d_net_endpoint_equal";
+    const char* const      TEST  = "d_net_endpoint_equal";
     struct dj_net_endpoint other = *_endpoint;
 
     const bool equal = ( (d_net_endpoint_equal(_endpoint,
@@ -370,10 +383,10 @@ d_tests_net_endpoint_records(
     struct dj_test_suite* _suite
 )
 {
-    const char* const        TEST     = "d_net_endpoint_set";
+    const char* const         TEST     = "d_net_endpoint_set";
     const struct dj_pack_text with_nul = { "a\0b", 3u };
     struct dj_net_endpoint    endpoint = { .port = 0u };
-    bool                     result   = true;
+    bool                      result   = true;
 
     // one byte more than an endpoint holds
     char too_long[D_NET_HOST_MAX + 2u] = { 0 };
@@ -445,9 +458,9 @@ d_tests_net_parse_records(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_parse";
+    const char* const      TEST     = "d_net_endpoint_parse";
     struct dj_net_endpoint endpoint = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     // an overlong host, a colon, a port digit
     char too_long[D_NET_HOST_MAX + 4u] = { 0 };
@@ -504,18 +517,18 @@ d_tests_net_endpoint_parse(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const BAD[] =
+    static const char* const  BAD[]    =
     {
         "", "example.com", "example.com:", ":80", "[::1]", "[::1]80",
         "[::1]:", "[]:80", "::1:80", "[::1", "h:0", "h:65536", "h:8x"
     };
-    const char* const        TEST     = "d_net_endpoint_parse_parts";
+    const char* const         TEST     = "d_net_endpoint_parse_parts";
     const struct dj_pack_text with_nul = { "a\0b:80", 6u };
     const struct dj_pack_text zoned    = d_tests_net_text("[fe80::1%e0]:443");
     struct dj_pack_text       host     = { NULL, 0u };
     dj_net_port               port     = 0u;
-    bool                     refused  = true;
-    bool                     result   = true;
+    bool                      refused  = true;
+    bool                      result   = true;
 
     const bool split = ( (d_net_endpoint_parse_parts(
                               d_tests_net_text("example.com:80"),
@@ -581,9 +594,9 @@ d_tests_net_format_edges(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_format";
+    const char* const      TEST     = "d_net_endpoint_format";
     struct dj_net_endpoint endpoint = { .port = 0u };
-    bool                  result   = true;
+    bool                   result   = true;
 
     // room for the longest text an endpoint formats to
     char text[D_NET_ENDPOINT_TEXT_MAX + 1u] = { 0 };
@@ -639,11 +652,11 @@ d_tests_net_endpoint_format(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST     = "d_net_endpoint_format";
+    const char* const      TEST     = "d_net_endpoint_format";
     struct dj_net_endpoint endpoint = { .port = 0u };
     struct dj_pack_text    back     = { NULL, 0u };
     dj_net_port            port     = 0u;
-    bool                  result   = true;
+    bool                   result   = true;
 
     // room for the longest text an endpoint formats to
     char text[D_NET_ENDPOINT_TEXT_MAX + 1u] = { 0 };

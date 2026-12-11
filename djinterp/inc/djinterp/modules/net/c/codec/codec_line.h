@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                                 codec_line.h
+* djinterp [net]                                                    codec_line.h
 *
 * Line framing for net's line-oriented protocols: POP3, SMTP, the STARTTLS
 * negotiations, FTP's replies and listings.
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/modules/net/c/codec/codec_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 
 /*
@@ -88,8 +88,8 @@ D_EXTERN_C_BEGIN
 struct dj_net_line
 {
     struct dj_pack_text text;  // the line; a CR before its LF is not in it
-    size_t             size;  // bytes from its start through its LF
-    bool               crlf;  // CR LF ended it, not a bare LF
+    size_t              size;  // bytes from its start through its LF
+    bool                crlf;  // CR LF ended it, not a bare LF
 };
 
 // 1.2    Finding and splitting
@@ -153,7 +153,7 @@ d_net_line_chomp(
 //==============================================================================
 // 2.  LINE SAFETY
 //==============================================================================
-// Text that is to become part of a line - a command's argument, a reply's
+// text that is to become part of a line - a command's argument, a reply's
 // text - must hold no byte that ends one, or a peer reads the rest as a
 // line of its own: the command injection every line protocol has to refuse.
 // A NUL cuts the text short wherever it meets a C string.
@@ -164,11 +164,25 @@ d_net_line_chomp(
 // a break and is not clean:
 //   has_break  whether the text holds a CR or an LF
 //   is_clean   whether it holds no CR, no LF, and no NUL
+/**
+ * @brief Whether a text holds a CR or an LF.
+ *
+ * @param[in] _text  the text.
+ * @return true if it holds one, or is NULL but claims characters; false
+ *         otherwise.
+ */
 bool
 d_net_line_has_break(
     struct dj_pack_text _text
 );
 
+/**
+ * @brief Whether a text holds no CR, no LF and no NUL.
+ *
+ * @param[in] _text  the text.
+ * @return true if it holds none; false otherwise, and for a span that is NULL
+ *         but claims characters.
+ */
 bool
 d_net_line_is_clean(
     struct dj_pack_text _text
@@ -178,7 +192,7 @@ d_net_line_is_clean(
 //==============================================================================
 // 3.  LINE BUFFER
 //==============================================================================
-// The bytes a module has read from a stream and not yet consumed, kept in
+// the bytes a module has read from a stream and not yet consumed, kept in
 // storage the module owns, and the lines among them. The buffer holds offsets
 // only - the storage is passed to every call that reads or writes it - so a
 // structure holding both may be copied or moved.
@@ -286,23 +300,50 @@ d_net_line_buffer_room(
 // put in the room, no more than it gave; `held` is the bytes not consumed,
 // borrowing the storage, and `pending` their count; `consume` drops the
 // first `_count` of them, no more than are held; `clear` drops them all.
+/**
+ * @brief Adds the bytes a read put in the room.
+ *
+ * @param[in,out] _buffer  the buffer; NULL is ignored.
+ * @param[in]     _count   how many the read gave, no more than the room; a
+ *                         count past it is held to it.
+ */
 void
 d_net_line_buffer_commit(
     struct dj_net_line_buffer* _buffer,
     size_t                     _count
 );
 
+/**
+ * @brief Gives the bytes held and not yet consumed.
+ *
+ * @param[in] _buffer   the buffer.
+ * @param[in] _storage  its storage, which the span borrows.
+ * @return the span of held bytes, valid until the buffer next changes; empty
+ *         for a NULL argument.
+ */
 struct dj_pack_text
 d_net_line_buffer_held(
     const struct dj_net_line_buffer* _buffer,
     const char*                      _storage
 );
 
+/**
+ * @brief Counts the bytes held and not yet consumed.
+ *
+ * @param[in] _buffer  the buffer.
+ * @return the count, as d_net_line_buffer_held() spans it; 0 for a NULL buffer.
+ */
 size_t
 d_net_line_buffer_pending(
     const struct dj_net_line_buffer* _buffer
 );
 
+/**
+ * @brief Drops the first bytes held.
+ *
+ * @param[in,out] _buffer  the buffer; NULL is ignored.
+ * @param[in]     _count   how many, no more than are held.
+ */
 void
 d_net_line_buffer_consume(
     struct dj_net_line_buffer* _buffer,

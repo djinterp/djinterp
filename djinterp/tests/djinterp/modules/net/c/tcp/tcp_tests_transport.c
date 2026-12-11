@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                        tcp_tests_transport.c
+* djinterp [net]                                           tcp_tests_transport.c
 *
 * Tests of TCP connections and listeners, one thread each.
 *   Everything here fits in one thread: a connect completes into the
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_transport.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -20,12 +20,13 @@
 #include <string.h>  // memset, strcmp, strlen
 
 
-/*
-d_tests_tcp_init_forgets
-  Whether the three inits overwrite records holding other values throughout:
-options come out as the defaults, and a connection and a listener closed,
-with nothing recorded.
-*/
+/**
+ * @brief Whether the three inits overwrite records holding other values
+ *        throughout: options come out as the defaults, and a connection and a
+ *        listener closed, with nothing recorded.
+ *
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_init_forgets(void)
@@ -102,9 +103,9 @@ d_tests_tcp_options(
     struct dj_test_suite* _suite
 )
 {
-    const char* const    TEST    = "d_tcp_options_init";
+    const char* const     TEST    = "d_tcp_options_init";
     struct dj_tcp_options options = { .connect_timeout_ms = 5 };
-    bool                 result  = true;
+    bool                  result  = true;
 
     d_tcp_options_init(&options);
     d_tcp_options_init(NULL);
@@ -146,12 +147,12 @@ d_tests_tcp_closed(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "closed connections";
+    const char* const        TEST       = "closed connections";
     struct dj_tcp_connection connection = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   endpoint   = { .port = 0u };
-    char                    byte       = 'x';
-    bool                    result     = true;
+    char                     byte       = 'x';
+    bool                     result     = true;
 
     d_tcp_connection_init(&connection);
     d_tcp_listener_init(&listener);
@@ -162,6 +163,7 @@ d_tests_tcp_closed(
     const struct dj_net_io_result put = d_tcp_connection_write(&connection,
                                                                &byte,
                                                                1u);
+
     const bool closed = ( (!d_tcp_connection_is_open(&connection))       &&
                           (d_tcp_connection_native(&connection) ==
                            D_TCP_SOCKET_INVALID)                         &&
@@ -202,11 +204,15 @@ d_tests_tcp_closed(
     return result;
 }
 
-/*
-d_tests_tcp_refuses_udp
-  Whether connect and listen refuse an endpoint turned UDP, and adopt
-refuses no socket, leaving the connection closed.
-*/
+/**
+ * @brief Whether connect and listen refuse an endpoint turned UDP, and adopt
+ *        refuses no socket, leaving the connection closed.
+ *
+ * @param[in,out] _connection  the connection.
+ * @param[in,out] _listener    the listener.
+ * @param[in,out] _endpoint    an endpoint; turned UDP.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_refuses_udp(
@@ -243,11 +249,11 @@ d_tests_tcp_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "argument refusals";
+    const char* const        TEST       = "argument refusals";
     struct dj_tcp_connection connection = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   endpoint   = { .port = 0u };
-    bool                    result     = true;
+    bool                     result     = true;
 
     d_tcp_listener_init(&listener);
 
@@ -288,7 +294,8 @@ d_tests_tcp_refusals(
                                              &listener,
                                              &endpoint);
 
-    result = D_TESTS_NET_ASSERT((prepared) && (nulls),
+    result = D_TESTS_NET_ASSERT(( (prepared) &&
+                                  (nulls) ),
                                 TEST,
                                 "NULL arguments are refused",
                                 _suite) && result;
@@ -313,13 +320,13 @@ d_tests_tcp_loopback(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "loopback connections";
+    const char* const        TEST   = "loopback connections";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_net_endpoint   bound  = { .port = 0u };
     struct dj_net_endpoint   remote = { .port = 0u };
     struct dj_net_endpoint   local  = { .port = 0u };
     struct dj_net_endpoint   peer   = { .port = 0u };
-    bool                    result = true;
+    bool                     result = true;
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
@@ -375,10 +382,10 @@ d_tests_tcp_half_close(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "half-closed connections";
+    const char* const        TEST   = "half-closed connections";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
-    char                    byte   = 'x';
-    bool                    result = true;
+    char                     byte   = 'x';
+    bool                     result = true;
 
     const bool opened = ( (d_tests_tcp_pair_open(&pair,
                                                  NULL)) &&
@@ -428,12 +435,12 @@ d_tests_tcp_net_view(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "the dj_net_connection view";
+    const char* const        TEST   = "the dj_net_connection view";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_net_endpoint   direct = { .port = 0u };
     struct dj_net_endpoint   viewed = { .port = 0u };
-    char                    byte   = 'x';
-    bool                    result = true;
+    char                     byte   = 'x';
+    bool                     result = true;
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
@@ -485,12 +492,12 @@ d_tests_tcp_refused(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "refused connections";
+    const char* const        TEST       = "refused connections";
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_connection connection = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   where      = { .port = 0u };
     struct dj_tcp_options    timed      = { .connect_timeout_ms = 0 };
-    bool                    result     = true;
+    bool                     result     = true;
 
     d_tcp_listener_init(&listener);
     d_tcp_options_init(&timed);
@@ -550,58 +557,60 @@ d_tests_tcp_names(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST     = "resolved names";
-    const char* const       UNKNOWN  = "djinterp-no-such-host.invalid";
+    const char* const        TEST     = "resolved names";
+    const char* const        UNKNOWN  = "djinterp-no-such-host.invalid";
     struct dj_tests_tcp_pair pair     = { .client = { .socket = -1 } };
     struct dj_net_endpoint   anywhere = { .port = 0u };
     struct dj_net_endpoint   named    = { .port = 0u };
-    bool                    result   = true;
+    bool                     result   = true;
 
     d_tcp_listener_init(&pair.listener);
     d_tcp_connection_init(&pair.client);
     d_tcp_connection_init(&pair.server);
 
-    const bool bound = ( (d_tests_tcp_endpoint(&anywhere,
-                                               "",
-                                               0u))       &&
-                         (d_tcp_listen(&pair.listener,
-                                       &anywhere,
-                                       NULL) == D_NET_OK) &&
-                         (d_tcp_listener_local_endpoint(&pair.listener,
-                                                        &anywhere)) );
-    const bool by_name = ( (bound)                               &&
-                           (d_tests_tcp_endpoint(&named,
-                                                 "localhost",
-                                                 anywhere.port)) &&
-                           (d_tcp_connect(&pair.client,
-                                          &named,
-                                          NULL) == D_NET_OK)     &&
-                           (d_tcp_accept(&pair.listener,
-                                         &pair.server) ==
-                            D_NET_OK) );
-    const bool by_empty = ( (bound)                               &&
-                            (d_tests_tcp_endpoint(&named,
-                                                  "",
-                                                  anywhere.port)) &&
-                            (d_tcp_connect(&pair.client,
-                                           &named,
-                                           NULL) == D_NET_OK) );
-    const bool              named_unknown =
+    const bool bound         = ( (d_tests_tcp_endpoint(&anywhere,
+                                                       "",
+                                                       0u))       &&
+                                 (d_tcp_listen(&pair.listener,
+                                               &anywhere,
+                                               NULL) == D_NET_OK) &&
+                                 (d_tcp_listener_local_endpoint(&pair.listener,
+                                                                &anywhere)) );
+    const bool by_name       = ( (bound)                               &&
+                                 (d_tests_tcp_endpoint(&named,
+                                                       "localhost",
+                                                       anywhere.port)) &&
+                                 (d_tcp_connect(&pair.client,
+                                                &named,
+                                                NULL) == D_NET_OK)     &&
+                                 (d_tcp_accept(&pair.listener,
+                                               &pair.server) ==
+                                  D_NET_OK) );
+    const bool by_empty      = ( (bound)                               &&
+                                 (d_tests_tcp_endpoint(&named,
+                                                       "",
+                                                       anywhere.port)) &&
+                                 (d_tcp_connect(&pair.client,
+                                                &named,
+                                                NULL) == D_NET_OK) );
+    const bool named_unknown =
         d_tests_tcp_endpoint(&named,
                              UNKNOWN,
                              80u);
-    const enum dj_net_error unresolved    =
+
+    const enum dj_net_error unresolved =
         (named_unknown) ? d_tcp_connect(&pair.server,
                                         &named,
                                         NULL)
                         : D_NET_OK;
-    const bool              unknown       =
+    const bool              unknown    =
         ( (named_unknown)            &&
           (unresolved != D_NET_OK)   &&
           (!d_tcp_connection_is_open(&pair.server)) );
 
     d_tests_tcp_pair_close(&pair);
-    result = D_TESTS_NET_ASSERT((by_name) && (by_empty),
+    result = D_TESTS_NET_ASSERT(( (by_name) &&
+                                  (by_empty) ),
                                 TEST,
                                 "localhost and the empty host connect",
                                 _suite) && result;
@@ -644,39 +653,39 @@ d_tests_tcp_adopt(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "adopt and release";
+    const char* const        TEST    = "adopt and release";
     struct dj_tests_tcp_pair pair    = { .client = { .socket = -1 } };
     struct dj_tcp_connection adopted = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   remote  = { .port = 0u };
     struct dj_net_endpoint   bound   = { .port = 0u };
-    bool                    result  = true;
+    bool                     result  = true;
 
-    const bool         opened   = d_tests_tcp_pair_open(&pair,
-                                                        NULL);
+    const bool          opened   = d_tests_tcp_pair_open(&pair,
+                                                         NULL);
     const dj_tcp_socket released = d_tcp_connection_release(&pair.client);
-    const bool         handed   = ( (opened)                           &&
-                                    (released != D_TCP_SOCKET_INVALID) &&
-                                    (!d_tcp_connection_is_open(
-                                          &pair.client))               &&
-                                    (!d_tests_tcp_descriptor_closed(
-                                          released)) );
-    const bool         working  = ( (handed)                       &&
-                                    (d_tcp_connection_adopt(
-                                         &adopted,
-                                         released,
-                                         D_NET_PROTOCOL_TCP) ==
-                                     D_NET_OK)                     &&
-                                    (d_tcp_connection_remote_endpoint(
-                                         &adopted,
-                                         &remote))                 &&
-                                    (d_tcp_listener_local_endpoint(
-                                         &pair.listener,
-                                         &bound))                  &&
-                                    (d_net_endpoint_equal(&remote,
-                                                          &bound)) &&
-                                    (d_tests_tcp_exchange(&adopted,
-                                                          &pair.server,
-                                                          "adopted")) );
+    const bool          handed   = ( (opened)                           &&
+                                     (released != D_TCP_SOCKET_INVALID) &&
+                                     (!d_tcp_connection_is_open(
+                                           &pair.client))               &&
+                                     (!d_tests_tcp_descriptor_closed(
+                                           released)) );
+    const bool          working  = ( (handed)                       &&
+                                     (d_tcp_connection_adopt(
+                                          &adopted,
+                                          released,
+                                          D_NET_PROTOCOL_TCP) ==
+                                      D_NET_OK)                     &&
+                                     (d_tcp_connection_remote_endpoint(
+                                          &adopted,
+                                          &remote))                 &&
+                                     (d_tcp_listener_local_endpoint(
+                                          &pair.listener,
+                                          &bound))                  &&
+                                     (d_net_endpoint_equal(&remote,
+                                                           &bound)) &&
+                                     (d_tests_tcp_exchange(&adopted,
+                                                           &pair.server,
+                                                           "adopted")) );
     const dj_tcp_socket refused  = d_tcp_connection_release(&pair.server);
 
     result = D_TESTS_NET_ASSERT(working,
@@ -710,11 +719,11 @@ d_tests_tcp_adopt_udp(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST    = "adopting as UDP";
+    const char* const        TEST    = "adopting as UDP";
     struct dj_tests_tcp_pair pair    = { .client = { .socket = -1 } };
     struct dj_tcp_connection adopted = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   remote  = { .port = 0u };
-    bool                    result  = true;
+    bool                     result  = true;
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
@@ -752,10 +761,10 @@ d_tests_tcp_would_block(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "non-blocking reads";
+    const char* const        TEST   = "non-blocking reads";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
-    char                    byte   = '\0';
-    bool                    result = true;
+    char                     byte   = '\0';
+    bool                     result = true;
 
     const bool opened = d_tests_tcp_pair_open(&pair,
                                               NULL);
@@ -766,10 +775,10 @@ d_tests_tcp_would_block(
     const struct dj_net_io_result empty = d_tcp_connection_read(&pair.server,
                                                                 &byte,
                                                                 1u);
-    const bool                   limit = ( (set) &&
-                                           (d_tcp_connection_set_timeout(
-                                                &pair.server,
-                                                100) == D_NET_OK) );
+    const bool                    limit = ( (set) &&
+                                            (d_tcp_connection_set_timeout(
+                                                 &pair.server,
+                                                 100) == D_NET_OK) );
     const struct dj_net_io_result still = d_tcp_connection_read(&pair.server,
                                                                 &byte,
                                                                 1u);
@@ -806,12 +815,14 @@ d_tests_tcp_would_block(
     return result;
 }
 
-/*
-d_tests_tcp_nagle_at
-  Whether both ends of a pair opened with `_no_delay` have Nagle's
-algorithm off exactly when it was asked: the client's by connect, the
-server's by accept.
-*/
+/**
+ * @brief Whether both ends of a pair opened with `_no_delay` have Nagle's
+ *        algorithm off exactly when it was asked: the client's by connect, the
+ *        server's by accept.
+ *
+ * @param[in] _no_delay  whether TCP_NODELAY is asked.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_nagle_at(
@@ -820,8 +831,8 @@ d_tests_tcp_nagle_at(
 {
     struct dj_tests_tcp_pair pair    = { .listener.socket = 0 };
     struct dj_tcp_options    options = { .connect_timeout_ms = 0 };
-    bool                    client  = !_no_delay;
-    bool                    server  = !_no_delay;
+    bool                     client  = !_no_delay;
+    bool                     server  = !_no_delay;
 
     d_tcp_options_init(&options);
     options.no_delay = _no_delay;
@@ -875,12 +886,12 @@ d_tests_tcp_native(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "native errors and sockets";
+    const char* const        TEST   = "native errors and sockets";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
-    bool                    result = true;
+    bool                     result = true;
 
     const struct dj_tests_tcp_codes codes  = d_tests_tcp_native_codes();
-    const bool                     mapped =
+    const bool                      mapped =
         ( (d_tcp_error_from_native(0) ==
            D_NET_OK)                                    &&
           (d_tcp_error_from_native(codes.would_block) ==
@@ -889,14 +900,14 @@ d_tests_tcp_native(
            D_NET_ERROR_CONNECTION_REFUSED)              &&
           (d_tcp_error_from_native(codes.reset) ==
            D_NET_ERROR_CONNECTION_RESET) );
-    const bool         opened = d_tests_tcp_pair_open(&pair,
-                                                      NULL);
-    const dj_tcp_socket copy   =
+    const bool                      opened = d_tests_tcp_pair_open(&pair,
+                                                                   NULL);
+    const dj_tcp_socket             copy   =
         (opened)
             ? d_tests_tcp_inheritable(d_tcp_connection_native(&pair.client))
             : D_TCP_SOCKET_INVALID;
-    const bool         plain  = ( (copy != D_TCP_SOCKET_INVALID) &&
-                                  (d_tests_tcp_inherited(copy)) );
+    const bool                      plain  = ( (copy != D_TCP_SOCKET_INVALID) &&
+                                               (d_tests_tcp_inherited(copy)) );
 
     d_tcp_socket_cloexec(copy);
     d_tcp_socket_no_sigpipe(copy);
@@ -935,7 +946,7 @@ d_tests_tcp_listener_errors(
     struct dj_test_suite* _suite
 )
 {
-    const char* const     TEST   = "listener errors";
+    const char* const      TEST   = "listener errors";
     struct dj_tcp_listener first  = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_listener second = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint where  = { .port = 0u };
@@ -943,7 +954,7 @@ d_tests_tcp_listener_errors(
     struct dj_tcp_options  strict = { .connect_timeout_ms = 0 };
     struct dj_tcp_listener other  = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint absent = { .port = 0u };
-    bool                  result = true;
+    bool                   result = true;
 
     d_tcp_listener_init(&first);
     d_tcp_listener_init(&second);
@@ -1008,11 +1019,15 @@ d_tests_tcp_listener_errors(
     return result;
 }
 
-/*
-d_tests_tcp_unix_refused
-  Without unix-domain support: listen and connect both refuse a unix-domain
-endpoint as UNSUPPORTED, as tcp.h says, leaving no path behind.
-*/
+/**
+ * @brief Without unix-domain support: listen and connect both refuse a
+ *        unix-domain endpoint as UNSUPPORTED, as tcp.h says, leaving no path
+ *        behind.
+ *
+ * @param[in]     _test   the test's name, for its report.
+ * @param[in,out] _suite  the suite the checks are counted in.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_tcp_unix_refused(
@@ -1023,20 +1038,21 @@ d_tests_tcp_unix_refused(
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_connection connection = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   where      = { .port = 0u };
-    char                    path[256]  = { 0 };
+    char                     path[256]  = { 0 };
 
     d_tcp_listener_init(&listener);
     d_tcp_connection_init(&connection);
 
-    const bool               made  = d_tests_tcp_unix_path(path,
-                                                           sizeof(path),
-                                                           "refused");
+    const bool                made  = d_tests_tcp_unix_path(path,
+                                                            sizeof(path),
+                                                            "refused");
     const struct dj_pack_text text  = { path,
                                        (made) ? strlen(path) : 0u };
-    const bool               named = ( (made) &&
-                                       (d_net_endpoint_set_local(&where,
-                                                                 text) ==
-                                        D_NET_OK) );
+    const bool                named = ( (made) &&
+                                        (d_net_endpoint_set_local(&where,
+                                                                  text) ==
+                                         D_NET_OK) );
+
     const bool refused = ( (named)                                       &&
                            (d_tcp_listen(&listener,
                                          &where,
@@ -1072,11 +1088,11 @@ d_tests_tcp_unix(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST   = "unix-domain connections";
+    const char* const        TEST   = "unix-domain connections";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
     struct dj_net_endpoint   where  = { .port = 0u };
     struct dj_net_endpoint   peer   = { .port = 0u };
-    bool                    result = true;
+    bool                     result = true;
 
     // without unix-domain support, both ends refuse such an endpoint
     if (!D_ENV_TCP_HAS_UNIX)
@@ -1140,11 +1156,13 @@ d_tests_tcp_unix(
     return result;
 }
 
-/*
-d_tests_tcp_make_stale
-  Leaves an ordinary file at a path, as a crashed listener would leave its
-socket file.
-*/
+/**
+ * @brief Leaves an ordinary file at a path, as a crashed listener would leave
+ *        its socket file.
+ *
+ * @param[in] _path  the path.
+ * @return true when left; false otherwise.
+ */
 static
 bool
 d_tests_tcp_make_stale(
@@ -1163,11 +1181,15 @@ d_tests_tcp_make_stale(
     return (fclose(stale) == 0);
 }
 
-/*
-d_tests_tcp_refuses_path
-  Whether listen and connect both refuse a unix-domain path, as address
-problems rather than system errors.
-*/
+/**
+ * @brief Whether listen and connect both refuse a unix-domain path, as address
+ *        problems rather than system errors.
+ *
+ * @param[in,out] _listener    the listener.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _path        the path.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_tcp_refuses_path(
@@ -1203,11 +1225,11 @@ d_tests_tcp_unix_paths(
     struct dj_test_suite* _suite
 )
 {
-    const char* const       TEST       = "unix-domain paths";
+    const char* const        TEST       = "unix-domain paths";
     struct dj_tcp_listener   listener   = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_tcp_connection connection = { .socket = D_TCP_SOCKET_INVALID };
     struct dj_net_endpoint   where      = { .port = 0u };
-    bool                    result     = true;
+    bool                     result     = true;
 
     // without unix-domain support, both ends refuse such an endpoint
     if (!D_ENV_TCP_HAS_UNIX)
@@ -1250,7 +1272,8 @@ d_tests_tcp_unix_paths(
                                                   &connection,
                                                   long_path);
 
-    result = D_TESTS_NET_ASSERT((replaced) && (missing),
+    result = D_TESTS_NET_ASSERT(( (replaced) &&
+                                  (missing) ),
                                 TEST,
                                 "a stale file is replaced; absence fails",
                                 _suite) && result;

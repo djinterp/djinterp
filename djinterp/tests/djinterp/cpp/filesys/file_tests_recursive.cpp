@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][filesys]                               file_tests_recursive.cpp
+* djinterp [filesys]                                    file_tests_recursive.cpp
 *
 *   X. Recursion (file_recursive.hpp) - walking a tree and removing one. Pure
 * composition over directory, status and the operations, so what is tested here

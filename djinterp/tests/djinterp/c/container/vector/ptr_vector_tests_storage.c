@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                             ptr_vector_tests_storage.c
+* djinterp [container]                                ptr_vector_tests_storage.c
 *
 *   Unit tests for `ptr_vector.h` without storage: a pointer vector made with a
 * capacity of 0 has no storage until it grows, and answers every call as an

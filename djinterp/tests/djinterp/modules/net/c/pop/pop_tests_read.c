@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                             pop_tests_read.c
+* djinterp [net]                                                pop_tests_read.c
 *
 * Tests of the POP3 kernel's reader over a net.h connection, and of a client
 * and a server talking through it.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./pop_tests.h"  // the suite
 // djinterp
@@ -32,10 +32,15 @@ static const char CONVERSATION[] =
     ".\r\n"
     "+OK next\r\n";
 
-/*
-d_tests_pop_line_is
-  Reads one line and checks its status, and its text when it has one.
-*/
+/**
+ * @brief Reads one line and checks its status, and its text when it has one.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @param[in]     _status      the status expected.
+ * @param[in]     _text        the text expected; NULL for none.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_pop_line_is(
@@ -56,11 +61,13 @@ d_tests_pop_line_is(
                                     _text)) ) );
 }
 
-/*
-d_tests_pop_converse
-  Reads CONVERSATION from a memory stream cutting every read to `_chunk`
-bytes, 0 for none, and then the end of the stream.
-*/
+/**
+ * @brief Reads CONVERSATION from a memory stream cutting every read to `_chunk`
+ *        bytes, 0 for none, and then the end of the stream.
+ *
+ * @param[in] _chunk  the most a read gives; 0 for no limit.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_converse(
@@ -141,12 +148,15 @@ d_tests_pop_read_pieces(
                               _suite);
 }
 
-/*
-d_tests_pop_body_ends
-  Whether a status line and then the body `_body`, its terminator the
-stream's last byte, read a byte at a time, give the body whole and end
-cleanly on that byte.
-*/
+/**
+ * @brief Whether a status line and then the body `_body`, its terminator the
+ *        stream's last byte, read a byte at a time, give the body whole and end
+ *        cleanly on that byte.
+ *
+ * @param[in] _stream  the status line and body.
+ * @param[in] _body    the body expected.
+ * @return true if so; false otherwise.
+ */
 static
 bool
 d_tests_pop_body_ends(
@@ -182,13 +192,14 @@ d_tests_pop_body_ends(
                                      _body)) );
 }
 
-/*
-d_tests_pop_body_at_end
-  The last part of d_tests_pop_read_body: a body whose terminator is the
-stream's last byte, arriving a byte at a time, ends cleanly on that byte,
-whether that byte is the first of a read the reader had to make with
-nothing held, or follows one already held.
-*/
+/**
+ * @brief The last part of d_tests_pop_read_body: a body whose terminator is the
+ *        stream's last byte, arriving a byte at a time, ends cleanly on that
+ *        byte, whether that byte is the first of a read the reader had to make
+ *        with nothing held, or follows one already held.
+ *
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_body_at_end(void)
@@ -214,7 +225,8 @@ d_tests_pop_read_body(
     struct dj_test_suite* _suite
 )
 {
-    static char                long_line[D_POP_LINE_CAPACITY + 64] = { 0 };
+    static char long_line[D_POP_LINE_CAPACITY + 64] = { 0 };
+
     struct dj_net_memory        cut     = { .input_size = 0u };
     struct dj_net_memory        longer  = { .input_size = 0u };
     struct dj_pop_reader        reader  = { .strict = 1 };
@@ -222,7 +234,7 @@ d_tests_pop_read_body(
     struct dj_tests_pop_capture body    = { .length = 0u };
     const struct dj_pack_sink   none    = { NULL,
                                            NULL };
-    bool                       result  = true;
+    bool                        result  = true;
 
     d_net_memory_init(&cut,
                       "+OK\r\nab\r\nc",
@@ -295,13 +307,13 @@ d_tests_pop_read_strict(
     struct dj_test_suite* _suite
 )
 {
-    static const char        LINES[]  = "+OK one\n+OK two\r\n";
-    struct dj_net_memory      lenient  = { .input_size = 0u };
-    struct dj_net_memory      strict   = { .input_size = 0u };
-    struct dj_pop_reader      reader   = { .strict = 0 };
-    const struct dj_pack_sink none     = { NULL,
-                                          NULL };
-    bool                     result   = true;
+    static const char         LINES[] = "+OK one\n+OK two\r\n";
+    struct dj_net_memory      lenient = { .input_size = 0u };
+    struct dj_net_memory      strict  = { .input_size = 0u };
+    struct dj_pop_reader      reader  = { .strict = 0 };
+    const struct dj_pack_sink none    = { NULL,
+                                         NULL };
+    bool                      result  = true;
 
     d_net_memory_init(&lenient,
                       LINES,
@@ -347,11 +359,15 @@ d_tests_pop_read_strict(
     return result;
 }
 
-/*
-d_tests_pop_stalled_body
-  The body half of d_tests_pop_read_stalls: a body read stalls between
-the peer's writes, and the same decoder resumes it.
-*/
+/**
+ * @brief The body half of d_tests_pop_read_stalls: a body read stalls between
+ *        the peer's writes, and the same decoder resumes it.
+ *
+ * @param[in,out] _reader  the reader.
+ * @param[in,out] _server  the peer's end.
+ * @param[in,out] _client  the reader's end.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_stalled_body(
@@ -405,11 +421,11 @@ d_tests_pop_read_stalls(
     struct dj_test_suite* _suite
 )
 {
-    struct dj_net_pipe   pipe      = { .rings[0].size = 0u };
-    unsigned char       to_b[64]  = { 0 };
-    unsigned char       to_a[64]  = { 0 };
-    struct dj_pop_reader reader    = { .strict = 1 };
-    bool                result    = true;
+    struct dj_net_pipe   pipe     = { .rings[0].size = 0u };
+    unsigned char        to_b[64] = { 0 };
+    unsigned char        to_a[64] = { 0 };
+    struct dj_pop_reader reader   = { .strict = 1 };
+    bool                 result   = true;
 
     (void)d_net_pipe_init(&pipe,
                           to_b,
@@ -509,7 +525,7 @@ d_tests_pop_read_failures(
 {
     struct dj_tests_pop_script script = { .count = 0u };
     struct dj_pop_reader       reader = { .strict = 1 };
-    bool                      result = true;
+    bool                       result = true;
 
     d_tests_pop_script_init(&script,
                             FAILURES,
@@ -566,12 +582,15 @@ d_tests_pop_read_failures(
     return result;
 }
 
-/*
-d_tests_pop_read_nulls
-  The NULL half of d_tests_pop_read_refusals, over a reader holding a
-whole line: each call is refused before the buffer is looked at, so the line
-stays buffered and the connection unread.
-*/
+/**
+ * @brief The NULL half of d_tests_pop_read_refusals, over a reader holding a
+ *        whole line: each call is refused before the buffer is looked at, so
+ *        the line stays buffered and the connection unread.
+ *
+ * @param[in,out] _reader      the reader.
+ * @param[in,out] _connection  the connection.
+ * @return true when every check held; false otherwise.
+ */
 static
 bool
 d_tests_pop_read_nulls(
@@ -637,7 +656,7 @@ d_tests_pop_read_refusals(
     struct dj_pop_reader      reader = { .strict = 1 };
     const struct dj_pack_sink none   = { NULL,
                                         NULL };
-    bool                     result = true;
+    bool                      result = true;
 
     d_net_memory_init(&memory,
                       "+OK\r\n-ERR\r\n",

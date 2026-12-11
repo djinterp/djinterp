@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][functional]                                       test_sequence.c
+* djinterp [functional]                                          test_sequence.c
 *
 *   Conformance for the tier 1 sequence operations: reverse, sorted, zip,
 * flat_map, slice, distinct, the searches and the transducer stages. A

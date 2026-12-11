@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][meta]                                          type_info_common.h
+* djinterp [meta]                                             type_info_common.h
 *
 *   The type-information definitions the C and C++ faces share: the base bit
 * layout, the X-macro tables, the constant IDs, the macros that build, modify
@@ -366,6 +366,7 @@ TABLE OF CONTENTS
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
                                                 // uint64_t, UINT32_MAX,
                                                 // UINT64_MAX, SIZE_MAX
+
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98

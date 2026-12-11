@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                             desc_session_tests_object.cpp
+* djinterp [desc]                                  desc_session_tests_object.cpp
 *
 *   desc's C++ hierarchy and typed views, tested: one root, each class known
 * by its DMeta and cast by it; a language's hooks overridden in C++ and called

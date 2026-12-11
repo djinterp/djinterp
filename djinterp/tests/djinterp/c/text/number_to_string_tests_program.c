@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                            number_to_string_tests_program.c
+* djinterp [text]                               number_to_string_tests_program.c
 *
 * The number_to_string suite's program and la_large blocks: each module's
 * knob, its D_NTS_*_FLAGS_PROGRAM and the program's flags, and Latin's five

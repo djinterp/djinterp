@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                     dlex.c
+* djinterp [tools]                                                        dlex.c
 *
 *   Definitions for the non-inline declarations in dlex.h.
 *     The scanner keeps one bit of history: whether the previous token can end
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -55,7 +55,7 @@ struct dj_awk_lexer
 };
 
 // 1.1.2
-// d_internal_keyword
+// dj_internal_keyword
 //   struct: one reserved word and the kind it produces.
 struct dj_internal_keyword
 {
@@ -102,20 +102,17 @@ static const char* const g_builtins[] =
 // 2.  SCRATCH AND CURSOR
 //==============================================================================
 
-/*
-d_internal_reserve
-  Ensures the scratch buffer can hold a token of a given length.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _needed: the number of bytes required, excluding the terminator.
-Return:
-  A boolean value corresponding to either:
-  - true, if the buffer is large enough, or
-  - false, otherwise.
-*/
+/**
+ * @brief Ensures the scratch buffer can hold a token of a given length.
+ *
+ * @param[in,out] _lexer   the scanner.
+ * @param[in]     _needed  the number of bytes required, excluding the
+ *                         terminator.
+ * @return true if the buffer is large enough; false otherwise.
+ */
 static
-bool d_internal_reserve(
+bool
+d_internal_reserve(
     struct dj_awk_lexer* _lexer,
     size_t               _needed
 )
@@ -132,7 +129,8 @@ bool d_internal_reserve(
             capacity *= 2u;
         }
 
-        char* grown = realloc(_lexer->scratch, capacity);
+        char* grown = realloc(_lexer->scratch,
+                              capacity);
 
         // report the failure rather than truncating the token
         if (!grown)
@@ -147,34 +145,34 @@ bool d_internal_reserve(
     return true;
 }
 
-/*
-d_internal_fail
-  Records a diagnostic and stops the scan.
-
-Parameter(s):
-  _lexer:      the scanner.
-  _kind:       what stopped it, an enum dj_awk_lex_error.
-  _incomplete: whether the text ran out first, so that more text could
-               have let the scan go on.
-  _message:    the text of the diagnostic.
-Return:
-  none.
-*/
+/**
+ * @brief Records a diagnostic and stops the scan.
+ *
+ * @param[in,out] _lexer       the scanner.
+ * @param[in]     _kind        what stopped it, an enum dj_awk_lex_error.
+ * @param[in]     _incomplete  whether the text ran out first, so that more text
+ *                             could have let the scan go on.
+ * @param[in]     _message     the text of the diagnostic.
+ */
 static
-void d_internal_fail(
+void
+d_internal_fail(
     struct dj_awk_lexer* _lexer,
     int                  _kind,
     bool                 _incomplete,
     const char*          _message
 )
 {
-    // The message is stored raw.  Position and origin are added by whoever
+    // the message is stored raw.  Position and origin are added by whoever
     // reports it, so a scanner diagnostic and a parser diagnostic come out in
     // one format instead of the parser wrapping an already-formatted string
     // with a position it has not reached yet.
     if (_lexer->error[0] == '\0')
     {
-        snprintf(_lexer->error, sizeof(_lexer->error), "%s", _message);
+        snprintf(_lexer->error,
+                 sizeof(_lexer->error),
+                 "%s",
+                 _message);
         _lexer->error_line       = _lexer->line;
         _lexer->error_column     = _lexer->column;
         _lexer->error_kind       = _kind;
@@ -184,18 +182,16 @@ void d_internal_fail(
     return;
 }
 
-/*
-d_internal_peek
-  Returns the byte at an offset from the cursor without consuming it.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _ahead:  how far past the cursor to look.
-Return:
-  The byte, or -1 past the end of the source.
-*/
+/**
+ * @brief Returns the byte at an offset from the cursor without consuming it.
+ *
+ * @param[in] _lexer  the scanner.
+ * @param[in] _ahead  how far past the cursor to look.
+ * @return The byte, or -1 past the end of the source.
+ */
 static
-int d_internal_peek(
+int
+d_internal_peek(
     const struct dj_awk_lexer* _lexer,
     size_t                     _ahead
 )
@@ -207,21 +203,20 @@ int d_internal_peek(
          : -1;
 }
 
-/*
-d_internal_advance
-  Consumes one byte, maintaining the line and column counters.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The byte consumed, or -1 past the end of the source.
-*/
+/**
+ * @brief Consumes one byte, maintaining the line and column counters.
+ *
+ * @param[in,out] _lexer  the scanner.
+ * @return The byte consumed, or -1 past the end of the source.
+ */
 static
-int d_internal_advance(
+int
+d_internal_advance(
     struct dj_awk_lexer* _lexer
 )
 {
-    const int byte = d_internal_peek(_lexer, 0);
+    const int byte = d_internal_peek(_lexer,
+                                     0);
 
     // there is nothing to consume past the end
     if (byte < 0)
@@ -245,26 +240,26 @@ int d_internal_advance(
     return byte;
 }
 
-/*
-d_internal_line_break
-  Measures the line break that starts at an offset from the cursor.  A carriage
-return before a newline belongs to the break, so a script saved with CRLF
-endings, as a Windows checkout saves every script, reads exactly as the same
-script saved with LF.
-
-Parameter(s):
-  _lexer:  the scanner.
-  _ahead:  how far past the cursor the break would start.
-Return:
-  2 for a CR LF, 1 for a LF, and 0 when no line break starts there.
-*/
+/**
+ * @brief Measures the line break that starts at an offset from the cursor.
+ *
+ * @param[in] _lexer  the scanner.
+ * @param[in] _ahead  how far past the cursor the break would start.
+ * @return 2 for a CR LF, 1 for a LF, and 0 when no line break starts there.
+ *
+ * A carriage return before a newline belongs to the break, so a script saved
+ * with CRLF endings, as a Windows checkout saves every script, reads exactly as
+ * the same script saved with LF.
+ */
 static
-size_t d_internal_line_break(
+size_t
+d_internal_line_break(
     const struct dj_awk_lexer* _lexer,
     size_t                     _ahead
 )
 {
-    const int byte = d_internal_peek(_lexer, _ahead);
+    const int byte = d_internal_peek(_lexer,
+                                     _ahead);
 
     // a newline alone is the break
     if (byte == '\n')
@@ -274,7 +269,8 @@ size_t d_internal_line_break(
 
     // a carriage return is part of the break only before a newline
     return ( (byte == '\r') &&
-             (d_internal_peek(_lexer, _ahead + 1u) == '\n') )
+             (d_internal_peek(_lexer,
+                              _ahead + 1u) == '\n') )
          ? 2u
          : 0u;
 }
@@ -284,20 +280,16 @@ size_t d_internal_line_break(
 // 3.  TOKEN SCANNERS
 //==============================================================================
 
-/*
-d_internal_scan_string
-  Consumes a string literal and unescapes it into the scratch buffer.
-
-Parameter(s):
-  _lexer:      the scanner, positioned at the opening quote.
-  _out_token:  receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a string literal and unescapes it into the scratch buffer.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the opening quote.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
-bool d_internal_scan_string(
+bool
+d_internal_scan_string(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 )
@@ -309,11 +301,13 @@ bool d_internal_scan_string(
     // find the closing quote, stepping over each escape whole
     while (true)
     {
-        const int byte = d_internal_peek(_lexer, 0);
+        const int byte = d_internal_peek(_lexer,
+                                         0);
 
         // an unterminated literal is an error: one the text ended inside
         // more text could close, and one a newline ended nothing can
-        if ((byte < 0) || (byte == '\n'))
+        if ( (byte < 0)     ||
+             (byte == '\n') )
         {
             d_internal_fail(_lexer,
                             D_AWK_LEX_STRING,
@@ -335,7 +329,8 @@ bool d_internal_scan_string(
         // a CR LF whole, so the literal goes on past the break either way
         if (byte == '\\')
         {
-            const size_t brk = d_internal_line_break(_lexer, 0u);
+            const size_t brk = d_internal_line_break(_lexer,
+                                                     0u);
 
             if (d_internal_advance(_lexer) < 0)
             {
@@ -360,9 +355,13 @@ bool d_internal_scan_string(
 
     // an escape never decodes longer than it is written, so the raw length
     // bounds the decoded one
-    if (!d_internal_reserve(_lexer, raw_length))
+    if (!d_internal_reserve(_lexer,
+                            raw_length))
     {
-        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
+        d_internal_fail(_lexer,
+                        D_AWK_LEX_MEMORY,
+                        false,
+                        "out of memory");
 
         return false;
     }
@@ -379,59 +378,64 @@ bool d_internal_scan_string(
     return true;
 }
 
-/*
-d_internal_scan_ere
-  Consumes a regular-expression literal into the scratch buffer.
-NOTE:
-  A backslash and the byte after it are both kept, since the pattern text is
-  handed to the regex compiler rather than interpreted here.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the opening slash.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a regular-expression literal into the scratch buffer.
+ *
+ * @note A backslash and the byte after it are both kept, since the pattern text
+ *       is handed to the regex compiler rather than interpreted here.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the opening slash.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
-bool d_internal_scan_ere(
+bool
+d_internal_scan_ere(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 )
 {
     (void)d_internal_advance(_lexer);  // consume the opening slash
 
-    size_t used      = 0;
+    size_t used       = 0;
     bool   in_bracket = false;
 
     // consume until the closing slash, tracking bracket expressions
     while (true)
     {
-        const int byte = d_internal_peek(_lexer, 0);
+        const int byte = d_internal_peek(_lexer,
+                                         0);
 
         // an unterminated literal is an error, as a string's is
-        if ((byte < 0) || (byte == '\n'))
+        if ( (byte < 0)     ||
+             (byte == '\n') )
         {
             d_internal_fail(_lexer,
                             D_AWK_LEX_REGEX,
                             (byte < 0),
                             "unterminated regular expression");
+
             return false;
         }
 
         (void)d_internal_advance(_lexer);
 
         // a slash outside a bracket expression ends the literal
-        if ((byte == '/') && (!in_bracket))
+        if ( (byte == '/') &&
+             (!in_bracket) )
         {
             break;
         }
 
         // report the failure rather than truncating the literal
-        if (!d_internal_reserve(_lexer, used + 2u))
+        if (!d_internal_reserve(_lexer,
+                                used + 2u))
         {
-            d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
+            d_internal_fail(_lexer,
+                            D_AWK_LEX_MEMORY,
+                            false,
+                            "out of memory");
+
             return false;
         }
 
@@ -459,6 +463,7 @@ bool d_internal_scan_ere(
                                 D_AWK_LEX_ESCAPE,
                                 true,
                                 "unterminated escape");
+
                 return false;
             }
 
@@ -474,20 +479,16 @@ bool d_internal_scan_ere(
     return true;
 }
 
-/*
-d_internal_scan_word
-  Consumes a name, resolving it to a keyword, builtin or plain name.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the first name byte.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a word was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a name, resolving it to a keyword, builtin or plain name.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the first name byte.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a word was consumed; false otherwise.
+ */
 static
-bool d_internal_scan_word(
+bool
+d_internal_scan_word(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 )
@@ -497,12 +498,16 @@ bool d_internal_scan_word(
     // a name is one or more letters, digits and underscores
     while (true)
     {
-        const int byte = d_internal_peek(_lexer, 0);
+        const int byte = d_internal_peek(_lexer,
+                                         0);
 
-        if ( (byte == '_')                          ||
-             ((byte >= 'a') && (byte <= 'z'))       ||
-             ((byte >= 'A') && (byte <= 'Z'))       ||
-             ((byte >= '0') && (byte <= '9')) )
+        if ( (byte == '_')     ||
+             ( (byte >= 'a') &&
+               (byte <= 'z') ) ||
+             ( (byte >= 'A') &&
+               (byte <= 'Z') ) ||
+             ( (byte >= '0') &&
+               (byte <= '9') ) )
         {
             (void)d_internal_advance(_lexer);
             continue;
@@ -514,13 +519,20 @@ bool d_internal_scan_word(
     const size_t span = _lexer->at - start;
 
     // report the failure rather than truncating the name
-    if (!d_internal_reserve(_lexer, span))
+    if (!d_internal_reserve(_lexer,
+                            span))
     {
-        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
+        d_internal_fail(_lexer,
+                        D_AWK_LEX_MEMORY,
+                        false,
+                        "out of memory");
+
         return false;
     }
 
-    memcpy(_lexer->scratch, &_lexer->source[start], span);
+    memcpy(_lexer->scratch,
+           &_lexer->source[start],
+           span);
     _lexer->scratch[span] = '\0';
 
     _out_token->text   = _lexer->scratch;
@@ -530,9 +542,12 @@ bool d_internal_scan_word(
     for (size_t at = 0; at < (sizeof(g_keywords) / sizeof(g_keywords[0])); ++at)
     {
         if ( (strlen(g_keywords[at].text) == span) &&
-             (strncmp(g_keywords[at].text, _lexer->scratch, span) == 0) )
+             (strncmp(g_keywords[at].text,
+                      _lexer->scratch,
+                      span) == 0) )
         {
             _out_token->kind = g_keywords[at].kind;
+
             return true;
         }
     }
@@ -541,35 +556,36 @@ bool d_internal_scan_word(
     for (size_t at = 0; at < (sizeof(g_builtins) / sizeof(g_builtins[0])); ++at)
     {
         if ( (strlen(g_builtins[at]) == span) &&
-             (strncmp(g_builtins[at], _lexer->scratch, span) == 0) )
+             (strncmp(g_builtins[at],
+                      _lexer->scratch,
+                      span) == 0) )
         {
             _out_token->kind = D_AWK_TOK_BUILTIN;
+
             return true;
         }
     }
 
     // a name followed immediately by '(' is a call, with no space permitted
-    _out_token->kind = (d_internal_peek(_lexer, 0) == '(')
+    _out_token->kind = (d_internal_peek(_lexer,
+                                        0) == '(')
                      ? D_AWK_TOK_FUNC_NAME
                      : D_AWK_TOK_NAME;
 
     return true;
 }
 
-/*
-d_internal_scan_number
-  Consumes a numeric literal.
-
-Parameter(s):
-  _lexer:     the scanner, positioned at the first digit or point.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a literal was consumed, or
-  - false, otherwise.
-*/
+/**
+ * @brief Consumes a numeric literal.
+ *
+ * @param[in,out] _lexer      the scanner, positioned at the first digit or
+ *                            point.
+ * @param[out]    _out_token  receives the token.
+ * @return true if a literal was consumed; false otherwise.
+ */
 static
-bool d_internal_scan_number(
+bool
+d_internal_scan_number(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 )
@@ -577,48 +593,61 @@ bool d_internal_scan_number(
     const size_t start = _lexer->at;
 
     // the integer part
-    while ((d_internal_peek(_lexer, 0) >= '0') &&
-           (d_internal_peek(_lexer, 0) <= '9'))
+    while ((d_internal_peek(_lexer,
+                            0) >= '0') &&
+           (d_internal_peek(_lexer,
+                            0) <= '9'))
     {
         (void)d_internal_advance(_lexer);
     }
 
     // an optional fraction
-    if (d_internal_peek(_lexer, 0) == '.')
+    if (d_internal_peek(_lexer,
+                        0) == '.')
     {
         (void)d_internal_advance(_lexer);
 
-        while ((d_internal_peek(_lexer, 0) >= '0') &&
-               (d_internal_peek(_lexer, 0) <= '9'))
+        while ((d_internal_peek(_lexer,
+                                0) >= '0') &&
+               (d_internal_peek(_lexer,
+                                0) <= '9'))
         {
             (void)d_internal_advance(_lexer);
         }
     }
 
     // an exponent counts only when it carries at least one digit
-    if ((d_internal_peek(_lexer, 0) == 'e') ||
-        (d_internal_peek(_lexer, 0) == 'E'))
+    if ((d_internal_peek(_lexer,
+                         0) == 'e') ||
+        (d_internal_peek(_lexer,
+                         0) == 'E'))
     {
         size_t ahead = 1;
 
         // the exponent may itself be signed
-        if ((d_internal_peek(_lexer, ahead) == '+') ||
-            (d_internal_peek(_lexer, ahead) == '-'))
+        if ((d_internal_peek(_lexer,
+                             ahead) == '+') ||
+            (d_internal_peek(_lexer,
+                             ahead) == '-'))
         {
             ahead++;
         }
 
         // only digits after the sign make it an exponent
-        if ((d_internal_peek(_lexer, ahead) >= '0') &&
-            (d_internal_peek(_lexer, ahead) <= '9'))
+        if ((d_internal_peek(_lexer,
+                             ahead) >= '0') &&
+            (d_internal_peek(_lexer,
+                             ahead) <= '9'))
         {
             while (ahead-- > 0)
             {
                 (void)d_internal_advance(_lexer);
             }
 
-            while ((d_internal_peek(_lexer, 0) >= '0') &&
-                   (d_internal_peek(_lexer, 0) <= '9'))
+            while ((d_internal_peek(_lexer,
+                                    0) >= '0') &&
+                   (d_internal_peek(_lexer,
+                                    0) <= '9'))
             {
                 (void)d_internal_advance(_lexer);
             }
@@ -628,17 +657,25 @@ bool d_internal_scan_number(
     const size_t span = _lexer->at - start;
 
     // report the failure rather than truncating the literal
-    if (!d_internal_reserve(_lexer, span))
+    if (!d_internal_reserve(_lexer,
+                            span))
     {
-        d_internal_fail(_lexer, D_AWK_LEX_MEMORY, false, "out of memory");
+        d_internal_fail(_lexer,
+                        D_AWK_LEX_MEMORY,
+                        false,
+                        "out of memory");
+
         return false;
     }
 
-    memcpy(_lexer->scratch, &_lexer->source[start], span);
+    memcpy(_lexer->scratch,
+           &_lexer->source[start],
+           span);
     _lexer->scratch[span] = '\0';
 
     _out_token->kind   = D_AWK_TOK_NUMBER;
-    _out_token->number = strtod(_lexer->scratch, NULL);
+    _out_token->number = strtod(_lexer->scratch,
+                                NULL);
     _out_token->text   = _lexer->scratch;
     _out_token->length = span;
 
@@ -653,27 +690,23 @@ bool d_internal_scan_number(
 /*
 d_awk_lexer_new
   Creates a scanner over a program's source text.
-
-Parameter(s):
-  _source: the program text.
-  _length: its length in bytes.
-  _origin: the name used in diagnostics; may be NULL.
-Return:
-  The scanner, or NULL on failure.
 */
-struct dj_awk_lexer* d_awk_lexer_new(
+struct dj_awk_lexer*
+d_awk_lexer_new(
     const char* _source,
     size_t      _length,
     const char* _origin
 )
 {
     // parameter validation first
-    if ((!_source) && (_length > 0))
+    if ( (!_source)    &&
+         (_length > 0) )
     {
         return NULL;
     }
 
-    struct dj_awk_lexer* lexer = calloc(1, sizeof(*lexer));
+    struct dj_awk_lexer* lexer = calloc(1,
+                                        sizeof(*lexer));
 
     // abandon the allocation when the handle could not be held
     if (!lexer)
@@ -693,13 +726,9 @@ struct dj_awk_lexer* d_awk_lexer_new(
 /*
 d_awk_lexer_free
   Releases a scanner.
-
-Parameter(s):
-  _lexer: the scanner to release; may be NULL.
-Return:
-  none.
 */
-void d_awk_lexer_free(
+void
+d_awk_lexer_free(
     struct dj_awk_lexer* _lexer
 )
 {
@@ -720,22 +749,19 @@ NOTE:
   opening brace, a comma, `&&`, `||`, `do`, `else`, a semicolon and the
   statement-introducing keywords - so the parser never sees a terminator
   where the grammar does not allow one.
-
-Parameter(s):
-  _lexer:     the scanner.
-  _out_token: receives the token.
-Return:
-  A boolean value corresponding to either:
-  - true, if a token was produced, or
-  - false, at end of input or on error.
+  Long as a dispatch on the token's first byte is, each kind of token a few
+lines.
 */
-bool d_awk_lexer_next(
+bool
+d_awk_lexer_next(
     struct dj_awk_lexer* _lexer,
     struct dj_awk_token* _out_token
 )
 {
     // parameter validation first
-    if ((!_lexer) || (!_out_token) || (_lexer->error[0] != '\0'))
+    if ( (!_lexer)                  ||
+         (!_out_token)              ||
+         (_lexer->error[0] != '\0') )
     {
         return false;
     }
@@ -743,10 +769,13 @@ bool d_awk_lexer_next(
     // skip blanks, comments, escaped newlines, and suppressed newlines
     while (true)
     {
-        const int byte = d_internal_peek(_lexer, 0);
+        const int byte = d_internal_peek(_lexer,
+                                         0);
 
         // blanks never carry meaning between tokens
-        if ((byte == ' ') || (byte == '\t') || (byte == '\r'))
+        if ( (byte == ' ')  ||
+             (byte == '\t') ||
+             (byte == '\r') )
         {
             (void)d_internal_advance(_lexer);
             continue;
@@ -755,8 +784,10 @@ bool d_awk_lexer_next(
         // a comment runs to the end of the line but not past it
         if (byte == '#')
         {
-            while ( (d_internal_peek(_lexer, 0) >= 0) &&
-                    (d_internal_peek(_lexer, 0) != '\n') )
+            while ( (d_internal_peek(_lexer,
+                                     0) >= 0) &&
+                    (d_internal_peek(_lexer,
+                                     0) != '\n') )
             {
                 (void)d_internal_advance(_lexer);
             }
@@ -766,9 +797,11 @@ bool d_awk_lexer_next(
 
         // a backslash before a line break, LF or CR LF, continues the line
         if ( (byte == '\\') &&
-             (d_internal_line_break(_lexer, 1u) != 0u) )
+             (d_internal_line_break(_lexer,
+                                    1u) != 0u) )
         {
-            const size_t brk = d_internal_line_break(_lexer, 1u);
+            const size_t brk = d_internal_line_break(_lexer,
+                                                     1u);
 
             for (size_t step = 0; step <= brk; ++step)
             {
@@ -779,7 +812,8 @@ bool d_awk_lexer_next(
         }
 
         // a newline the grammar cannot accept is swallowed here
-        if ((byte == '\n') && (_lexer->suppress_nl))
+        if ( (byte == '\n')        &&
+             (_lexer->suppress_nl) )
         {
             (void)d_internal_advance(_lexer);
             continue;
@@ -795,7 +829,8 @@ bool d_awk_lexer_next(
     _out_token->line   = _lexer->line;
     _out_token->column = _lexer->column;
 
-    const int byte = d_internal_peek(_lexer, 0);
+    const int byte = d_internal_peek(_lexer,
+                                     0);
 
     // end of input produces the terminal token
     if (byte < 0)
@@ -813,31 +848,43 @@ bool d_awk_lexer_next(
     }
     else if (byte == '"')
     {
-        ok = d_internal_scan_string(_lexer, _out_token);
+        ok = d_internal_scan_string(_lexer,
+                                    _out_token);
     }
-    else if ( (byte == '_')                    ||
-              ((byte >= 'a') && (byte <= 'z')) ||
-              ((byte >= 'A') && (byte <= 'Z')) )
+    else if ( (byte == '_')     ||
+              ( (byte >= 'a') &&
+                (byte <= 'z') ) ||
+              ( (byte >= 'A') &&
+                (byte <= 'Z') ) )
     {
-        ok = d_internal_scan_word(_lexer, _out_token);
+        ok = d_internal_scan_word(_lexer,
+                                  _out_token);
     }
-    else if ( ((byte >= '0') && (byte <= '9')) ||
-              ((byte == '.') && (d_internal_peek(_lexer, 1) >= '0') &&
-               (d_internal_peek(_lexer, 1) <= '9')) )
+    else if ( ( (byte >= '0') &&
+                (byte <= '9') )               ||
+              ( (byte == '.')               &&
+                (d_internal_peek(_lexer,
+                                 1) >= '0') &&
+                (d_internal_peek(_lexer,
+                                 1) <= '9') ) )
     {
-        ok = d_internal_scan_number(_lexer, _out_token);
+        ok = d_internal_scan_number(_lexer,
+                                    _out_token);
     }
-    else if ((byte == '/') && (!_lexer->operand_ends))
+    else if ( (byte == '/')           &&
+              (!_lexer->operand_ends) )
     {
         // the slash rule: an operand cannot follow an operand, so a slash
         // here opens a regular expression rather than dividing
-        ok = d_internal_scan_ere(_lexer, _out_token);
+        ok = d_internal_scan_ere(_lexer,
+                                 _out_token);
     }
     else
     {
         (void)d_internal_advance(_lexer);
 
-        const int next = d_internal_peek(_lexer, 0);
+        const int next = d_internal_peek(_lexer,
+                                         0);
 
         // two-character operators are matched before their prefixes
         switch (byte)
@@ -925,9 +972,14 @@ bool d_awk_lexer_next(
         }
 
         // a lone ampersand is not an operator in awk
-        if ((byte == '&') && (next != '&'))
+        if ( (byte == '&') &&
+             (next != '&') )
         {
-            d_internal_fail(_lexer, D_AWK_LEX_BYTE, false, "unexpected '&'");
+            d_internal_fail(_lexer,
+                            D_AWK_LEX_BYTE,
+                            false,
+                            "unexpected '&'");
+
             return false;
         }
 
@@ -935,14 +987,21 @@ bool d_awk_lexer_next(
         // after, or after a carriage return, may yet continue a line
         if (_out_token->kind == D_AWK_TOK_EOF)
         {
-            const bool trailing = ( (byte == '\\') &&
-                                    ( (next < 0) ||
-                                      ( (next == '\r') &&
-                                        (d_internal_peek(_lexer, 1) < 0) ) ) );
-            char       message[64];
+            const bool trailing    = ( (byte == '\\')                   &&
+                                       ( (next < 0)                   ||
+                                         ( (next == '\r')           &&
+                                           (d_internal_peek(_lexer,
+                                                            1) < 0) ) ) );
+            char       message[64] = {0};
 
-            snprintf(message, sizeof(message), "unexpected byte '%c'", byte);
-            d_internal_fail(_lexer, D_AWK_LEX_BYTE, trailing, message);
+            snprintf(message,
+                     sizeof(message),
+                     "unexpected byte '%c'",
+                     byte);
+            d_internal_fail(_lexer,
+                            D_AWK_LEX_BYTE,
+                            trailing,
+                            message);
 
             return false;
         }
@@ -1025,18 +1084,15 @@ bool d_awk_lexer_next(
 /*
 d_awk_lexer_error
   Returns the first diagnostic recorded, if any.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The diagnostic, or NULL when none was recorded.
 */
-const char* d_awk_lexer_error(
+const char*
+d_awk_lexer_error(
     const struct dj_awk_lexer* _lexer
 )
 {
     // parameter validation first
-    if ((!_lexer) || (_lexer->error[0] == '\0'))
+    if ( (!_lexer)                  ||
+         (_lexer->error[0] == '\0') )
     {
         return NULL;
     }
@@ -1048,7 +1104,8 @@ const char* d_awk_lexer_error(
 d_awk_lexer_fault
   The kind and the flag d_internal_fail recorded with the first diagnostic.
 */
-enum dj_awk_lex_error d_awk_lexer_fault(
+enum dj_awk_lex_error
+d_awk_lexer_fault(
     const struct dj_awk_lexer* _lexer,
     bool*                      _out_incomplete
 )
@@ -1058,7 +1115,8 @@ enum dj_awk_lex_error d_awk_lexer_fault(
 
     if (_out_incomplete)
     {
-        *_out_incomplete = (failed) && (_lexer->error_incomplete);
+        *_out_incomplete = ( (failed)                   &&
+                             (_lexer->error_incomplete) );
     }
 
     return (failed) ? (enum dj_awk_lex_error)_lexer->error_kind
@@ -1068,18 +1126,15 @@ enum dj_awk_lex_error d_awk_lexer_fault(
 /*
 d_awk_lexer_line
   Returns the current line number.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The line number, counting from one.
 */
-size_t d_awk_lexer_line(
+size_t
+d_awk_lexer_line(
     const struct dj_awk_lexer* _lexer
 )
 {
     // the position of the diagnostic, when there is one, not the cursor
-    if ((_lexer) && (_lexer->error[0] != '\0'))
+    if ( (_lexer)                   &&
+         (_lexer->error[0] != '\0') )
     {
         return _lexer->error_line;
     }
@@ -1090,18 +1145,15 @@ size_t d_awk_lexer_line(
 /*
 d_awk_lexer_column
   Returns the current column number.
-
-Parameter(s):
-  _lexer: the scanner.
-Return:
-  The column number, counting from one.
 */
-size_t d_awk_lexer_column(
+size_t
+d_awk_lexer_column(
     const struct dj_awk_lexer* _lexer
 )
 {
     // the position of the diagnostic, when there is one, not the cursor
-    if ((_lexer) && (_lexer->error[0] != '\0'))
+    if ( (_lexer)                   &&
+         (_lexer->error[0] != '\0') )
     {
         return _lexer->error_column;
     }
@@ -1112,11 +1164,6 @@ size_t d_awk_lexer_column(
 /*
 d_awk_token_name
   Returns a stable name for a token kind, for diagnostics.
-
-Parameter(s):
-  _kind: the kind to name.
-Return:
-  The name, owned by the library.
 */
 const char*
 d_awk_token_name(
@@ -1141,14 +1188,18 @@ d_awk_token_name(
          : "unknown";
 }
 
-/*
-d_internal_escape_of
-  Maps the byte after a backslash to the byte its escape stands for.  A byte
-that names no escape stands for itself, which is what awk has always done with
-"\q": POSIX leaves it undefined.
-*/
+/**
+ * @brief Maps the byte after a backslash to the byte its escape stands for.
+ *
+ * @param[in] _letter  the byte after the backslash.
+ * @return the byte the escape stands for.
+ *
+ * A byte that names no escape stands for itself, which is what awk has always
+ * done with "\q": POSIX leaves it undefined.
+ */
 static
-char d_internal_escape_of(
+char
+d_internal_escape_of(
     char _letter
 )
 {
@@ -1177,7 +1228,8 @@ stands for nothing.
 A backslash that ends the text is kept, since only the scanner can call that
 an error.
 */
-size_t d_awk_unescape(
+size_t
+d_awk_unescape(
     const char* _text,
     size_t      _length,
     char*       _out

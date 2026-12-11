@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                              arena_tree_concepts.hpp
+* djinterp [container]                                   arena_tree_concepts.hpp
 *
 * The arena tree concepts: C++20 concepts over the arena tree traits
 * (arena_tree_traits.hpp) and the shared node probes, for readable
@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 #include "../arena.hpp"                            // DNodeId
 #include "./arena_tree_traits.hpp"                 // the traits each concept
                                                    // asks
+
 
 // below C++20 concepts this header is empty: a facility above its tier is
 // absent, never an #error

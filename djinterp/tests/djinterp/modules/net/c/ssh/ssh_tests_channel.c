@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                          ssh_tests_channel.c
+* djinterp [net]                                             ssh_tests_channel.c
 *
 * Tests of what a channel asks of its engine, and keeps of its failures.
 *   A read must bring at least a byte and no more than fit, or a read of
@@ -11,20 +11,22 @@
 * path:      /tests/djinterp/modules/net/c/ssh/ssh_tests_channel.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "./ssh_tests.h"  // corresponding header
 // djinterp
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_ssh_lied_to
-  Opens a fixture whose engine's next read claims success with `_claims`
-bytes and reads none, then reads into eight bytes: whether that read was a
-stalled transport that failed the channel and the session, with nothing
-counted.
-*/
+/**
+ * @brief Opens a fixture whose engine's next read claims success with `_claims`
+ *        bytes and reads none, then reads into eight bytes: whether that read
+ *        was a stalled transport that failed the channel and the session, with
+ *        nothing counted.
+ *
+ * @param[in] _claims  how many bytes the read claims.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_lied_to(
@@ -32,9 +34,9 @@ d_tests_ssh_lied_to(
 )
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
-    unsigned char              read[8]  = { 0 };
-    size_t                     received = 1u;
-    const bool                 open     = d_tests_ssh_fixture_open(&fixture);
+    unsigned char               read[8]  = { 0 };
+    size_t                      received = 1u;
+    const bool                  open     = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->lies   = true;
     d_tests_ssh_fixture_toy(&fixture)->claims = _claims;
@@ -72,8 +74,8 @@ d_tests_ssh_read_promise(
 )
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
-    unsigned char              read[8] = { 0 };
-    bool                       result  = true;
+    unsigned char               read[8] = { 0 };
+    bool                        result  = true;
 
     result = D_TESTS_NET_ASSERT(d_tests_ssh_lied_to(0u),
                                 "read promise",
@@ -122,7 +124,7 @@ d_tests_ssh_failure_kept(
 {
     struct dj_tests_ssh_fixture fixture = { .channel.exit_status = 0 };
     struct dj_ssh_channel       second  = { .exit_status = 0 };
-    bool                       result  = true;
+    bool                        result  = true;
 
     // a request refused on a second channel, then an EOF on the first
     const bool open = d_tests_ssh_fixture_open(&fixture);
@@ -190,9 +192,9 @@ d_tests_ssh_failure_mild(
 {
     struct dj_tests_ssh_fixture fixture  = { .channel.exit_status = 0 };
     struct dj_ssh_channel       second   = { .exit_status = 0 };
-    unsigned char              read[8]  = { 0 };
-    size_t                     received = 0u;
-    const bool                 again    = d_tests_ssh_fixture_open(&fixture);
+    unsigned char               read[8]  = { 0 };
+    size_t                      received = 0u;
+    const bool                  again    = d_tests_ssh_fixture_open(&fixture);
 
     d_tests_ssh_fixture_toy(&fixture)->read_fails = D_SSH_ERROR_CHANNEL;
     fixture.toy.channels[1].request_fails         = D_SSH_ERROR_CHANNEL;
@@ -224,12 +226,18 @@ d_tests_ssh_failure_mild(
                               _suite);
 }
 
-/*
-d_tests_ssh_refused_read
-  Reads as told with the count's storage first set to a value no read
-gives: whether the read was refused with `_expected` and the count, where
-there was one, was zeroed.
-*/
+/**
+ * @brief Reads as told with the count's storage first set to a value no read
+ *        gives: whether the read was refused with `_expected` and the count,
+ *        where there was one, was zeroed.
+ *
+ * @param[in,out] _channel   the channel.
+ * @param[out]    _buffer    the buffer read into.
+ * @param[in]     _capacity  the size of `_buffer`.
+ * @param[in]     _stream    the stream read.
+ * @param[in]     _expected  the error expected.
+ * @return true when it held; false otherwise.
+ */
 static
 bool
 d_tests_ssh_refused_read(
@@ -266,8 +274,8 @@ d_tests_ssh_read_arguments(
 )
 {
     struct dj_tests_ssh_fixture  fixture = { .channel.exit_status = 0 };
-    unsigned char               read[8] = { 0 };
-    const bool                  open    = d_tests_ssh_fixture_open(&fixture);
+    unsigned char                read[8] = { 0 };
+    const bool                   open    = d_tests_ssh_fixture_open(&fixture);
     struct dj_ssh_channel* const channel = &fixture.channel;
 
     const bool refused =

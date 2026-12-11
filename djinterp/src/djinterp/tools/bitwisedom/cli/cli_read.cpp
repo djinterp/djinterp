@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                             cli_read.cpp
+* djinterp [tools]                                                  cli_read.cpp
 *
 * The commands that read a sheet: gen, check, show, decode, eval, convert and
 * examples.
@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_read.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.10.22
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -33,14 +33,16 @@
 #include <utility>    // std::move
 #include <vector>     // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/bits.hpp>      // format_hex, runs_text
-#include <djinterp/tools/bitwisedom/codegen.hpp>   // generate
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_list
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // write_bitfield
-#include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression
-#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue, write_json
-#include <djinterp/tools/bitwisedom/resolve.hpp>   // resolve, wide_constant
-#include <djinterp/tools/bitwisedom/selftest.hpp>  // self_test
+#include "../../../../../inc/djinterp/tools/bitwisedom/bits.hpp"  // format_hex,
+                                                                  // runs_text
+#include "../../../../../inc/djinterp/tools/bitwisedom/codegen.hpp"  // generate
+#include "../../../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_list
+#include "../../../../../inc/djinterp/tools/bitwisedom/exchange.hpp"  // write_bitfield
+#include "../../../../../inc/djinterp/tools/bitwisedom/expr.hpp"  // parse_expression
+#include "../../../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue,
+                                                                  // write_json
+#include "../../../../../inc/djinterp/tools/bitwisedom/resolve.hpp"  // resolve, wide_constant
+#include "../../../../../inc/djinterp/tools/bitwisedom/selftest.hpp"  // self_test
 
 
 namespace bitwisedom
@@ -72,9 +74,6 @@ const char* const INDENT = "    ";
  * @param[in] _bits   the bits.
  * @param[in] _width  the sheet's width.
  * @return the text.
- *
- * bits as the command line writes a value: 0x and upper-case digits, as many as
- * the sheet's width needs.
  */
 std::string
 hex_of(
@@ -94,9 +93,6 @@ hex_of(
  *
  * @param[in] _bits  the bits.
  * @return the text.
- *
- * bits as 0b and binary digits, highest first, `_` every four from the lowest -
- * a form the command line reads back.
  */
 std::string
 binary_of(
@@ -224,8 +220,6 @@ date_given(
  *
  * @param[in] _path  the path.
  * @return the part.
- *
- * a path's last part, as a header names itself.
  */
 std::string
 file_name_of(
@@ -474,8 +468,6 @@ count_issues(
  * @param[in] _resolution  the sheet's resolution.
  * @param[in] _issue       the issue.
  * @return the object.
- *
- * an issue as JSON.
  */
 DJsonValue
 issue_object(
@@ -483,8 +475,8 @@ issue_object(
     const DIssue&      _issue
 )
 {
-    const DResolvedRow* where = _resolution.find(_issue.row);
-    DJsonValue          made  = DJsonValue::object();
+    const DResolvedRow* const where = _resolution.find(_issue.row);
+    DJsonValue                made  = DJsonValue::object();
 
     made.set("severity",
              DJsonValue::string((_issue.level == DSeverity::error)
@@ -508,8 +500,6 @@ issue_object(
  * @param[in] _resolution  the sheet's resolution.
  * @param[in] _found       its issues, counted.
  * @return the object.
- *
- * a sheet's issues as check's JSON gives them.
  */
 DJsonValue
 sheet_object(
@@ -715,8 +705,6 @@ value_text(
  *
  * @param[in] _row  the resolved row.
  * @return the text.
- *
- * the bits a row sets or lives in, as a person reads them.
  */
 std::string
 bits_text(
@@ -746,8 +734,6 @@ bits_text(
  * @param[in] _sheet  the sheet.
  * @param[in] _row    the resolved row.
  * @return the object.
- *
- * a row as show's JSON gives it.
  */
 DJsonValue
 row_object(
@@ -881,8 +867,6 @@ struct DDecoded
  * @param[in] _range       the range.
  * @param[in] _field       what the field holds.
  * @return the names.
- *
- * The names a range's values have where the field holds what it holds.
  */
 std::vector<std::string>
 values_named(
@@ -984,9 +968,6 @@ decode_range(
  * @param[in]     _row         the resolved row.
  * @param[in]     _value       the value.
  * @param[in,out] _made        what is found, added to.
- *
- * One symbol that resolved: a bit set, a range's field, or a literal or an
- * expression the whole value is.
  */
 void
 decode_row(
@@ -1097,8 +1078,6 @@ decode_value(
  * @param[in] _value  the value.
  * @param[in] _width  the sheet's width.
  * @return the object.
- *
- * What decode_value found, as decode's JSON gives it.
  */
 DJsonValue
 decoded_object(
@@ -1488,8 +1467,6 @@ struct DConvertRequest
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * The sheet in another shape, whole, to a file or the output.
  */
 int
 run_convert(
@@ -1553,8 +1530,6 @@ struct DExamplesRequest
  *
  * @param[in] _all  the examples.
  * @return the JSON.
- *
- * Every example, as examples' JSON gives them.
  */
 DJsonValue
 examples_object(
@@ -1644,8 +1619,6 @@ examples_text(
  * @param[in]     _command  the command.
  * @param[in]     _request  the request, as parsed.
  * @return D_CLI_EXIT_OK; or D_CLI_EXIT_TROUBLE, said.
- *
- * The built-in examples, as text or as JSON.
  */
 int
 run_examples(
@@ -1946,8 +1919,6 @@ namespace
  * @brief Defines `gen` and `check`.
  *
  * @param[in,out] _program  the program.
- *
- * gen and check.
  */
 void
 define_gen_check(
@@ -2001,8 +1972,6 @@ define_gen_check(
  * @brief Defines `show` and `decode`.
  *
  * @param[in,out] _program  the program.
- *
- * show and decode.
  */
 void
 define_show_decode(
@@ -2059,8 +2028,6 @@ define_show_decode(
  * @brief Defines `eval` and `convert`.
  *
  * @param[in,out] _program  the program.
- *
- * eval and convert.
  */
 void
 define_eval_convert(
@@ -2130,8 +2097,6 @@ define_eval_convert(
  * @brief Defines `examples`.
  *
  * @param[in,out] _program  the program.
- *
- * examples.
  */
 void
 define_examples(

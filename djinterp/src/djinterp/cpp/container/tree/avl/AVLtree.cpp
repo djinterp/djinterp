@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                          AVLtree.cpp
+* djinterp [container]                                               AVLtree.cpp
 *
 *
 * path:      /src/djinterp/cpp/container/tree/avl/AVLtree.cpp

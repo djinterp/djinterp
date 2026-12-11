@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                drenumber.h
+* djinterp [tools]                                                   drenumber.h
 *
 * Headings made decimal, as the style guide numbers them, and the tables of
 * contents that agree with them (dawk's decision 45: the third of the tools
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/tools/dawk/drenumber.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.11.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -85,7 +85,8 @@ TABLE OF CONTENTS
  *                       string, good until the next call.
  * @return `false` only when memory runs out.
  */
-bool d_renumber_text(
+bool
+d_renumber_text(
     const char*  _text,
     size_t       _length,
     bool         _header,
@@ -103,7 +104,8 @@ bool d_renumber_text(
  * @return 0 when every file was read and every conversion written, 2
  *         otherwise.
  */
-int d_renumber_tree(
+int
+d_renumber_tree(
     const char* _base,
     FILE*       _out,
     FILE*       _report

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][dynload]                                    dynload_tests_files.c
+* djinterp [dynload]                                       dynload_tests_files.c
 *
 *   The files themselves: a module or signature that is a link, a FIFO or a
 * directory; permissions and owners, which matter where the system's loader

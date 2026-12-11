@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                                 reify.hpp
+* djinterp [math]                                                      reify.hpp
 *
 * reify: a compile-time expression made a term of the run-time language, so
 * that it can be printed, simplified, substituted and evaluated by name, and

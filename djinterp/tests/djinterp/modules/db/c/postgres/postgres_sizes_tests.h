@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][db]                                        postgres_sizes_tests.h
+* djinterp [db]                                           postgres_sizes_tests.h
 *
 *   The suite of modules/db/c/postgres's checked sizes, in DTest's C face: every
 * size the layer computes for an allocation from a count it is handed, given a

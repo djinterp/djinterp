@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][option]                                          option_env.hpp
+* djinterp [option]                                               option_env.hpp
 *
 *   option_env's C++ face: a frame of run-time variables as a C++ object.
 * option_env.h is the machine: layered frames of declared variables, each
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -148,8 +148,8 @@ public:
         const char* _name
     ) const
     {
-        return (_name != D_NULLPTR) ? find_n(_name,
-                                             std::strlen(_name))
+        return (_name != D_NULLPTR) ? m_find_n(_name,
+                                               std::strlen(_name))
                                     : D_OPTION_ENV_NONE;
     }
 
@@ -164,8 +164,8 @@ public:
         const std::string& _name
     ) const
     {
-        return find_n(_name.data(),
-                      _name.size());
+        return m_find_n(_name.data(),
+                        _name.size());
     }
 
     /**
@@ -215,6 +215,13 @@ public:
     //   The value in force, through the chain; a variable that is not one
     // reads as false, 0, 0.0 or null.
 
+    /**
+     * @brief The value in force as a bool: a BOOL's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; false for a variable that does not exist.
+     */
     D_NODISCARD
     bool boolean(
         uint32_t _var,
@@ -226,6 +233,13 @@ public:
                                  _var);
     }
 
+    /**
+     * @brief The value in force as an integer: an INT's, a CHOICE's or FLAGS's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; 0 for a variable that does not exist.
+     */
     D_NODISCARD
     int64_t integer(
         uint32_t _var,
@@ -237,6 +251,13 @@ public:
                                 _var);
     }
 
+    /**
+     * @brief The value in force as a real: a REAL's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; 0 for a variable that does not exist.
+     */
     D_NODISCARD
     double real(
         uint32_t _var,
@@ -248,6 +269,15 @@ public:
                                  _var);
     }
 
+    /**
+     * @brief The value in force as text: a TEXT's, a CHOICE's name, or an INT's
+     *        name where its value has one.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the text, borrowed until a binding changes; null for a variable
+     *         that does not exist or a value with no text.
+     */
     D_NODISCARD
     const char* text(
         uint32_t _var,
@@ -299,9 +329,9 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var,
-                       _scope,
-                       false);
+        return m_written(_var,
+                         _scope,
+                         false);
     }
 
     /**
@@ -319,13 +349,19 @@ public:
         uint32_t _scope = D_OPTION_ENV_GLOBAL
     ) const
     {
-        return written(_var,
-                       _scope,
-                       true);
+        return m_written(_var,
+                         _scope,
+                         true);
     }
 
-    // where the value in force came from: enum dj_option_env_source, DEFAULT
-    // for one unbound, -1 for a variable that is not one
+    /**
+     * @brief Where the value in force came from.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the source, enum dj_option_env_source; DEFAULT for one unbound;
+     *         -1 for a variable that does not exist.
+     */
     D_NODISCARD
     int32_t source(
         uint32_t _var,
@@ -535,14 +571,25 @@ public:
 
     // 1.2.6
     // State
-    // the last binding's option status; the generation in force, which moves
-    // with every change of the chain
+    //   What the last binding did, and the chain's generation.
+
+    /**
+     * @brief The last binding's option status.
+     *
+     * @return the status, an option status code.
+     */
     D_NODISCARD
     int32_t status() const
     {
         return m_status;
     }
 
+    /**
+     * @brief The generation in force, which moves with every change of the
+     *        chain.
+     *
+     * @return the generation.
+     */
     D_NODISCARD
     uint32_t generation() const
     {
@@ -579,18 +626,18 @@ private:
      * @param[in] _quoted  whether a TEXT value is quoted where it must be.
      * @return the text; empty for a variable that is not one.
      */
-    std::string written(
+    std::string m_written(
         uint32_t _var,
         uint32_t _scope,
         bool     _quoted
     ) const
     {
         char              small[64];
-        const std::size_t length = write(_var,
-                                         _scope,
-                                         _quoted,
-                                         small,
-                                         sizeof(small));
+        const std::size_t length = m_write(_var,
+                                           _scope,
+                                           _quoted,
+                                           small,
+                                           sizeof(small));
 
         if (length == static_cast<std::size_t>(-1))
         {
@@ -606,11 +653,11 @@ private:
         std::string whole(length + 1u,
                           '\0');
 
-        (void)write(_var,
-                    _scope,
-                    _quoted,
-                    &whole[0],
-                    whole.size());
+        (void)m_write(_var,
+                      _scope,
+                      _quoted,
+                      &whole[0],
+                      whole.size());
         whole.resize(length);
 
         return whole;
@@ -626,7 +673,7 @@ private:
      * @param[in]  _capacity  its size.
      * @return the whole text's length, or (std::size_t)-1.
      */
-    std::size_t write(
+    std::size_t m_write(
         uint32_t    _var,
         uint32_t    _scope,
         bool        _quoted,
@@ -654,7 +701,7 @@ private:
      * @param[in] _size  its length.
      * @return the id, or D_OPTION_ENV_NONE.
      */
-    uint32_t find_n(
+    uint32_t m_find_n(
         const char* _name,
         std::size_t _size
     ) const
@@ -695,7 +742,7 @@ public:
     DOptionEnv()
         : DOptionEnvView(&m_frame)
     {
-        init(D_NULLPTR);
+        m_init(D_NULLPTR);
     }
 
     /**
@@ -710,7 +757,7 @@ public:
     )
         : DOptionEnvView(&m_frame)
     {
-        init(&_parent);
+        m_init(&_parent);
     }
 
     /**
@@ -790,7 +837,9 @@ public:
                                           _name));
     }
 
-    // every binding of this frame removed
+    /**
+     * @brief Removes every binding of this frame.
+     */
     void clear()
     {
         d_option_env_clear(&m_frame);
@@ -810,7 +859,7 @@ private:
      *
      * @param[in,out] _parent  the parent, or null.
      */
-    void init(
+    void m_init(
         struct dj_option_env* _parent
     )
     {
@@ -955,13 +1004,22 @@ public:
         }
     }
 
-    // whether the override holds; the option status of making it
+    /**
+     * @brief Whether the override holds.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool ok() const
     {
         return (m_var != D_OPTION_ENV_NONE);
     }
 
+    /**
+     * @brief The option status of making the override.
+     *
+     * @return the status, an option status code.
+     */
     D_NODISCARD
     int32_t status() const
     {

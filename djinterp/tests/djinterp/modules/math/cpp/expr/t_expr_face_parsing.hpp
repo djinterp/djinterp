@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][math]                                   t_expr_face_parsing.hpp
+* djinterp [math]                                        t_expr_face_parsing.hpp
 *
 * One part of t_expr_face.cpp, the expression language's face test (S438), its
 * sections 8 and 9: both folds, and parsing and rendering. The test includes

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][sync]                                       datomic_tests_fetch.c
+* djinterp [sync]                                          datomic_tests_fetch.c
 *
 *
 * path:      /tests/djinterp/c/sync/datomic_tests_fetch.c

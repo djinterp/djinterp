@@ -20,11 +20,25 @@
 *     types (require RE_STD_HAS_HEADER_NEW): a pointer or a reference to a
 *     type kept converted in the small buffer is refused at compile time.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::any_cast and re_std::Value, part of re_std's
+* <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/any_cast.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -38,8 +52,8 @@ TABLE OF CONTENTS
     ----------------------------------------------------
 */
 
-#ifndef RE_STD_ANY_ANY_CAST_HPP
-#define RE_STD_ANY_ANY_CAST_HPP 1
+#ifndef RE_STD_ANY_CAST_HPP
+#define RE_STD_ANY_CAST_HPP 1
 
 // any.hpp exists wherever `long long` does (decision 4.6), so this header
 // does too: under ISO strict C++98 it is empty, as any.hpp is.
@@ -177,7 +191,7 @@ namespace internal
 //==============================================================================
 // 1.  POINTER OVERLOADS (unchecked - always available)
 //==============================================================================
-// These return RE_STD_NULLPTR when the stored type does not match Type. No
+// these return RE_STD_NULLPTR when the stored type does not match Type. No
 // exception is thrown; the caller must check the return value. Heap-stored
 // types only (section 0).
 
@@ -229,7 +243,7 @@ RE_STD_NOEXCEPT
 //==============================================================================
 // 2.  VALUE AND REFERENCE OVERLOADS (checked or unchecked)
 //==============================================================================
-//   As std's: any_cast<Type> returns Type, a value or - when Type is a
+//   as std's: any_cast<Type> returns Type, a value or - when Type is a
 // reference - the stored object. The any must hold Type with references
 // and cv-qualifiers removed. With exceptions on, a mismatch throws
 // bad_any_cast; without them it is undefined, as documented below.
@@ -317,4 +331,4 @@ any_cast(
 
 #endif  // RE_STD_HAS_LONG_LONG
 
-#endif  // RE_STD_ANY_ANY_CAST_HPP
+#endif  // RE_STD_ANY_CAST_HPP

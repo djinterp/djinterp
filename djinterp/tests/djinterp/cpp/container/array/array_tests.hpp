@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                                      array_tests.hpp
+* djinterp [container]                                           array_tests.hpp
 *
 * Unit test suite for the array family under container/array/.
 *   Two faces, selected by DTEST_SPEC_MODE (see djinterp_testing.html S3):
@@ -78,7 +78,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -225,14 +225,14 @@ using ts4_ni = DThreadsafeArray<
 // element-list constructor's noexcept follows the conversion.
 struct ay_throws
 {
-    int value = 0;
+    int m_value = 0;
 
     ay_throws() noexcept = default;
 
     ay_throws(
         int _v
     ) noexcept(false) // NOLINT: implicit on purpose
-        : value(_v)
+        : m_value(_v)
     {}
 };
 

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][test.sync]                      test_race_tests_consistency.cpp
+* djinterp [test.sync]                           test_race_tests_consistency.cpp
 *
 *   Section TU: DConsistencyCheckReport and DConsistencyCheck - the
 * structural verifier over a DLinearizationLog.

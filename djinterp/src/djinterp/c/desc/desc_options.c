@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_options.c
+* djinterp [desc]                                                 desc_options.c
 *
 *   desc's djin, "desc", and what the units engine asks of it: the ring and
 * the layers in force; what a session asks of it, how ties are parted; and
@@ -24,12 +24,12 @@
 
 
 //==============================================================================
-// 1.  THE SCHEMA
+// 1.  THE dj_internal_desc_schema
 //==============================================================================
 
-// RINGS
-//   constant: the `ring` variable's names.
-static const struct dj_option_env_name RINGS[] =
+// dj_internal_desc_rings
+//   variable: the `ring` variable's names.
+static const struct dj_option_env_name dj_internal_desc_rings[] =
 {
     { "name",     (int64_t)D_DESC_RING_NAME     },
     { "line",     (int64_t)D_DESC_RING_LINE     },
@@ -37,9 +37,9 @@ static const struct dj_option_env_name RINGS[] =
     { "detailed", (int64_t)D_DESC_RING_DETAILED }
 };
 
-// LAYER_NAMES
-//   constant: the `layers` variable's names: each layer, and sets.
-static const struct dj_option_env_name LAYER_NAMES[] =
+// dj_internal_desc_layer_names
+//   variable: the `layers` variable's names: each layer, and sets.
+static const struct dj_option_env_name dj_internal_desc_layer_names[] =
 {
     { "none",       0x000                                      },
     { "identity",   (int64_t)1 << D_DESC_LAYER_IDENTITY        },
@@ -54,60 +54,62 @@ static const struct dj_option_env_name LAYER_NAMES[] =
     { "all",        0x1FF                                      }
 };
 
-// STYLES
-//   constant: desc.style's choices. A variable's names are a slice of its
+// dj_internal_desc_styles
+//   variable: desc.style's choices. A variable's names are a slice of its
 // array, and the choices the knobs left out the rest, so they are refused by
 // name.
-static const struct dj_option_env_name STYLES[] =
+static const struct dj_option_env_name dj_internal_desc_styles[] =
 {
     { "units", (int64_t)D_DESC_STYLE_UNITS },
     { "facts", (int64_t)D_DESC_STYLE_FACTS }
 };
 
-// FORMS
-//   constant: desc.form's choices, a slice of them built, as STYLES's are.
-static const struct dj_option_env_name FORMS[] =
+// dj_internal_desc_forms
+//   variable: desc.form's choices, a slice of them built, as
+// dj_internal_desc_styles's are.
+static const struct dj_option_env_name dj_internal_desc_forms[] =
 {
     { "facts", (int64_t)D_DESC_FORM_FACTS },
     { "text",  (int64_t)D_DESC_FORM_TEXT  }
 };
 
-// FORMATS
-//   constant: desc.format's choices, a slice of them built, as STYLES's are.
-static const struct dj_option_env_name FORMATS[] =
+// dj_internal_desc_formats
+//   variable: desc.format's choices, a slice of them built, as
+// dj_internal_desc_styles's are.
+static const struct dj_option_env_name dj_internal_desc_formats[] =
 {
     { "text", (int64_t)D_DESC_FORMAT_TEXT },
     { "json", (int64_t)D_DESC_FORMAT_JSON }
 };
 
-// TEXTS
-//   constant: desc.text's choices.
-static const struct dj_option_env_name TEXTS[] =
+// dj_internal_desc_texts
+//   variable: desc.text's choices.
+static const struct dj_option_env_name dj_internal_desc_texts[] =
 {
     { "report", (int64_t)D_DESC_TEXT_REPORT },
     { "line",   (int64_t)D_DESC_TEXT_LINE   }
 };
 
-// INTEGERS
-//   constant: how describe's JSON writes integers: desc.json_integers's
+// dj_internal_desc_integers
+//   variable: how describe's JSON writes integers: desc.json_integers's
 // choices.
-static const struct dj_option_env_name INTEGERS[] =
+static const struct dj_option_env_name dj_internal_desc_integers[] =
 {
     { "number", 0 }, { "string", 1 }
 };
 
-// NONFINITES
-//   constant: how describe's JSON writes NaN and the infinities:
+// dj_internal_desc_nonfinites
+//   variable: how describe's JSON writes NaN and the infinities:
 // desc.json_nonfinite's choices.
-static const struct dj_option_env_name NONFINITES[] =
+static const struct dj_option_env_name dj_internal_desc_nonfinites[] =
 {
     { "null", 0 }, { "string", 1 }
 };
 
-// JSON_UTF8S
-//   constant: what describe's JSON does with invalid UTF-8 (D_DESC_JSON_UTF8_*
+// dj_internal_desc_json_utf8s
+//   variable: what describe's JSON does with invalid UTF-8 (D_DESC_JSON_UTF8_*
 // of desc_machines.h; the log's decision 52).
-static const struct dj_option_env_name JSON_UTF8S[] =
+static const struct dj_option_env_name dj_internal_desc_json_utf8s[] =
 {
     { "stream", 0 }, { "replace", 1 }, { "refuse", 2 }
 };
@@ -130,13 +132,15 @@ static const struct dj_option_env_name TIE_OFFERS[] =
 // name_count, unbuilt and unbuilt_count: units and facts as the knobs build
 // them.
 #if D_CFG_DESC_UNITS && D_CFG_DESC_FACTS
-    #define D_INTERNAL_DESC_STYLES_BUILT  STYLES, 2u, NULL, 0u
+    #define D_INTERNAL_DESC_STYLES_BUILT  dj_internal_desc_styles, 2u, NULL, 0u
 #elif D_CFG_DESC_UNITS
-    #define D_INTERNAL_DESC_STYLES_BUILT  STYLES, 1u, STYLES + 1, 1u
+    #define D_INTERNAL_DESC_STYLES_BUILT                                       \
+        dj_internal_desc_styles, 1u, dj_internal_desc_styles + 1, 1u
 #elif D_CFG_DESC_FACTS
-    #define D_INTERNAL_DESC_STYLES_BUILT  STYLES + 1, 1u, STYLES, 1u
+    #define D_INTERNAL_DESC_STYLES_BUILT                                       \
+        dj_internal_desc_styles + 1, 1u, dj_internal_desc_styles, 1u
 #else
-    #define D_INTERNAL_DESC_STYLES_BUILT  NULL, 0u, STYLES, 2u
+    #define D_INTERNAL_DESC_STYLES_BUILT  NULL, 0u, dj_internal_desc_styles, 2u
 #endif
 
 // D_INTERNAL_DESC_FORMS_BUILT
@@ -144,9 +148,10 @@ static const struct dj_option_env_name TIE_OFFERS[] =
 // name_count, unbuilt and unbuilt_count: text only when D_CFG_DESC_TEXT builds
 // it.
 #if D_CFG_DESC_TEXT
-    #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 2u, NULL, 0u
+    #define D_INTERNAL_DESC_FORMS_BUILT  dj_internal_desc_forms, 2u, NULL, 0u
 #else
-    #define D_INTERNAL_DESC_FORMS_BUILT  FORMS, 1u, FORMS + 1, 1u
+    #define D_INTERNAL_DESC_FORMS_BUILT                                        \
+        dj_internal_desc_forms, 1u, dj_internal_desc_forms + 1, 1u
 #endif
 
 // D_INTERNAL_DESC_FORMATS_BUILT
@@ -154,13 +159,17 @@ static const struct dj_option_env_name TIE_OFFERS[] =
 // name_count, unbuilt and unbuilt_count: text and json as D_CFG_DESC_MACHINES
 // builds their machines.
 #if ((D_CFG_DESC_MACHINES & 0x3) == 0x3)
-    #define D_INTERNAL_DESC_FORMATS_BUILT  FORMATS, 2u, NULL, 0u
+    #define D_INTERNAL_DESC_FORMATS_BUILT                                      \
+        dj_internal_desc_formats, 2u, NULL, 0u
 #elif ((D_CFG_DESC_MACHINES & 0x3) == 0x1)
-    #define D_INTERNAL_DESC_FORMATS_BUILT  FORMATS, 1u, FORMATS + 1, 1u
+    #define D_INTERNAL_DESC_FORMATS_BUILT                                      \
+        dj_internal_desc_formats, 1u, dj_internal_desc_formats + 1, 1u
 #elif ((D_CFG_DESC_MACHINES & 0x3) == 0x2)
-    #define D_INTERNAL_DESC_FORMATS_BUILT  FORMATS + 1, 1u, FORMATS, 1u
+    #define D_INTERNAL_DESC_FORMATS_BUILT                                      \
+        dj_internal_desc_formats + 1, 1u, dj_internal_desc_formats, 1u
 #else
-    #define D_INTERNAL_DESC_FORMATS_BUILT  NULL, 0u, FORMATS, 2u
+    #define D_INTERNAL_DESC_FORMATS_BUILT                                      \
+        NULL, 0u, dj_internal_desc_formats, 2u
 #endif
 
 // D_INTERNAL_DESC_CHOICE_ROW
@@ -179,18 +188,18 @@ static const struct dj_option_env_name TIE_OFFERS[] =
                      #knob,                                                    \
                      help)
 
-// SCHEMA
-//   constant: the djin's variables, in D_DESC_VAR_*'s order, their defaults
+// dj_internal_desc_schema
+//   variable: the djin's variables, in D_DESC_VAR_*'s order, their defaults
 // the knobs.
-static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
+static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
 {
     D_OPTION_ENV_CHOICE_KNOB("ring",
-                             RINGS,
+                             dj_internal_desc_rings,
                              D_CFG_DESC_RING,
                              "how much a description says: name, line, "
                              "sentence or detailed"),
     D_OPTION_ENV_FLAGS_KNOB("layers",
-                            LAYER_NAMES,
+                            dj_internal_desc_layer_names,
                             D_CFG_DESC_LAYERS,
                             "the layers a description shows"),
     D_INTERNAL_DESC_CHOICE_ROW("style",
@@ -208,20 +217,20 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
                                "the machine facts are written by: text or "
                                "json"),
     D_OPTION_ENV_CHOICE_KNOB("text",
-                             TEXTS,
+                             dj_internal_desc_texts,
                              D_CFG_DESC_TEXT_PRESET,
                              "the text machine's preset: report or line"),
     D_OPTION_ENV_CHOICE_KNOB("json_integers",
-                             INTEGERS,
+                             dj_internal_desc_integers,
                              D_CFG_DESC_JSON_INTEGERS,
                              "integers in describe's JSON: number or string"),
     D_OPTION_ENV_CHOICE_KNOB("json_nonfinite",
-                             NONFINITES,
+                             dj_internal_desc_nonfinites,
                              D_CFG_DESC_JSON_NONFINITE,
                              "NaN and infinities in describe's JSON: null or "
                              "string"),
     D_OPTION_ENV_CHOICE_KNOB("json_utf8",
-                             JSON_UTF8S,
+                             dj_internal_desc_json_utf8s,
                              D_CFG_DESC_JSON_UTF8,
                              "invalid UTF-8 in describe's JSON: as the stream "
                              "says, replace, or refuse"),
@@ -267,10 +276,10 @@ D_OPTION_ENV_DECLARE(dj_internal_desc_djin_storage,
                      D_DESC_VARS,
                      D_INTERNAL_DESC_DJIN_TEXT);
 
-// dj_internal_desc_djin
+// dj_internal_desc_djin_state
 //   struct: the djin: its frame, its storage, and its scopes' names, one per
 // declared type.
-struct dj_internal_desc_djin
+struct dj_internal_desc_djin_state
 {
     struct dj_option_env                 frame;
     struct dj_internal_desc_djin_storage storage;
@@ -281,7 +290,7 @@ struct dj_internal_desc_djin
 //   variable: the djin "desc", its variables declared by its initialiser -
 // what d_option_env_declare_all would leave - so it is ready before the
 // program runs. It has no scopes until a type is declared.
-static struct dj_internal_desc_djin dj_internal_desc_djin =
+static struct dj_internal_desc_djin_state dj_internal_desc_djin =
 {
     .frame =
     {
@@ -309,19 +318,19 @@ static struct dj_internal_desc_djin dj_internal_desc_djin =
     {
         .var_block =
         {
-            &SCHEMA[D_DESC_VAR_RING],
-            &SCHEMA[D_DESC_VAR_LAYERS],
-            &SCHEMA[D_DESC_VAR_STYLE],
-            &SCHEMA[D_DESC_VAR_FORM],
-            &SCHEMA[D_DESC_VAR_FORMAT],
-            &SCHEMA[D_DESC_VAR_TEXT],
-            &SCHEMA[D_DESC_VAR_JSON_INTEGERS],
-            &SCHEMA[D_DESC_VAR_JSON_NONFINITE],
-            &SCHEMA[D_DESC_VAR_JSON_UTF8],
-            &SCHEMA[D_DESC_VAR_TIES],
-            &SCHEMA[D_DESC_VAR_TIE_RULES],
-            &SCHEMA[D_DESC_VAR_TIE_OFFER],
-            &SCHEMA[D_DESC_VAR_TREE]
+            &dj_internal_desc_schema[D_DESC_VAR_RING],
+            &dj_internal_desc_schema[D_DESC_VAR_LAYERS],
+            &dj_internal_desc_schema[D_DESC_VAR_STYLE],
+            &dj_internal_desc_schema[D_DESC_VAR_FORM],
+            &dj_internal_desc_schema[D_DESC_VAR_FORMAT],
+            &dj_internal_desc_schema[D_DESC_VAR_TEXT],
+            &dj_internal_desc_schema[D_DESC_VAR_JSON_INTEGERS],
+            &dj_internal_desc_schema[D_DESC_VAR_JSON_NONFINITE],
+            &dj_internal_desc_schema[D_DESC_VAR_JSON_UTF8],
+            &dj_internal_desc_schema[D_DESC_VAR_TIES],
+            &dj_internal_desc_schema[D_DESC_VAR_TIE_RULES],
+            &dj_internal_desc_schema[D_DESC_VAR_TIE_OFFER],
+            &dj_internal_desc_schema[D_DESC_VAR_TREE]
         }
     }
 };
@@ -400,7 +409,7 @@ d_desc_declare(
     const struct dj_desc_type* _type
 )
 {
-    struct dj_internal_desc_djin* djin  = &dj_internal_desc_djin;
+    struct dj_internal_desc_djin_state* djin  = &dj_internal_desc_djin;
     uint32_t                      count = djin->frame.scope_count;
 
     if ( (_type == NULL) ||

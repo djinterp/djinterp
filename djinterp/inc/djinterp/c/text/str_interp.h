@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][text]                                                str_interp.h
+* djinterp [text]                                                   str_interp.h
 *
 * Named-specifier interpolation: a table of names and values, and a
 * find-and-replace of every name in a string by its value.

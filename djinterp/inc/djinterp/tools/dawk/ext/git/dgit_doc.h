@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][tools]                                                 dgit_doc.h
+* djinterp [tools]                                                    dgit_doc.h
 *
 * A git text file held for change.
 *   A document is the text of an ignore file, an attribute file or a file of
@@ -27,11 +27,30 @@
 * to its own path or another; saving writes only a file that would change,
 * beside its target and renamed over it, and makes the directories it needs.
 *
+* HOW TO USE
+* ----------
+*   A file is read into a document, changed, each change kept only if the file
+* still reads as dgit_text reads it, and saved:
+*     struct dj_git_doc* d = d_git_doc_read(".gitignore", D_GIT_TEXT_IGNORE,
+*                                           problem, cap);
+*     d_git_doc_insert_line(d, line, "build/");
+*     d_git_doc_save(d, NULL, problem, cap);
+*     d_git_doc_free(d);
+*
+* OPTIONS
+* -------
+*   The kind a file is read as, which d_git_doc_read and d_git_doc_make take:
+* ignore, attributes or configuration.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/tools/dawk/ext/git/dgit_doc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -103,12 +122,14 @@ enum dj_git_saved
  * @return the document; `NULL` when the file cannot be read, its kind is
  *         none git reads, or memory ran out.
  */
-struct dj_git_doc* d_git_doc_read(
+struct dj_git_doc*
+d_git_doc_read(
     const char*           _path,
     enum dj_git_text_kind _kind,
     char*                 _problem,
     size_t                _capacity
 );
+
 /**
  * @brief Makes a document of a text not yet on disk.
  *
@@ -123,7 +144,8 @@ struct dj_git_doc* d_git_doc_read(
  * @return the document; `NULL` for a kind git reads none of, or when
  *         memory ran out.
  */
-struct dj_git_doc* d_git_doc_make(
+struct dj_git_doc*
+d_git_doc_make(
     const char*           _path,
     enum dj_git_text_kind _kind,
     const char*           _text,
@@ -131,32 +153,98 @@ struct dj_git_doc* d_git_doc_make(
     char*                 _problem,
     size_t                _capacity
 );
-void d_git_doc_free(
+
+/**
+ * @brief Releases a document.
+ *
+ * @param[in,out] _doc  the document; NULL is accepted.
+ */
+void
+d_git_doc_free(
     struct dj_git_doc* _doc
 );
+
 // the document's records, path, kind, and changes kept; whether its text
 // differs from the one it was made from; why the last change failed, ""
 // when it did not; and its text, `_out_length` bytes, which may be NULL.
 // The records and text are the document's until its next change.
-const struct dj_git_text* d_git_doc_records(
+/**
+ * @brief A document's records, as of its last change: the document's until its
+ *        next.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return the records; NULL for no document.
+ */
+const struct dj_git_text*
+d_git_doc_records(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_path(
+
+/**
+ * @brief The path a document was read from or made for.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return the path; NULL for no document.
+ */
+const char*
+d_git_doc_path(
     const struct dj_git_doc* _doc
 );
-enum dj_git_text_kind d_git_doc_kind(
+
+/**
+ * @brief A document's kind.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return the kind; D_GIT_TEXT_OTHER for no document.
+ */
+enum dj_git_text_kind
+d_git_doc_kind(
     const struct dj_git_doc* _doc
 );
-size_t d_git_doc_changes(
+
+/**
+ * @brief How many changes a document has kept.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return the count; 0 for no document.
+ */
+size_t
+d_git_doc_changes(
     const struct dj_git_doc* _doc
 );
-bool d_git_doc_changed(
+
+/**
+ * @brief Whether a document's text differs from the one it was made from.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return true if so; false otherwise.
+ */
+bool
+d_git_doc_changed(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_problem(
+
+/**
+ * @brief Why the last change failed.
+ *
+ * @param[in] _doc  the document, or NULL.
+ * @return the reason; "" when it did not, or for no document.
+ */
+const char*
+d_git_doc_problem(
     const struct dj_git_doc* _doc
 );
-const char* d_git_doc_text(
+
+/**
+ * @brief A document's text, as of its last change: the document's until its
+ *        next.
+ *
+ * @param[in]  _doc         the document, or NULL.
+ * @param[out] _out_length  receives its length; may be NULL.
+ * @return the text; NULL for no document.
+ */
+const char*
+d_git_doc_text(
     const struct dj_git_doc* _doc,
     size_t*                  _out_length
 );
@@ -177,7 +265,8 @@ const char* d_git_doc_text(
  * @return `true` if the change was kept; `false`, the document as it was
  *         and d_git_doc_problem saying why, otherwise.
  */
-bool d_git_doc_splice(
+bool
+d_git_doc_splice(
     struct dj_git_doc* _doc,
     size_t             _start,
     size_t             _end,
@@ -187,24 +276,67 @@ bool d_git_doc_splice(
 
 // 2.3    Lines
 //------------------------------------------------------------------------------
-// Each is kept as d_git_doc_splice keeps a change; each invalidates the
+// each is kept as d_git_doc_splice keeps a change; each invalidates the
 // records on success. A line's text is one line, with no ending: the
 // document's is added.
 // d_git_doc_insert_line puts a line before line `_before` - or after the
 // last for the line count - and d_git_doc_set_line replaces a line's text,
 // each giving the index of the line it made, D_GIT_TEXT_NONE when refused;
 // d_git_doc_remove_line takes a line and its ending away.
-size_t d_git_doc_insert_line(
+/**
+ * @brief Puts a line before another, or after the last.
+ *
+ * @note Kept as d_git_doc_splice keeps a change; the records are invalidated
+ *       when it is.
+ *
+ * @param[in,out] _doc     the document.
+ * @param[in]     _before  the index of the line it goes before; the line count
+ *                         for after the last.
+ * @param[in]     _text    the line's text: one line, with no ending; the
+ *                         document's is added.
+ * @return the index of the line it made; D_GIT_TEXT_NONE when refused.
+ *
+ * Long as the line's place, its ending, and the check that it reads back as
+ * given are each a step.
+ */
+size_t
+d_git_doc_insert_line(
     struct dj_git_doc* _doc,
     size_t             _before,
     const char*        _text
 );
-size_t d_git_doc_set_line(
+
+/**
+ * @brief Replaces a line's text.
+ *
+ * @note Kept as d_git_doc_splice keeps a change; the records are invalidated
+ *       when it is.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _line  the line's index.
+ * @param[in]     _text  the line's text: one line, with no ending.
+ * @return the line's index; D_GIT_TEXT_NONE when refused.
+ */
+size_t
+d_git_doc_set_line(
     struct dj_git_doc* _doc,
     size_t             _line,
     const char*        _text
 );
-bool d_git_doc_remove_line(
+
+/**
+ * @brief Takes a line and its ending away.
+ *
+ * @note Kept as d_git_doc_splice keeps a change; the records are invalidated
+ *       when it is.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _line  the line's index.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_remove_line(
     struct dj_git_doc* _doc,
     size_t             _line
 );
@@ -217,14 +349,48 @@ bool d_git_doc_remove_line(
 // d_git_doc_remove_state takes every state of the name off the line, the
 // blank before each with it. Each is kept as d_git_doc_splice keeps a
 // change, and invalidates the records on success.
-bool d_git_doc_set_state(
+/**
+ * @brief Writes an attribute's state on a pattern's line, in place of the state
+ *        of that name the line ends with, or after the line's last.
+ *
+ * @note Kept as d_git_doc_splice keeps a change; the records are invalidated
+ *       when it is.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _pattern  the pattern's index.
+ * @param[in]     _name     the attribute's name, one git allows.
+ * @param[in]     _state    the state.
+ * @param[in]     _value    the value, with no blank, for a state that has one.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ *
+ * Long as the state's place on its line - in place of one of its name, or after
+ * the last - and its text are each worked out here.
+ */
+bool
+d_git_doc_set_state(
     struct dj_git_doc*     _doc,
     size_t                 _pattern,
     const char*            _name,
     enum dj_git_text_state _state,
     const char*            _value
 );
-bool d_git_doc_remove_state(
+
+/**
+ * @brief Takes every state of a name off a pattern's line, the blank before
+ *        each with it.
+ *
+ * @note Kept as d_git_doc_splice keeps a change; the records are invalidated
+ *       when it is.
+ *
+ * @param[in,out] _doc      the document.
+ * @param[in]     _pattern  the pattern's index.
+ * @param[in]     _name     the attribute's name.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_remove_state(
     struct dj_git_doc* _doc,
     size_t             _pattern,
     const char*        _name
@@ -232,7 +398,7 @@ bool d_git_doc_remove_state(
 
 // 2.5    Configuration
 //------------------------------------------------------------------------------
-// Keys are as git config takes them, in any case; a section and a name
+// keys are as git config takes them, in any case; a section and a name
 // written new are written as given. Each is kept whole or not at all, as
 // d_git_doc_splice keeps a change, and invalidates the records on success.
 // d_git_doc_set gives a key a value: the one entry it has, or a new entry,
@@ -242,41 +408,149 @@ bool d_git_doc_remove_state(
 // d_git_doc_unset takes a key's entry away - every one with `_all`, else
 // refused for several - as git config --unset and --unset-all; and
 // d_git_doc_remove_entry takes one entry away.
-bool d_git_doc_set(
+/**
+ * @brief Gives a key a value, as git config key value: the one entry it has, or
+ *        a new entry.
+ *
+ * @note Keys are as git config takes them, in any case; a section and a name
+ *       written new are written as given.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _key    the key.
+ * @param[in]     _value  the value.
+ * @return true when kept; false when refused - for a key of several entries,
+ *         among others - the document's problem saying why.
+ */
+bool
+d_git_doc_set(
     struct dj_git_doc* _doc,
     const char*        _key,
     const char*        _value
 );
-bool d_git_doc_add(
+
+/**
+ * @brief Adds an entry whatever a key has, as git config --add.
+ *
+ * @note Keys are as git config takes them, in any case; a section and a name
+ *       written new are written as given.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _key    the key.
+ * @param[in]     _value  the value.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_add(
     struct dj_git_doc* _doc,
     const char*        _key,
     const char*        _value
 );
-bool d_git_doc_set_entry(
+
+/**
+ * @brief Gives one entry a value.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _entry  the entry's index.
+ * @param[in]     _value  the value; NULL for its name alone.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_set_entry(
     struct dj_git_doc* _doc,
     size_t             _entry,
     const char*        _value
 );
-bool d_git_doc_unset(
+
+/**
+ * @brief Takes a key's entry away, as git config --unset, or every one, as
+ *        --unset-all.
+ *
+ * @note Keys are as git config takes them, in any case; a section and a name
+ *       written new are written as given.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc  the document.
+ * @param[in]     _key  the key.
+ * @param[in]     _all  whether every entry goes; else a key of several is
+ *                      refused.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_unset(
     struct dj_git_doc* _doc,
     const char*        _key,
     bool               _all
 );
-bool d_git_doc_remove_entry(
+
+/**
+ * @brief Takes one entry away.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc    the document.
+ * @param[in]     _entry  the entry's index.
+ * @return true when kept; false when refused, the document's problem saying
+ *         why.
+ */
+bool
+d_git_doc_remove_entry(
     struct dj_git_doc* _doc,
     size_t             _entry
 );
+
 // d_git_doc_rename_section gives every section of a name - "section" or
 // "section.subsection" - another, as git config --rename-section, and
 // d_git_doc_remove_section takes every one away, its entries and comments
 // to the next section with it, as git config --remove-section; each is
 // refused when there is no such section.
-bool d_git_doc_rename_section(
+/**
+ * @brief Gives every section of a name another, as git config --rename-section.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _name  the name: "section" or "section.subsection".
+ * @param[in]     _to    the new name.
+ * @return true when kept; false when there is no such section, or refused, the
+ *         document's problem saying why.
+ */
+bool
+d_git_doc_rename_section(
     struct dj_git_doc* _doc,
     const char*        _name,
     const char*        _to
 );
-bool d_git_doc_remove_section(
+
+/**
+ * @brief Takes every section of a name away, its entries and comments to the
+ *        next section with it, as git config --remove-section.
+ *
+ * @note Kept whole or not at all, as d_git_doc_splice keeps a change; the
+ *       records are invalidated when it is.
+ *
+ * @param[in,out] _doc   the document.
+ * @param[in]     _name  the name: "section" or "section.subsection".
+ * @return true when kept; false when there is no such section, or refused, the
+ *         document's problem saying why.
+ */
+bool
+d_git_doc_remove_section(
     struct dj_git_doc* _doc,
     const char*        _name
 );
@@ -292,7 +566,8 @@ bool d_git_doc_remove_section(
  * @param[in]  _capacity  the size of `_problem`.
  * @return D_GIT_SAVE_WRITTEN, D_GIT_SAVE_UNCHANGED, or D_GIT_SAVE_FAILED.
  */
-enum dj_git_saved d_git_doc_save(
+enum dj_git_saved
+d_git_doc_save(
     const struct dj_git_doc* _doc,
     const char*              _path,
     char*                    _problem,

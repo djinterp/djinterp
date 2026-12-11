@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][tools]                                                 cenv.cpp
+* djinterp [tools]                                                      cenv.cpp
 *
 * The define environment: the standard headers' macros, the expander, the
 * evaluator, the directive walker and the suggestions.
@@ -18,19 +18,24 @@
 * path:      /src/djinterp/tools/bitwisedom/cenv.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.10.10
+*                                                            revised: 2026.12.10
 *******************************************************************************/
-#include <djinterp/tools/bitwisedom/cenv.hpp>  // corresponding header
+#include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // corresponding header
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>   // std::sort, std::find, std::min, std::max
-#include <cctype>      // std::isupper, std::isdigit, std::isspace
-#include <functional>  // std::function
-#include <iterator>    // std::back_inserter
-#include <set>         // std::set
-#include <utility>     // std::move
+#include <algorithm>    // std::sort, std::find, std::min, std::max
+#include <cctype>       // std::isupper, std::isdigit, std::isspace
+#include <cstddef>      // std::size_t
+#include <functional>   // std::function
+#include <iterator>     // std::back_inserter
+#include <map>          // std::map
+#include <set>          // std::set
+#include <string>       // std::string, std::to_string
+#include <string_view>  // std::string_view
+#include <utility>      // std::move
+#include <vector>       // std::vector
 
 
 namespace bitwisedom
@@ -680,7 +685,7 @@ standard_text(
     const bool        llp64    = (_settings.model == DDataModel::llp64);
     const bool        ilp32    = (_settings.model == DDataModel::ilp32);
     const bool        cpp      = cpp_level(_settings.level);
-    const char*       l64      = lp64 ? "L" : "LL";
+    const char* const l64      = lp64 ? "L" : "LL";
     const std::string s64      = l64;
     const std::string ptr_max  = lp64  ? "9223372036854775807L"
                                : ilp32 ? "2147483647"
@@ -765,7 +770,7 @@ standard_text(
     // <stddef.h>, <stdbool.h> and the version, by language
     if (cpp)
     {
-        const char* version =
+        const char* const version =
             (_settings.level == DStandard::cpp98) ? "199711L"
           : (_settings.level == DStandard::cpp11) ? "201103L"
           : (_settings.level == DStandard::cpp14) ? "201402L"
@@ -778,7 +783,7 @@ standard_text(
     }
     else
     {
-        const char* version =
+        const char* const version =
             (_settings.level == DStandard::c99) ? "199901L"
           : (_settings.level == DStandard::c11) ? "201112L"
           : (_settings.level == DStandard::c17) ? "201710L"
@@ -964,8 +969,6 @@ trimmed(
  *
  * @param[in,out] _token  the token.
  * @param[in]     _space  whether it has one.
- *
- * gives a token, or takes from it, the space before it.
  */
 void
 set_leading(
@@ -1218,8 +1221,6 @@ public:
      *
      * @param[in] _origin  the token's invocation record.
      * @return their names.
-     *
-     * the invocations a token came out of, innermost first.
      */
     std::vector<std::string> chain_of(
         int _origin
@@ -1278,9 +1279,6 @@ public:
      * @param[in] _problem  the problem.
      * @param[in] _message  the message.
      * @param[in] _where    the token it is about.
-     *
-     * An error, with the chain of invocations the token came out of and its
-     * place in the evaluated text.
      */
     void report(
         DCProblem          _problem,
@@ -1333,8 +1331,6 @@ private:
      *
      * @param[in,out] _work    the work list.
      * @param[in,out] _tokens  the tokens, moved.
-     *
-     * tokens put back on top of the work, first on top.
      */
     static
     void m_push_front(
@@ -2530,8 +2526,6 @@ private:
      * @param[in,out] _operand  the operand, left with no value.
      * @param[in]     _message  the message.
      * @param[in]     _where    the token it is about.
-     *
-     * undefined behaviour met, where the operand is evaluated.
      */
     void m_undefined(
         DOperand&          _operand,
@@ -2559,8 +2553,6 @@ private:
      * @param[in] _problem  the problem.
      * @param[in] _message  the message.
      * @param[in] _where    the token it is about.
-     *
-     * A note, unless the operand is not being evaluated.
      */
     void m_noted(
         DCProblem          _problem,
@@ -2607,7 +2599,7 @@ private:
         const char* _spelling
     ) const
     {
-        const DXtok* next = m_peek_token();
+        const DXtok* const next = m_peek_token();
 
         return ( (next != nullptr) &&
                  (m_punct(*next,
@@ -2668,7 +2660,7 @@ private:
      */
     const DXtok* m_next()
     {
-        const DXtok* at = m_peek_token();
+        const DXtok* const at = m_peek_token();
 
         // not at the end
         if (at != nullptr)
@@ -3205,7 +3197,7 @@ private:
         // no type at all
         if (!any)
         {
-            const DXtok* at = m_peek_token();
+            const DXtok* const at = m_peek_token();
 
             m_fail(DCProblem::syntax,
                    "a type was expected",
@@ -3349,7 +3341,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek(",")) )
         {
-            const DXtok* comma = m_next();
+            const DXtok* const comma = m_next();
 
             // C
             if (!m_cpp)
@@ -3405,8 +3397,8 @@ private:
             return condition;
         }
 
-        const DXtok* question = m_next();
-        const bool   truth    = (condition.value.bits != 0);
+        const DXtok* const question = m_next();
+        const bool         truth    = (condition.value.bits != 0);
 
         // the arm not taken is typed, not evaluated
         if (!truth)
@@ -3591,7 +3583,7 @@ private:
                 (m_peek("|")) &&
                 (!m_peek("||")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '|',
                                 left,
@@ -3616,7 +3608,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek("^")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '^',
                                 left,
@@ -3641,7 +3633,7 @@ private:
         while ( (!m_failed) &&
                 (m_peek("&")) )
         {
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 '&',
                                 left,
@@ -3671,9 +3663,9 @@ private:
                 break;
             }
 
-            const char* which = m_peek("==") ? "=="
-                              : m_peek("!=") ? "!="
-                              : nullptr;
+            const char* const which = m_peek("==") ? "=="
+                                    : m_peek("!=") ? "!="
+                                    : nullptr;
 
             // neither
             if (which == nullptr)
@@ -3681,7 +3673,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_compare(*op,
                              which,
                              left,
@@ -3711,11 +3703,11 @@ private:
                 break;
             }
 
-            const char* which = m_peek("<")  ? "<"
-                              : m_peek(">")  ? ">"
-                              : m_peek("<=") ? "<="
-                              : m_peek(">=") ? ">="
-                                           : nullptr;
+            const char* const which = m_peek("<")  ? "<"
+                                    : m_peek(">")  ? ">"
+                                    : m_peek("<=") ? "<="
+                                    : m_peek(">=") ? ">="
+                                                 : nullptr;
 
             // none
             if (which == nullptr)
@@ -3723,7 +3715,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_compare(*op,
                              which,
                              left,
@@ -3763,7 +3755,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_shifted(*op,
                              to_left,
                              left,
@@ -3801,7 +3793,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 which,
                                 left,
@@ -3842,7 +3834,7 @@ private:
                 break;
             }
 
-            const DXtok* op = m_next();
+            const DXtok* const op = m_next();
             left = m_arithmetic(*op,
                                 which,
                                 left,
@@ -3871,9 +3863,9 @@ private:
             return m_unary();
         }
 
-        const DXtok* open    = m_next();
-        DCType       target;
-        bool         pointer = false;
+        const DXtok* const open    = m_next();
+        DCType             target;
+        bool               pointer = false;
 
         // the type, or its ), does not read
         if ( (!m_type_name(target,
@@ -4546,9 +4538,9 @@ private:
      */
     DOperand m_functional_cast()
     {
-        const DXtok* start   = m_peek_token();
-        DCType       target;
-        bool         pointer = false;
+        const DXtok* const start   = m_peek_token();
+        DCType             target;
+        bool               pointer = false;
 
         // the type does not read
         if (!m_type_name(target,
@@ -5135,8 +5127,6 @@ private:
  *
  * @param[in] _tokens  the tokens.
  * @return the tokens.
- *
- * scanned tokens as the expander's, comments left out.
  */
 std::vector<DXtok>
 as_xtoks(
@@ -5168,8 +5158,6 @@ as_xtoks(
  *
  * @param[in] _tokens  the tokens.
  * @return the text.
- *
- * trimmed, under the name the evaluation's text is shown by.
  */
 std::string
 spelled_x(
@@ -5596,8 +5584,9 @@ read_params(
 
 /*
 params_text
-  The names joined with commas, the variadic part as ... or as its name followed
-by ...
+  Each parameter, a comma before each after the first; then the variadic part,
+which DCMacro keeps apart from them: `...` for __VA_ARGS__, its name before
+`...` otherwise.
 */
 std::string
 params_text(
@@ -5626,7 +5615,7 @@ params_text(
 
 /*
 type_text
-  The type's name, as the evaluation gave it.
+  The DCType's name, as it is.
 */
 std::string
 type_text(
@@ -5709,7 +5698,7 @@ DCEnv::DCEnv(
 
 /*
 DCEnv::settings
-  As given.
+  The member, by reference.
 */
 const DCSettings& DCEnv::settings() const
 {
@@ -6524,9 +6513,9 @@ bool DCBranches::feed(
 
 /*
 read_define
-  A #define's tokens, after the `#`, as a macro: its name, then - when a
-'(' follows the name with no space between - its parameters, then its
-body.
+  The name is the token after `define`. A `(` without C_LEADING_SPACE opens the
+parameter list, read up to its `)`, and the body begins after that; otherwise
+right after the name.
 */
 bool
 read_define(

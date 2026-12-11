@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][net]                                               codec_digest.c
+* djinterp [net]                                                  codec_digest.c
 *
 * Definitions for codec_digest.h: MD5, SHA-1 and SHA-256, HMAC over each, and
 * the comparison and wiping that digests of secrets need.
@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/net/c/codec/codec_digest.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.07
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_digest.h"  // corresponding header
 // std
@@ -815,7 +815,7 @@ d_internal_net_hmac_pass(
     uint8_t*                _out
 )
 {
-    uint8_t             padded[D_NET_DIGEST_BLOCK_SIZE] = { 0 };
+    uint8_t              padded[D_NET_DIGEST_BLOCK_SIZE] = { 0 };
     struct dj_net_digest digest                          = { 0 };
 
     // the key block, XORed with the pad

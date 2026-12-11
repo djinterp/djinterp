@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][paradigm]                                 memento_tests_any.cpp
+* djinterp [paradigm]                                      memento_tests_any.cpp
 *
 *   The type-erased memento (section 7): any_memento (built on re_std::any)
 * and any_memento_caretaker. Covers construction + holds<T>, the scalar (SBO)
@@ -141,7 +141,7 @@ bool tests_any_memento_metadata()
 {
     DAnyMemento m(int(9), DMementoMetadata(6));
 
-    return (m.metadata().sequence == 6);
+    return (m.metadata().m_sequence == 6);
 }
 
 /*

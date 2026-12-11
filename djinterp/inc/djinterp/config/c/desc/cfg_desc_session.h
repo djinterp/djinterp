@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                          cfg_desc_session.h
+* djinterp [desc]                                             cfg_desc_session.h
 *
 *   Configuration for c/desc: what a build of desc has, and the bounds it
 * reads within. Each knob is a default that a build overrides with -D. A knob
