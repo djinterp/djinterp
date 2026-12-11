@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_pt.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_pt.h"  // corresponding header
 // std
@@ -171,15 +171,66 @@ static const struct dj_nts_pt_word MAG_ORD[] =
 };
 
 /**
- * @brief Terminates the text: after its last byte, or in the buffer's last byte
- *        when the text was cut short.
+ * @brief How many of a cut text's bytes end on a whole UTF-8 character.
+ *
+ * @param[in] _s    the text's bytes.
+ * @param[in] _len  how many of them fit.
+ * @return _len, less the bytes of a last character that does not fit whole.
+ */
+static
+size_t
+nts_pt_whole_utf8(
+    const char* _s,
+    size_t      _len
+)
+{
+    size_t   start = _len;
+    unsigned lead  = 0u;
+    size_t   need  = 1u;
+
+    // back to the last character's first byte, past its continuation bytes
+    while ( (start > 0u) &&
+            (((unsigned char)_s[start - 1u] & 0xC0u) == 0x80u) )
+    {
+        --start;
+    }
+
+    if (start == 0u)
+    {
+        return 0u;
+    }
+
+    --start;
+    lead = (unsigned char)_s[start];
+
+    if ((lead & 0xE0u) == 0xC0u)
+    {
+        need = 2u;
+    }
+    else if ((lead & 0xF0u) == 0xE0u)
+    {
+        need = 3u;
+    }
+    else if ((lead & 0xF8u) == 0xF0u)
+    {
+        need = 4u;
+    }
+
+    return ((_len - start) < need) ? start : _len;
+}
+
+/**
+ * @brief Terminates the text: after its last byte, or, when the text was cut
+ *        short, after its last whole UTF-8 character that fits.
  *
  * @param[out] _dst      the buffer, or NULL to measure only.
  * @param[in]  _dst_cap  its size in bytes.
  * @param[in]  _total    the text's length, whether it fit or not.
  *
  * Nothing is written when there is no buffer, or no room in it: a NULL _dst
- * or a _dst_cap of 0, either of which is how a caller only measures.
+ * or a _dst_cap of 0, either of which is how a caller only measures. A cut
+ * text never ends inside a character: the bytes of one that does not fit
+ * whole are dropped.
  */
 static
 void
@@ -201,7 +252,10 @@ nts_pt_term(
     }
     else
     {
-        _dst[_dst_cap - 1u] = '\0';
+        size_t end = nts_pt_whole_utf8(_dst,
+                                       _dst_cap - 1u);
+
+        _dst[end] = '\0';
     }
 
     return;

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -300,6 +300,14 @@ d_tests_number_to_string_measure(void);
 bool
 d_tests_number_to_string_cut(void);
 
+/**
+ * @brief Tests a buffer that ends inside a character.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_number_to_string_cut_utf8(void);
+
 // 2.8    The program's flags
 //------------------------------------------------------------------------------
 /**
@@ -443,7 +451,9 @@ static const struct dj_test_case_spec d_tests_number_to_string_buffer_rows[] =
                 "the length"),
     D_TEST_CASE(d_tests_number_to_string_cut,
                 "a short buffer gets the first bytes, terminated, and the "
-                "whole length")
+                "whole length"),
+    D_TEST_CASE(d_tests_number_to_string_cut_utf8,
+                "a short buffer never ends inside a character")
 };
 
 // d_tests_number_to_string_program_rows

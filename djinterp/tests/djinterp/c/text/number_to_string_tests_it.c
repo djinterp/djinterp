@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_it.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -21,6 +21,8 @@ d_tests_number_to_string_it_cardinal
   nts_it_cardinal_i64.
   Tests the following:
   - a vowel elided before uno and otto: ventuno, ventotto
+  - tré where a 3 ends a compound word, tre elsewhere: centotré, milletré,
+ventitremila, un milione tre
   - one word below a million; un milione, due milioni
 */
 bool
@@ -30,15 +32,22 @@ d_tests_number_to_string_it_cardinal(void)
     {
         { 0, D_NTS_IT_FLAGS_DEFAULT, "zero" },
         { 21, D_NTS_IT_FLAGS_DEFAULT, "ventuno" },
+        { 3, D_NTS_IT_FLAGS_DEFAULT, "tre" },
         { 23, D_NTS_IT_FLAGS_DEFAULT, "ventitré" },
         { 28, D_NTS_IT_FLAGS_DEFAULT, "ventotto" },
+        { 103, D_NTS_IT_FLAGS_DEFAULT, "centotré" },
         { 108, D_NTS_IT_FLAGS_DEFAULT, "centootto" },
         { 180, D_NTS_IT_FLAGS_DEFAULT, "centottanta" },
         { 1234, D_NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattro" },
+        { 1003, D_NTS_IT_FLAGS_DEFAULT, "milletré" },
         { 12345, D_NTS_IT_FLAGS_DEFAULT, "dodicimilatrecentoquarantacinque" },
+        { 23000, D_NTS_IT_FLAGS_DEFAULT, "ventitremila" },
+        { 33033, D_NTS_IT_FLAGS_DEFAULT, "trentatremilatrentatré" },
         { 1000000, D_NTS_IT_FLAGS_DEFAULT, "un milione" },
         { 2000000, D_NTS_IT_FLAGS_DEFAULT, "due milioni" },
-        { 1000001, D_NTS_IT_FLAGS_DEFAULT, "un milione uno" }
+        { 1000001, D_NTS_IT_FLAGS_DEFAULT, "un milione uno" },
+        { 1000003, D_NTS_IT_FLAGS_DEFAULT, "un milione tre" },
+        { 103000000, D_NTS_IT_FLAGS_DEFAULT, "centotré milioni" }
     };
 
     return d_tests_number_to_string_rows(&nts_it_cardinal_i64,
@@ -52,7 +61,8 @@ d_tests_number_to_string_it_ordinal
   nts_it_ordinal_i64.
   Tests the following:
   - primo to decimo, then -esimo on the last word
-  - the stress mark dropped and the vowel kept: ventitreesimo
+  - the stress mark dropped and the vowel kept: ventitreesimo, centotreesimo,
+milletreesimo; none inside a word: ventitremillesimo
 */
 bool
 d_tests_number_to_string_it_ordinal(void)
@@ -64,11 +74,14 @@ d_tests_number_to_string_it_ordinal(void)
         { 21, D_NTS_IT_FLAGS_DEFAULT, "ventunesimo" },
         { 23, D_NTS_IT_FLAGS_DEFAULT, "ventitreesimo" },
         { 26, D_NTS_IT_FLAGS_DEFAULT, "ventiseiesimo" },
+        { 103, D_NTS_IT_FLAGS_DEFAULT, "centotreesimo" },
         { 108, D_NTS_IT_FLAGS_DEFAULT, "centoottesimo" },
         { 180, D_NTS_IT_FLAGS_DEFAULT, "centottantesimo" },
         { 200, D_NTS_IT_FLAGS_DEFAULT, "duecentesimo" },
         { 1000, D_NTS_IT_FLAGS_DEFAULT, "millesimo" },
+        { 1003, D_NTS_IT_FLAGS_DEFAULT, "milletreesimo" },
         { 2000, D_NTS_IT_FLAGS_DEFAULT, "duemillesimo" },
+        { 23000, D_NTS_IT_FLAGS_DEFAULT, "ventitremillesimo" },
         { 1234, D_NTS_IT_FLAGS_DEFAULT, "milleduecentotrentaquattresimo" },
         { 1000000, D_NTS_IT_FLAGS_DEFAULT, "milionesimo" },
         { 2000000, D_NTS_IT_FLAGS_DEFAULT, "duemilionesimo" },

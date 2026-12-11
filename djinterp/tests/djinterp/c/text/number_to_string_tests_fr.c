@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_fr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -24,6 +24,8 @@ d_tests_number_to_string_fr_cardinal
   Tests the following:
   - et un in the tens to soixante-dix; quatre-vingts and its s
   - cents and its s; mille, never pluralised
+  - cent and quatre-vingt without their s before mille, with it before
+millions
   - commas by flag; the long scale to INT64_MIN
 */
 bool
@@ -47,8 +49,13 @@ d_tests_number_to_string_fr_cardinal(void)
         { 1001, D_NTS_FR_FLAGS_DEFAULT, "mille un" },
         { 1234, D_NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatre" },
         { 2000, D_NTS_FR_FLAGS_DEFAULT, "deux mille" },
+        { 80000, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt mille" },
+        { 200000, D_NTS_FR_FLAGS_DEFAULT, "deux cent mille" },
+        { 280000, D_NTS_FR_FLAGS_DEFAULT, "deux cent quatre-vingt mille" },
         { 1000000, D_NTS_FR_FLAGS_DEFAULT, "un million" },
         { 1000001, D_NTS_FR_FLAGS_DEFAULT, "un million un" },
+        { 80000000, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingts millions" },
+        { 200000000, D_NTS_FR_FLAGS_DEFAULT, "deux cents millions" },
         { -1, D_NTS_FR_FLAGS_DEFAULT, "moins un" },
         { INT64_MIN, D_NTS_FR_FLAGS_DEFAULT,
           "moins neuf trillions deux cent vingt-trois billiards trois cent "
@@ -69,6 +76,7 @@ d_tests_number_to_string_fr_ordinal
   Tests the following:
   - premier, then unième in a compound
   - the ordinal suffix on the last word, its e dropped
+  - cent and quatre-vingt without their s before millième
 */
 bool
 d_tests_number_to_string_fr_ordinal(void)
@@ -91,6 +99,8 @@ d_tests_number_to_string_fr_ordinal(void)
         { 1001, D_NTS_FR_FLAGS_DEFAULT, "mille unième" },
         { 1234, D_NTS_FR_FLAG_COMMAS, "mille, deux cent trente quatrième" },
         { 2000, D_NTS_FR_FLAGS_DEFAULT, "deux millième" },
+        { 80000, D_NTS_FR_FLAGS_DEFAULT, "quatre-vingt millième" },
+        { 200000, D_NTS_FR_FLAGS_DEFAULT, "deux cent millième" },
         { 1000000, D_NTS_FR_FLAGS_DEFAULT, "millionième" },
         { 1000001, D_NTS_FR_FLAGS_DEFAULT, "un million unième" },
         { -1, D_NTS_FR_FLAGS_DEFAULT, "moins premier" },

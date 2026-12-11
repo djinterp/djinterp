@@ -9,12 +9,12 @@
 * path:      /tests/djinterp/c/text/number_to_string_tests_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 
 // std
-#include <string.h>  // memcmp, memset
+#include <string.h>  // memcmp, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/number_to_string_en.h"  // nts_cardinal_i64
 #include "../../../../inc/djinterp/c/text/number_to_string_es.h"  // nts_es_cardinal_i64
@@ -169,8 +169,9 @@ d_tests_number_to_string_measure(void)
 d_tests_number_to_string_cut
   A buffer too short.
   Tests the following:
-  - six bytes get the text's first five and a terminator, and the length of
-    the whole text is returned
+  - six bytes get the text's first five and a terminator, or fewer where the
+    fifth would split a character, and the length of the whole text is
+    returned
   - one byte gets the terminator alone
 */
 bool
@@ -192,6 +193,7 @@ d_tests_number_to_string_cut(void)
         char         one[1];
         size_t       cut_six;
         size_t       cut_one;
+        size_t       kept;
 
         memset(six,
                'x',
@@ -205,17 +207,81 @@ d_tests_number_to_string_cut(void)
                         sizeof(one),
                         1234,
                         0u);
+        kept    = strlen(six);
 
-        // every value here is at least five bytes in every language
-        ok = ( (d_test_suite_require(( (full >= 5u)      &&
-                                       (cut_six == full) &&
+        // every value here is at least five bytes in every language; a
+        // character the fifth byte would split is dropped whole
+        ok = ( (d_test_suite_require(( (full >= 5u)            &&
+                                       (cut_six == full)       &&
+                                       (kept <= 5u)            &&
+                                       ((kept + 4u) > 5u)      &&
                                        (memcmp(six,
                                                text,
-                                               5u) == 0) &&
-                                       (six[5] == '\0')  &&
-                                       (cut_one == full) &&
+                                               kept) == 0)     &&
+                                       ( (kept == 5u) ||
+                                         (((unsigned char)text[kept] &
+                                           0xC0u) == 0xC0u) )  &&
+                                       (cut_one == full)       &&
                                        (one[0] == '\0') ),
                                      w->name,
+                                     __FILE__,
+                                     __LINE__)) &&
+               (ok) );
+    }
+
+    return ok;
+}
+
+/*
+d_tests_number_to_string_cut_utf8
+  A buffer that ends inside a character.
+  Tests the following:
+  - the character that does not fit whole is dropped, all of its bytes
+  - one that fits whole is kept
+  - the length of the whole text is still returned
+*/
+bool
+d_tests_number_to_string_cut_utf8(void)
+{
+    // zéro, ventitré and dieciséis, each cut where its é would be split
+    static const struct
+    {
+        size_t      (*fn)(char*, size_t, int64_t, unsigned);
+        int64_t     value;
+        size_t      cap;
+        const char* expected;
+        size_t      full;
+    } rows[] =
+    {
+        { &nts_fr_cardinal_i64, 0, 3u, "z", 5u },
+        { &nts_fr_cardinal_i64, 0, 4u, "z\xC3\xA9", 5u },
+        { &nts_it_cardinal_i64, 23, 9u, "ventitr", 9u },
+        { &nts_es_cardinal_i64, 16, 8u, "diecis", 10u }
+    };
+    char   text[16];
+    bool   ok = true;
+    size_t i;
+
+    for (i = 0u; i < (sizeof(rows) / sizeof(rows[0])); ++i)
+    {
+        size_t length = 0u;
+
+        memset(text,
+               'x',
+               sizeof(text));
+        length = rows[i].fn(text,
+                            rows[i].cap,
+                            rows[i].value,
+                            0u);
+        ok = ( (d_test_suite_check_text_at(NULL,
+                                           rows[i].expected,
+                                           d_test_text_cstr(text),
+                                           d_test_text_cstr(rows[i].expected),
+                                           __FILE__,
+                                           __LINE__)) &&
+               (ok) );
+        ok = ( (d_test_suite_require((length == rows[i].full),
+                                     rows[i].expected,
                                      __FILE__,
                                      __LINE__)) &&
                (ok) );

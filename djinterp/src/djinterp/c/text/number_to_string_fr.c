@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_fr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_fr.h"  // corresponding header
 // std
@@ -32,6 +32,12 @@ struct dj_nts_fr_word
 // D_INTERNAL_NTS_FR_WORD
 //   macro: a table's entry: the literal and its length.
 #define D_INTERNAL_NTS_FR_WORD(lit) { lit, (unsigned char)(sizeof(lit) - 1u) }
+
+// D_INTERNAL_NTS_FR_INVARIABLE
+//   constant: a flag of the file's own, never a caller's: the group stands
+// before "mille", so "cent" and "quatre-vingt" stay without their plural's
+// "s": "deux cent mille", "quatre-vingt mille".
+#define D_INTERNAL_NTS_FR_INVARIABLE 0x40000000u
 
 static const struct dj_nts_fr_word UNITS[] =
 {
@@ -134,15 +140,66 @@ static const struct dj_nts_fr_word MAGNITUDE_ORDINALS[] =
 };
 
 /**
- * @brief Terminates the text: after its last byte, or in the buffer's last byte
- *        when the text was cut short.
+ * @brief How many of a cut text's bytes end on a whole UTF-8 character.
+ *
+ * @param[in] _s    the text's bytes.
+ * @param[in] _len  how many of them fit.
+ * @return _len, less the bytes of a last character that does not fit whole.
+ */
+static
+size_t
+nts_fr_whole_utf8(
+    const char* _s,
+    size_t      _len
+)
+{
+    size_t   start = _len;
+    unsigned lead  = 0u;
+    size_t   need  = 1u;
+
+    // back to the last character's first byte, past its continuation bytes
+    while ( (start > 0u) &&
+            (((unsigned char)_s[start - 1u] & 0xC0u) == 0x80u) )
+    {
+        --start;
+    }
+
+    if (start == 0u)
+    {
+        return 0u;
+    }
+
+    --start;
+    lead = (unsigned char)_s[start];
+
+    if ((lead & 0xE0u) == 0xC0u)
+    {
+        need = 2u;
+    }
+    else if ((lead & 0xF0u) == 0xE0u)
+    {
+        need = 3u;
+    }
+    else if ((lead & 0xF8u) == 0xF0u)
+    {
+        need = 4u;
+    }
+
+    return ((_len - start) < need) ? start : _len;
+}
+
+/**
+ * @brief Terminates the text: after its last byte, or, when the text was cut
+ *        short, after its last whole UTF-8 character that fits.
  *
  * @param[out] _dst      the buffer, or NULL to measure only.
  * @param[in]  _dst_cap  its size in bytes.
  * @param[in]  _total    the text's length, whether it fit or not.
  *
  * Nothing is written when there is no buffer, or no room in it: a NULL _dst
- * or a _dst_cap of 0, either of which is how a caller only measures.
+ * or a _dst_cap of 0, either of which is how a caller only measures. A cut
+ * text never ends inside a character: the bytes of one that does not fit
+ * whole are dropped.
  */
 static
 void
@@ -164,7 +221,10 @@ nts_fr_term(
     }
     else
     {
-        _dst[_dst_cap - 1u] = '\0';
+        size_t end = nts_fr_whole_utf8(_dst,
+                                       _dst_cap - 1u);
+
+        _dst[end] = '\0';
     }
 
     return;
@@ -532,7 +592,7 @@ nts_fr_put_tens_cardinal(
  *
  * French counts in twenties from 60: 70 to 79 are "soixante" and 10 to 19, 80
  * to 99 "quatre-vingt" and 0 to 19, with the plural "quatre-vingts" for 80
- * alone.
+ * alone, but before "mille", where it stays "quatre-vingt".
  */
 static
 void
@@ -603,10 +663,13 @@ nts_fr_parse_sub100_cardinal(
                                  _flags);
     if (_value == 80u)
     {
-        nts_fr_put_char(_dst,
-                        _dst_cap,
-                        _total,
-                        's');
+        if (!(_flags & D_INTERNAL_NTS_FR_INVARIABLE))
+        {
+            nts_fr_put_char(_dst,
+                            _dst_cap,
+                            _total,
+                            's');
+        }
 
         return;
     }
@@ -836,7 +899,8 @@ nts_fr_parse_sub100_ordinal(
  *                          place.
  *
  * One hundred is "cent", without "un"; a round number of hundreds above one
- * takes the plural, "deux cents".
+ * takes the plural, "deux cents", but before "mille", where it stays "deux
+ * cent mille".
  */
 static
 void
@@ -896,7 +960,8 @@ nts_fr_parse_triplet_cardinal(
 
     if (rem == 0u)
     {
-        if (hundreds > 1u)
+        if ( (hundreds > 1u) &&
+             !(_flags & D_INTERNAL_NTS_FR_INVARIABLE) )
         {
             nts_fr_put_char(_dst,
                             _dst_cap,
@@ -1073,7 +1138,8 @@ nts_fr_split_triplets(
  *                          place.
  *
  * One thousand is "mille", without "un", and never takes the plural; one
- * million and up keep their "un", and their plural takes "s".
+ * million and up keep their "un", and their plural takes "s". Before "mille",
+ * "cent" and "quatre-vingt" stay without theirs.
  */
 static
 void
@@ -1123,7 +1189,9 @@ nts_fr_put_cardinal_group(
                                   _dst_cap,
                                   _total,
                                   _part,
-                                  _flags);
+                                  (_index == 1)
+                                    ? (_flags | D_INTERNAL_NTS_FR_INVARIABLE)
+                                    : _flags);
     nts_fr_put_space(_dst,
                      _dst_cap,
                      _total);
@@ -1182,13 +1250,17 @@ nts_fr_put_ordinal_group(
         return;
     }
 
+    // before "millième" as before "mille", no plural's "s"
     if (_part != 1u)
     {
         nts_fr_parse_triplet_cardinal(_dst,
                                       _dst_cap,
                                       _total,
                                       _part,
-                                      _flags);
+                                      (_index == 1)
+                                        ? (_flags |
+                                           D_INTERNAL_NTS_FR_INVARIABLE)
+                                        : _flags);
         nts_fr_put_space(_dst,
                          _dst_cap,
                          _total);
@@ -1510,7 +1582,11 @@ nts_fr_flags(
     unsigned _flags
 )
 {
-    return (_flags & D_NTS_FR_FLAGS_PROGRAM) ? nts_fr_program : _flags;
+    unsigned flags = (_flags & D_NTS_FR_FLAGS_PROGRAM) ? nts_fr_program
+                                                       : _flags;
+
+    // the file's own flag is never a caller's
+    return (flags & ~D_INTERNAL_NTS_FR_INVARIABLE);
 }
 
 /*
