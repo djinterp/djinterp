@@ -44,13 +44,15 @@
 * languages need). The style's defaults: D_CFG_DESC_STYLE_*. The ties' defaults:
 * D_CFG_DESC_TIES (1), D_CFG_DESC_TIE_RULES ("near") and D_CFG_DESC_TIE_OFFER
 * (1); and D_CFG_DESC_TIE_TEXT (256), the room desc's djin keeps for the rules'
-* text.
+* text. The tree's: D_CFG_DESC_TREE ("", none), the tree whose lexicons the
+* djin's sessions read over the built-in ones (DS51 B), and
+* D_CFG_DESC_TREE_TEXT (2,048), the room the djin keeps for its path.
 *
 *
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -101,11 +103,15 @@ TABLE OF CONTENTS
          2.  D_CFG_DESC_TIE_RULES
          3.  D_CFG_DESC_TIE_OFFER
          4.  D_CFG_DESC_TIE_TEXT
+    6.  The tree
+         1.  D_CFG_DESC_TREE
+         2.  D_CFG_DESC_TREE_TEXT
 2.  VALIDATION
     ----------
     1.  Ranges
     2.  The style's defaults
     3.  The ties' defaults
+    4.  The tree
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -530,6 +536,29 @@ TABLE OF CONTENTS
 #endif  // D_CFG_DESC_TIE_TEXT
 
 
+// 1.6    The tree
+//------------------------------------------------------------------------------
+// 1.6.1
+// D_CFG_DESC_TREE
+//   configuration: the tree whose lexicons the sessions desc's djin makes
+// read over the built-in ones, a folder holding res/desc/<tag>/ (DS51 B): its
+// core.lex over the built-in core, and the words of its other .lex files
+// that no core has. "" by default: none, the built-in lexicons alone.
+// desc.tree sets it for a run.
+#ifndef D_CFG_DESC_TREE
+    #define D_CFG_DESC_TREE ""
+#endif  // D_CFG_DESC_TREE
+
+// 1.6.2
+// D_CFG_DESC_TREE_TEXT
+//   configuration: the bytes desc's djin keeps for desc.tree's path, each
+// source that sets it (a settings file, the environment, the command line)
+// its own copy. 2,048 by default: three paths of 600 bytes, with room.
+#ifndef D_CFG_DESC_TREE_TEXT
+    #define D_CFG_DESC_TREE_TEXT 2048
+#endif  // D_CFG_DESC_TREE_TEXT
+
+
 //==============================================================================
 // 2.  VALIDATION
 //==============================================================================
@@ -640,6 +669,14 @@ TABLE OF CONTENTS
 #endif
 #if (D_CFG_DESC_TIE_TEXT < 16) || (D_CFG_DESC_TIE_TEXT > 65535)
     #error "D_CFG_DESC_TIE_TEXT must be 16 to 65535"
+#endif
+
+// 2.4    The tree
+//------------------------------------------------------------------------------
+//   the tree's path is checked when a session reads it, since the
+// preprocessor cannot read a string.
+#if (D_CFG_DESC_TREE_TEXT < 16) || (D_CFG_DESC_TREE_TEXT > 65535)
+    #error "D_CFG_DESC_TREE_TEXT must be 16 to 65535"
 #endif
 
 

@@ -9,26 +9,33 @@
 * the form, which takes it or says why not and asks again. Once the form has
 * nothing left to ask, the command writes what it settled.
 *   The command keeps nothing between calls: the session and the form are
-* the call's, and freed before it returns.
+* the call's, and freed before it returns. Where a tree is named (--tree, or
+* desc.tree), the session reads its res/desc/<tag>/ lexicons over the
+* built-in ones (DS51 B): its core.lex, and the words of its other .lex files
+* that no core has; and with --tree, the settled line is written into the
+* tree's core.lex, or the --domain's .lex file, in its place.
 *
 *
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // its API
 // std
+#include <errno.h>   // errno
 #include <stdio.h>   // fgets, getc, snprintf, stdin
-#include <stdlib.h>  // free, malloc
+#include <stdlib.h>  // free, malloc, qsort
 #include <string.h>  // memcpy, strchr, strcmp, strerror, strlen, strstr
 // djinterp
+#include "./desc_internal.h"  // dj_desc's core lexicon
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // the Sheet
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // the form
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
 #include "../../../../inc/djinterp/c/desc/desc_lexicon.h"  // categories
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's frame
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
+#include "../../../../inc/djinterp/c/filesys/file_dir.h"  // a tree's folder
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_command.h"  // commands
 #include "../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_option.h"  // options
@@ -40,10 +47,11 @@
 TABLE OF CONTENTS
 =================
 1.  WRITING AND READING
-2.  ASKING
-3.  THE BATCH RUN
-4.  THE COMMAND
-5.  THE RECORD
+2.  THE TREE
+3.  ASKING
+4.  THE BATCH RUN
+5.  THE COMMAND
+6.  THE RECORD
 */
 
 //==============================================================================
@@ -218,10 +226,492 @@ d_internal_desc_djin_answer(
     return (length > 0u) ? 1 : 0;
 }
 
+/**
+ * @brief Copies a string.
+ *
+ * @param[in] _text  the string.
+ * @return the copy, malloc'd; NULL for no memory.
+ */
+static
+char*
+d_internal_desc_djin_copy(
+    const char* _text
+)
+{
+    const size_t size = strlen(_text) + 1u;
+    char* const  copy = (char*)malloc(size);
+
+    if (copy != NULL)
+    {
+        memcpy(copy,
+               _text,
+               size);
+    }
+
+    return copy;
+}
+
+#endif  // D_CFG_DESC_ENGLISH
+
 
 //==============================================================================
-// 2.  ASKING
+// 2.  THE TREE
 //==============================================================================
+
+// D_INTERNAL_DESC_DJIN_PATH
+//   constant: the most bytes of a path into a tree, its end included.
+#define D_INTERNAL_DESC_DJIN_PATH   4096u
+
+// D_INTERNAL_DESC_DJIN_FILES
+//   constant: the most .lex files of a language a session reads of a tree.
+#define D_INTERNAL_DESC_DJIN_FILES  64u
+
+// D_INTERNAL_DESC_DJIN_PART
+//   constant: the part of a tree's core.lex a word the form settles goes in,
+// by its heading: the common core, the words most sentences need.
+#define D_INTERNAL_DESC_DJIN_PART   "the common core"
+
+// dj_internal_desc_djin_tree
+//   struct: what a session reads of a tree (DS51 B): the tree's folder; its
+// core.lex, used over the built-in core; and the words of its other .lex
+// files that no core has, used above that.
+struct dj_internal_desc_djin_tree
+{
+    char                    dir[D_INTERNAL_DESC_DJIN_PATH];
+    struct dj_desc_lexicon* core;
+    struct dj_desc_lexicon* domains;
+};
+
+#if D_CFG_DESC_ENGLISH
+
+/**
+ * @brief A path into a tree: its folder, then res, desc, a language's tag and
+ *        a name, joined by the platform's separator.
+ *
+ * @param[out] _out       where to write it.
+ * @param[in]  _capacity  _out's size in bytes.
+ * @param[in]  _dir       the tree's folder.
+ * @param[in]  _tag       the language's tag.
+ * @param[in]  _name      a name in the language's folder; `NULL` for the
+ *                        folder.
+ * @return 0; -1 for a path longer than _out.
+ */
+static
+int
+d_internal_desc_djin_path(
+    char*       _out,
+    size_t      _capacity,
+    const char* _dir,
+    const char* _tag,
+    const char* _name
+)
+{
+    const char* const parts[4] = { "res", "desc", _tag, _name };
+    const size_t      length   = strlen(_dir);
+    int               held     = (length < _capacity) ? 0 : -1;
+
+    if (held == 0)
+    {
+        memcpy(_out,
+               _dir,
+               length + 1u);
+    }
+
+    // each part, after a separator
+    for (size_t i = 0u;
+         (held == 0) &&
+         (i < 4u) &&
+         (parts[i] != NULL);
+         ++i)
+    {
+        held = (d_dir_entry_path(_out,
+                                 _capacity,
+                                 _out,
+                                 parts[i]) != NULL) ? 0 : -1;
+    }
+
+    return held;
+}
+
+/**
+ * @brief Reads a .lex file into a lexicon.
+ *
+ * @param[in,out] _lexicon  the lexicon.
+ * @param[in]     _path     the file.
+ * @param[out]    _why      why not.
+ * @param[in]     _cap      _why's size.
+ * @return 0; -1 for a file not read, a line refused, or no memory, said in
+ *         _why.
+ */
+static
+int
+d_internal_desc_djin_load(
+    struct dj_desc_lexicon* _lexicon,
+    const char*             _path,
+    char*                   _why,
+    size_t                  _cap
+)
+{
+    char      bad[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+    char*     text                          = NULL;
+    size_t    size                          = 0u;
+    const int error                         = d_cli_read_file(_path,
+                                                              &text,
+                                                              &size);
+    const int line                          = (error == 0)
+        ? d_desc_lexicon_load(_lexicon,
+                              text,
+                              size,
+                              bad,
+                              sizeof(bad))
+        : 0;
+
+    d_cli_free(text);
+
+    // the file, and each of its lines
+    if (error != 0)
+    {
+        (void)snprintf(_why,
+                       _cap,
+                       "%s: %s",
+                       _path,
+                       strerror(error));
+    }
+    else if (line != 0)
+    {
+        (void)snprintf(_why,
+                       _cap,
+                       "%s, line %d: %s",
+                       _path,
+                       line,
+                       ( (line > 0) &&
+                         (bad[0] != '\0') ) ? bad : "no memory");
+    }
+
+    return ( (error == 0) &&
+             (line == 0) ) ? 0 : -1;
+}
+
+/**
+ * @brief Orders two names, byte by byte, for qsort.
+ *
+ * @param[in] _a  a name's place.
+ * @param[in] _b  another's.
+ * @return as strcmp.
+ */
+static
+int
+d_internal_desc_djin_by_name(
+    const void* _a,
+    const void* _b
+)
+{
+    return strcmp(*(const char* const*)_a,
+                  *(const char* const*)_b);
+}
+
+/**
+ * @brief The names of a language's .lex files in a tree, but core.lex, in
+ *        order by name, as packs compose (DS17 A).
+ *
+ * @param[in]  _folder    the language's folder.
+ * @param[out] _names     the names, each malloc'd.
+ * @param[in]  _capacity  how many _names holds.
+ * @return how many; -1 for a folder not read, more files than _names holds,
+ *         or no memory, the names read so far freed.
+ */
+static
+long
+d_internal_desc_djin_files(
+    const char* _folder,
+    char**      _names,
+    size_t      _capacity
+)
+{
+    struct dj_dir_t* const dir   = d_dir_open(_folder);
+    size_t                 count = 0u;
+    int                    held  = (dir != NULL) ? 0 : -1;
+    const char*            name  = NULL;
+    uint8_t                type  = 0u;
+
+    errno = 0;
+
+    // each .lex file but core.lex
+    while ( (held == 0) &&
+            ( (name = d_dir_read_name(dir,
+                                      &type)) != NULL) )
+    {
+        const size_t length = strlen(name);
+
+        if ( (type != DT_DIR) &&
+             (length > 4u) &&
+             (strcmp(name + length - 4u,
+                     ".lex") == 0) &&
+             (strcmp(name,
+                     "core.lex") != 0) )
+        {
+            // past the room, or no memory: refused
+            if (count == _capacity)
+            {
+                held = -1;
+            }
+            else
+            {
+                _names[count] = d_internal_desc_djin_copy(name);
+                held          = (_names[count] != NULL) ? 0 : -1;
+                count        += (held == 0) ? 1u : 0u;
+            }
+        }
+
+        errno = 0;
+    }
+
+    held = ( (held == 0) &&
+             (errno == 0) ) ? 0 : -1;
+
+    if (dir != NULL)
+    {
+        (void)d_dir_close(dir);
+    }
+
+    // what was read, freed on a failure
+    while ( (held != 0) &&
+            (count > 0u) )
+    {
+        free(_names[--count]);
+    }
+
+    if (held == 0)
+    {
+        qsort((void*)_names,
+              count,
+              sizeof(*_names),
+              d_internal_desc_djin_by_name);
+    }
+
+    return (held == 0) ? (long)count : -1;
+}
+
+/**
+ * @brief Adds to a lexicon each entry of another that no core has: neither
+ *        the tree's core.lex nor the built-in core (DS19 A: a domain's word
+ *        reads as the core's), and that no file before it gave.
+ *
+ * @param[in,out] _into     the lexicon added to.
+ * @param[in]     _from     a domain's lexicon.
+ * @param[in]     _session  the session, its built-in core.
+ * @param[in]     _tree     the tree, its core.lex's lexicon.
+ * @return 0; -1 for no memory.
+ */
+static
+int
+d_internal_desc_djin_new_words(
+    struct dj_desc_lexicon*                  _into,
+    const struct dj_desc_lexicon*            _from,
+    const struct dj_desc*                    _session,
+    const struct dj_internal_desc_djin_tree* _tree
+)
+{
+    const size_t count = d_desc_lexicon_count(_from);
+    int          held  = 0;
+
+    for (size_t i = 0u;
+         (held == 0) &&
+         (i < count);
+         ++i)
+    {
+        const struct dj_desc_entry* const entry = d_desc_lexicon_entry(_from,
+                                                                       i);
+
+        if ( (entry != NULL) &&
+             (d_desc_lexicon_find(_tree->core,
+                                  entry->lemma,
+                                  entry->category) == NULL) &&
+             (d_desc_lexicon_find(_session->core,
+                                  entry->lemma,
+                                  entry->category) == NULL) )
+        {
+            held = (d_desc_lexicon_add(_into,
+                                       entry,
+                                       D_DESC_POLICY_KEEP) < 0) ? -1 : 0;
+        }
+    }
+
+    return held;
+}
+
+/**
+ * @brief Reads the words of a tree's other .lex files that no core has into
+ *        one lexicon, file by file in order by name.
+ *
+ * @param[in]     _session  the session.
+ * @param[in,out] _tree     the tree; its domains' lexicon made.
+ * @param[out]    _why      why not.
+ * @param[in]     _cap      _why's size.
+ * @return 0; -1 for a folder or a file not read, a line refused, or no
+ *         memory, said in _why.
+ */
+static
+int
+d_internal_desc_djin_domains(
+    const struct dj_desc*              _session,
+    struct dj_internal_desc_djin_tree* _tree,
+    char*                              _why,
+    size_t                             _cap
+)
+{
+    char   folder[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
+    char   path[D_INTERNAL_DESC_DJIN_PATH]   = { 0 };
+    char*  names[D_INTERNAL_DESC_DJIN_FILES] = { NULL };
+    long   count                             = 0;
+    int    held                              = 0;
+
+    _tree->domains = d_desc_lexicon_new(_session->language,
+                                        "tree's domains");
+    held           = ( (_tree->domains != NULL) &&
+                       (d_internal_desc_djin_path(folder,
+                                                  sizeof(folder),
+                                                  _tree->dir,
+                                                  _session->language->tag,
+                                                  NULL) == 0) ) ? 0 : -1;
+    count          = (held == 0)
+        ? d_internal_desc_djin_files(folder,
+                                     names,
+                                     D_INTERNAL_DESC_DJIN_FILES)
+        : -1;
+
+    if (count < 0)
+    {
+        (void)snprintf(_why,
+                       _cap,
+                       "%s: its .lex files could not be listed",
+                       folder);
+    }
+
+    // each file's new words
+    for (long i = 0; i < count; ++i)
+    {
+        struct dj_desc_lexicon* const file =
+            (held == 0) ? d_desc_lexicon_new(_session->language,
+                                             names[i])
+                        : NULL;
+
+        held = ( (file != NULL) &&
+                 (d_internal_desc_djin_path(path,
+                                            sizeof(path),
+                                            _tree->dir,
+                                            _session->language->tag,
+                                            names[i]) == 0) &&
+                 (d_internal_desc_djin_load(file,
+                                            path,
+                                            _why,
+                                            _cap) == 0) &&
+                 (d_internal_desc_djin_new_words(_tree->domains,
+                                                 file,
+                                                 _session,
+                                                 _tree) == 0) ) ? 0 : -1;
+        d_desc_lexicon_free(file);
+        free(names[i]);
+    }
+
+    return ( (count >= 0) &&
+             (held == 0) ) ? 0 : -1;
+}
+
+/**
+ * @brief Frees what a session read of a tree; the session freed first.
+ *
+ * @param[in,out] _tree  the tree.
+ */
+static
+void
+d_internal_desc_djin_tree_free(
+    struct dj_internal_desc_djin_tree* _tree
+)
+{
+    d_desc_lexicon_free(_tree->core);
+    d_desc_lexicon_free(_tree->domains);
+    _tree->core    = NULL;
+    _tree->domains = NULL;
+
+    return;
+}
+
+/**
+ * @brief A session on English that reads a tree's lexicons over the built-in
+ *        ones, where a tree is named (DS51 B): its core.lex used over the
+ *        built-in core, then the words of its other .lex files that no core
+ *        has, used above it.
+ *
+ * @param[in,out] _tree  the tree: its folder, "" for none; its lexicons made.
+ * @param[out]    _why   why not.
+ * @param[in]     _cap   _why's size.
+ * @return the session; NULL for no memory, or a tree's file not read or a
+ *         line of it refused, said in _why, the tree's lexicons freed.
+ */
+static
+struct dj_desc*
+d_internal_desc_djin_session(
+    struct dj_internal_desc_djin_tree* _tree,
+    char*                              _why,
+    size_t                             _cap
+)
+{
+    char            path[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
+    struct dj_desc* session                         = d_desc_new(&dj_desc_en);
+    int             held                            = (session != NULL) ? 0
+                                                                        : -1;
+
+    (void)snprintf(_why,
+                   _cap,
+                   (session == NULL) ? "no session on English"
+                                     : "no memory, or too many lexicons");
+
+    // the tree's core.lex, then its domains' new words
+    if ( (held == 0) &&
+         (_tree->dir[0] != '\0') )
+    {
+        _tree->core = d_desc_lexicon_new(session->language,
+                                         "tree");
+        held        = ( (_tree->core != NULL) &&
+                        (d_internal_desc_djin_path(path,
+                                                   sizeof(path),
+                                                   _tree->dir,
+                                                   session->language->tag,
+                                                   "core.lex") == 0) &&
+                        (d_internal_desc_djin_load(_tree->core,
+                                                   path,
+                                                   _why,
+                                                   _cap) == 0) &&
+                        (d_desc_use(session,
+                                    _tree->core) == D_DESC_OK) &&
+                        (d_internal_desc_djin_domains(session,
+                                                      _tree,
+                                                      _why,
+                                                      _cap) == 0) &&
+                        (d_desc_use(session,
+                                    _tree->domains) == D_DESC_OK) ) ? 0
+                                                                    : -1;
+    }
+
+    if (held != 0)
+    {
+        d_desc_free(session);
+        d_internal_desc_djin_tree_free(_tree);
+        session = NULL;
+    }
+
+    return session;
+}
+
+#endif  // D_CFG_DESC_ENGLISH
+
+
+//==============================================================================
+// 3.  ASKING
+//==============================================================================
+
+#if D_CFG_DESC_ENGLISH
 
 /**
  * @brief Writes a question: its name and prompt, its choices numbered and
@@ -434,35 +924,10 @@ d_internal_desc_djin_ask_all(
 
 
 //==============================================================================
-// 3.  THE BATCH RUN
+// 4.  THE BATCH RUN
 //==============================================================================
 
 #if D_CFG_DESC_ENGLISH
-
-/**
- * @brief Copies a string.
- *
- * @param[in] _text  the string.
- * @return the copy, malloc'd; NULL for no memory.
- */
-static
-char*
-d_internal_desc_djin_copy(
-    const char* _text
-)
-{
-    const size_t size = strlen(_text) + 1u;
-    char* const  copy = (char*)malloc(size);
-
-    if (copy != NULL)
-    {
-        memcpy(copy,
-               _text,
-               size);
-    }
-
-    return copy;
-}
 
 // D_INTERNAL_DESC_DJIN_NAMES
 //   constant: the most questions the form can ask of a verb, columns of the
@@ -1059,17 +1524,19 @@ d_internal_desc_djin_report(
  *        (the Verbs tab, its columns and rows), each verb asked from its row,
  *        and the Sheet written whole over itself.
  *
- * @param[in] _call  the call.
- * @param[in] _path  the Sheet's file.
+ * @param[in]     _call  the call.
+ * @param[in]     _path  the Sheet's file.
+ * @param[in,out] _tree  the tree the session reads, "" for none (DS51 B).
  * @return D_CLI_EXIT_OK when every verb is settled; D_CLI_EXIT_NO when some
  *         wait for answers; D_CLI_EXIT_TROUBLE for a Sheet that could not be
- *         read, set up or written, or no memory, said.
+ *         read, set up or written, a tree not read, or no memory, said.
  */
 static
 int
 d_internal_desc_djin_sheet(
-    const struct dj_djin_call* _call,
-    const char*                _path
+    const struct dj_djin_call*         _call,
+    const char*                        _path,
+    struct dj_internal_desc_djin_tree* _tree
 )
 {
     struct dj_internal_desc_djin_batch batch = { 0 };
@@ -1084,7 +1551,11 @@ d_internal_desc_djin_sheet(
                                                          : "");
     batch.book    = (held == 0) ? d_desc_book_open(bytes, size, why,
                                                    sizeof(why)) : NULL;
-    batch.session = (batch.book != NULL) ? d_desc_new(&dj_desc_en) : NULL;
+    batch.session = (batch.book != NULL)
+        ? d_internal_desc_djin_session(_tree,
+                                       why,
+                                       sizeof(why))
+        : NULL;
     d_cli_free(bytes);
     held = ( (batch.session != NULL) &&
              (d_internal_desc_djin_setup(&batch, why, sizeof(why)) == 0) &&
@@ -1106,6 +1577,7 @@ d_internal_desc_djin_sheet(
              (d_internal_desc_djin_report(_call, &batch) == 0) ) ? -1 : held;
     free(out);
     d_desc_free(batch.session);
+    d_internal_desc_djin_tree_free(_tree);
     d_desc_book_free(batch.book);
 
     return (held != 0) ? D_CLI_EXIT_TROUBLE
@@ -1116,16 +1588,37 @@ d_internal_desc_djin_sheet(
 #endif  // D_CFG_DESC_ENGLISH
 
 //==============================================================================
-// 4.  THE COMMAND
+// 5.  THE COMMAND
 //==============================================================================
 
+// dj_internal_desc_djin_args
+//   struct: what `form` was given: its word and the name of its category;
+// the Sheet; the tree it reads, --tree's or else desc.tree's, and whether
+// --tree named it, so that the settled line goes there; the domain whose
+// .lex file takes the line; and whether the line replaces the word's own.
+struct dj_internal_desc_djin_args
+{
+    char                              word[D_DESC_ELICIT_NAME];
+    char                              named[D_DESC_ELICIT_NAME];
+    char                              sheet[D_INTERNAL_DESC_DJIN_PATH];
+    char                              domain[D_DESC_ELICIT_NAME];
+    int                               has_word;
+    int                               has_named;
+    int                               has_sheet;
+    int                               has_tree;
+    int                               has_domain;
+    int                               replace;
+    struct dj_internal_desc_djin_tree tree;
+};
+
 /**
- * @brief `form`'s define: its word, an operand, and its category, an option,
- *        both required.
+ * @brief `form`'s define: its word, an operand; its category and the Sheet;
+ *        and where a settled word goes: the tree, the domain, and whether it
+ *        replaces the word's line (DS51 B).
  *
  * @param[in]     _program  the program; unused.
  * @param[in,out] _command  the command.
- * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY where either was not added.
+ * @return D_ARG_OK, or D_ARG_ERROR_OUT_OF_MEMORY where one was not added.
  */
 static
 int
@@ -1151,13 +1644,34 @@ d_internal_desc_djin_form_define(
                                  "verb of its Verbs tab from its row, the "
                                  "tab made where it has none, and write "
                                  "the Sheet back");
+    struct dj_arg_option* const tree     =
+        d_arg_command_add_option(_command,
+                                 D_DESC_DJIN_TREE,
+                                 "a tree, the folder holding res/desc/: read "
+                                 "its lexicons over the built-in ones, and "
+                                 "write the settled line into its core.lex "
+                                 "in its place");
+    struct dj_arg_option* const domain   =
+        d_arg_command_add_option(_command,
+                                 D_DESC_DJIN_DOMAIN,
+                                 "with --tree, the domain whose .lex file "
+                                 "takes the line, not core.lex: "
+                                 "container.stack");
+    struct dj_arg_option* const replace  =
+        d_arg_command_add_flag(_command,
+                               D_DESC_DJIN_REPLACE,
+                               "with --tree, put the line in place of the "
+                               "word's own, where the file has one");
 
     (void)_program;
 
     // each added
     if ( (word == NULL) ||
          (category == NULL) ||
-         (sheet == NULL) )
+         (sheet == NULL) ||
+         (tree == NULL) ||
+         (domain == NULL) ||
+         (replace == NULL) )
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
@@ -1169,33 +1683,491 @@ d_internal_desc_djin_form_define(
                                      "CATEGORY");
     (void)d_arg_option_set_type_name(sheet,
                                      "FILE");
+    (void)d_arg_option_set_type_name(tree,
+                                     "DIR");
+    (void)d_arg_option_set_type_name(domain,
+                                     "DOMAIN");
 
     return D_ARG_OK;
 }
 
 /**
- * @brief The command's run on the review Sheet: its checks, then the batch
- *        run.
+ * @brief Whether a domain's name is one a .lex file's @domain takes: words
+ *        of lower-case letters, digits and '-', each starting with a letter,
+ *        joined by '.'; so that it names a file in the language's folder and
+ *        nothing outside it. "core" is core.lex's, and not a domain's.
+ *
+ * @param[in] _name  the name.
+ * @return 1 when it is one; else 0.
+ */
+static
+int
+d_internal_desc_djin_domain_named(
+    const char* _name
+)
+{
+    int start = 1;
+
+    // each word's first a letter; then letters, digits and '-'
+    for (const char* at = _name; *at != '\0'; ++at)
+    {
+        const int letter = ( (*at >= 'a') &&
+                             (*at <= 'z') ) ? 1 : 0;
+        const int other  = ( ( (*at >= '0') &&
+                               (*at <= '9') ) ||
+                             (*at == '-') ) ? 1 : 0;
+
+        if ( ( (start != 0) &&
+               (letter == 0) ) ||
+             ( (start == 0) &&
+               (letter == 0) &&
+               (other == 0) &&
+               (*at != '.') ) )
+        {
+            return 0;
+        }
+
+        start = (*at == '.') ? 1 : 0;
+    }
+
+    return ( (start == 0) &&
+             (strcmp(_name,
+                     "core") != 0) ) ? 1 : 0;
+}
+
+/**
+ * @brief Reads what `form` was given (dj_internal_desc_djin_args), the tree
+ *        --tree's or else desc.tree's, and refuses what does not go
+ *        together: --domain or --replace without --tree or with --sheet, and
+ *        a domain that names no .lex file.
+ *
+ * @param[in]  _call  the call.
+ * @param[out] _args  what it was given.
+ * @return 0; -1 for what it refuses, said.
+ */
+static
+int
+d_internal_desc_djin_args(
+    const struct dj_djin_call*         _call,
+    struct dj_internal_desc_djin_args* _args
+)
+{
+    _args->has_word   = d_internal_desc_djin_value(_call->parsed,
+                                                   D_DESC_DJIN_WORD,
+                                                   _args->word,
+                                                   sizeof(_args->word));
+    _args->has_named  = d_internal_desc_djin_value(_call->parsed,
+                                                   D_DESC_DJIN_CATEGORY,
+                                                   _args->named,
+                                                   sizeof(_args->named));
+    _args->has_sheet  = d_internal_desc_djin_value(_call->parsed,
+                                                   D_DESC_DJIN_SHEET,
+                                                   _args->sheet,
+                                                   sizeof(_args->sheet));
+    _args->has_tree   = d_internal_desc_djin_value(_call->parsed,
+                                                   D_DESC_DJIN_TREE,
+                                                   _args->tree.dir,
+                                                   sizeof(_args->tree.dir));
+    _args->has_domain = d_internal_desc_djin_value(_call->parsed,
+                                                   D_DESC_DJIN_DOMAIN,
+                                                   _args->domain,
+                                                   sizeof(_args->domain));
+    _args->replace    = (d_arg_option_count(d_arg_command_option(
+                             _call->parsed,
+                             D_DESC_DJIN_REPLACE)) > 0u) ? 1 : 0;
+
+    // the tree desc.tree names, where --tree names none
+    if (_args->has_tree == 0)
+    {
+        (void)snprintf(_args->tree.dir,
+                       sizeof(_args->tree.dir),
+                       "%s",
+                       d_desc_option_tree());
+    }
+
+    // what does not go together
+    const char* const why =
+        ( ( (_args->has_domain != 0) ||
+            (_args->replace != 0) ) &&
+          ( (_args->has_tree == 0) ||
+            (_args->has_sheet != 0) ) )
+            ? "--domain and --replace say where a word asked about goes: "
+              "with --tree, and not --sheet"
+        : ( (_args->has_domain != 0) &&
+            (d_internal_desc_djin_domain_named(_args->domain) == 0) )
+            ? "--domain takes a domain's name, as a .lex file's @domain "
+              "has it: container.stack"
+            : NULL;
+
+    if (why != NULL)
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s",
+                     why);
+    }
+
+    return (why == NULL) ? 0 : -1;
+}
+
+#if D_CFG_DESC_ENGLISH
+
+/**
+ * @brief Places a line in a .lex text (d_desc_lexicon_place), and reads the
+ *        new text back whole, with the word in it.
+ *
+ * @param[in]  _session   the session, its language.
+ * @param[in]  _args      what `form` was given.
+ * @param[in]  _category  the word's category.
+ * @param[in]  _text      the file's text.
+ * @param[in]  _size      its size in bytes.
+ * @param[in]  _line      the settled line.
+ * @param[out] _out       the new text, malloc'd.
+ * @param[out] _out_size  its size.
+ * @param[out] _at        the line it is on, or the word's line, from 1.
+ * @param[out] _why       why not.
+ * @param[in]  _cap       _why's size.
+ * @return 0 for a line added; 2 for a line put in place of the word's; 1 for
+ *         a text that has the word, and no --replace; -1 for a line not
+ *         placed, a text that does not read back with it, or no memory, said
+ *         in _why.
+ */
+static
+int
+d_internal_desc_djin_place(
+    const struct dj_desc*                    _session,
+    const struct dj_internal_desc_djin_args* _args,
+    unsigned                                 _category,
+    const char*                              _text,
+    size_t                                   _size,
+    const char*                              _line,
+    char**                                   _out,
+    size_t*                                  _out_size,
+    size_t*                                  _at,
+    char*                                    _why,
+    size_t                                   _cap
+)
+{
+    const char* const       part   = (_args->has_domain != 0)
+        ? NULL
+        : D_INTERNAL_DESC_DJIN_PART;
+    int                     placed = d_desc_lexicon_place(_text,
+                                                          _size,
+                                                          _line,
+                                                          part,
+                                                          D_DESC_PLACE_ADD,
+                                                          _out,
+                                                          _out_size,
+                                                          _at,
+                                                          _why,
+                                                          _cap);
+    struct dj_desc_lexicon* check  = NULL;
+
+    // the word's line replaced, where it has one and --replace says so
+    if ( (placed == 1) &&
+         (_args->replace != 0) )
+    {
+        placed = (d_desc_lexicon_place(_text,
+                                       _size,
+                                       _line,
+                                       part,
+                                       D_DESC_PLACE_REPLACE,
+                                       _out,
+                                       _out_size,
+                                       _at,
+                                       _why,
+                                       _cap) == 0) ? 2 : -1;
+    }
+
+    // the new text read back whole, the word in it
+    check = ( (placed == 0) ||
+              (placed == 2) )
+        ? d_desc_lexicon_new(_session->language,
+                             "check")
+        : NULL;
+
+    if ( (check != NULL) &&
+         ( (d_desc_lexicon_load(check,
+                                *_out,
+                                *_out_size,
+                                _why,
+                                _cap) != 0) ||
+           (d_desc_lexicon_find(check,
+                                _args->word,
+                                _category) == NULL) ) )
+    {
+        placed = -1;
+    }
+
+    placed = ( (check == NULL) &&
+               ( (placed == 0) ||
+                 (placed == 2) ) ) ? -1 : placed;
+    d_desc_lexicon_free(check);
+
+    return placed;
+}
+
+/**
+ * @brief Says what came of writing a settled line into a tree, and frees
+ *        what the writing held.
+ *
+ * @param[in] _call    the call.
+ * @param[in] _path    the file.
+ * @param[in] _placed  as d_internal_desc_djin_place gave it.
+ * @param[in] _error   0, or the errno the file's reading or writing gave.
+ * @param[in] _at      the line the settled line is on, or the word's.
+ * @param[in] _why     why a line was not placed.
+ * @param[in] _line    the settled line, malloc'd; freed.
+ * @param[in] _text    the file's old text, d_cli_read_file's; freed.
+ * @param[in] _out     its new text, malloc'd; freed.
+ * @return D_CLI_EXIT_OK where the file took the line and the output took
+ *         what was said; else D_CLI_EXIT_TROUBLE.
+ */
+static
+int
+d_internal_desc_djin_written(
+    const struct dj_djin_call* _call,
+    const char*                _path,
+    int                        _placed,
+    int                        _error,
+    size_t                     _at,
+    const char*                _why,
+    char*                      _line,
+    char*                      _text,
+    char*                      _out
+)
+{
+    char              said[D_INTERNAL_DESC_DJIN_PATH + 32u] = { 0 };
+    const char* const why    = (_why[0] != '\0') ? _why : "no memory";
+    const char* const fault  = (_placed == 1) ? NULL
+                             : (_error != 0)  ? strerror(_error)
+                             : (_placed < 0)  ? why
+                                              : NULL;
+    int               status = D_CLI_EXIT_TROUBLE;
+
+    // a file that has the word, and no --replace
+    if (_placed == 1)
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s, line %lu, has the word already; "
+                     "--replace puts the new line in its place",
+                     _path,
+                     (unsigned long)_at);
+    }
+    else if (fault != NULL)
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s: %s",
+                     _path,
+                     fault);
+    }
+    else
+    {
+        (void)snprintf(said,
+                       sizeof(said),
+                       "# %s\n%s, line %lu\n",
+                       (_placed == 2) ? "replaced" : "written",
+                       _path,
+                       (unsigned long)_at);
+        status = (d_internal_desc_djin_put(_call,
+                                           said) == 1) ? D_CLI_EXIT_OK
+                                                       : D_CLI_EXIT_TROUBLE;
+    }
+
+    free(_line);
+    d_cli_free(_text);
+    free(_out);
+
+    return status;
+}
+
+/**
+ * @brief Writes a settled word's lexicon line into the tree --tree named
+ *        (DS51 B): into its core.lex's common core, or into the domain's .lex
+ *        file, in its place, or with --replace in place of the word's line;
+ *        the file written whole over itself once its new text reads back;
+ *        then says where.
  *
  * @param[in] _call      the call.
- * @param[in] _path      the Sheet's file.
- * @param[in] _has_word  whether a word was given too.
- * @param[in] _named     the category given, or NULL.
+ * @param[in] _form      the settled form.
+ * @param[in] _session   the form's session.
+ * @param[in] _args      what `form` was given.
+ * @param[in] _category  the word's category.
+ * @return D_CLI_EXIT_OK once written and said; D_CLI_EXIT_TROUBLE for a file
+ *         that has the word and no --replace, a file not read or written, a
+ *         line not placed or not read back, or no memory, said.
+ */
+static
+int
+d_internal_desc_djin_write(
+    const struct dj_djin_call*               _call,
+    const struct dj_desc_elicit*             _form,
+    const struct dj_desc*                    _session,
+    const struct dj_internal_desc_djin_args* _args,
+    unsigned                                 _category
+)
+{
+    char         path[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
+    char         name[D_DESC_ELICIT_NAME + 8u]   = { 0 };
+    char         why[D_INTERNAL_DESC_DJIN_WHY]   = { 0 };
+    char         probe[1]                        = { 0 };
+    const size_t length                          = d_desc_elicit_line(_form,
+                                                                      probe,
+                                                                      1u);
+    char* const  line                            = (char*)malloc(length +
+                                                                 1u);
+    char*        text                            = NULL;
+    char*        out                             = NULL;
+    size_t       size                            = 0u;
+    size_t       out_size                        = 0u;
+    size_t       at                              = 0u;
+    int          error                           = ENOMEM;
+    int          placed                          = -1;
+
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%s.lex",
+                   (_args->has_domain != 0) ? _args->domain : "core");
+    error = (d_internal_desc_djin_path(path,
+                                       sizeof(path),
+                                       _args->tree.dir,
+                                       _session->language->tag,
+                                       name) != 0) ? ENAMETOOLONG
+          : (line == NULL)                         ? ENOMEM
+                                                   : 0;
+
+    // the line, its break dropped; the file; the line placed in it
+    if (error == 0)
+    {
+        (void)d_desc_elicit_line(_form,
+                                 line,
+                                 length + 1u);
+        line[strcspn(line,
+                     "\r\n")] = '\0';
+        error                 = d_cli_read_file(path,
+                                                &text,
+                                                &size);
+    }
+
+    placed = (error == 0)
+        ? d_internal_desc_djin_place(_session,
+                                     _args,
+                                     _category,
+                                     text,
+                                     size,
+                                     line,
+                                     &out,
+                                     &out_size,
+                                     &at,
+                                     why,
+                                     sizeof(why))
+        : -1;
+    error  = ( (placed == 0) ||
+               (placed == 2) ) ? d_cli_write_file(path,
+                                                  out,
+                                                  out_size)
+                               : error;
+
+    return d_internal_desc_djin_written(_call,
+                                        path,
+                                        placed,
+                                        error,
+                                        at,
+                                        why,
+                                        line,
+                                        text,
+                                        out);
+}
+
+/**
+ * @brief The command's run on a word: a session on English that reads the
+ *        tree, where one is named; a form on the word, and its questions
+ *        asked; and with --tree, the settled line written into the tree.
+ *
+ * @param[in]     _call      the call.
+ * @param[in,out] _args      what `form` was given; its tree's lexicons freed.
+ * @param[in]     _category  the word's category.
+ * @return as d_internal_desc_djin_ask_all, then d_internal_desc_djin_write;
+ *         D_CLI_EXIT_TROUBLE for a session, a tree or a form that could not
+ *         be made, said.
+ */
+static
+int
+d_internal_desc_djin_word(
+    const struct dj_djin_call*         _call,
+    struct dj_internal_desc_djin_args* _args,
+    unsigned                           _category
+)
+{
+    char                   why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
+    struct dj_desc* const  session = d_internal_desc_djin_session(&_args->tree,
+                                                                  why,
+                                                                  sizeof(why));
+    struct dj_desc_elicit* form    = (session != NULL)
+        ? d_desc_elicit_new(session,
+                            dj_desc_en_elicit,
+                            _category,
+                            _args->word,
+                            why,
+                            sizeof(why))
+        : NULL;
+    int                    status  = D_CLI_EXIT_TROUBLE;
+
+    // a session, and a form on the word
+    if (form == NULL)
+    {
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s",
+                     why);
+    }
+    else
+    {
+        status = d_internal_desc_djin_ask_all(_call,
+                                              form);
+    }
+
+    // the settled line into the tree --tree named
+    if ( (status == D_CLI_EXIT_OK) &&
+         (_args->has_tree != 0) )
+    {
+        status = d_internal_desc_djin_write(_call,
+                                            form,
+                                            session,
+                                            _args,
+                                            _category);
+    }
+
+    d_desc_elicit_free(form);
+    d_desc_free(session);
+    d_internal_desc_djin_tree_free(&_args->tree);
+
+    return status;
+}
+
+#endif  // D_CFG_DESC_ENGLISH
+
+/**
+ * @brief The command's run on the review Sheet: its checks, then the batch
+ *        run, its session reading the tree where one is named.
+ *
+ * @param[in]     _call  the call.
+ * @param[in,out] _args  what `form` was given.
  * @return as d_internal_desc_djin_sheet; D_CLI_EXIT_TROUBLE for a word given
  *         with it, a category but verb, or a build without English, said.
  */
 static
 int
 d_internal_desc_djin_sheet_run(
-    const struct dj_djin_call* _call,
-    const char*                _path,
-    int                        _has_word,
-    const char*                _named
+    const struct dj_djin_call*         _call,
+    struct dj_internal_desc_djin_args* _args
 )
 {
-    if ( (_has_word != 0) ||
-         ( (_named != NULL) &&
-           (d_internal_desc_djin_category(_named) !=
+    if ( (_args->has_word != 0) ||
+         ( (_args->has_named != 0) &&
+           (d_internal_desc_djin_category(_args->named) !=
             D_DESC_CATEGORY_VERB) ) )
     {
         d_cli_report(_call->program,
@@ -1208,9 +2180,9 @@ d_internal_desc_djin_sheet_run(
 
 #if D_CFG_DESC_ENGLISH
     return d_internal_desc_djin_sheet(_call,
-                                      _path);
+                                      _args->sheet,
+                                      &_args->tree);
 #else
-    (void)_path;
     d_cli_report(_call->program,
                  D_CLI_SEVERITY_ERROR,
                  "desc form: this build has no English to ask in "
@@ -1221,13 +2193,14 @@ d_internal_desc_djin_sheet_run(
 }
 
 /**
- * @brief `form`'s run: the word and its category from the parse, a session
- *        on English, a form on the word, and its questions asked.
+ * @brief `form`'s run: what it was given, then the Sheet's batch run, or the
+ *        word and its category by name, and the word asked about.
  *
  * @param[in,out] _call  the call.
- * @return as d_internal_desc_djin_ask_all; D_CLI_EXIT_TROUBLE for a word or
- *         category it does not take, a build without English, or a session
- *         or form that could not be made, each said.
+ * @return as d_internal_desc_djin_sheet_run or d_internal_desc_djin_word;
+ *         D_CLI_EXIT_TROUBLE for what it was given that does not go together,
+ *         a word or category it does not take, or a build without English,
+ *         each said.
  */
 static
 int
@@ -1235,36 +2208,29 @@ d_internal_desc_djin_form_run(
     struct dj_djin_call* _call
 )
 {
-    char     word[D_DESC_ELICIT_NAME]  = { 0 };
-    char     named[D_DESC_ELICIT_NAME] = { 0 };
-    char     sheet[1024]               = { 0 };
-    char     why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
-    unsigned category = 0u;
-    const int has_word  = d_internal_desc_djin_value(_call->parsed,
-                                                     D_DESC_DJIN_WORD,
-                                                     word,
-                                                     sizeof(word));
-    const int has_named = d_internal_desc_djin_value(_call->parsed,
-                                                     D_DESC_DJIN_CATEGORY,
-                                                     named,
-                                                     sizeof(named));
+    struct dj_internal_desc_djin_args args     = { 0 };
+    unsigned                          category = 0u;
+
+    if (d_internal_desc_djin_args(_call,
+                                  &args) != 0)
+    {
+        return D_CLI_EXIT_TROUBLE;
+    }
 
     // the Sheet's run: verbs alone, and no word of its own
-    if (d_internal_desc_djin_value(_call->parsed,
-                                   D_DESC_DJIN_SHEET,
-                                   sheet,
-                                   sizeof(sheet)) != 0)
+    if (args.has_sheet != 0)
     {
         return d_internal_desc_djin_sheet_run(_call,
-                                              sheet,
-                                              has_word,
-                                              (has_named != 0) ? named
-                                                               : NULL);
+                                              &args);
     }
 
     // the word, and its category by name
-    if ( (has_word == 0) ||
-         (has_named == 0) )
+    category = (args.has_named != 0)
+        ? d_internal_desc_djin_category(args.named)
+        : 0u;
+
+    if ( (args.has_word == 0) ||
+         (args.has_named == 0) )
     {
         d_cli_report(_call->program,
                      D_CLI_SEVERITY_ERROR,
@@ -1275,54 +2241,22 @@ d_internal_desc_djin_form_run(
         return D_CLI_EXIT_TROUBLE;
     }
 
-    category = d_internal_desc_djin_category(named);
-
     if (category == 0u)
     {
         d_cli_report(_call->program,
                      D_CLI_SEVERITY_ERROR,
                      "desc form: '%s' is not a category: verb, noun, "
                      "adjective or adverb",
-                     named);
+                     args.named);
 
         return D_CLI_EXIT_TROUBLE;
     }
 
 #if D_CFG_DESC_ENGLISH
-    {
-        struct dj_desc* const  session = d_desc_new(&dj_desc_en);
-        struct dj_desc_elicit* form    = (session != NULL)
-            ? d_desc_elicit_new(session,
-                                dj_desc_en_elicit,
-                                category,
-                                word,
-                                why,
-                                sizeof(why))
-            : NULL;
-        int                    status  = D_CLI_EXIT_TROUBLE;
-
-        // a session, and a form on the word
-        if (form == NULL)
-        {
-            d_cli_report(_call->program,
-                         D_CLI_SEVERITY_ERROR,
-                         "desc form: %s",
-                         (session == NULL) ? "no session on English"
-                                           : why);
-        }
-        else
-        {
-            status = d_internal_desc_djin_ask_all(_call,
-                                                  form);
-        }
-
-        d_desc_elicit_free(form);
-        d_desc_free(session);
-
-        return status;
-    }
+    return d_internal_desc_djin_word(_call,
+                                     &args,
+                                     category);
 #else
-    (void)why;
     d_cli_report(_call->program,
                  D_CLI_SEVERITY_ERROR,
                  "desc form: this build has no English to ask in "
@@ -1334,7 +2268,7 @@ d_internal_desc_djin_form_run(
 
 
 //==============================================================================
-// 5.  THE RECORD
+// 6.  THE RECORD
 //==============================================================================
 
 // dj_internal_desc_djin_commands

@@ -19,6 +19,11 @@
 *     d_option_env_registry_import(d_option_env_registry(), "DJINTERP_");
 * With D_CFG_DESC_OPTIONS 0, or below the option core's 64-bit floor, there
 * is no djin, and the knobs decide alone.
+*   `ties`, `tie_rules` and `tie_offer` say how a session parts readings tied
+* at the best cost (DS5 A). `tree` names a tree, a folder holding
+* res/desc/<tag>/, whose lexicons the sessions desc's djin makes read over
+* the built-in ones (DS51 B): `djinterp desc form` reads them, and adds a
+* word to them with --tree.
 *
 * HOW TO USE
 * ----------
@@ -30,18 +35,21 @@
 * -------
 *   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
 * desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
-* desc.<type>.<name> for a declared type.
+* desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
+* desc.tie_offer and desc.tree, for the run alone.
 *
 * CONFIGURATION
 * -------------
 *   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
-* D_CFG_DESC_SCOPES: how many types it can declare; and each variable's knob.
+* D_CFG_DESC_SCOPES: how many types it can declare; each variable's knob; and
+* D_CFG_DESC_TIE_TEXT and D_CFG_DESC_TREE_TEXT, the room it keeps for its
+* texts (cfg_desc_session.h).
 *
 *
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -61,8 +69,20 @@ TABLE OF CONTENTS
               7.  D_DESC_VAR_JSON_INTEGERS
               8.  D_DESC_VAR_JSON_NONFINITE
               9.  D_DESC_VAR_JSON_UTF8
-              10. D_DESC_VARS
+              10. D_DESC_VAR_TIES
+              11. D_DESC_VAR_TIE_RULES
+              12. D_DESC_VAR_TIE_OFFER
+              13. D_DESC_VAR_TREE
+              14. D_DESC_VARS
     2.  Registering
+2.  THE TIES
+    --------
+    1.  Accepting a tie
+    2.  The rules
+    3.  Offering what was set aside
+3.  THE TREE
+    --------
+    1.  d_desc_option_tree
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -146,21 +166,29 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_JSON_UTF8  8u
 
 // 1.1.2.10
-// D_DESC_VARS
-//   constant: the djin's variables, how many it declares.
-#define D_DESC_VAR_TIES            9u
+// D_DESC_VAR_TIES
+//   constant: desc.ties's place among the djin's declarations.
+#define D_DESC_VAR_TIES       9u
 
+// 1.1.2.11
 // D_DESC_VAR_TIE_RULES
-//   constant: desc.tie_rules.
-#define D_DESC_VAR_TIE_RULES       10u
+//   constant: desc.tie_rules's place among the djin's declarations.
+#define D_DESC_VAR_TIE_RULES  10u
 
+// 1.1.2.12
 // D_DESC_VAR_TIE_OFFER
-//   constant: desc.tie_offer.
-#define D_DESC_VAR_TIE_OFFER       11u
+//   constant: desc.tie_offer's place among the djin's declarations.
+#define D_DESC_VAR_TIE_OFFER  11u
 
+// 1.1.2.13
+// D_DESC_VAR_TREE
+//   constant: desc.tree's place among the djin's declarations.
+#define D_DESC_VAR_TREE       12u
+
+// 1.1.2.14
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS  12u
+#define D_DESC_VARS           13u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
@@ -230,6 +258,23 @@ d_desc_option_tie_rules(void);
  */
 uint32_t
 d_desc_option_tie_offer(void);
+
+
+//==============================================================================
+// 3.  THE TREE
+//==============================================================================
+
+// 3.1    d_desc_option_tree
+//------------------------------------------------------------------------------
+/**
+ * @brief The tree whose lexicons the sessions desc's djin makes read over the
+ *        built-in ones, as the djin holds it: desc.tree, else D_CFG_DESC_TREE.
+ *
+ * @return its path, "" for none; never null. The djin's text lasts until a
+ *         binding of it changes: copy it to keep it.
+ */
+const char*
+d_desc_option_tree(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 

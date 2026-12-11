@@ -1,0 +1,6 @@
+# A domain's lexicon for the word form's runs (DS51 B): make_tree.cmake
+# copies it to res/desc/en/container.stack.lex beside the tree's core.lex.
+@domain container.stack
+
+noun stack
+verb push frame="obj? onto>onto on>onto to>onto"

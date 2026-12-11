@@ -26,7 +26,10 @@
 * participle=struck; name SQLite an spelled. "@domain math.solids" sets the
 * domain of the lines after it. d_desc_lexicon_write writes a lexicon back in
 * that form, sorted, so two lexicons with the same entries write the same text
-* and have the same d_desc_lexicon_hash.
+* and have the same d_desc_lexicon_hash. d_desc_lexicon_place puts one entry's
+* line into a .lex text where a person would put it, keeping every other line
+* as it was, comments and line breaks too: how a word the form settles joins
+* a tree's lexicon (DS51 B).
 *
 * OPTIONS
 * -------
@@ -40,7 +43,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -63,6 +66,7 @@ TABLE OF CONTENTS
     5.  Reading
     6.  Live words
     7.  Writing
+    8.  Placing a line
 3.  FEATURES
     --------
     1.  Agreeing and merging
@@ -657,6 +661,66 @@ d_desc_lexicon_write(
 uint64_t
 d_desc_lexicon_hash(
     const struct dj_desc_lexicon* _lexicon
+);
+
+// 2.8    Placing a line
+//------------------------------------------------------------------------------
+//   how d_desc_lexicon_place treats a text that has the line's word already:
+// its lemma, as the index keys it, and its category.
+
+// D_DESC_PLACE_ADD
+//   constant: the line is added; a text that has its word refuses it.
+#define D_DESC_PLACE_ADD      0u
+
+// D_DESC_PLACE_REPLACE
+//   constant: the line takes the place of its word's line, where the text has
+// one; else it is added.
+#define D_DESC_PLACE_REPLACE  1u
+
+/**
+ * @brief Places an entry's line in a .lex text where a person would put it:
+ *        among the entries of its category in a part of the text, before the
+ *        first whose lemma comes after its own (keyed as the index keys it),
+ *        else after the last of them, else at the part's end; or in place of
+ *        its word's line. Every other line is kept as it was, and the line
+ *        takes the text's own line break.
+ *
+ * @note A part is the lines under a heading "# ==== NAME ====", to the next
+ *       such heading. The line is not read as an entry here: load the text to
+ *       check it.
+ *
+ * @param[in]  _text          the text; `NULL` only when _size is 0.
+ * @param[in]  _size          its size, in bytes.
+ * @param[in]  _line          the entry's line, a category and a lemma first,
+ *                            with no line break.
+ * @param[in]  _part          the NAME of the part to place it in ("the common
+ *                            core"); `NULL`, or a NAME the text has no
+ *                            heading for, for the whole text.
+ * @param[in]  _how           D_DESC_PLACE_ADD or D_DESC_PLACE_REPLACE.
+ * @param[out] _out           the new text, ended by a NUL its size does not
+ *                            count, for the caller to free.
+ * @param[out] _out_size      its size, in bytes.
+ * @param[out] _at            the line, from 1, the entry's line is on: in the
+ *                            new text, or, when refused, in _text.
+ * @param[out] _why           why the line is not placed; may be `NULL`.
+ * @param[in]  _why_capacity  _why's size, in bytes.
+ * @return 0 when placed; 1 when the text has the word and _how is
+ *         D_DESC_PLACE_ADD; -1 for a missing argument, a line that does not
+ *         begin with a category and a lemma or has a line break, or no
+ *         memory.
+ */
+int
+d_desc_lexicon_place(
+    const char* _text,
+    size_t      _size,
+    const char* _line,
+    const char* _part,
+    unsigned    _how,
+    char**      _out,
+    size_t*     _out_size,
+    size_t*     _at,
+    char*       _why,
+    size_t      _why_capacity
 );
 
 

@@ -34,6 +34,19 @@
 * else Next gets the question still to answer, its choices spelled out. The
 * Sheet is written back whole, and the run says how many verbs settled, how
 * many wait, and how many settled verbs refuse each phrase.
+*   `form WORD --category=CATEGORY --tree=DIR`: as `form WORD`, and the word
+* added to a tree at run time (DS51 B): DIR holds res/desc/<tag>/, and the
+* settled line is written into its core.lex, among the words of its category
+* in the common core, in order, or with `--domain=DOMAIN` into DOMAIN.lex;
+* the file is written whole over itself once its new text reads back with
+* the word in it, and the command says where the line went. A file that has
+* the word already is left as it is, unless `--replace` says to put the new
+* line in place of the word's own.
+*   A tree, named by --tree or by the setting desc.tree (desc_options.h), is
+* read when the form's session is made: its core.lex over the built-in core,
+* and the words of its other .lex files that no core has, so that a word
+* added is known to the next run with no rebuild; the next build takes it
+* into the tables. --sheet's session reads it too.
 *
 * CONFIGURATION
 * -------------
@@ -43,7 +56,7 @@
 * path:      /inc/djinterp/c/desc/desc_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -89,6 +102,22 @@ D_EXTERN_C_BEGIN
 //   constant: the form's option naming the review Sheet, for its batch run
 // over the Sheet's verbs (DS34 A, DS42 B).
 #define D_DESC_DJIN_SHEET "--sheet"
+
+// D_DESC_DJIN_TREE
+//   constant: the form's option naming a tree, a folder holding res/desc/:
+// the session reads its lexicons over the built-in ones, and the settled
+// line is written into its core.lex in its place (DS51 B).
+#define D_DESC_DJIN_TREE "--tree"
+
+// D_DESC_DJIN_DOMAIN
+//   constant: the form's option naming the domain whose .lex file in the
+// tree takes the settled line, in place of core.lex (DS51 B).
+#define D_DESC_DJIN_DOMAIN "--domain"
+
+// D_DESC_DJIN_REPLACE
+//   constant: the form's flag that puts the settled line in place of the
+// word's own, where the tree's file has one.
+#define D_DESC_DJIN_REPLACE "--replace"
 
 // 1.2    The record
 //------------------------------------------------------------------------------

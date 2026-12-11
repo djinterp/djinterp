@@ -13,11 +13,12 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
-#include <string.h>  // memcpy, memset, strcmp, strlen, strstr
+#include <stdlib.h>  // free
+#include <string.h>  // memcmp, memcpy, memset, strcmp, strlen, strstr
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
@@ -515,6 +516,189 @@ d_tests_desc_lexicons(
     d_desc_lexicon_free(solids);
     d_desc_lexicon_free(both);
     d_desc_lexicon_free(back);
+
+    return;
+}
+
+/*
+d_tests_desc_place
+  A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
+  Tests the following:
+  - among its category in the part named, in order, the rest kept
+  - a text that has the word refuses it; replaced, its line takes the place
+  - a text whose lines end in "\r\n" gives the line "\r\n"
+  - no such part: the whole text; no entry of its category: the part's end,
+    after a last line with no break
+  - a line that is not one entry is refused
+*/
+static
+void
+d_tests_desc_place(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const text =
+        "@domain core\n"
+        "# ==== the universal core ====\n"
+        "noun thing\n"
+        "\n"
+        "# ==== the common core ====\n"
+        "noun apple\n"
+        "noun \"goal box\"\n"
+        "verb carry\n"
+        "\n"
+        "# ==== djinterp ====\n"
+        "noun zebra\n";
+    static const char* const crlf =
+        "@domain core\r\n"
+        "noun apple\r\n"
+        "noun cherry\r\n";
+    static const char* const bare =
+        "@domain test\n"
+        "verb carry";
+    struct dj_desc_lexicon* const check = d_desc_lexicon_new(&dj_desc_en,
+                                                             "check");
+    const size_t                  box   = (size_t)(strstr(text,
+                                                          "noun \"goal") -
+                                                   text);
+    char*                         out   = NULL;
+    size_t                        size  = 0u;
+    size_t                        at    = 0u;
+    char                          why[128] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a line placed among its category, in order");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(text,
+                                       strlen(text),
+                                       "noun blicket gloss=\"a thing\"",
+                                       "the common core",
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == 0) &&
+                 (at == 7u) &&
+                 (size == strlen(text) + 29u) &&
+                 (strstr(out,
+                         "noun apple\nnoun blicket gloss=\"a thing\"\n"
+                         "noun \"goal box\"\n") != NULL) &&
+                 (memcmp(out,
+                         text,
+                         box) == 0) &&
+                 (memcmp(out + box + 29u,
+                         text + box,
+                         strlen(text) - box + 1u) == 0));
+    D_TEST_CHECK(_suite,
+                 (check != NULL) &&
+                 (d_desc_lexicon_load(check,
+                                      out,
+                                      size,
+                                      NULL,
+                                      0u) == 0) &&
+                 (d_desc_lexicon_find(check,
+                                      "blicket",
+                                      D_DESC_CATEGORY_NOUN) != NULL));
+    free(out);
+
+    (void)d_test_suite_test(_suite,
+                            "a text that has the word: refused or replaced");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(text,
+                                       strlen(text),
+                                       "noun \"Goal  Box\" gloss=\"a goal\"",
+                                       "the common core",
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == 1) &&
+                 (out == NULL) &&
+                 (at == 7u) &&
+                 (strstr(why,
+                         "has the word already") != NULL));
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(text,
+                                       strlen(text),
+                                       "noun \"goal box\" gloss=\"a goal\"",
+                                       "the common core",
+                                       D_DESC_PLACE_REPLACE,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == 0) &&
+                 (at == 7u) &&
+                 (strstr(out,
+                         "noun apple\nnoun \"goal box\" gloss=\"a goal\"\n"
+                         "verb carry\n") != NULL));
+    free(out);
+
+    (void)d_test_suite_test(_suite,
+                            "a line takes the text's own break");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(crlf,
+                                       strlen(crlf),
+                                       "noun banana",
+                                       "the common core",
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == 0) &&
+                 (at == 3u) &&
+                 (strcmp(out,
+                         "@domain core\r\nnoun apple\r\nnoun banana\r\n"
+                         "noun cherry\r\n") == 0));
+    free(out);
+
+    (void)d_test_suite_test(_suite,
+                            "no such part, and none of its category");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(bare,
+                                       strlen(bare),
+                                       "adj glad",
+                                       "the common core",
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == 0) &&
+                 (at == 3u) &&
+                 (strcmp(out,
+                         "@domain test\nverb carry\nadj glad\n") == 0));
+    free(out);
+
+    (void)d_test_suite_test(_suite,
+                            "a line that is not one entry");
+    D_TEST_CHECK(_suite,
+                 (d_desc_lexicon_place(text,
+                                       strlen(text),
+                                       "# a comment",
+                                       NULL,
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == -1) &&
+                 (d_desc_lexicon_place(text,
+                                       strlen(text),
+                                       "noun a\nnoun b",
+                                       NULL,
+                                       D_DESC_PLACE_ADD,
+                                       &out,
+                                       &size,
+                                       &at,
+                                       why,
+                                       sizeof(why)) == -1) &&
+                 (out == NULL));
+
+    d_desc_lexicon_free(check);
 
     return;
 }
@@ -1818,6 +2002,7 @@ d_tests_desc(
     (void)d_test_suite_block(_suite,
                              "desc_lexicon");
     d_tests_desc_lexicons(_suite);
+    d_tests_desc_place(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

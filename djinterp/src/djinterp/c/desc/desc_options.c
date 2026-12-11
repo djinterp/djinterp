@@ -2,13 +2,15 @@
 * djinterp [c][desc]                                              desc_options.c
 *
 *   desc's djin, "desc", and what the units engine asks of it: the ring and
-* the layers in force. Without the djin, the knobs answer.
+* the layers in force; what a session asks of it, how ties are parted; and
+* the tree desc's djin reads lexicons from (DS51 B). Without the djin, the
+* knobs answer.
 *
 *
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding
 
@@ -233,19 +235,30 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
     D_OPTION_ENV_CHOICE_KNOB("tie_offer", TIE_OFFERS, D_CFG_DESC_TIE_OFFER,
                              "whether a reading the rules set aside is "
                              "offered once those before it are refused: "
-                             "chosen (never) or all")
+                             "chosen (never) or all"),
+    D_OPTION_ENV_TEXT_KNOB("tree",
+                           D_CFG_DESC_TREE,
+                           "the tree whose res/desc/<tag>/ lexicons desc's "
+                           "sessions read over the built-in ones; none by "
+                           "default")
 };
 
 //==============================================================================
 // 2.  THE DJIN
 //==============================================================================
 
+// D_INTERNAL_DESC_DJIN_TEXT
+//   constant: the bytes the djin keeps for its texts: the tie rules' and the
+// tree's path, each source's copy.
+#define D_INTERNAL_DESC_DJIN_TEXT  (D_CFG_DESC_TIE_TEXT + D_CFG_DESC_TREE_TEXT)
+
 // dj_internal_desc_djin_storage
-//   struct: the djin's storage: its bindings, its two variables, no text.
+//   struct: the djin's storage: its bindings, its variables, and the room for
+// its texts.
 D_OPTION_ENV_DECLARE(dj_internal_desc_djin_storage,
                      D_CFG_DESC_BINDINGS,
                      D_DESC_VARS,
-                     D_CFG_DESC_TIE_TEXT);
+                     D_INTERNAL_DESC_DJIN_TEXT);
 
 // dj_internal_desc_djin
 //   struct: the djin: its frame, its storage, and its scopes' names, one per
@@ -280,7 +293,7 @@ static struct dj_internal_desc_djin dj_internal_desc_djin =
         .scopes        = (const char* const*)dj_internal_desc_djin.scopes,
         .name          = "desc",
         .text          = dj_internal_desc_djin.storage.text_block,
-        .text_capacity = (uint32_t)D_CFG_DESC_TIE_TEXT,
+        .text_capacity = (uint32_t)D_INTERNAL_DESC_DJIN_TEXT,
         .var_count     = (uint32_t)D_DESC_VARS,
         .var_capacity  = (uint32_t)D_DESC_VARS,
         .scope_count   = 0u
@@ -300,7 +313,8 @@ static struct dj_internal_desc_djin dj_internal_desc_djin =
             &SCHEMA[D_DESC_VAR_JSON_UTF8],
             &SCHEMA[D_DESC_VAR_TIES],
             &SCHEMA[D_DESC_VAR_TIE_RULES],
-            &SCHEMA[D_DESC_VAR_TIE_OFFER]
+            &SCHEMA[D_DESC_VAR_TIE_OFFER],
+            &SCHEMA[D_DESC_VAR_TREE]
         }
     }
 };
@@ -651,6 +665,23 @@ d_desc_option_tie_offer(void)
                                   (uint32_t)D_CFG_DESC_TIE_OFFER);
 }
 
+/*
+d_desc_option_tree
+  desc.tree's text, in the global scope, else D_CFG_DESC_TREE.
+*/
+const char*
+d_desc_option_tree(void)
+{
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
+    const char*                 text  =
+        d_option_env_text(frame,
+                          D_OPTION_ENV_GLOBAL,
+                          D_OPTION_ENV_ID(frame->depth,
+                                          D_DESC_VAR_TREE));
+
+    return (text != NULL) ? text : D_CFG_DESC_TREE;
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
@@ -821,6 +852,16 @@ uint32_t
 d_desc_option_tie_offer(void)
 {
     return (uint32_t)D_CFG_DESC_TIE_OFFER;
+}
+
+/*
+d_desc_option_tree
+  Without desc's djin: D_CFG_DESC_TREE.
+*/
+const char*
+d_desc_option_tree(void)
+{
+    return D_CFG_DESC_TREE;
 }
 
 #endif  // D_DESC_OPTIONS_BUILT

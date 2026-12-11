@@ -7,13 +7,15 @@
 * moved, so the index needs no rebuilding; the text written skips it. A verb's
 * frame= fields (DS26 A) are read as frames and kept on its entry, "|"
 * between, and written back as they were; its refuses= field (DS37 A), the
-* phrases any verb may take that it does not, is kept one space apart.
+* phrases any verb may take that it does not, is kept one space apart. A line
+* is placed in a .lex text where a person would put it (DS51 B), the rest of
+* the text kept byte for byte.
 *
 *
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3251,4 +3253,500 @@ d_desc_lexicon_hash(
     free(text);
 
     return hash;
+}
+
+
+//==============================================================================
+// 9.  PLACING A LINE
+//==============================================================================
+
+// D_INTERNAL_DESC_PLACE_NONE
+//   constant: no place found.
+#define D_INTERNAL_DESC_PLACE_NONE  ((size_t)-1)
+
+// D_INTERNAL_DESC_PLACE_KEY
+//   constant: the room for a lemma's key while a text is scanned.
+#define D_INTERNAL_DESC_PLACE_KEY   256u
+
+// dj_internal_desc_place
+//   struct: what a scan of a .lex text found for a line to be placed, each an
+// offset into the text: the line with its word, and that line's end before
+// its break; in the part, the first entry of its category whose key comes
+// after its own, and the end of the last entry of its category, its break
+// included; and the end of the part's last line that is not blank, its break
+// included.
+struct dj_internal_desc_place
+{
+    size_t same;
+    size_t same_end;
+    size_t before;
+    size_t after;
+    size_t part_end;
+};
+
+/**
+ * @brief A .lex line's category and its lemma's key, where the line is an
+ *        entry: a category and a lemma, quoted or not, first.
+ *
+ * @param[in]  _line      the line, without its break.
+ * @param[in]  _size      its size in bytes.
+ * @param[out] _category  its category, D_DESC_CATEGORY_*.
+ * @param[out] _key       its lemma's key, as the index keys it.
+ * @param[in]  _capacity  _key's size in bytes.
+ * @return 1 for an entry whose key fits _key; 0 for any other line.
+ */
+static
+int
+d_internal_desc_place_entry(
+    const char* _line,
+    size_t      _size,
+    unsigned*   _category,
+    char*       _key,
+    size_t      _capacity
+)
+{
+    struct dj_internal_desc_field fields[2] = { { NULL, 0u }, { NULL, 0u } };
+    int                           unended   = 0;
+    uint16_t                      words     = 0u;
+    const size_t                  count     = d_internal_desc_fields(_line,
+                                                                     _size,
+                                                                     fields,
+                                                                     2u,
+                                                                     &unended);
+    const char*                   lemma     = fields[1].text;
+    size_t                        length    = fields[1].size;
+
+    *_category = (count >= 2u)
+        ? d_desc_category_find(fields[0].text,
+                               fields[0].size)
+        : 0u;
+
+    // a category and a lemma first
+    if (*_category == 0u)
+    {
+        return 0;
+    }
+
+    // a quoted lemma's quotes taken off
+    if ( (length >= 2u) &&
+         (lemma[0] == '"') &&
+         (lemma[length - 1u] == '"') )
+    {
+        ++lemma;
+        length -= 2u;
+    }
+
+    return (d_internal_desc_key(lemma,
+                                length,
+                                _key,
+                                _capacity,
+                                &words) < _capacity) ? 1 : 0;
+}
+
+/**
+ * @brief Whether a line is a part's heading, "# ==== NAME ====", and whether
+ *        NAME is a given one.
+ *
+ * @param[in] _line  the line, without its break.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _part  the NAME looked for.
+ * @return 1 for a heading of that NAME; 2 for another heading; 0 for a line
+ *         that is no heading.
+ */
+static
+int
+d_internal_desc_place_heading(
+    const char* _line,
+    size_t      _size,
+    const char* _part
+)
+{
+    size_t start = 6u;
+    size_t end   = _size;
+
+    // "# ====" first
+    if ( (_size < 6u) ||
+         (memcmp(_line,
+                 "# ====",
+                 6u) != 0) )
+    {
+        return 0;
+    }
+
+    // its NAME: between the run of '=' and spaces it starts with and the one
+    // it ends with
+    while ( (start < end) &&
+            ( (_line[start] == '=') ||
+              (_line[start] == ' ') ) )
+    {
+        ++start;
+    }
+
+    while ( (end > start) &&
+            ( (_line[end - 1u] == '=') ||
+              (_line[end - 1u] == ' ') ||
+              (_line[end - 1u] == '\t') ) )
+    {
+        --end;
+    }
+
+    return ( (strlen(_part) == end - start) &&
+             (memcmp(_line + start,
+                     _part,
+                     end - start) == 0) ) ? 1 : 2;
+}
+
+/**
+ * @brief Whether a line holds anything but spaces, tabs and a carriage
+ *        return.
+ *
+ * @param[in] _line  the line.
+ * @param[in] _size  its size in bytes.
+ * @return 1 when it does, else 0.
+ */
+static
+int
+d_internal_desc_place_filled(
+    const char* _line,
+    size_t      _size
+)
+{
+    for (size_t i = 0u; i < _size; ++i)
+    {
+        if ( (_line[i] != ' ') &&
+             (_line[i] != '\t') &&
+             (_line[i] != '\r') )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Scans a .lex text for where a line goes (dj_internal_desc_place):
+ *        its word's line anywhere in the text, and its category's entries in
+ *        the part.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _size      its size in bytes.
+ * @param[in]  _category  the line's category.
+ * @param[in]  _key       its lemma's key.
+ * @param[in]  _part      the part's NAME; `NULL` for the whole text.
+ * @param[out] _place     what the scan found.
+ * @return 1 when the text has the part's heading, or no part is named; else 0.
+ */
+static
+int
+d_internal_desc_place_scan(
+    const char*                    _text,
+    size_t                         _size,
+    unsigned                       _category,
+    const char*                    _key,
+    const char*                    _part,
+    struct dj_internal_desc_place* _place
+)
+{
+    char   key[D_INTERNAL_DESC_PLACE_KEY] = { 0 };
+    size_t at                             = 0u;
+    int    in_part                        = (_part == NULL) ? 1 : 0;
+    int    found                          = in_part;
+
+    _place->same     = D_INTERNAL_DESC_PLACE_NONE;
+    _place->same_end = D_INTERNAL_DESC_PLACE_NONE;
+    _place->before   = D_INTERNAL_DESC_PLACE_NONE;
+    _place->after    = D_INTERNAL_DESC_PLACE_NONE;
+    _place->part_end = 0u;
+
+    // each line: its end, past its break, and its end without its '\r'
+    while (at < _size)
+    {
+        const char* const brk      = (const char*)memchr(_text + at,
+                                                         '\n',
+                                                         _size - at);
+        const size_t      end      = (brk != NULL) ? (size_t)(brk - _text)
+                                                   : _size;
+        const size_t      next     = (brk != NULL) ? end + 1u : end;
+        const size_t      bare     = ( (end > at) &&
+                                       (_text[end - 1u] == '\r') ) ? end - 1u
+                                                                   : end;
+        const int         heading  = (_part != NULL)
+            ? d_internal_desc_place_heading(_text + at,
+                                            bare - at,
+                                            _part)
+            : 0;
+        unsigned          category = 0u;
+
+        // a heading starts a part, or ends one
+        if (heading != 0)
+        {
+            in_part = (heading == 1) ? 1 : 0;
+            found   = (found != 0) || (in_part != 0);
+        }
+        else if (d_internal_desc_place_entry(_text + at,
+                                             bare - at,
+                                             &category,
+                                             key,
+                                             sizeof(key)) != 0)
+        {
+            // its word's line, anywhere
+            if ( (category == _category) &&
+                 (_place->same == D_INTERNAL_DESC_PLACE_NONE) &&
+                 (strcmp(key,
+                         _key) == 0) )
+            {
+                _place->same     = at;
+                _place->same_end = bare;
+            }
+
+            // its category's entries in the part
+            if ( (in_part != 0) &&
+                 (category == _category) )
+            {
+                _place->before = ( (_place->before ==
+                                    D_INTERNAL_DESC_PLACE_NONE) &&
+                                   (strcmp(key,
+                                           _key) > 0) )
+                    ? at
+                    : _place->before;
+                _place->after  = next;
+            }
+        }
+
+        _place->part_end = ( (in_part != 0) &&
+                             (d_internal_desc_place_filled(_text + at,
+                                                           bare - at) != 0) )
+            ? next
+            : _place->part_end;
+        at = next;
+    }
+
+    return found;
+}
+
+/**
+ * @brief The line, from 1, that an offset into a text is on.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _at    the offset.
+ * @return the line.
+ */
+static
+size_t
+d_internal_desc_place_line(
+    const char* _text,
+    size_t      _at
+)
+{
+    size_t line = 1u;
+
+    for (size_t i = 0u; i < _at; ++i)
+    {
+        line += (_text[i] == '\n') ? 1u : 0u;
+    }
+
+    return line;
+}
+
+/**
+ * @brief Writes a text with a line put in at an offset, cutting bytes there
+ *        first: the line takes the text's own break, "\r\n" where its first
+ *        line ends so, else "\n", except where it replaces a line, whose break
+ *        it keeps; after a last line with no break, one comes first.
+ *
+ * @param[in]  _text      the text.
+ * @param[in]  _size      its size in bytes.
+ * @param[in]  _at        the offset.
+ * @param[in]  _cut       how many bytes to cut there: 0 to add a line.
+ * @param[in]  _line      the line, with no break.
+ * @param[in]  _length    its size in bytes.
+ * @param[out] _out       the new text, malloc'd, NUL-ended.
+ * @param[out] _out_size  its size in bytes, the NUL not counted.
+ * @return the offset the line starts at in the new text; -1 for no memory.
+ */
+static
+long
+d_internal_desc_place_write(
+    const char* _text,
+    size_t      _size,
+    size_t      _at,
+    size_t      _cut,
+    const char* _line,
+    size_t      _length,
+    char**      _out,
+    size_t*     _out_size
+)
+{
+    const char* const brk  = (_size != 0u) ? (const char*)memchr(_text,
+                                                                 '\n',
+                                                                 _size)
+                                           : NULL;
+    const char* const eol  = (_cut != 0u) ? ""
+                           : ( (brk != NULL) &&
+                               (brk > _text) &&
+                               (brk[-1] == '\r') ) ? "\r\n"
+                                                   : "\n";
+    const char* const lead = ( (_cut == 0u) &&
+                               (_at > 0u) &&
+                               (_text[_at - 1u] != '\n') )
+        ? ( (eol[0] == '\r') ? "\r\n" : "\n" )
+        : "";
+    const size_t      put  = strlen(lead) + _length + strlen(eol);
+    char* const       out  = (char*)malloc(_size - _cut + put + 1u);
+
+    if (out == NULL)
+    {
+        return -1;
+    }
+
+    // the text before, the line, the text after
+    if (_at != 0u)
+    {
+        memcpy(out,
+               _text,
+               _at);
+    }
+
+    (void)snprintf(out + _at,
+                   put + 1u,
+                   "%s%s%s",
+                   lead,
+                   _line,
+                   eol);
+
+    if (_size - _at - _cut != 0u)
+    {
+        memcpy(out + _at + put,
+               _text + _at + _cut,
+               _size - _at - _cut);
+    }
+
+    *_out_size       = _size - _cut + put;
+    out[*_out_size]  = '\0';
+    *_out            = out;
+
+    return (long)(_at + strlen(lead));
+}
+
+/*
+d_desc_lexicon_place
+  The line's category and key read (d_internal_desc_place_entry), the text
+scanned in the part named, or whole where it has no heading for it
+(d_internal_desc_place_scan). A text that has the word gives 1, or, at
+D_DESC_PLACE_REPLACE, its line is cut out and the new one put there. Else the
+line goes before the first of its category that comes after it, else after
+the last of them, else at the part's end (d_internal_desc_place_write).
+*/
+int
+d_desc_lexicon_place(
+    const char* _text,
+    size_t      _size,
+    const char* _line,
+    const char* _part,
+    unsigned    _how,
+    char**      _out,
+    size_t*     _out_size,
+    size_t*     _at,
+    char*       _why,
+    size_t      _why_capacity
+)
+{
+    struct dj_internal_desc_place place                          = { 0 };
+    char                          key[D_INTERNAL_DESC_PLACE_KEY] = { 0 };
+    unsigned                      category                       = 0u;
+    size_t                        length                         = 0u;
+    size_t                        at                             = 0u;
+    long                          start                          = 0;
+
+    // the arguments
+    if ( (_line == NULL) ||
+         (_out == NULL) ||
+         (_out_size == NULL) ||
+         (_at == NULL) ||
+         ( (_text == NULL) &&
+           (_size != 0u) ) )
+    {
+        return -1;
+    }
+
+    *_out      = NULL;
+    *_out_size = 0u;
+    *_at       = 0u;
+    length     = strlen(_line);
+
+    // a line that is one entry
+    if ( (strchr(_line,
+                 '\n') != NULL) ||
+         (strchr(_line,
+                 '\r') != NULL) ||
+         (d_internal_desc_place_entry(_line,
+                                      length,
+                                      &category,
+                                      key,
+                                      sizeof(key)) == 0) )
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "not one line of a category and a word",
+                                   _line,
+                                   length);
+    }
+
+    // its place: in the part, or the whole text where it has no such part
+    if (d_internal_desc_place_scan(_text,
+                                   _size,
+                                   category,
+                                   key,
+                                   _part,
+                                   &place) == 0)
+    {
+        (void)d_internal_desc_place_scan(_text,
+                                         _size,
+                                         category,
+                                         key,
+                                         NULL,
+                                         &place);
+    }
+
+    // a text that has the word: refused, else its line replaced
+    if ( (place.same != D_INTERNAL_DESC_PLACE_NONE) &&
+         (_how != D_DESC_PLACE_REPLACE) )
+    {
+        *_at = d_internal_desc_place_line(_text,
+                                          place.same);
+        (void)d_internal_desc_why(_why,
+                                  _why_capacity,
+                                  "the lexicon has the word already",
+                                  _text + place.same,
+                                  place.same_end - place.same);
+
+        return 1;
+    }
+
+    at    = (place.same != D_INTERNAL_DESC_PLACE_NONE)  ? place.same
+          : (place.before != D_INTERNAL_DESC_PLACE_NONE) ? place.before
+          : (place.after != D_INTERNAL_DESC_PLACE_NONE)  ? place.after
+                                                         : place.part_end;
+    start = d_internal_desc_place_write(_text,
+                                        _size,
+                                        at,
+                                        (place.same !=
+                                         D_INTERNAL_DESC_PLACE_NONE)
+                                            ? place.same_end - place.same
+                                            : 0u,
+                                        _line,
+                                        length,
+                                        _out,
+                                        _out_size);
+
+    if (start < 0)
+    {
+        return -1;
+    }
+
+    *_at = d_internal_desc_place_line(*_out,
+                                      (size_t)start);
+
+    return 0;
 }

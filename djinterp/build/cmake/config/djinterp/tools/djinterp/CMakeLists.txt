@@ -627,6 +627,86 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             MATCHES "^djinterp: error: desc form: .*desc_form_box[.]txt: not a zip archive this build reads")
     endif()
 
+    # its word added to a tree at run time (DS51 B): a tree made from the
+    # lexicons beside its script; a noun added to its core.lex, in its place
+    # in the common core, and the file read; the same word refused, then
+    # replaced with --replace; a word whose gloss needs the first, refused
+    # without the tree, read with desc.tree naming it, and added to a
+    # domain's file with --tree; and what --tree, --domain and --replace
+    # refuse; the files read take a checkout's "\r\n" too
+    set(_trees "${CMAKE_CURRENT_BINARY_DIR}/trees")
+    set(_tree_lex "${_trees}/one/res/desc/en")
+
+    add_test(NAME djinterp_desc_tree_make
+             COMMAND "${CMAKE_COMMAND}" "-DOUT=${_trees}/one"
+                     -P "${_answers}/tree/make_tree.cmake")
+    set_tests_properties(djinterp_desc_tree_make PROPERTIES
+        FIXTURES_SETUP djinterp_desc_tree_made)
+    djinterp_program_test(djinterp_desc_tree_add plain
+        COMMAND desc form blicket --category=noun "--tree=${_trees}/one"
+        STATUS 0 INPUT_FILE "${_answers}/desc_form_blicket.txt"
+        NEEDS djinterp_desc_tree_made SETUP djinterp_desc_tree_added
+        MATCHES "\n# lexicon\nnoun blicket gloss=\"a small thing\"\n.*\n# written\n[^\n]*core[.]lex, line 13\n$")
+    add_test(NAME djinterp_desc_tree_file
+             COMMAND "${CMAKE_COMMAND}" -E cat "${_tree_lex}/core.lex")
+    set_tests_properties(djinterp_desc_tree_file PROPERTIES
+        FIXTURES_REQUIRED djinterp_desc_tree_added
+        FIXTURES_SETUP    djinterp_desc_tree_read
+        PASS_REGULAR_EXPRESSION "\r?\n# ---- things\r?\nnoun apple gloss=\"a round fruit\"\r?\nnoun blicket gloss=\"a small thing\"\r?\nnoun cherry gloss=\"a small round fruit\"\r?\n\r?\n# ---- doings\r?\n")
+    djinterp_program_test(djinterp_desc_tree_has plain
+        COMMAND desc form blicket --category=noun "--tree=${_trees}/one"
+        STATUS 2 INPUT_FILE "${_answers}/desc_form_blicket_again.txt"
+        NEEDS djinterp_desc_tree_read SETUP djinterp_desc_tree_had
+        MATCHES "djinterp: error: desc form: [^\n]*core[.]lex, line 13, has the word already; --replace puts the new line in its place\n$")
+    djinterp_program_test(djinterp_desc_tree_replace plain
+        COMMAND desc form blicket --category=noun "--tree=${_trees}/one"
+                --replace
+        STATUS 0 INPUT_FILE "${_answers}/desc_form_blicket_again.txt"
+        NEEDS djinterp_desc_tree_had SETUP djinterp_desc_tree_replaced
+        MATCHES "\n# replaced\n[^\n]*core[.]lex, line 13\n$")
+    add_test(NAME djinterp_desc_tree_file_replaced
+             COMMAND "${CMAKE_COMMAND}" -E cat "${_tree_lex}/core.lex")
+    set_tests_properties(djinterp_desc_tree_file_replaced PROPERTIES
+        FIXTURES_REQUIRED djinterp_desc_tree_replaced
+        FIXTURES_SETUP    djinterp_desc_tree_reread
+        PASS_REGULAR_EXPRESSION "\r?\nnoun apple gloss=\"a round fruit\"\r?\nnoun blicket gloss=\"a small box\"\r?\nnoun cherry ")
+    djinterp_program_test(djinterp_desc_tree_unknown plain
+        COMMAND desc form glorp --category=noun
+        STATUS 1 INPUT_FILE "${_answers}/desc_form_glorp.txt"
+        MATCHES "\nnot taken: say it in words the lexicon has; it lacks: 'blicket'\n")
+    djinterp_program_test(djinterp_desc_tree_setting plain
+        COMMAND desc form glorp --category=noun
+        STATUS 0 INPUT_FILE "${_answers}/desc_form_glorp.txt"
+        NEEDS djinterp_desc_tree_reread SETUP djinterp_desc_tree_set
+        MATCHES "\n# lexicon\nnoun glorp gloss=\"something like a blicket\"\n# corpus\n")
+    set_property(TEST djinterp_desc_tree_setting APPEND PROPERTY
+        ENVIRONMENT "DJINTERP_DESC_TREE=${_trees}/one")
+    djinterp_program_test(djinterp_desc_tree_domain plain
+        COMMAND desc form glorp --category=noun "--tree=${_trees}/one"
+                --domain=container.stack
+        STATUS 0 INPUT_FILE "${_answers}/desc_form_glorp.txt"
+        NEEDS djinterp_desc_tree_set SETUP djinterp_desc_tree_domained
+        MATCHES "\n# written\n[^\n]*container[.]stack[.]lex, line 5\n$")
+    add_test(NAME djinterp_desc_tree_file_domain
+             COMMAND "${CMAKE_COMMAND}" -E cat
+                     "${_tree_lex}/container.stack.lex")
+    set_tests_properties(djinterp_desc_tree_file_domain PROPERTIES
+        FIXTURES_REQUIRED djinterp_desc_tree_domained
+        PASS_REGULAR_EXPRESSION "\r?\n@domain container[.]stack\r?\n\r?\nnoun glorp gloss=\"something like a blicket\"\r?\nnoun stack\r?\nverb push ")
+    djinterp_program_test(djinterp_desc_tree_missing plain
+        COMMAND desc form blicket --category=noun "--tree=${_trees}/nosuch"
+        STATUS 2 INPUT_FILE "${_answers}/desc_form_blicket.txt"
+        MATCHES "^djinterp: error: desc form: [^\n]*nosuch[^\n]*core[.]lex: No such file or directory\n$")
+    djinterp_program_test(djinterp_desc_tree_alone plain
+        COMMAND desc form blicket --category=noun --domain=container.stack
+        STATUS 2
+        MATCHES "^djinterp: error: desc form: --domain and --replace say where a word asked about goes: with --tree, and not --sheet\n$")
+    djinterp_program_test(djinterp_desc_tree_domain_name plain
+        COMMAND desc form blicket --category=noun "--tree=${_trees}/one"
+                --domain=../core
+        STATUS 2
+        MATCHES "^djinterp: error: desc form: --domain takes a domain's name, as a [.]lex file's @domain has it: container[.]stack\n$")
+
     # an output that refuses what a command writes, said with its reason
     if(EXISTS "/dev/full")
         foreach(_command IN ITEMS list describe get json help form)

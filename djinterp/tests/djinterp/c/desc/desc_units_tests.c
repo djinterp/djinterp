@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1220,6 +1220,44 @@ d_tests_desc_units_tie_options(
 }
 
 /*
+d_tests_desc_units_tree_option
+  desc.tree, the tree desc's djin reads lexicons from (DS51 B).
+  Tests the following:
+  - none by default, D_CFG_DESC_TREE
+  - a path set, beside the tie rules' text, and cleared
+*/
+static
+void
+d_tests_desc_units_tree_option(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "desc's djin holds the tree it reads");
+    D_TEST_CHECK(_suite,
+                 strcmp(d_desc_option_tree(),
+                        D_CFG_DESC_TREE) == 0);
+#if D_DESC_OPTIONS_BUILT
+    D_TEST_CHECK(_suite,
+                 d_option_env_put(d_desc_djin(),
+                                  "tie_rules=far, first").is_ok &&
+                 d_option_env_put(d_desc_djin(),
+                                  "tree=D:\\sam\\code\\djinterp").is_ok);
+    D_TEST_CHECK(_suite,
+                 (strcmp(d_desc_option_tree(),
+                         "D:\\sam\\code\\djinterp") == 0) &&
+                 (strcmp(d_desc_option_tie_rules(),
+                         "far, first") == 0));
+    d_option_env_clear(d_desc_djin());
+    D_TEST_CHECK(_suite,
+                 strcmp(d_desc_option_tree(),
+                        D_CFG_DESC_TREE) == 0);
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_units_say_options
   Describing as the options say.
   Tests the following:
@@ -1366,6 +1404,7 @@ d_tests_desc_units(
     d_tests_desc_units_facts(_suite);
     d_tests_desc_units_options(_suite);
     d_tests_desc_units_tie_options(_suite);
+    d_tests_desc_units_tree_option(_suite);
     d_tests_desc_units_say_options(_suite);
     d_tests_desc_units_macro(_suite);
 

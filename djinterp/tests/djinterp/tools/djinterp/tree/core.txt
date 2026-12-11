@@ -1,0 +1,21 @@
+# A tree's core lexicon for the word form's runs (DS51 B): its parts under
+# headings, as res/desc/en/core.lex has them. make_tree.cmake copies it to
+# res/desc/en/core.lex in a folder of its own.
+@domain core
+
+# ==== the universal core ======================================================
+noun thing gloss="anything that can be named"
+
+# ==== the common core =========================================================
+
+# ---- things
+noun apple gloss="a round fruit"
+noun cherry gloss="a small round fruit"
+
+# ---- doings
+verb carry gloss="hold while moving"
+
+# ==== djinterp ================================================================
+
+# ---- things
+noun zebra gloss="an animal"
