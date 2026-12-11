@@ -25,10 +25,10 @@
 * are a C++11+ feature.
 *
 *
-* path:      /inc/re_std/memory/default_delete.hpp
+* path:      /inc/re_std/cpp/memory/default_delete.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_DEFAULT_DELETE_HPP

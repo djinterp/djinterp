@@ -26,8 +26,8 @@
 *
 * path:      /inc/re_std/cpp/functional/is_reference_wrapper.hpp
 * link(s):   TBA
-* author(s): re_std                                                 created: TBA
-*                                                            revised: 2026.10.01
+* author(s): re_std                                          created: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_IS_REFERENCE_WRAPPER_HPP
