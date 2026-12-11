@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -1703,9 +1703,9 @@ void
 d_internal_log_levels_from_text(void)
 {
 #if (D_CFG_LOG_LEVELS >= 3) && D_INTERNAL_LOG_OPTIONS
-    static char  names[D_CFG_LOG_LEVELS_MAX][24];
+    static char   names[D_CFG_LOG_LEVELS_MAX][24];
     static size_t used;
-    const char*  at = d_internal_log_text(D_LOG_VAR_LEVELS);
+    const char*   at = d_internal_log_text(D_LOG_VAR_LEVELS);
 
     while ( (at != NULL) &&
             (*at != '\0') &&
