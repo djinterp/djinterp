@@ -13,7 +13,7 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-#include "xml_tests.hpp"  // D_TESTS_TEXT_CHECK, the groups
+#include "./xml_tests.hpp"  // corresponding header
 // std
 #include <cstddef>  // NULL
 #include <string>   // std::string
@@ -36,8 +36,10 @@ typedef djinterp::xml::DXmlNode<djinterp::xml::DXmlDefaultBackend>
 d_tests_xml_same
   Whether two nodes are the same node: the same backend node, or both
 invalid.
+
 */
-static bool
+static
+bool
 d_tests_xml_same(
     const xml_node& _a,
     const xml_node& _b
@@ -52,6 +54,7 @@ d_tests_xml_tree_attributes
   - a default DXmlAttribute has an empty name and value
   - the two-argument one holds what it was given
   - == compares both name and value; make_attribute builds the same
+
 */
 void
 d_tests_xml_tree_attributes(void)
@@ -60,13 +63,19 @@ d_tests_xml_tree_attributes(void)
     using djinterp::xml::make_attribute;
 
     const DXmlAttribute blank;
-    const DXmlAttribute lang("lang", "en");
+    const DXmlAttribute lang("lang",
+                             "en");
 
-    D_TESTS_TEXT_CHECK(blank.name.empty() && blank.value.empty());
-    D_TESTS_TEXT_CHECK((lang.name == "lang") && (lang.value == "en"));
-    D_TESTS_TEXT_CHECK(lang == make_attribute("lang", "en"));
-    D_TESTS_TEXT_CHECK(!(lang == make_attribute("lang", "fr")) &&
-                       !(lang == make_attribute("dir", "en")));
+    D_TESTS_TEXT_CHECK( (blank.name.empty()) &&
+                        (blank.value.empty()) );
+    D_TESTS_TEXT_CHECK( (lang.name == "lang") &&
+                        (lang.value == "en") );
+    D_TESTS_TEXT_CHECK(lang == make_attribute("lang",
+                                              "en"));
+    D_TESTS_TEXT_CHECK( (!(lang == make_attribute("lang",
+                                                  "fr"))) &&
+                        (!(lang == make_attribute("dir",
+                                                  "en"))) );
     D_TESTS_TEXT_CHECK(blank == DXmlAttribute());
 
     return;
@@ -85,6 +94,7 @@ d_tests_xml_tree_nodes
   - remove_child removes the first child of a name, and says whether it
     did
   - a default node is invalid, with no backend node
+
 */
 void
 d_tests_xml_tree_nodes(void)
@@ -101,43 +111,57 @@ d_tests_xml_tree_nodes(void)
     const xml_node       unset;
     const DXmlAttribute* id    = NULL;
 
-    D_TESTS_TEXT_CHECK(root.valid() && (root.name() == "catalog") &&
-                       (root.kind() == DXmlNodeKind::element));
+    D_TESTS_TEXT_CHECK( (root.valid())             &&
+                        (root.name() == "catalog") &&
+                        (root.kind() == DXmlNodeKind::element) );
     D_TESTS_TEXT_CHECK(!root.parent().valid());
 
-    D_TESTS_TEXT_CHECK((root.child_count() == 3) && (book.child_count() == 1));
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(book.parent(), root) &&
-                       d_tests_xml_same(title.parent(), book));
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(root.first_child(), book) &&
-                       !title.first_child().valid());
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(root.find_child("shelf"), other) &&
-                       !d_tests_xml_same(root.find_child("shelf"), twin));
+    D_TESTS_TEXT_CHECK( (root.child_count() == 3) &&
+                        (book.child_count() == 1) );
+    D_TESTS_TEXT_CHECK( (d_tests_xml_same(book.parent(),
+                                          root)) &&
+                        (d_tests_xml_same(title.parent(),
+                                          book)) );
+    D_TESTS_TEXT_CHECK( (d_tests_xml_same(root.first_child(),
+                                          book)) &&
+                        (!title.first_child().valid()) );
+    D_TESTS_TEXT_CHECK( (d_tests_xml_same(root.find_child("shelf"),
+                                          other)) &&
+                        (!d_tests_xml_same(root.find_child("shelf"),
+                                           twin)) );
     D_TESTS_TEXT_CHECK(!root.find_child("nope").valid());
 
-    D_TESTS_TEXT_CHECK(book.set_attribute("id", "b1"));
-    D_TESTS_TEXT_CHECK(!book.set_attribute("id", "b2"));
-    D_TESTS_TEXT_CHECK(book.set_attribute("lang", "en") &&
-                       (book.attribute_count() == 2));
-    D_TESTS_TEXT_CHECK((book.attributes()[0].name == "id") &&
-                       (book.attributes()[1].name == "lang"));
+    D_TESTS_TEXT_CHECK(book.set_attribute("id",
+                                          "b1"));
+    D_TESTS_TEXT_CHECK(!book.set_attribute("id",
+                                           "b2"));
+    D_TESTS_TEXT_CHECK( (book.set_attribute("lang",
+                                            "en")) &&
+                        (book.attribute_count() == 2) );
+    D_TESTS_TEXT_CHECK( (book.attributes()[0].name == "id") &&
+                        (book.attributes()[1].name == "lang") );
     id = book.find_attribute("id");
-    D_TESTS_TEXT_CHECK((id != NULL) && (id->value == "b2"));
+    D_TESTS_TEXT_CHECK( (id != NULL) &&
+                        (id->value == "b2") );
     D_TESTS_TEXT_CHECK(book.find_attribute("missing") == NULL);
-    D_TESTS_TEXT_CHECK(book.remove_attribute("id") &&
-                       !book.remove_attribute("id") &&
-                       (book.attribute_count() == 1));
+    D_TESTS_TEXT_CHECK( (book.remove_attribute("id"))  &&
+                        (!book.remove_attribute("id")) &&
+                        (book.attribute_count() == 1) );
 
     title.set_text("Dune");
-    D_TESTS_TEXT_CHECK((title.text() == "Dune") && book.text().empty());
+    D_TESTS_TEXT_CHECK( (title.text() == "Dune") &&
+                        (book.text().empty()) );
 
-    D_TESTS_TEXT_CHECK(root.remove_child("shelf") &&
-                       (root.child_count() == 2));
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(root.find_child("shelf"), twin));
-    D_TESTS_TEXT_CHECK(root.remove_child("shelf") &&
-                       !root.remove_child("shelf") &&
-                       (root.child_count() == 1));
+    D_TESTS_TEXT_CHECK( (root.remove_child("shelf")) &&
+                        (root.child_count() == 2) );
+    D_TESTS_TEXT_CHECK(d_tests_xml_same(root.find_child("shelf"),
+                                        twin));
+    D_TESTS_TEXT_CHECK( (root.remove_child("shelf"))  &&
+                        (!root.remove_child("shelf")) &&
+                        (root.child_count() == 1) );
 
-    D_TESTS_TEXT_CHECK(!unset.valid() && (unset.backend_handle() == NULL));
+    D_TESTS_TEXT_CHECK( (!unset.valid()) &&
+                        (unset.backend_handle() == NULL) );
 
     return;
 }
@@ -153,6 +177,7 @@ d_tests_xml_tree_documents
   - parse returns false and leaves the document as it was; save returns
     false: the default backend does neither
   - make_default_document, with a root and without
+
 */
 void
 d_tests_xml_tree_documents(void)
@@ -165,25 +190,26 @@ d_tests_xml_tree_documents(void)
     xml_node           b;
 
     D_TESTS_TEXT_CHECK(!none.root_element().valid());
-    D_TESTS_TEXT_CHECK((none.version() == "1.0") &&
-                       (none.encoding() == "UTF-8") &&
-                       (none.standalone() == DXmlStandalone::unspecified));
+    D_TESTS_TEXT_CHECK( (none.version() == "1.0")    &&
+                        (none.encoding() == "UTF-8") &&
+                        (none.standalone() == DXmlStandalone::unspecified) );
 
     doc.set_version("1.1");
     doc.set_encoding("ISO-8859-1");
     doc.set_standalone(DXmlStandalone::yes);
-    D_TESTS_TEXT_CHECK((doc.version() == "1.1") &&
-                       (doc.encoding() == "ISO-8859-1") &&
-                       (doc.standalone() == DXmlStandalone::yes));
+    D_TESTS_TEXT_CHECK( (doc.version() == "1.1")         &&
+                        (doc.encoding() == "ISO-8859-1") &&
+                        (doc.standalone() == DXmlStandalone::yes) );
 
     D_TESTS_TEXT_CHECK(d_tests_xml_same(doc.root_element(),
                                         doc.document_element()));
     b = doc.set_root("b");
-    D_TESTS_TEXT_CHECK((b.name() == "b") &&
-                       d_tests_xml_same(doc.root_element(), b));
+    D_TESTS_TEXT_CHECK( (b.name() == "b") &&
+                        (d_tests_xml_same(doc.root_element(),
+                                          b)) );
 
-    D_TESTS_TEXT_CHECK(!doc.parse("<c/>") &&
-                       (doc.root_element().name() == "b"));
+    D_TESTS_TEXT_CHECK( (!doc.parse("<c/>")) &&
+                        (doc.root_element().name() == "b") );
     D_TESTS_TEXT_CHECK(!doc.save("never_written.xml"));
 
     D_TESTS_TEXT_CHECK(!make_default_document().root_element().valid());
@@ -203,6 +229,7 @@ d_tests_xml_tree_write
   - text and attribute values are escaped: &, < and > everywhere, and " in
     a value; a document with no root is its prolog alone
   - an element with text and children: the text, then the children
+
 */
 void
 d_tests_xml_tree_write(void)
@@ -216,7 +243,8 @@ d_tests_xml_tree_write(void)
     xml_document mixed("a");
     const xml_document none;
 
-    book.set_attribute("id", "b1");
+    book.set_attribute("id",
+                       "b1");
     book.add_child("title").set_text("Dune");
     catalog.root_element().add_child("empty");
 
@@ -240,7 +268,8 @@ d_tests_xml_tree_write(void)
         "<?xml version=\"1.1\" encoding=\"UTF-16\" standalone=\"no\"?>\n"
         "<f/>\n");
 
-    escaped.root_element().set_attribute("title", "a \"b\" & <c>");
+    escaped.root_element().set_attribute("title",
+                                         "a \"b\" & <c>");
     escaped.root_element().set_text("x < y & z > w \"q\"");
     D_TESTS_TEXT_CHECK(escaped.write() ==
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -268,6 +297,7 @@ d_tests_xml_tree_path
   - the empty path is the start
   - a missing segment, anywhere, gives an invalid node; so does an invalid
     start
+
 */
 void
 d_tests_xml_tree_path(void)
@@ -280,14 +310,23 @@ d_tests_xml_tree_path(void)
     xml_node     b    = a.add_child("b");
     xml_node     c    = b.add_child("c");
 
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root, "a/b/c"), c));
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root, "/a//b/"),
+    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root,
+                                                           "a/b/c"),
+                                        c));
+    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root,
+                                                           "/a//b/"),
                                         b));
-    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root, ""), root));
-    D_TESTS_TEXT_CHECK(!find_child_by_path(root, "a/x/c").valid() &&
-                       !find_child_by_path(root, "a/b/x").valid() &&
-                       !find_child_by_path(root, "x").valid());
-    D_TESTS_TEXT_CHECK(!find_child_by_path(xml_node(), "a").valid());
+    D_TESTS_TEXT_CHECK(d_tests_xml_same(find_child_by_path(root,
+                                                           ""),
+                                        root));
+    D_TESTS_TEXT_CHECK( (!find_child_by_path(root,
+                                             "a/x/c").valid()) &&
+                        (!find_child_by_path(root,
+                                             "a/b/x").valid()) &&
+                        (!find_child_by_path(root,
+                                             "x").valid()) );
+    D_TESTS_TEXT_CHECK(!find_child_by_path(xml_node(),
+                                           "a").valid());
 
     return;
 }
@@ -298,6 +337,7 @@ d_tests_xml_tree_traits
   - DXmlNode is a node and an element, and full and mutable (C++20)
   - DXmlDocument is a document, full, parseable, writable and savable
   - DXmlDefaultBackend is a backend, complete, with make_document
+
 */
 void
 d_tests_xml_tree_traits(void)
@@ -305,18 +345,19 @@ d_tests_xml_tree_traits(void)
     using namespace djinterp;
     using namespace djinterp::xml;
 
-    D_TESTS_TEXT_CHECK(is_xml_node<xml_node>::value &&
-                       is_xml_element<xml_node>::value);
+    D_TESTS_TEXT_CHECK( (is_xml_node<xml_node>::value) &&
+                        (is_xml_element<xml_node>::value) );
     D_TESTS_TEXT_CHECK(is_xml_document<xml_document>::value);
-    D_TESTS_TEXT_CHECK(is_xml_backend<DXmlDefaultBackend>::value &&
-                       is_xml_backend_complete<DXmlDefaultBackend>::value &&
-                       has_make_document_method<DXmlDefaultBackend>::value);
+    D_TESTS_TEXT_CHECK( (is_xml_backend<DXmlDefaultBackend>::value)          &&
+                        (is_xml_backend_complete<DXmlDefaultBackend>::value) &&
+                        (has_make_document_method<DXmlDefaultBackend>::value) );
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
-    D_TESTS_TEXT_CHECK(full_xml_node<xml_node> && mutable_xml_node<xml_node>);
-    D_TESTS_TEXT_CHECK(full_xml_document<xml_document> &&
-                       parseable_xml_document<xml_document> &&
-                       writable_xml_document<xml_document> &&
-                       savable_xml_document<xml_document>);
+    D_TESTS_TEXT_CHECK( (full_xml_node<xml_node>) &&
+                        (mutable_xml_node<xml_node>) );
+    D_TESTS_TEXT_CHECK( (full_xml_document<xml_document>)      &&
+                        (parseable_xml_document<xml_document>) &&
+                        (writable_xml_document<xml_document>)  &&
+                        (savable_xml_document<xml_document>) );
     D_TESTS_TEXT_CHECK(complete_xml_backend<DXmlDefaultBackend>);
 #endif
 

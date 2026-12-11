@@ -1,163 +1,106 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                                   xml.hpp
 *
-*   Foundational XML module for the djinterp framework. Provides shared
-* types, node-type enumerations, encoding identifiers, backend tag
-* dispatch, the tag-based detection trait `is_xml_backend`, the full set
-* of structural SFINAE detection traits for attribute / node / document /
-* backend types, and - under C++20 - the matching concept wrappers.
+* Foundational XML module for the djinterp framework.
+*   Provides shared types, node-type enumerations, encoding identifiers, backend
+* tag dispatch, the tag-based detection trait `is_xml_backend`, the full set of
+* structural SFINAE detection traits for attribute / node / document / backend
+* types, and - under C++20 - the matching concept wrappers.
 *
 *   This is the foundation header: it has no dependency on the templated
-* node/document types. `xml_template.hpp` is a separate module that
-* includes this header for its shared types and trait system; including
-* `xml.hpp` alone gives the vocabulary (types, traits, concepts) without
-* pulling in a concrete document implementation.
+* node/document types. `xml_template.hpp` is a separate module that includes
+* this header for its shared types and trait system; including `xml.hpp` alone
+* gives the vocabulary (types, traits, concepts) without pulling in a concrete
+* document implementation.
 *
-*   CONSOLIDATION:
-*   The detection traits (formerly `xml_template_traits.hpp`) and the
-* C++20 concept wrappers (formerly `xml_template_concepts.hpp`) now live
-* here directly, so a single `#include "xml.hpp"` brings in the shared
-* types, the trait system, and the concepts together.
+*   Consolidation. The detection traits (formerly `xml_template_traits.hpp`) and
+* the C++20 concept wrappers (formerly `xml_template_concepts.hpp`) now live
+* here directly, so a single `#include "xml.hpp"` brings in the shared types,
+* the trait system, and the concepts together.
 *
-*   LIBRARY AGNOSTICISM:
-*   This module does NOT include or depend on any third-party XML
-* library (libxml++, pugixml, tinyxml2, RapidXML, etc.). All
-* interaction with such libraries is by structural duck-typing through
-* the trait system below. Adapters for specific libraries live in their
-* own headers (e.g. `xml_libxmlpp_adapter.hpp`) and are NOT pulled in by
-* this header.
+*   Library agnosticism. This module does not include or depend on any
+* third-party XML library (libxml++, pugixml, tinyxml2, RapidXML, etc.). All
+* interaction with such libraries is by structural duck-typing through the trait
+* system below. Adapters for specific libraries live in their own headers (e.g.
+* `xml_libxmlpp_adapter.hpp`) and are not pulled in by this header.
 *
-*   STRUCTURAL DETECTION:
-*   All detection is purely structural - no base-class checks, no
-* registration, and (beyond the optional `backend_tag`) no tag types.
+*   Structural detection. All detection is purely structural - no base-class
+* checks, no registration, and (beyond the optional `backend_tag`) no tag types.
 * Expose the right members and the trait system classifies the type
-* automatically. To accommodate the divergent naming conventions of the
-* major C++ XML libraries, both short-form (`name()`, `value()`) and
-* getter-form (`get_name()`, `get_value()`) accessors are detected.
+* automatically. To accommodate the divergent naming conventions of the major
+* C++ XML libraries, both short-form (`name()`, `value()`) and getter-form
+* (`get_name()`, `get_value()`) accessors are detected.
 *
-*   BACKEND MODEL:
-*   `DXmlNode` and `DXmlDocument` are templated over a `Backend` type
-* parameter. The backend is any type that satisfies the structural
-* protocol detected by `is_xml_backend`. A default in-memory backend
+*   Backend model. `DXmlNode` and `DXmlDocument` are templated over a `Backend`
+* type parameter. The backend is any type that satisfies the structural protocol
+* detected by `is_xml_backend`. A default in-memory backend
 * (`DXmlDefaultBackend`) is provided in `xml_template.hpp`.
 *
-*   COMPAT:
-*   C++11: all traits via struct::value
-*   C++14: _v variable templates (gated)
-*   C++17: if constexpr usable in consumer code
-*   C++20: concept wrappers (gated behind D_ENV_CPP_FEATURE_LANG_CONCEPTS)
+*   Compat:
+*     C++11: all traits via struct::value
+*     C++14: _v variable templates (gated)
+*     C++17: if constexpr usable in consumer code
+*     C++20: concept wrappers (gated behind
+*            D_ENV_CPP_FEATURE_LANG_CONCEPTS)
+*
+* HOW TO USE
+* ----------
+*   Include xml_template.hpp to build documents; this header alone gives the
+* vocabulary: DXmlString, the node kinds and encodings, the backend tags, the
+* structural traits (is_xml_node<Type>::value, ...) and, from C++20, the
+* concepts.
+*
+* OPTIONS
+* -------
+*   The encoding a document declares, set at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/xml/xml.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-(probe): one of the eight tree probes container/traits/node_probes.hpp
-         defines once for every tree; xml's name asks xml's question of it.
-
-I.    SHARED TYPES & CONSTANTS
-      ------------------------
-      i.    DXmlString
-      ii.   DXmlSize
-      iii.  D_XML_DEFAULT_VERSION
-      iv.   D_XML_DEFAULT_ENCODING
-      v.    D_XML_DEFAULT_INDENT
-
-II.   CORE ENUMERATIONS
-      -----------------
-      a. DXmlNodeKind
-      b. DXmlEncoding
-      c.    DXmlStandalone
-
-III.  BACKEND TAG DISPATCH
-      --------------------
-      a. DXmlBackendTag
-      b. DXmlDefaultBackendTag
-      c.    DXmlLibxmlppBackendTag
-            d. DXmlPugixmlBackendTag
-            e. DXmlTinyxml2BackendTag
-            f. DXmlRapidxmlBackendTag
-
-IV.   BACKEND TAG DETECTION
-      ---------------------
-      i.    has_backend_tag_helper (internal)
-      ii.   is_xml_backend
-            a. is_xml_backend_v
-
-V.    ACCESSOR DETECTION (NAME / VALUE / KIND)
-      ----------------------------------------
-      a. has_name_method (probe), has_get_name_method
-      b. has_value_method,        has_get_value_method
-      c.    has_kind_method,         has_get_kind_method
-            d. has_name_access,         has_value_access, has_kind_access
-
-VI.   ATTRIBUTE DETECTION
-      -------------------
-      a. has_attributes_method,   has_get_attributes_method
-      b. has_find_attribute_method
-      c.    has_set_attribute_method
-            d. has_remove_attribute_method
-            e. has_attribute_count_method
-            f. is_xml_attribute
-
-VII.  CHILD / TRAVERSAL DETECTION
-      ---------------------------
-      a. has_children_method (probe), has_get_children_method
-      b. has_first_child_method (probe)
-      c.    has_parent_method (probe)
-            d. has_find_child_method
-            e. has_add_child_method (probe)
-            f. has_remove_child_method
-            g. has_child_count_method (probe)
-            h. has_traversal
-
-VIII. TEXT CONTENT DETECTION
-      ----------------------
-      a. has_text_method,         has_get_text_method
-      b. has_set_text_method
-      c.    has_text_access
-
-IX.   NODE CLASSIFICATION
-      -------------------
-      a. is_xml_node
-      b. is_xml_element
-      c.    DXmlNodeClass
-
-X.    DOCUMENT DETECTION
-      ------------------
-      a. has_root_element_method, has_document_element_method
-      b. has_version_method (probe)
-      c.    has_encoding_method
-            d. has_standalone_method
-            e. has_parse_method
-            f. has_write_method
-            g. has_save_method
-            h. is_xml_document
-      i.    DXmlDocumentClass
-
-XI.   BACKEND PROTOCOL DETECTION
-      --------------------------
-      a. has_node_type_alias (probe)
-      b. has_attribute_type_alias
-      c.    has_document_type_alias
-            d. has_make_document_method
-            e. is_xml_backend_complete
-
-XII.  VARIABLE TEMPLATES
-      ------------------
-
-XIII. CONCEPTS (C++20)
-      ----------------
-      a. leaf protocol concepts       (attribute, node, element, document)
-      b. capability concepts          (mutable, parseable, writable, savable)
-      c.    composition concepts         (full_xml_node, full_xml_document)
-            d. backend concepts             (xml_backend_type,
-                                             complete_xml_backend)
+1.  SHARED TYPES & CONSTANTS
+    ------------------------
+2.  CORE ENUMERATIONS
+    -----------------
+3.  BACKEND TAG DISPATCH
+    --------------------
+4.  BACKEND TAG DETECTION
+    ---------------------
+5.  ACCESSOR DETECTION (NAME / VALUE / KIND)
+    ----------------------------------------
+    1.  Name accessor
+    2.  Value accessor
+    3.  Kind accessor
+6.  ATTRIBUTE DETECTION
+    -------------------
+7.  CHILD / TRAVERSAL DETECTION
+    ---------------------------
+8.  TEXT CONTENT DETECTION
+    ----------------------
+9.  NODE CLASSIFICATION
+    -------------------
+10. DOCUMENT DETECTION
+    ------------------
+11. BACKEND PROTOCOL DETECTION
+    --------------------------
+12. VARIABLE TEMPLATES
+    ------------------
+13. CONCEPTS (C++20)
+    ----------------
+    1.  Leaf protocol concepts
+    2.  Capability concepts
+    3.  Composition concepts
+    4.  Backend concepts
 */
 
 #ifndef DJINTERP_TEXT_XML_HPP
@@ -166,6 +109,7 @@ XIII. CONCEPTS (C++20)
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -173,16 +117,17 @@ XIII. CONCEPTS (C++20)
 #include <cstddef>      // std::size_t
 #include <string>       // std::string
 #include <type_traits>  // std::add_lvalue_reference, std::true_type
+#include <utility>      // std::declval
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"                      // framework root
 #include "../../container/traits/node_probes.hpp"  // the eight tree probes
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   SHARED TYPES & CONSTANTS                            ///
-///////////////////////////////////////////////////////////////////////////////
+//==============================================================================
+// 1.  SHARED TYPES & CONSTANTS
+//==============================================================================
 
 NS_DJINTERP
 
@@ -225,9 +170,10 @@ NS_DJINTERP
     #define D_XML_DEFAULT_INDENT        "  "
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///                  II.   CORE ENUMERATIONS                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  CORE ENUMERATIONS
+//==============================================================================
 
 // DXmlNodeKind
 //   enum: discriminator for the kind of an XML node. Modelled on the
@@ -277,11 +223,16 @@ enum class DXmlStandalone : re_std::uint8_t
     no
 };
 
-// xml_encoding_name
-//   function: returns the canonical IANA-style string for an
-// `DXmlEncoding` value, or an empty string for `custom`.
+/**
+ * @brief Spells an encoding as its canonical IANA name, such as "UTF-8" or
+ *        "ISO-8859-1".
+ *
+ * @param[in] _enc  the encoding.
+ * @return the name; empty for custom.
+ */
 D_CONSTEXPR_INLINE
-const char* xml_encoding_name(
+const char*
+xml_encoding_name(
     DXmlEncoding _enc
 )
 {
@@ -295,9 +246,10 @@ const char* xml_encoding_name(
          :                                      "";
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                III.   BACKEND TAG DISPATCH                              ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  BACKEND TAG DISPATCH
+//==============================================================================
 
 // DXmlBackendTag
 //   struct: empty base tag for all XML backend tag types. Roots
@@ -334,15 +286,16 @@ struct DXmlTinyxml2BackendTag : DXmlBackendTag
 struct DXmlRapidxmlBackendTag : DXmlBackendTag
 {};
 
-///////////////////////////////////////////////////////////////////////////////
-///                  IV.   BACKEND TAG DETECTION                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  BACKEND TAG DETECTION
+//==============================================================================
 
 // is_xml_backend
 //   trait: detects whether Type is an XML backend type by
 // checking for a nested `backend_tag` alias. This is the tag-based
 // gate; the *structural* completeness check (nested type aliases +
-// make_document) is `is_xml_backend_complete`, in section XI.
+// make_document) is `is_xml_backend_complete`, in section 11.
 
 NS_INTERNAL
 
@@ -385,21 +338,21 @@ struct is_xml_backend
         is_xml_backend<Type>::value;
 #endif
 
-// Sections V to XIII, the structural traits, their variable templates and
+// Sections 5 to 13, the structural traits, their variable templates and
 // concepts, live in djinterp::xml, as each markup module's do in its own
 // namespace: their generic names (has_save_method, has_children_method, ...)
 // then can't collide with another module's probes of the same name. The
-// vocabulary above (sections I to IV) stays in djinterp.
-namespace xml {
+// vocabulary above (sections 1 to 4) stays in djinterp.
+namespace xml
+{
 
-///////////////////////////////////////////////////////////////////////////////
-///           V.   ACCESSOR DETECTION (NAME / VALUE / KIND)                 ///
-///////////////////////////////////////////////////////////////////////////////
 
-// ---------------------------------------------------------------------
-//  name accessor
-// ---------------------------------------------------------------------
+//==============================================================================
+// 5.  ACCESSOR DETECTION (NAME / VALUE / KIND)
+//==============================================================================
 
+// 5.1    Name accessor
+//------------------------------------------------------------------------------
 // has_name_method
 //   trait: true if Type exposes a `name()` const method (pugixml /
 // short-form convention): the shared probe, asked of a const Type.
@@ -425,15 +378,12 @@ struct has_get_name_method<Type, void_t<
 template<typename Type>
 struct has_name_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_name_method<Type>::value ||
-          has_get_name_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_name_method<Type>::value) ||
+                                      (has_get_name_method<Type>::value) );
 };
 
-// ---------------------------------------------------------------------
-//  value accessor
-// ---------------------------------------------------------------------
-
+// 5.2    Value accessor
+//------------------------------------------------------------------------------
 // has_value_method
 //   trait: true if Type exposes a `value()` const method.
 template<typename Type,
@@ -465,15 +415,12 @@ struct has_get_value_method<Type, void_t<
 template<typename Type>
 struct has_value_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_value_method<Type>::value ||
-          has_get_value_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_value_method<Type>::value) ||
+                                      (has_get_value_method<Type>::value) );
 };
 
-// ---------------------------------------------------------------------
-//  kind accessor
-// ---------------------------------------------------------------------
-
+// 5.3    Kind accessor
+//------------------------------------------------------------------------------
 // has_kind_method
 //   trait: true if Type exposes a `kind()` const method returning a
 // node-kind discriminator.
@@ -525,8 +472,8 @@ template<typename Type,
          typename = void>
 struct has_get_kind_method
     : std::integral_constant<bool,
-          ( internal::has_get_kind_form_helper<Type>::value ||
-            internal::has_node_type_form_helper<Type>::value )>
+          ( (internal::has_get_kind_form_helper<Type>::value) ||
+            (internal::has_node_type_form_helper<Type>::value) )>
 {};
 
 // has_kind_access
@@ -534,14 +481,14 @@ struct has_get_kind_method
 template<typename Type>
 struct has_kind_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_kind_method<Type>::value ||
-          has_get_kind_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_kind_method<Type>::value) ||
+                                      (has_get_kind_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                VI.   ATTRIBUTE DETECTION                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 6.  ATTRIBUTE DETECTION
+//==============================================================================
 
 // has_attributes_method
 //   trait: true if Type exposes an `attributes()` const method
@@ -595,8 +542,8 @@ struct has_set_attribute_method : std::false_type
 template<typename Type>
 struct has_set_attribute_method<Type, void_t<
     decltype(std::declval<Type&>().set_attribute(
-        std::declval<const std::string&>(),
-        std::declval<const std::string&>()))
+                                       std::declval<const std::string&>(),
+                                       std::declval<const std::string&>()))
 >> : std::true_type
 {};
 
@@ -634,14 +581,14 @@ struct has_attribute_count_method<Type, void_t<
 template<typename Type>
 struct is_xml_attribute
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_name_access<Type>::value &&
-          has_value_access<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_name_access<Type>::value) &&
+                                      (has_value_access<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///             VII.   CHILD / TRAVERSAL DETECTION                          ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 7.  CHILD / TRAVERSAL DETECTION
+//==============================================================================
 
 // has_children_method
 //   trait: true if Type exposes `children()` const returning an
@@ -720,15 +667,15 @@ using ::djinterp::has_child_count_method;
 template<typename Type>
 struct has_traversal
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_children_method<Type>::value     ||
-          has_get_children_method<Type>::value ||
-          has_first_child_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_children_method<Type>::value)     ||
+                                      (has_get_children_method<Type>::value) ||
+                                      (has_first_child_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                VIII.   TEXT CONTENT DETECTION                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 8.  TEXT CONTENT DETECTION
+//==============================================================================
 
 // has_text_method
 //   trait: true if Type exposes `text()` returning the
@@ -776,14 +723,14 @@ struct has_set_text_method<Type, void_t<
 template<typename Type>
 struct has_text_access
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_text_method<Type>::value ||
-          has_get_text_method<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_text_method<Type>::value) ||
+                                      (has_get_text_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                IX.   NODE CLASSIFICATION                                ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 9.  NODE CLASSIFICATION
+//==============================================================================
 
 // is_xml_node
 //   trait: minimum node protocol - exposes a name accessor and
@@ -792,9 +739,8 @@ struct has_text_access
 template<typename Type>
 struct is_xml_node
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_name_access<Type>::value &&
-          has_traversal<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_name_access<Type>::value) &&
+                                      (has_traversal<Type>::value) );
 };
 
 // is_xml_element
@@ -805,9 +751,9 @@ template<typename Type>
 struct is_xml_element
 {
     D_STATIC_CONSTEXPR bool value =
-        ( is_xml_node<Type>::value &&
-          ( has_attributes_method<Type>::value     ||
-            has_get_attributes_method<Type>::value ) );
+        ( (is_xml_node<Type>::value) &&
+          ( (has_attributes_method<Type>::value) ||
+            (has_get_attributes_method<Type>::value) ) );
 };
 
 // DXmlNodeClass
@@ -834,9 +780,9 @@ struct DXmlNodeClass
         has_text_access<Type>::value;
 
     // attributes
-    D_STATIC_CONSTEXPR bool has_attrs     =
-        ( has_attributes_method<Type>::value ||
-          has_get_attributes_method<Type>::value );
+    D_STATIC_CONSTEXPR bool has_attrs =
+        ( (has_attributes_method<Type>::value) ||
+          (has_get_attributes_method<Type>::value) );
     D_STATIC_CONSTEXPR bool has_find_attr =
         has_find_attribute_method<Type>::value;
     D_STATIC_CONSTEXPR bool has_set_attr  =
@@ -859,15 +805,16 @@ struct DXmlNodeClass
         has_parent_method<Type>::value;
 
     // mutability
-    D_STATIC_CONSTEXPR bool is_mutable    =
-        ( has_set_attr     ||
-          has_add_kid      ||
-          has_set_text_method<Type>::value );
+    D_STATIC_CONSTEXPR bool is_mutable =
+        ( (has_set_attr) ||
+          (has_add_kid)  ||
+          (has_set_text_method<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                X.   DOCUMENT DETECTION                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 10. DOCUMENT DETECTION
+//==============================================================================
 
 // has_root_element_method
 //   trait: true if Type exposes `root_element()` const.
@@ -902,8 +849,8 @@ template<typename Type>
 struct has_root_access
 {
     D_STATIC_CONSTEXPR bool value =
-        ( has_root_element_method<Type>::value ||
-          has_document_element_method<Type>::value );
+        ( (has_root_element_method<Type>::value) ||
+          (has_document_element_method<Type>::value) );
 };
 
 // has_version_method
@@ -1022,9 +969,10 @@ struct DXmlDocumentClass
         has_save_method<Type>::value;
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                XI.   BACKEND PROTOCOL DETECTION                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 11. BACKEND PROTOCOL DETECTION
+//==============================================================================
 
 // has_node_type_alias
 //   trait: true if Type exposes a nested `node_type` alias. A
@@ -1081,15 +1029,15 @@ struct has_make_document_method<Type, void_t<
 template<typename Type>
 struct is_xml_backend_complete
 {
-    D_STATIC_CONSTEXPR bool value =
-        ( has_node_type_alias<Type>::value      &&
-          has_attribute_type_alias<Type>::value &&
-          has_document_type_alias<Type>::value );
+    D_STATIC_CONSTEXPR bool value = ( (has_node_type_alias<Type>::value)      &&
+                                      (has_attribute_type_alias<Type>::value) &&
+                                      (has_document_type_alias<Type>::value) );
 };
 
-///////////////////////////////////////////////////////////////////////////////
-///                XII.  VARIABLE TEMPLATES                                 ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 12. VARIABLE TEMPLATES
+//==============================================================================
 
 #if D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES
 
@@ -1139,9 +1087,10 @@ struct is_xml_backend_complete
 
 #endif  // variable templates
 
-///////////////////////////////////////////////////////////////////////////////
-///                XIII.  CONCEPTS (C++20)                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 13. CONCEPTS (C++20)
+//==============================================================================
 
 //   C++20 concept wrappers over the structural protocols above. Each
 // concept is a thin shell over the corresponding SFINAE trait, so a
@@ -1154,10 +1103,8 @@ struct is_xml_backend_complete
 
 #if D_ENV_CPP_FEATURE_LANG_CONCEPTS
 
-// ---------------------------------------------------------------------
-//  leaf protocol concepts
-// ---------------------------------------------------------------------
-
+// 13.1   Leaf protocol concepts
+//------------------------------------------------------------------------------
 // xml_attribute_type
 //   concept: constrains types satisfying the XML attribute
 // protocol - a name accessor and a value accessor in either
@@ -1187,75 +1134,63 @@ template<typename Type>
 concept xml_document_type =
     is_xml_document<Type>::value;
 
-// ---------------------------------------------------------------------
-//  capability concepts
-// ---------------------------------------------------------------------
-
+// 13.2   Capability concepts
+//------------------------------------------------------------------------------
 // mutable_xml_node
 //   concept: constrains nodes that can be mutated in place via
 // at least one of set_attribute, add_child, or set_text.
 template<typename Type>
-concept mutable_xml_node =
-    ( xml_node_type<Type> &&
-      ( has_set_attribute_method<Type>::value ||
-        has_add_child_method<Type>::value     ||
-        has_set_text_method<Type>::value ) );
+concept mutable_xml_node = ( (xml_node_type<Type>) &&
+                             ( (has_set_attribute_method<Type>::value) ||
+                               (has_add_child_method<Type>::value)     ||
+                               (has_set_text_method<Type>::value) ) );
 
 // parseable_xml_document
 //   concept: constrains documents that can ingest serialised
 // XML via a parse(string) method.
 template<typename Type>
-concept parseable_xml_document =
-    ( xml_document_type<Type> &&
-      has_parse_method<Type>::value );
+concept parseable_xml_document = ( (xml_document_type<Type>) &&
+                                   (has_parse_method<Type>::value) );
 
 // writable_xml_document
 //   concept: constrains documents that can serialise to a
 // string via write().
 template<typename Type>
-concept writable_xml_document =
-    ( xml_document_type<Type> &&
-      has_write_method<Type>::value );
+concept writable_xml_document = ( (xml_document_type<Type>) &&
+                                  (has_write_method<Type>::value) );
 
 // savable_xml_document
 //   concept: constrains documents that can persist to a file
 // path via save(path).
 template<typename Type>
-concept savable_xml_document =
-    ( xml_document_type<Type> &&
-      has_save_method<Type>::value );
+concept savable_xml_document = ( (xml_document_type<Type>) &&
+                                 (has_save_method<Type>::value) );
 
-// ---------------------------------------------------------------------
-//  composition concepts
-// ---------------------------------------------------------------------
-
+// 13.3   Composition concepts
+//------------------------------------------------------------------------------
 // full_xml_node
 //   concept: constrains nodes that expose the complete
 // structural protocol - name, kind, attributes, children,
 // and text - regardless of mutability.
 template<typename Type>
-concept full_xml_node =
-    ( xml_node_type<Type>          &&
-      has_kind_access<Type>::value &&
-      has_text_access<Type>::value &&
-      ( has_attributes_method<Type>::value ||
-        has_get_attributes_method<Type>::value ) );
+concept full_xml_node = ( (xml_node_type<Type>)          &&
+                          (has_kind_access<Type>::value) &&
+                          (has_text_access<Type>::value) &&
+                          ( (has_attributes_method<Type>::value) ||
+                            (has_get_attributes_method<Type>::value) ) );
 
 // full_xml_document
 //   concept: constrains documents that expose the complete
 // document protocol - root + every prolog accessor + read +
 // write.
 template<typename Type>
-concept full_xml_document =
-    ( xml_document_type<Type>           &&
-      has_version_method<Type>::value   &&
-      has_encoding_method<Type>::value  &&
-      has_write_method<Type>::value );
+concept full_xml_document = ( (xml_document_type<Type>)          &&
+                              (has_version_method<Type>::value)  &&
+                              (has_encoding_method<Type>::value) &&
+                              (has_write_method<Type>::value) );
 
-// ---------------------------------------------------------------------
-//  backend concepts
-// ---------------------------------------------------------------------
-
+// 13.4   Backend concepts
+//------------------------------------------------------------------------------
 // xml_backend_type
 //   concept: constrains types tagged as XML backends via the
 // `backend_tag` nested alias.
@@ -1270,10 +1205,9 @@ concept xml_backend_type =
 // clear to be plugged into `DXmlNode<Backend>` and
 // `DXmlDocument<Backend>` without further specialisation.
 template<typename Type>
-concept complete_xml_backend =
-    ( xml_backend_type<Type>                 &&
-      is_xml_backend_complete<Type>::value   &&
-      has_make_document_method<Type>::value );
+concept complete_xml_backend = ( (xml_backend_type<Type>)               &&
+                                 (is_xml_backend_complete<Type>::value) &&
+                                 (has_make_document_method<Type>::value) );
 
 #endif  // D_ENV_CPP_FEATURE_LANG_CONCEPTS
 

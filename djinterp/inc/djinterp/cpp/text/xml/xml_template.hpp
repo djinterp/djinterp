@@ -1,31 +1,30 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                          xml_template.hpp
 *
-*   Templated, library-agnostic XML attribute / node / document types.
-* Each user-facing class is parameterised over a `Backend` type that
-* provides the concrete underlying representation. A default in-memory
-* backend (`DXmlDefaultBackend`) is supplied here; adapters for
-* libxml++, pugixml, tinyxml2, and other libraries live in their own
-* headers and specialise the template.
+* Templated, library-agnostic XML attribute / node / document types.
+*   Each user-facing class is parameterised over a `Backend` type that provides
+* the concrete underlying representation. A default in-memory backend
+* (`DXmlDefaultBackend`) is supplied here; adapters for libxml++, pugixml,
+* tinyxml2, and other libraries live in their own headers and specialise the
+* template.
 *
-*   DESIGN:
-*   - `DXmlAttribute` is backend-agnostic and held by value: name +
-*     value, both `DXmlString`. Trivially copyable, no library
-*     coupling at the leaf.
-*   - `DXmlNode<Backend>` wraps a backend handle and exposes the
-*     standard structural protocol (name, kind, attributes, children,
-*     text). Methods are thin pass-throughs to the backend; non-method
-*     functionality (find_child, set_attribute, etc.) is provided by
-*     free helper functions.
-*   - `DXmlDocument<Backend>` owns the backend's document handle and
-*     exposes the prolog (version, encoding, standalone) plus parse,
-*     write, and save.
-*   - The default backend uses std::vector for attributes and
-*     std::vector<std::unique_ptr<...>> for children, giving stable
-*     tree ownership without bringing in any library.
+*   Design:
+*     - `DXmlAttribute` is backend-agnostic and held by value: name +
+*       value, both `DXmlString`. Trivially copyable, no library
+*       coupling at the leaf.
+*     - `DXmlNode<Backend>` wraps a backend handle and exposes the
+*       standard structural protocol (name, kind, attributes, children,
+*       text). Methods are thin pass-throughs to the backend; non-method
+*       functionality (find_child, set_attribute, etc.) is provided by
+*       free helper functions.
+*     - `DXmlDocument<Backend>` owns the backend's document handle and
+*       exposes the prolog (version, encoding, standalone) plus parse,
+*       write, and save.
+*     - The default backend uses std::vector for attributes and
+*       std::vector<std::unique_ptr<...>> for children, giving stable
+*       tree ownership without bringing in any library.
 *
-*   ADAPTER POINT:
-*   To bind libxml++ (or any other library) into this template:
+*   Adapter point. To bind libxml++ (or any other library) into this template:
 *     1. Define a `xmlpp_backend` struct whose nested
 *        `node_type` / `attribute_type` / `document_type` are the
 *        library's native types (xmlpp::Element, xmlpp::Attribute,
@@ -35,11 +34,33 @@
 *        forwards to the library's API. The structural traits in
 *        `xml_template_traits.hpp` will detect it automatically.
 *
+* HOW TO USE
+* ----------
+*   Make a document, build its tree, and write it:
+*
+*     auto doc  = xml::make_default_document("config");
+*     auto item = doc.root_element().add_child("item");
+*
+*     item.set_attribute("id", "1");
+*     item.set_text("first");
+*     std::string out = doc.write();
+*
+*   save() writes it to a file. The default backend does not parse: parse()
+* returns false, and a library backend reads.
+*
+* OPTIONS
+* -------
+*   The version, encoding and standalone flag of the prolog, set at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
+*
 *
 * path:      /inc/djinterp/cpp/text/xml/xml_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -47,36 +68,14 @@ TABLE OF CONTENTS
 =================
 1.  XML ATTRIBUTE
     -------------
-    a. DXmlAttribute
-    - name, value
-    - default + parameterised constructors
-    - operator==
 2.  DEFAULT BACKEND
     ---------------
-    a. DDefaultNode     (internal in-memory node)
-    b. DDefaultDocument (internal in-memory document)
-    c.    DXmlDefaultBackend (tag + nested type aliases)
 3.  TEMPLATED NODE
     --------------
-    a. DXmlNode<Backend>
-    - backend_handle accessor
-    - name / kind / value
-    - attributes / children iteration
-    - find_child / find_attribute
-    - add_child / set_attribute / remove_*
-    - text / set_text
 4.  TEMPLATED DOCUMENT
     ------------------
-    a. DXmlDocument<Backend>
-    - default + parameterised constructors
-    - root_element accessor
-    - version / encoding / standalone
-    - parse / write / save
 5.  FREE FUNCTIONS
     --------------
-    a. make_attribute
-    b. make_default_document
-    c.    find_child_by_path  (slash-delimited XPath subset)
 */
 
 #ifndef DJINTERP_TEXT_XML_TEMPLATE_HPP
@@ -85,6 +84,7 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++20 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
 
@@ -96,8 +96,8 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"  // framework root
-#include "./xml.hpp"              // DXmlString, DXmlSize, DXmlNodeKind,
-                                  // DXmlStandalone, the backend tags
+#include "./xml.hpp"           // DXmlString, DXmlSize, DXmlNodeKind,
+                               // DXmlStandalone, the backend tags
 
 
 NS_DJINTERP
@@ -130,14 +130,20 @@ struct DXmlAttribute
     DXmlString name;
     DXmlString value;
 
-    // DXmlAttribute (default)
-    //   constructor: initialises both fields to empty strings.
-    D_CONSTEXPR DXmlAttribute()
+    /**
+     * @brief Constructs an attribute with an empty name and value.
+     */
+    D_CONSTEXPR
+    DXmlAttribute()
         : name(), value()
     {}
 
-    // DXmlAttribute (parameterised)
-    //   constructor: initialises from a name and value.
+    /**
+     * @brief Constructs an attribute from a name and a value.
+     *
+     * @param[in] _name   the name.
+     * @param[in] _value  the value.
+     */
     DXmlAttribute(
         const DXmlString& _name,
         const DXmlString& _value
@@ -146,8 +152,12 @@ struct DXmlAttribute
           value(_value)
     {}
 
-    // operator==
-    //   function: equality comparison on both fields.
+    /**
+     * @brief Compares two attributes by name and value.
+     *
+     * @param[in] _other  the other attribute.
+     * @return true if both match.
+     */
     bool operator==(
         const DXmlAttribute& _other
     ) const
@@ -164,12 +174,17 @@ struct DXmlAttribute
 
 NS_INTERNAL
 
-    // xml_escape_append_helper
-    //   function: appends _in to _out with XML's markup characters
-    // escaped: &, < and > always, and the double quote too when
-    // _attribute says _in is a value written in double quotes.
+    /**
+     * @brief Appends text with XML's markup characters escaped: &, < and >
+     *        always, and the double quote in a value written in double quotes.
+     *
+     * @param[in,out] _out        the string.
+     * @param[in]     _in         the text.
+     * @param[in]     _attribute  true for an attribute's value.
+     */
     inline
-    void xml_escape_append_helper(
+    void
+    xml_escape_append_helper(
         DXmlString&       _out,
         const DXmlString& _in,
         bool              _attribute
@@ -189,7 +204,7 @@ NS_INTERNAL
             {
                 _out += "&gt;";
             }
-            else if ( _attribute &&
+            else if ( (_attribute) &&
                       (c == '"') )
             {
                 _out += "&quot;";
@@ -216,8 +231,9 @@ NS_INTERNAL
         std::vector<std::unique_ptr<DDefaultNode>> children;
         DDefaultNode*                              parent;
 
-        // DDefaultNode (default)
-        //   constructor: element with empty name and no parent.
+        /**
+         * @brief Constructs an element with an empty name and no parent.
+         */
         DDefaultNode()
             : kind(DXmlNodeKind::element),
               name(),
@@ -227,11 +243,15 @@ NS_INTERNAL
               parent(nullptr)
         {}
 
-        // DDefaultNode (parameterised)
-        //   constructor: builds a node of a given kind and name.
+        /**
+         * @brief Constructs a node of a kind and name, with no parent.
+         *
+         * @param[in] _kind  its kind.
+         * @param[in] _name  its name.
+         */
         DDefaultNode(
-            DXmlNodeKind        _kind,
-            const DXmlString&   _name
+            DXmlNodeKind      _kind,
+            const DXmlString& _name
         )
             : kind(_kind),
               name(_name),
@@ -252,9 +272,11 @@ NS_INTERNAL
         DXmlString                    encoding;
         DXmlStandalone                standalone;
 
-        // DDefaultDocument (default)
-        //   constructor: empty document with default prolog and
-        // no root element.
+        /**
+         * @brief Constructs an empty document, with no root and the default
+         *        prolog: version "1.0", encoding "UTF-8", standalone
+         *        unspecified.
+         */
         DDefaultDocument()
             : root(),
               version(D_XML_DEFAULT_VERSION),
@@ -276,8 +298,11 @@ struct DXmlDefaultBackend
     using attribute_type = DXmlAttribute;
     using document_type  = internal::DDefaultDocument;
 
-    // make_document
-    //   function: factory for an empty default-backend document.
+    /**
+     * @brief Makes an empty default-backend document.
+     *
+     * @return the document.
+     */
     static
     document_type make_document()
     {
@@ -306,103 +331,129 @@ public:
     using attribute_type = typename Backend::attribute_type;
     using size_type      = DXmlSize;
 
-    // DXmlNode (default)
-    //   constructor: empty handle, points to no backend node.
+    /**
+     * @brief Constructs an empty facade, over no node.
+     */
     DXmlNode()
         : m_node(nullptr)
     {}
 
-    // DXmlNode (handle)
-    //   constructor: wraps an existing backend node pointer.
-    // The node is non-owning; lifetime belongs to the document.
-    explicit DXmlNode(
+    /**
+     * @brief Constructs a facade over a backend node, which it does not own:
+     *        the document does.
+     *
+     * @param[in] _node  the node.
+     */
+    explicit
+    DXmlNode(
         node_type* _node
     )
         : m_node(_node)
     {}
 
-    // backend_handle
-    //   function: returns the underlying backend node pointer.
-    // Required by adapter code that needs to drop down to the
-    // native API.
+    /**
+     * @brief Gives the backend node, for adapter code that drops down to the
+     *        native API.
+     *
+     * @return the node.
+     */
     node_type* backend_handle() const
     {
         return m_node;
     }
 
-    // valid
-    //   function: true if this facade refers to a backend node.
+    /**
+     * @brief Tells whether the facade is over a node.
+     *
+     * @return true if it is.
+     */
     bool valid() const
     {
         return (m_node != nullptr);
     }
 
-    // ---------------------------------------------------------------
-    //  accessors
-    // ---------------------------------------------------------------
+    // accessors
 
-    // name
-    //   function: returns the element / attribute / PI target
-    // name. Empty for kinds that have no name (text, comment).
+    /**
+     * @brief Gives the node's name: an element's, an attribute's or a
+     *        processing instruction's target.
+     *
+     * @return the name; empty for a kind with none, such as text or a comment.
+     */
     const DXmlString& name() const
     {
         return m_node->name;
     }
 
-    // kind
-    //   function: returns the node-kind discriminator.
+    /**
+     * @brief Gives the node's kind.
+     *
+     * @return the kind.
+     */
     DXmlNodeKind kind() const
     {
         return m_node->kind;
     }
 
-    // text
-    //   function: returns the immediate text content. For an
-    // element with multiple text children, returns the first
-    // child's text; richer concatenation is provided by the
-    // free function `collect_text`.
+    /**
+     * @brief Gives the node's own text; collect_text gathers the text of a
+     *        whole subtree.
+     *
+     * @return the text.
+     */
     const DXmlString& text() const
     {
         return m_node->text;
     }
 
-    // attributes
-    //   function: returns a const reference to the attribute
-    // container, suitable for range-for iteration.
+    /**
+     * @brief Gives the node's attributes, for range-for.
+     *
+     * @return the attributes.
+     */
     const std::vector<attribute_type>& attributes() const
     {
         return m_node->attributes;
     }
 
-    // attribute_count
-    //   function: returns the number of attributes on this node.
+    /**
+     * @brief Counts the node's attributes.
+     *
+     * @return how many.
+     */
     size_type attribute_count() const
     {
         return m_node->attributes.size();
     }
 
-    // child_count
-    //   function: returns the number of direct children.
+    /**
+     * @brief Counts the node's direct children.
+     *
+     * @return how many.
+     */
     size_type child_count() const
     {
         return m_node->children.size();
     }
 
-    // parent
-    //   function: returns a facade wrapping the parent node, or
-    // an empty facade if this is the document root.
+    /**
+     * @brief Gives a facade over the node's parent.
+     *
+     * @return the facade; empty for the root.
+     */
     DXmlNode parent() const
     {
         return DXmlNode(m_node->parent);
     }
 
-    // ---------------------------------------------------------------
-    //  attribute lookup / mutation
-    // ---------------------------------------------------------------
+    // attribute lookup / mutation
 
-    // find_attribute
-    //   function: returns a pointer to the named attribute, or
-    // nullptr if not present.
+    /**
+     * @brief Finds an attribute by name.
+     *
+     * @param[in] _name  the name.
+     * @return the attribute, or nullptr where it is absent.
+     */
     const attribute_type* find_attribute(
         const DXmlString& _name
     ) const
@@ -418,10 +469,13 @@ public:
         return nullptr;
     }
 
-    // set_attribute
-    //   function: sets or replaces an attribute. Returns true
-    // if a new attribute was added, false if an existing one
-    // was overwritten.
+    /**
+     * @brief Sets an attribute, or replaces its value.
+     *
+     * @param[in] _name   the name.
+     * @param[in] _value  the value.
+     * @return true if the attribute was added; false if one was overwritten.
+     */
     bool set_attribute(
         const DXmlString& _name,
         const DXmlString& _value
@@ -438,14 +492,18 @@ public:
         }
 
         m_node->attributes.push_back(
-            attribute_type(_name, _value));
+            attribute_type(_name,
+                           _value));
 
         return true;
     }
 
-    // remove_attribute
-    //   function: removes a named attribute. Returns true if an
-    // attribute was removed, false otherwise.
+    /**
+     * @brief Removes an attribute by name.
+     *
+     * @param[in] _name  the name.
+     * @return true if one was removed.
+     */
     bool remove_attribute(
         const DXmlString& _name
     )
@@ -465,13 +523,13 @@ public:
         return false;
     }
 
-    // ---------------------------------------------------------------
-    //  child traversal / mutation
-    // ---------------------------------------------------------------
+    // child traversal / mutation
 
-    // first_child
-    //   function: returns a facade wrapping the first child, or
-    // an empty facade if the node has no children.
+    /**
+     * @brief Gives a facade over the first child.
+     *
+     * @return the facade; empty where there are no children.
+     */
     DXmlNode first_child() const
     {
         if (m_node->children.empty())
@@ -482,9 +540,12 @@ public:
         return DXmlNode(m_node->children.front().get());
     }
 
-    // find_child
-    //   function: returns a facade wrapping the first child
-    // matching `_name`, or an empty facade if none exists.
+    /**
+     * @brief Finds the first child with a name.
+     *
+     * @param[in] _name  the name.
+     * @return a facade over it, or an empty one where there is none.
+     */
     DXmlNode find_child(
         const DXmlString& _name
     ) const
@@ -500,15 +561,19 @@ public:
         return DXmlNode();
     }
 
-    // add_child
-    //   function: appends a new element child with the given
-    // name and returns a facade wrapping it.
+    /**
+     * @brief Appends a new element child.
+     *
+     * @param[in] _name  its name.
+     * @return a facade over it.
+     */
     DXmlNode add_child(
         const DXmlString& _name
     )
     {
         std::unique_ptr<node_type> child(
-            new node_type(DXmlNodeKind::element, _name));
+            new node_type(DXmlNodeKind::element,
+                          _name));
         child->parent = m_node;
 
         node_type* raw = child.get();
@@ -517,9 +582,12 @@ public:
         return DXmlNode(raw);
     }
 
-    // remove_child
-    //   function: removes the first child with the given name.
-    // Returns true on success.
+    /**
+     * @brief Removes the first child with a name.
+     *
+     * @param[in] _name  the name.
+     * @return true if one was removed.
+     */
     bool remove_child(
         const DXmlString& _name
     )
@@ -539,8 +607,11 @@ public:
         return false;
     }
 
-    // set_text
-    //   function: replaces this node's immediate text content.
+    /**
+     * @brief Replaces the node's own text.
+     *
+     * @param[in] _text  the text.
+     */
     void set_text(
         const DXmlString& _text
     )
@@ -573,52 +644,65 @@ public:
     using document_type  = typename Backend::document_type;
     using node_facade    = DXmlNode<Backend>;
 
-    // DXmlDocument (default)
-    //   constructor: builds an empty document via the backend
-    // factory.
+    /**
+     * @brief Constructs an empty document, through the backend's factory.
+     */
     DXmlDocument()
         : m_doc(Backend::make_document())
     {}
 
-    // DXmlDocument (root name)
-    //   constructor: builds a document and immediately attaches
-    // a root element with the given name.
-    explicit DXmlDocument(
+    /**
+     * @brief Constructs a document with a root element.
+     *
+     * @param[in] _root_name  the root's name.
+     */
+    explicit
+    DXmlDocument(
         const DXmlString& _root_name
     )
         : m_doc(Backend::make_document())
     {
-        m_doc.root.reset(new node_type(
-            DXmlNodeKind::element, _root_name));
+        m_doc.root.reset(new node_type(DXmlNodeKind::element,
+                                       _root_name));
     }
 
-    // ---------------------------------------------------------------
-    //  prolog accessors
-    // ---------------------------------------------------------------
+    // prolog accessors
 
-    // version
-    //   function: returns the XML version string.
+    /**
+     * @brief Gives the XML version.
+     *
+     * @return the version.
+     */
     const DXmlString& version() const
     {
         return m_doc.version;
     }
 
-    // encoding
-    //   function: returns the encoding string (e.g. "UTF-8").
+    /**
+     * @brief Gives the encoding's name, such as "UTF-8".
+     *
+     * @return the name.
+     */
     const DXmlString& encoding() const
     {
         return m_doc.encoding;
     }
 
-    // standalone
-    //   function: returns the standalone tri-state.
+    /**
+     * @brief Gives the standalone declaration: yes, no, or unspecified.
+     *
+     * @return the value.
+     */
     DXmlStandalone standalone() const
     {
         return m_doc.standalone;
     }
 
-    // set_version / set_encoding / set_standalone
-    //   function: prolog mutators.
+    /**
+     * @brief Sets the XML version, in the prolog.
+     *
+     * @param[in] _v  the version.
+     */
     void set_version(
         const DXmlString& _v
     )
@@ -628,6 +712,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Sets the encoding's name, in the prolog.
+     *
+     * @param[in] _e  the name.
+     */
     void set_encoding(
         const DXmlString& _e
     )
@@ -637,6 +726,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Sets the standalone declaration, in the prolog.
+     *
+     * @param[in] _s  the value.
+     */
     void set_standalone(
         DXmlStandalone _s
     )
@@ -646,61 +740,76 @@ public:
         return;
     }
 
-    // ---------------------------------------------------------------
-    //  root access
-    // ---------------------------------------------------------------
+    // root access
 
-    // root_element
-    //   function: returns a node facade wrapping the root
-    // element. Empty if no root has been attached.
-    // backend_document
-    //   function: the backend's document itself, for facades over
-    // this template (DHtmlDocument) and for adapters that work on
-    // the storage directly; the counterpart of a node's
-    // backend_handle.
+    /**
+     * @brief Gives the backend's document itself, for facades over this
+     *        template, DHtmlDocument among them, and for adapters that work on
+     *        the storage directly: the counterpart of a node's backend_handle.
+     *
+     * @return the document.
+     */
     const document_type& backend_document() const
     {
         return m_doc;
     }
 
+    /**
+     * @brief Gives the backend's document itself, to change.
+     *
+     * @return the document.
+     */
     document_type& backend_document()
     {
         return m_doc;
     }
 
+    /**
+     * @brief Gives a facade over the root element.
+     *
+     * @return the facade; empty where no root is attached.
+     */
     node_facade root_element() const
     {
         return node_facade(m_doc.root.get());
     }
 
-    // document_element
-    //   function: DOM-compatible alias for `root_element`.
+    /**
+     * @brief Gives a facade over the root element: the DOM's name for
+     *        root_element.
+     *
+     * @return the facade.
+     */
     node_facade document_element() const
     {
         return root_element();
     }
 
-    // set_root
-    //   function: replaces the root element with a new element
-    // of the given name. Returns a facade wrapping the new root.
+    /**
+     * @brief Replaces the root with a new element.
+     *
+     * @param[in] _name  its name.
+     * @return a facade over it.
+     */
     node_facade set_root(
         const DXmlString& _name
     )
     {
-        m_doc.root.reset(new node_type(
-            DXmlNodeKind::element, _name));
+        m_doc.root.reset(new node_type(DXmlNodeKind::element,
+                                       _name));
 
         return root_element();
     }
 
-    // ---------------------------------------------------------------
-    //  I/O
-    // ---------------------------------------------------------------
+    // I/O
 
-    // parse
-    //   function: ingests serialised XML. The default backend has
-    // no parser: it returns false and leaves the document as it
-    // was. Parsing is the job of an adapted library backend.
+    /**
+     * @brief Takes in serialised XML; the default backend has no parser, which
+     *        is an adapted library backend's job.
+     *
+     * @param[in] _xml  the XML.
+     * @return false for the default backend, the document left as it was.
+     */
     bool parse(
         const DXmlString& _xml
     )
@@ -713,23 +822,28 @@ public:
         return false;
     }
 
-    // write
-    //   function: serialises the document to a string. The
-    // default implementation produces a minimal well-formed
-    // document: text and attribute values are escaped (&, < and
-    // >, and " in a value), so any text round-trips; names are
-    // written as they are, valid names being the caller's (or a
-    // dialect's) to check. Adapter specialisations should defer
-    // to the underlying library.
+    /**
+     * @brief Serialises the document to a string: a minimal well-formed
+     *        document, its text and values escaped so any text round-trips.
+     *
+     * @note Names are written as they are; checking them is the caller's or a
+     *       dialect's job. An adapter's specialisation defers to its library.
+     *
+     * @return the XML.
+     */
     DXmlString write() const
     {
         DXmlString out;
         out.reserve(256);
 
         out += "<?xml version=\"";
-        internal::xml_escape_append_helper(out, m_doc.version, true);
+        internal::xml_escape_append_helper(out,
+                                           m_doc.version,
+                                           true);
         out += "\" encoding=\"";
-        internal::xml_escape_append_helper(out, m_doc.encoding, true);
+        internal::xml_escape_append_helper(out,
+                                           m_doc.encoding,
+                                           true);
         out += "\"";
 
         if (m_doc.standalone == DXmlStandalone::yes)
@@ -745,16 +859,21 @@ public:
 
         if (m_doc.root)
         {
-            write_node_recursive(out, *m_doc.root, 0);
+            write_node_recursive(out,
+                                 *m_doc.root,
+                                 0);
         }
 
         return out;
     }
 
-    // save
-    //   function: serialises to a file path via write(). The
-    // default-backend implementation is a stub returning false;
-    // adapter specialisations should perform actual file I/O.
+    /**
+     * @brief Serialises the document to a file; the default backend's is a
+     *        stub, and an adapter's specialisation does the I/O.
+     *
+     * @param[in] _path  the file's path.
+     * @return false for the default backend.
+     */
     bool save(
         const DXmlString& _path
     ) const
@@ -767,9 +886,15 @@ public:
     }
 
 private:
-    // write_node_recursive
-    //   function: serialises a default-backend node into an
-    // accumulating string. Internal-only helper.
+    /**
+     * @brief Writes a default-backend node and its subtree into a string, as
+     *        elements indented by depth; an element with no children or text
+     *        self-closes.
+     *
+     * @param[in,out] _out    the string.
+     * @param[in]     _n      the node.
+     * @param[in]     _depth  its depth.
+     */
     static
     void write_node_recursive(
         DXmlString&      _out,
@@ -792,7 +917,9 @@ private:
             _out += " ";
             _out += a.name;
             _out += "=\"";
-            internal::xml_escape_append_helper(_out, a.value, true);
+            internal::xml_escape_append_helper(_out,
+                                               a.value,
+                                               true);
             _out += "\"";
         }
 
@@ -809,7 +936,9 @@ private:
 
         if (!_n.text.empty())
         {
-            internal::xml_escape_append_helper(_out, _n.text, false);
+            internal::xml_escape_append_helper(_out,
+                                               _n.text,
+                                               false);
         }
 
         if (!_n.children.empty())
@@ -818,7 +947,9 @@ private:
 
             for (const std::unique_ptr<node_type>& c : _n.children)
             {
-                write_node_recursive(_out, *c, _depth + 1);
+                write_node_recursive(_out,
+                                     *c,
+                                     _depth + 1);
             }
 
             for (int i = 0; i < _depth; ++i)
@@ -842,22 +973,33 @@ private:
 // 5.  FREE FUNCTIONS
 //==============================================================================
 
-// make_attribute
-//   function: convenience factory for an `DXmlAttribute`.
+/**
+ * @brief Makes an attribute.
+ *
+ * @param[in] _name   the name.
+ * @param[in] _value  the value.
+ * @return the attribute.
+ */
 inline
-DXmlAttribute make_attribute(
+DXmlAttribute
+make_attribute(
     const DXmlString& _name,
     const DXmlString& _value
 )
 {
-    return DXmlAttribute(_name, _value);
+    return DXmlAttribute(_name,
+                         _value);
 }
 
-// make_default_document
-//   function: convenience factory for a default-backend
-// document, optionally pre-attached with a root element.
+/**
+ * @brief Makes a default-backend document, with a root element if one is named.
+ *
+ * @param[in] _root_name  the root's name; empty for none.
+ * @return the document.
+ */
 inline
-DXmlDocument<DXmlDefaultBackend> make_default_document(
+DXmlDocument<DXmlDefaultBackend>
+make_default_document(
     const DXmlString& _root_name = DXmlString()
 )
 {
@@ -869,21 +1011,27 @@ DXmlDocument<DXmlDefaultBackend> make_default_document(
     return DXmlDocument<DXmlDefaultBackend>(_root_name);
 }
 
-// find_child_by_path
-//   function: walks a slash-delimited path of element names from
-// `_start`, returning the matched node or an empty facade. Path
-// segments separated by `/`; leading and trailing separators
-// are ignored. Implements a minimal XPath-like subset, sufficient
-// for typical document traversal.
+/**
+ * @brief Walks a path of element names, separated by '/', from a node: a
+ *        minimal subset of XPath, enough for the usual traversals.
+ *
+ * @note Leading, trailing and repeated separators are ignored.
+ *
+ * @tparam    Backend  the document's backend.
+ * @param[in] _start   the node to start from.
+ * @param[in] _path    the path.
+ * @return the node reached, or an empty facade where a step finds none.
+ */
 template<typename Backend>
 inline
-DXmlNode<Backend> find_child_by_path(
-    DXmlNode<Backend>   _start,
-    const DXmlString&   _path
+DXmlNode<Backend>
+find_child_by_path(
+    DXmlNode<Backend> _start,
+    const DXmlString& _path
 )
 {
     DXmlNode<Backend> current = _start;
-    DXmlSize         pos     = 0;
+    DXmlSize          pos     = 0;
 
     while (pos < _path.size())
     {
@@ -900,14 +1048,16 @@ DXmlNode<Backend> find_child_by_path(
         }
 
         // find next segment
-        DXmlSize next = _path.find('/', pos);
+        DXmlSize next = _path.find('/',
+                                   pos);
 
         if (next == DXmlString::npos)
         {
             next = _path.size();
         }
 
-        DXmlString segment = _path.substr(pos, next - pos);
+        DXmlString segment = _path.substr(pos,
+                                          next - pos);
 
         if (!current.valid())
         {

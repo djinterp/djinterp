@@ -1,38 +1,48 @@
 /*******************************************************************************
 * djinterp [cpp][text]                                           xml_dialect.hpp
 *
-*   Compile-time policy template that captures an XML dialect /
-* profile via a single enum-parameterized template. Properties of the
-* dialect (whether to emit the XML declaration, whether to sort
-* attributes for canonicalization, whether to allow XML 1.1 character
-* set, etc.) are exposed as `D_STATIC_CONSTEXPR` constants and
-* `static D_CONSTEXPR` functions whose values fold at compile time
-* when the template is instantiated - zero runtime cost.
+* Compile-time policy template that captures an XML dialect / profile via a
+* single enum-parameterized template.
+*   Properties of the dialect (whether to emit the XML declaration, whether to
+* sort attributes for canonicalization, whether to allow XML 1.1 character set,
+* etc.) are exposed as `D_STATIC_CONSTEXPR` constants and `static D_CONSTEXPR`
+* functions whose values fold at compile time when the template is
+* instantiated - zero runtime cost.
 *
-*   The enum `DXmlDialectFlag` is the canonical, greppable list of
-* every recognized XML profile. The template `DXmlDialect<Flag>`
-* derives every behavioural property from that single parameter via
-* internal switch expressions (for the small properties) and
-* delegations to free helpers in `internal::` (for the larger
-* validation tables).
+*   The enum `DXmlDialectFlag` is the canonical, greppable list of every
+* recognized XML profile. The template `DXmlDialect<Flag>` derives every
+* behavioural property from that single parameter via internal switch
+* expressions (for the small properties) and delegations to free helpers in
+* `internal::` (for the larger validation tables).
 *
-*   ZERO OVERHEAD:
-*   When the template is instantiated for a fixed flag, every
-* property collapses to a constant the optimiser inlines. No vtable,
-* no member, no runtime dispatch.
+*   Zero overhead. When the template is instantiated for a fixed flag, every
+* property collapses to a constant the optimiser inlines. No vtable, no member,
+* no runtime dispatch.
 *
-*   EXTENSIBILITY:
-*   Third parties wanting a custom dialect can either use the
-* `DXmlDialectFlag::custom` flag (and intercept it in the helpers),
-* OR define their own struct exposing the same `D_STATIC_CONSTEXPR`
-* surface and pass it wherever an `DXmlDialect<Flag>` would be
-* accepted. The trait `is_xml_dialect<Type>` recognizes both forms.
+*   Extensibility. Third parties wanting a custom dialect can either use the
+* `DXmlDialectFlag::custom` flag (and intercept it in the helpers), or define
+* their own struct exposing the same `D_STATIC_CONSTEXPR` surface and pass it
+* wherever an `DXmlDialect<Flag>` would be accepted. The trait
+* `is_xml_dialect<Type>` recognizes both forms.
+*
+* HOW TO USE
+* ----------
+*   Name a dialect by its flag, or by an alias (DXmlDialect1_0,
+* DXmlDialectCanonical1_0, ...), and read its properties as constants.
+*
+* OPTIONS
+* -------
+*   None: a dialect is a template argument, fixed at compile time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/text/xml/xml_dialect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.09
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -44,29 +54,30 @@ TABLE OF CONTENTS
     -------------------------------
 3.  INTERNAL VALIDATION HELPERS
     ---------------------------
-4.  DXmlDialect<Flag>
-    ------------------
+4.  THE DIALECT (DXmlDialect<Flag>)
+    -------------------------------
 5.  CONVENIENCE ALIASES
     -------------------
 6.  DIALECT DETECTION TRAITS
     ------------------------
 */
 
-#ifndef DJINTERP_TEXT_XML_XML_DIALECT_HPP
-#define DJINTERP_TEXT_XML_XML_DIALECT_HPP 1
+#ifndef DJINTERP_TEXT_XML_DIALECT_HPP
+#define DJINTERP_TEXT_XML_DIALECT_HPP 1
 
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <type_traits>  // std::enable_if, std::is_same, std::is_same
 // djinterp
-#include "../../djinterp.hpp"
-#include "./xml.hpp"
+#include "../../djinterp.hpp"  // framework root
+#include "./xml.hpp"           // DXmlEncoding
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint8_t
 
@@ -105,26 +116,38 @@ enum class DXmlDialectFlag : re_std::uint8_t
 
 NS_INTERNAL
 
-    // is_canonical_xml_dialect_helper
-    //   function: true if `_flag` is one of the canonical-XML
-    // profiles. Several dialect properties (sort attrs, normalize
-    // whitespace, omit declaration) all key off this; centralising
-    // it avoids drift between them.
+    /**
+     * @brief Tells whether a dialect is one of the canonical-XML profiles: C14N
+     *        1.0, 1.1, or exclusive 1.0.
+     *
+     * @note Several dialect properties, sorting attributes, normalising
+     *       whitespace, leaving out the declaration, turn on this; one place
+     *       keeps them from drifting apart.
+     *
+     * @param[in] _flag  the dialect.
+     * @return true if it is.
+     */
     D_CONSTEXPR_INLINE
-    bool is_canonical_xml_dialect_helper(
+    bool
+    is_canonical_xml_dialect_helper(
         DXmlDialectFlag _flag
     )
     {
-        return ( (_flag == DXmlDialectFlag::canonical_1_0)            ||
-                 (_flag == DXmlDialectFlag::canonical_1_1)            ||
-                 (_flag == DXmlDialectFlag::canonical_exclusive_1_0)  );
+        return ( (_flag == DXmlDialectFlag::canonical_1_0) ||
+                 (_flag == DXmlDialectFlag::canonical_1_1) ||
+                 (_flag == DXmlDialectFlag::canonical_exclusive_1_0) );
     }
 
-    // xml_dialect_default_xml_version_helper
-    //   function: returns the version string emitted in the XML
-    // declaration (`<?xml version="X.Y" ?>`) for a given dialect.
+    /**
+     * @brief Gives the version a dialect writes in its declaration, `<?xml
+     *        version="X.Y" ?>`.
+     *
+     * @param[in] _flag  the dialect.
+     * @return "1.1" for XML 1.1; "1.0" otherwise.
+     */
     D_CONSTEXPR_INLINE
-    const char* xml_dialect_default_xml_version_helper(
+    const char*
+    xml_dialect_default_xml_version_helper(
         DXmlDialectFlag _flag
     )
     {
@@ -133,25 +156,34 @@ NS_INTERNAL
              :    "1.0";
     }
 
-    // xml_dialect_default_encoding_helper
-    //   function: returns the default encoding for a given
-    // dialect. C14N mandates UTF-8; everything else defaults to
-    // UTF-8 too but allows override at runtime.
+    /**
+     * @brief Gives a dialect's default encoding: UTF-8, which C14N requires and
+     *        every other dialect defaults to, open to change at run time.
+     *
+     * @param[in] _flag  the dialect, unused.
+     * @return UTF-8.
+     */
     D_CONSTEXPR_INLINE
-    DXmlEncoding xml_dialect_default_encoding_helper(
+    DXmlEncoding
+    xml_dialect_default_encoding_helper(
         DXmlDialectFlag _flag
     )
     {
         (void)_flag;
+
         return DXmlEncoding::utf_8;
     }
 
-    // xml_dialect_default_namespace_uri_helper
-    //   function: returns the canonical namespace URI for
-    // dialects that have one (SVG, XSLT, XHTML). Returns the
-    // empty string for dialects with no fixed namespace.
+    /**
+     * @brief Gives the namespace URI of a dialect that has a fixed one: SVG,
+     *        XSLT, XHTML or the SOAP envelope.
+     *
+     * @param[in] _flag  the dialect.
+     * @return the URI, or "" for a dialect with no fixed namespace.
+     */
     D_CONSTEXPR_INLINE
-    const char* xml_dialect_default_namespace_uri_helper(
+    const char*
+    xml_dialect_default_namespace_uri_helper(
         DXmlDialectFlag _flag
     )
     {
@@ -175,45 +207,69 @@ NS_END  // internal
 
 NS_INTERNAL
 
-    // xml_dialect_is_name_start_char_helper
-    //   function: validates a character against the XML 1.0
-    // NameStartChar production (subset: ASCII + '_').
+    /**
+     * @brief Tells whether a character may start a name: the ASCII subset of
+     *        XML 1.0's NameStartChar, a letter or '_'.
+     *
+     * @param[in] _c  the character.
+     * @return true if it may.
+     */
     D_CONSTEXPR_INLINE
-    bool xml_dialect_is_name_start_char_helper(
+    bool
+    xml_dialect_is_name_start_char_helper(
         char _c
     )
     {
-        return ( ((_c >= 'A') && (_c <= 'Z')) ||
-                 ((_c >= 'a') && (_c <= 'z')) ||
+        return ( ( (_c >= 'A') &&
+                   (_c <= 'Z') ) ||
+                 ( (_c >= 'a') &&
+                   (_c <= 'z') ) ||
                  (_c == '_') );
     }
 
-    // xml_dialect_is_name_char_helper
-    //   function: validates a character against the XML 1.0
-    // NameChar production (subset: ASCII).
+    /**
+     * @brief Tells whether a character may continue a name: the ASCII subset of
+     *        XML 1.0's NameChar, a start character, a digit, '-', '.' or ':'.
+     *
+     * @param[in] _c  the character.
+     * @return true if it may.
+     */
     D_CONSTEXPR_INLINE
-    bool xml_dialect_is_name_char_helper(
+    bool
+    xml_dialect_is_name_char_helper(
         char _c
     )
     {
-        return ( xml_dialect_is_name_start_char_helper(_c) ||
-                 ((_c >= '0') && (_c <= '9'))              ||
-                 (_c == '-') || (_c == '.') || (_c == ':') );
+        return ( (xml_dialect_is_name_start_char_helper(_c)) ||
+                 ( (_c >= '0') &&
+                   (_c <= '9') )                             ||
+                 (_c == '-')                                 ||
+                 (_c == '.')                                 ||
+                 (_c == ':') );
     }
 
-    // xml_dialect_is_valid_element_name_helper
-    //   function: per-dialect element-name validation. Handles
-    // the syntactic tier only - schema validation is a separate
-    // concern. Walks the name iteratively rather than
-    // recursively to keep stack usage bounded for large names.
+    /**
+     * @brief Checks an element name's syntax under a dialect, a start character
+     *        then name characters; schema validation is a separate concern.
+     *
+     * @note The walk is a loop, not a recursion, so a long name keeps the stack
+     *       bounded. XHTML's lowercase rule belongs to the emission path, not
+     *       here.
+     *
+     * @param[in] _flag  the dialect.
+     * @param[in] _name  the name.
+     * @return false for a null or empty name, or a bad character.
+     */
     D_CONSTEXPR_INLINE
-    bool xml_dialect_is_valid_element_name_helper(
-        DXmlDialectFlag  _flag,
-        const char*      _name
+    bool
+    xml_dialect_is_valid_element_name_helper(
+        DXmlDialectFlag _flag,
+        const char*     _name
     )
     {
         // null / empty rejected
-        if ((_name == nullptr) || (_name[0] == '\0'))
+        if ( (_name == nullptr) ||
+             (_name[0] == '\0') )
         {
             return false;
         }
@@ -232,6 +288,7 @@ NS_INTERNAL
             {
                 return false;
             }
+
             ++i;
         }
 
@@ -240,27 +297,35 @@ NS_INTERNAL
         // same; that check belongs in the emission path, not the
         // syntactic name validator.)
         (void)_flag;
+
         return true;
     }
 
-    // xml_dialect_is_valid_attribute_name_helper
-    //   function: per-dialect attribute-name validation. Same
-    // syntactic rules as element names; some dialects (xmlns,
-    // xml:* reserved prefixes) layer on additional rules.
+    /**
+     * @brief Checks an attribute name's syntax under a dialect, by the rules
+     *        for element names; the reserved xmlns and xml: prefixes are left
+     *        to the dialects that layer on them.
+     *
+     * @param[in] _flag  the dialect.
+     * @param[in] _name  the name.
+     * @return true if the name is well formed.
+     */
     D_CONSTEXPR_INLINE
-    bool xml_dialect_is_valid_attribute_name_helper(
-        DXmlDialectFlag  _flag,
-        const char*      _name
+    bool
+    xml_dialect_is_valid_attribute_name_helper(
+        DXmlDialectFlag _flag,
+        const char*     _name
     )
     {
-        return xml_dialect_is_valid_element_name_helper(_flag, _name);
+        return xml_dialect_is_valid_element_name_helper(_flag,
+                                                        _name);
     }
 
 NS_END  // internal
 
 
 //==============================================================================
-// 4.  DXmlDialect<Flag>
+// 4.  THE DIALECT (DXmlDialect<Flag>)
 //==============================================================================
 
 // DXmlDialect
@@ -282,28 +347,38 @@ struct DXmlDialect
 
     /// version & encoding
 
-    // xml_version_string
-    //   function: returns the version string emitted in the XML
-    // declaration.
-    static D_CONSTEXPR
+    /**
+     * @brief Gives the version this dialect writes in its declaration.
+     *
+     * @return "1.1" or "1.0".
+     */
+    static
+    D_CONSTEXPR
     const char* xml_version_string()
     {
         return internal::xml_dialect_default_xml_version_helper(Flag);
     }
 
-    // default_encoding
-    //   function: returns the default encoding for this dialect.
-    static D_CONSTEXPR
+    /**
+     * @brief Gives this dialect's default encoding.
+     *
+     * @return the encoding.
+     */
+    static
+    D_CONSTEXPR
     DXmlEncoding default_encoding()
     {
         return internal::xml_dialect_default_encoding_helper(Flag);
     }
 
-    // default_namespace_uri
-    //   function: returns the canonical namespace URI for
-    // dialects that have one (SVG, XSLT, XHTML, SOAP). Returns
-    // the empty string otherwise.
-    static D_CONSTEXPR
+    /**
+     * @brief Gives this dialect's namespace URI, for SVG, XSLT, XHTML and the
+     *        SOAP envelope.
+     *
+     * @return the URI, or "" otherwise.
+     */
+    static
+    D_CONSTEXPR
     const char* default_namespace_uri()
     {
         return internal::xml_dialect_default_namespace_uri_helper(Flag);
@@ -379,10 +454,9 @@ struct DXmlDialect
     // emit_namespace_declarations
     //   constant: whether xmlns attributes are required on
     // namespaced elements.
-    D_STATIC_CONSTEXPR bool emit_namespace_declarations = (
-           (Flag != DXmlDialectFlag::custom)
-        && (Flag != DXmlDialectFlag::unspecified)
-    );
+    D_STATIC_CONSTEXPR bool emit_namespace_declarations =
+        ( (Flag != DXmlDialectFlag::custom) &&
+          (Flag != DXmlDialectFlag::unspecified) );
 
     /// character set rules
 
@@ -410,28 +484,36 @@ struct DXmlDialect
     /// validation predicates (delegate to internal helpers for
     /// the larger tables)
 
-    // is_valid_element_name
-    //   function: validates the syntactic form of an element
-    // name under this dialect.
-    static D_CONSTEXPR
+    /**
+     * @brief Checks an element name's syntax under this dialect.
+     *
+     * @param[in] _name  the name.
+     * @return true if it is well formed.
+     */
+    static
+    D_CONSTEXPR
     bool is_valid_element_name(
         const char* _name
     )
     {
-        return internal::xml_dialect_is_valid_element_name_helper(
-            Flag, _name);
+        return internal::xml_dialect_is_valid_element_name_helper(Flag,
+                                                                  _name);
     }
 
-    // is_valid_attribute_name
-    //   function: validates the syntactic form of an attribute
-    // name under this dialect.
-    static D_CONSTEXPR
+    /**
+     * @brief Checks an attribute name's syntax under this dialect.
+     *
+     * @param[in] _name  the name.
+     * @return true if it is well formed.
+     */
+    static
+    D_CONSTEXPR
     bool is_valid_attribute_name(
         const char* _name
     )
     {
-        return internal::xml_dialect_is_valid_attribute_name_helper(
-            Flag, _name);
+        return internal::xml_dialect_is_valid_attribute_name_helper(Flag,
+                                                                    _name);
     }
 };
 
@@ -513,4 +595,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_TEXT_XML_XML_DIALECT_HPP
+#endif  // DJINTERP_TEXT_XML_DIALECT_HPP
