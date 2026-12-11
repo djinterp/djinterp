@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "counter_tests.hpp"
+#include "./counter_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -21,8 +20,10 @@ tests_counter_add_child
   - the child count increments
   - the returned reference is usable and backed by the parent
   - the new child carries a zero value and the widest default bounds
+
 */
-bool tests_counter_add_child()
+bool
+tests_counter_add_child()
 {
     DCtr parent;
 
@@ -50,12 +51,16 @@ tests_counter_add_child_with_bounds
   Tests the following:
   - the returned child reports the supplied initial value and bounds
   - the parent's stored child reflects the same values
+
 */
-bool tests_counter_add_child_with_bounds()
+bool
+tests_counter_add_child_with_bounds()
 {
     DCtr parent;
 
-    DCtr& c = parent.add_child(5, 0, 10);
+    DCtr& c = parent.add_child(5,
+                               0,
+                               10);
 
     D_CTR_CHECK(c.value()              == 5);
     D_CTR_CHECK(c.initial()            == 5);
@@ -72,14 +77,22 @@ tests_counter_multiple_children
   Tests the following:
   - the child count reflects all additions
   - each child retains its own value
+
 */
-bool tests_counter_multiple_children()
+bool
+tests_counter_multiple_children()
 {
     DCtr parent;
 
-    parent.add_child(1, 0, 10);
-    parent.add_child(2, 0, 10);
-    parent.add_child(3, 0, 10);
+    parent.add_child(1,
+                     0,
+                     10);
+    parent.add_child(2,
+                     0,
+                     10);
+    parent.add_child(3,
+                     0,
+                     10);
 
     D_CTR_CHECK(parent.child_count()    == 3);
     D_CTR_CHECK(parent.child(0).value() == 1);
@@ -94,12 +107,16 @@ tests_counter_child_access
   Verifies the non-const child() accessor returns a mutable reference.
   Tests the following:
   - a change made through child() persists in the parent's stored child
+
 */
-bool tests_counter_child_access()
+bool
+tests_counter_child_access()
 {
     DCtr parent;
 
-    parent.add_child(0, 0, 10);
+    parent.add_child(0,
+                     0,
+                     10);
 
     // mutate through the non-const child() reference.
     parent.child(0).increment(4);
@@ -115,12 +132,16 @@ tests_counter_child_access_const
   Tests the following:
   - the const overload returns a const child whose value reads correctly
   - child_count() reads correctly in a const context
+
 */
-bool tests_counter_child_access_const()
+bool
+tests_counter_child_access_const()
 {
     DCtr parent;
 
-    parent.add_child(9, 0, 10);
+    parent.add_child(9,
+                     0,
+                     10);
 
     const DCtr& cp = parent;
 
@@ -136,8 +157,10 @@ tests_counter_child_count
   Verifies child_count() tracks additions.
   Tests the following:
   - the count starts at zero and increments with each add_child()
+
 */
-bool tests_counter_child_count()
+bool
+tests_counter_child_count()
 {
     DCtr parent;
 
@@ -159,13 +182,19 @@ tests_counter_children_independent
   Verifies children hold independent state.
   Tests the following:
   - incrementing one child does not disturb its sibling
+
 */
-bool tests_counter_children_independent()
+bool
+tests_counter_children_independent()
 {
     DCtr parent;
 
-    parent.add_child(0, 0, 100);
-    parent.add_child(0, 0, 100);
+    parent.add_child(0,
+                     0,
+                     100);
+    parent.add_child(0,
+                     0,
+                     100);
 
     // change child 0 only.
     parent.child(0).increment(10);
@@ -183,12 +212,18 @@ tests_counter_copy_deep_copies_children
   Tests the following:
   - a copy reproduces the child's value
   - mutating the copy's child does not affect the original's child
-*/
-bool tests_counter_copy_deep_copies_children()
-{
-    DCtr original(0, 0, 100);
 
-    original.add_child(5, 0, 100);
+*/
+bool
+tests_counter_copy_deep_copies_children()
+{
+    DCtr original(0,
+                  0,
+                  100);
+
+    original.add_child(5,
+                       0,
+                       100);
 
     // copy-construct: children held by value are deep-copied.
     DCtr copy = original;

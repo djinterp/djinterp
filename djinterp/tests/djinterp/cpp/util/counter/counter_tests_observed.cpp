@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "counter_tests.hpp"
+#include "./counter_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -20,11 +19,15 @@ tests_counter_observe
   Tests the following:
   - the observed count increments
   - observed(0) returns the address of the registered external counter
+
 */
-bool tests_counter_observe()
+bool
+tests_counter_observe()
 {
     DCtr observer;
-    DCtr external(5, 0, 10);
+    DCtr external(5,
+                  0,
+                  10);
 
     D_CTR_CHECK(observer.observed_count() == 0);
 
@@ -42,12 +45,18 @@ tests_counter_observe_multiple
   Tests the following:
   - the observed count reflects both registrations
   - each index returns the matching external counter's address
+
 */
-bool tests_counter_observe_multiple()
+bool
+tests_counter_observe_multiple()
 {
     DCtr observer;
-    DCtr a(1, 0, 10);
-    DCtr b(2, 0, 10);
+    DCtr a(1,
+           0,
+           10);
+    DCtr b(2,
+           0,
+           10);
 
     observer.observe(a);
     observer.observe(b);
@@ -66,11 +75,15 @@ tests_counter_observed_out_of_range
   - observed(0) on an empty list returns nullptr
   - after one registration, the in-range index returns the pointer and the
     first past-the-end index returns nullptr
+
 */
-bool tests_counter_observed_out_of_range()
+bool
+tests_counter_observed_out_of_range()
 {
     DCtr observer;
-    DCtr external(5, 0, 10);
+    DCtr external(5,
+                  0,
+                  10);
 
     // empty list: any index is out of range.
     D_CTR_CHECK(observer.observed(0) == nullptr);
@@ -90,11 +103,15 @@ tests_counter_observed_live_view
   Tests the following:
   - an increment of the external counter is visible through observed(0)
   - a subsequent decrement is likewise reflected through the view
+
 */
-bool tests_counter_observed_live_view()
+bool
+tests_counter_observed_live_view()
 {
     DCtr observer;
-    DCtr external(0, 0, 100);
+    DCtr external(0,
+                  0,
+                  100);
 
     observer.observe(external);
 
@@ -115,8 +132,10 @@ tests_counter_observed_count
   Verifies observed_count() tracks registrations.
   Tests the following:
   - the count starts at zero and increments with each observe()
+
 */
-bool tests_counter_observed_count()
+bool
+tests_counter_observed_count()
 {
     DCtr observer;
     DCtr a;
@@ -142,11 +161,15 @@ tests_counter_observe_non_owning
   - incrementing through observed(0) accumulates on the external counter
     itself
   - the registration count is unaffected by driving the view
+
 */
-bool tests_counter_observe_non_owning()
+bool
+tests_counter_observe_non_owning()
 {
     DCtr observer;
-    DCtr external(0, 0, 100);
+    DCtr external(0,
+                  0,
+                  100);
 
     observer.observe(external);
 

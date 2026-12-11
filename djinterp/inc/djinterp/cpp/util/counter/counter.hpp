@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -62,6 +62,7 @@ TABLE OF CONTENTS
 
 // the floor, for now: below C++17 this file is empty rather than an error.
 // Every level compiles first; a port down waits until something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "counter_tests.hpp"
+#include "./counter_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -20,10 +19,14 @@ tests_counter_increment
   Tests the following:
   - increment() with no argument advances the value by one
   - it returns true because the upper bound was not reached
+
 */
-bool tests_counter_increment()
+bool
+tests_counter_increment()
 {
-    DCtr c(0, 0, 10);
+    DCtr c(0,
+           0,
+           10);
 
     const bool ok = c.increment();   // default amount of one
 
@@ -39,10 +42,14 @@ tests_counter_increment_amount
   Tests the following:
   - increment(n) advances the value by exactly n
   - it returns true when the result stays within bounds
+
 */
-bool tests_counter_increment_amount()
+bool
+tests_counter_increment_amount()
 {
-    DCtr c(0, 0, 10);
+    DCtr c(0,
+           0,
+           10);
 
     const bool ok = c.increment(5);
 
@@ -59,10 +66,14 @@ tests_counter_increment_to_max
   - reaching the maximum exactly is the success path (not a clamp)
   - increment() returns true and the value equals the maximum
   - at_max() becomes true
+
 */
-bool tests_counter_increment_to_max()
+bool
+tests_counter_increment_to_max()
 {
-    DCtr c(8, 0, 10);
+    DCtr c(8,
+           0,
+           10);
 
     // 8 + 2 == 10 does not exceed the maximum, so this is the normal path.
     const bool ok = c.increment(2);
@@ -80,10 +91,14 @@ tests_counter_increment_past_max
   Tests the following:
   - increment() returns false and clamps the value to the maximum
   - a further increment from the clamped maximum also fails and stays put
+
 */
-bool tests_counter_increment_past_max()
+bool
+tests_counter_increment_past_max()
 {
-    DCtr c(8, 0, 10);
+    DCtr c(8,
+           0,
+           10);
 
     // 8 + 5 would exceed the maximum: increment() clamps to max and fails.
     const bool ok = c.increment(5);
@@ -105,10 +120,14 @@ tests_counter_decrement
   Tests the following:
   - decrement() with no argument lowers the value by one
   - it returns true because the lower bound was not reached
+
 */
-bool tests_counter_decrement()
+bool
+tests_counter_decrement()
 {
-    DCtr c(5, 0, 10);
+    DCtr c(5,
+           0,
+           10);
 
     const bool ok = c.decrement();   // default amount of one
 
@@ -124,10 +143,14 @@ tests_counter_decrement_amount
   Tests the following:
   - decrement(n) lowers the value by exactly n
   - it returns true when the result stays within bounds
+
 */
-bool tests_counter_decrement_amount()
+bool
+tests_counter_decrement_amount()
 {
-    DCtr c(5, 0, 10);
+    DCtr c(5,
+           0,
+           10);
 
     const bool ok = c.decrement(3);
 
@@ -144,10 +167,14 @@ tests_counter_decrement_to_min
   - reaching the minimum exactly is the success path (not a clamp)
   - decrement() returns true and the value equals the minimum
   - at_min() becomes true
+
 */
-bool tests_counter_decrement_to_min()
+bool
+tests_counter_decrement_to_min()
 {
-    DCtr c(2, 0, 10);
+    DCtr c(2,
+           0,
+           10);
 
     // 2 - 2 == 0 does not fall below the minimum, so this is the normal path.
     const bool ok = c.decrement(2);
@@ -165,10 +192,14 @@ tests_counter_decrement_past_min
   Tests the following:
   - decrement() returns false and clamps the value to the minimum
   - a further decrement from the clamped minimum also fails and stays put
+
 */
-bool tests_counter_decrement_past_min()
+bool
+tests_counter_decrement_past_min()
 {
-    DCtr c(2, 0, 10);
+    DCtr c(2,
+           0,
+           10);
 
     // 2 - 5 would fall below the minimum: decrement() clamps to min and fails.
     const bool ok = c.decrement(5);
@@ -189,10 +220,14 @@ tests_counter_increment_decrement_sequence
   Verifies that a mixed run of increments and decrements composes correctly.
   Tests the following:
   - a sequence of in-bounds operations accumulates to the expected value
+
 */
-bool tests_counter_increment_decrement_sequence()
+bool
+tests_counter_increment_decrement_sequence()
 {
-    DCtr c(0, 0, 100);
+    DCtr c(0,
+           0,
+           100);
 
     c.increment(10);
     c.increment(5);
@@ -212,10 +247,14 @@ tests_counter_reset
   Tests the following:
   - after an increment the value reflects the change
   - reset() restores the construction initial value
+
 */
-bool tests_counter_reset()
+bool
+tests_counter_reset()
 {
-    DCtr c(0, 0, 10);
+    DCtr c(0,
+           0,
+           10);
 
     c.increment(5);
 
@@ -234,10 +273,14 @@ tests_counter_reset_nonzero_initial
   Tests the following:
   - reset() returns the value to the initial supplied at construction
   - initial() continues to report that same construction value
+
 */
-bool tests_counter_reset_nonzero_initial()
+bool
+tests_counter_reset_nonzero_initial()
 {
-    DCtr c(5, 0, 10);
+    DCtr c(5,
+           0,
+           10);
 
     c.increment(3);
 
@@ -257,12 +300,18 @@ tests_counter_reset_preserves_children
   Tests the following:
   - reset() restores the parent's value
   - an owned child's value is left unchanged by the parent's reset()
-*/
-bool tests_counter_reset_preserves_children()
-{
-    DCtr parent(0, 0, 100);
 
-    parent.add_child(10, 0, 100);
+*/
+bool
+tests_counter_reset_preserves_children()
+{
+    DCtr parent(0,
+                0,
+                100);
+
+    parent.add_child(10,
+                     0,
+                     100);
 
     parent.increment(5);
     parent.child(0).increment(7);
@@ -284,13 +333,22 @@ tests_counter_reset_all_recurses
   Tests the following:
   - a child and a grandchild are each advanced, then all restored at once
   - reset_all() recurses through the full owned subtree
-*/
-bool tests_counter_reset_all_recurses()
-{
-    DCtr root(1, 0, 100);
 
-    root.add_child(2, 0, 100);
-    root.child(0).add_child(3, 0, 100);   // a grandchild
+*/
+bool
+tests_counter_reset_all_recurses()
+{
+    DCtr root(1,
+              0,
+              100);
+
+    root.add_child(2,
+                   0,
+                   100);
+    // a grandchild
+    root.child(0).add_child(3,
+                            0,
+                            100);
 
     root.increment(10);
     root.child(0).increment(10);
@@ -315,10 +373,14 @@ tests_counter_reset_all_leaf
   Tests the following:
   - reset_all() restores the value with no children to iterate over
   - the counter still owns no children afterward
+
 */
-bool tests_counter_reset_all_leaf()
+bool
+tests_counter_reset_all_leaf()
 {
-    DCtr c(4, 0, 100);
+    DCtr c(4,
+           0,
+           100);
 
     c.increment(20);
 
@@ -339,11 +401,17 @@ tests_counter_reset_all_preserves_observed
   - reset_all() restores the parent's value
   - an observed (external) counter keeps its own value across the parent's
     reset_all()
+
 */
-bool tests_counter_reset_all_preserves_observed()
+bool
+tests_counter_reset_all_preserves_observed()
 {
-    DCtr parent(0, 0, 100);
-    DCtr external(50, 0, 100);
+    DCtr parent(0,
+                0,
+                100);
+    DCtr external(50,
+                  0,
+                  100);
 
     parent.observe(external);
 
