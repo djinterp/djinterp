@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/str_interp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/str_interp.h"  // corresponding header
 // std
@@ -317,10 +317,10 @@ d_str_interp_add_specifier_n(
 )
 {
     struct dj_str_interp_specifier* spec;
-    char*                          name_copy;
-    char*                          value_copy;
-    int                            existing;
-    enum dj_str_interp_error       room;
+    char*                           name_copy;
+    char*                           value_copy;
+    int                             existing;
+    enum dj_str_interp_error        room;
 
     // validate parameters
     if ( (!_context) ||
@@ -458,9 +458,9 @@ d_str_interp_update_specifier(
     const char*                   _value
 )
 {
-    int                            index;
-    size_t                         value_len;
-    char*                          value_copy;
+    int                             index;
+    size_t                          value_len;
+    char*                           value_copy;
     struct dj_str_interp_specifier* spec;
 
     // validate parameters

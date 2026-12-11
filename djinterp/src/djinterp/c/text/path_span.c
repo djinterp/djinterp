@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/path_span.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/path_span.h"  // corresponding header
 // std
@@ -40,7 +40,7 @@
 struct dj_internal_path_chain
 {
     const struct dj_path_span* part[2];
-    size_t                    count;
+    size_t                     count;
 };
 
 // dj_internal_path_at
@@ -346,7 +346,7 @@ d_path_span_last(
 {
     struct dj_path_label last   = { NULL, 0 };
     struct dj_path_label label  = { NULL, 0 };
-    size_t              cursor = 0;
+    size_t               cursor = 0;
 
     // the last label the path hands out
     while (d_path_span_next(_span,
@@ -452,9 +452,9 @@ d_path_span_meet(
 
     struct dj_path_label a        = { NULL, 0 };
     struct dj_path_label b        = { NULL, 0 };
-    size_t              cursor_a = 0;
-    size_t              cursor_b = 0;
-    size_t              level    = 0;
+    size_t               cursor_a = 0;
+    size_t               cursor_b = 0;
+    size_t               level    = 0;
 
     // the labels both have, in order
     while ( (d_path_span_next(_a,
@@ -575,7 +575,7 @@ d_internal_path_folded(
 )
 {
     struct dj_path_label label = { NULL, 0 };
-    size_t              depth = 0;
+    size_t               depth = 0;
 
     // a ".." with no label of its own to close closes this one
     while (d_internal_path_chain_next(_chain,
@@ -662,23 +662,23 @@ d_internal_path_render(
 )
 {
     const struct dj_path_grammar* const grammar  = _anchor->grammar;
-    const bool                         dots     = ( (grammar->flags &
-                                                     D_PATH_GRAMMAR_DOT_LABELS)
-                                                    != 0u );
-    const bool                         anchored = (_anchor->anchor > 0);
-    const char                         edge     = (anchored)
-                                                      ? _anchor->text[
-                                                            _anchor->anchor - 1]
-                                                      : '\0';
-    const bool                         frame    =
+    const bool                          dots     = ( (grammar->flags &
+                                                      D_PATH_GRAMMAR_DOT_LABELS)
+                                                     != 0u );
+    const bool                          anchored = (_anchor->anchor > 0);
+    const char                          edge     = (anchored)
+                                                     ? _anchor->text[
+                                                           _anchor->anchor - 1]
+                                                     : '\0';
+    const bool                          frame    =
         ( (anchored) &&
           (!d_internal_path_in(edge,
                                grammar->separators)) );
     struct dj_internal_path_at          at       = { 0, 0 };
     struct dj_path_label                label    = { NULL, 0 };
-    size_t                             out      = 0;
-    size_t                             written  = 0;
-    size_t                             open     = 0;
+    size_t                              out      = 0;
+    size_t                              written  = 0;
+    size_t                              open     = 0;
 
     d_internal_path_put(_buf,
                         _size,

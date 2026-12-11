@@ -363,7 +363,7 @@ struct dj_zip_options
     int32_t             encryption;
     int32_t             zip64;
     int32_t             utf8_names;
-    struct dj_pack_text  password;
+    struct dj_pack_text password;
 };
 
 // dj_tar_options
@@ -392,7 +392,7 @@ struct dj_gz_options
     int32_t             store_name;
     int32_t             store_mtime;
     int32_t             os;
-    struct dj_pack_text  original_name;
+    struct dj_pack_text original_name;
 };
 
 // dj_sevenzip_options
@@ -405,7 +405,7 @@ struct dj_sevenzip_options
     int32_t             header_compression;
     int32_t             header_encryption;
     int32_t             threads;
-    struct dj_pack_text  password;
+    struct dj_pack_text password;
 };
 
 // dj_rar_options
@@ -418,7 +418,7 @@ struct dj_rar_options
     int32_t             level;
     int32_t             solid;
     int32_t             recovery_record;
-    struct dj_pack_text  password;
+    struct dj_pack_text password;
 };
 
 // dj_archive_options
@@ -438,13 +438,13 @@ struct dj_archive_options
     int32_t                     store_only;
     int32_t                     preserve_permissions;
     int32_t                     preserve_mtime;
-    struct dj_pack_text          comment;
-    struct dj_compress_options   codec;
-    struct dj_zip_options        zip;
-    struct dj_tar_options        tar;
-    struct dj_gz_options         gz;
-    struct dj_sevenzip_options   sevenzip;
-    struct dj_rar_options        rar;
+    struct dj_pack_text         comment;
+    struct dj_compress_options  codec;
+    struct dj_zip_options       zip;
+    struct dj_tar_options       tar;
+    struct dj_gz_options        gz;
+    struct dj_sevenzip_options  sevenzip;
+    struct dj_rar_options       rar;
 };
 
 // D_ARCHIVE_OPTIONS_INIT
@@ -491,8 +491,8 @@ struct dj_archive_options
 // archive is requested.
 struct dj_archive_entry
 {
-    struct dj_pack_text      name;
-    struct dj_pack_bytes     data;
+    struct dj_pack_text     name;
+    struct dj_pack_bytes    data;
     int32_t                 is_directory;
     uint32_t                mode;
     int64_t                 mtime;

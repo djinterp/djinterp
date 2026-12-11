@@ -23,7 +23,7 @@
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
@@ -2783,8 +2783,8 @@ d_internal_template_write_text(
                                                  D_OSTREAM_ALIGN_DEFAULT)
                                                    ? D_OSTREAM_ALIGN_LEFT
                                                    : (int32_t)_spec->align;
-    size_t                             size  = _size;
-    size_t                             width = 0u;
+    size_t                              size  = _size;
+    size_t                              width = 0u;
 
     // precision cuts the text itself, before it is converted
     if (_spec->precision != D_OSTREAM_SPEC_NO_PRECISION)

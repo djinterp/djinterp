@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/text/text_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_template.h"  // corresponding header
 // std
@@ -671,9 +671,9 @@ d_text_template_bind_string_n(
 )
 {
     struct dj_text_template_binding* binding;
-    char*                           key_copy;
-    char*                           value_copy;
-    int                             existing;
+    char*                            key_copy;
+    char*                            value_copy;
+    int                              existing;
     enum dj_text_template_error      err;
 
     // validate parameters
@@ -746,9 +746,9 @@ d_text_template_bind_template(
 )
 {
     struct dj_text_template_binding* binding;
-    char*                           key_copy;
-    size_t                          key_len;
-    int                             existing;
+    char*                            key_copy;
+    size_t                           key_len;
+    int                              existing;
     enum dj_text_template_error      err;
 
     // validate parameters
@@ -825,9 +825,9 @@ d_text_template_bind_function(
 )
 {
     struct dj_text_template_binding* binding;
-    char*                           key_copy;
-    size_t                          key_len;
-    int                             existing;
+    char*                            key_copy;
+    size_t                           key_len;
+    int                              existing;
     enum dj_text_template_error      err;
 
     // validate parameters
@@ -1003,9 +1003,9 @@ d_text_template_bind_list(
 )
 {
     struct dj_text_template_binding* binding;
-    char*                           key_copy;
-    size_t                          key_len;
-    int                             existing;
+    char*                            key_copy;
+    size_t                           key_len;
+    int                              existing;
     enum dj_text_template_error      err;
 
     // validate parameters
@@ -1137,9 +1137,9 @@ d_text_template_update_string(
     const char*              _value
 )
 {
-    int                             index;
-    size_t                          value_len;
-    char*                           value_copy;
+    int                              index;
+    size_t                           value_len;
+    char*                            value_copy;
     struct dj_text_template_binding* binding;
 
     // validate parameters
@@ -1951,11 +1951,11 @@ d_internal_template_build_interp_context(
     size_t                         _depth
 )
 {
-    size_t                     i;
-    size_t                     marked_key_len;
-    char*                      marked_key;
-    char*                      resolved_value;
-    size_t                     resolved_len;
+    size_t                      i;
+    size_t                      marked_key_len;
+    char*                       marked_key;
+    char*                       resolved_value;
+    size_t                      resolved_len;
     enum dj_text_template_error tmpl_err;
     enum dj_str_interp_error    interp_err;
 

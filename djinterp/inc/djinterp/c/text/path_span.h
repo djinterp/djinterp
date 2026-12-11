@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/text/path_span.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -88,9 +88,9 @@ D_EXTERN_C_BEGIN
 // filesystem, "https://host/" for a URL - and returns its length in bytes,
 // 0 for a relative path. _length bytes of _text are the path proper.
 struct dj_path_grammar;
-typedef size_t (*dj_path_anchor_fn)(const char*                  _text,
-                                   size_t                       _length,
-                                   const struct dj_path_grammar* _grammar);
+typedef size_t (*dj_path_anchor_fn)(const char*                   _text,
+                                    size_t                        _length,
+                                    const struct dj_path_grammar* _grammar);
 
 // 1.1.2
 // dj_path_grammar
@@ -98,11 +98,11 @@ typedef size_t (*dj_path_anchor_fn)(const char*                  _text,
 // path; none ships with the type.
 struct dj_path_grammar
 {
-    const char*      separators;   // every character that frames labels
-    char             separator;    // the one a rendering writes
-    const char*      terminators;  // ends of the path proper, or NULL
+    const char*       separators;   // every character that frames labels
+    char              separator;    // the one a rendering writes
+    const char*       terminators;  // ends of the path proper, or NULL
     dj_path_anchor_fn anchor;       // or NULL: the leading separators
-    unsigned int     flags;        // D_PATH_GRAMMAR_*
+    unsigned int      flags;        // D_PATH_GRAMMAR_*
 };
 
 // 1.1.3
@@ -134,10 +134,10 @@ struct dj_path_label
 //   struct: a path read from text it does not own.
 struct dj_path_span
 {
-    const char*                  text;     // the rendering
-    size_t                       length;   // bytes of the path proper
-    size_t                       extent;   // bytes read, the rest included
-    size_t                       anchor;   // bytes of the anchor; 0: relative
+    const char*                   text;     // the rendering
+    size_t                        length;   // bytes of the path proper
+    size_t                        extent;   // bytes read, the rest included
+    size_t                        anchor;   // bytes of the anchor; 0: relative
     const struct dj_path_grammar* grammar;  // how the text is read
 };
 

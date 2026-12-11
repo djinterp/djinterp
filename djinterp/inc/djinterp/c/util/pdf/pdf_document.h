@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_document.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -143,10 +143,10 @@ struct dj_pdf_backend
     int32_t (*end_page)(void* _context);
 
     // text
-    int32_t (*draw_text)(void*                     _context,
+    int32_t (*draw_text)(void*                      _context,
                          struct dj_pdf_point        _at,
-                         const char*               _text,
-                         size_t                    _length,
+                         const char*                _text,
+                         size_t                     _length,
                          const struct dj_pdf_font*  _font,
                          const struct dj_pdf_color* _color);
 
@@ -188,7 +188,7 @@ struct dj_pdf_backend
                          const struct dj_pdf_paint* _paint);
     int32_t (*draw_image)(void*                      _context,
                           const struct dj_pdf_image* _image,
-                          struct dj_pdf_rect          _dest);
+                          struct dj_pdf_rect         _dest);
 };
 
 // dj_pdf_document
@@ -196,10 +196,10 @@ struct dj_pdf_backend
 struct dj_pdf_document
 {
     struct dj_pdf_backend* backend;  // borrowed
-    int32_t               is_open;
-    int32_t               has_page;
-    int32_t               last_status;   // enum dj_pdf_document_status
-    int32_t               reserved;      // pad; must be 0
+    int32_t                is_open;
+    int32_t                has_page;
+    int32_t                last_status;   // enum dj_pdf_document_status
+    int32_t                reserved;      // pad; must be 0
 };
 
 // D_PDF_DOCUMENT_STATUS

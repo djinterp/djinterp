@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -222,10 +222,11 @@ struct dj_text_template;
 //   iteration) onto `_item_template`. Bound values must remain valid until
 //   the callback returns - the renderer will render the sub-template
 //   immediately after the callback.
-typedef bool (*dj_text_template_list_fn)(size_t                  _index,
-                                        size_t                  _count,
-                                        struct dj_text_template* _item_template,
-                                        void*                   _context);
+typedef bool (*dj_text_template_list_fn)(
+                 size_t                   _index,
+                 size_t                   _count,
+                 struct dj_text_template* _item_template,
+                 void*                    _context);
 
 
 //==============================================================================
@@ -332,7 +333,7 @@ struct dj_text_template_binding
         struct
         {
             dj_text_template_fn fn;
-            void*              context;
+            void*               context;
         } function;
 
         // for D_TEXT_TEMPLATE_BINDING_LIST:

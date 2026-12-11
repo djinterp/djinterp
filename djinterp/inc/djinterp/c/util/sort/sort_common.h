@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/util/sort/sort_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.07
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -139,8 +139,8 @@ enum dj_sort_order
 // precedes the second, zero when neither precedes the other, and positive
 // otherwise. The context may be NULL.
 typedef int (*dj_sort_compare_fn)(const void* _first,
-                                 const void* _second,
-                                 void*       _context);
+                                  const void* _second,
+                                  void*       _context);
 
 // dj_sort_comparator
 //   struct: an ordering - a three-way comparison and the context it reads.
@@ -150,7 +150,7 @@ typedef int (*dj_sort_compare_fn)(const void* _first,
 struct dj_sort_comparator
 {
     dj_sort_compare_fn compare;   // three-way ordering; never NULL
-    void*             context;   // instance configuration; may be NULL
+    void*              context;   // instance configuration; may be NULL
 };
 
 

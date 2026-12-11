@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_primitives.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -232,9 +232,9 @@ struct dj_pdf_paint
 {
     struct dj_pdf_color stroke;
     struct dj_pdf_color fill;
-    double             line_width;
-    int32_t            do_stroke;
-    int32_t            do_fill;
+    double              line_width;
+    int32_t             do_stroke;
+    int32_t             do_fill;
 };
 
 // dj_pdf_path_verb

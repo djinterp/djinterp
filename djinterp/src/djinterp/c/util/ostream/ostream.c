@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // corresponding header
 // std
@@ -1653,9 +1653,9 @@ d_internal_ostream_fixed_grow(
 {
     struct dj_ostream_fixed* const fixed   =
         (struct dj_ostream_fixed*)_os->sink.context;
-    const size_t                  usable  =
+    const size_t                   usable  =
         d_internal_ostream_fixed_usable(fixed);
-    const size_t                  pending = (size_t)(_os->cur - _os->base);
+    const size_t                   pending = (size_t)(_os->cur - _os->base);
 
     // the array's window: commit, and keep storing while there is room
     if (fixed->spilling == 0)
@@ -1847,7 +1847,7 @@ d_internal_ostream_fanout_write(
 {
     const struct dj_ostream_fanout* fanout  =
         (const struct dj_ostream_fanout*)_context;
-    size_t                         healthy = 0u;
+    size_t                          healthy = 0u;
 
     for (size_t i = 0u; i < fanout->count; ++i)
     {
@@ -1882,7 +1882,7 @@ d_internal_ostream_fanout_flush(
 {
     const struct dj_ostream_fanout* fanout  =
         (const struct dj_ostream_fanout*)_context;
-    size_t                         healthy = 0u;
+    size_t                          healthy = 0u;
 
     for (size_t i = 0u; i < fanout->count; ++i)
     {

@@ -39,7 +39,7 @@
 * path:      /src/djinterp/c/util/compress/compress_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // corresponding header
 // std
@@ -1043,7 +1043,7 @@ d_compress_options_resolve(
 //   struct: one knob's permitted interval, for the validation table below.
 struct dj_internal_knob_range
 {
-    enum dj_compress_knob    knob;
+    enum dj_compress_knob   knob;
     int32_t                 low;
     int32_t                 high;
 };
@@ -1608,7 +1608,7 @@ d_internal_tee_write(
 )
 {
     struct dj_internal_tee* t = (struct dj_internal_tee*)_context;
-    size_t                 taken;
+    size_t                  taken;
 
     if ( (t == NULL) ||
          (t->inner.write == NULL) )

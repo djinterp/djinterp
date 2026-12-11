@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/util/color/color_rgb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -758,7 +758,7 @@ d_color_rgb_from_hex_string(
 )
 {
     dj_color_rgb_hex hex = 0;
-    int             i   = 0;
+    int              i   = 0;
 
     if ( (_str == NULL) ||
          (_out_rgb == NULL) )
@@ -824,7 +824,7 @@ d_color_rgba_from_hex_string(
 )
 {
     dj_color_rgba_hex hex = 0;
-    int              i   = 0;
+    int               i   = 0;
 
     if ( (_str == NULL) ||
          (_out_rgba == NULL) )
