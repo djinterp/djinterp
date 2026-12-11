@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -347,10 +347,10 @@ d_internal_format_double(
 
 #if (D_INTERNAL_FORMAT_SHARED == 1)
 
-// d_internal_format_c_object
+// dj_internal_format_c_object
 //   the C locale object every C-form double shares: made by the first call
 // that needs it, published with a compare-and-swap, never released.
-static void* d_internal_format_c_object = NULL;
+static void* dj_internal_format_c_object = NULL;
 
 /**
  * @brief The shared C locale object, made and published on first use.
@@ -368,11 +368,11 @@ d_internal_format_c_shared(void)
 
 #if ( (defined(__GNUC__)) ||                                                   \
       (defined(__clang__)) )
-    void* const seen = __atomic_load_n(&d_internal_format_c_object,
+    void* const seen = __atomic_load_n(&dj_internal_format_c_object,
                                        __ATOMIC_ACQUIRE);
 #else
     void* const seen = _InterlockedCompareExchangePointer(
-                           &d_internal_format_c_object,
+                           &dj_internal_format_c_object,
                            NULL,
                            NULL);
 #endif
@@ -391,7 +391,7 @@ d_internal_format_c_shared(void)
 
 #if ( (defined(__GNUC__)) ||                                                   \
       (defined(__clang__)) )
-    if (__atomic_compare_exchange_n(&d_internal_format_c_object,
+    if (__atomic_compare_exchange_n(&dj_internal_format_c_object,
                                     &expected,
                                     made,
                                     0,
@@ -401,7 +401,7 @@ d_internal_format_c_shared(void)
         return made;
     }
 #else
-    expected = _InterlockedCompareExchangePointer(&d_internal_format_c_object,
+    expected = _InterlockedCompareExchangePointer(&dj_internal_format_c_object,
                                                   made,
                                                   NULL);
 

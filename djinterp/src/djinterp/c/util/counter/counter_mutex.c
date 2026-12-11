@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/counter/counter_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"  // corresponding header
@@ -353,7 +353,7 @@ d_internal_counter_mutex_take(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter) ? &d_counter_mutex_ops : NULL;               \
+        ref.ops     = (_counter) ? &dj_counter_mutex_ops : NULL;               \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \
                                                                               \
@@ -677,7 +677,7 @@ d_internal_counter_mutex_take(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter) ? &d_counter_mutex_bounded_ops : NULL;       \
+        ref.ops     = (_counter) ? &dj_counter_mutex_bounded_ops : NULL;       \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \
                                                                               \
@@ -931,12 +931,12 @@ d_internal_counter_mutex_amount(
     }
 
 D_INTERNAL_COUNTER_MUTEX_TABLE(mutex,
-                               d_counter_mutex_ops,
+                               dj_counter_mutex_ops,
                                D_INTERNAL_COUNTER_MUTEX_CASE_MOVE,
                                D_INTERNAL_COUNTER_MUTEX_CASE_RESET,
                                D_INTERNAL_COUNTER_MUTEX_CASE_READ)
 D_INTERNAL_COUNTER_MUTEX_TABLE(mutex_bounded,
-                               d_counter_mutex_bounded_ops,
+                               dj_counter_mutex_bounded_ops,
                                D_INTERNAL_COUNTER_MUTEX_BOUNDED_CASE_MOVE,
                                D_INTERNAL_COUNTER_MUTEX_BOUNDED_CASE_RESET,
                                D_INTERNAL_COUNTER_MUTEX_BOUNDED_CASE_READ)

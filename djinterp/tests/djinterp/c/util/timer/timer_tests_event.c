@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -71,7 +71,7 @@ d_tests_timer_event_init(void)
                        D_TIMER_EVENT_DECREMENT,
                        7);
     D_TEST_REQUIRE(binding.target.timer == &plain);
-    D_TEST_REQUIRE(binding.target.ops == &d_timer_plain_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_timer_plain_ops);
     D_TEST_REQUIRE(binding.target.type == (unsigned char)D_COUNTER_U32);
     D_TEST_REQUIRE(binding.op == D_TIMER_EVENT_DECREMENT);
     D_TEST_REQUIRE(binding.amount == 7);
@@ -80,13 +80,13 @@ d_tests_timer_event_init(void)
                        d_timer_atomic_us32_ref(&shared),
                        D_TIMER_EVENT_START,
                        0);
-    D_TEST_REQUIRE(binding.target.ops == &d_timer_atomic_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_timer_atomic_ops);
 
     d_timer_event_init(&binding,
                        d_timer_mutex_ns64_ref(&guarded),
                        D_TIMER_EVENT_RESET,
                        0);
-    D_TEST_REQUIRE(binding.target.ops == &d_timer_mutex_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_timer_mutex_ops);
     D_TEST_REQUIRE(binding.target.type == (unsigned char)D_COUNTER_U64);
 
     d_timer_mutex_ns64_destroy(&guarded);

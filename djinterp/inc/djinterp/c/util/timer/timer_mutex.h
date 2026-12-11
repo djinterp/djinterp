@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/util/timer/timer_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -124,10 +124,10 @@ struct dj_timer_mutex_ns64_limited
 
 // 1.3    The kind's table (timer_mutex.c)
 //------------------------------------------------------------------------------
-// d_timer_mutex_ops
+// dj_timer_mutex_ops
 //   constant: the guarded timers' operations; a limited timer's reference uses
 // them on its base.
-extern const struct dj_timer_ops d_timer_mutex_ops;
+extern const struct dj_timer_ops dj_timer_mutex_ops;
 
 
 //==============================================================================

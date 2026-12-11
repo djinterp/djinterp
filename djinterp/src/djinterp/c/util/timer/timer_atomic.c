@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/util/timer/timer_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // corresponding header
@@ -417,7 +417,7 @@
     {                                                                         \
         struct dj_timer_ref ref = D_TIMER_REF_NONE;                           \
                                                                               \
-        ref.ops   = (_timer) ? &d_timer_atomic_ops : NULL;                    \
+        ref.ops   = (_timer) ? &dj_timer_atomic_ops : NULL;                    \
         ref.timer = _timer;                                                   \
         ref.type  = (unsigned char)TYPE;                                      \
                                                                               \
@@ -854,7 +854,7 @@ d_internal_timer_atomic_ops_elapsed(
                ((void)_timer, 0u));
 }
 
-const struct dj_timer_ops d_timer_atomic_ops =
+const struct dj_timer_ops dj_timer_atomic_ops =
 {
     d_internal_timer_atomic_ops_start_at,
     d_internal_timer_atomic_ops_stop_at,

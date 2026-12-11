@@ -195,27 +195,27 @@ d_pack_status_message(
 // 2.  CODEC IDENTITY
 //==============================================================================
 
-// d_internal_codec_names
+// dj_internal_codec_names
 //   table: the codec names, indexed by dj_codec_id.  A table rather than a
 // switch because d_codec_id_from_name walks it in the reverse direction, and
 // one table cannot disagree with itself the way two switches can.
-static const char* const d_internal_codec_names[D_CODEC_ID_COUNT] =
+static const char* const dj_internal_codec_names[D_CODEC_ID_COUNT] =
 {
     "store", "deflate", "zlib", "gzip", "bzip2", "xz", "zstd", "lz4", "brotli"
 };
 
-// d_internal_codec_suffixes
+// dj_internal_codec_suffixes
 //   table: the conventional file suffix for each codec, indexed by dj_codec_id.
 // `store` and raw `deflate` have none: neither is a file format, and inventing
 // a suffix for them would let a caller write a file no tool can identify.
-static const char* const d_internal_codec_suffixes[D_CODEC_ID_COUNT] =
+static const char* const dj_internal_codec_suffixes[D_CODEC_ID_COUNT] =
 {
     "", "", ".zz", ".gz", ".bz2", ".xz", ".zst", ".lz4", ".br"
 };
 
 /*
 d_codec_id_name
-  An index into d_internal_codec_names, once D_CODEC_ID_IS_VALID has passed the
+  An index into dj_internal_codec_names, once D_CODEC_ID_IS_VALID has passed the
 id; an invalid one is "unknown".
 */
 const char*
@@ -228,12 +228,12 @@ d_codec_id_name(
         return "unknown";
     }
 
-    return d_internal_codec_names[(int)_codec];
+    return dj_internal_codec_names[(int)_codec];
 }
 
 /*
 d_codec_suffix
-  An index into d_internal_codec_suffixes, once D_CODEC_ID_IS_VALID has passed
+  An index into dj_internal_codec_suffixes, once D_CODEC_ID_IS_VALID has passed
 the id; an invalid one has the empty suffix.
 */
 const char*
@@ -246,12 +246,12 @@ d_codec_suffix(
         return "";
     }
 
-    return d_internal_codec_suffixes[(int)_codec];
+    return dj_internal_codec_suffixes[(int)_codec];
 }
 
 /*
 d_codec_id_from_name
-  The canonical names first, compared exactly against d_internal_codec_names,
+  The canonical names first, compared exactly against dj_internal_codec_names,
 the table d_codec_id_name reads; then the aliases a suffix or a command line
 uses - "gz", "none", "bz2", "lzma", "zst", "br" and "raw" - each compared and
 mapped to its codec. *_out_codec is written only on a match.
@@ -273,7 +273,7 @@ d_codec_id_from_name(
     for (i = 0; i < D_CODEC_ID_COUNT; ++i)
     {
         if (strcmp(_name,
-                   d_internal_codec_names[i]) == 0)
+                   dj_internal_codec_names[i]) == 0)
         {
             *_out_codec = (enum dj_codec_id)i;
 
@@ -345,12 +345,12 @@ d_codec_id_from_name(
 // operation below is a loop over this table, which is the point: the walk
 // exists once here instead of once per boundary.
 
-// d_internal_knob_names
+// dj_internal_knob_names
 //   table: the qualified name of each knob ("zstd.window_log"), indexed by
 // dj_compress_knob.  These are the strings a diff report prints and the strings
 // a CLI or config file binds against, so they are the knobs' external
 // identity and must not be reworded casually.
-static const char* const d_internal_knob_names[D_COMPRESS_KNOB_COUNT] =
+static const char* const dj_internal_knob_names[D_COMPRESS_KNOB_COUNT] =
 {
     "level",
     "deflate.window_bits", "deflate.mem_level", "deflate.strategy",
@@ -372,12 +372,12 @@ static const char* const d_internal_knob_names[D_COMPRESS_KNOB_COUNT] =
     "gzip.os"
 };
 
-// d_internal_knob_codecs
+// dj_internal_knob_codecs
 //   table: which codec each knob belongs to, indexed by dj_compress_knob.  The
 // generic `level` belongs to no single codec and is recorded as store, which
 // is the identity codec and therefore the one "applies to everything" answer
 // that is not a lie.
-static const unsigned char d_internal_knob_codecs[D_COMPRESS_KNOB_COUNT] =
+static const unsigned char dj_internal_knob_codecs[D_COMPRESS_KNOB_COUNT] =
 {
     (unsigned char)D_CODEC_ID_STORE,
     (unsigned char)D_CODEC_ID_DEFLATE, (unsigned char)D_CODEC_ID_DEFLATE,
@@ -412,7 +412,7 @@ static const unsigned char d_internal_knob_codecs[D_COMPRESS_KNOB_COUNT] =
 
 /*
 d_compress_knob_name
-  An index into d_internal_knob_names after a range check; a knob out of range
+  An index into dj_internal_knob_names after a range check; a knob out of range
 is "unknown".
 */
 const char*
@@ -426,7 +426,7 @@ d_compress_knob_name(
         return "unknown";
     }
 
-    return d_internal_knob_names[(int)_knob];
+    return dj_internal_knob_names[(int)_knob];
 }
 
 /*
@@ -452,7 +452,7 @@ d_compress_knob_offset(
 
 /*
 d_compress_knob_codec
-  An index into d_internal_knob_codecs after a range check; a knob out of range
+  An index into dj_internal_knob_codecs after a range check; a knob out of range
 reads as store, which owns no knob.
 */
 enum dj_codec_id
@@ -466,12 +466,12 @@ d_compress_knob_codec(
         return D_CODEC_ID_STORE;
     }
 
-    return (enum dj_codec_id)d_internal_knob_codecs[(int)_knob];
+    return (enum dj_codec_id)dj_internal_knob_codecs[(int)_knob];
 }
 
 /*
 d_compress_knob_from_name
-  An exact comparison against each of d_internal_knob_names in turn. *_out_knob
+  An exact comparison against each of dj_internal_knob_names in turn. *_out_knob
 is written only on a match.
 */
 int
@@ -491,7 +491,7 @@ d_compress_knob_from_name(
     for (i = 0; i < D_COMPRESS_KNOB_COUNT; ++i)
     {
         if (strcmp(_name,
-                   d_internal_knob_names[i]) == 0)
+                   dj_internal_knob_names[i]) == 0)
         {
             *_out_knob = (enum dj_compress_knob)i;
 
@@ -728,9 +728,9 @@ d_compress_options_diff(
 // That is different from pinning a value, and the distinction is why the
 // table stores UNSET rather than 0.
 
-// d_internal_knob_defaults
+// dj_internal_knob_defaults
 //   table: the resolved value of each knob, indexed by dj_compress_knob.
-static const int32_t d_internal_knob_defaults[D_COMPRESS_KNOB_COUNT] =
+static const int32_t dj_internal_knob_defaults[D_COMPRESS_KNOB_COUNT] =
 {
     D_COMPRESS_LEVEL_DEFAULT,                       // level
 
@@ -926,7 +926,7 @@ d_internal_compress_pin_defaults(
         {
             (void)d_compress_options_knob_set(_work,
                                               k,
-                                              d_internal_knob_defaults[i]);
+                                              dj_internal_knob_defaults[i]);
         }
     }
 
@@ -1048,14 +1048,14 @@ struct dj_internal_knob_range
     int32_t                 high;
 };
 
-// d_internal_knob_ranges
+// dj_internal_knob_ranges
 //   table: the knobs whose domain is a bounded interval, with that interval.
 // A knob absent from this table is unconstrained beyond its type - either
 // because its range is a backend detail (dict_size, job_size) or because the
 // value is a member of a constant set the caller cannot mistype without also
 // mistyping the enumerator.
 static const struct dj_internal_knob_range
-d_internal_knob_ranges[] =
+dj_internal_knob_ranges[] =
 {
     { D_COMPRESS_KNOB_LEVEL,                  0,   9 },
     { D_COMPRESS_KNOB_DEFLATE_WINDOW_BITS,    9,  15 },
@@ -1091,8 +1091,8 @@ d_compress_options_validate(
     enum dj_compress_knob*            _out_offender
 )
 {
-    size_t n = sizeof(d_internal_knob_ranges) /
-               sizeof(d_internal_knob_ranges[0]);
+    size_t n = sizeof(dj_internal_knob_ranges) /
+               sizeof(dj_internal_knob_ranges[0]);
     size_t i;
 
     if (_options == NULL)
@@ -1109,27 +1109,27 @@ d_compress_options_validate(
     {
         int32_t v;
 
-        if ( (d_internal_knob_ranges[i].knob != D_COMPRESS_KNOB_LEVEL) &&
+        if ( (dj_internal_knob_ranges[i].knob != D_COMPRESS_KNOB_LEVEL) &&
              (!d_internal_codec_owns_knob(_codec,
-                                          d_internal_knob_ranges[i].knob)) )
+                                          dj_internal_knob_ranges[i].knob)) )
         {
             continue;
         }
 
         v = d_compress_options_knob_get(_options,
-                                        d_internal_knob_ranges[i].knob);
+                                        dj_internal_knob_ranges[i].knob);
 
         if (v == D_COMPRESS_KNOB_UNSET)
         {
             continue;
         }
 
-        if ( (v < d_internal_knob_ranges[i].low) ||
-             (v > d_internal_knob_ranges[i].high) )
+        if ( (v < dj_internal_knob_ranges[i].low) ||
+             (v > dj_internal_knob_ranges[i].high) )
         {
             if (_out_offender != NULL)
             {
-                *_out_offender = d_internal_knob_ranges[i].knob;
+                *_out_offender = dj_internal_knob_ranges[i].knob;
             }
 
             return D_PACK_STATUS_INVALID_ARGUMENT;

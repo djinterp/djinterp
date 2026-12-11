@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_writer.c
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_writer.h"  // corresponding header
@@ -60,9 +60,9 @@ TABLE OF CONTENTS
 // 1.  THE RECORDS
 //==============================================================================
 
-// d_internal_pdf_op_kind
+// dj_internal_pdf_op_kind
 //   enum: what a recorded operation draws, the C++ op_kind.
-enum d_internal_pdf_op_kind
+enum dj_internal_pdf_op_kind
 {
     D_INTERNAL_PDF_OP_TEXT    = 0,
     D_INTERNAL_PDF_OP_LINE    = 1,
@@ -73,12 +73,12 @@ enum d_internal_pdf_op_kind
     D_INTERNAL_PDF_OP_IMAGE   = 6
 };
 
-// d_internal_pdf_op
+// dj_internal_pdf_op
 //   struct: one recorded operation, a flat record as the C++ DDrawOp is.
 // The text and the segments are the record's own.
-struct d_internal_pdf_op
+struct dj_internal_pdf_op
 {
-    int32_t                     kind;           // d_internal_pdf_op_kind
+    int32_t                     kind;           // dj_internal_pdf_op_kind
     int32_t                     font;           // text: dj_pdf_base_font
     double                      font_size;      // text
     struct dj_pdf_point         a;              // text's place; line's start
@@ -97,10 +97,10 @@ struct d_internal_pdf_op
 //   struct: a page's size and its operations, in order.
 struct dj_pdf_builtin_page
 {
-    struct dj_pdf_size        size;
-    struct d_internal_pdf_op* ops;
-    size_t                    op_count;
-    size_t                    op_capacity;
+    struct dj_pdf_size         size;
+    struct dj_internal_pdf_op* ops;
+    size_t                     op_count;
+    size_t                     op_capacity;
 };
 
 // dj_pdf_builtin_meta
@@ -286,10 +286,10 @@ d_internal_pdf_free_records(
 // 2.  THE OUTPUT BUFFER
 //==============================================================================
 
-// d_internal_pdf_out
+// dj_internal_pdf_out
 //   struct: bytes being written, growing as they come. A write that cannot
 // grow the buffer marks it failed, and every later write does nothing.
-struct d_internal_pdf_out
+struct dj_internal_pdf_out
 {
     char*   data;
     size_t  length;
@@ -309,8 +309,8 @@ struct d_internal_pdf_out
 static
 int32_t
 d_internal_pdf_room(
-    struct d_internal_pdf_out* _out,
-    size_t                     _more
+    struct dj_internal_pdf_out* _out,
+    size_t                      _more
 )
 {
     size_t need;
@@ -377,9 +377,9 @@ d_internal_pdf_room(
 static
 void
 d_internal_pdf_put(
-    struct d_internal_pdf_out* _out,
-    const void*                _bytes,
-    size_t                     _length
+    struct dj_internal_pdf_out* _out,
+    const void*                 _bytes,
+    size_t                      _length
 )
 {
     if ( (_length == 0u) ||
@@ -406,8 +406,8 @@ d_internal_pdf_put(
 static
 void
 d_internal_pdf_puts(
-    struct d_internal_pdf_out* _out,
-    const char*                _text
+    struct dj_internal_pdf_out* _out,
+    const char*                 _text
 )
 {
     d_internal_pdf_put(_out,
@@ -426,8 +426,8 @@ d_internal_pdf_puts(
 static
 void
 d_internal_pdf_putnum(
-    struct d_internal_pdf_out* _out,
-    double                     _value
+    struct dj_internal_pdf_out* _out,
+    double                      _value
 )
 {
     char   text[D_PDF_NUM_MAX + 1];
@@ -455,9 +455,9 @@ d_internal_pdf_putnum(
 static
 void
 d_internal_pdf_putsize(
-    struct d_internal_pdf_out* _out,
-    const char*                _format,
-    size_t                     _value
+    struct dj_internal_pdf_out* _out,
+    const char*                 _format,
+    size_t                      _value
 )
 {
     char text[64];
@@ -490,9 +490,9 @@ d_internal_pdf_putsize(
 static
 void
 d_internal_pdf_putint(
-    struct d_internal_pdf_out* _out,
-    const char*                _format,
-    int                        _value
+    struct dj_internal_pdf_out* _out,
+    const char*                 _format,
+    int                         _value
 )
 {
     char text[64];
@@ -525,9 +525,9 @@ d_internal_pdf_putint(
 static
 void
 d_internal_pdf_putcolor(
-    struct d_internal_pdf_out* _out,
-    const struct dj_pdf_color* _color,
-    int32_t                    _fill
+    struct dj_internal_pdf_out* _out,
+    const struct dj_pdf_color*  _color,
+    int32_t                     _fill
 )
 {
     const size_t need = d_pdf_set_color(_color,
@@ -560,9 +560,9 @@ d_internal_pdf_putcolor(
 static
 void
 d_internal_pdf_putescaped(
-    struct d_internal_pdf_out* _out,
-    const char*                _text,
-    size_t                     _length
+    struct dj_internal_pdf_out* _out,
+    const char*                 _text,
+    size_t                      _length
 )
 {
     const size_t need = d_pdf_escape_text(_text,
@@ -597,10 +597,10 @@ d_internal_pdf_putescaped(
 static
 void
 d_internal_pdf_begin_object(
-    struct d_internal_pdf_out* _out,
-    size_t*                    _offsets,
-    size_t                     _offset_count,
-    int                        _number
+    struct dj_internal_pdf_out* _out,
+    size_t*                     _offsets,
+    size_t                      _offset_count,
+    int                         _number
 )
 {
     size_t length;
@@ -641,8 +641,8 @@ d_internal_pdf_begin_object(
 static
 int32_t
 d_internal_pdf_record(
-    struct dj_pdf_builtin*          _context,
-    const struct d_internal_pdf_op* _op
+    struct dj_pdf_builtin*           _context,
+    const struct dj_internal_pdf_op* _op
 )
 {
     struct dj_pdf_builtin_page* page;
@@ -655,7 +655,7 @@ d_internal_pdf_record(
          (!d_internal_pdf_reserve((void**)&page->ops,
                                   &page->op_capacity,
                                   page->op_count,
-                                  sizeof(struct d_internal_pdf_op))) )
+                                  sizeof(struct dj_internal_pdf_op))) )
     {
         free(_op->text);
         free(_op->segments);
@@ -677,12 +677,12 @@ d_internal_pdf_record(
  * @return the operation.
  */
 static
-struct d_internal_pdf_op
+struct dj_internal_pdf_op
 d_internal_pdf_op_init(
     int32_t _kind
 )
 {
-    struct d_internal_pdf_op op;
+    struct dj_internal_pdf_op op;
 
     memset(&op,
            0,
@@ -823,7 +823,7 @@ d_internal_pdf_draw_text(
     const struct dj_pdf_color* _color
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_TEXT);
 
     if ( (!_text) &&
@@ -874,7 +874,7 @@ d_internal_pdf_draw_line(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_LINE);
 
     op.a = _from;
@@ -906,7 +906,7 @@ d_internal_pdf_draw_rect(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_RECT);
 
     op.rect = _rect;
@@ -937,9 +937,9 @@ d_internal_pdf_draw_path(
     const struct dj_pdf_paint* _paint
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_PATH);
-    size_t                   bytes;
+    size_t                    bytes;
 
     if ( (!_path)                ||
          ( (!_path->segments) &&
@@ -990,7 +990,7 @@ d_internal_pdf_save_state(
     void* _context
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_SAVE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
@@ -1010,7 +1010,7 @@ d_internal_pdf_restore_state(
     void* _context
 )
 {
-    struct d_internal_pdf_op op = d_internal_pdf_op_init(
+    struct dj_internal_pdf_op op = d_internal_pdf_op_init(
                                       (int32_t)D_INTERNAL_PDF_OP_RESTORE);
 
     return d_internal_pdf_record((struct dj_pdf_builtin*)_context,
@@ -1038,7 +1038,7 @@ d_internal_pdf_draw_image(
 {
     const int32_t                kind    = (int32_t)D_INTERNAL_PDF_OP_IMAGE;
     struct dj_pdf_builtin*       context = (struct dj_pdf_builtin*)_context;
-    struct d_internal_pdf_op     op      = d_internal_pdf_op_init(kind);
+    struct dj_internal_pdf_op    op      = d_internal_pdf_op_init(kind);
     struct dj_pdf_builtin_image* image;
     size_t                       bytes   = 0u;
 
@@ -1087,10 +1087,10 @@ d_internal_pdf_draw_image(
     return 1;
 }
 
-// d_internal_pdf_info_keys
+// dj_internal_pdf_info_keys
 //   table: the information keys the writer writes, each one's friendly name
 // and its PDF name, either of which a caller may give: info_key_name.
-static const char* const d_internal_pdf_info_keys[5][2] =
+static const char* const dj_internal_pdf_info_keys[5][2] =
 {
     { "title",    "Title"    }, { "author",   "Author"   },
     { "subject",  "Subject"  }, { "keywords", "Keywords" },
@@ -1115,11 +1115,11 @@ d_internal_pdf_info_name(
     for (k = 0u; k < 5u; ++k)
     {
         if ( (strcmp(_key,
-                     d_internal_pdf_info_keys[k][0]) == 0) ||
+                     dj_internal_pdf_info_keys[k][0]) == 0) ||
              (strcmp(_key,
-                     d_internal_pdf_info_keys[k][1]) == 0) )
+                     dj_internal_pdf_info_keys[k][1]) == 0) )
         {
-            return d_internal_pdf_info_keys[k][1];
+            return dj_internal_pdf_info_keys[k][1];
         }
     }
 
@@ -1211,10 +1211,10 @@ d_internal_pdf_set_metadata(
 // 4.  CONTENT STREAMS
 //==============================================================================
 
-// d_internal_pdf_fonts
+// dj_internal_pdf_fonts
 //   struct: the distinct faces the document's text uses, Courier first:
 // collect_fonts. A face's resource is /F and its place, from 1.
-struct d_internal_pdf_fonts
+struct dj_internal_pdf_fonts
 {
     const char* names[D_PDF_FONT_COUNT + 1];
     size_t      count;
@@ -1231,8 +1231,8 @@ struct d_internal_pdf_fonts
 static
 size_t
 d_internal_pdf_font_index(
-    const struct d_internal_pdf_fonts* _fonts,
-    const char*                        _name
+    const struct dj_internal_pdf_fonts* _fonts,
+    const char*                         _name
 )
 {
     size_t i;
@@ -1259,8 +1259,8 @@ d_internal_pdf_font_index(
 static
 void
 d_internal_pdf_collect_fonts(
-    const struct dj_pdf_builtin* _context,
-    struct d_internal_pdf_fonts* _fonts
+    const struct dj_pdf_builtin*  _context,
+    struct dj_internal_pdf_fonts* _fonts
 )
 {
     size_t p;
@@ -1311,9 +1311,9 @@ d_internal_pdf_collect_fonts(
 static
 void
 d_internal_pdf_emit_text(
-    struct d_internal_pdf_out*         _s,
-    const struct d_internal_pdf_op*    _op,
-    const struct d_internal_pdf_fonts* _fonts
+    struct dj_internal_pdf_out*         _s,
+    const struct dj_internal_pdf_op*    _op,
+    const struct dj_internal_pdf_fonts* _fonts
 )
 {
     const size_t index = d_internal_pdf_font_index(
@@ -1362,8 +1362,8 @@ d_internal_pdf_emit_text(
 static
 void
 d_internal_pdf_emit_paint_setup(
-    struct d_internal_pdf_out* _s,
-    const struct dj_pdf_paint* _paint
+    struct dj_internal_pdf_out* _s,
+    const struct dj_pdf_paint*  _paint
 )
 {
     if (_paint->do_fill)
@@ -1424,9 +1424,9 @@ d_internal_pdf_paint_suffix(
 static
 void
 d_internal_pdf_emit_point(
-    struct d_internal_pdf_out* _s,
-    struct dj_pdf_point        _p,
-    const char*                _operator
+    struct dj_internal_pdf_out* _s,
+    struct dj_pdf_point         _p,
+    const char*                 _operator
 )
 {
     d_internal_pdf_putnum(_s,
@@ -1451,8 +1451,8 @@ d_internal_pdf_emit_point(
 static
 void
 d_internal_pdf_emit_path(
-    struct d_internal_pdf_out*      _s,
-    const struct d_internal_pdf_op* _op
+    struct dj_internal_pdf_out*      _s,
+    const struct dj_internal_pdf_op* _op
 )
 {
     size_t i;
@@ -1513,9 +1513,9 @@ d_internal_pdf_emit_path(
 static
 void
 d_internal_pdf_emit_op(
-    struct d_internal_pdf_out*         _s,
-    const struct d_internal_pdf_op*    _op,
-    const struct d_internal_pdf_fonts* _fonts
+    struct dj_internal_pdf_out*         _s,
+    const struct dj_internal_pdf_op*    _op,
+    const struct dj_internal_pdf_fonts* _fonts
 )
 {
     switch (_op->kind)
@@ -1632,10 +1632,10 @@ d_internal_pdf_emit_op(
 static
 int32_t
 d_internal_pdf_deflate(
-    const char*                _in,
-    size_t                     _length,
-    int32_t                    _level,
-    struct d_internal_pdf_out* _packed
+    const char*                 _in,
+    size_t                      _length,
+    int32_t                     _level,
+    struct dj_internal_pdf_out* _packed
 )
 {
     const struct dj_compress_options options = d_compress_at_level(_level);
@@ -1775,11 +1775,11 @@ d_internal_pdf_filter_row(
 static
 int32_t
 d_internal_pdf_predict(
-    const uint8_t*             _samples,
-    size_t                     _width,
-    size_t                     _height,
-    size_t                     _colors,
-    struct d_internal_pdf_out* _out
+    const uint8_t*              _samples,
+    size_t                      _width,
+    size_t                      _height,
+    size_t                      _colors,
+    struct dj_internal_pdf_out* _out
 )
 {
     const size_t stride = _width * _colors;
@@ -1867,7 +1867,7 @@ static
 void
 d_internal_pdf_image_samples(
     const struct dj_pdf_builtin_image* _image,
-    struct d_internal_pdf_out*         _data,
+    struct dj_internal_pdf_out*        _data,
     size_t*                            _colors,
     const char**                       _space
 )
@@ -1938,7 +1938,7 @@ d_internal_pdf_image_samples(
 static
 void
 d_internal_pdf_emit_image(
-    struct d_internal_pdf_out*         _out,
+    struct dj_internal_pdf_out*        _out,
     size_t*                            _offsets,
     size_t                             _offset_count,
     int                                _number,
@@ -1947,11 +1947,11 @@ d_internal_pdf_emit_image(
     int32_t                            _level
 )
 {
-    struct d_internal_pdf_out data      = { NULL, 0u, 0u, 0 };
-    struct d_internal_pdf_out predicted = { NULL, 0u, 0u, 0 };
-    struct d_internal_pdf_out packed    = { NULL, 0u, 0u, 0 };
-    size_t                    colors    = 3u;
-    const char*               space     = "/DeviceRGB";
+    struct dj_internal_pdf_out data      = { NULL, 0u, 0u, 0 };
+    struct dj_internal_pdf_out predicted = { NULL, 0u, 0u, 0 };
+    struct dj_internal_pdf_out packed    = { NULL, 0u, 0u, 0 };
+    size_t                     colors    = 3u;
+    const char*                space     = "/DeviceRGB";
 
     d_internal_pdf_image_samples(_image,
                                  &data,
@@ -2028,22 +2028,22 @@ d_internal_pdf_emit_image(
 // 7.  DOCUMENT ASSEMBLY
 //==============================================================================
 
-// d_internal_pdf_layout
+// dj_internal_pdf_layout
 //   struct: a document's object numbering and the resource dictionaries
 // every page shares: DLayout. 1 Catalog, 2 Pages, 3 Info, then the fonts,
 // then the images, then a page and its content for each page.
-struct d_internal_pdf_layout
+struct dj_internal_pdf_layout
 {
-    struct d_internal_pdf_fonts fonts;
-    size_t                      image_count;
-    size_t                      page_count;
-    int32_t                     synth_page;
-    int                         first_font;
-    int                         first_image;
-    int                         first_page;
-    size_t                      total;
-    struct d_internal_pdf_out   res_fonts;
-    struct d_internal_pdf_out   res_xobjects;
+    struct dj_internal_pdf_fonts fonts;
+    size_t                       image_count;
+    size_t                       page_count;
+    int32_t                      synth_page;
+    int                          first_font;
+    int                          first_image;
+    int                          first_page;
+    size_t                       total;
+    struct dj_internal_pdf_out   res_fonts;
+    struct dj_internal_pdf_out   res_xobjects;
 };
 
 /**
@@ -2060,8 +2060,8 @@ struct d_internal_pdf_layout
 static
 int32_t
 d_internal_pdf_plan(
-    const struct dj_pdf_builtin*  _context,
-    struct d_internal_pdf_layout* _layout
+    const struct dj_pdf_builtin*   _context,
+    struct dj_internal_pdf_layout* _layout
 )
 {
     size_t i;
@@ -2128,10 +2128,10 @@ d_internal_pdf_plan(
 static
 void
 d_internal_pdf_emit_head(
-    const struct dj_pdf_builtin*        _context,
-    struct d_internal_pdf_out*          _out,
-    size_t*                             _offsets,
-    const struct d_internal_pdf_layout* _layout
+    const struct dj_pdf_builtin*         _context,
+    struct dj_internal_pdf_out*          _out,
+    size_t*                              _offsets,
+    const struct dj_internal_pdf_layout* _layout
 )
 {
     char   date[D_PDF_DATE_MAX + 1];
@@ -2232,16 +2232,16 @@ d_internal_pdf_emit_head(
 static
 void
 d_internal_pdf_emit_content(
-    struct d_internal_pdf_out*       _out,
-    size_t*                          _offsets,
-    size_t                           _offset_count,
-    int                              _number,
-    const struct d_internal_pdf_out* _content,
-    int32_t                          _flate,
-    int32_t                          _level
+    struct dj_internal_pdf_out*       _out,
+    size_t*                           _offsets,
+    size_t                            _offset_count,
+    int                               _number,
+    const struct dj_internal_pdf_out* _content,
+    int32_t                           _flate,
+    int32_t                           _level
 )
 {
-    struct d_internal_pdf_out packed = { NULL, 0u, 0u, 0 };
+    struct dj_internal_pdf_out packed = { NULL, 0u, 0u, 0 };
 
     _flate = ( (_flate) &&
                (d_internal_pdf_deflate(_content->data,
@@ -2285,17 +2285,17 @@ d_internal_pdf_emit_content(
 static
 void
 d_internal_pdf_emit_page(
-    const struct dj_pdf_builtin*        _context,
-    struct d_internal_pdf_out*          _out,
-    size_t*                             _offsets,
-    const struct d_internal_pdf_layout* _layout,
-    size_t                              _p
+    const struct dj_pdf_builtin*         _context,
+    struct dj_internal_pdf_out*          _out,
+    size_t*                              _offsets,
+    const struct dj_internal_pdf_layout* _layout,
+    size_t                               _p
 )
 {
-    const int                 page_obj = _layout->first_page + (int)(2u * _p);
-    struct d_internal_pdf_out content  = { NULL, 0u, 0u, 0 };
-    struct dj_pdf_size        size     = { 612.0, 792.0 };
-    size_t                    i;
+    const int                  page_obj = _layout->first_page + (int)(2u * _p);
+    struct dj_internal_pdf_out content  = { NULL, 0u, 0u, 0 };
+    struct dj_pdf_size         size     = { 612.0, 792.0 };
+    size_t                     i;
 
     if (!_layout->synth_page)
     {
@@ -2370,9 +2370,9 @@ d_internal_pdf_emit_page(
 static
 void
 d_internal_pdf_emit_xref(
-    struct d_internal_pdf_out* _out,
-    const size_t*              _offsets,
-    size_t                     _total
+    struct dj_internal_pdf_out* _out,
+    const size_t*               _offsets,
+    size_t                      _total
 )
 {
     const size_t xref = _out->length;
@@ -2418,14 +2418,14 @@ static
 int32_t
 d_internal_pdf_build(
     const struct dj_pdf_builtin* _context,
-    struct d_internal_pdf_out*   _out
+    struct dj_internal_pdf_out*  _out
 )
 {
-    struct d_internal_pdf_layout layout;
-    size_t*                      offsets = NULL;
-    const int32_t                flate   = d_pdf_builtin_compressing(_context);
-    const int32_t                level   = d_pdf_builtin_level(_context);
-    size_t                       i;
+    struct dj_internal_pdf_layout layout;
+    size_t*                       offsets = NULL;
+    const int32_t                 flate   = d_pdf_builtin_compressing(_context);
+    const int32_t                 level   = d_pdf_builtin_level(_context);
+    size_t                        i;
 
     if (d_internal_pdf_plan(_context,
                             &layout))
@@ -2795,7 +2795,7 @@ d_pdf_builtin_write(
     size_t*                      _length
 )
 {
-    struct d_internal_pdf_out out = { NULL, 0u, 0u, 0 };
+    struct dj_internal_pdf_out out = { NULL, 0u, 0u, 0 };
 
     if (_out)
     {

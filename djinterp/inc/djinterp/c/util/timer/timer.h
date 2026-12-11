@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/util/timer/timer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -204,10 +204,10 @@ struct dj_timer_ref
 //   constant: an initializer for a reference to no timer.
 #define D_TIMER_REF_NONE  { NULL, NULL, 0 }
 
-// d_timer_plain_ops
+// dj_timer_plain_ops
 //   constant: the plain timers' operations; a limited timer's reference uses
 // them on its base.
-extern const struct dj_timer_ops d_timer_plain_ops;
+extern const struct dj_timer_ops dj_timer_plain_ops;
 
 
 //==============================================================================
@@ -528,7 +528,7 @@ d_internal_timer_interval(
     {                                                                         \
         struct dj_timer_ref ref = D_TIMER_REF_NONE;                           \
                                                                               \
-        ref.ops   = (_timer != NULL) ? &d_timer_plain_ops : NULL;             \
+        ref.ops   = (_timer != NULL) ? &dj_timer_plain_ops : NULL;             \
         ref.timer = _timer;                                                   \
         ref.type  = (unsigned char)TYPE;                                      \
                                                                               \

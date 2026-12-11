@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/counter/counter_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // corresponding header
@@ -610,7 +610,7 @@ d_internal_counter_atomic_ops_initial(
                                               true);
 }
 
-const struct dj_counter_ops d_counter_atomic_ops =
+const struct dj_counter_ops dj_counter_atomic_ops =
 {
     d_internal_counter_atomic_ops_add,
     d_internal_counter_atomic_ops_sub,
@@ -837,7 +837,7 @@ d_internal_counter_atomic_bounded_ops_initial(
                                                       true);
 }
 
-const struct dj_counter_ops d_counter_atomic_bounded_ops =
+const struct dj_counter_ops dj_counter_atomic_bounded_ops =
 {
     d_internal_counter_atomic_bounded_ops_add,
     d_internal_counter_atomic_bounded_ops_sub,

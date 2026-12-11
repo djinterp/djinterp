@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_event.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -74,7 +74,7 @@ d_tests_counter_event_init(void)
                          D_COUNTER_EVENT_DECREMENT,
                          7);
     D_TEST_REQUIRE(binding.target.counter == &plain);
-    D_TEST_REQUIRE(binding.target.ops == &d_counter_plain_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_counter_plain_ops);
     D_TEST_REQUIRE(binding.target.type == (unsigned char)D_COUNTER_U8);
     D_TEST_REQUIRE(binding.op == D_COUNTER_EVENT_DECREMENT);
     D_TEST_REQUIRE(binding.amount == 7);
@@ -84,7 +84,7 @@ d_tests_counter_event_init(void)
                          D_COUNTER_EVENT_RESET,
                          0);
     D_TEST_REQUIRE(binding.target.counter == &shared);
-    D_TEST_REQUIRE(binding.target.ops == &d_counter_atomic_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_counter_atomic_ops);
     D_TEST_REQUIRE(binding.target.type == (unsigned char)D_COUNTER_I64);
     D_TEST_REQUIRE(binding.op == D_COUNTER_EVENT_RESET);
 
@@ -92,7 +92,7 @@ d_tests_counter_event_init(void)
                          d_counter_mutex_u16_bounded_ref(&guarded),
                          D_COUNTER_EVENT_INCREMENT,
                          1);
-    D_TEST_REQUIRE(binding.target.ops == &d_counter_mutex_bounded_ops);
+    D_TEST_REQUIRE(binding.target.ops == &dj_counter_mutex_bounded_ops);
 
     d_counter_mutex_u16_bounded_destroy(&guarded);
 

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -17,8 +17,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
-#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // d_timer_mutex_ops
-#include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // d_timer_atomic_ops
+#include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // dj_timer_mutex_ops
+#include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // dj_timer_atomic_ops
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // D_COUNTER_U16
 // re_std
@@ -40,12 +40,12 @@ d_tests_timer_ref_make_##SFX(void)                                            \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_init(&guarded));                     \
                                                                               \
     ref = d_timer_##SFX##_ref(&plain);                                        \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_plain_ops)   &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_plain_ops)   &&                      \
                     (ref.timer == &plain)             &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
                     (d_timer_ref_is_valid(ref)) );                            \
     ref = d_timer_mutex_##SFX##_ref(&guarded);                                \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_mutex_ops)   &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops)   &&                      \
                     (ref.timer == &guarded)           &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
                     (d_timer_ref_is_valid(ref)) );                            \
@@ -70,7 +70,7 @@ d_tests_timer_ref_make_atomic_##SFX(void)                                     \
                                                                               \
     d_timer_atomic_##SFX##_init(&shared);                                     \
     ref = d_timer_atomic_##SFX##_ref(&shared);                                \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_atomic_ops)  &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops)  &&                      \
                     (ref.timer == &shared)            &&                      \
                     (ref.type == (unsigned char)TYPE) &&                      \
                     (d_timer_ref_is_valid(ref)) );                            \

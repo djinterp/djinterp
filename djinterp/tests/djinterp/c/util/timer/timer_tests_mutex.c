@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_mutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -298,7 +298,7 @@ d_tests_timer_mutex_limited_##SFX(void)                                       \
     D_TEST_REQUIRE(d_timer_mutex_##SFX##_limited_remaining(&timer) == 0u);    \
                                                                               \
     ref = d_timer_mutex_##SFX##_limited_ref(&timer);                          \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_mutex_ops) &&                        \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_mutex_ops) &&                        \
                     (ref.timer == &timer.base) );                             \
                                                                               \
     d_timer_mutex_##SFX##_limited_destroy(&timer);                            \

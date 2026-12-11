@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_atomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -290,14 +290,14 @@ struct dj_counter_atomic_i64_bounded
 
 // 1.4    The kind's tables (counter_atomic.c)
 //------------------------------------------------------------------------------
-// d_counter_atomic_ops
+// dj_counter_atomic_ops
 //   constant: the unbounded atomic counters' operations, for any type
 // D_COUNTER_ATOMIC_TYPES has.
-extern const struct dj_counter_ops d_counter_atomic_ops;
+extern const struct dj_counter_ops dj_counter_atomic_ops;
 
-// d_counter_atomic_bounded_ops
+// dj_counter_atomic_bounded_ops
 //   constant: the bounded atomic counters' operations.
-extern const struct dj_counter_ops d_counter_atomic_bounded_ops;
+extern const struct dj_counter_ops dj_counter_atomic_bounded_ops;
 
 
 //==============================================================================
@@ -791,7 +791,7 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter != NULL) ? &d_counter_atomic_ops : NULL;      \
+        ref.ops     = (_counter != NULL) ? &dj_counter_atomic_ops : NULL;      \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \
                                                                               \
@@ -1135,7 +1135,7 @@ d_internal_counter_atomic_merge64(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter != NULL) ? &d_counter_atomic_bounded_ops      \
+        ref.ops     = (_counter != NULL) ? &dj_counter_atomic_bounded_ops     \
                                          : NULL;                              \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \

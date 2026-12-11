@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/c/util/counter/counter_mutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -234,13 +234,13 @@ struct dj_counter_mutex_i64_bounded
 
 // 1.3    The kind's tables (counter_mutex.c)
 //------------------------------------------------------------------------------
-// d_counter_mutex_ops
+// dj_counter_mutex_ops
 //   constant: the unbounded guarded counters' operations.
-extern const struct dj_counter_ops d_counter_mutex_ops;
+extern const struct dj_counter_ops dj_counter_mutex_ops;
 
-// d_counter_mutex_bounded_ops
+// dj_counter_mutex_bounded_ops
 //   constant: the bounded guarded counters' operations.
-extern const struct dj_counter_ops d_counter_mutex_bounded_ops;
+extern const struct dj_counter_ops dj_counter_mutex_bounded_ops;
 
 
 //==============================================================================

@@ -89,11 +89,11 @@ static const char DIGIT_PAIRS[201] =
 //   constant: the lower-case hexadecimal digits.
 static const char HEX_DIGITS[17] = "0123456789abcdef";
 
-// d_internal_ostream_none
+// dj_internal_ostream_none
 //   the storage every empty window points at, so the window's pointer
 // arithmetic is always within one object. Nothing is ever written to it: an
 // empty window has no room, and the inline path writes only into room.
-static unsigned char d_internal_ostream_none[1];
+static unsigned char dj_internal_ostream_none[1];
 
 
 //==============================================================================
@@ -1720,9 +1720,9 @@ d_internal_ostream_fixed_query(
     return 1;
 }
 
-// d_internal_ostream_fixed_ops
+// dj_internal_ostream_fixed_ops
 //   table: the fixed destination's operations.
-static const struct dj_ostream_ops d_internal_ostream_fixed_ops =
+static const struct dj_ostream_ops dj_internal_ostream_fixed_ops =
 {
     sizeof(struct dj_ostream_ops),
     &d_internal_ostream_fixed_grow,
@@ -1775,7 +1775,7 @@ d_ostream_init_fixed(
 
     return d_ostream_init(_os,
                           sink,
-                          &d_internal_ostream_fixed_ops,
+                          &dj_internal_ostream_fixed_ops,
                           0);
 }
 
@@ -1935,10 +1935,10 @@ d_internal_ostream_fanout_query(
     return 1;
 }
 
-// d_internal_ostream_fanout_ops
+// dj_internal_ostream_fanout_ops
 //   table: the fan-out's operations. No close slot: the targets are borrowed,
 // so d_ostream_close finishes the fan-out through its flush slot.
-static const struct dj_ostream_ops d_internal_ostream_fanout_ops =
+static const struct dj_ostream_ops dj_internal_ostream_fanout_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -2007,7 +2007,7 @@ d_ostream_init_fanout(
 
     return d_ostream_init(_os,
                           sink,
-                          &d_internal_ostream_fanout_ops,
+                          &dj_internal_ostream_fanout_ops,
                           0);
 }
 
@@ -2049,10 +2049,10 @@ d_ostream_window_clear(
     struct dj_ostream* _os
 )
 {
-    _os->base  = d_internal_ostream_none;
-    _os->cur   = d_internal_ostream_none;
-    _os->end   = d_internal_ostream_none;
-    _os->limit = d_internal_ostream_none;
+    _os->base  = dj_internal_ostream_none;
+    _os->cur   = dj_internal_ostream_none;
+    _os->end   = dj_internal_ostream_none;
+    _os->limit = dj_internal_ostream_none;
 
     return;
 }

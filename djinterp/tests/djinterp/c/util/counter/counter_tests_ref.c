@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/c/util/counter/counter_tests_ref.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.11.24
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./counter_tests.h"  // corresponding header
@@ -17,8 +17,8 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"         // dj_counter_ref
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"      // D_TEST_REQUIRE
-#include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"   // d_counter_mutex_ops
-#include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // d_counter_atomic_ops
+#include "../../../../../inc/djinterp/c/util/counter/counter_mutex.h"   // dj_counter_mutex_ops
+#include "../../../../../inc/djinterp/c/util/counter/counter_atomic.h"  // dj_counter_atomic_ops
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, UINT64_MAX
 
@@ -49,19 +49,19 @@ d_tests_counter_ref_make_##SFX(void)                                          \
                                                         (T)9));               \
                                                                               \
     ref = d_counter_##SFX##_ref(&plain);                                      \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_plain_ops) &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_plain_ops) &&                      \
                     (ref.counter == &plain)           &&                      \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_##SFX##_bounded_ref(&held);                               \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_bounded_ops) &&                    \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_bounded_ops) &&                    \
                     (ref.counter == &held)              &&                    \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_mutex_##SFX##_ref(&guarded);                              \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_mutex_ops) &&                      \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_ops) &&                      \
                     (ref.counter == &guarded)         &&                      \
                     (d_counter_ref_is_valid(ref)) );                          \
     ref = d_counter_mutex_##SFX##_bounded_ref(&guarded_held);                 \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_mutex_bounded_ops) &&              \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_mutex_bounded_ops) &&              \
                     (d_counter_ref_is_valid(ref)) );                          \
                                                                               \
     d_counter_mutex_##SFX##_destroy(&guarded);                                \
@@ -92,11 +92,11 @@ d_tests_counter_ref_make_atomic_##SFX(void)                                   \
                                                          (T)9));              \
                                                                               \
     ref = d_counter_atomic_##SFX##_ref(&shared);                              \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_atomic_ops) &&                     \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_ops) &&                     \
                     (ref.counter == &shared)           &&                     \
                     (ref.type == (unsigned char)TYPE) );                      \
     ref = d_counter_atomic_##SFX##_bounded_ref(&held);                        \
-    D_TEST_REQUIRE( (ref.ops == &d_counter_atomic_bounded_ops) &&             \
+    D_TEST_REQUIRE( (ref.ops == &dj_counter_atomic_bounded_ops) &&             \
                     (d_counter_ref_is_valid(ref)) );                          \
                                                                               \
     return true;                                                              \

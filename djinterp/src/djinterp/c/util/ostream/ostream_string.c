@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_string.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 // std
@@ -125,10 +125,10 @@ d_internal_ostream_string_query(
     return 1;
 }
 
-// d_internal_ostream_string_ops
+// dj_internal_ostream_string_ops
 //   table: the dj_string destination's operations. No close slot: the string
 // is borrowed, and the commit that close sends is all it needs.
-static const struct dj_ostream_ops d_internal_ostream_string_ops =
+static const struct dj_ostream_ops dj_internal_ostream_string_ops =
 {
     sizeof(struct dj_ostream_ops),
     &d_internal_ostream_string_grow,
@@ -156,7 +156,7 @@ d_ostream_init_string(
 
     return d_ostream_init(_os,
                           sink,
-                          (_string != NULL) ? &d_internal_ostream_string_ops
+                          (_string != NULL) ? &dj_internal_ostream_string_ops
                                             : NULL,
                           0);
 }

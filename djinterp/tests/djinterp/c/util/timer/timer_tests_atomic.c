@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/timer/timer_tests_atomic.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 #include "./timer_tests.h"  // corresponding header
@@ -22,7 +22,7 @@
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_thread_func_t
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_REQUIRE
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
-#include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // d_timer_atomic_ops
+#include "../../../../../inc/djinterp/c/util/timer/timer_atomic.h"  // dj_timer_atomic_ops
 #include "../../../../../inc/djinterp/c/util/timer/timer_mutex.h"  // dj_timer_mutex_us32
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // D_COUNTER_U32
@@ -392,7 +392,7 @@ d_tests_timer_atomic_limited_##SFX(void)                                      \
     D_TEST_REQUIRE(d_timer_atomic_##SFX##_limited_remaining(&timer) == 0u);   \
                                                                               \
     ref = d_timer_atomic_##SFX##_limited_ref(&timer);                         \
-    D_TEST_REQUIRE( (ref.ops == &d_timer_atomic_ops) &&                       \
+    D_TEST_REQUIRE( (ref.ops == &dj_timer_atomic_ops) &&                       \
                     (ref.timer == &timer.base) );                             \
                                                                               \
     return true;                                                              \

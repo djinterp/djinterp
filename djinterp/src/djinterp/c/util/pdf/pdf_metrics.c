@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/pdf/pdf_metrics.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_metrics.h"  // corresponding header
 // std
@@ -24,7 +24,7 @@
 
 
 // the advance tables, per 1000 em, indexed by byte (WinAnsi)
-static const short d_internal_pdf_helvetica_w[256] =
+static const short dj_internal_pdf_helvetica_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -60,7 +60,7 @@ static const short d_internal_pdf_helvetica_w[256] =
      611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
 };
 
-static const short d_internal_pdf_helvetica_bold_w[256] =
+static const short dj_internal_pdf_helvetica_bold_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -96,7 +96,7 @@ static const short d_internal_pdf_helvetica_bold_w[256] =
      611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
 };
 
-static const short d_internal_pdf_helvetica_oblique_w[256] =
+static const short dj_internal_pdf_helvetica_oblique_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -132,7 +132,7 @@ static const short d_internal_pdf_helvetica_oblique_w[256] =
      611,  556,  556,  556,  556,  500,  556,  500   // 0xF8
 };
 
-static const short d_internal_pdf_helvetica_bold_oblique_w[256] =
+static const short dj_internal_pdf_helvetica_bold_oblique_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -168,7 +168,7 @@ static const short d_internal_pdf_helvetica_bold_oblique_w[256] =
      611,  611,  611,  611,  611,  556,  611,  556   // 0xF8
 };
 
-static const short d_internal_pdf_times_roman_w[256] =
+static const short dj_internal_pdf_times_roman_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -204,7 +204,7 @@ static const short d_internal_pdf_times_roman_w[256] =
      500,  500,  500,  500,  500,  500,  500,  500   // 0xF8
 };
 
-static const short d_internal_pdf_times_bold_w[256] =
+static const short dj_internal_pdf_times_bold_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -240,7 +240,7 @@ static const short d_internal_pdf_times_bold_w[256] =
      500,  556,  556,  556,  556,  500,  556,  500   // 0xF8
 };
 
-static const short d_internal_pdf_times_italic_w[256] =
+static const short dj_internal_pdf_times_italic_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -276,7 +276,7 @@ static const short d_internal_pdf_times_italic_w[256] =
      500,  500,  500,  500,  500,  444,  500,  444   // 0xF8
 };
 
-static const short d_internal_pdf_times_bold_italic_w[256] =
+static const short dj_internal_pdf_times_bold_italic_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -312,7 +312,7 @@ static const short d_internal_pdf_times_bold_italic_w[256] =
      500,  556,  556,  556,  556,  444,  500,  444   // 0xF8
 };
 
-static const short d_internal_pdf_symbol_w[256] =
+static const short dj_internal_pdf_symbol_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -348,7 +348,7 @@ static const short d_internal_pdf_symbol_w[256] =
      384,  384,  384,  384,  494,  494,  494,    0   // 0xF8
 };
 
-static const short d_internal_pdf_zapf_dingbats_w[256] =
+static const short dj_internal_pdf_zapf_dingbats_w[256] =
 {
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x00
        0,    0,    0,    0,    0,    0,    0,    0,  // 0x08
@@ -397,25 +397,25 @@ d_pdf_width_table_for(
     switch (_font)
     {
         case D_PDF_FONT_HELVETICA:
-            return d_internal_pdf_helvetica_w;
+            return dj_internal_pdf_helvetica_w;
         case D_PDF_FONT_HELVETICA_BOLD:
-            return d_internal_pdf_helvetica_bold_w;
+            return dj_internal_pdf_helvetica_bold_w;
         case D_PDF_FONT_HELVETICA_OBLIQUE:
-            return d_internal_pdf_helvetica_oblique_w;
+            return dj_internal_pdf_helvetica_oblique_w;
         case D_PDF_FONT_HELVETICA_BOLD_OBLIQUE:
-            return d_internal_pdf_helvetica_bold_oblique_w;
+            return dj_internal_pdf_helvetica_bold_oblique_w;
         case D_PDF_FONT_TIMES_ROMAN:
-            return d_internal_pdf_times_roman_w;
+            return dj_internal_pdf_times_roman_w;
         case D_PDF_FONT_TIMES_BOLD:
-            return d_internal_pdf_times_bold_w;
+            return dj_internal_pdf_times_bold_w;
         case D_PDF_FONT_TIMES_ITALIC:
-            return d_internal_pdf_times_italic_w;
+            return dj_internal_pdf_times_italic_w;
         case D_PDF_FONT_TIMES_BOLD_ITALIC:
-            return d_internal_pdf_times_bold_italic_w;
+            return dj_internal_pdf_times_bold_italic_w;
         case D_PDF_FONT_SYMBOL:
-            return d_internal_pdf_symbol_w;
+            return dj_internal_pdf_symbol_w;
         case D_PDF_FONT_ZAPF_DINGBATS:
-            return d_internal_pdf_zapf_dingbats_w;
+            return dj_internal_pdf_zapf_dingbats_w;
         default:
             return NULL;
     }

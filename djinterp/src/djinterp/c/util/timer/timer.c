@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/util/timer/timer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // corresponding header
 // std
@@ -291,7 +291,7 @@ d_internal_timer_plain_elapsed(
         : d_timer_ns64_elapsed((const struct dj_timer_ns64*)_timer);
 }
 
-const struct dj_timer_ops d_timer_plain_ops =
+const struct dj_timer_ops dj_timer_plain_ops =
 {
     d_internal_timer_plain_start_at,
     d_internal_timer_plain_stop_at,

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/util/counter/counter.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // corresponding header
 // std
@@ -266,7 +266,7 @@ d_internal_counter_plain_initial(
                                          _type));
 }
 
-const struct dj_counter_ops d_counter_plain_ops =
+const struct dj_counter_ops dj_counter_plain_ops =
 {
     d_internal_counter_plain_add,
     d_internal_counter_plain_sub,
@@ -358,7 +358,7 @@ d_internal_counter_bounded_sub(
              (whole) );
 }
 
-const struct dj_counter_ops d_counter_bounded_ops =
+const struct dj_counter_ops dj_counter_bounded_ops =
 {
     d_internal_counter_bounded_add,
     d_internal_counter_bounded_sub,

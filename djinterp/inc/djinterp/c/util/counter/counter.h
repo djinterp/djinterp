@@ -82,7 +82,7 @@
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -377,13 +377,13 @@ struct dj_counter_ref
 
 // 1.4.5    The plain kind's tables (counter.c)
 //------------------------------------------------------------------------------
-// d_counter_plain_ops
+// dj_counter_plain_ops
 //   constant: the unbounded counters' operations.
-extern const struct dj_counter_ops d_counter_plain_ops;
+extern const struct dj_counter_ops dj_counter_plain_ops;
 
-// d_counter_bounded_ops
+// dj_counter_bounded_ops
 //   constant: the bounded counters' operations.
-extern const struct dj_counter_ops d_counter_bounded_ops;
+extern const struct dj_counter_ops dj_counter_bounded_ops;
 
 
 //==============================================================================
@@ -1365,7 +1365,7 @@ d_internal_counter_at_max64(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter != NULL) ? &d_counter_plain_ops : NULL;       \
+        ref.ops     = (_counter != NULL) ? &dj_counter_plain_ops : NULL;       \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \
                                                                               \
@@ -1635,7 +1635,7 @@ d_internal_counter_at_max64(
     {                                                                         \
         struct dj_counter_ref ref = D_COUNTER_REF_NONE;                       \
                                                                               \
-        ref.ops     = (_counter != NULL) ? &d_counter_bounded_ops : NULL;     \
+        ref.ops     = (_counter != NULL) ? &dj_counter_bounded_ops : NULL;     \
         ref.counter = _counter;                                               \
         ref.type    = (unsigned char)TYPE;                                    \
                                                                               \

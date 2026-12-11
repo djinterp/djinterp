@@ -126,24 +126,24 @@ TABLE OF CONTENTS
 // 1.  FORMAT IDENTITY
 //==============================================================================
 
-// d_internal_format_names
+// dj_internal_format_names
 //   table: the format names, indexed by dj_format_id.
-static const char* const d_internal_format_names[D_FORMAT_ID_COUNT] =
+static const char* const dj_internal_format_names[D_FORMAT_ID_COUNT] =
 {
     "zip", "tar", "gz", "tar_gz", "sevenzip", "rar"
 };
 
-// d_internal_format_suffixes
+// dj_internal_format_suffixes
 //   table: the conventional file suffix for each format, indexed by
 // dj_format_id.
-static const char* const d_internal_format_suffixes[D_FORMAT_ID_COUNT] =
+static const char* const dj_internal_format_suffixes[D_FORMAT_ID_COUNT] =
 {
     ".zip", ".tar", ".gz", ".tar.gz", ".7z", ".rar"
 };
 
 /*
 d_format_id_name
-  An index into d_internal_format_names, once D_FORMAT_ID_IS_VALID has passed
+  An index into dj_internal_format_names, once D_FORMAT_ID_IS_VALID has passed
 the id; an invalid one is "unknown".
 */
 const char*
@@ -156,13 +156,13 @@ d_format_id_name(
         return "unknown";
     }
 
-    return d_internal_format_names[(int)_format];
+    return dj_internal_format_names[(int)_format];
 }
 
 /*
 d_format_suffix
-  An index into d_internal_format_suffixes, once D_FORMAT_ID_IS_VALID has passed
-the id; an invalid one has the empty suffix.
+  An index into dj_internal_format_suffixes, once D_FORMAT_ID_IS_VALID has
+passed the id; an invalid one has the empty suffix.
 */
 const char*
 d_format_suffix(
@@ -174,12 +174,12 @@ d_format_suffix(
         return "";
     }
 
-    return d_internal_format_suffixes[(int)_format];
+    return dj_internal_format_suffixes[(int)_format];
 }
 
 /*
 d_format_id_from_name
-  The canonical names first, compared exactly against d_internal_format_names,
+  The canonical names first, compared exactly against dj_internal_format_names,
 the table d_format_id_name reads; then the aliases - "7z" and "7zip" for 7z,
 "tgz", "tar.gz" and ".tar.gz" for tar.gz, "gzip" and ".gz" for gz - each
 compared and mapped. *_out_format is written only on a match.
@@ -201,7 +201,7 @@ d_format_id_from_name(
     for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
         if (strcmp(_name,
-                   d_internal_format_names[i]) == 0)
+                   dj_internal_format_names[i]) == 0)
         {
             *_out_format = (enum dj_format_id)i;
 
@@ -283,11 +283,11 @@ d_format_id_from_suffix(
 
     for (i = 0; i < D_FORMAT_ID_COUNT; ++i)
     {
-        size_t sl = strlen(d_internal_format_suffixes[i]);
+        size_t sl = strlen(dj_internal_format_suffixes[i]);
 
         if ( (len >= sl) &&
              (strcmp(_path + (len - sl),
-                     d_internal_format_suffixes[i]) == 0) )
+                     dj_internal_format_suffixes[i]) == 0) )
         {
             *_out_format = (enum dj_format_id)i;
 
@@ -327,12 +327,12 @@ d_format_default_codec(
 // 2.  THE KNOB TABLE
 //==============================================================================
 
-// d_internal_archive_knob_names
+// dj_internal_archive_knob_names
 //   table: the qualified name of each container knob, indexed by
 // dj_archive_knob.  These are the strings a diff report prints and a config
 // file binds against.
 static const char* const
-d_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
+dj_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
 {
     "level", "store_only", "preserve_permissions", "preserve_mtime",
     "comment", "codec",
@@ -347,8 +347,8 @@ d_internal_archive_knob_names[D_ARCHIVE_KNOB_COUNT] =
 
 /*
 d_archive_knob_name
-  An index into d_internal_archive_knob_names after a range check; a knob out of
-range is "unknown".
+  An index into dj_internal_archive_knob_names after a range check; a knob out
+of range is "unknown".
 */
 const char*
 d_archive_knob_name(
@@ -361,7 +361,7 @@ d_archive_knob_name(
         return "unknown";
     }
 
-    return d_internal_archive_knob_names[(int)_knob];
+    return dj_internal_archive_knob_names[(int)_knob];
 }
 
 /*

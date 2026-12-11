@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/number_to_string_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/number_to_string_djin.h"  // corresponding header
 
@@ -223,50 +223,50 @@ D_INTERNAL_NTS_DJIN(5);
         .scope_count   = 0u                                                    \
     }
 
-static struct dj_internal_nts_djin_3 d_internal_nts_en =
+static struct dj_internal_nts_djin_3 dj_internal_nts_en =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_en,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_en,
                                     "nts_en",
                                     3u),
     .storage = { .var_block = { &SCHEMA_EN[0], &SCHEMA_EN[1],
                                 &SCHEMA_EN[2] } }
 };
 
-static struct dj_internal_nts_djin_1 d_internal_nts_es =
+static struct dj_internal_nts_djin_1 dj_internal_nts_es =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_es,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_es,
                                     "nts_es",
                                     1u),
     .storage = { .var_block = { &SCHEMA_ES[0] } }
 };
 
-static struct dj_internal_nts_djin_2 d_internal_nts_fr =
+static struct dj_internal_nts_djin_2 dj_internal_nts_fr =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_fr,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_fr,
                                     "nts_fr",
                                     2u),
     .storage = { .var_block = { &SCHEMA_FR[0], &SCHEMA_FR[1] } }
 };
 
-static struct dj_internal_nts_djin_1 d_internal_nts_it =
+static struct dj_internal_nts_djin_1 dj_internal_nts_it =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_it,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_it,
                                     "nts_it",
                                     1u),
     .storage = { .var_block = { &SCHEMA_IT[0] } }
 };
 
-static struct dj_internal_nts_djin_1 d_internal_nts_pt =
+static struct dj_internal_nts_djin_1 dj_internal_nts_pt =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_pt,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_pt,
                                     "nts_pt",
                                     1u),
     .storage = { .var_block = { &SCHEMA_PT[0] } }
 };
 
-static struct dj_internal_nts_djin_5 d_internal_nts_la =
+static struct dj_internal_nts_djin_5 dj_internal_nts_la =
 {
-    .frame   = D_INTERNAL_NTS_FRAME(d_internal_nts_la,
+    .frame   = D_INTERNAL_NTS_FRAME(dj_internal_nts_la,
                                     "nts_la",
                                     5u),
     .storage = { .var_block = { &SCHEMA_LA[0], &SCHEMA_LA[1], &SCHEMA_LA[2],
@@ -290,12 +290,12 @@ d_nts_djin(
 {
     switch (_id)
     {
-        case D_NTS_DJIN_EN: return &d_internal_nts_en.frame;
-        case D_NTS_DJIN_ES: return &d_internal_nts_es.frame;
-        case D_NTS_DJIN_FR: return &d_internal_nts_fr.frame;
-        case D_NTS_DJIN_IT: return &d_internal_nts_it.frame;
-        case D_NTS_DJIN_PT: return &d_internal_nts_pt.frame;
-        case D_NTS_DJIN_LA: return &d_internal_nts_la.frame;
+        case D_NTS_DJIN_EN: return &dj_internal_nts_en.frame;
+        case D_NTS_DJIN_ES: return &dj_internal_nts_es.frame;
+        case D_NTS_DJIN_FR: return &dj_internal_nts_fr.frame;
+        case D_NTS_DJIN_IT: return &dj_internal_nts_it.frame;
+        case D_NTS_DJIN_PT: return &dj_internal_nts_pt.frame;
+        case D_NTS_DJIN_LA: return &dj_internal_nts_la.frame;
         default:            return NULL;
     }
 }

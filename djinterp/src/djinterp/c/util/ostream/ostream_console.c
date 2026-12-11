@@ -1022,9 +1022,9 @@ d_internal_console_close(
     return d_internal_console_flush(_context);
 }
 
-// d_internal_console_ops
+// dj_internal_console_ops
 //   table: the console's operations; a transport, so no grow slot.
-static const struct dj_ostream_ops d_internal_console_ops =
+static const struct dj_ostream_ops dj_internal_console_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -1084,7 +1084,7 @@ d_ostream_init_console(
 
     if (d_ostream_init(_os,
                        sink,
-                       &d_internal_console_ops,
+                       &dj_internal_console_ops,
                        flags) != 0)
     {
         return 1;

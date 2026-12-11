@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/ostream/ostream_file.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // corresponding header
 // std
@@ -162,9 +162,9 @@ d_internal_ostream_binary_file_query(
     return 1;
 }
 
-// d_internal_ostream_file_ops
+// dj_internal_ostream_file_ops
 //   table: the operations of a FILE* the caller opened.
-static const struct dj_ostream_ops d_internal_ostream_file_ops =
+static const struct dj_ostream_ops dj_internal_ostream_file_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -173,9 +173,9 @@ static const struct dj_ostream_ops d_internal_ostream_file_ops =
     &d_internal_ostream_file_query
 };
 
-// d_internal_ostream_binary_file_ops
+// dj_internal_ostream_binary_file_ops
 //   table: the operations of a FILE* opened here.
-static const struct dj_ostream_ops d_internal_ostream_binary_file_ops =
+static const struct dj_ostream_ops dj_internal_ostream_binary_file_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -329,9 +329,9 @@ d_internal_ostream_append_close(
     return result;
 }
 
-// d_internal_ostream_append_ops
+// dj_internal_ostream_append_ops
 //   table: the operations of a file opened here to append.
-static const struct dj_ostream_ops d_internal_ostream_append_ops =
+static const struct dj_ostream_ops dj_internal_ostream_append_ops =
 {
     sizeof(struct dj_ostream_ops),
     NULL,
@@ -386,7 +386,7 @@ d_internal_ostream_open_append(
 
     return d_ostream_init(_os,
                           sink,
-                          &d_internal_ostream_append_ops,
+                          &dj_internal_ostream_append_ops,
                           D_OSTREAM_OWNS_CONTEXT);
 }
 
@@ -410,7 +410,7 @@ d_ostream_init_file(
 
     return d_ostream_init(_os,
                           sink,
-                          &d_internal_ostream_file_ops,
+                          &dj_internal_ostream_file_ops,
                           _flags);
 }
 
@@ -474,6 +474,6 @@ d_ostream_open_file(
 
     return d_ostream_init(_os,
                           sink,
-                          &d_internal_ostream_binary_file_ops,
+                          &dj_internal_ostream_binary_file_ops,
                           D_OSTREAM_OWNS_CONTEXT);
 }
