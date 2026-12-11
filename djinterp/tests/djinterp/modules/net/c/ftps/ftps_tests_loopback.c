@@ -102,6 +102,8 @@ sink_mem(
 )
 {
     (void)_c;
+
+    // the buffer is the whole room a download gets
     if (g_sink.len + _n > sizeof g_sink.data)
     {
         return D_FTP_ERROR_BUFFER_TOO_SMALL;
@@ -144,6 +146,8 @@ source_mem(
 {
     struct dj_tests_ftps_source* s = _c;
     size_t                      n = s->len - s->pos;
+
+    // no more than the upload asks for
     if (n > _cap)
     {
         n = _cap;
@@ -208,6 +212,8 @@ setup(
     const enum dj_tls_error st = d_tls_context_init(&g_ctx,
                                                     &TOY,
                                                     &c);
+
+    // no client context: the reason in the report
     if (st != D_TLS_OK)
     {
         (void)d_test_suite_note(g_suite,
@@ -217,6 +223,7 @@ setup(
         return 0;
     }
 
+    // no server: the client's context goes back
     if (!d_tests_ftps_server_start(_s,
                                    _cfg))
     {
@@ -297,9 +304,12 @@ t_explicit_listing(void)
     struct dj_ftp_entry e     = { 0 };
     int                files = 0;
     int                dirs  = 0;
+
+    // each line of the listing
     while (d_net_line_next(&cur,
                            &line))
     {
+        // a line that is an entry, counted by its kind
         if (d_ftp_listing_parse(line.data,
                                 line.length,
                                 fmt,
@@ -356,6 +366,8 @@ t_explicit(void)
     cfg.require_reuse               = 1;
     options(&o,
             D_FTP_SECURITY_EXPLICIT);
+
+    // no server to talk to: the test fails here
     if (!setup(&s,
                cfg,
                &o))
@@ -434,6 +446,8 @@ t_implicit(void)
     cfg.implicit             = 1;
     options(&o,
             D_FTP_SECURITY_IMPLICIT);
+
+    // no server to talk to: the test fails here
     if (!setup(&s,
                cfg,
                &o))
@@ -476,6 +490,8 @@ t_downgrade(void)
     cfg.refuse_auth          = 1;
     options(&o,
             D_FTP_SECURITY_EXPLICIT); // require_security by default
+
+    // no server to talk to: the test fails here
     if (!setup(&s,
                cfg,
                &o))
@@ -495,6 +511,8 @@ t_downgrade(void)
                         (s.logins == 0) );
 
     o.require_security = false; // the caller accepts plaintext
+
+    // again, for a caller that accepts plaintext
     if (!setup(&s,
                cfg,
                &o))
@@ -1049,6 +1067,7 @@ d_tests_ftps_loopback(
                                 "the client over loopback, secured by the "
                                 "toy engine, against a threaded server");
 
+    // a body whose every byte differs from the one before
     for (size_t i = 0; i < sizeof g_big; i++)
     {
         g_big[i] = (char)(i * 31u + 7u);

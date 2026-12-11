@@ -36,6 +36,7 @@ d_ftp_protection_from_code(
         return false;
     }
 
+    // PROT's level letters, in either case
     switch (d_net_ascii_lower(_code))
     {
         case 'c':

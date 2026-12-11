@@ -301,6 +301,8 @@ t_codec(void)
     D_TESTS_SFTP_CHECK(d_sftp_read_extensions(&r,
                                               &ext) ==
                        D_SFTP_ERROR_PROTOCOL);
+
+    // every error up to the last has a phrase
     for (int e = 0; e <= 8; e++)
     {
         D_TESTS_SFTP_CHECK(d_sftp_error_string((enum dj_sftp_error)e)[0] !=
@@ -396,17 +398,22 @@ read_exact(
 )
 {
     size_t got = 0;
+
+    // until every byte has come
     while (got < _n)
     {
         const ssize_t r = read(_fd,
                                (char*)_b + got,
                                _n - got);
+
+        // a signal is no failure: read again
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
             continue;
         }
 
+        // the end, or a failure, before the bytes came
         if (r <= 0)
         {
             return 0;
@@ -436,17 +443,22 @@ write_all(
 )
 {
     size_t done = 0;
+
+    // until every byte has gone
     while (done < _n)
     {
         const ssize_t r = write(_fd,
                                 (const char*)_b + done,
                                 _n - done);
+
+        // a signal is no failure: write again
         if ( (r < 0)          &&
              (errno == EINTR) )
         {
             continue;
         }
 
+        // nothing written, or a failure
         if (r <= 0)
         {
             return 0;
@@ -498,6 +510,7 @@ fs_flush(
     struct dj_tests_sftp_fake* _f
 )
 {
+    // newest first, so the client sees them out of order
     for (size_t i = _f->queued; i > 0; i--)
     {
         write_all(_f->fd,
@@ -534,6 +547,8 @@ fs_send(
     _w->data[1] = (unsigned char)(n >> 16);
     _w->data[2] = (unsigned char)(n >> 8);
     _w->data[3] = (unsigned char)n;
+
+    // held back, when reordering and room allow
     if ( (_f->cfg.reorder) &&
          (_reorderable)    &&
          (_f->queued < 64) )
@@ -609,8 +624,10 @@ fs_find(
     size_t                     _len
 )
 {
+    // each of the sixteen slots
     for (int i = 0; i < 16; i++)
     {
+        // a file in use, named exactly so
         if ( (_f->files[i].used)                 &&
              (strlen(_f->files[i].name) == _len) &&
              (!memcmp(_f->files[i].name,
@@ -642,8 +659,10 @@ fs_create(
     int                        _dir
 )
 {
+    // the first free slot
     for (int i = 0; i < 16; i++)
     {
+        // a free slot, and a name that fits it
         if ( (!_f->files[i].used) &&
              (_len < 128) )
         {
@@ -757,9 +776,13 @@ fs_main(
     struct dj_tests_sftp_fake* f = _arg;
     struct dj_ssh_writer       w = { 0 };
     d_ssh_writer_init(&w);
+
+    // a packet at a time, until the client's end closes
     for (;;)
     {
         unsigned char head[4];  // filled before it is read
+
+        // the client's end closed: the server stops
         if (!read_exact(f->fd,
                         head,
                         4))
@@ -769,6 +792,8 @@ fs_main(
 
         const size_t   n   = be32(head);
         unsigned char* pkt = malloc(n);
+
+        // no room for the packet, or the packet cut short
         if ( (!pkt)           ||
              (!read_exact(f->fd,
                           pkt,
@@ -792,6 +817,8 @@ fs_main(
         size_t                    l1 = 0;
         size_t                    l2 = 0;
         struct dj_tests_sftp_file* x  = NULL;
+
+        // INIT gets the version and the extensions this fake offers
         if (type == D_SFTP_FXP_INIT)
         {
             fs_begin(&w,
@@ -805,6 +832,8 @@ fs_main(
                                       "fsync@openssh.com");
             (void)d_ssh_write_cstring(&w,
                                       "1");
+
+            // limits@openssh.com only in the rounds that test it
             if (f->cfg.limits)
             {
                 (void)d_ssh_write_cstring(&w,
@@ -829,6 +858,8 @@ fs_main(
             (void)d_ssh_read_string(&r,
                                     &s1,
                                     &l1);
+
+            // the one extension request it answers
             if ( (l1 == 18)    &&
                  (!memcmp(s1,
                           "limits@openssh.com",
@@ -925,6 +956,8 @@ fs_main(
             x = fs_find(f,
                         s1,
                         l1);
+
+            // a missing file is made when CREATE asks
             if ( (!x)                          &&
                  (pflags & D_SFTP_OPEN_CREATE) )
             {
@@ -932,6 +965,8 @@ fs_main(
                               s1,
                               l1,
                               0);
+
+                // with the permissions the client sent, as a regular file
                 if ( (x)                                 &&
                      (a.flags & D_SFTP_ATTR_PERMISSIONS) )
                 {
@@ -939,6 +974,7 @@ fs_main(
                 }
             }
 
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -950,6 +986,7 @@ fs_main(
                 goto next;
             }
 
+            // TRUNCATE empties what is there
             if (pflags & D_SFTP_OPEN_TRUNCATE)
             {
                 x->size = 0;
@@ -983,6 +1020,8 @@ fs_main(
                           s1,
                           l1);
             f->reads++;
+
+            // a handle the server never gave: status 4
             if (!x)
             {
                 fs_status(f,
@@ -994,6 +1033,7 @@ fs_main(
                 goto next;
             }
 
+            // a read at or past the end: status 1, EOF
             if (off >= x->size)
             {
                 fs_status(f,
@@ -1006,6 +1046,8 @@ fs_main(
             }
 
             size_t give = x->size - (size_t)off;
+
+            // no more than the client asked for
             if (give > len)
             {
                 give = len;  // off < size, so the cast is exact
@@ -1043,6 +1085,8 @@ fs_main(
                           s1,
                           l1);
             f->writes++;
+
+            // a handle the server never gave: status 4
             if (!x)
             {
                 fs_status(f,
@@ -1054,6 +1098,7 @@ fs_main(
                 goto next;
             }
 
+            // a write past the room grows the file's buffer
             if (off + l2 > x->cap)
             {
                 x->cap  = (size_t)(off + l2) * 2;
@@ -1064,6 +1109,8 @@ fs_main(
             memcpy(x->data + off,
                    s2,
                    l2);
+
+            // and a write past the end, the file
             if (off + l2 > x->size)
             {
                 x->size = (size_t)(off + l2);
@@ -1100,6 +1147,8 @@ fs_main(
                                            : fs_find(f,
                                                      s1,
                                                      l1);
+
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -1135,6 +1184,7 @@ fs_main(
         }
         else if (type == D_SFTP_FXP_READDIR)
         {
+            // one listing, then EOF
             if (f->listed)
             {
                 fs_status(f,
@@ -1147,6 +1197,8 @@ fs_main(
             }
 
             uint32_t count = 0;
+
+            // how many names the listing holds
             for (int i = 0; i < 16; i++)
             {
                 count += (uint32_t)f->files[i].used;
@@ -1181,6 +1233,8 @@ fs_main(
             (void)d_ssh_read_string(&r,
                                     &s1,
                                     &l1);
+
+            // MKDIR on a name in use: status 4
             if (fs_find(f,
                         s1,
                         l1))
@@ -1215,6 +1269,8 @@ fs_main(
             x = fs_find(f,
                         s1,
                         l1);
+
+            // no such file: status 2
             if (!x)
             {
                 fs_status(f,
@@ -1317,6 +1373,8 @@ fs_main(
 
         next:
         free(pkt);
+
+        // held replies go once the client has nothing more to send
         if ( (f->queued)             &&
              (!input_pending(f->fd)) )
         {
@@ -1362,6 +1420,8 @@ fake_start(
            0,
            sizeof g_fake);
     g_adopted = 0;
+
+    // no pair, no server
     if (socketpair(AF_UNIX,
                    SOCK_STREAM,
                    0,
@@ -1425,6 +1485,8 @@ fake_stop(void)
     // the client leaves a caller's connection open; closing its end ends the
     // server
     d_sftp_client_close(&g_client);
+
+    // the client must leave an adopted connection open
     if (g_adopted)
     {
         D_TESTS_SFTP_CHECK(d_net_connection_is_open(&g_conn.base));
@@ -1438,6 +1500,8 @@ fake_stop(void)
     pthread_join(g_fake.thread,
                  NULL);
     close(g_fake.fd);
+
+    // every file the round made
     for (int i = 0; i < 16; i++)
     {
         if (g_fake.files[i].used)
@@ -1485,6 +1549,8 @@ fc_read(
 {
     struct dj_tests_sftp_failing* f    = (struct dj_tests_sftp_failing*)_c;
     const size_t                  left = f->size - f->at;
+
+    // the script used up: nothing, and its read error
     if (left == 0)
     {
         return d_net_io_result_make(0,
@@ -1524,6 +1590,8 @@ fc_write(
 {
     struct dj_tests_sftp_failing* f = (struct dj_tests_sftp_failing*)_c;
     (void)_d;
+
+    // past the write budget: nothing taken, and its error
     if (f->written + _n > f->budget)
     {
         return d_net_io_result_make(0,
@@ -1681,6 +1749,8 @@ fc_replies(
     memcpy(data,
            VERSION3,
            sizeof VERSION3);
+
+    // each a STATUS OK of its own id, padded by a 2,000-byte message
     for (size_t i = 0; i < _count; i++, at += each)
     {
         const uint32_t      n      = (uint32_t)(each - 4);
@@ -1983,6 +2053,8 @@ sink_mem(
 )
 {
     (void)_c;
+
+    // a sink told to fail does so, with an error of the caller's
     if ( (g_sink.fail_after)               &&
          (g_sink.len >= g_sink.fail_after) )
     {
@@ -2040,6 +2112,7 @@ source_mem(
         n = _cap;
     }
 
+    // a source that gives a step at a time
     if ( (s->step)     &&
          (n > s->step) )
     {
@@ -2277,11 +2350,14 @@ fake_transfer_round(
     D_TESTS_SFTP_CHECK(
         (g_fake.shortened > 0) ==
         (_short_read != 0));  // short reads exactly when asked for
+
+    // a reordering round must have reordered
     if (_reorder)
     {
         D_TESTS_SFTP_CHECK(g_fake.reordered > 0);
     }
 
+    // a short-read round must have read in more pieces
     if (_short_read)
     {
         D_TESTS_SFTP_CHECK(g_fake.reads > (int)(sizeof g_blob / _short_read));
@@ -2301,6 +2377,7 @@ static
 void
 t_fake(void)
 {
+    // neighbouring bytes differ, and so does each 2 KiB block
     for (size_t i = 0; i < sizeof g_blob; i++)
     {
         g_blob[i] = (unsigned char)(i * 131u + (i >> 11));
@@ -2928,6 +3005,8 @@ t_real(void)
     addr.sin_family      = AF_INET;
     addr.sin_port        = htons((uint16_t)atoi(port));
     addr.sin_addr.s_addr = htonl(0x7f000001);
+
+    // no socket, or nothing on the port: noted, and a failure
     if ( (fd < 0)               ||
          (connect(fd,
                   (struct sockaddr*)&addr,
@@ -3375,6 +3454,7 @@ d_tests_sftp(
     // each row in order, a named row opening a test of its own
     for (size_t i = 0u; i < COUNT; ++i)
     {
+        // a named row opens a test; the rows after it belong to it
         if (D_TESTS_SFTP_CASES[i].name)
         {
             (void)d_test_suite_test(_suite,

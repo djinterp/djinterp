@@ -57,6 +57,7 @@ d_tests_starttls_openssl_teardown
 void
 d_tests_starttls_openssl_teardown(void)
 {
+    // the suite's certificates go with it
     if (g_pki_made)
     {
         d_tests_net_pki_remove(&g_pki);
@@ -191,6 +192,7 @@ d_tests_starttls_mentions(
 {
     const size_t length = strlen(_word);
 
+    // NULL mentions nothing
     if (!_text)
     {
         return false;
@@ -201,6 +203,7 @@ d_tests_starttls_mentions(
     {
         size_t i = 0;
 
+        // as far as the text and the word agree, case aside
         while ( (i < length)            &&
                 (_text[at + i] != '\0') &&
                 (tolower((unsigned char)_text[at + i]) ==
@@ -209,6 +212,7 @@ d_tests_starttls_mentions(
             ++i;
         }
 
+        // the whole word, here
         if (i == length)
         {
             return true;
@@ -315,6 +319,7 @@ d_tests_starttls_serve(
 
     options.tls = server->tls;
 
+    // no session over its end, nothing to serve
     if (!d_tests_starttls_session_on(&session,
                                      &server->connection,
                                      server->socket,
@@ -343,6 +348,7 @@ d_tests_starttls_serve(
                                             &line,
                                             &length);
 
+        // a line under TLS is answered, and kept for the checks
         if (server->read == D_STARTTLS_OK)
         {
             (void)snprintf(server->line,
@@ -353,6 +359,7 @@ d_tests_starttls_serve(
                                        "250 secure");
         }
 
+        // a truncating server drops the link without close_notify
         if (!server->truncate)
         {
             (void)d_starttls_close(&session);
@@ -385,6 +392,7 @@ d_tests_starttls_exchange(
     _client->reply = d_starttls_send_line(_session,
                                           "EHLO secure");
 
+    // each step only after the one before succeeded
     if (_client->reply == D_STARTTLS_OK)
     {
         _client->reply = d_starttls_recv_line(_session,
@@ -392,6 +400,7 @@ d_tests_starttls_exchange(
                                               &length);
     }
 
+    // an answer, but not the server's
     if ( (_client->reply == D_STARTTLS_OK) &&
          (strcmp(line,
                  "250 secure") != 0) )
@@ -446,6 +455,7 @@ d_tests_starttls_converse(
         return;
     }
 
+    // implicit TLS from the first byte, or STARTTLS after the banner
     if (_client->implicit)
     {
         _client->upgrade = d_starttls_upgrade(&session);
@@ -513,6 +523,7 @@ d_tests_starttls_meet(
     _client->socket = sockets[0];
     _server->socket = sockets[1];
 
+    // no server thread: both ends closed here
     if (pthread_create(&thread,
                        NULL,
                        d_tests_starttls_serve,
@@ -1100,6 +1111,7 @@ d_tests_starttls_read_to_end(
                                    chunk,
                                    sizeof(chunk));
 
+        // the stream ended: what came is the whole of it
         if (count == 0)
         {
             _out[kept] = '\0';

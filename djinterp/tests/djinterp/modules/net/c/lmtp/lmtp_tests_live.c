@@ -57,6 +57,7 @@ d_tests_lmtp_live_names(
 {
     _live->count = 0u;
 
+    // without a mailbox that accepts, there is nothing to deliver
     if (!d_tests_lmtp_setting("DJINTERP_TEST_LMTP_ACCEPTS",
                               _live->accepts,
                               sizeof(_live->accepts)))
@@ -68,6 +69,7 @@ d_tests_lmtp_live_names(
     _live->refuses_at                 = 3u;
     _live->full_at                    = 3u;
 
+    // a mailbox that refuses, and a full one, are optional
     if (d_tests_lmtp_setting("DJINTERP_TEST_LMTP_REFUSES",
                              _live->refuses,
                              sizeof(_live->refuses)))
@@ -131,6 +133,7 @@ d_tests_lmtp_live_round(
     const enum dj_smtp_error opened = d_lmtp_client_connect(&client,
                                                             _options);
 
+    // a message only over a connection made
     if (opened == D_SMTP_OK)
     {
         sent = d_lmtp_client_send(&client,
@@ -149,6 +152,7 @@ d_tests_lmtp_live_round(
                             client.smtp.reply.code,
                             client.smtp.reply.text);
 
+    // QUIT only where there is a session to end
     if (opened == D_SMTP_OK)
     {
         (void)d_smtp_client_quit(&client.smtp);

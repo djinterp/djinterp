@@ -84,6 +84,7 @@ d_tests_starttls_read_text(
     char         buffer[128] = { 0 };
     size_t       got         = 0;
 
+    // more expected than the read can hold
     if (length > sizeof(buffer))
     {
         return false;
@@ -96,6 +97,7 @@ d_tests_starttls_read_text(
                                    buffer + got,
                                    length - got);
 
+        // the end, or a failure, before the bytes came
         if (count <= 0)
         {
             return false;
@@ -183,6 +185,7 @@ d_tests_starttls_tcp_pair(
     int                       _sockets[2]
 )
 {
+    // no pair, no connection to adopt one end
     if (!d_tests_starttls_socket_pair(_sockets))
     {
         return false;
@@ -453,6 +456,7 @@ d_tests_starttls_tcp_vanished(
     d_starttls_destroy(&session);
     d_tcp_connection_close(&connection);
 
+    // SIGPIPE's handler back as it was
     if (listening)
     {
         (void)sigaction(SIGPIPE,

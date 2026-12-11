@@ -138,6 +138,7 @@ d_tests_smtp_feed(
 
     d_smtp_reply_clear(_reply);
 
+    // one line at a time, until one fails or the text ends
     while ( (result == D_SMTP_OK) &&
             (*cursor != '\0') )
     {
@@ -170,6 +171,7 @@ d_tests_smtp_span_is(
     const char* _text
 )
 {
+    // NULL matches only NULL
     if ( (!_span) ||
          (!_text) )
     {
@@ -757,6 +759,7 @@ d_tests_smtp_encode_all(
     size_t       consumed          = 0;
     char         chunk_storage[64] = { 0 };
 
+    // the message through output buffers of the size given
     while (consumed < length)
     {
         struct dj_smtp_buffer chunk = { .data     = chunk_storage,

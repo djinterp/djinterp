@@ -123,6 +123,7 @@ d_ssh_internal_is_fatal(
     enum dj_ssh_error _status
 )
 {
+    // the failures after which a session cannot go on
     switch (_status)
     {
         case D_SSH_ERROR_OUT_OF_MEMORY:

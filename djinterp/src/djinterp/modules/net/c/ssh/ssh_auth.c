@@ -53,6 +53,7 @@ d_ssh_internal_answer_password(
 
     (void)_prompt;
 
+    // only a hidden prompt gets the password
     if ( (_echo)     ||
          (!context)  ||
          (!context->password) )
@@ -62,6 +63,7 @@ d_ssh_internal_answer_password(
 
     const size_t length = strlen(context->password);
 
+    // a password the answer has no room for is not cut short
     if (length >= _capacity)
     {
         return false;
@@ -109,11 +111,13 @@ d_ssh_internal_auth_outcome(
     enum dj_ssh_error _attempt
 )
 {
+    // a method that could not run here offered nothing
     if (_attempt == D_SSH_ERROR_UNSUPPORTED)
     {
         return _outcome;
     }
 
+    // a key that would not load counts until the server refuses one
     if (_attempt == D_SSH_ERROR_KEY)
     {
         return (_outcome == D_SSH_ERROR_NO_AUTH_METHOD) ? D_SSH_ERROR_KEY
@@ -146,6 +150,7 @@ d_ssh_internal_try_publickey(
     const struct dj_ssh_engine_vtable* const engine = _session->engine;
     enum dj_ssh_error                        status = D_SSH_OK;
 
+    // the agent's keys first, when asked for
     if (_credentials->use_agent)
     {
         status = engine->auth_agent(_session->handle,
@@ -160,6 +165,7 @@ d_ssh_internal_try_publickey(
                                                 status);
     }
 
+    // then the key file, when one is named
     if (_credentials->private_key)
     {
         status = engine->auth_key_file(_session->handle,
@@ -243,6 +249,7 @@ d_ssh_internal_try_methods(
     enum dj_ssh_error outcome = D_SSH_ERROR_NO_AUTH_METHOD;
     enum dj_ssh_error status  = D_SSH_OK;
 
+    // public keys first, when offered
     if (d_ssh_name_list_contains(_methods,
                                  length,
                                  "publickey"))
@@ -366,6 +373,7 @@ d_ssh_authenticate(
     const size_t length  = strlen(offered);
     char* const  methods = malloc(length + 1);
 
+    // the engine's list is only borrowed; the attempts need their own
     if (!methods)
     {
         return d_ssh_internal_settle(_session,
@@ -380,6 +388,7 @@ d_ssh_authenticate(
                                         methods);
     free(methods);
 
+    // a method succeeded: the session is the user's
     if (status == D_SSH_OK)
     {
         _session->state = D_SSH_STATE_AUTHENTICATED;

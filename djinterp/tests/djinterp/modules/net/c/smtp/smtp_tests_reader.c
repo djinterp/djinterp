@@ -227,6 +227,7 @@ d_tests_smtp_edge_line(
     size_t                   length = 0;
     bool                     held   = false;
 
+    // the reader runs only over a peer made
     if (peer)
     {
         d_smtp_reader_init(&reader,
@@ -349,6 +350,7 @@ d_tests_smtp_reader_limits(
     bool                     long_lines = false;
     bool                     result     = true;
 
+    // the reader runs only over a peer made
     if (peer)
     {
         d_smtp_reader_init(&reader,

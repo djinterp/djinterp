@@ -107,6 +107,7 @@ d_tests_lmtp_server_start(
     options.io_timeout_ms = 10000L;
     d_tcp_listener_init(&_server->listener);
 
+    // LMTP's defaults, or SMTP's
     if (_lmtp)
     {
         d_lmtp_server_config_init(&_server->config);
@@ -193,6 +194,7 @@ d_tests_lmtp_round(
     enum dj_smtp_error result = d_lmtp_client_connect(_client,
                                                       _options);
 
+    // each step only after the one before succeeded
     if (result == D_SMTP_OK)
     {
         result = d_lmtp_client_send(_client,
@@ -293,6 +295,7 @@ d_tests_lmtp_loopback_tcp(
                                                    .deliveries = delivery };
     dj_thread_t                     thread      = {0};
 
+    // without sockets there is no loopback: skipped
     if (!d_tcp_available())
     {
         return d_test_suite_skip(_suite,
@@ -399,6 +402,7 @@ d_tests_lmtp_loopback_unix(
     char                            path[128] = { 0 };
     dj_thread_t                     thread    = {0};
 
+    // without sockets, or a path for one, skipped
     if ( (!d_tcp_available()) ||
          (!d_tests_lmtp_socket_path(path,
                                     sizeof(path))) )

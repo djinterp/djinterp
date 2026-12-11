@@ -145,6 +145,7 @@ d_tests_starttls_accepted(
                                                           _options,
                                                           _connection);
 
+    // an accepted session is destroyed again at once
     if (status == D_STARTTLS_OK)
     {
         d_starttls_destroy(&session);
@@ -179,6 +180,7 @@ d_tests_starttls_answers(
     for (size_t i = 0; ( (answered)   &&
                          (i < _count) ); ++i)
     {
+        // OK expected: a session made; anything else: a refusal
         if (_expected[i] == D_STARTTLS_OK)
         {
             answered = d_tests_starttls_accepted(&_options[i],
@@ -216,6 +218,7 @@ d_tests_starttls_init_arguments(
     };
     bool                            result  = true;
 
+    // without its fixture the test ends here
     if (!D_TESTS_NET_ASSERT(d_tests_starttls_fixture_open(
                                 &fixture,
                                 D_STARTTLS_ROLE_CLIENT,
@@ -674,6 +677,7 @@ d_tests_starttls_satisfied_by_plaintext(
 {
     struct dj_starttls_session session = { .state = D_STARTTLS_STATE_CLOSED };
 
+    // no session, nothing to satisfy
     if (d_starttls_init(&session,
                         _options,
                         _connection) != D_STARTTLS_OK)
@@ -826,6 +830,7 @@ d_tests_starttls_names_distinct(void)
                      (strcmp(text,
                              "unknown status") != 0) );
 
+        // against every phrase before it
         for (int j = 0; ( (distinct) &&
                           (j < i) ); ++j)
         {
@@ -1084,6 +1089,7 @@ d_tests_starttls_lines(
     size_t                    length  = 0;
     bool                      result  = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT(peer != NULL,
                             TEST,
                             "a scripted peer",
@@ -1251,6 +1257,7 @@ d_tests_starttls_first_line(
         first.state    = d_starttls_get_state(&session);
     }
 
+    // the line kept only when it fits the record
     if ( (first.status == D_STARTTLS_OK) &&
          (length < sizeof(first.line)) )
     {
@@ -1467,6 +1474,7 @@ d_tests_starttls_long_line(
 
     *_status = D_STARTTLS_ERROR_OUT_OF_MEMORY;
 
+    // the line built only when it fits
     if ( (peer) &&
          ((_count + 3) <= sizeof(text)) )
     {
@@ -1496,6 +1504,7 @@ d_tests_starttls_long_line(
                                  text,
                                  _count) == 0) );
 
+    // a refused line must leave the session failed
     if ( (*_status != D_STARTTLS_OK) &&
          (d_starttls_get_state(&session) != D_STARTTLS_STATE_FAILED) )
     {
@@ -1692,6 +1701,7 @@ d_tests_starttls_literal(
     char                      bytes[8] = { 0 };
     bool                      result   = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT(peer != NULL,
                             TEST,
                             "a scripted peer",
@@ -1890,6 +1900,7 @@ d_tests_starttls_ends(
     char                      bytes[5] = { 0 };
     bool                      ended    = false;
 
+    // no peer, no session to end
     if (!peer)
     {
         return false;
@@ -2346,6 +2357,7 @@ d_tests_starttls_broken_writes(
     bool                     stalled = false;
     bool                     result  = true;
 
+    // a peer that takes one byte at a time
     if (peer)
     {
         peer->send_chunk = 1;
@@ -2444,6 +2456,7 @@ d_tests_starttls_broken_reads(
     bool                     timed_out = false;
     bool                     result    = true;
 
+    // a peer that claims more than it read
     if (peer)
     {
         peer->lies = true;

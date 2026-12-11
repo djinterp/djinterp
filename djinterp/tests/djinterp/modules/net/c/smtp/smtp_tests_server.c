@@ -78,6 +78,7 @@ d_tests_smtp_server_script(
     struct dj_smtp_server_config    config = { .domain = NULL };
     bool                           result = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -183,6 +184,7 @@ d_tests_smtp_serve_text(
     struct dj_tests_net_peer*  peer   = d_tests_smtp_peer(_script);
     bool                      served = false;
 
+    // the output is read only from a peer made
     if (peer)
     {
         const char* const output = (const char*)peer->output;

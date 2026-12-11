@@ -62,6 +62,7 @@ d_ssh_internal_channel_open(
                                 d_ssh_internal_view_table());
     _channel->exit_status = -1;
 
+    // channels open only on an authenticated session
     if (_session->state != D_SSH_STATE_AUTHENTICATED)
     {
         return D_SSH_ERROR_STATE;
@@ -109,6 +110,7 @@ d_ssh_internal_channel_ready(
     const struct dj_ssh_channel* _channel
 )
 {
+    // an open channel on a live session, or nothing goes over it
     if ( (!_channel->session)                     ||
          (!_channel->handle)                      ||
          (_channel->state != D_SSH_CHANNEL_OPEN)  ||
@@ -143,6 +145,7 @@ d_ssh_internal_channel_settle(
         d_ssh_internal_settle(_channel->session,
                               _status);
 
+    // a fatal failure ends the channel with its session
     if (d_ssh_internal_is_fatal(status))
     {
         _channel->state   = D_SSH_CHANNEL_FAILED;
@@ -179,6 +182,7 @@ d_ssh_internal_channel_request(
         return ready;
     }
 
+    // a session channel runs one program; a second is refused unsent
     if (_channel->requested)
     {
         return D_SSH_ERROR_STATE;
@@ -189,6 +193,7 @@ d_ssh_internal_channel_request(
                                                    _type,
                                                    _value);
 
+    // the one program is spent
     if (status == D_SSH_OK)
     {
         _channel->requested = true;
@@ -279,6 +284,7 @@ d_ssh_channel_request_pty(
         return D_SSH_ERROR_STATE;
     }
 
+    // an engine without terminals says so
     if (!_channel->session->engine->channel_pty)
     {
         return D_SSH_ERROR_UNSUPPORTED;
@@ -374,6 +380,7 @@ d_ssh_channel_read(
     size_t*                _received
 )
 {
+    // nothing received, unless the read says otherwise
     if (_received)
     {
         *_received = 0;
@@ -443,6 +450,7 @@ d_ssh_channel_write(
         return ready;
     }
 
+    // nothing goes after EOF
     if (_channel->eof_sent)
     {
         return D_SSH_ERROR_STATE;
@@ -461,6 +469,7 @@ d_ssh_channel_write(
                                                      _size - done,
                                                      &sent);
 
+        // the engine must take something, and no more than it was given
         if ( (status == D_SSH_OK) &&
              ( (sent == 0) ||
                (sent > (_size - done)) ) )
@@ -501,6 +510,7 @@ d_ssh_channel_send_eof(
         return ready;
     }
 
+    // EOF goes once; a second is nothing
     if (_channel->eof_sent)
     {
         return D_SSH_OK;
@@ -533,6 +543,7 @@ d_ssh_channel_close(
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
+    // closing twice is nothing
     if (_channel->state == D_SSH_CHANNEL_CLOSED)
     {
         return D_SSH_OK;
@@ -540,6 +551,7 @@ d_ssh_channel_close(
 
     struct dj_ssh_session* const session = _channel->session;
 
+    // a failed channel, or one whose session is gone, closes without a word
     if ( (_channel->state == D_SSH_CHANNEL_FAILED) ||
          (!session)                                ||
          (!_channel->handle)                       ||
@@ -557,6 +569,7 @@ d_ssh_channel_close(
 
     _channel->state = D_SSH_CHANNEL_CLOSED;
 
+    // the exit status only when the close brought one
     if (status == D_SSH_OK)
     {
         _channel->exit_status = exit_status;
@@ -575,6 +588,7 @@ d_ssh_channel_exit_status(
     const struct dj_ssh_channel* _channel
 )
 {
+    // no status until the channel has closed
     if ( (!_channel) ||
          (_channel->state != D_SSH_CHANNEL_CLOSED) )
     {
@@ -599,6 +613,7 @@ d_ssh_channel_free(
         return;
     }
 
+    // the engine's handle freed only while its session's lives
     if ( (_channel->handle)  &&
          (_channel->session) &&
          (_channel->session->handle) )

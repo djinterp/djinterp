@@ -119,11 +119,13 @@ d_ssh_internal_libssh2_map(
     int _code
 )
 {
+    // the several ways a key fails to load are one error to net
     if (d_ssh_internal_libssh2_is_key_error(_code))
     {
         return D_SSH_ERROR_KEY;
     }
 
+    // libssh2's codes to the errors net names
     switch (_code)
     {
         case LIBSSH2_ERROR_NONE:
@@ -208,6 +210,7 @@ d_ssh_internal_libssh2_fail(
                                      &length,
                                      0);
 
+    // libssh2's own message, cut to fit, when it gives one
     if ( (message) &&
          (length > 0) )
     {
@@ -245,6 +248,7 @@ d_ssh_internal_libssh2_length(
 
     *_length = 0;
 
+    // libssh2 counts lengths in an unsigned int
     if (length > (uint64_t)UINT_MAX)
     {
         return false;
@@ -274,6 +278,7 @@ d_ssh_internal_libssh2_prefer(
     const char*                     _list
 )
 {
+    // no list asked for: libssh2's defaults stand
     if (!_list)
     {
         return D_SSH_OK;
@@ -341,6 +346,7 @@ d_ssh_internal_libssh2_prefer_kex(
     {
         const char* const marker = d_ssh_internal_libssh2_markers[i];
 
+        // a marker the list already names takes no room
         if (!d_ssh_name_list_contains(_list,
                                       length,
                                       marker))
@@ -367,6 +373,7 @@ d_ssh_internal_libssh2_prefer_kex(
         const char* const marker = d_ssh_internal_libssh2_markers[i];
         const size_t      size   = strlen(marker);
 
+        // nor is it named twice
         if (!d_ssh_name_list_contains(_list,
                                       length,
                                       marker))
@@ -465,6 +472,7 @@ d_ssh_internal_libssh2_create(
                                               NULL,
                                               engine);
 
+    // no libssh2 session: the engine goes with it
     if (!engine->session)
     {
         free(engine);
@@ -517,6 +525,7 @@ d_ssh_internal_libssh2_handshake(
         libssh2_session_handshake(engine->session,
                                   (libssh2_socket_t)_socket);
 
+    // key exchange done
     if (code == 0)
     {
         return D_SSH_OK;
@@ -526,6 +535,7 @@ d_ssh_internal_libssh2_handshake(
         d_ssh_internal_libssh2_fail(engine,
                                     code);
 
+    // a broken link is the link's failure, not the handshake's
     if ( (status == D_SSH_ERROR_TRANSPORT) ||
          (status == D_SSH_ERROR_TIMED_OUT) ||
          (status == D_SSH_ERROR_OUT_OF_MEMORY) )
@@ -562,6 +572,7 @@ d_ssh_internal_libssh2_host_key(
                                 &length,
                                 &type);
 
+    // a server must present a key
     if ( (!key) ||
          (length == 0) )
     {
@@ -605,6 +616,7 @@ d_ssh_internal_libssh2_auth_methods(
 
     *_methods = engine->methods;
 
+    // the list is asked for once; libssh2 would ask the server again
     if (engine->methods)
     {
         return D_SSH_OK;
@@ -620,6 +632,7 @@ d_ssh_internal_libssh2_auth_methods(
                                                    _user,
                                                    length);
 
+    // the list, the engine's own copy, kept for the session
     if (list)
     {
         const size_t size = strlen(list) + 1;
@@ -639,6 +652,7 @@ d_ssh_internal_libssh2_auth_methods(
         return D_SSH_OK;
     }
 
+    // no list, yet authenticated: "none" let the user in
     if (libssh2_userauth_authenticated(engine->session))
     {
         return D_SSH_OK;
@@ -770,11 +784,13 @@ d_ssh_internal_libssh2_try_identities(
                                                     &identity,
                                                     previous);
 
+        // the agent's list has ended
         if (next == 1)
         {
             break;
         }
 
+        // a broken agent stops the search; a fatal break is reported
         if (next < 0)
         {
             const enum dj_ssh_error error =
@@ -788,6 +804,7 @@ d_ssh_internal_libssh2_try_identities(
                                                 _user,
                                                 identity);
 
+        // this identity let the user in
         if (code == 0)
         {
             return D_SSH_OK;
@@ -839,6 +856,7 @@ d_ssh_internal_libssh2_auth_agent(
 
     enum dj_ssh_error status = D_SSH_ERROR_UNSUPPORTED;
 
+    // the agent's identities, once it answers and lists them
     if ( (libssh2_agent_connect(agent) == 0) &&
          (libssh2_agent_list_identities(agent) == 0) )
     {
@@ -1214,6 +1232,7 @@ d_ssh_internal_libssh2_channel_read(
 
     *_received = 0;
 
+    // data read
     if (got > 0)
     {
         *_received = (size_t)got;
@@ -1221,6 +1240,7 @@ d_ssh_internal_libssh2_channel_read(
         return D_SSH_OK;
     }
 
+    // nothing at all: the stream has ended
     if (got == 0)
     {
         return D_SSH_ERROR_CLOSED;
@@ -1268,6 +1288,7 @@ d_ssh_internal_libssh2_channel_write(
         return D_SSH_OK;
     }
 
+    // a write that takes nothing has failed
     if (put == 0)
     {
         return D_SSH_ERROR_TRANSPORT;
@@ -1323,6 +1344,7 @@ d_ssh_internal_libssh2_channel_close(
     int                                          code    =
         libssh2_channel_close(wrapper->channel);
 
+    // the server's own close awaited only once its EOF has come
     if ( (code == 0) &&
          (libssh2_channel_eof(wrapper->channel) == 1) )
     {

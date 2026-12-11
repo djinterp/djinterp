@@ -212,6 +212,8 @@ t_replies(void)
                                             "Features:\n EPSV\n MDTM\nEnd")) );
     enum dj_ftp_status s     = D_FTP_STATUS_PENDING;
     size_t            total = 0;
+
+    // the reply a byte at a time, as a slow peer would send it
     for (size_t i = 0; i < strlen(m); i++)
     {
         s = feed(&p,
@@ -220,6 +222,8 @@ t_replies(void)
                  &used,
                  &r);
         total += used;
+
+        // a verdict ends the feeding; the rest is not the reply's
         if (s != D_FTP_STATUS_PENDING)
         {
             break;
@@ -461,6 +465,8 @@ t_replies_3(void)
                        (!d_ftp_reply_is_valid(99)) );
     D_TESTS_FTP_CHECK( (d_ftp_reply_text(227) != NULL) &&
                        (d_ftp_reply_text(299) == NULL) );
+
+    // every error, the last included, has a phrase
     for (int e = 0; e <= (int)D_FTP_ERROR_UNKNOWN; e++)
     {
         D_TESTS_FTP_CHECK(d_ftp_error_string((enum dj_ftp_error)e)[0] != '\0');
@@ -581,6 +587,8 @@ t_commands_2(void)
     D_TESTS_FTP_CHECK( (strcmp(d_ftp_command_name(D_FTP_COMMAND_RETR),
                                "RETR") == 0) &&
                        (d_ftp_command_name((enum dj_ftp_command)999) == NULL) );
+
+    // every command but NONE has a name
     for (int i = 1; i < (int)D_FTP_COMMAND_COUNT; i++)
     {
         D_TESTS_FTP_CHECK(d_ftp_command_name((enum dj_ftp_command)i) != NULL);
@@ -1027,6 +1035,7 @@ static
 void
 t_paths_time_4(void)
 {
+    // times either side of 1970, decades apart, there and back
     for (int64_t s = -5000000000LL; s < 5000000000LL; s += 7777777)
     {
         struct dj_ftp_time a = { 0 };
@@ -2259,6 +2268,7 @@ d_tests_ftp(
     // each row in order, a named row opening a test of its own
     for (size_t i = 0u; i < COUNT; ++i)
     {
+        // a named row opens a test; the rows after it belong to it
         if (D_TESTS_FTP_CASES[i].name)
         {
             (void)d_test_suite_test(_suite,

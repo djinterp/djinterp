@@ -45,6 +45,8 @@ fake_read(
 {
     const size_t left = g_ftp_fake.in_len - g_ftp_fake.in_at;
     (void)_c;
+
+    // the script's input used up: nothing, and its read error
     if (left == 0)
     {
         return d_net_io_result_make(0,
@@ -84,6 +86,8 @@ fake_write(
 )
 {
     (void)_c;
+
+    // a set failure, or a stall, takes nothing
     if ( (g_ftp_fake.write_error != D_NET_OK) ||
          (g_ftp_fake.stalls) )
     {
@@ -91,6 +95,7 @@ fake_write(
                                     g_ftp_fake.write_error);
     }
 
+    // no more than the script lets one write take
     if ( (g_ftp_fake.limit)      &&
          (_n > g_ftp_fake.limit) )
     {

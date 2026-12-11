@@ -59,6 +59,7 @@ d_ssh_internal_take(
     size_t                _count
 )
 {
+    // a failed reader gives nothing more
     if ( (!_reader) ||
          (_reader->failed) )
     {
@@ -92,6 +93,7 @@ d_ssh_internal_reader_fail(
     struct dj_ssh_reader* _reader
 )
 {
+    // the failure sticks: every read after it fails
     if (_reader)
     {
         _reader->failed = true;
@@ -137,6 +139,7 @@ d_ssh_read_byte(
     uint8_t*              _value
 )
 {
+    // no place for the value: the reader fails
     if (!_value)
     {
         return d_ssh_internal_reader_fail(_reader);
@@ -147,6 +150,7 @@ d_ssh_read_byte(
     const unsigned char* const bytes = d_ssh_internal_take(_reader,
                                                            1);
 
+    // too few bytes left; the take has failed the reader
     if (!bytes)
     {
         return false;
@@ -167,6 +171,7 @@ d_ssh_read_boolean(
     bool*                 _value
 )
 {
+    // no place for the value: the reader fails
     if (!_value)
     {
         return d_ssh_internal_reader_fail(_reader);
@@ -254,6 +259,7 @@ d_ssh_read_string(
     size_t*               _size
 )
 {
+    // an empty string on any failure
     if (_data)
     {
         *_data = d_ssh_internal_empty;
@@ -281,6 +287,7 @@ d_ssh_read_string(
     const unsigned char* const bytes = d_ssh_internal_take(_reader,
                                                            (size_t)length);
 
+    // a length past what is left fails the reader
     if (!bytes)
     {
         return false;
@@ -312,6 +319,7 @@ d_ssh_read_mpint(
         *_negative = false;
     }
 
+    // an mpint without somewhere to put it is read past, then failed
     if ( (!_bytes)  ||
          (!_size)   ||
          (!_negative) )
@@ -390,6 +398,7 @@ d_ssh_read_name_list(
         return false;
     }
 
+    // a list that is not RFC 4251's fails the reader
     if (!d_ssh_internal_name_list_valid((const char*)bytes,
                                         size))
     {
@@ -466,6 +475,7 @@ d_ssh_internal_reserve(
     size_t                _extra
 )
 {
+    // a failed writer takes nothing more
     if ( (!_writer) ||
          (_writer->failed) )
     {
@@ -480,6 +490,7 @@ d_ssh_internal_reserve(
 
     const size_t needed = _writer->size + _extra;
 
+    // room enough already
     if (needed <= _writer->capacity)
     {
         return true;
@@ -496,6 +507,7 @@ d_ssh_internal_reserve(
     unsigned char* const data = realloc(_writer->data,
                                         capacity);
 
+    // no larger buffer: the writer fails, keeping what it wrote
     if (!data)
     {
         return d_ssh_internal_writer_fail(_writer);
@@ -719,6 +731,7 @@ d_ssh_write_mpint(
     size_t                _size
 )
 {
+    // a NULL magnitude only for zero
     if ( (!_magnitude) &&
          (_size > 0) )
     {
@@ -739,6 +752,7 @@ d_ssh_write_mpint(
     const size_t pad = ( (size > 0) &&
                          ((bytes[0] & 0x80) != 0) ) ? 1 : 0;
 
+    // a length SSH's 32 bits can carry, and room for it
     if ( (size > (SIZE_MAX - 5))                          ||
          (!d_ssh_internal_fits32(size + pad))             ||
          (!d_ssh_internal_reserve(_writer,
@@ -874,6 +888,7 @@ d_ssh_name_list_contains(
             end++;
         }
 
+        // the whole name, not a prefix of a longer one
         if ( ((end - start) == name_length) &&
              (memcmp(_list + start,
                      _name,

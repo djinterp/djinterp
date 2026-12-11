@@ -24,6 +24,7 @@ d_net_codec_error_to_net(
     enum dj_net_codec_error _error
 )
 {
+    // each codec status to the net error that means the same
     switch (_error)
     {
         case D_NET_CODEC_OK:

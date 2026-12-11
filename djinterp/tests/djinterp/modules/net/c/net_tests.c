@@ -77,6 +77,7 @@ d_tests_net(
                                 "endpoints, connections, the algorithms over "
                                 "them, framing and URLs");
 
+    // each part of net's foundation, as a test of its own
     for (size_t i = 0u; i < (sizeof(CASES) / sizeof(CASES[0])); ++i)
     {
         (void)d_test_suite_test(_suite,

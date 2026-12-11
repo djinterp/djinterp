@@ -129,6 +129,8 @@ sink_mem(
 )
 {
     struct dj_tests_ftp_interop_buffer* m = _context;
+
+    // the buffer is the whole room a download gets
     if (m->length + _size > m->capacity)
     {
         return D_FTP_ERROR_BUFFER_TOO_SMALL;
@@ -163,6 +165,8 @@ source_mem(
 {
     struct dj_tests_ftp_interop_source* s = _context;
     size_t      n = s->length - s->position;
+
+    // no more than the upload asks for
     if (n > _capacity)
     {
         n = _capacity;
@@ -445,6 +449,8 @@ options(
     _o->security           = _security;
     _o->data_mode          = _mode;
     _o->connect_timeout_ms = 10000u;
+
+    // a secured session protects its data too, and insists on it
     if (_security != D_FTP_SECURITY_NONE)
     {
         _o->data_protection  = D_FTP_PROTECTION_PRIVATE;
@@ -785,6 +791,7 @@ d_tests_ftps_interop(
                                   sizeof ca_buffer,
                                   NULL);
 
+    // a body no compression or line ending leaves alone
     for (size_t i = 0; i < sizeof g_body; i++)
     {
         g_body[i] = (char)((i * 2654435761u) >> 13);

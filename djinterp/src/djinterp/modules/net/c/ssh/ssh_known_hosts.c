@@ -60,6 +60,7 @@ d_ssh_internal_host_valid(
     const char* _host
 )
 {
+    // a name, and not a marker such as @revoked
     if ( (!_host)             ||
          (_host[0] == '\0')   ||
          (_host[0] == '@') )
@@ -72,6 +73,7 @@ d_ssh_internal_host_valid(
     {
         const unsigned char c = (unsigned char)_host[length];
 
+        // what a pattern would read as its own is no host name
         if ( (c < 0x21)               ||
              (c > 0x7E)               ||
              (strchr(",*?![]|#",
@@ -160,6 +162,7 @@ d_ssh_internal_glob(
     // walk the text, retrying from the last star on a mismatch
     while (*text != '\0')
     {
+        // a star: where to come back to when what follows fails
         if ( (p < _length) &&
              (_pattern[p] == '*') )
         {
@@ -224,6 +227,7 @@ d_ssh_internal_patterns_match(
         const char* const pattern = (negated) ? (cursor + 1) : cursor;
         const size_t      size    = (negated) ? (length - 1) : length;
 
+        // a negated pattern that matches refuses the host outright
         if ( (size > 0) &&
              (d_ssh_internal_glob(pattern,
                                   size,
@@ -265,6 +269,7 @@ d_ssh_internal_hashed_match(
     const char* const bar  = strchr(salt,
                                     '|');
 
+    // no bar between salt and hash: not a hashed name
     if (!bar)
     {
         return false;
@@ -292,6 +297,7 @@ d_ssh_internal_hashed_match(
                             sizeof(hash_bytes),
                             &hash_size);
 
+    // salt and hash both SHA-1's size, or no match
     if ( (salt_status != D_NET_CODEC_OK)       ||
          (hash_status != D_NET_CODEC_OK)       ||
          (salt_size != D_NET_DIGEST_SHA1_SIZE) ||
@@ -598,6 +604,7 @@ d_ssh_internal_scan_file(
     const char*                  _path
 )
 {
+    // no file named, nothing to scan
     if (!_path)
     {
         return D_SSH_OK;
@@ -606,6 +613,7 @@ d_ssh_internal_scan_file(
     FILE* const file = fopen(_path,
                              "rb");
 
+    // a missing file knows no host; any other failure is one
     if (!file)
     {
         return (errno == ENOENT) ? D_SSH_OK : D_SSH_ERROR_KNOWN_HOSTS;
@@ -620,6 +628,7 @@ d_ssh_internal_scan_file(
     {
         const size_t length = strlen(_scan->line);
 
+        // a line too long for the buffer: not a file ssh wrote
         if ( (length > 0)                          &&
              (_scan->line[length - 1] != '\n')     &&
              (!feof(file)) )
@@ -653,6 +662,7 @@ d_ssh_internal_scan_verdict(
     const struct dj_ssh_internal_scan* _scan
 )
 {
+    // a revoked key outranks every match
     if (_scan->revoked)
     {
         return D_SSH_HOST_REVOKED;
@@ -911,6 +921,7 @@ d_ssh_internal_append_line(
                           0,
                           SEEK_END) == 0);
 
+    // a last line left open gets its newline first
     if ( (written) &&
          (!terminated) )
     {

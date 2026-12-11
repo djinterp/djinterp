@@ -119,6 +119,7 @@ d_internal_smtp_send(
                         _length,
                         NULL);
 
+    // a failed write is kept as the session's cause
     if (written != D_NET_OK)
     {
         _session->reader.net_error = written;
@@ -159,6 +160,7 @@ d_internal_smtp_respond(
                                     .length   = 0 };
     enum dj_smtp_error    result = D_SMTP_OK;
 
+    // the enhanced status code first, when the reply has one
     if (_status)
     {
         result = d_smtp_buffer_append_text(&text,
@@ -219,6 +221,7 @@ d_internal_smtp_fault(
 {
     _session->errors += 1;
 
+    // too many errors: the server ends the session
     if (_session->errors > D_SMTP_SERVER_ERRORS_MAX)
     {
         (void)d_internal_smtp_respond(_session,
@@ -281,6 +284,7 @@ d_internal_smtp_decide(
                                                .status = _permanent,
                                                .text   = _text };
 
+    // a 4xx code takes the transient status, a 5xx the permanent
     if (d_smtp_code_is_transient(_code))
     {
         verdict.status = _transient;
@@ -319,6 +323,7 @@ d_internal_smtp_join(
     const char* const parts[3] = { _first, _second, _third };
     enum dj_smtp_error result   = D_SMTP_OK;
 
+    // the parts in order, the absent ones left out
     for (size_t i = 0; ( (i < 3)               &&
                          (result == D_SMTP_OK) ); ++i)
     {
@@ -371,6 +376,7 @@ d_internal_smtp_auth_offer(
     const struct dj_internal_smtp_session* _session
 )
 {
+    // AUTH only with a handler, and only under TLS unless allowed
     if ( (!_session->handler->auth) ||
          ( (!_session->info.secure) &&
            (!_session->config->allow_insecure_auth) ) )
@@ -445,6 +451,7 @@ d_internal_smtp_ehlo(
                      "\n8BITMIME\nENHANCEDSTATUSCODES\nSMTPUTF8");
     }
 
+    // STARTTLS, when the server can upgrade
     if ( (result == D_SMTP_OK) &&
          (d_internal_smtp_can_starttls(_session)) )
     {
@@ -452,6 +459,7 @@ d_internal_smtp_ehlo(
                                            "\nSTARTTLS");
     }
 
+    // AUTH, with the mechanisms it accepts
     if ( (result == D_SMTP_OK) &&
          (auth != D_SMTP_AUTH_NONE) )
     {
@@ -495,6 +503,7 @@ d_internal_smtp_on_hello(
     const struct dj_pack_text argument = { _command->argument,
                                           length };
 
+    // a domain argument, of a length and form SMTP accepts
     if ( (length == 0)                    ||
          (length > D_SMTP_DOMAIN_MAX)     ||
          (!d_net_line_is_clean(argument)) ||
@@ -517,6 +526,7 @@ d_internal_smtp_on_hello(
     _session->greeted  = true;
     _session->extended = _extended;
 
+    // EHLO lists the extensions; HELO says only hello
     if (_extended)
     {
         return d_internal_smtp_ehlo(_session);
@@ -611,6 +621,7 @@ d_internal_smtp_on_starttls(
     const struct dj_smtp_command*    _command
 )
 {
+    // STARTTLS takes no argument
     if (_command->argument_length > 0)
     {
         return d_internal_smtp_fault(_session,
@@ -619,6 +630,7 @@ d_internal_smtp_on_starttls(
                                      "Syntax error, no parameters allowed");
     }
 
+    // only after a greeting, and only once
     if ( (!_session->greeted) ||
          (_session->info.secure) )
     {
@@ -628,6 +640,7 @@ d_internal_smtp_on_starttls(
                                      "Bad sequence of commands");
     }
 
+    // a server without a TLS context cannot upgrade
     if (!d_internal_smtp_can_starttls(_session))
     {
         return d_internal_smtp_fault(_session,
@@ -687,12 +700,14 @@ d_internal_smtp_sasl_decode(
     struct dj_smtp_buffer* _buffer
 )
 {
+    // "*" cancels the exchange
     if ( (_length == 1) &&
          (_text[0] == '*') )
     {
         return D_SMTP_ERROR_AUTH;
     }
 
+    // "=" is an empty response
     if ( (_length == 1) &&
          (_text[0] == '=') )
     {
@@ -824,6 +839,7 @@ d_internal_smtp_verify(
     const struct dj_pack_text            user    = { _user,
                                                     length };
 
+    // a user name that fits, and credentials the handler accepts
     if ( (length == 0)                      ||
          (length >= sizeof(_session->user)) ||
          (!d_net_line_is_clean(user))       ||
@@ -879,6 +895,7 @@ d_internal_smtp_plain_check(
                                           (size_t)(end - first - 1))
                                  : NULL;
 
+    // PLAIN's three fields: two NULs, and no third
     if ( (!second) ||
          (memchr(second + 1,
                  '\0',
@@ -890,6 +907,7 @@ d_internal_smtp_plain_check(
                                      "Malformed PLAIN response");
     }
 
+    // an authorization identity, when given, must be the user's own
     if ( (first != data) &&
          (strcmp(data,
                  first + 1) != 0) )
@@ -1045,6 +1063,7 @@ d_internal_smtp_on_auth(
     const size_t       length  = _command->argument_length;
     size_t             name    = 0;
 
+    // AUTH after EHLO, outside a transaction, and only once
     if ( (!_session->extended) ||
          (_session->in_mail)   ||
          (_session->info.user) )
@@ -1055,6 +1074,7 @@ d_internal_smtp_on_auth(
                                      "Bad sequence of commands");
     }
 
+    // a server without an auth handler takes no AUTH
     if (!_session->handler->auth)
     {
         return d_internal_smtp_fault(_session,
@@ -1072,6 +1092,7 @@ d_internal_smtp_on_auth(
                                      "authentication mechanism");
     }
 
+    // the mechanism's name runs to the first space
     while ( (name < length) &&
             (text[name] != ' ') )
     {
@@ -1083,6 +1104,7 @@ d_internal_smtp_on_auth(
     const char*        initial   = (name < length) ? text + name + 1 : NULL;
     const size_t       rest      = (name < length) ? length - name - 1 : 0;
 
+    // a mechanism the server did not offer
     if ((mechanism & offered) == 0u)
     {
         return d_internal_smtp_fault(_session,
@@ -1190,11 +1212,13 @@ d_internal_smtp_mail_parameter(
     const char*              value   = _parameter->value;
     const size_t             size    = _parameter->value_length;
 
+    // HELO's session takes no parameters
     if (!_session->extended)
     {
         return unknown;
     }
 
+    // BODY= declares 7BIT or 8BITMIME
     if ( (value) &&
          (d_net_ascii_ieq_cstr(keyword,
                                "BODY")) )
@@ -1205,6 +1229,7 @@ d_internal_smtp_mail_parameter(
                                                      : unknown;
     }
 
+    // SMTPUTF8 marks the transaction as UTF-8
     if ( (!value) &&
          (d_net_ascii_ieq_cstr(keyword,
                                "SMTPUTF8")) )
@@ -1223,6 +1248,7 @@ d_internal_smtp_mail_parameter(
 
     size_t declared = 0;
 
+    // a SIZE that is not a number
     if (!d_internal_smtp_size_declared(value,
                                        size,
                                        &declared))
@@ -1230,6 +1256,7 @@ d_internal_smtp_mail_parameter(
         return unknown;
     }
 
+    // a declared size past the limit is refused before the body
     if (declared > _session->config->max_message_size)
     {
         const struct dj_internal_smtp_verdict oversize =
@@ -1331,6 +1358,7 @@ d_internal_smtp_on_mail(
     const struct dj_smtp_server_config* config = _session->config;
     struct dj_smtp_path                 path   = { .address = NULL };
 
+    // MAIL only after a greeting, outside a transaction
     if ( (!_session->greeted) ||
          (_session->in_mail) )
     {
@@ -1340,6 +1368,7 @@ d_internal_smtp_on_mail(
                                      "Bad sequence of commands");
     }
 
+    // a server that requires TLS or AUTH has it before MAIL
     if ( ( (config->require_tls) &&
            (!_session->info.secure) ) ||
          ( (config->require_auth) &&
@@ -1371,6 +1400,7 @@ d_internal_smtp_on_mail(
         d_internal_smtp_mail_sender(_session,
                                     &path);
 
+    // a refused parameter ends the transaction before it starts
     if (verdict.code != 0)
     {
         d_internal_smtp_reset(_session);
@@ -1486,6 +1516,7 @@ d_internal_smtp_on_rcpt(
 {
     struct dj_smtp_path path = { .address = NULL };
 
+    // RCPT only within a transaction
     if (!_session->in_mail)
     {
         return d_internal_smtp_fault(_session,
@@ -1506,6 +1537,8 @@ d_internal_smtp_on_rcpt(
                                      "Syntax: RCPT TO:<address>");
     }
 
+    // postmaster, or an address valid as the transaction allows (UTF-8 or
+    // not)
     if (!d_internal_smtp_recipient_valid(_session,
                                          &path))
     {
@@ -1517,6 +1550,7 @@ d_internal_smtp_on_rcpt(
 
     const size_t count = _session->info.recipient_count;
 
+    // no more recipients than the server takes
     if (count >= _session->config->max_recipients)
     {
         return d_internal_smtp_respond(_session,
@@ -1546,6 +1580,7 @@ d_internal_smtp_reserve(
     size_t                           _capacity
 )
 {
+    // room enough already
     if (_capacity <= _session->message_capacity)
     {
         return true;
@@ -1556,11 +1591,13 @@ d_internal_smtp_reserve(
                            ? _session->message_capacity
                            : D_INTERNAL_SMTP_MESSAGE_START;
 
+    // doubling until it fits
     while (grown < _capacity)
     {
         grown = (grown > SIZE_MAX / 2u) ? _capacity : grown * 2u;
     }
 
+    // never past the message limit, when that still fits
     if ( (ceiling >= _capacity) &&
          (grown > ceiling) )
     {
@@ -1603,6 +1640,7 @@ d_internal_smtp_store(
 {
     const size_t needed = _session->message_length + _length + 2u;
 
+    // a body already refused is read through, not kept
     if ( (_intake->oversize) ||
          (_intake->overlong) ||
          (_intake->no_memory) )
@@ -1610,6 +1648,7 @@ d_internal_smtp_store(
         return;
     }
 
+    // past the limit: refused at the end, not stored
     if (needed > _session->config->max_message_size)
     {
         _intake->oversize = true;
@@ -1684,6 +1723,7 @@ d_internal_smtp_receive(
                                                 &data,
                                                 &size);
 
+        // the end marker, on a line of its own after CRLF
         if ( (read == D_SMTP_OK)       &&
              (marker)                  &&
              (previous_crlf)           &&
@@ -1692,6 +1732,7 @@ d_internal_smtp_receive(
             return D_SMTP_OK;
         }
 
+        // a line too long spoils the message, read through to its end
         if (read == D_SMTP_ERROR_LINE_TOO_LONG)
         {
             _intake->overlong = true;
@@ -1942,6 +1983,8 @@ d_internal_smtp_dispatch(
     {
         case D_SMTP_VERB_EHLO:
         case D_SMTP_VERB_HELO:
+
+            // an LMTP server takes LHLO alone
             if (lmtp)
             {
                 return d_internal_smtp_fault(_session,
@@ -2065,6 +2108,7 @@ d_internal_smtp_next(
                                      "Line too long");
     }
 
+    // a client gone quiet is told why the server closes
     if (read == D_SMTP_ERROR_TIMED_OUT)
     {
         (void)d_internal_smtp_respond(_session,

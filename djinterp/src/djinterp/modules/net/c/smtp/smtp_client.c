@@ -169,6 +169,7 @@ d_internal_smtp_compose(
 {
     const size_t saved = _buffer->length;
 
+    // the parts in order; a part that will not fit undoes them all
     for (size_t i = 0; i < _count; ++i)
     {
         const enum dj_smtp_error result = d_smtp_buffer_append(
@@ -218,6 +219,8 @@ d_internal_smtp_read_reply(
                                                               sizeof(line),
                                                               &length);
 
+        // a line too long is kept as far as it fits; any other failure ends the
+        // reply
         if ( (outcome != D_SMTP_OK) &&
              (outcome != D_SMTP_ERROR_LINE_TOO_LONG) )
         {
@@ -229,11 +232,13 @@ d_internal_smtp_read_reply(
                                                             line,
                                                             length);
 
+        // a line that breaks the reply's form ends it
         if (parsed != D_SMTP_OK)
         {
             return parsed;
         }
 
+        // the reply is marked as cut short
         if (outcome == D_SMTP_ERROR_LINE_TOO_LONG)
         {
             _client->reply.truncated = true;
@@ -390,6 +395,7 @@ d_internal_smtp_set_helo(
     const char*            _domain
 )
 {
+    // no domain: the one set already, if any
     if (!_domain)
     {
         return (_client->helo[0] != '\0') ? D_SMTP_OK
@@ -398,6 +404,7 @@ d_internal_smtp_set_helo(
 
     const size_t length = strlen(_domain);
 
+    // a domain the buffer holds, and that SMTP accepts
     if ( (length >= sizeof(_client->helo)) ||
          (!d_smtp_domain_is_valid(_domain,
                                   length,
@@ -444,6 +451,7 @@ d_smtp_client_attach_options_init(
     struct dj_smtp_client_attach_options* _options
 )
 {
+    // defaults only into options that are there
     if (_options)
     {
         _options->secure              = false;
@@ -603,12 +611,14 @@ d_internal_smtp_greet(
 
     d_smtp_capabilities_clear(&_client->capabilities);
 
+    // EHLO's reply names the extensions; HELO's names none
     if (_extended)
     {
         result = d_smtp_capabilities_parse(&_client->capabilities,
                                            &_client->reply);
     }
 
+    // greeted, the client is ready
     if (result == D_SMTP_OK)
     {
         _client->state = D_SMTP_CLIENT_READY;
@@ -868,6 +878,7 @@ d_smtp_client_starttls(
                                           _tls,
                                           _server_name);
 
+    // a failed upgrade leaves no session to go on with
     if (result != D_SMTP_OK)
     {
         _client->state = D_SMTP_CLIENT_QUIT;
@@ -1278,6 +1289,8 @@ d_internal_smtp_auth_xoauth2(
                                               2u);
     }
 
+    // a server that sends its error as a challenge gets the empty reply XOAUTH2
+    // asks for
     if ( (result == D_SMTP_ERROR_REJECTED) &&
          (_client->reply.code == 334u) )
     {
@@ -1325,6 +1338,7 @@ d_internal_smtp_choose(
     const unsigned int usable     = acceptable &
                                     _capabilities->auth;
 
+    // the strongest mechanism both sides allow
     for (size_t i = 0; i < sizeof(PREFERENCE) / sizeof(PREFERENCE[0]); ++i)
     {
         if ((usable & PREFERENCE[i]) != 0u)
@@ -1380,6 +1394,7 @@ d_smtp_client_authenticate(
                                    : D_SMTP_AUTH_NONE;
     enum dj_smtp_error  result    = D_SMTP_ERROR_UNSUPPORTED;
 
+    // the mechanism chosen, each its own exchange
     switch (mechanism)
     {
         case D_SMTP_AUTH_PLAIN:
@@ -1515,6 +1530,7 @@ d_internal_smtp_build_mail(
 
     const bool sized = ((offered & D_SMTP_EXTENSION_SIZE) != 0u);
 
+    // a message larger than SIZE allows is refused unsent
     if ( (sized)                                   &&
          (_client->capabilities.size_limit > 0)    &&
          (_size > _client->capabilities.size_limit) )
@@ -1560,6 +1576,7 @@ d_internal_smtp_build_rcpt(
 {
     const size_t length = (_recipient) ? strlen(_recipient) : 0;
 
+    // an address RFC 5321 accepts, as the session allows
     if (!d_smtp_address_is_valid(_recipient,
                                  length,
                                  _utf8))
@@ -1623,6 +1640,7 @@ d_smtp_client_mail(
                                                                line.length,
                                                                2u);
 
+    // the server took the sender: a transaction is open
     if (result == D_SMTP_OK)
     {
         _client->state    = D_SMTP_CLIENT_MAIL;
@@ -1706,6 +1724,7 @@ d_internal_smtp_check_lines(
 
         run = (ending) ? 0 : run + 1;
 
+        // a line longer than RFC 5321 allows is refused unsent
         if (run > D_INTERNAL_SMTP_DATA_LINE)
         {
             return D_SMTP_ERROR_LINE_TOO_LONG;
@@ -1757,6 +1776,7 @@ d_internal_smtp_final(
     _finals->positive += (positive) ? 1u : 0u;
     _finals->last      = _client->reply.code;
 
+    // the first refusal is kept, for the report
     if (!positive)
     {
         _finals->refused = true;
@@ -1767,6 +1787,7 @@ d_internal_smtp_final(
     if ( (_finals->replies) &&
          (!_finals->marked) )
     {
+        // replies past the record's room are counted, not kept
         if (_finals->next < _finals->capacity)
         {
             d_internal_smtp_entry(&_finals->replies[_finals->next],
@@ -1785,6 +1806,7 @@ d_internal_smtp_final(
            (at < _finals->capacity) );
          ++at)
     {
+        // only entries awaiting a verdict take one
         if (_finals->replies[at].code != D_INTERNAL_SMTP_AWAITED)
         {
             continue;
@@ -1795,6 +1817,7 @@ d_internal_smtp_final(
         _finals->delivered += (positive) ? 1u : 0u;
         _finals->next       = at + 1u;
 
+        // LMTP gives one verdict a recipient; SMTP one for all
         if (each)
         {
             break;
@@ -1831,6 +1854,7 @@ d_internal_smtp_unawaited(
            (at < _finals->capacity) );
          ++at)
     {
+        // an entry still awaiting is cleared: no verdict came
         if (_finals->replies[at].code == D_INTERNAL_SMTP_AWAITED)
         {
             memset(&_finals->replies[at],
@@ -1938,6 +1962,7 @@ d_internal_smtp_body(
     _client->utf8     = false;
     _client->accepted = 0u;
 
+    // one recipient's delivery is the send's success
     if (_finals->positive > 0u)
     {
         return D_SMTP_OK;
@@ -2055,17 +2080,20 @@ d_internal_smtp_record(
     const struct dj_smtp_reply* _reply
 )
 {
+    // no report asked for
     if (!_report)
     {
         return;
     }
 
+    // each recipient's reply, where the caller wants them
     if (_report->recipients)
     {
         _report->recipients[_index].code   = _reply->code;
         _report->recipients[_index].status = _reply->status;
     }
 
+    // a delivery awaited for each recipient accepted
     if (_report->deliveries)
     {
         memset(&_report->deliveries[_index],
@@ -2163,12 +2191,14 @@ d_internal_smtp_open_serial(
                                &_client->reply);
         accepted += (result == D_SMTP_OK) ? 1u : 0u;
 
+        // the last refusal is the cause, should all be refused
         if (result == D_SMTP_ERROR_REJECTED)
         {
             failure = _client->reply;
         }
     }
 
+    // no recipient accepted: the transaction is abandoned
     if (accepted == 0)
     {
         return d_internal_smtp_abandon(_client,
@@ -2205,6 +2235,7 @@ d_internal_smtp_queue(
     const struct dj_smtp_buffer* _line
 )
 {
+    // a full batch goes out before the next line joins it
     if (_line->length >= _batch->capacity - _batch->length)
     {
         const enum dj_smtp_error flushed = d_internal_smtp_send(
@@ -2343,6 +2374,7 @@ d_internal_smtp_read_pipelined(
                                    &_client->reply);
             _tally->accepted += (positive) ? 1u : 0u;
 
+            // a refused recipient, after a sender accepted, is the cause
             if ( (_tally->mail_ok) &&
                  (!positive) )
             {
@@ -2398,6 +2430,7 @@ d_internal_smtp_open_pipelined(
 
     const bool data_ok = (_client->reply.code == 354u);
 
+    // a sender, a recipient and DATA all accepted: the body may go
     if ( (tally.mail_ok)      &&
          (tally.accepted > 0) &&
          (data_ok) )
@@ -2927,11 +2960,13 @@ d_internal_smtp_port(
     const struct dj_smtp_client_options* _options
 )
 {
+    // a port asked for is the port
     if (_options->port != 0)
     {
         return _options->port;
     }
 
+    // implicit TLS: submissions' port
     if (_options->security == D_SMTP_SECURITY_TLS)
     {
         return D_SMTP_PORT_SUBMISSIONS;
@@ -3088,6 +3123,7 @@ d_internal_smtp_settle(
 
     _client->allow_insecure_auth = _options->allow_insecure_auth;
 
+    // the caller's domain for EHLO, when given
     if (_options->helo_domain)
     {
         return d_internal_smtp_set_helo(_client,
@@ -3146,6 +3182,7 @@ d_internal_smtp_establish(
     const bool offered = ((_client->capabilities.extensions &
                            D_SMTP_EXTENSION_STARTTLS) != 0u);
 
+    // STARTTLS when required, or when optional, offered and possible
     if ( (_options->security == D_SMTP_SECURITY_STARTTLS) ||
          ( (_options->security == D_SMTP_SECURITY_STARTTLS_OPTIONAL) &&
            (offered)                                                 &&

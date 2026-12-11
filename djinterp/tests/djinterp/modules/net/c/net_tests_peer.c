@@ -174,11 +174,13 @@ d_tests_net_peer_read(
     struct dj_tests_net_turn* turn  = &peer->turns[peer->current];
     size_t                   count = turn->length - turn->taken;
 
+    // no more than the read has room for
     if (count > _size)
     {
         count = _size;
     }
 
+    // and no more than the peer gives at a time
     if ( (peer->recv_chunk > 0) &&
          (count > peer->recv_chunk) )
     {
@@ -553,6 +555,7 @@ d_tests_net_toy_byte(
     unsigned char _byte
 )
 {
+    // the toy's cipher: letters turn by 13, digits by 5
     if ( (_byte >= 'a') &&
          (_byte <= 'z') )
     {
@@ -615,6 +618,7 @@ d_tests_net_toy_queue(
     size_t                           _size
 )
 {
+    // a full queue takes nothing
     if (_size > (sizeof(_session->out) - _session->out_size))
     {
         return false;

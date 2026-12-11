@@ -62,6 +62,7 @@ d_tests_net_log_rows(
 {
     D_TESTS_NET_LOG_CHECK(_module->count == _count);
 
+    // each row against the table's entry for its code
     for (size_t i = 0u; i < _count; ++i)
     {
         const struct dj_log_code* code = _rows[i].code;

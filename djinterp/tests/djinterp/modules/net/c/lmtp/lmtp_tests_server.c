@@ -42,6 +42,7 @@ d_tests_lmtp_said(
         const size_t length = strlen(_parts[part]);
         bool         found  = false;
 
+        // the parts in order, each found after the one before
         for (; ( (!found) &&
                  (at + length <= _peer->sent) ); ++at)
         {
@@ -78,6 +79,7 @@ d_tests_lmtp_count(
     const size_t length = strlen(_part);
     size_t       count  = 0u;
 
+    // every place the part starts, overlaps included
     for (size_t at = 0u; at + length <= _peer->sent; ++at)
     {
         count += (memcmp(&_peer->output[at],
@@ -118,11 +120,13 @@ d_tests_lmtp_serve(
 
     *_result = D_SMTP_ERROR_STATE;
 
+    // no peer, no session
     if (!peer)
     {
         return NULL;
     }
 
+    // LMTP's defaults, or SMTP's
     if (_lmtp)
     {
         d_lmtp_server_config_init(&config);
@@ -132,6 +136,7 @@ d_tests_lmtp_serve(
         d_smtp_server_config_init(&config);
     }
 
+    // a limit on a message's size only when the test sets one
     if (_limit > 0u)
     {
         config.max_message_size = _limit;
@@ -198,6 +203,7 @@ d_tests_lmtp_server_each(
         &ended);
     bool                           result = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",

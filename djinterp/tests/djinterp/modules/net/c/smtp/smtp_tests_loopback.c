@@ -60,6 +60,7 @@ d_tests_smtp_loopback_teardown
 void
 d_tests_smtp_loopback_teardown(void)
 {
+    // the suite's certificates go with it
     if (g_pki_made)
     {
         d_tests_net_pki_remove(&g_pki);
@@ -373,6 +374,7 @@ d_tests_smtp_loopback(
     struct dj_smtp_client         client  = { .utf8 = false };
     dj_thread_t                  thread   = {0};
 
+    // without TCP there is no loopback; noted as skipped
     if (!d_tcp_available())
     {
         return D_TESTS_NET_ASSERT(true,
@@ -383,6 +385,7 @@ d_tests_smtp_loopback(
 
     d_smtp_server_config_init(&server.config);
 
+    // no server, nothing to talk to
     if (!d_tests_smtp_server_start(&server,
                                    &thread))
     {
@@ -512,6 +515,7 @@ d_tests_smtp_tls_round(
     _server->config.require_auth = true;
     _server->implicit            = (implicit) ? &_contexts[0] : NULL;
 
+    // no server, nothing to talk to
     if (!d_tests_smtp_server_start(_server,
                                    &thread))
     {
@@ -1130,6 +1134,7 @@ d_tests_smtp_connect_failures(
     struct dj_tls_context   tls    = { .engine = NULL };
     bool                   result = true;
 
+    // without TCP there is no connect to fail; noted as skipped
     if (!d_tcp_available())
     {
         return D_TESTS_NET_ASSERT(true,

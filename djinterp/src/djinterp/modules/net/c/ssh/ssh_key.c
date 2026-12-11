@@ -53,6 +53,7 @@ d_ssh_key_type(
     size_t               _capacity
 )
 {
+    // a refusal leaves an empty type, where there is room
     if ( (_type) &&
          (_capacity > 0) )
     {
@@ -114,6 +115,7 @@ d_ssh_fingerprint(
     size_t               _capacity
 )
 {
+    // a refusal leaves an empty fingerprint, where there is room
     if ( (_text) &&
          (_capacity > 0) )
     {
@@ -348,12 +350,14 @@ d_ssh_random(
     size_t _size
 )
 {
+    // a NULL buffer only for nothing
     if ( (!_buffer) &&
          (_size > 0) )
     {
         return D_SSH_ERROR_INVALID_ARGUMENT;
     }
 
+    // nothing asked, so the source is never touched
     if (_size == 0)
     {
         return D_SSH_OK;

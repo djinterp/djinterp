@@ -88,6 +88,7 @@ d_tests_lmtp_client_pipelined(
     enum dj_smtp_error              sent          = D_SMTP_ERROR_STATE;
     bool                            result        = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -101,6 +102,7 @@ d_tests_lmtp_client_pipelined(
                              d_tests_net_peer_connection(peer,
                                                          true));
 
+    // the delivery only once the session is open
     if (step == D_SMTP_OK)
     {
         sent = d_lmtp_client_send(&client,
@@ -186,6 +188,7 @@ d_tests_lmtp_client_refused(
     enum dj_smtp_error              quit        = D_SMTP_ERROR_STATE;
     bool                            result      = true;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -197,6 +200,7 @@ d_tests_lmtp_client_refused(
     two.recipients      = PAIR;
     two.recipient_count = 2u;
 
+    // the delivery only once the session is open
     if (d_tests_lmtp_open(&client,
                           d_tests_net_peer_connection(peer,
                                                       true)) == D_SMTP_OK)
@@ -252,6 +256,7 @@ d_tests_lmtp_client_hang_up(
         "250 2.0.0 <bob@example.com> Saved\r\n");
     enum dj_smtp_error              sent        = D_SMTP_OK;
 
+    // without its peer the test ends here
     if (!D_TESTS_NET_ASSERT( (peer != NULL),
                              TEST,
                              "a scripted peer",
@@ -263,6 +268,7 @@ d_tests_lmtp_client_hang_up(
     envelope.recipients      = PAIR;
     envelope.recipient_count = 2u;
 
+    // the delivery only once the session is open
     if (d_tests_lmtp_open(&client,
                           d_tests_net_peer_connection(peer,
                                                       true)) == D_SMTP_OK)
@@ -315,6 +321,7 @@ d_tests_lmtp_client_no_helo(
     enum dj_smtp_error        fell   = D_SMTP_ERROR_STATE;
     bool                      result = true;
 
+    // without both peers the test ends here
     if (!D_TESTS_NET_ASSERT( ( (lmtp != NULL) &&
                                (esmtp != NULL) ),
                              TEST,
@@ -332,6 +339,7 @@ d_tests_lmtp_client_no_helo(
                                                          true));
     d_smtp_client_init(&smtp);
 
+    // an SMTP client, refused EHLO the same way, for the contrast
     if (d_smtp_client_attach(&smtp,
                              d_tests_net_peer_connection(esmtp,
                                                          true),

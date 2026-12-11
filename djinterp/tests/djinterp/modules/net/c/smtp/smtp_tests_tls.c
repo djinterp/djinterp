@@ -979,6 +979,7 @@ d_tests_smtp_failed_session(
     const struct dj_pack_text host = { D_TESTS_NET_TOY_SERVER_NAME,
                                       strlen(D_TESTS_NET_TOY_SERVER_NAME) };
 
+    // without the world, no session to fail
     if (!d_tests_smtp_world_open(_world,
                                  D_TLS_ROLE_CLIENT,
                                  true))
@@ -1188,6 +1189,7 @@ d_tests_smtp_server_world(
 {
     char sealed[D_TESTS_NET_PEER_TURN_BYTES] = { 0 };
 
+    // what the client says under TLS, sealed as the toy would
     if (_sealed)
     {
         d_tests_net_toy_seal(sealed,

@@ -44,6 +44,7 @@ d_tests_starttls_smtp_request(
 
     smtp->requests += 1;
 
+    // the failure the test asked for, in place of STARTTLS
     if (smtp->request_status != D_STARTTLS_OK)
     {
         return smtp->request_status;
@@ -74,6 +75,7 @@ d_tests_starttls_smtp_reply(
 
     smtp->replies += 1;
 
+    // the failure the test asked for, in place of the reply
     if (smtp->reply_status != D_STARTTLS_OK)
     {
         return smtp->reply_status;
@@ -349,6 +351,7 @@ d_tests_starttls_socket_pair(
     int _sockets[2]
 )
 {
+    // a connected pair: one end the peer's, one the session's
     if (socketpair(AF_UNIX,
                    SOCK_STREAM,
                    0,

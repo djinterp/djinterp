@@ -166,6 +166,8 @@ t_adapter_tls(void)
     o.verify_host = false;
     d_ftps_client_tls_config(&o,
                              &c);
+
+    // without OpenSSL, or a context of it, the adapter goes untested
     if ( (!d_tls_engine_openssl())            ||
          (d_tls_context_init(&ctx,
                              d_tls_engine_openssl(),

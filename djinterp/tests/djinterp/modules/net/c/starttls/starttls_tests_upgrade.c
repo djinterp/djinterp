@@ -98,6 +98,7 @@ d_tests_starttls_negotiation(
     };
     struct dj_tests_starttls_fixture fixture = { .peer = NULL };
 
+    // a client that asks, hears `_reply`, and handshakes with the toy
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_CLIENT,
                                         _policy))      &&
@@ -892,6 +893,7 @@ d_tests_starttls_leftover_case(
                    ( (_case->extra) &&
                      (_case->together) ) ? _case->extra : "");
 
+    // the go-ahead, with the leftover beside it or after it
     if ( (d_tests_starttls_fixture_open(&fixture,
                                         D_STARTTLS_ROLE_CLIENT,
                                         D_STARTTLS_POLICY_REQUIRED)) &&
@@ -913,6 +915,7 @@ d_tests_starttls_leftover_case(
             d_tests_net_peer_connection(fixture.peer,
                                         _case->countable);
 
+        // negotiated only over a session made
         if (d_starttls_init(&session,
                             &fixture.options,
                             fixture.connection) == D_STARTTLS_OK)
@@ -964,6 +967,7 @@ d_tests_starttls_injection_client(
     size_t                                 discarded  = 0;
     bool                                   result     = true;
 
+    // each way of leaving bytes behind the go-ahead
     for (size_t i = 0; i < 5; ++i)
     {
         status[i] = d_tests_starttls_leftover_case(&cases[i],
@@ -1215,6 +1219,7 @@ d_tests_starttls_failing(
         }
     }
 
+    // a failure must leave the session failed, and in its first epoch
     if ( (status != D_STARTTLS_OK) &&
          ( (d_starttls_get_state(&session) != D_STARTTLS_STATE_FAILED) ||
            (d_starttls_epoch(&session) != 0) ) )
@@ -1503,6 +1508,7 @@ d_tests_starttls_upgrade_disabled(
     bool                      refused = false;
     bool                      result  = true;
 
+    // a plaintext session, which an upgrade's misuse must not disturb
     if ( (peer) &&
          (d_tests_starttls_plain(&session,
                                  peer,

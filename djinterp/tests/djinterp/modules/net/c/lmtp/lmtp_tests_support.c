@@ -67,6 +67,7 @@ d_tests_lmtp_open(
                                                      _connection,
                                                      NULL);
 
+    // the greeting is read only on a connection made
     if (result == D_SMTP_OK)
     {
         result = d_smtp_client_greeting(&_client->smtp);
@@ -160,6 +161,7 @@ d_tests_lmtp_on_deliver(
 
     (void)_session;
 
+    // past the record's room a delivery is only counted
     if (at < D_TESTS_LMTP_MAILBOXES)
     {
         boxes->index[at] = _index;

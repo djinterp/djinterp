@@ -112,6 +112,7 @@ d_tests_net_pki_key(void)
     EVP_PKEY_CTX* context = EVP_PKEY_CTX_new_id(EVP_PKEY_EC,
                                                 NULL);
 
+    // a P-256 key, in OpenSSL's steps; any can fail
     if ( (!context)                           ||
          (EVP_PKEY_keygen_init(context) <= 0) ||
          (EVP_PKEY_CTX_set_ec_paramgen_curve_nid(context,
@@ -629,6 +630,7 @@ d_tests_net_pki_directory(
 
         descriptor = d_file_temp_create(_out);
 
+        // the name taken as a file, so no other run takes it
         if (descriptor < 0)
         {
             return false;
@@ -636,6 +638,7 @@ d_tests_net_pki_directory(
 
         (void)d_file_close_fd(descriptor);
 
+        // then given up, for the directory to have it
         if (d_file_remove(_out) != 0)
         {
             return false;
@@ -647,6 +650,7 @@ d_tests_net_pki_directory(
             return true;
         }
 
+        // only another run's directory, taken in between, is tried again
         if (errno != EEXIST)
         {
             return false;

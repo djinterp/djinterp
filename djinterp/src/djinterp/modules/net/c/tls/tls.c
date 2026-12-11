@@ -116,6 +116,7 @@ d_internal_tls_strip_dot(
     struct dj_pack_text _host
 )
 {
+    // a fully qualified name's root dot is no part of the name
     if ( (_host.length > 0) &&
          (_host.data[_host.length - 1] == '.') )
     {
@@ -144,6 +145,7 @@ d_internal_tls_find(
 {
     const size_t length = strlen(_needle);
 
+    // a needle longer than the text is nowhere in it
     if (length > _text.length)
     {
         return _text.length;
@@ -252,6 +254,7 @@ d_internal_tls_put(
     size_t      _length
 )
 {
+    // nothing to copy is no copy
     if (_length > 0)
     {
         memcpy(_out + *_pos,
@@ -277,6 +280,7 @@ d_tls_error_name(
     enum dj_tls_error _error
 )
 {
+    // each error's own name
     switch (_error)
     {
         case D_TLS_OK:                     return "OK";
@@ -339,6 +343,7 @@ d_tls_error_to_net(
     enum dj_tls_error _error
 )
 {
+    // each TLS error to the net error that means the same
     switch (_error)
     {
         case D_TLS_OK:
@@ -518,6 +523,7 @@ d_tls_version_name(
     enum dj_tls_version _version
 )
 {
+    // each version's protocol name
     switch (_version)
     {
         case D_TLS_VERSION_SSL3:   return "SSLv3";
@@ -745,6 +751,7 @@ d_tls_alert_error(
 {
     const struct dj_internal_tls_alert_entry* entry = NULL;
 
+    // no alert, no failure
     if (_alert == D_TLS_ALERT_NONE)
     {
         return D_TLS_OK;
@@ -803,6 +810,7 @@ d_internal_tls_flags_known(void)
 {
     uint32_t known = 0;
 
+    // every flag this version knows
     for (size_t i = 0; i < D_INTERNAL_TLS_FLAG_COUNT; ++i)
     {
         known |= d_internal_tls_flags[i].flag;
@@ -870,6 +878,7 @@ d_internal_tls_verify_measure(
     {
         if ((_flags & d_internal_tls_flags[i].flag) != 0)
         {
+            // a separator before each name but the first
             if (size > 0)
             {
                 size += 2;
@@ -898,6 +907,7 @@ d_internal_tls_verify_write(
 {
     size_t pos = 0;
 
+    // no flag set reads as none
     if (_flags == 0)
     {
         d_internal_tls_put(_out,
@@ -1045,6 +1055,7 @@ d_internal_tls_label_count(
 
     for (size_t i = 0; i < _name.length; ++i)
     {
+        // each dot ends a label
         if (_name.data[i] == '.')
         {
             ++count;
@@ -1090,6 +1101,7 @@ d_internal_tls_ipv4_parse(
             ++pos;
         }
 
+        // a field of digits, at most 255, with no leading zero
         if ( (pos == start)          ||
              (value > 255u)          ||
              ( (pos - start > 1) &&
@@ -1103,6 +1115,7 @@ d_internal_tls_ipv4_parse(
         // fields are joined by single dots
         if (field < 3)
         {
+            // a dot between fields
             if ( (pos >= _length) ||
                  (_text[pos] != '.') )
             {
@@ -1166,6 +1179,7 @@ d_internal_tls_ipv6_group(
     {
         uint8_t quad[4] = { 0 };
 
+        // an IPv4 tail only in the last two groups' place
         if ( (_ip->count > 6) ||
              (!d_internal_tls_ipv4_parse(_ip->text + start,
                                          _ip->length - start,
@@ -1209,6 +1223,7 @@ d_internal_tls_ipv6_separator(
     struct dj_internal_tls_ipv6_text* _ip
 )
 {
+    // groups are joined by colons
     if (_ip->text[_ip->pos] != ':')
     {
         return false;
@@ -1216,6 +1231,7 @@ d_internal_tls_ipv6_separator(
 
     ++_ip->pos;
 
+    // an address may not end on a colon
     if (_ip->pos == _ip->length)
     {
         return false;
@@ -1224,6 +1240,7 @@ d_internal_tls_ipv6_separator(
     // a second colon is the gap, which may stand only once
     if (_ip->text[_ip->pos] == ':')
     {
+        // only one :: in an address
         if (_ip->has_gap)
         {
             return false;
@@ -1254,6 +1271,7 @@ d_internal_tls_ipv6_store(
     uint8_t                           _out[16]
 )
 {
+    // eight groups, or fewer with a gap for the rest
     if ( ( (!_ip->has_gap) &&
            (_ip->count != 8) ) ||
          ( (_ip->has_gap) &&
@@ -1368,6 +1386,7 @@ d_internal_tls_peer_name_matches(
     bool                           _host_is_ip
 )
 {
+    // an address literal matches IP names alone
     if (_host_is_ip)
     {
         return ( (_name->kind == D_TLS_NAME_IP) &&
@@ -1404,6 +1423,7 @@ d_tls_hostname_is_valid(
 
     host = d_internal_tls_strip_dot(_host);
 
+    // no name, or one past DNS's length
     if ( (host.length == 0) ||
          (host.length > D_TLS_HOSTNAME_MAX) )
     {
@@ -1424,6 +1444,7 @@ d_tls_hostname_is_valid(
             continue;
         }
 
+        // a label of 1 to 63 characters, no hyphen at either end
         if ( (i == start)                    ||
              (i - start > D_TLS_LABEL_MAX)   ||
              (host.data[start] == '-')       ||
@@ -1495,6 +1516,7 @@ d_tls_ip_parse(
                                               _text.length,
                                               address);
 
+    // neither form of address
     if (!parsed)
     {
         return D_TLS_ERROR_MALFORMED;
@@ -1593,6 +1615,7 @@ d_tls_hostname_match(
                                                         host.length);
         size_t             skip   = 0;
 
+        // a wildcard needs a dotted host, under a suffix of two labels
         if ( (dot == NULL)                            ||
              (!d_internal_tls_name_ok(suffix))        ||
              (d_internal_tls_label_count(suffix) < 2) )
@@ -1707,6 +1730,7 @@ d_tls_alpn_is_valid(
     {
         const size_t length = data[offset];
 
+        // a protocol's length within the list, and never zero
         if ( (length == 0) ||
              (length > _list.size - offset - 1) )
         {
@@ -1802,6 +1826,7 @@ d_tls_alpn_encode(
 
         size += 1 + _protocols[i].length;
 
+        // the whole list within ALPN's limit
         if (size > D_TLS_ALPN_LIST_MAX)
         {
             return D_TLS_ERROR_MALFORMED;
@@ -2042,6 +2067,7 @@ d_tls_sniff(
 
     length = (uint16_t)((data[3] << 8) | data[4]);
 
+    // a record's length TLS allows
     if ( (length == 0) ||
          (length > D_TLS_RECORD_CIPHERTEXT_MAX) )
     {
@@ -2083,6 +2109,7 @@ d_internal_tls_pem_label_ok(
         const bool separator = ( (c == '-') ||
                                  (c == ' ') );
 
+        // a label of printable ASCII
         if ( (c < 0x20) ||
              (c > 0x7E) )
         {
@@ -2212,6 +2239,7 @@ d_tls_pem_next(
                                 *_offset,
                                 "-----BEGIN ");
 
+    // no BEGIN line: no more blocks
     if (begin == _text.length)
     {
         *_offset = _text.length;
@@ -2242,6 +2270,7 @@ d_tls_pem_next(
                                         body_start,
                                         label);
 
+    // a block without its END line is no block
     if (end == _text.length)
     {
         *_offset = _text.length;
@@ -2567,11 +2596,13 @@ d_internal_tls_cipher_ok(
     const char* _ciphers
 )
 {
+    // no list: the engine's defaults
     if (_ciphers == NULL)
     {
         return true;
     }
 
+    // an empty list would allow nothing
     if (_ciphers[0] == '\0')
     {
         return false;
@@ -3298,6 +3329,7 @@ d_internal_tls_capture(
 
     fresh.cipher[D_TLS_CIPHER_NAME_MAX - 1] = '\0';
 
+    // a protocol name the engine overran is dropped
     if (fresh.alpn_length > D_TLS_ALPN_PROTOCOL_MAX)
     {
         fresh.alpn_length = 0;
@@ -3309,6 +3341,7 @@ d_internal_tls_capture(
            _session->info.fingerprint,
            sizeof(fresh.fingerprint));
 
+    // a verdict, once the peer has been checked
     if (_session->checked)
     {
         fresh.verify = _session->info.verify;
@@ -3408,12 +3441,14 @@ d_internal_tls_flush(
                                    sizeof(_session->stage),
                                    &moved);
 
+            // an engine that fails to drain, or overfills, is broken
             if ( (status != D_TLS_OK) ||
                  (moved > sizeof(_session->stage)) )
             {
                 return D_TLS_ERROR_BACKEND;
             }
 
+            // nothing staged and nothing to stage
             if (moved == 0)
             {
                 return D_TLS_OK;
@@ -3476,6 +3511,7 @@ d_internal_tls_sniff_input(
 {
     size_t take = D_TLS_RECORD_HEADER_SIZE - _session->sniff_length;
 
+    // no more than the record's header needs
     if (take > _size)
     {
         take = _size;
@@ -3556,6 +3592,7 @@ d_internal_tls_pull(
 
     _session->bytes_in += count;
 
+    // the first bytes are sniffed for a TLS record
     if (!_session->sniffed)
     {
         status = d_internal_tls_sniff_input(_session,
@@ -3625,11 +3662,13 @@ d_internal_tls_io_failure(
     enum dj_tls_error      _status
 )
 {
+    // a transport that would block keeps the session as it is
     if (_status == D_TLS_ERROR_WOULD_BLOCK)
     {
         return _status;
     }
 
+    // the transport ending under TLS is a truncation
     if (_status == D_TLS_ERROR_CLOSED)
     {
         return d_internal_tls_fail(_session,
@@ -3757,6 +3796,7 @@ d_internal_tls_peer_present(
     struct dj_pack_bytes        der     = { NULL, 0 };
     bool                       present = false;
 
+    // an engine that cannot show the certificate: its verdict decides
     if (engine->peer_certificate == NULL)
     {
         return ((info->verify & D_TLS_VERIFY_FLAG_NO_CERTIFICATE) == 0);
@@ -4066,6 +4106,7 @@ d_internal_tls_read(
 
         if (status == D_TLS_OK)
         {
+            // a read must give something, and no more than asked
             if ( (count == 0) ||
                  (count > _capacity) )
             {
@@ -4092,6 +4133,7 @@ d_internal_tls_read(
             _session->received_close = true;
             _session->want           = D_TLS_WANT_NOTHING;
 
+            // both close_notify sent and received: closed
             if (_session->sent_close)
             {
                 _session->state = D_TLS_STATE_CLOSED;
@@ -4100,6 +4142,7 @@ d_internal_tls_read(
             return status;
         }
 
+        // anything but a want for input is the engine's failure
         if (status != D_TLS_ERROR_WANT_READ)
         {
             return d_internal_tls_fail_engine(_session,
@@ -4471,6 +4514,7 @@ d_tls_session_read(
         return _session->failure;
     }
 
+    // after the peer's close_notify, only the end
     if (_session->received_close)
     {
         return D_TLS_ERROR_CLOSED;
@@ -4708,6 +4752,7 @@ d_tls_session_shutdown(
 
     status = d_internal_tls_flush(_session);
 
+    // a peer that has closed may have gone: our close_notify need not reach it
     if ( (status == D_TLS_ERROR_CLOSED) &&
          (_session->received_close) )
     {

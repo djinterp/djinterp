@@ -108,6 +108,7 @@ toy_queue(
     unsigned char                     _minor
 )
 {
+    // a record the output has no room for is refused whole
     if (_s->out_len + 5 + _n > sizeof _s->out)
     {
         return 0;
@@ -146,12 +147,15 @@ toy_peek(
     size_t*                           _n
 )
 {
+    // not even a record's header yet
     if (_s->in_len < 5)
     {
         return 0;
     }
 
     const size_t len = ((size_t)_s->in[3] << 8) | _s->in[4];
+
+    // nor all of its body
     if (_s->in_len < 5 + len)
     {
         return 0;
@@ -262,6 +266,8 @@ toy_session_create(
 
     s->ctx    = _ctx;
     s->server = s->ctx->server;
+
+    // the name a client checks, kept to find its cached session
     if (_host)
     {
         snprintf(s->host,
@@ -309,6 +315,8 @@ toy_feed(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
+
+    // input past the buffer is refused
     if (s->in_len + _n > sizeof s->in)
     {
         return D_TLS_ERROR_OUT_OF_MEMORY;
@@ -373,13 +381,17 @@ toy_handshake(
     unsigned char                    t  = 0;
     const unsigned char*             p  = NULL;
     size_t                           n  = 0;
+
+    // a finished handshake is done again as nothing
     if (s->state == 2)
     {
         return D_TLS_OK;
     }
 
+    // the client's side: hello out, then the server's awaited
     if (!s->server)
     {
+        // its hello offers the session cached for this host, if any
         if (s->state == 0)
         {
             uint32_t      id   = ( (s->ctx->cache)     &&
@@ -405,6 +417,7 @@ toy_handshake(
             return D_TLS_ERROR_WANT_READ;
         }
 
+        // the server's hello not here yet
         if (!toy_peek(s,
                       &t,
                       &p,
@@ -413,6 +426,7 @@ toy_handshake(
             return D_TLS_ERROR_WANT_READ;
         }
 
+        // anything but the server's hello breaks the handshake
         if ( (t != 22)     ||
              (n != 6)      ||
              (p[0] != 'S') ||
@@ -425,6 +439,8 @@ toy_handshake(
         s->resumed = ( (s->offered)          &&
                        (s->offered == s->id) );
         toy_pop(s);
+
+        // a caching context remembers this host's session
         if (s->ctx->cache)
         {
             snprintf(s->ctx->cached_host,
@@ -439,6 +455,7 @@ toy_handshake(
         return D_TLS_OK;
     }
 
+    // the server's side: the client's hello not here yet
     if (!toy_peek(s,
                   &t,
                   &p,
@@ -447,6 +464,7 @@ toy_handshake(
         return D_TLS_ERROR_WANT_READ;
     }
 
+    // anything but the client's hello breaks the handshake
     if ( (t != 22)     ||
          (n != 6)      ||
          (p[0] != 'C') ||
@@ -458,6 +476,8 @@ toy_handshake(
     const uint32_t offered = be32(p + 2);
     int            known   = 0;
     toy_pop(s);
+
+    // whether the offered session is one this context issued
     for (size_t i = 0; i < s->ctx->issued_n; i++)
     {
         known |= (s->ctx->issued[i] == offered);
@@ -466,6 +486,8 @@ toy_handshake(
     s->resumed = ( (offered) &&
                    (known) );
     s->id      = s->resumed ? offered : ++s->ctx->next_id;
+
+    // a fresh session is issued, while the record has room
     if ( (!s->resumed)            &&
          (s->ctx->issued_n < 256) )
     {
@@ -513,8 +535,11 @@ toy_read(
     const unsigned char*             p  = NULL;
     size_t                           n  = 0;
     *_out = 0;
+
+    // record by record, until data or the end
     for (;;)
     {
+        // after the peer's close_notify, only the end
         if (s->peer_closed)
         {
             return D_TLS_ERROR_CLOSED;
@@ -528,6 +553,7 @@ toy_read(
             return D_TLS_ERROR_WANT_READ;
         }
 
+        // application data: as much as the caller has room for
         if (t == 23)
         {
             size_t k = n - s->app_off;
@@ -540,11 +566,14 @@ toy_read(
                    p + s->app_off,
                    k);
             s->app_off += k;
+
+            // a record read through is dropped
             if (s->app_off == n)
             {
                 toy_pop(s);
             }
 
+            // an empty record gives nothing; read on
             if (k)
             {
                 *_out = k;
@@ -555,6 +584,7 @@ toy_read(
             continue;
         }
 
+        // an alert is the peer's close_notify
         if (t == 21)
         {
             toy_pop(s);
@@ -563,6 +593,7 @@ toy_read(
             return D_TLS_ERROR_CLOSED;
         }
 
+        // a stray handshake record is passed over
         if (t == 22)
         {
             toy_pop(s);
@@ -594,6 +625,8 @@ toy_write(
 {
     struct dj_tests_ftps_toy_session* s = _v;
     const size_t                      k = _n > 16384 ? 16384 : _n;
+
+    // no room for the record: the caller must wait
     if (!toy_queue(s,
                    23,
                    _d,
@@ -622,6 +655,8 @@ toy_close(
 {
     struct dj_tests_ftps_toy_session* s    = _v;
     unsigned char                    a[2] = { 1, 0 };
+
+    // close_notify goes once
     if (!s->sent_close)
     {
         toy_queue(s,
@@ -649,6 +684,8 @@ toy_describe(
 )
 {
     struct dj_tests_ftps_toy_session* s = _v;
+
+    // no facts before the handshake is done
     if (s->state != 2)
     {
         return;
@@ -790,6 +827,8 @@ sc_tread(
                                                       _b,
                                                       _cap);
     *_n                       = r.count;
+
+    // the link's failure, whatever it was, is TLS's transport's
     if (r.error != D_NET_OK)
     {
         return D_TLS_ERROR_TRANSPORT;
@@ -817,6 +856,7 @@ sc_read(
     size_t*                          _n
 )
 {
+    // under TLS once secured; plain TCP before
     if (_c->secured)
     {
         return d_tls_session_read(&_c->tls,
@@ -848,6 +888,8 @@ sc_write(
 )
 {
     size_t w = 0;
+
+    // under TLS once secured; plain TCP before
     if (_c->secured)
     {
         return d_tls_session_write_all(&_c->tls,
@@ -898,11 +940,15 @@ sc_line(
 )
 {
     size_t len = 0;
+
+    // a line at a time, refilling the buffer as it runs dry
     for (;;)
     {
         while (_c->start < _c->end)
         {
             const char ch = _c->buf[_c->start++];
+
+            // a line ends at LF, a CR before it dropped
             if (ch == '\n')
             {
                 if ( (len)                    &&
@@ -916,6 +962,7 @@ sc_line(
                 return 1;
             }
 
+            // what will not fit is dropped; the line still ends
             if (len + 1 < _cap)
             {
                 _line[len++] = ch;
@@ -923,6 +970,8 @@ sc_line(
         }
 
         size_t n = 0;
+
+        // the end, or a failure, before the line ended
         if (sc_read(_c,
                     _c->buf,
                     sizeof _c->buf,
@@ -959,6 +1008,7 @@ sc_secure(
         return 0;
     }
 
+    // a failed handshake leaves the connection plain
     if (d_tls_session_handshake(&_c->tls) != D_TLS_OK)
     {
         d_tls_session_destroy(&_c->tls);
@@ -985,8 +1035,10 @@ sc_close(
     int                              _orderly
 )
 {
+    // a secured connection ends its TLS first
     if (_c->secured)
     {
+        // with close_notify, unless the test truncates it
         if (_orderly)
         {
             (void)d_tls_session_shutdown(&_c->tls);
@@ -1028,6 +1080,8 @@ srv_data(
            0,
            sizeof *_d);
     d_tcp_connection_init(&_d->tcp);
+
+    // active mode: the server connects to the client's port
     if (_target->family != D_FTP_FAMILY_NONE)
     {
         struct dj_net_endpoint e = { 0 };
@@ -1051,11 +1105,13 @@ srv_data(
         d_tcp_listener_close(_pl);
     }
 
+    // no data connection: 425
     if (!ok)
     {
         return 0;
     }
 
+    // PROT C: the data stays plain
     if (_prot != 'P')
     {
         _s->data_plain++;
@@ -1075,6 +1131,8 @@ srv_data(
     struct dj_tls_info info = { 0 };
     d_tls_session_info(&_d->tls,
                        &info);
+
+    // how many data sessions resumed the control's, and how many did not
     if (info.resumed)
     {
         _s->data_resumed++;
@@ -1084,6 +1142,7 @@ srv_data(
         _s->data_fresh++;
     }
 
+    // a server that requires reuse refuses a fresh session: 522
     if ( (_s->cfg.require_reuse) &&
          (!info.resumed) )
     {
@@ -1194,6 +1253,8 @@ srv_receive_file(
     size_t           n   = 0;
     enum dj_tls_error st = D_TLS_OK;
     _s->stored_len = 0;
+
+    // the upload, until its end
     while ((st = sc_read(_d,
                          b,
                          sizeof b,
@@ -1260,6 +1321,8 @@ srv_main(
            sizeof ctl);
     d_tcp_connection_init(&ctl.tcp);
     d_tcp_listener_init(&pl);
+
+    // no client came
     if (d_tcp_accept(&s->listener,
                      &ctl.tcp) != D_NET_OK)
     {
@@ -1278,6 +1341,8 @@ srv_main(
 
     sc_say(&ctl,
            "220 Test FTPS server ready\r\n");
+
+    // one command at a time, until the client goes
     while (sc_line(&ctl,
                    line,
                    sizeof line))
