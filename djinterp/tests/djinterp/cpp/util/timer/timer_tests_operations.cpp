@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "timer_tests.hpp"
+#include "./timer_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -20,8 +19,10 @@ tests_timer_start
   Tests the following:
   - start() on a fresh timer sets it running
   - elapsed() then tracks time advancing past the captured start point
+
 */
-bool tests_timer_start()
+bool
+tests_timer_start()
 {
     reset_clock();
 
@@ -45,8 +46,10 @@ tests_timer_start_while_running
   Tests the following:
   - after start, advance, start again, advance, elapsed() reflects one
     continuous interval (20 ms), proving the second start was a no-op
+
 */
-bool tests_timer_start_while_running()
+bool
+tests_timer_start_while_running()
 {
     reset_clock();
 
@@ -72,8 +75,10 @@ tests_timer_start_when_expired
   - after reaching the limit the timer is expired and not running
   - start() hits the expired guard and leaves the timer stopped
   - elapsed() is unchanged by the ignored start and a later clock advance
+
 */
-bool tests_timer_start_when_expired()
+bool
+tests_timer_start_when_expired()
 {
     reset_clock();
 
@@ -104,8 +109,10 @@ tests_timer_start_when_born_expired
   Tests the following:
   - start() on a zero-max timer is blocked by the expired guard
   - the timer never runs and accrues no elapsed time
+
 */
-bool tests_timer_start_when_born_expired()
+bool
+tests_timer_start_when_born_expired()
 {
     reset_clock();
 
@@ -127,8 +134,10 @@ tests_timer_stop
   - stop() after a running interval clears the running flag
   - the interval is accumulated into elapsed()
   - advancing the clock after stop does not change elapsed()
+
 */
-bool tests_timer_stop()
+bool
+tests_timer_stop()
 {
     reset_clock();
 
@@ -155,8 +164,10 @@ tests_timer_stop_when_not_running
   Tests the following:
   - stop() on a never-started timer is a no-op
   - the timer stays stopped with zero elapsed
+
 */
-bool tests_timer_stop_when_not_running()
+bool
+tests_timer_stop_when_not_running()
 {
     reset_clock();
 
@@ -176,8 +187,10 @@ tests_timer_accumulate_cycles
   Verifies that successive start/stop cycles accumulate.
   Tests the following:
   - two separate run intervals (10 ms then 15 ms) sum in elapsed() (25 ms)
+
 */
-bool tests_timer_accumulate_cycles()
+bool
+tests_timer_accumulate_cycles()
 {
     reset_clock();
 
@@ -202,8 +215,10 @@ tests_timer_exclude_stopped_intervals
   Tests the following:
   - a large clock advance between stop and the next start is excluded
   - only the two running intervals (10 ms + 5 ms) appear in elapsed()
+
 */
-bool tests_timer_exclude_stopped_intervals()
+bool
+tests_timer_exclude_stopped_intervals()
 {
     reset_clock();
 
@@ -231,8 +246,10 @@ tests_timer_reset_while_running
   Tests the following:
   - reset() clears both the running flag and accumulated time
   - the timer is usable again afterward and measures fresh intervals
+
 */
-bool tests_timer_reset_while_running()
+bool
+tests_timer_reset_while_running()
 {
     reset_clock();
 
@@ -262,8 +279,10 @@ tests_timer_reset_while_stopped
   Tests the following:
   - accumulated time is cleared to zero
   - the timer remains stopped
+
 */
-bool tests_timer_reset_while_stopped()
+bool
+tests_timer_reset_while_stopped()
 {
     reset_clock();
 
@@ -289,8 +308,10 @@ tests_timer_reset_preserves_children
   Tests the following:
   - a child with accumulated time keeps it after the parent is reset
   - the parent's child count is unchanged
+
 */
-bool tests_timer_reset_preserves_children()
+bool
+tests_timer_reset_preserves_children()
 {
     reset_clock();
 
@@ -318,8 +339,10 @@ tests_timer_reset_all_recurses
   Tests the following:
   - a root/child/grandchild tree each accumulate time
   - reset_all() clears elapsed() at every level (the recursion loop runs)
+
 */
-bool tests_timer_reset_all_recurses()
+bool
+tests_timer_reset_all_recurses()
 {
     reset_clock();
 
@@ -361,8 +384,10 @@ tests_timer_reset_all_leaf
   Tests the following:
   - accumulated time is cleared and the timer is stopped
   - the timer still has no children
+
 */
-bool tests_timer_reset_all_leaf()
+bool
+tests_timer_reset_all_leaf()
 {
     reset_clock();
 
@@ -388,8 +413,10 @@ tests_timer_reset_all_preserves_observed
   Tests the following:
   - an observed external timer keeps its accumulated time after reset_all()
   - the observed-count is unchanged and the view still reflects the external
+
 */
-bool tests_timer_reset_all_preserves_observed()
+bool
+tests_timer_reset_all_preserves_observed()
 {
     reset_clock();
 

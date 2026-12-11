@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "timer_tests.hpp"
+#include "./timer_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -20,8 +19,10 @@ tests_timer_elapsed_running
   Tests the following:
   - elapsed() reflects time since start while running
   - it grows as the clock advances without an intervening stop
+
 */
-bool tests_timer_elapsed_running()
+bool
+tests_timer_elapsed_running()
 {
     reset_clock();
 
@@ -44,8 +45,10 @@ tests_timer_elapsed_stopped
   Verifies elapsed() while stopped returns only accumulated time.
   Tests the following:
   - after a stop, elapsed() equals the accumulated interval
+
 */
-bool tests_timer_elapsed_stopped()
+bool
+tests_timer_elapsed_stopped()
 {
     reset_clock();
 
@@ -65,8 +68,10 @@ tests_timer_elapsed_running_with_accumulation
   Verifies elapsed() combines prior accumulation with the live interval.
   Tests the following:
   - a stopped interval (10 ms) plus a live interval (7 ms) yields 17 ms
+
 */
-bool tests_timer_elapsed_running_with_accumulation()
+bool
+tests_timer_elapsed_running_with_accumulation()
 {
     reset_clock();
 
@@ -91,8 +96,10 @@ tests_timer_max_value
   Tests the following:
   - a bounded timer returns its configured maximum
   - an unbounded timer returns zero
+
 */
-bool tests_timer_max_value()
+bool
+tests_timer_max_value()
 {
     reset_clock();
 
@@ -111,8 +118,10 @@ tests_timer_has_max_flag
   Tests the following:
   - a bounded timer reports true
   - an unbounded timer reports false
+
 */
-bool tests_timer_has_max_flag()
+bool
+tests_timer_has_max_flag()
 {
     reset_clock();
 
@@ -130,8 +139,10 @@ tests_timer_running_flag
   Verifies running() tracks start/stop transitions.
   Tests the following:
   - false initially, true after start, false again after stop
+
 */
-bool tests_timer_running_flag()
+bool
+tests_timer_running_flag()
 {
     reset_clock();
 
@@ -155,8 +166,10 @@ tests_timer_expired_without_max
   Verifies the no-maximum branch of expired().
   Tests the following:
   - with no maximum, expired() is false even after a long interval
+
 */
-bool tests_timer_expired_without_max()
+bool
+tests_timer_expired_without_max()
 {
     reset_clock();
 
@@ -176,8 +189,10 @@ tests_timer_expired_below_limit
   Verifies expired() below the limit.
   Tests the following:
   - elapsed strictly under the maximum is not expired
+
 */
-bool tests_timer_expired_below_limit()
+bool
+tests_timer_expired_below_limit()
 {
     reset_clock();
 
@@ -196,8 +211,10 @@ tests_timer_expired_at_limit
   Verifies the boundary case of expired() at exactly the limit.
   Tests the following:
   - elapsed equal to the maximum is expired (the comparison is >=)
+
 */
-bool tests_timer_expired_at_limit()
+bool
+tests_timer_expired_at_limit()
 {
     reset_clock();
 
@@ -217,8 +234,10 @@ tests_timer_expired_above_limit
   Verifies expired() past the limit.
   Tests the following:
   - elapsed beyond the maximum is expired
+
 */
-bool tests_timer_expired_above_limit()
+bool
+tests_timer_expired_above_limit()
 {
     reset_clock();
 
@@ -238,8 +257,10 @@ tests_timer_expired_live
   Tests the following:
   - a running timer past its limit reports running() true and expired() true
   - remaining() is zero in that state
+
 */
-bool tests_timer_expired_live()
+bool
+tests_timer_expired_live()
 {
     reset_clock();
 
@@ -261,8 +282,10 @@ tests_timer_remaining_without_max
   Verifies the no-maximum branch of remaining().
   Tests the following:
   - without a maximum, remaining() is defined to be zero
+
 */
-bool tests_timer_remaining_without_max()
+bool
+tests_timer_remaining_without_max()
 {
     reset_clock();
 
@@ -282,8 +305,10 @@ tests_timer_remaining_before_start
   Verifies remaining() before any time elapses.
   Tests the following:
   - remaining() equals the full maximum when nothing has elapsed
+
 */
-bool tests_timer_remaining_before_start()
+bool
+tests_timer_remaining_before_start()
 {
     reset_clock();
 
@@ -300,8 +325,10 @@ tests_timer_remaining_partial
   Verifies remaining() with a partial interval elapsed.
   Tests the following:
   - remaining() equals maximum minus elapsed (70 ms of a 100 ms limit)
+
 */
-bool tests_timer_remaining_partial()
+bool
+tests_timer_remaining_partial()
 {
     reset_clock();
 
@@ -321,8 +348,10 @@ tests_timer_remaining_at_limit
   Tests the following:
   - at elapsed == maximum, remaining() is zero via (max - elapsed == 0),
     not via the negative-clamp branch
+
 */
-bool tests_timer_remaining_at_limit()
+bool
+tests_timer_remaining_at_limit()
 {
     reset_clock();
 
@@ -342,8 +371,10 @@ tests_timer_remaining_past_limit
   Verifies the negative-clamp branch of remaining().
   Tests the following:
   - when elapsed exceeds maximum, the negative difference is clamped to zero
+
 */
-bool tests_timer_remaining_past_limit()
+bool
+tests_timer_remaining_past_limit()
 {
     reset_clock();
 
@@ -366,8 +397,10 @@ tests_timer_const_accessors
   - elapsed/max/has_max/running/expired/remaining read correctly when const
   - child_count/observed_count read correctly when const
   - the const child() overload and observed() return the expected values
+
 */
-bool tests_timer_const_accessors()
+bool
+tests_timer_const_accessors()
 {
     reset_clock();
 
@@ -408,8 +441,10 @@ tests_timer_offset_independence
   Tests the following:
   - starting from a large absolute clock baseline, a 10 ms interval still
     reports as 10 ms elapsed
+
 */
-bool tests_timer_offset_independence()
+bool
+tests_timer_offset_independence()
 {
     reset_clock();
 

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer_event.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 #define DJINTERP_UTIL_TIMER_EVENT_HPP 1
 
 // the floor, for now: below C++17 this file is empty
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 

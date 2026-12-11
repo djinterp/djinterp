@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "timer_tests.hpp"
+#include "./timer_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -20,8 +19,10 @@ tests_timer_observe
   Tests the following:
   - the observed count increments
   - observed(0) returns the address of the registered external timer
+
 */
-bool tests_timer_observe()
+bool
+tests_timer_observe()
 {
     reset_clock();
 
@@ -44,8 +45,10 @@ tests_timer_observe_multiple
   Tests the following:
   - the observed count reflects both registrations
   - each index returns the matching external timer's address
+
 */
-bool tests_timer_observe_multiple()
+bool
+tests_timer_observe_multiple()
 {
     reset_clock();
 
@@ -70,8 +73,10 @@ tests_timer_observed_out_of_range
   - observed(0) on an empty list returns nullptr
   - after one registration, the in-range index returns the pointer and the
     first past-the-end index returns nullptr
+
 */
-bool tests_timer_observed_out_of_range()
+bool
+tests_timer_observed_out_of_range()
 {
     reset_clock();
 
@@ -96,8 +101,10 @@ tests_timer_observed_live_view
   Tests the following:
   - driving the external timer is visible through observed(0)
   - both elapsed() and remaining() read through the view reflect its state
+
 */
-bool tests_timer_observed_live_view()
+bool
+tests_timer_observed_live_view()
 {
     reset_clock();
 
@@ -122,8 +129,10 @@ tests_timer_observed_count
   Verifies observed_count() tracks registrations.
   Tests the following:
   - the count starts at zero and increments with each observe()
+
 */
-bool tests_timer_observed_count()
+bool
+tests_timer_observed_count()
 {
     reset_clock();
 
@@ -151,8 +160,10 @@ tests_timer_observe_non_owning
   - starting and stopping through observed(0) accumulates time on the
     external timer itself
   - the external timer's running state reflects the operations
+
 */
-bool tests_timer_observe_non_owning()
+bool
+tests_timer_observe_non_owning()
 {
     reset_clock();
 

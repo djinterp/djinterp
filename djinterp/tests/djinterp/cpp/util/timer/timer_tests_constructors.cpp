@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "timer_tests.hpp"
+#include "./timer_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -22,8 +21,10 @@ tests_timer_default_ctor
   - it carries no maximum (has_max() is false, max() is zero)
   - elapsed() is zero
   - with no maximum it is never expired and reports zero remaining
+
 */
-bool tests_timer_default_ctor()
+bool
+tests_timer_default_ctor()
 {
     reset_clock();
 
@@ -47,8 +48,10 @@ tests_timer_max_ctor
   - the timer is not running and has zero elapsed
   - it is not yet expired (zero is below the limit)
   - remaining() equals the full maximum before any time elapses
+
 */
-bool tests_timer_max_ctor()
+bool
+tests_timer_max_ctor()
 {
     reset_clock();
 
@@ -72,8 +75,10 @@ tests_timer_zero_max_ctor
   - elapsed (zero) meets the limit (zero), so expired() is true immediately
   - remaining() is zero
   - start() has no effect because the expired guard blocks it
+
 */
-bool tests_timer_zero_max_ctor()
+bool
+tests_timer_zero_max_ctor()
 {
     reset_clock();
 
@@ -100,8 +105,10 @@ tests_timer_ctor_custom_duration
     remaining time correctly (whole-millisecond advances convert exactly)
   - a microsecond-resolution timer likewise reports elapsed time correctly
   - the duration_cast path in stop()/elapsed() yields the expected finer units
+
 */
-bool tests_timer_ctor_custom_duration()
+bool
+tests_timer_ctor_custom_duration()
 {
     reset_clock();
 
@@ -141,8 +148,10 @@ tests_timer_ns_lifecycle
   - elapsed() while running, and expired()/remaining() with no maximum
   - a bounded ns timer driven past its limit: expired() true, remaining()
     clamped to zero, and start() blocked by the expired guard
+
 */
-bool tests_timer_ns_lifecycle()
+bool
+tests_timer_ns_lifecycle()
 {
     reset_clock();
 
@@ -194,8 +203,10 @@ tests_timer_us_lifecycle
   - elapsed() while running, and expired()/remaining() with no maximum
   - a bounded us timer driven past its limit: expired() true, remaining()
     clamped to zero, and start() blocked by the expired guard
+
 */
-bool tests_timer_us_lifecycle()
+bool
+tests_timer_us_lifecycle()
 {
     reset_clock();
 

@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "timer_tests.hpp"
+#include "./timer_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -21,8 +20,10 @@ tests_timer_add_child
   - the child count increments
   - the returned reference is usable and backed by the parent
   - the new child carries no maximum
+
 */
-bool tests_timer_add_child()
+bool
+tests_timer_add_child()
 {
     reset_clock();
 
@@ -51,8 +52,10 @@ tests_timer_add_child_with_max
   Tests the following:
   - the returned child reports has_max() true and the supplied maximum
   - the parent's stored child reflects the same maximum
+
 */
-bool tests_timer_add_child_with_max()
+bool
+tests_timer_add_child_with_max()
 {
     reset_clock();
 
@@ -73,8 +76,10 @@ tests_timer_multiple_children
   Tests the following:
   - the child count reflects all additions
   - each child retains its own maximum
+
 */
-bool tests_timer_multiple_children()
+bool
+tests_timer_multiple_children()
 {
     reset_clock();
 
@@ -97,8 +102,10 @@ tests_timer_child_access
   Verifies the non-const child() accessor returns independent children.
   Tests the following:
   - driving child 0 leaves child 1 unaffected
+
 */
-bool tests_timer_child_access()
+bool
+tests_timer_child_access()
 {
     reset_clock();
 
@@ -124,8 +131,10 @@ tests_timer_child_access_const
   Tests the following:
   - the const overload returns a const child whose maximum reads correctly
   - child_count() reads correctly in a const context
+
 */
-bool tests_timer_child_access_const()
+bool
+tests_timer_child_access_const()
 {
     reset_clock();
 
@@ -147,8 +156,10 @@ tests_timer_child_count
   Verifies child_count() tracks additions.
   Tests the following:
   - the count starts at zero and increments with each add_child()
+
 */
-bool tests_timer_child_count()
+bool
+tests_timer_child_count()
 {
     reset_clock();
 
@@ -172,8 +183,10 @@ tests_timer_children_independent
   Verifies children measure their own intervals independently.
   Tests the following:
   - two children driven over different intervals report different elapsed
+
 */
-bool tests_timer_children_independent()
+bool
+tests_timer_children_independent()
 {
     reset_clock();
 
@@ -204,8 +217,10 @@ tests_timer_copy_deep_copies_children
   Tests the following:
   - a copy reproduces the child's accumulated time
   - mutating the copy's child does not affect the original's child
+
 */
-bool tests_timer_copy_deep_copies_children()
+bool
+tests_timer_copy_deep_copies_children()
 {
     reset_clock();
 

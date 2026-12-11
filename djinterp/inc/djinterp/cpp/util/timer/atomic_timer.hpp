@@ -19,10 +19,18 @@
 * (max_ticks), and the clock's readings, in ticks since its epoch, must stay
 * within it, as steady_clock's do. A running timer no longer keeps its closed
 * intervals apart from its open one, so decrement takes time from the whole,
-* open interval included, where DTimer takes it from the closed intervals
-* only; and a clock wound back below an interval's start takes time off where
-* DTimer counts none. Both stop at zero. And there are no children: nesting
-* needs coordination that one word cannot carry, so DMutexTimer nests instead.
+* open interval included, where DTimer takes it from the closed intervals only;
+* and a clock wound back below an interval's start takes time off where DTimer
+* counts none. Both stop at zero. And there are no children: nesting needs
+* coordination that one word cannot carry, so DMutexTimer nests instead. Last, a
+* stop delayed between its reading of the clock and its swap, while other
+* threads stop the timer and start it again at one tick, finds the word as it
+* was, so its swap succeeds and it closes at its reading: the timer loses the
+* delay, the time from that reading to the swap. It never gains and never wraps.
+* A coarse duration, as microseconds, makes a stop and a start at one tick
+* common; nanoseconds on steady_clock all but never meet. Choose nanoseconds for
+* a timer stopped and started in quick succession, and DMutexTimer where every
+* tick must count.
 *
 *   Beside the others. timer.hpp holds the unsynchronized DTimer, and
 * mutex_timer.hpp the DMutexTimer that nests.
@@ -49,7 +57,7 @@
 * path:      /inc/djinterp/cpp/util/timer/atomic_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.10
 *******************************************************************************/
 
 /*
@@ -70,6 +78,7 @@ TABLE OF CONTENTS
 
 // the floor, for now: below C++11 this file is empty rather than an error.
 // Every level compiles first; a port down waits until something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
