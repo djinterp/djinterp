@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -140,8 +140,8 @@ bool approx_eq(
 // (min_by / max_by / contramap / to_map_by / group_by).
 struct point
 {
-    int x;
-    int y;
+    int m_x;
+    int m_y;
 };
 
 // DByX
@@ -152,7 +152,7 @@ struct DByX
         const point& _p
     ) const
     {
-        return _p.x;
+        return _p.m_x;
     }
 };
 
@@ -164,7 +164,7 @@ struct DByY
         const point& _p
     ) const
     {
-        return _p.y;
+        return _p.m_y;
     }
 };
 

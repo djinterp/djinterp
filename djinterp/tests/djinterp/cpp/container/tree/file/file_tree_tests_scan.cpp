@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_scan.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include <djinterp/env/env.h>  // D_ENV_OS_ID, before the knobs it decides
@@ -81,7 +81,7 @@ namespace
         D_FT_CHECK(tree.full_path(b) == (_s.path() + "/sub/b.bin"));
         D_FT_CHECK(tree.height() == 3);
 
-        if (_s.has_link)
+        if (_s.m_has_link)
         {
             DFileNodeId l = tree.resolve("link");
 
@@ -105,7 +105,7 @@ bool tests_file_tree_scan_native()
 {
     DFtScratch s("native");
 
-    D_FT_CHECK(s.ok);
+    D_FT_CHECK(s.m_ok);
 
     return scans_scratch<DFileTreeDefault>(s);
 }
@@ -124,7 +124,7 @@ bool tests_file_tree_scan_posix_family()
 #if D_FILESYS_ENABLE_POSIX && D_FILESYS_ENABLE_BSD && D_FILESYS_ENABLE_LINUX
     DFtScratch s("posix");
 
-    D_FT_CHECK(s.ok);
+    D_FT_CHECK(s.m_ok);
     D_FT_CHECK(scans_scratch<DFileTree<DOperatingSystem::posix>>(s));
     D_FT_CHECK(scans_scratch<DFileTree<DOperatingSystem::bsd>>(s));
     D_FT_CHECK(scans_scratch<DFileTree<DOperatingSystem::linux_generic>>(s));
@@ -157,7 +157,7 @@ bool tests_file_tree_scan_null_and_missing()
     DFileTree<DOperatingSystem::none> null_tree;
     DFileTreeDefault                  native;
 
-    D_FT_CHECK(s.ok);
+    D_FT_CHECK(s.m_ok);
     D_FT_CHECK(null_tree.scan(s.path()) != null_file_node);
     D_FT_CHECK(null_tree.size() == 1);
 

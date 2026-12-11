@@ -61,7 +61,7 @@
 *                read_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -240,27 +240,27 @@ D_RO_DETECT(ro_has_erase,
 // test body cover the entire surface of one instantiation.
 struct ro_caps
 {
-    bool size;
-    bool empty;
-    bool subscript;
-    bool front;
-    bool back;
-    bool data;
-    bool begin;
-    bool end;
-    bool cbegin;
-    bool cend;
+    bool m_size;
+    bool m_empty;
+    bool m_subscript;
+    bool m_front;
+    bool m_back;
+    bool m_data;
+    bool m_begin;
+    bool m_end;
+    bool m_cbegin;
+    bool m_cend;
 
-    bool push_back;
-    bool push_front;
-    bool emplace_back;
-    bool pop_back;
-    bool pop_front;
-    bool clear;
-    bool resize;
-    bool reserve;
-    bool insert;
-    bool erase;
+    bool m_push_back;
+    bool m_push_front;
+    bool m_emplace_back;
+    bool m_pop_back;
+    bool m_pop_front;
+    bool m_clear;
+    bool m_resize;
+    bool m_reserve;
+    bool m_insert;
+    bool m_erase;
 };
 
 // ro_probe
@@ -271,27 +271,27 @@ ro_caps ro_probe()
 {
     ro_caps c;
 
-    c.size      = ro_has_size<_T>::value;
-    c.empty     = ro_has_empty<_T>::value;
-    c.subscript = ro_has_sub<_T>::value;
-    c.front     = ro_has_front<_T>::value;
-    c.back      = ro_has_back<_T>::value;
-    c.data      = ro_has_data<_T>::value;
-    c.begin     = ro_has_begin<_T>::value;
-    c.end       = ro_has_end<_T>::value;
-    c.cbegin    = ro_has_cbegin<_T>::value;
-    c.cend      = ro_has_cend<_T>::value;
+    c.m_size      = ro_has_size<_T>::value;
+    c.m_empty     = ro_has_empty<_T>::value;
+    c.m_subscript = ro_has_sub<_T>::value;
+    c.m_front     = ro_has_front<_T>::value;
+    c.m_back      = ro_has_back<_T>::value;
+    c.m_data      = ro_has_data<_T>::value;
+    c.m_begin     = ro_has_begin<_T>::value;
+    c.m_end       = ro_has_end<_T>::value;
+    c.m_cbegin    = ro_has_cbegin<_T>::value;
+    c.m_cend      = ro_has_cend<_T>::value;
 
-    c.push_back    = ro_has_push_back<_T>::value;
-    c.push_front   = ro_has_push_front<_T>::value;
-    c.emplace_back = ro_has_emplace_back<_T>::value;
-    c.pop_back     = ro_has_pop_back<_T>::value;
-    c.pop_front    = ro_has_pop_front<_T>::value;
-    c.clear        = ro_has_clear<_T>::value;
-    c.resize       = ro_has_resize<_T>::value;
-    c.reserve      = ro_has_reserve<_T>::value;
-    c.insert       = ro_has_insert<_T>::value;
-    c.erase        = ro_has_erase<_T>::value;
+    c.m_push_back    = ro_has_push_back<_T>::value;
+    c.m_push_front   = ro_has_push_front<_T>::value;
+    c.m_emplace_back = ro_has_emplace_back<_T>::value;
+    c.m_pop_back     = ro_has_pop_back<_T>::value;
+    c.m_pop_front    = ro_has_pop_front<_T>::value;
+    c.m_clear        = ro_has_clear<_T>::value;
+    c.m_resize       = ro_has_resize<_T>::value;
+    c.m_reserve      = ro_has_reserve<_T>::value;
+    c.m_insert       = ro_has_insert<_T>::value;
+    c.m_erase        = ro_has_erase<_T>::value;
 
     return c;
 }
@@ -304,10 +304,10 @@ bool ro_any_mutator(
     const ro_caps& _c
 )
 {
-    return ( _c.push_back    || _c.push_front || _c.emplace_back ||
-             _c.pop_back     || _c.pop_front  || _c.clear        ||
-             _c.resize       || _c.reserve    || _c.insert       ||
-             _c.erase );
+    return ( _c.m_push_back    || _c.m_push_front || _c.m_emplace_back ||
+             _c.m_pop_back     || _c.m_pop_front  || _c.m_clear        ||
+             _c.m_resize       || _c.m_reserve    || _c.m_insert       ||
+             _c.m_erase );
 }
 
 // ro_observers_match
@@ -320,16 +320,16 @@ bool ro_observers_match(
     const ro_caps& _b
 )
 {
-    return ( (_a.size      == _b.size)      &&
-             (_a.empty     == _b.empty)     &&
-             (_a.subscript == _b.subscript) &&
-             (_a.front     == _b.front)     &&
-             (_a.back      == _b.back)      &&
-             (_a.data      == _b.data)      &&
-             (_a.begin     == _b.begin)     &&
-             (_a.end       == _b.end)       &&
-             (_a.cbegin    == _b.cbegin)    &&
-             (_a.cend      == _b.cend) );
+    return ( (_a.m_size      == _b.m_size)      &&
+             (_a.m_empty     == _b.m_empty)     &&
+             (_a.m_subscript == _b.m_subscript) &&
+             (_a.m_front     == _b.m_front)     &&
+             (_a.m_back      == _b.m_back)      &&
+             (_a.m_data      == _b.m_data)      &&
+             (_a.m_begin     == _b.m_begin)     &&
+             (_a.m_end       == _b.m_end)       &&
+             (_a.m_cbegin    == _b.m_cbegin)    &&
+             (_a.m_cend      == _b.m_cend) );
 }
 
 // ro_const_result
@@ -352,20 +352,20 @@ struct ro_const_pointee
 // constructor can be shown to forward more than one argument.
 struct ro_probe_type
 {
-    int  a;
-    char b;
+    int  m_a;
+    char m_b;
 
     ro_probe_type()
-        : a(0),
-          b('\0')
+        : m_a(0),
+          m_b('\0')
     {}
 
     ro_probe_type(
         int  _a,
         char _b
     )
-        : a(_a),
-          b(_b)
+        : m_a(_a),
+          m_b(_b)
     {}
 };
 

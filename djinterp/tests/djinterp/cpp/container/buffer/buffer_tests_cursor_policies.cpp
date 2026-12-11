@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -68,7 +68,7 @@ bool tests_write_only_cursor_policy()
     state s = policy::init();
 
     record_assertion(ok,
-        s.write_pos == 0,
+        s.m_write_pos == 0,
         "write_only: init() produces write_pos == 0");
 
     record_assertion(ok,
@@ -90,7 +90,7 @@ bool tests_write_only_cursor_policy()
     policy::advance_write(s, 10);
 
     record_assertion(ok,
-        s.write_pos == 10,
+        s.m_write_pos == 10,
         "write_only: advance_write(10) sets write_pos to 10");
 
     record_assertion(ok,
@@ -105,7 +105,7 @@ bool tests_write_only_cursor_policy()
     policy::advance_write(s, 0);
 
     record_assertion(ok,
-        s.write_pos == 10,
+        s.m_write_pos == 10,
         "write_only: advance_write(0) leaves write_pos unchanged");
 
     // advance again to confirm accumulation
@@ -124,7 +124,7 @@ bool tests_write_only_cursor_policy()
     policy::reset(s);
 
     record_assertion(ok,
-        s.write_pos == 0,
+        s.m_write_pos == 0,
         "write_only: reset() zeros write_pos");
 
     record_assertion(ok,
@@ -187,11 +187,11 @@ bool tests_dual_cursor_policy()
     state s = policy::init();
 
     record_assertion(ok,
-        s.write_pos == 0,
+        s.m_write_pos == 0,
         "dual: init() produces write_pos == 0");
 
     record_assertion(ok,
-        s.read_pos == 0,
+        s.m_read_pos == 0,
         "dual: init() produces read_pos == 0");
 
     record_assertion(ok,
@@ -221,7 +221,7 @@ bool tests_dual_cursor_policy()
     policy::advance_write(s, 20);
 
     record_assertion(ok,
-        s.write_pos == 20,
+        s.m_write_pos == 20,
         "dual: advance_write(20) sets write_pos to 20");
 
     record_assertion(ok,
@@ -241,7 +241,7 @@ bool tests_dual_cursor_policy()
     policy::advance_read(s, 5);
 
     record_assertion(ok,
-        s.read_pos == 5,
+        s.m_read_pos == 5,
         "dual: advance_read(5) sets read_pos to 5");
 
     record_assertion(ok,
@@ -260,7 +260,7 @@ bool tests_dual_cursor_policy()
     policy::advance_read(s, 0);
 
     record_assertion(ok,
-        (s.read_pos == 5) && (s.write_pos == 20),
+        (s.m_read_pos == 5) && (s.m_write_pos == 20),
         "dual: advance_read(0) is a no-op");
 
     // --- reset() ---
@@ -268,7 +268,7 @@ bool tests_dual_cursor_policy()
     policy::reset(s);
 
     record_assertion(ok,
-        (s.write_pos == 0) && (s.read_pos == 0),
+        (s.m_write_pos == 0) && (s.m_read_pos == 0),
         "dual: reset() zeros both cursors");
 
     record_assertion(ok,
@@ -293,7 +293,7 @@ bool tests_dual_cursor_policy()
             "dual: compact(empty) returns 0");
 
         record_assertion(ok,
-            (e.read_pos == 0) && (e.write_pos == 0),
+            (e.m_read_pos == 0) && (e.m_write_pos == 0),
             "dual: compact(empty) leaves cursors zeroed");
 
         record_assertion(ok,
@@ -316,7 +316,7 @@ bool tests_dual_cursor_policy()
             "dual: compact(all-consumed) returns 0");
 
         record_assertion(ok,
-            (f.read_pos == 0) && (f.write_pos == 0),
+            (f.m_read_pos == 0) && (f.m_write_pos == 0),
             "dual: compact(all-consumed) zeros both cursors");
 
         // no memmove because pending == 0; payload unchanged
@@ -340,7 +340,7 @@ bool tests_dual_cursor_policy()
             "dual: compact(partial) returns 5 pending bytes");
 
         record_assertion(ok,
-            (p.read_pos == 0) && (p.write_pos == 5),
+            (p.m_read_pos == 0) && (p.m_write_pos == 5),
             "dual: compact(partial) resets read_pos, sets "
             "write_pos to pending");
 
@@ -367,7 +367,7 @@ bool tests_dual_cursor_policy()
             "dual: compact(no-consumption) returns 6 pending bytes");
 
         record_assertion(ok,
-            (u.read_pos == 0) && (u.write_pos == 6),
+            (u.m_read_pos == 0) && (u.m_write_pos == 6),
             "dual: compact(no-consumption) preserves cursor "
             "positions (early-exit path)");
 

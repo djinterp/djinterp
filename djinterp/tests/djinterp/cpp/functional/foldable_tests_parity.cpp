@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -68,22 +68,22 @@ namespace
 
     struct fold_answers
     {
-        std::size_t length;
-        bool        empty;
-        int         sum;
-        bool        any_even;
-        bool        all_even;
+        std::size_t m_length;
+        bool        m_empty;
+        int         m_sum;
+        bool        m_any_even;
+        bool        m_all_even;
 
         bool
         operator==(
             const fold_answers& _other
         ) const
         {
-            return (length   == _other.length)   &&
-                   (empty    == _other.empty)    &&
-                   (sum      == _other.sum)      &&
-                   (any_even == _other.any_even) &&
-                   (all_even == _other.all_even);
+            return (m_length   == _other.m_length)   &&
+                   (m_empty    == _other.m_empty)    &&
+                   (m_sum      == _other.m_sum)      &&
+                   (m_any_even == _other.m_any_even) &&
+                   (m_all_even == _other.m_all_even);
         }
     };
 
@@ -98,13 +98,13 @@ namespace
     {
         fold_answers a;
 
-        a.length   = d_foldable_length(&_foldable, _carrier);
-        a.empty    = d_foldable_is_empty(&_foldable, _carrier);
-        a.sum      = 0;
-        _ok        = _ok && d_foldable_fold(&_foldable, _carrier, &a.sum,
-                                            &c_add, NULL);
-        a.any_even = d_foldable_any(&_foldable, _carrier, &c_is_even, NULL);
-        a.all_even = d_foldable_all(&_foldable, _carrier, &c_is_even, NULL);
+        a.m_length   = d_foldable_length(&_foldable, _carrier);
+        a.m_empty    = d_foldable_is_empty(&_foldable, _carrier);
+        a.m_sum      = 0;
+        _ok          = _ok && d_foldable_fold(&_foldable, _carrier, &a.m_sum,
+                                              &c_add, NULL);
+        a.m_any_even = d_foldable_any(&_foldable, _carrier, &c_is_even, NULL);
+        a.m_all_even = d_foldable_all(&_foldable, _carrier, &c_is_even, NULL);
 
         return a;
     }
@@ -119,14 +119,16 @@ namespace
     {
         fold_answers a;
 
-        a.length   = fold_length(_fa);
-        a.empty    = fold_is_empty(_fa);
-        a.sum      = fold_left(_fa, 0, [](int _acc, const int& _v)
+        a.m_length   = fold_length(_fa);
+        a.m_empty    = fold_is_empty(_fa);
+        a.m_sum      = fold_left(_fa, 0, [](int _acc, const int& _v)
                                        {
                                            return _acc + _v;
                                        });
-        a.any_even = fold_any(_fa, [](const int& _v) { return (_v % 2) == 0; });
-        a.all_even = fold_all(_fa, [](const int& _v) { return (_v % 2) == 0; });
+        a.m_any_even =
+            fold_any(_fa, [](const int& _v) { return (_v % 2) == 0; });
+        a.m_all_even =
+            fold_all(_fa, [](const int& _v) { return (_v % 2) == 0; });
 
         return a;
     }

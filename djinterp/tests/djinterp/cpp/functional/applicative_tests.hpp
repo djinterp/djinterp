@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_APPLICATIVE_TESTS_
@@ -83,12 +83,12 @@ NS_TESTING
 template<typename _Type>
 struct box
 {
-    std::vector<_Type> slot;
+    std::vector<_Type> m_slot;
 
     // box
     //   constructor: the empty value (nothing).
     box()
-        : slot()
+        : m_slot()
     {
     }
 
@@ -97,7 +97,7 @@ struct box
     box(
         const _Type& _v
     )
-        : slot(1, _v)
+        : m_slot(1, _v)
     {
     }
 
@@ -105,14 +105,14 @@ struct box
     //   true iff engaged.
     bool has() const
     {
-        return (!slot.empty());
+        return (!m_slot.empty());
     }
 
     // get
     //   the carried value (defined only when engaged).
     const _Type& get() const
     {
-        return slot[0];
+        return m_slot[0];
     }
 
     // operator==
@@ -155,14 +155,14 @@ struct box
 template<typename _Type>
 struct ident
 {
-    _Type value;
+    _Type m_value;
 
     // ident
     //   constructor: wraps a value.
     ident(
         const _Type& _v
     )
-        : value(_v)
+        : m_value(_v)
     {
     }
 
@@ -174,7 +174,7 @@ struct ident
         const ident& _b
     )
     {
-        return (_a.value == _b.value);
+        return (_a.m_value == _b.m_value);
     }
 
     // operator!=
@@ -340,12 +340,12 @@ struct functor_traits< ::djinterp::testing::ident<_Type>, void >
     auto map(
         const ::djinterp::testing::ident<_Type>& _fa,
         _Function                                _function
-    ) -> ::djinterp::testing::ident< typename std::decay<decltype(_function(_fa.value))>::type>
+    ) -> ::djinterp::testing::ident< typename std::decay<decltype(_function(_fa.m_value))>::type>
     {
         using mapped_t =
-            typename std::decay<decltype(_function(_fa.value))>::type;
+            typename std::decay<decltype(_function(_fa.m_value))>::type;
 
-        return ::djinterp::testing::ident<mapped_t>(_function(_fa.value));
+        return ::djinterp::testing::ident<mapped_t>(_function(_fa.m_value));
     }
 };
 
@@ -377,12 +377,12 @@ struct applicative_traits< ::djinterp::testing::ident<_Type>, void >
     auto ap(
         const ::djinterp::testing::ident<_Type>& _ff,
         const _ArgApplicative&                   _fa
-    ) -> ::djinterp::testing::ident< typename std::decay<decltype(_ff.value(_fa.value))>::type>
+    ) -> ::djinterp::testing::ident< typename std::decay<decltype(_ff.m_value(_fa.m_value))>::type>
     {
         using applied_t =
-            typename std::decay<decltype(_ff.value(_fa.value))>::type;
+            typename std::decay<decltype(_ff.m_value(_fa.m_value))>::type;
 
-        return ::djinterp::testing::ident<applied_t>(_ff.value(_fa.value));
+        return ::djinterp::testing::ident<applied_t>(_ff.m_value(_fa.m_value));
     }
 };
 

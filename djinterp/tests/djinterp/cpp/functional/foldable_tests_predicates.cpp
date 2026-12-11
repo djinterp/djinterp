@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_predicates.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -254,9 +254,9 @@ bool tests_any_all_over_seq()
     bool     any_ok;
     bool     all_ok;
 
-    s.data.push_back(3);
-    s.data.push_back(4);
-    s.data.push_back(5);
+    s.m_data.push_back(3);
+    s.m_data.push_back(4);
+    s.m_data.push_back(5);
 
     any_ok = ::djinterp::fold_any(
         s,

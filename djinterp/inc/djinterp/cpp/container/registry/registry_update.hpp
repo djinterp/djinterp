@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry_update.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -376,8 +376,8 @@ using update_status = DUpdateStatus;
 // kernel's).
 struct DUpdateResult
 {
-    DUpdateStatus status;
-    std::size_t   index;
+    DUpdateStatus m_status;
+    std::size_t   m_index;
 };
 
 // old name, until 0.9.0-rc.1

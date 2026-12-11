@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_META_CONCEPTS_TESTS_
@@ -217,8 +217,8 @@ struct empty_class
 // standard-layout (i.e. POD).
 struct trivial_class
 {
-    int  a;
-    char b;
+    int  m_a;
+    char m_b;
 };
 
 // nontrivial_class
@@ -268,8 +268,8 @@ struct final_class final
 // no virtuals, no base classes.  is_aggregate_v == true.
 struct aggregate_class
 {
-    int  x;
-    char y;
+    int  m_x;
+    char m_y;
 };
 
 // derived_from_polymorphic
@@ -380,8 +380,8 @@ enum class scoped_enum_t
 //   helper: a union with two members - is_union_v == true.
 union union_t
 {
-    int   i;
-    float f;
+    int   m_i;
+    float m_f;
 };
 
 // -----------------------------------------------------------------------------

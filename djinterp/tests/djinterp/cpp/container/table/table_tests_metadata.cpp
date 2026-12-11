@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_metadata.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -30,11 +30,11 @@ namespace
 //   type: just enough of a table for conforms_to - its two counts.
 struct tb_shape
 {
-    std::size_t r;
-    std::size_t c;
+    std::size_t m_r;
+    std::size_t m_c;
 
-    std::size_t row_count()    const { return r; }
-    std::size_t column_count() const { return c; }
+    std::size_t row_count()    const { return m_r; }
+    std::size_t column_count() const { return m_c; }
 };
 
 }  // namespace
@@ -52,18 +52,18 @@ tests_table_metadata_headers
 bool tests_table_metadata_headers()
 {
     DHeaderCell<std::string> blank;
-    D_TBL_CHECK(blank.span == 1);
-    D_TBL_CHECK(blank.label.empty());
+    D_TBL_CHECK(blank.m_span == 1);
+    D_TBL_CHECK(blank.m_label.empty());
 
     DHeaderCell<std::string> wide("coordinate", 3);
-    D_TBL_CHECK(wide.label == "coordinate");
-    D_TBL_CHECK(wide.span == 3);
+    D_TBL_CHECK(wide.m_label == "coordinate");
+    D_TBL_CHECK(wide.m_span == 3);
 
     DHeaderLevel<std::string> leaves =
         make_header_level<std::string>({ "id", "x", "y", "z" });
     D_TBL_CHECK(leaves.size() == 4);
-    D_TBL_CHECK(leaves[2].label == "y");
-    D_TBL_CHECK(leaves[2].span == 1);
+    D_TBL_CHECK(leaves[2].m_label == "y");
+    D_TBL_CHECK(leaves[2].m_span == 1);
     D_TBL_CHECK(header_extent(leaves) == 4);
 
     DHeaderLevel<std::string> grouped;

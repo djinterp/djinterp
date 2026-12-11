@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -109,9 +109,9 @@ bool test_parity_c_kernel()
                                { 3, 18, 10 },
                                { 4, 30, 30 } };
     const std::size_t n         = sizeof(people) / sizeof(people[0]);
-    const std::size_t off_id    = offsetof(DPerson, id);
-    const std::size_t off_age   = offsetof(DPerson, age);
-    const std::size_t off_dept  = offsetof(DPerson, dept);
+    const std::size_t off_id    = offsetof(DPerson, m_id);
+    const std::size_t off_age   = offsetof(DPerson, m_age);
+    const std::size_t off_dept  = offsetof(DPerson, m_dept);
 
     struct dj_extractor            c_id   = d_extractor_make(&c_field, (void*)&off_id);
     struct dj_extractor            c_age  = d_extractor_make(&c_field, (void*)&off_age);
@@ -123,9 +123,9 @@ bool test_parity_c_kernel()
     int                            left  = 0;
     int                            right = 0;
 
-    auto cpp_id    = djinterp::from_member(&DPerson::id);
-    auto cpp_age   = djinterp::from_member(&DPerson::age);
-    auto cpp_dept  = djinterp::from_member(&DPerson::dept);
+    auto cpp_id    = djinterp::from_member(&DPerson::m_id);
+    auto cpp_age   = djinterp::from_member(&DPerson::m_age);
+    auto cpp_dept  = djinterp::from_member(&DPerson::m_dept);
     auto cpp_twice = djinterp::then_extract(cpp_age,
                                             [](int _a) { return _a * 2; });
     auto cpp_adult = djinterp::then_extract(cpp_age,

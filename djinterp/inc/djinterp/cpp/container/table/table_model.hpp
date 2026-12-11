@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -379,7 +379,7 @@ public:
         size_type _c
     ) const
     {
-        return m_cells[index_of(_r, _c)];
+        return m_cells[m_index_of(_r, _c)];
     }
 
     D_NODISCARD Cell& raw_at(
@@ -387,7 +387,7 @@ public:
         size_type _c
     )
     {
-        return m_cells[index_of(_r, _c)];
+        return m_cells[m_index_of(_r, _c)];
     }
 
     // set - write the atomic cell at (_r, _c).
@@ -397,7 +397,7 @@ public:
         Cell      _value
     )
     {
-        m_cells[index_of(_r, _c)] = static_cast<Cell&&>(_value);
+        m_cells[m_index_of(_r, _c)] = static_cast<Cell&&>(_value);
 
         return;
     }
@@ -460,7 +460,7 @@ public:
 
 private:
     // index_of - row-major flattening of the atomic domain.
-    D_NODISCARD size_type index_of(
+    D_NODISCARD size_type m_index_of(
         size_type _r,
         size_type _c
     ) const D_NOEXCEPT
@@ -511,22 +511,22 @@ using table_model_value = DTableModelValue<Cell, Metadata>;
 // the header block.
 struct DRenderOptions
 {
-    char        delimiter;       // the cell delimiter
-    char        pad;             // the padding character
-    char        separator_fill;  // the header/body separator's fill
-    bool        emit_separator;  // write a separator when headers are present
-    std::size_t min_width;       // the least width any column may render at
+    char        m_delimiter;       // the cell delimiter
+    char        m_pad;             // the padding character
+    char        m_separator_fill;  // the header/body separator's fill
+    bool        m_emit_separator;  // write a separator when headers are present
+    std::size_t m_min_width;       // the least width any column may render at
 
     //   The characters come from cfg_table.h, not from a literal here: render
     // and
     // parse must agree on them or the round trip cannot close, so they are
     // configured ONCE and read by both.
     DRenderOptions()
-        : delimiter(D_INTERNAL_TABLE_DELIMITER),
-          pad(D_INTERNAL_TABLE_PAD),
-          separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
-          emit_separator(true),
-          min_width(1)
+        : m_delimiter(D_INTERNAL_TABLE_DELIMITER),
+          m_pad(D_INTERNAL_TABLE_PAD),
+          m_separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
+          m_emit_separator(true),
+          m_min_width(1)
     {}
 };
 
@@ -644,14 +644,14 @@ NS_INTERNAL
             for (std::size_t _i = 0; _i < _stack[_l].size(); ++_i)
             {
                 const std::size_t _span =
-                    (_stack[_l][_i].span > 0) ? _stack[_l][_i].span : 1;
+                    (_stack[_l][_i].m_span > 0) ? _stack[_l][_i].m_span : 1;
 
                 if ((_c + _span) > _w.size())
                 {
                     break;
                 }
 
-                const std::size_t _len = _stack[_l][_i].label.size();
+                const std::size_t _len = _stack[_l][_i].m_label.size();
 
                 if ((_span == 1) && (_len > _w[_c]))
                 {
@@ -672,7 +672,7 @@ NS_INTERNAL
             for (std::size_t _i = 0; _i < _stack[_l].size(); ++_i)
             {
                 const std::size_t _span =
-                    (_stack[_l][_i].span > 0) ? _stack[_l][_i].span : 1;
+                    (_stack[_l][_i].m_span > 0) ? _stack[_l][_i].m_span : 1;
 
                 if ((_c + _span) > _w.size())
                 {
@@ -681,7 +681,7 @@ NS_INTERNAL
 
                 if (_span > 1)
                 {
-                    const std::size_t _need = _stack[_l][_i].label.size();
+                    const std::size_t _need = _stack[_l][_i].m_label.size();
                     const std::size_t _have = merged_width(_w, _c, _span);
 
                     if (_need > _have)
@@ -714,7 +714,7 @@ NS_END  // internal
 
 // column_widths
 //   function: the render width of each column - the widest SINGLETON cell in
-// it (a merged cell constrains no single column), floored at _opts.min_width,
+// it (a merged cell constrains no single column), floored at _opts.m_min_width,
 // then
 // widened where a merged cell or a header label would otherwise overflow the
 // span it covers. The widening lands on the span's last column, which is
@@ -729,7 +729,7 @@ D_NODISCARD std::vector<std::size_t> column_widths(
     const std::size_t _rows = _model.rows();
     const std::size_t _cols = _model.cols();
 
-    std::vector<std::size_t> _w(_cols, _opts.min_width);
+    std::vector<std::size_t> _w(_cols, _opts.m_min_width);
 
     // 1. every singleton cell must fit its own column
     for (std::size_t _r = 0; _r < _rows; ++_r)
@@ -777,14 +777,14 @@ D_NODISCARD std::vector<std::size_t> column_widths(
         const DRegionValue& _m = _merges[_i];
 
         const std::size_t _need =
-            internal::cell_text(_model.raw_at(_m.row0, _m.col0)).size();
+            internal::cell_text(_model.raw_at(_m.m_row0, _m.m_col0)).size();
 
         const std::size_t _have =
-            internal::merged_width(_w, _m.col0, _m.cols);
+            internal::merged_width(_w, _m.m_col0, _m.m_cols);
 
         if (_need > _have)
         {
-            _w[_m.col0 + _m.cols - 1] += (_need - _have);
+            _w[_m.m_col0 + _m.m_cols - 1] += (_need - _have);
         }
     }
 
@@ -820,7 +820,7 @@ NS_INTERNAL
         {
             const DRegionValue _owner = _model.layout().owner_of(_r, _c);
 
-            const std::size_t _span  = _owner.cols;
+            const std::size_t _span  = _owner.m_cols;
             const std::size_t _field = internal::merged_width(_w, _c, _span);
 
             // the value is written at its anchor row; a covered row renders
@@ -833,15 +833,15 @@ NS_INTERNAL
                           _model.raw_at(_owner.anchor_row(), _owner.anchor_col()))
                     : std::string();
 
-            _line.push_back(_opts.delimiter);
-            _line.push_back(_opts.pad);
-            _line.append(internal::pad_to(_text, _field, _opts.pad));
-            _line.push_back(_opts.pad);
+            _line.push_back(_opts.m_delimiter);
+            _line.push_back(_opts.m_pad);
+            _line.append(internal::pad_to(_text, _field, _opts.m_pad));
+            _line.push_back(_opts.m_pad);
 
             _c += _span;
         }
 
-        _line.push_back(_opts.delimiter);
+        _line.push_back(_opts.m_delimiter);
 
         return _line;
     }
@@ -869,9 +869,9 @@ NS_INTERNAL
 
         std::string _line;
 
-        _line.push_back(_opts.delimiter);
-        _line.append(_inner, _opts.separator_fill);
-        _line.push_back(_opts.delimiter);
+        _line.push_back(_opts.m_delimiter);
+        _line.append(_inner, _opts.m_separator_fill);
+        _line.push_back(_opts.m_delimiter);
 
         return _line;
     }
@@ -896,7 +896,7 @@ NS_INTERNAL
         for (std::size_t _i = 0; _i < _level.size(); ++_i)
         {
             const std::size_t _span =
-                (_level[_i].span > 0) ? _level[_i].span : 1;
+                (_level[_i].m_span > 0) ? _level[_i].m_span : 1;
 
             // a header level may not overrun the grid
             if ((_c + _span) > _w.size())
@@ -906,15 +906,17 @@ NS_INTERNAL
 
             const std::size_t _field = internal::merged_width(_w, _c, _span);
 
-            _line.push_back(_opts.delimiter);
-            _line.push_back(_opts.pad);
-            _line.append(internal::pad_to(_level[_i].label, _field, _opts.pad));
-            _line.push_back(_opts.pad);
+            _line.push_back(_opts.m_delimiter);
+            _line.push_back(_opts.m_pad);
+            _line.append(internal::pad_to(_level[_i].m_label,
+                                          _field,
+                                          _opts.m_pad));
+            _line.push_back(_opts.m_pad);
 
             _c += _span;
         }
 
-        _line.push_back(_opts.delimiter);
+        _line.push_back(_opts.m_delimiter);
 
         return _line;
     }
@@ -941,7 +943,7 @@ NS_INTERNAL
 
         // the separator closes the header block and marks the rows above as
         // headers - the signal the text surface reads them back by
-        if (_opts.emit_separator && (!_stack.empty()))
+        if (_opts.m_emit_separator && (!_stack.empty()))
         {
             _out.append(render_separator(_w, _opts));
             _out.push_back('\n');

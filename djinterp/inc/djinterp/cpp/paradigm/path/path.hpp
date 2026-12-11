@@ -152,8 +152,8 @@ path_is_separator(
 // by offset and length into the original string.
 struct DPathComponent
 {
-    std::size_t offset;
-    std::size_t length;
+    std::size_t m_offset;
+    std::size_t m_length;
 
     // DPathComponent (default)
     /**
@@ -161,8 +161,8 @@ struct DPathComponent
      */
     DPathComponent
     ()
-        : offset(0),
-          length(0)
+        : m_offset(0),
+          m_length(0)
     {}
 
     // DPathComponent (offset + length)
@@ -177,8 +177,8 @@ struct DPathComponent
         std::size_t _offset,
         std::size_t _length
     )
-        : offset(_offset),
-          length(_length)
+        : m_offset(_offset),
+          m_length(_length)
     {}
 
     // empty
@@ -189,7 +189,7 @@ struct DPathComponent
      */
     bool empty() const
     {
-        return (length == 0);
+        return (m_length == 0);
     }
 
     // extract
@@ -203,8 +203,8 @@ struct DPathComponent
         const std::string& _source
     ) const
     {
-        return _source.substr(offset,
-                              length);
+        return _source.substr(m_offset,
+                              m_length);
     }
 
     // extract (C string)
@@ -218,8 +218,8 @@ struct DPathComponent
         const char* _source
     ) const
     {
-        return std::string(_source + offset,
-                           length);
+        return std::string(_source + m_offset,
+                           m_length);
     }
 };
 

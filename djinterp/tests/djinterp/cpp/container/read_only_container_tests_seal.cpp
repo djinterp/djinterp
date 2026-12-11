@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_seal.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "read_only_container_tests.hpp"
@@ -31,32 +31,32 @@ bool tests_read_only_exposes_no_mutator()
     const ro_caps c = ro_probe<handle>();
 
     // every mutator, named individually
-    D_RO_CHECK(!c.push_back);
-    D_RO_CHECK(!c.push_front);
-    D_RO_CHECK(!c.emplace_back);
-    D_RO_CHECK(!c.pop_back);
-    D_RO_CHECK(!c.pop_front);
-    D_RO_CHECK(!c.clear);
-    D_RO_CHECK(!c.resize);
-    D_RO_CHECK(!c.reserve);
-    D_RO_CHECK(!c.insert);
-    D_RO_CHECK(!c.erase);
+    D_RO_CHECK(!c.m_push_back);
+    D_RO_CHECK(!c.m_push_front);
+    D_RO_CHECK(!c.m_emplace_back);
+    D_RO_CHECK(!c.m_pop_back);
+    D_RO_CHECK(!c.m_pop_front);
+    D_RO_CHECK(!c.m_clear);
+    D_RO_CHECK(!c.m_resize);
+    D_RO_CHECK(!c.m_reserve);
+    D_RO_CHECK(!c.m_insert);
+    D_RO_CHECK(!c.m_erase);
 
     // and the roll-up
     D_RO_CHECK(!ro_any_mutator(c));
 
     // the detectors are not simply failing on everything: the observers of
     // the same handle are found
-    D_RO_CHECK(c.size);
-    D_RO_CHECK(c.empty);
-    D_RO_CHECK(c.subscript);
-    D_RO_CHECK(c.front);
-    D_RO_CHECK(c.back);
-    D_RO_CHECK(c.data);
-    D_RO_CHECK(c.begin);
-    D_RO_CHECK(c.end);
-    D_RO_CHECK(c.cbegin);
-    D_RO_CHECK(c.cend);
+    D_RO_CHECK(c.m_size);
+    D_RO_CHECK(c.m_empty);
+    D_RO_CHECK(c.m_subscript);
+    D_RO_CHECK(c.m_front);
+    D_RO_CHECK(c.m_back);
+    D_RO_CHECK(c.m_data);
+    D_RO_CHECK(c.m_begin);
+    D_RO_CHECK(c.m_end);
+    D_RO_CHECK(c.m_cbegin);
+    D_RO_CHECK(c.m_cend);
 
     return true;
 }
@@ -343,18 +343,18 @@ bool tests_read_only_seal_is_independent_of_container()
 
     // the container itself is fully mutable
     D_RO_CHECK(ro_any_mutator(raw));
-    D_RO_CHECK(raw.push_back);
-    D_RO_CHECK(raw.clear);
+    D_RO_CHECK(raw.m_push_back);
+    D_RO_CHECK(raw.m_clear);
 
     // read_write passes that through
     D_RO_CHECK(ro_any_mutator(rw));
-    D_RO_CHECK(rw.push_back);
-    D_RO_CHECK(rw.clear);
+    D_RO_CHECK(rw.m_push_back);
+    D_RO_CHECK(rw.m_clear);
 
     // read_only does not, from the very same container type
     D_RO_CHECK(!ro_any_mutator(ro));
-    D_RO_CHECK(!ro.push_back);
-    D_RO_CHECK(!ro.clear);
+    D_RO_CHECK(!ro.m_push_back);
+    D_RO_CHECK(!ro.m_clear);
 
     // both overlays hold the identical type
     D_RO_CHECK((std::is_same<

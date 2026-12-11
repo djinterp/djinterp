@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -133,14 +133,14 @@ using ii = DKvPair<int, int>;
 // its tag so it can serve as a key.
 struct tracked
 {
-    int  tag   = 0;
-    int  moves = 0;
+    int  m_tag   = 0;
+    int  m_moves = 0;
 
     tracked() = default;
-    explicit tracked(int _t) : tag(_t), moves(0) {}
+    explicit tracked(int _t) : m_tag(_t), m_moves(0) {}
 
-    tracked(const tracked& _o) : tag(_o.tag), moves(_o.moves) {}
-    tracked(tracked&& _o) noexcept : tag(_o.tag), moves(_o.moves + 1) {}
+    tracked(const tracked& _o) : m_tag(_o.m_tag), m_moves(_o.m_moves) {}
+    tracked(tracked&& _o) noexcept : m_tag(_o.m_tag), m_moves(_o.m_moves + 1) {}
 
     tracked& operator=(
         const tracked&
@@ -149,9 +149,9 @@ struct tracked
         tracked&&
     ) noexcept = default;
 
-    bool operator==(const tracked& _o) const { return tag == _o.tag; }
-    bool operator!=(const tracked& _o) const { return tag != _o.tag; }
-    bool operator<(const tracked& _o) const  { return tag < _o.tag; }
+    bool operator==(const tracked& _o) const { return m_tag == _o.m_tag; }
+    bool operator!=(const tracked& _o) const { return m_tag != _o.m_tag; }
+    bool operator<(const tracked& _o) const  { return m_tag < _o.m_tag; }
 };
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)

@@ -109,7 +109,7 @@ tests_decode_options_get_varint
 */
 bool tests_decode_options_get_varint()
 {
-    struct case_t { DByteString bytes; re_std::uint64_t value; };
+    struct case_t { DByteString m_bytes; re_std::uint64_t m_value; };
     const case_t _cases[] =
     {
         { { 0x00 }, 0u },
@@ -123,10 +123,10 @@ bool tests_decode_options_get_varint()
 
     for (std::size_t _i = 0; _i < (sizeof(_cases) / sizeof(_cases[0])); ++_i)
     {
-        DByteReader _r(_cases[_i].bytes);
+        DByteReader _r(_cases[_i].m_bytes);
         re_std::uint64_t _v = 0;
         D_DO_CHECK(djinterp::internal::get_varint(_r, _v));
-        D_DO_CHECK(_v == _cases[_i].value);
+        D_DO_CHECK(_v == _cases[_i].m_value);
     }
 
     // truncated: a lone continuation byte has no successor

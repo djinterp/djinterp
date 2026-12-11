@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
@@ -106,37 +106,37 @@ public:
     DVecSeq() = default;
 
     DVecSeq(std::initializer_list<_Value> _init)
-        : _data(_init)
+        : m_data(_init)
     {
     }
 
     typename std::vector<_Value>::iterator begin()
     {
-        return _data.begin();
+        return m_data.begin();
     }
 
     typename std::vector<_Value>::const_iterator begin() const
     {
-        return _data.begin();
+        return m_data.begin();
     }
 
     typename std::vector<_Value>::iterator end()
     {
-        return _data.end();
+        return m_data.end();
     }
 
     typename std::vector<_Value>::const_iterator end() const
     {
-        return _data.end();
+        return m_data.end();
     }
 
     std::size_t size() const
     {
-        return _data.size();
+        return m_data.size();
     }
 
 private:
-    std::vector<_Value> _data;
+    std::vector<_Value> m_data;
 };
 
 // DArrSeq
@@ -163,29 +163,29 @@ public:
                 break;
             }
 
-            _data[_i] = _v;
+            m_data[_i] = _v;
             ++_i;
         }
     }
 
     typename std::array<_Value, _N>::iterator begin()
     {
-        return _data.begin();
+        return m_data.begin();
     }
 
     typename std::array<_Value, _N>::const_iterator begin() const
     {
-        return _data.begin();
+        return m_data.begin();
     }
 
     typename std::array<_Value, _N>::iterator end()
     {
-        return _data.end();
+        return m_data.end();
     }
 
     typename std::array<_Value, _N>::const_iterator end() const
     {
-        return _data.end();
+        return m_data.end();
     }
 
     std::size_t size() const
@@ -194,7 +194,7 @@ public:
     }
 
 private:
-    std::array<_Value, _N> _data{};
+    std::array<_Value, _N> m_data{};
 };
 
 // contents_equal

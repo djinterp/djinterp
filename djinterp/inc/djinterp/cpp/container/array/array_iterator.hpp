@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -95,33 +95,33 @@ NS_DJINTERP
 template<typename Type>
 struct DChunkRef
 {
-    const Type* data;
-    std::size_t  size;
+    const Type* m_data;
+    std::size_t  m_size;
 
     D_CONSTEXPR
     const Type& operator[](
         std::size_t _i
     ) const D_NOEXCEPT
     {
-        return data[_i];
+        return m_data[_i];
     }
 
     D_CONSTEXPR
     const Type* begin() const D_NOEXCEPT
     {
-        return data;
+        return m_data;
     }
 
     D_CONSTEXPR
     const Type* end() const D_NOEXCEPT
     {
-        return (data + size);
+        return (m_data + m_size);
     }
 
     D_CONSTEXPR
     bool empty() const D_NOEXCEPT
     {
-        return (size == 0);
+        return (m_size == 0);
     }
 };
 

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <set>
@@ -210,7 +210,7 @@ tests_discipline_non_container
 
   THE MECHANISM.  overlay_subsumes reads its multiplicity component as
 
-      multiplicity_kind_rank(_a.mult) <= multiplicity_kind_rank(_b.mult)
+      multiplicity_kind_rank(_a.m_mult) <= multiplicity_kind_rank(_b.m_mult)
 
   i.e. "a's multiplicity is at least as TIGHT".  And multiplicity_kind_rank is
 

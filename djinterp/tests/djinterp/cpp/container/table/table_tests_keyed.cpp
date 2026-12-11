@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_keyed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -33,8 +33,8 @@ namespace
 //   type: a record keyed by id (pointer-to-member) or by name (functor).
 struct tb_person
 {
-    int         id;
-    std::string name;
+    int         m_id;
+    std::string m_name;
 };
 
 // tb_by_name
@@ -43,7 +43,7 @@ struct tb_by_name
 {
     const std::string& operator()(const tb_person& _p) const
     {
-        return _p.name;
+        return _p.m_name;
     }
 };
 
@@ -58,7 +58,7 @@ std::vector<int> tb_ids(const Table& _t)
 
     for (const tb_person& p : _t)
     {
-        out.push_back(p.id);
+        out.push_back(p.m_id);
     }
 
     return out;
@@ -71,7 +71,7 @@ std::vector<std::string> tb_names(const Table& _t)
 
     for (const tb_person& p : _t)
     {
-        out.push_back(p.name);
+        out.push_back(p.m_name);
     }
 
     return out;
@@ -93,16 +93,16 @@ bool tests_keyed_table_construction()
 {
     using map_type = DKeyedTable<tb_person, tb_by_id>;
 
-    map_type none(&tb_person::id);
+    map_type none(&tb_person::m_id);
     D_TBL_CHECK(none.empty());
     D_TBL_CHECK(none.size() == 0);
 
     auto t = make_keyed_table<tb_person>(
-        { { 3, "c" }, { 1, "a" }, { 2, "b" }, { 1, "A" } }, &tb_person::id);
+        { { 3, "c" }, { 1, "a" }, { 2, "b" }, { 1, "A" } }, &tb_person::m_id);
     D_TBL_CHECK(t.size() == 3);
     D_TBL_CHECK(tb_ids(t) == std::vector<int>({ 1, 2, 3 }));
-    D_TBL_CHECK(t[0].name == "A");
-    D_TBL_CHECK(t.at(2).name == "c");
+    D_TBL_CHECK(t[0].m_name == "A");
+    D_TBL_CHECK(t.at(2).m_name == "c");
     D_TBL_CHECK(tbl_throws<std::out_of_range>([&t] { (void)t.at(3); }));
     D_TBL_CHECK((t.cend() - t.cbegin()) == 3);
 
@@ -133,7 +133,7 @@ tests_keyed_table_lookup
 bool tests_keyed_table_lookup()
 {
     auto t = make_keyed_table<tb_person>(
-        { { 10, "j" }, { 30, "l" }, { 20, "k" } }, &tb_person::id);
+        { { 10, "j" }, { 30, "l" }, { 20, "k" } }, &tb_person::m_id);
 
     D_TBL_CHECK(t.key_of(tb_person{ 7, "x" }) == 7);
 
@@ -146,7 +146,7 @@ bool tests_keyed_table_lookup()
 
     const tb_person* k = t.find(20);
     D_TBL_CHECK(k != nullptr);
-    D_TBL_CHECK(k->name == "k");
+    D_TBL_CHECK(k->m_name == "k");
     D_TBL_CHECK(t.find(25) == nullptr);
     D_TBL_CHECK(t.index_of(30) == 2);
     D_TBL_CHECK(t.index_of(31) == t.npos);
@@ -170,7 +170,7 @@ tests_keyed_table_insert_erase
 */
 bool tests_keyed_table_insert_erase()
 {
-    DKeyedTable<tb_person, tb_by_id> t(&tb_person::id);
+    DKeyedTable<tb_person, tb_by_id> t(&tb_person::m_id);
 
     D_TBL_CHECK(t.insert({ 5, "e" }) == 0);
     D_TBL_CHECK(t.insert({ 1, "a" }) == 0);
@@ -203,7 +203,7 @@ tests_keyed_table_multi
 bool tests_keyed_table_multi()
 {
     auto t = make_multikeyed_table<tb_person>(
-        { { 2, "b1" }, { 1, "a" }, { 2, "b2" } }, &tb_person::id);
+        { { 2, "b1" }, { 1, "a" }, { 2, "b2" } }, &tb_person::m_id);
 
     D_TBL_CHECK(!decltype(t)::unique_keys);
     D_TBL_CHECK(decltype(t)::multiplicity_grade
@@ -235,11 +235,11 @@ bool tests_keyed_table_projection()
     D_TBL_CHECK((std::is_same<decltype(by_name)::key_type,
                 std::string>::value));
     D_TBL_CHECK(tb_ids(by_name) == std::vector<int>({ 2, 3, 1 }));
-    D_TBL_CHECK(by_name.find("fig")->id == 3);
+    D_TBL_CHECK(by_name.find("fig")->m_id == 3);
     D_TBL_CHECK(by_name.find(std::string("pear")) == nullptr);
 
     DKeyedTable<tb_person, tb_by_id, std::greater<>> down(
-        { { 1, "a" }, { 3, "c" }, { 2, "b" } }, &tb_person::id);
+        { { 1, "a" }, { 3, "c" }, { 2, "b" } }, &tb_person::m_id);
     D_TBL_CHECK(tb_ids(down) == std::vector<int>({ 3, 2, 1 }));
     D_TBL_CHECK(down.lower_bound(2) == 1);
     D_TBL_CHECK(down.index_of(1) == 2);

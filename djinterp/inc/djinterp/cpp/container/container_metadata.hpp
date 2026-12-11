@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/container_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -129,9 +129,9 @@ public:
         // overwrite in place when the key is already present
         for (value_type& _entry : m_entries)
         {
-            if (key_equal(get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry), _key))
             {
-                get_value(_entry) = static_cast<Value&&>(_value);
+                m_get_value(_entry) = static_cast<Value&&>(_value);
 
                 return;
             }
@@ -148,9 +148,9 @@ public:
     {
         for (const value_type& _entry : m_entries)
         {
-            if (key_equal(get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry), _key))
             {
-                return &get_value(_entry);
+                return &m_get_value(_entry);
             }
         }
 
@@ -161,9 +161,9 @@ public:
     {
         for (value_type& _entry : m_entries)
         {
-            if (key_equal(get_key(_entry), _key))
+            if (m_key_equal(m_get_key(_entry), _key))
             {
-                return &get_value(_entry);
+                return &m_get_value(_entry);
             }
         }
 
@@ -195,7 +195,7 @@ public:
     {
         for (iterator _it = m_entries.begin(); _it != m_entries.end(); ++_it)
         {
-            if (key_equal(get_key(*_it), _key))
+            if (m_key_equal(m_get_key(*_it), _key))
             {
                 m_entries.erase(_it);
 
@@ -242,7 +242,7 @@ private:
     // key_equal - equality on keys; the only relation the default store
     // imposes on Key. A store keyed by a non-equality type supplies its own
     // lookup.
-    static bool key_equal(const Key& _a, const Key& _b)
+    static bool m_key_equal(const Key& _a, const Key& _b)
     {
         return (_a == _b);
     }
@@ -250,9 +250,9 @@ private:
     // get_key / get_value - read a pair-like entry's members generically, so
     // the store's value_type may be std::pair or any {first, second}
     // aggregate.
-    static const Key&   get_key(const value_type& _e)   { return _e.first;  }
-    static const Value& get_value(const value_type& _e) { return _e.second; }
-    static Value&       get_value(value_type& _e)       { return _e.second; }
+    static const Key&   m_get_key(const value_type& _e)   { return _e.first;  }
+    static const Value& m_get_value(const value_type& _e) { return _e.second; }
+    static Value&       m_get_value(value_type& _e)       { return _e.second; }
 
     Store m_entries;
 };

@@ -67,7 +67,7 @@ public:
         const_iterator()
             : m_span(D_NULLPTR),
               m_cursor(0),
-              m_label(no_label())
+              m_label(m_no_label())
         {}
 
         // const_iterator (path)
@@ -83,9 +83,9 @@ public:
         )
             : m_span(_span),
               m_cursor(0),
-              m_label(no_label())
+              m_label(m_no_label())
         {
-            step();
+            m_step();
         }
 
         // operator*
@@ -118,7 +118,7 @@ public:
          */
         const_iterator& operator++()
         {
-            step();
+            m_step();
 
             return *this;
         }
@@ -135,7 +135,7 @@ public:
         {
             const const_iterator was(*this);
 
-            step();
+            m_step();
 
             return was;
         }
@@ -177,7 +177,7 @@ public:
          * @return a label with no text.
          */
         static
-        dj_path_label no_label()
+        dj_path_label m_no_label()
         {
             const dj_path_label none = { D_NULLPTR, 0 };
 
@@ -189,7 +189,7 @@ public:
          * @brief Moves to the path's next label; past the last, the iterator
          *        becomes the end iterator.
          */
-        void step()
+        void m_step()
         {
             // past the last label, an iterator is end()'s
             if ( (m_span) &&
@@ -199,7 +199,7 @@ public:
             {
                 m_span   = D_NULLPTR;
                 m_cursor = 0;
-                m_label  = no_label();
+                m_label  = m_no_label();
             }
 
             return;
@@ -215,7 +215,7 @@ public:
      * @brief Constructs an empty path.
      */
     DPathSpan()
-        : m_span(no_span())
+        : m_span(m_no_span())
     {}
 
     // DPathSpan (terminated text)
@@ -477,7 +477,7 @@ private:
      * @return a span with every field zero.
      */
     static
-    dj_path_span no_span()
+    dj_path_span m_no_span()
     {
         const dj_path_span none = { D_NULLPTR, 0, 0, 0, D_NULLPTR };
 

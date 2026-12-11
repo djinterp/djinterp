@@ -89,7 +89,7 @@ bool tests_make_object_adapter()
 {
 #if D_ADAPTER_BYREF_FIXED
     legacy_seq s;
-    s.data = { 1, 2, 3 };
+    s.m_data = { 1, 2, 3 };
 
     auto a = make_object_adapter<legacy_policy>(s);
 
@@ -119,7 +119,7 @@ tests_make_owning_adapter
 bool tests_make_owning_adapter()
 {
     legacy_seq s;
-    s.data = { 4, 5 };
+    s.m_data = { 4, 5 };
 
     auto a = make_owning_adapter<legacy_policy>(s);   // owning copy
 
@@ -135,7 +135,7 @@ bool tests_make_owning_adapter()
 
     a.get(0) = 40;
     ok = ok && (a.get(0) == 40);
-    ok = ok && (s.data[0] == 4);
+    ok = ok && (s.m_data[0] == 4);
 
     return ok;
 }
@@ -218,7 +218,7 @@ tests_make_adapted_ref
 bool tests_make_adapted_ref()
 {
     legacy_seq s;
-    s.data = { 7, 8 };
+    s.m_data = { 7, 8 };
 
     auto r = make_adapted_ref<legacy_policy>(s);
 
@@ -231,7 +231,7 @@ bool tests_make_adapted_ref()
     ok = ok && (r.get(0) == 7);
 
     r.get(1) = 80;
-    ok = ok && (s.data[1] == 80);
+    ok = ok && (s.m_data[1] == 80);
 
     return ok;
 }

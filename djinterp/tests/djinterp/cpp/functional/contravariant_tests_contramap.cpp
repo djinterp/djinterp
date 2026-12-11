@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests_contramap.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "contravariant_tests.hpp"
@@ -210,9 +210,9 @@ bool tests_contramap_forwards_value_categories()
     reset_forward_log();
     predicate_of<std::string> from_lvalue = contramap(size_of, is_big);
 
-    D_CV_CHECK(forward_log().saw_call);
-    D_CV_CHECK(forward_log().context_is_lvalue);
-    D_CV_CHECK(!forward_log().context_is_const);
+    D_CV_CHECK(forward_log().m_saw_call);
+    D_CV_CHECK(forward_log().m_context_is_lvalue);
+    D_CV_CHECK(!forward_log().m_context_is_const);
 
     // a const lvalue context
     const predicate_of<long>& const_ref = is_big;
@@ -220,8 +220,8 @@ bool tests_contramap_forwards_value_categories()
     reset_forward_log();
     predicate_of<std::string> from_const = contramap(size_of, const_ref);
 
-    D_CV_CHECK(forward_log().context_is_lvalue);
-    D_CV_CHECK(forward_log().context_is_const);
+    D_CV_CHECK(forward_log().m_context_is_lvalue);
+    D_CV_CHECK(forward_log().m_context_is_const);
 
     // a temporary context
     reset_forward_log();
@@ -229,11 +229,11 @@ bool tests_contramap_forwards_value_categories()
         size_of,
         predicate_of<long>{ [](const long& _value) { return _value > 4; } });
 
-    D_CV_CHECK(!forward_log().context_is_lvalue);
-    D_CV_CHECK(!forward_log().context_is_const);
+    D_CV_CHECK(!forward_log().m_context_is_lvalue);
+    D_CV_CHECK(!forward_log().m_context_is_const);
 
     // the adapter is tracked independently: named here, so an lvalue
-    D_CV_CHECK(forward_log().adapter_is_lvalue);
+    D_CV_CHECK(forward_log().m_adapter_is_lvalue);
 
     // and a moved-from adapter arrives as an rvalue while the context stays
     // an lvalue
@@ -242,8 +242,8 @@ bool tests_contramap_forwards_value_categories()
     reset_forward_log();
     predicate_of<std::string> mixed = contramap(std::move(adapter_copy), is_big);
 
-    D_CV_CHECK(!forward_log().adapter_is_lvalue);
-    D_CV_CHECK(forward_log().context_is_lvalue);
+    D_CV_CHECK(!forward_log().m_adapter_is_lvalue);
+    D_CV_CHECK(forward_log().m_context_is_lvalue);
 
     // every one of them still computes the same answer
     D_CV_CHECK(from_lvalue.run("abcde"));

@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -306,24 +306,24 @@ struct tracked
     static int constructed; // lifetime count of constructions
     static int destroyed;   // lifetime count of destructions
 
-    int id;
+    int m_id;
 
     explicit tracked(int _id = 0)
-        : id(_id)
+        : m_id(_id)
     {
         ++live;
         ++constructed;
     }
 
     tracked(const tracked& _other)
-        : id(_other.id)
+        : m_id(_other.m_id)
     {
         ++live;
         ++constructed;
     }
 
     tracked(tracked&& _other) noexcept
-        : id(_other.id)
+        : m_id(_other.m_id)
     {
         ++live;
         ++constructed;
@@ -331,13 +331,13 @@ struct tracked
 
     tracked& operator=(const tracked& _other)
     {
-        id = _other.id;
+        m_id = _other.m_id;
         return *this;
     }
 
     tracked& operator=(tracked&& _other) noexcept
     {
-        id = _other.id;
+        m_id = _other.m_id;
         return *this;
     }
 
@@ -351,7 +351,7 @@ struct tracked
         const tracked& _other
     ) const
     {
-        return id == _other.id;
+        return m_id == _other.m_id;
     }
 
     static

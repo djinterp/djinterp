@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/write_only_container_tests_seal.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "write_only_container_tests.hpp"
@@ -31,34 +31,34 @@ bool tests_write_only_exposes_no_reader()
     const wo_caps c = wo_probe<sink>();
 
     // every reading member, named individually
-    D_WO_CHECK(!c.subscript);
-    D_WO_CHECK(!c.front);
-    D_WO_CHECK(!c.back);
-    D_WO_CHECK(!c.data);
-    D_WO_CHECK(!c.begin);
-    D_WO_CHECK(!c.end);
-    D_WO_CHECK(!c.cbegin);
-    D_WO_CHECK(!c.cend);
+    D_WO_CHECK(!c.m_subscript);
+    D_WO_CHECK(!c.m_front);
+    D_WO_CHECK(!c.m_back);
+    D_WO_CHECK(!c.m_data);
+    D_WO_CHECK(!c.m_begin);
+    D_WO_CHECK(!c.m_end);
+    D_WO_CHECK(!c.m_cbegin);
+    D_WO_CHECK(!c.m_cend);
 
     // and the roll-up
     D_WO_CHECK(!wo_any_reader(c));
 
     // the detectors are not simply failing on everything
-    D_WO_CHECK(c.size);
-    D_WO_CHECK(c.empty);
-    D_WO_CHECK(c.push_back);
-    D_WO_CHECK(c.emplace_back);
-    D_WO_CHECK(c.clear);
+    D_WO_CHECK(c.m_size);
+    D_WO_CHECK(c.m_empty);
+    D_WO_CHECK(c.m_push_back);
+    D_WO_CHECK(c.m_emplace_back);
+    D_WO_CHECK(c.m_clear);
 
     // the very same detectors find those readers on the held container
     const wo_caps raw = wo_probe<std::vector<int> >();
 
-    D_WO_CHECK(raw.subscript);
-    D_WO_CHECK(raw.front);
-    D_WO_CHECK(raw.back);
-    D_WO_CHECK(raw.data);
-    D_WO_CHECK(raw.begin);
-    D_WO_CHECK(raw.cbegin);
+    D_WO_CHECK(raw.m_subscript);
+    D_WO_CHECK(raw.m_front);
+    D_WO_CHECK(raw.m_back);
+    D_WO_CHECK(raw.m_data);
+    D_WO_CHECK(raw.m_begin);
+    D_WO_CHECK(raw.m_cbegin);
     D_WO_CHECK(wo_any_reader(raw));
 
     return true;
@@ -153,9 +153,9 @@ bool tests_write_only_omits_positional_edits()
     // while the three append members remain
     const wo_caps c = wo_probe<vec_sink>();
 
-    D_WO_CHECK(c.push_back);
-    D_WO_CHECK(c.emplace_back);
-    D_WO_CHECK(c.clear);
+    D_WO_CHECK(c.m_push_back);
+    D_WO_CHECK(c.m_emplace_back);
+    D_WO_CHECK(c.m_clear);
 
     return true;
 }
@@ -269,26 +269,26 @@ bool tests_write_only_is_stricter_than_read_write()
     const wo_caps rw  = wo_probe<dj::DReadWriteContainer<held> >();
 
     // read_write mirrors the container; write_only does not
-    D_WO_CHECK(rw.subscript == raw.subscript);
-    D_WO_CHECK(rw.data == raw.data);
-    D_WO_CHECK(rw.erase == raw.erase);
-    D_WO_CHECK(wo.subscript != raw.subscript);
-    D_WO_CHECK(wo.data != raw.data);
+    D_WO_CHECK(rw.m_subscript == raw.m_subscript);
+    D_WO_CHECK(rw.m_data == raw.m_data);
+    D_WO_CHECK(rw.m_erase == raw.m_erase);
+    D_WO_CHECK(wo.m_subscript != raw.m_subscript);
+    D_WO_CHECK(wo.m_data != raw.m_data);
 
     // everything the sink has, read_write has too
-    D_WO_CHECK(!wo.size || rw.size);
-    D_WO_CHECK(!wo.empty || rw.empty);
-    D_WO_CHECK(!wo.push_back || rw.push_back);
-    D_WO_CHECK(!wo.emplace_back || rw.emplace_back);
-    D_WO_CHECK(!wo.clear || rw.clear);
+    D_WO_CHECK(!wo.m_size || rw.m_size);
+    D_WO_CHECK(!wo.m_empty || rw.m_empty);
+    D_WO_CHECK(!wo.m_push_back || rw.m_push_back);
+    D_WO_CHECK(!wo.m_emplace_back || rw.m_emplace_back);
+    D_WO_CHECK(!wo.m_clear || rw.m_clear);
 
     // and read_write has members the sink lacks, so it is proper
-    D_WO_CHECK(rw.subscript && !wo.subscript);
-    D_WO_CHECK(rw.front && !wo.front);
-    D_WO_CHECK(rw.data && !wo.data);
-    D_WO_CHECK(rw.begin && !wo.begin);
-    D_WO_CHECK(rw.erase && !wo.erase);
-    D_WO_CHECK(rw.pop_back && !wo.pop_back);
+    D_WO_CHECK(rw.m_subscript && !wo.m_subscript);
+    D_WO_CHECK(rw.m_front && !wo.m_front);
+    D_WO_CHECK(rw.m_data && !wo.m_data);
+    D_WO_CHECK(rw.m_begin && !wo.m_begin);
+    D_WO_CHECK(rw.m_erase && !wo.m_erase);
+    D_WO_CHECK(rw.m_pop_back && !wo.m_pop_back);
 
     // both hold the identical container type
     D_WO_CHECK((std::is_same<
@@ -316,30 +316,30 @@ bool tests_write_only_is_disjoint_from_read_only()
     const wo_caps ro = wo_probe<dj::DReadOnlyContainer<held> >();
 
     // read_only keeps the readers, write_only drops them
-    D_WO_CHECK(ro.subscript);
-    D_WO_CHECK(ro.front);
-    D_WO_CHECK(ro.data);
-    D_WO_CHECK(ro.begin);
-    D_WO_CHECK(!wo.subscript);
-    D_WO_CHECK(!wo.front);
-    D_WO_CHECK(!wo.data);
-    D_WO_CHECK(!wo.begin);
+    D_WO_CHECK(ro.m_subscript);
+    D_WO_CHECK(ro.m_front);
+    D_WO_CHECK(ro.m_data);
+    D_WO_CHECK(ro.m_begin);
+    D_WO_CHECK(!wo.m_subscript);
+    D_WO_CHECK(!wo.m_front);
+    D_WO_CHECK(!wo.m_data);
+    D_WO_CHECK(!wo.m_begin);
 
     // write_only keeps the appends, read_only drops them
-    D_WO_CHECK(wo.push_back);
-    D_WO_CHECK(wo.emplace_back);
-    D_WO_CHECK(wo.clear);
-    D_WO_CHECK(!ro.push_back);
-    D_WO_CHECK(!ro.emplace_back);
-    D_WO_CHECK(!ro.clear);
+    D_WO_CHECK(wo.m_push_back);
+    D_WO_CHECK(wo.m_emplace_back);
+    D_WO_CHECK(wo.m_clear);
+    D_WO_CHECK(!ro.m_push_back);
+    D_WO_CHECK(!ro.m_emplace_back);
+    D_WO_CHECK(!ro.m_clear);
 
     // neither keeps a positional edit
     D_WO_CHECK(!wo_any_positional_edit(wo));
     D_WO_CHECK(!wo_any_positional_edit(ro));
 
     // they share exactly the value-free metadata
-    D_WO_CHECK(wo.size && ro.size);
-    D_WO_CHECK(wo.empty && ro.empty);
+    D_WO_CHECK(wo.m_size && ro.m_size);
+    D_WO_CHECK(wo.m_empty && ro.m_empty);
 
     // and the two capability tags are opposed on both axes
     D_WO_CHECK(dj::DReadOnly::can_read != dj::DWriteOnly::can_read);
@@ -389,20 +389,20 @@ bool tests_write_only_detection_battery_is_sound()
     const wo_caps raw = wo_probe<std::vector<int> >();
 
     D_WO_CHECK(wo_any_reader(raw) ==
-               (raw.subscript || raw.front  || raw.back   || raw.data ||
-                raw.begin     || raw.end    || raw.cbegin || raw.cend));
+               (raw.m_subscript || raw.m_front  || raw.m_back   || raw.m_data ||
+                raw.m_begin     || raw.m_end    || raw.m_cbegin || raw.m_cend));
     D_WO_CHECK(wo_any_positional_edit(raw) ==
-               (raw.push_front || raw.pop_back || raw.pop_front ||
-                raw.resize     || raw.reserve  || raw.insert    ||
-                raw.erase));
+               (raw.m_push_front || raw.m_pop_back || raw.m_pop_front ||
+                raw.m_resize     || raw.m_reserve  || raw.m_insert    ||
+                raw.m_erase));
 
     // an array has readers but essentially no edits
     const wo_caps arr = wo_probe<std::array<int, 3> >();
 
     D_WO_CHECK(wo_any_reader(arr));
     D_WO_CHECK(!wo_any_positional_edit(arr));
-    D_WO_CHECK(!arr.push_back);
-    D_WO_CHECK(!arr.clear);
+    D_WO_CHECK(!arr.m_push_back);
+    D_WO_CHECK(!arr.m_clear);
 
     return true;
 }

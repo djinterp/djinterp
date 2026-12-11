@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/map/map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -175,8 +175,8 @@ using map_entry = DMapEntry<Key, Value>;
 template<typename Iterator>
 struct DMapResult
 {
-    Iterator iterator;
-    bool      inserted;
+    Iterator m_iterator;
+    bool      m_inserted;
 };
 
 // old name, until 0.9.0-rc.1
@@ -808,13 +808,13 @@ private:
     // --- CRTP access ---
 
     constexpr derived_type&
-    derived() noexcept
+    m_derived() noexcept
     {
         return static_cast<derived_type&>(*this);
     }
 
     constexpr const derived_type&
-    derived() const noexcept
+    m_derived() const noexcept
     {
         return static_cast<const derived_type&>(
             *this);
@@ -850,13 +850,13 @@ public:
     constexpr size_type
     size() const noexcept
     {
-        return derived().backing().size();
+        return m_derived().backing().size();
     }
 
     constexpr bool
     empty() const noexcept
     {
-        return derived().backing().empty();
+        return m_derived().backing().empty();
     }
 
     // --- iteration ---
@@ -864,37 +864,37 @@ public:
     constexpr iterator
     begin() noexcept
     {
-        return derived().backing().begin();
+        return m_derived().backing().begin();
     }
 
     constexpr const_iterator
     begin() const noexcept
     {
-        return derived().backing().cbegin();
+        return m_derived().backing().cbegin();
     }
 
     constexpr iterator
     end() noexcept
     {
-        return derived().backing().end();
+        return m_derived().backing().end();
     }
 
     constexpr const_iterator
     end() const noexcept
     {
-        return derived().backing().cend();
+        return m_derived().backing().cend();
     }
 
     constexpr const_iterator
     cbegin() const noexcept
     {
-        return derived().backing().cbegin();
+        return m_derived().backing().cbegin();
     }
 
     constexpr const_iterator
     cend() const noexcept
     {
-        return derived().backing().cend();
+        return m_derived().backing().cend();
     }
 
     // --- lookup ---
@@ -905,13 +905,13 @@ public:
     constexpr const_iterator
     find(const Key& _key) const
     {
-        return find_impl(_key);
+        return m_find_impl(_key);
     }
 
     constexpr iterator
     find(const Key& _key)
     {
-        return find_impl_mut(_key);
+        return m_find_impl_mut(_key);
     }
 
     // contains
@@ -958,13 +958,13 @@ public:
     constexpr insert_result
     insert(const value_type& _entry)
     {
-        return insert_impl(_entry);
+        return m_insert_impl(_entry);
     }
 
     constexpr insert_result
     insert(value_type&& _entry)
     {
-        return insert_impl(std::move(_entry));
+        return m_insert_impl(std::move(_entry));
     }
 
     // insert_or_assign
@@ -975,10 +975,10 @@ public:
     insert_or_assign(const Key& _key,
                      V&&        _value)
     {
-        auto it = find_impl_mut(_key);
+        auto it = m_find_impl_mut(_key);
 
         // key exists: assign
-        if (it != derived().backing().end())
+        if (it != m_derived().backing().end())
         {
             it->second = std::forward<V>(_value);
 
@@ -986,7 +986,7 @@ public:
         }
 
         // key does not exist: insert
-        return insert_impl(
+        return m_insert_impl(
             value_type(_key,
                        std::forward<V>(_value)));
     }
@@ -999,14 +999,14 @@ public:
     constexpr size_type
     erase(const Key& _key)
     {
-        auto it = find_impl_mut(_key);
+        auto it = m_find_impl_mut(_key);
 
-        if (it == derived().backing().end())
+        if (it == m_derived().backing().end())
         {
             return 0;
         }
 
-        derived().backing().erase(it);
+        m_derived().backing().erase(it);
 
         return 1;
     }
@@ -1016,7 +1016,7 @@ public:
     constexpr iterator
     erase(const_iterator _pos)
     {
-        return derived().backing().erase(_pos);
+        return m_derived().backing().erase(_pos);
     }
 
     // clear
@@ -1024,7 +1024,7 @@ public:
     constexpr void
     clear()
     {
-        derived().backing().clear();
+        m_derived().backing().clear();
 
         return;
     }
@@ -1060,14 +1060,14 @@ private:
     // is compiled.
 
     constexpr const_iterator
-    find_impl(const Key& _key) const
+    m_find_impl(const Key& _key) const
     {
         // identity: delegate to the backing's native find
         if constexpr (
             m_strategy ==
                 traits::DMapOverlayStrategy::identity)
         {
-            return derived().backing().find(_key);
+            return m_derived().backing().find(_key);
         }
 
         // hashed: delegate to the backing's native find
@@ -1075,7 +1075,7 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::hashed)
         {
-            return derived().backing().find(_key);
+            return m_derived().backing().find(_key);
         }
 
         // sorted_flat or sorted_node: binary search
@@ -1086,24 +1086,24 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::sorted_node)
         {
-            return sorted_find(
-                derived().backing().cbegin(),
-                derived().backing().cend(),
+            return m_sorted_find(
+                m_derived().backing().cbegin(),
+                m_derived().backing().cend(),
                 _key);
         }
 
         // linear_scan: O(n) walk
         else
         {
-            return linear_find(
-                derived().backing().cbegin(),
-                derived().backing().cend(),
+            return m_linear_find(
+                m_derived().backing().cbegin(),
+                m_derived().backing().cend(),
                 _key);
         }
     }
 
     constexpr iterator
-    find_impl_mut(const Key& _key)
+    m_find_impl_mut(const Key& _key)
     {
         // identity or hashed: delegate to native find
         if constexpr (
@@ -1113,7 +1113,7 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::hashed)
         {
-            return derived().backing().find(_key);
+            return m_derived().backing().find(_key);
         }
 
         // sorted_flat or sorted_node: binary search
@@ -1124,18 +1124,18 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::sorted_node)
         {
-            return sorted_find(
-                derived().backing().begin(),
-                derived().backing().end(),
+            return m_sorted_find(
+                m_derived().backing().begin(),
+                m_derived().backing().end(),
                 _key);
         }
 
         // linear_scan: O(n) walk
         else
         {
-            return linear_find(
-                derived().backing().begin(),
-                derived().backing().end(),
+            return m_linear_find(
+                m_derived().backing().begin(),
+                m_derived().backing().end(),
                 _key);
         }
     }
@@ -1144,9 +1144,9 @@ private:
 
     template<typename Iter>
     static constexpr Iter
-    sorted_find(Iter        _begin,
-                Iter        _end,
-                const Key& _key)
+    m_sorted_find(Iter        _begin,
+                  Iter        _end,
+                  const Key& _key)
     {
         Compare comp{};
 
@@ -1172,9 +1172,9 @@ private:
 
     template<typename Iter>
     static constexpr Iter
-    linear_find(Iter        _begin,
-                Iter        _end,
-                const Key& _key)
+    m_linear_find(Iter        _begin,
+                  Iter        _end,
+                  const Key& _key)
     {
         Compare comp{};
 
@@ -1197,7 +1197,7 @@ private:
 
     template<typename Entry>
     constexpr insert_result
-    insert_impl(Entry&& _entry)
+    m_insert_impl(Entry&& _entry)
     {
         // identity or hashed: delegate to the backing
         if constexpr (
@@ -1207,7 +1207,7 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::hashed)
         {
-            auto result = derived().backing().insert(
+            auto result = m_derived().backing().insert(
                 std::forward<Entry>(_entry));
 
             return { result.first, result.second };
@@ -1222,27 +1222,27 @@ private:
             m_strategy ==
                 traits::DMapOverlayStrategy::sorted_node)
         {
-            return sorted_insert(
+            return m_sorted_insert(
                 std::forward<Entry>(_entry));
         }
 
         // linear_scan: check for duplicate, append
         else
         {
-            return linear_insert(
+            return m_linear_insert(
                 std::forward<Entry>(_entry));
         }
     }
 
     template<typename Entry>
     constexpr insert_result
-    sorted_insert(Entry&& _entry)
+    m_sorted_insert(Entry&& _entry)
     {
         Compare comp{};
 
         auto it = std::lower_bound(
-            derived().backing().begin(),
-            derived().backing().end(),
+            m_derived().backing().begin(),
+            m_derived().backing().end(),
             _entry.first,
             [&comp](const auto& _existing,
                     const Key& _k)
@@ -1251,14 +1251,14 @@ private:
             });
 
         // duplicate check
-        if ( it != derived().backing().end() &&
+        if ( it != m_derived().backing().end() &&
              !comp(_entry.first, it->first) )
         {
             return { it, false };
         }
 
         // insert at sorted position
-        auto pos = derived().backing().insert(
+        auto pos = m_derived().backing().insert(
             it, std::forward<Entry>(_entry));
 
         return { pos, true };
@@ -1266,15 +1266,15 @@ private:
 
     template<typename Entry>
     constexpr insert_result
-    linear_insert(Entry&& _entry)
+    m_linear_insert(Entry&& _entry)
     {
         // check for duplicate via linear scan
-        auto it = linear_find(
-            derived().backing().begin(),
-            derived().backing().end(),
+        auto it = m_linear_find(
+            m_derived().backing().begin(),
+            m_derived().backing().end(),
             _entry.first);
 
-        if (it != derived().backing().end())
+        if (it != m_derived().backing().end())
         {
             return { it, false };
         }
@@ -1283,18 +1283,18 @@ private:
         if constexpr (
             has_push_back_v<Backing>)
         {
-            derived().backing().push_back(
+            m_derived().backing().push_back(
                 std::forward<Entry>(_entry));
 
-            auto last = derived().backing().end();
+            auto last = m_derived().backing().end();
             --last;
 
             return { last, true };
         }
         else
         {
-            auto pos = derived().backing().insert(
-                derived().backing().end(),
+            auto pos = m_derived().backing().insert(
+                m_derived().backing().end(),
                 std::forward<Entry>(_entry));
 
             return { pos, true };

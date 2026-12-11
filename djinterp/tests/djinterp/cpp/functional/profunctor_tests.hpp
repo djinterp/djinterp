@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -137,15 +137,15 @@ struct DPfNoMarker
 template<typename _Fn>
 struct DPfArrow
 {
-    _Fn f;
+    _Fn m_f;
 
     template<typename _Arg>
     D_CONSTEXPR
     auto operator()(
         _Arg&& _arg
-    ) const -> decltype(f(std::forward<_Arg>(_arg)))
+    ) const -> decltype(m_f(std::forward<_Arg>(_arg)))
     {
-        return f(std::forward<_Arg>(_arg));
+        return m_f(std::forward<_Arg>(_arg));
     }
 };
 
@@ -164,17 +164,17 @@ template<typename _Pre,
          typename _Post>
 struct DPfCompose
 {
-    _Pre  pre;
-    _Fn   fn;
-    _Post post;
+    _Pre  m_pre;
+    _Fn   m_fn;
+    _Post m_post;
 
     template<typename _Arg>
     D_CONSTEXPR
     auto operator()(
         _Arg&& _arg
-    ) const -> decltype(post(fn(pre(std::forward<_Arg>(_arg)))))
+    ) const -> decltype(m_post(m_fn(m_pre(std::forward<_Arg>(_arg)))))
     {
-        return post(fn(pre(std::forward<_Arg>(_arg))));
+        return m_post(m_fn(m_pre(std::forward<_Arg>(_arg))));
     }
 };
 
@@ -434,7 +434,7 @@ struct profunctor_traits<testing::DPfArrow<_Fn>, void>
     )
     {
         return testing::make_pf_arrow(
-            testing::DPfCompose<_Pre, _Fn, _Post>{ _pre, _p.f, _post });
+            testing::DPfCompose<_Pre, _Fn, _Post>{ _pre, _p.m_f, _post });
     }
 };
 

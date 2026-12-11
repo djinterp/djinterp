@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_hylo.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  recursion_tests_hylo.cpp
 //   Section VII - hylo, the deforested refold (cata . ana, no mu built).
@@ -37,7 +37,7 @@ bool tests_hylo_nat_depth()
     };
     auto depth = [](const nat_f<int>& _l) -> int
     {
-        return _l.is_zero ? 0 : (1 + _l.succ);
+        return _l.m_is_zero ? 0 : (1 + _l.m_succ);
     };
 
     ok = ok && (hylo<int, int, nat_f>(depth, grow, 0) == 0);
@@ -63,7 +63,7 @@ bool tests_hylo_list_sum()
     };
     auto sum = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (_l.head + _l.tail);
+        return _l.m_is_nil ? 0 : (_l.m_head + _l.m_tail);
     };
 
     ok = ok && (hylo<int, int, list_f>(sum, down, 0) == 0);
@@ -89,7 +89,7 @@ bool tests_hylo_factorial()
     };
     auto product = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 1 : (_l.head * _l.tail);
+        return _l.m_is_nil ? 1 : (_l.m_head * _l.m_tail);
     };
 
     ok = ok && (hylo<int, int, list_f>(product, count_down, 0) == 1);
@@ -115,7 +115,7 @@ bool tests_hylo_tree()
     };
     auto lsum = [](const tree_f<int>& _l) -> int
     {
-        return _l.is_leaf ? _l.value : (_l.left + _l.right);
+        return _l.m_is_leaf ? _l.m_value : (_l.m_left + _l.m_right);
     };
 
     ok = ok && (hylo<int, int, tree_f>(lsum, split, 0) == 1);
@@ -144,7 +144,7 @@ bool tests_hylo_equals_cata_ana()
     };
     auto depth = [](const nat_f<int>& _l) -> int
     {
-        return _l.is_zero ? 0 : (1 + _l.succ);
+        return _l.m_is_zero ? 0 : (1 + _l.m_succ);
     };
     const int hn = hylo<int, int, nat_f>(depth, grow, 6);
     const int cn = cata<int, DMu<nat_f> >(depth, ana<DMu<nat_f>, int>(grow, 6));
@@ -158,7 +158,7 @@ bool tests_hylo_equals_cata_ana()
     };
     auto sum = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (_l.head + _l.tail);
+        return _l.m_is_nil ? 0 : (_l.m_head + _l.m_tail);
     };
     const int hl = hylo<int, int, list_f>(sum, down, 5);
     const int cl = cata<int, DMu<list_f> >(sum, ana<DMu<list_f>, int>(down, 5));
@@ -185,7 +185,7 @@ bool tests_hylo_base_case()
         return (_n <= 0) ? nat_zero<int>() : nat_succ<int>(_n - 1);
     };
     ok = ok && (hylo<int, int, nat_f>(
-                    [](const nat_f<int>& _l){ return _l.is_zero ? 77 : 0; },
+                    [](const nat_f<int>& _l){ return _l.m_is_zero ? 77 : 0; },
                     grow, 0) == 77);
 
     auto down = [](int _n) -> list_f<int>
@@ -193,8 +193,8 @@ bool tests_hylo_base_case()
         return (_n <= 0) ? list_nil<int>() : list_cons<int>(_n, _n - 1);
     };
     ok = ok && (hylo<int, int, list_f>(
-                    [](const list_f<int>& _l){ return _l.is_nil ? 1
-                                                        : _l.head * _l.tail; },
+                    [](const list_f<int>& _l)
+                    { return _l.m_is_nil ? 1 : _l.m_head * _l.m_tail; },
                     down, 0) == 1);
 
     return ok;
@@ -217,7 +217,7 @@ bool tests_hylo_forms()
     };
     auto depth = [](const nat_f<int>& _l) -> int
     {
-        return _l.is_zero ? 0 : (1 + _l.succ);
+        return _l.m_is_zero ? 0 : (1 + _l.m_succ);
     };
     const int a = hylo<int, int, nat_f>(depth, grow, 5);
 

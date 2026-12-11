@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/list/list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -101,12 +101,12 @@ protected:
     ~DListBase() = default;
 
 private:
-    Derived& self() noexcept
+    Derived& m_self() noexcept
     {
         return static_cast<Derived&>(*this);
     }
 
-    const Derived& self() const noexcept
+    const Derived& m_self() const noexcept
     {
         return static_cast<const Derived&>(*this);
     }
@@ -120,13 +120,13 @@ public:
 
     void unique()
     {
-        if (self().size() < 2u)
+        if (m_self().size() < 2u)
         {
             return;
         }
 
-        auto it   = std::begin(self());
-        auto stop = std::end(self());
+        auto it   = std::begin(m_self());
+        auto stop = std::end(m_self());
         auto prev = it;
 
         ++it;
@@ -136,7 +136,7 @@ public:
             if (*it == *prev)
             {
                 // derived must provide erase(iterator)
-                it = self().erase(it);
+                it = m_self().erase(it);
             }
             else
             {
@@ -151,13 +151,13 @@ public:
         Predicate _eq
     )
     {
-        if (self().size() < 2u)
+        if (m_self().size() < 2u)
         {
             return;
         }
 
-        auto it   = std::begin(self());
-        auto stop = std::end(self());
+        auto it   = std::begin(m_self());
+        auto stop = std::end(m_self());
         auto prev = it;
 
         ++it;
@@ -166,7 +166,7 @@ public:
         {
             if (_eq(*it, *prev))
             {
-                it = self().erase(it);
+                it = m_self().erase(it);
             }
             else
             {
@@ -185,14 +185,14 @@ public:
         const Value& _value
     )
     {
-        auto it   = std::begin(self());
-        auto stop = std::end(self());
+        auto it   = std::begin(m_self());
+        auto stop = std::end(m_self());
 
         while (it != stop)
         {
             if (*it == _value)
             {
-                it = self().erase(it);
+                it = m_self().erase(it);
             }
             else
             {
@@ -210,14 +210,14 @@ public:
         Predicate _predicate
     )
     {
-        auto it   = std::begin(self());
-        auto stop = std::end(self());
+        auto it   = std::begin(m_self());
+        auto stop = std::end(m_self());
 
         while (it != stop)
         {
             if (_predicate(*it))
             {
-                it = self().erase(it);
+                it = m_self().erase(it);
             }
             else
             {
@@ -259,7 +259,7 @@ public:
 
     bool is_empty() const
     {
-        return ( std::begin(self()) == std::end(self()) );
+        return ( std::begin(m_self()) == std::end(m_self()) );
     }
 };
 

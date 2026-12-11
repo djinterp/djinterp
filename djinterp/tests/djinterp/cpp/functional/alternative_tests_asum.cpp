@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_asum.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -164,9 +164,9 @@ bool tests_asum_over_bag()
 {
     bag< opt<int> > b;
 
-    b.data.push_back(opt<int>());
-    b.data.push_back(opt<int>(4));
-    b.data.push_back(opt<int>(5));
+    b.m_data.push_back(opt<int>());
+    b.m_data.push_back(opt<int>(4));
+    b.m_data.push_back(opt<int>(5));
 
     return (::djinterp::asum(b) == opt<int>(4));
 }

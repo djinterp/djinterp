@@ -30,7 +30,7 @@
 *                                    observational_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -260,7 +260,7 @@ bool oct_stage_is_meet()
 // only way to reach none.
 struct DOctBare
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DOctSizeOnly

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -474,12 +474,12 @@ NS_INTERNAL
     template<typename RowView>
     struct row_arrow
     {
-        RowView row;
+        RowView m_row;
 
         D_CONSTEXPR
         const RowView* operator->() const D_NOEXCEPT
         {
-            return &row;
+            return &m_row;
         }
     };
 
@@ -713,8 +713,8 @@ public:
     // column) that addresses one cell.
     struct index_type
     {
-        size_type row;
-        size_type column;
+        size_type m_row;
+        size_type m_column;
     };
 
     // contiguous, row-major cell iteration.
@@ -768,7 +768,7 @@ protected:
 
 private:
     D_CONSTEXPR
-    const Derived& self() const D_NOEXCEPT
+    const Derived& m_self() const D_NOEXCEPT
     {
         return static_cast<const Derived&>(*this);
     }
@@ -787,19 +787,19 @@ public:
     // row_count / column_count - the two extents (m_1 + 1, m_2 + 1).
     D_NODISCARD D_CONSTEXPR size_type row_count() const D_NOEXCEPT
     {
-        return self().rows();
+        return m_self().rows();
     }
 
     D_NODISCARD D_CONSTEXPR size_type column_count() const D_NOEXCEPT
     {
-        return self().cols();
+        return m_self().cols();
     }
 
     // size
     //   |T| = |I_T| = rows * columns, the number of atomic cells.
     D_NODISCARD D_CONSTEXPR size_type size() const D_NOEXCEPT
     {
-        return (self().rows() * self().cols());
+        return (m_self().rows() * m_self().cols());
     }
 
     D_NODISCARD D_CONSTEXPR bool empty() const D_NOEXCEPT
@@ -815,8 +815,8 @@ public:
         size_type _c
     ) const D_NOEXCEPT
     {
-        return ( (_r < self().rows()) &&
-                 (_c < self().cols()) );
+        return ( (_r < m_self().rows()) &&
+                 (_c < m_self().cols()) );
     }
 
     // --- cell access (atomic access to the underlying tuple) ---
@@ -827,7 +827,7 @@ public:
         size_type _c
     ) const
     {
-        return self().data()[(_r * self().cols()) + _c];
+        return m_self().data()[(_r * m_self().cols()) + _c];
     }
 
     // at - checked cell value; throws std::out_of_range off the domain, since
@@ -843,7 +843,7 @@ public:
             throw std::out_of_range("table_base::at");
         }
 
-        return self().data()[(_r * self().cols()) + _c];
+        return m_self().data()[(_r * m_self().cols()) + _c];
     }
 
     // --- subtable and projection ---
@@ -854,8 +854,8 @@ public:
         size_type _r
     ) const
     {
-        return const_row_type(self().data() + (_r * self().cols()),
-                              self().cols());
+        return const_row_type(m_self().data() + (_r * m_self().cols()),
+                              m_self().cols());
     }
 
     D_NODISCARD D_CONSTEXPR const_row_type operator[](
@@ -871,7 +871,7 @@ public:
     ) const
     {
         // reject a row index outside the table
-        if (_r >= self().rows())
+        if (_r >= m_self().rows())
         {
             throw std::out_of_range("table_base::row_at");
         }
@@ -886,9 +886,9 @@ public:
     ) const
     {
         return const_column_type(
-            self().data() + _c,
-            self().rows(),
-            static_cast<difference_type>(self().cols()));
+            m_self().data() + _c,
+            m_self().rows(),
+            static_cast<difference_type>(m_self().cols()));
     }
 
     D_NODISCARD D_CONSTEXPR_CPP14 const_column_type column_at(
@@ -896,7 +896,7 @@ public:
     ) const
     {
         // reject a column index outside the table
-        if (_c >= self().cols())
+        if (_c >= m_self().cols())
         {
             throw std::out_of_range("table_base::column_at");
         }
@@ -908,12 +908,12 @@ public:
 
     D_NODISCARD D_CONSTEXPR const_iterator begin() const D_NOEXCEPT
     {
-        return self().data();
+        return m_self().data();
     }
 
     D_NODISCARD D_CONSTEXPR const_iterator end() const D_NOEXCEPT
     {
-        return self().data() + size();
+        return m_self().data() + size();
     }
 
     D_NODISCARD D_CONSTEXPR const_iterator cbegin() const D_NOEXCEPT
@@ -950,15 +950,15 @@ public:
 
     D_NODISCARD D_CONSTEXPR const_row_iterator row_begin() const D_NOEXCEPT
     {
-        return const_row_iterator(self().data(), 0, self().cols());
+        return const_row_iterator(m_self().data(), 0, m_self().cols());
     }
 
     D_NODISCARD D_CONSTEXPR const_row_iterator row_end() const D_NOEXCEPT
     {
         return const_row_iterator(
-            self().data(),
-            static_cast<difference_type>(self().rows()),
-            self().cols());
+            m_self().data(),
+            static_cast<difference_type>(m_self().rows()),
+            m_self().cols());
     }
 
     // --- multiplicity: per-class occurrence count (identity equivalence) ---
@@ -978,7 +978,7 @@ public:
         // tally cells equal to the probe value, in row-major order
         for (size_type i = 0; i < n; ++i)
         {
-            if (self().data()[i] == _value)
+            if (m_self().data()[i] == _value)
             {
                 ++k;
             }
@@ -1005,7 +1005,7 @@ public:
         // every adjacent pair must be in order (cmp(next, cur) == false)
         for (size_type i = 1; i < n; ++i)
         {
-            if (_cmp(self().data()[i], self().data()[i - 1]))
+            if (_cmp(m_self().data()[i], m_self().data()[i - 1]))
             {
                 return false;
             }
@@ -1030,7 +1030,7 @@ public:
         RowCompare _cmp
     ) const
     {
-        const size_type r = self().rows();
+        const size_type r = m_self().rows();
 
         // every adjacent row pair must be in order
         for (size_type i = 1; i < r; ++i)
@@ -1067,7 +1067,7 @@ public:
         // compare cells in row-major order
         for (size_type i = 0; i < n; ++i)
         {
-            if (!(self().data()[i] == _rhs.data()[i]))
+            if (!(m_self().data()[i] == _rhs.data()[i]))
             {
                 return false;
             }

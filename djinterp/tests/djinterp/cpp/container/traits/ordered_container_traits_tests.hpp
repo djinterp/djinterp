@@ -32,7 +32,7 @@
 *                                          ordered_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -228,7 +228,7 @@ bool ord_layout_name_is(
 //   struct: neither iterable nor keyed - the universal negative.
 struct DOrdBare
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DOrdBeginOnly

@@ -74,13 +74,13 @@ NS_TESTING
 // through any push_back sink, not merely the default byte_string.
 struct DRecordingSink
 {
-    DByteString data;
+    DByteString m_data;
 
     void push_back(
         DByte _b
     )
     {
-        data.push_back(_b);
+        m_data.push_back(_b);
 
         return;
     }
@@ -91,7 +91,7 @@ struct DRecordingSink
 // has_push_back_byte.
 struct DNotASink
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DEncCustomLeaf
@@ -119,8 +119,8 @@ struct DEncCustomLeaf
 // leaf family - the negative fixture for is_leaf_encodable / member detection.
 struct DEncPlain
 {
-    int    a;
-    double b;
+    int    m_a;
+    double m_b;
 };
 
 // DEncEnumU16 / DEncEnumI32 / DEncEnumI8 / DEncEnumUnscoped

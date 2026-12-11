@@ -30,10 +30,10 @@ namespace
     // can select it, and increments a caller-owned counter when invoked.
     struct id_handler
     {
-        int  id;
-        int* counter;
+        int  m_id;
+        int* m_counter;
 
-        void operator()(const ping&) const { ++(*counter); }
+        void operator()(const ping&) const { ++(*m_counter); }
     };
 }
 
@@ -76,7 +76,7 @@ bool tests_targeted_policy()
         id_handler{ 1, &hit_1 }
     };
 
-    auto pred = [](const id_handler& _h) { return (_h.id == 1); };
+    auto pred = [](const id_handler& _h) { return (_h.m_id == 1); };
 
     DTargetedPolicy::dispatch(handlers, ping{ 1 }, pred);
 
@@ -103,7 +103,7 @@ bool tests_filtered_policy()
     handlers.push_back([&](const ping&) { ++count; });
     handlers.push_back([&](const ping&) { ++count; });
 
-    auto passes = [](const ping& _p) { return (_p.n > 0); };
+    auto passes = [](const ping& _p) { return (_p.m_n > 0); };
 
     DFilteredPolicy::dispatch(handlers, ping{ 5 }, passes);   // passes -> all
     bool ok = (count == 2);

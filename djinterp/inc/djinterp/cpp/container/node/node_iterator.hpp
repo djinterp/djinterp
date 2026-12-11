@@ -20,7 +20,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_NODE_NODE_ITERATOR_HPP
@@ -110,7 +110,7 @@ NS_DJINTERP
 
                 for (const auto& edge : edges)
                 {
-                    _state.queue.push_back(edge);
+                    _state.m_queue.push_back(edge);
                 }
             }
         }
@@ -121,8 +121,8 @@ NS_DJINTERP
             State& _state
         ) -> typename State::value_type
         {
-            auto val = _state.queue[_state.head];
-            ++_state.head;
+            auto val = _state.m_queue[_state.m_head];
+            ++_state.m_head;
 
             return val;
         }
@@ -152,7 +152,7 @@ NS_DJINTERP
 
                 for (const auto& edge : edges)
                 {
-                    _state.work.push_back(edge);
+                    _state.m_work.push_back(edge);
                 }
             }
         }
@@ -168,11 +168,11 @@ NS_DJINTERP
             const ArenaType& _arena
         )
         {
-            while (!_state.work.empty())
+            while (!_state.m_work.empty())
             {
-                auto id = _state.work.back();
-                _state.work.pop_back();
-                _state.output.push_back(id);
+                auto id = _state.m_work.back();
+                _state.m_work.pop_back();
+                _state.m_output.push_back(id);
 
                 // Push children of this node onto work stack
                 std::visit([&_state](const auto& concrete_node) {
@@ -187,8 +187,8 @@ NS_DJINTERP
             State& _state
         ) -> typename State::value_type
         {
-            auto val = _state.output.back();
-            _state.output.pop_back();
+            auto val = _state.m_output.back();
+            _state.m_output.pop_back();
 
             return val;
         }
@@ -211,13 +211,13 @@ NS_DJINTERP
         {
             using value_type = IndexType;
 
-            std::vector<IndexType> queue;
-            std::size_t             head = 0;
+            std::vector<IndexType> m_queue;
+            std::size_t             m_head = 0;
 
             D_CONSTEXPR
             bool empty() const
             {
-                return (head >= queue.size());
+                return (m_head >= m_queue.size());
             }
         };
 
@@ -228,13 +228,13 @@ NS_DJINTERP
         {
             using value_type = IndexType;
 
-            std::vector<IndexType> work;
-            std::vector<IndexType> output;
+            std::vector<IndexType> m_work;
+            std::vector<IndexType> m_output;
 
             D_CONSTEXPR
             bool empty() const
             {
-                return output.empty();
+                return m_output.empty();
             }
         };
 
@@ -318,7 +318,7 @@ NS_DJINTERP
                 if constexpr (std::is_same_v<Policy, DPostOrderPolicy>)
                 {
                     // Post-order: build the entire output stack up front
-                    m_state.work.push_back(m_current_id);
+                    m_state.m_work.push_back(m_current_id);
                     DPostOrderPolicy::build_output(m_state, *m_arena);
 
                     // Prime the first element
@@ -333,8 +333,8 @@ NS_DJINTERP
                 }
                 else
                 {
-                    push_to_state(m_current_id);
-                    advance();
+                    m_push_to_state(m_current_id);
+                    m_advance();
                 }
             }
             else
@@ -365,7 +365,7 @@ NS_DJINTERP
 
         D_CONSTEXPR DArenaIterator& operator++()
         {
-            advance();
+            m_advance();
 
             return *this;
         }
@@ -373,7 +373,7 @@ NS_DJINTERP
         D_CONSTEXPR DArenaIterator operator++(int)
         {
             DArenaIterator tmp = *this;
-            advance();
+            m_advance();
 
             return tmp;
         }
@@ -395,15 +395,15 @@ NS_DJINTERP
         }
 
     private:
-        D_CONSTEXPR void push_to_state(index_type _id)
+        D_CONSTEXPR void m_push_to_state(index_type _id)
         {
             if constexpr (std::is_same_v<Policy, DBfsPolicy>)
             {
-                m_state.queue.push_back(_id);
+                m_state.m_queue.push_back(_id);
             }
             else if constexpr (std::is_same_v<Policy, DPostOrderPolicy>)
             {
-                m_state.work.push_back(_id);
+                m_state.m_work.push_back(_id);
             }
             else
             {
@@ -411,7 +411,7 @@ NS_DJINTERP
             }
         }
 
-        D_CONSTEXPR void advance()
+        D_CONSTEXPR void m_advance()
         {
             if constexpr (std::is_same_v<Policy, DPostOrderPolicy>)
             {

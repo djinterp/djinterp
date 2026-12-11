@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILE_TREE_TESTS_
@@ -103,43 +103,43 @@ bool file_tree_check(
 //     <root>/link             a symlink to a.txt, where the host allows one
 struct DFtScratch
 {
-    std::filesystem::path root;
-    bool                  has_link;
-    bool                  ok;
+    std::filesystem::path m_root;
+    bool                  m_has_link;
+    bool                  m_ok;
 
     explicit DFtScratch(
         const char* _tag
     )
-        : root(),
-          has_link(false),
-          ok(false)
+        : m_root(),
+          m_has_link(false),
+          m_ok(false)
     {
         std::error_code ec;
 
-        root = std::filesystem::temp_directory_path(ec) /
+        m_root = std::filesystem::temp_directory_path(ec) /
                (std::string("djinterp_file_tree_") + _tag);
-        std::filesystem::remove_all(root, ec);
-        std::filesystem::create_directories(root / "sub" / "deeper", ec);
+        std::filesystem::remove_all(m_root, ec);
+        std::filesystem::create_directories(m_root / "sub" / "deeper", ec);
 
         if (ec)
         {
             return;
         }
 
-        write(root / "a.txt", "hello");
-        write(root / "sub" / "b.bin", "xyz");
-        write(root / "sub" / "deeper" / "c", "");
+        m_write(m_root / "a.txt", "hello");
+        m_write(m_root / "sub" / "b.bin", "xyz");
+        m_write(m_root / "sub" / "deeper" / "c", "");
 
-        std::filesystem::create_symlink("a.txt", root / "link", ec);
-        has_link = !ec;
-        ok       = true;
+        std::filesystem::create_symlink("a.txt", m_root / "link", ec);
+        m_has_link = !ec;
+        m_ok       = true;
     }
 
     ~DFtScratch()
     {
         std::error_code ec;
 
-        std::filesystem::remove_all(root, ec);
+        std::filesystem::remove_all(m_root, ec);
     }
 
     DFtScratch(const DFtScratch&)            = delete;
@@ -149,7 +149,7 @@ struct DFtScratch
     //   the root as the generic, '/'-separated string a scan is given.
     std::string path() const
     {
-        return root.generic_string();
+        return m_root.generic_string();
     }
 
     // nodes
@@ -157,11 +157,11 @@ struct DFtScratch
     // deeper and c, and the link where there is one.
     std::size_t nodes() const
     {
-        return (has_link ? 7u : 6u);
+        return (m_has_link ? 7u : 6u);
     }
 
 private:
-    static void write(
+    static void m_write(
         const std::filesystem::path& _path,
         const char*                  _text
     )

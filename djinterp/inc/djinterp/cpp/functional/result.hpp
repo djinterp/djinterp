@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -168,7 +168,7 @@ public:
     )
         : m_is_ok(true)
     {
-        construct_value(_value);
+        m_construct_value(_value);
     }
 
     // constructor (ok, move)
@@ -178,7 +178,7 @@ public:
     )
         : m_is_ok(true)
     {
-        construct_value(std::move(_value));
+        m_construct_value(std::move(_value));
     }
 
     // constructor (err, copy)
@@ -188,7 +188,7 @@ public:
     )
         : m_is_ok(false)
     {
-        construct_error(_error);
+        m_construct_error(_error);
     }
 
     // constructor (err, move)
@@ -198,7 +198,7 @@ public:
     )
         : m_is_ok(false)
     {
-        construct_error(std::move(_error));
+        m_construct_error(std::move(_error));
     }
 
     // constructor (copy)
@@ -209,11 +209,11 @@ public:
     {
         if (m_is_ok)
         {
-            construct_value(*_other.value_pointer());
+            m_construct_value(*_other.m_value_pointer());
         }
         else
         {
-            construct_error(*_other.error_pointer());
+            m_construct_error(*_other.m_error_pointer());
         }
     }
 
@@ -226,11 +226,11 @@ public:
     {
         if (m_is_ok)
         {
-            construct_value(std::move(*_other.value_pointer()));
+            m_construct_value(std::move(*_other.m_value_pointer()));
         }
         else
         {
-            construct_error(std::move(*_other.error_pointer()));
+            m_construct_error(std::move(*_other.m_error_pointer()));
         }
     }
 
@@ -238,7 +238,7 @@ public:
     D_CONSTEXPR_CPP20
     ~DResult()
     {
-        destroy_active();
+        m_destroy_active();
     }
 
     // assignment (copy)
@@ -257,27 +257,27 @@ public:
             // same branch: assign in place
             if (m_is_ok)
             {
-                *value_pointer() = *_other.value_pointer();
+                *m_value_pointer() = *_other.m_value_pointer();
             }
             else
             {
-                *error_pointer() = *_other.error_pointer();
+                *m_error_pointer() = *_other.m_error_pointer();
             }
         }
         else
         {
             // different branch: destroy then reconstruct
-            destroy_active();
+            m_destroy_active();
 
             m_is_ok = _other.m_is_ok;
 
             if (m_is_ok)
             {
-                construct_value(*_other.value_pointer());
+                m_construct_value(*_other.m_value_pointer());
             }
             else
             {
-                construct_error(*_other.error_pointer());
+                m_construct_error(*_other.m_error_pointer());
             }
         }
 
@@ -302,26 +302,26 @@ public:
         {
             if (m_is_ok)
             {
-                *value_pointer() = std::move(*_other.value_pointer());
+                *m_value_pointer() = std::move(*_other.m_value_pointer());
             }
             else
             {
-                *error_pointer() = std::move(*_other.error_pointer());
+                *m_error_pointer() = std::move(*_other.m_error_pointer());
             }
         }
         else
         {
-            destroy_active();
+            m_destroy_active();
 
             m_is_ok = _other.m_is_ok;
 
             if (m_is_ok)
             {
-                construct_value(std::move(*_other.value_pointer()));
+                m_construct_value(std::move(*_other.m_value_pointer()));
             }
             else
             {
-                construct_error(std::move(*_other.error_pointer()));
+                m_construct_error(std::move(*_other.m_error_pointer()));
             }
         }
 
@@ -350,19 +350,19 @@ public:
     D_NODISCARD D_CONSTEXPR const
     Type& value() const&
     {
-        return *value_pointer();
+        return *m_value_pointer();
     }
 
     // value (mutable)
     D_NODISCARD D_CONSTEXPR_CPP14 Type& value() &
     {
-        return *value_pointer();
+        return *m_value_pointer();
     }
 
     // value (rvalue)
     D_NODISCARD D_CONSTEXPR_CPP14 Type&& value() &&
     {
-        return std::move(*value_pointer());
+        return std::move(*m_value_pointer());
     }
 
     // error (const)
@@ -370,13 +370,13 @@ public:
     // undefined when is_ok().
     D_NODISCARD D_CONSTEXPR const Error& error() const&
     {
-        return *error_pointer();
+        return *m_error_pointer();
     }
 
     // error (mutable)
     D_NODISCARD D_CONSTEXPR_CPP14 Error& error() &
     {
-        return *error_pointer();
+        return *m_error_pointer();
     }
 
     // value_or
@@ -390,7 +390,7 @@ public:
     {
         if (m_is_ok)
         {
-            return *value_pointer();
+            return *m_value_pointer();
         }
 
         return static_cast<Type>(std::forward<U>(_default));
@@ -408,7 +408,7 @@ public:
             throw std::runtime_error(_message);
         }
 
-        return *value_pointer();
+        return *m_value_pointer();
     }
 
     // map
@@ -428,12 +428,12 @@ public:
         {
             return out_t(internal::DOkTag(
                 internal::DOkTag::DConstructTag{}),
-                _function(*value_pointer()));
+                _function(*m_value_pointer()));
         }
 
         return out_t(internal::DErrTag(
             internal::DErrTag::DConstructTag{}),
-            *error_pointer());
+            *m_error_pointer());
     }
 
     // map_err
@@ -453,12 +453,12 @@ public:
         {
             return out_t(internal::DOkTag(
                 internal::DOkTag::DConstructTag{}),
-                *value_pointer());
+                *m_value_pointer());
         }
 
         return out_t(internal::DErrTag(
             internal::DErrTag::DConstructTag{}),
-            _function(*error_pointer()));
+            _function(*m_error_pointer()));
     }
 
     // and_then
@@ -475,12 +475,12 @@ public:
 
         if (m_is_ok)
         {
-            return _function(*value_pointer());
+            return _function(*m_value_pointer());
         }
 
         return out_t(internal::DErrTag(
             internal::DErrTag::DConstructTag{}),
-            *error_pointer());
+            *m_error_pointer());
     }
 
     // or_else
@@ -500,10 +500,10 @@ public:
         {
             return out_t(internal::DOkTag(
                 internal::DOkTag::DConstructTag{}),
-                *value_pointer());
+                *m_value_pointer());
         }
 
-        return _function(*error_pointer());
+        return _function(*m_error_pointer());
     }
 
     // match
@@ -519,10 +519,10 @@ public:
     {
         if (m_is_ok)
         {
-            return _on_ok(*value_pointer());
+            return _on_ok(*m_value_pointer());
         }
 
-        return _on_err(*error_pointer());
+        return _on_err(*m_error_pointer());
     }
 
     // operator bool
@@ -541,7 +541,7 @@ public:
     {
         if (m_is_ok)
         {
-            return DMaybe<Type>(*value_pointer());
+            return DMaybe<Type>(*m_value_pointer());
         }
 
         return DMaybe<Type>{};
@@ -553,7 +553,7 @@ public:
     {
         if (!m_is_ok)
         {
-            return DMaybe<Error>(*error_pointer());
+            return DMaybe<Error>(*m_error_pointer());
         }
 
         return DMaybe<Error>{};
@@ -583,7 +583,7 @@ private:
     // setting m_is_ok consistently.
     template<typename... Args>
     D_CONSTEXPR_CPP14
-    void construct_value(
+    void m_construct_value(
         Args&&... _args
     )
     {
@@ -595,7 +595,7 @@ private:
 
     template<typename... Args>
     D_CONSTEXPR_CPP14
-    void construct_error(
+    void m_construct_error(
         Args&&... _args
     )
     {
@@ -608,7 +608,7 @@ private:
     // destroy_active
     //   destroys whichever branch is currently live.
     D_CONSTEXPR_CPP14
-    void destroy_active() noexcept
+    void m_destroy_active() noexcept
     {
         if (m_is_ok)
         {
@@ -624,25 +624,25 @@ private:
 
     // typed pointers to the active union members
     D_CONSTEXPR
-    const Type* value_pointer() const noexcept
+    const Type* m_value_pointer() const noexcept
     {
         return std::addressof(m_union.m_value);
     }
 
     D_CONSTEXPR_CPP14
-    Type* value_pointer() noexcept
+    Type* m_value_pointer() noexcept
     {
         return std::addressof(m_union.m_value);
     }
 
     D_CONSTEXPR
-    const Error* error_pointer() const noexcept
+    const Error* m_error_pointer() const noexcept
     {
         return std::addressof(m_union.m_error);
     }
 
     D_CONSTEXPR_CPP14
-    Error* error_pointer() noexcept
+    Error* m_error_pointer() noexcept
     {
         return std::addressof(m_union.m_error);
     }
@@ -654,7 +654,7 @@ private:
 
     // construct_value / construct_error
     template<typename... Args>
-    void construct_value(
+    void m_construct_value(
         Args&&... _args
     )
     {
@@ -665,7 +665,7 @@ private:
     }
 
     template<typename... Args>
-    void construct_error(
+    void m_construct_error(
         Args&&... _args
     )
     {
@@ -676,40 +676,40 @@ private:
     }
 
     // destroy_active
-    void destroy_active() noexcept
+    void m_destroy_active() noexcept
     {
         if (m_is_ok)
         {
-            value_pointer()->~Type();
+            m_value_pointer()->~Type();
         }
         else
         {
-            error_pointer()->~Error();
+            m_error_pointer()->~Error();
         }
 
         return;
     }
 
     // typed pointers into the aligned storage
-    const Type* value_pointer() const noexcept
+    const Type* m_value_pointer() const noexcept
     {
         return static_cast<const Type*>(
             static_cast<const void*>(&m_value_storage));
     }
 
-    Type* value_pointer() noexcept
+    Type* m_value_pointer() noexcept
     {
         return static_cast<Type*>(
             static_cast<void*>(&m_value_storage));
     }
 
-    const Error* error_pointer() const noexcept
+    const Error* m_error_pointer() const noexcept
     {
         return static_cast<const Error*>(
             static_cast<const void*>(&m_error_storage));
     }
 
-    Error* error_pointer() noexcept
+    Error* m_error_pointer() noexcept
     {
         return static_cast<Error*>(
             static_cast<void*>(&m_error_storage));
@@ -825,7 +825,7 @@ NS_INTERNAL
     private:
         template<typename F,
                  typename A>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 static_cast<void>(
                     std::declval<const F&>()(
@@ -835,12 +835,12 @@ NS_INTERNAL
         template<typename,
                  typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Fn, Arg>(0));
+        using type = decltype(m_test<Fn, Arg>(0));
     };
 
 NS_END  // internal

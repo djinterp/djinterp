@@ -144,7 +144,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -583,7 +583,7 @@ public:
         {
             // tear down our own contents first; destroy_all is a no-op if we
             // were already empty.
-            destroy_all();
+            m_destroy_all();
 
             base::operator=(static_cast<base&&>(_other));
         }
@@ -609,7 +609,7 @@ public:
     // -----------------------------------------------------------------
     ~DNaryTree()
     {
-        destroy_all();
+        m_destroy_all();
     }
 
     // -----------------------------------------------------------------
@@ -859,7 +859,7 @@ public:
             n = n->parent();
         }
 
-        reverse_range(chain);
+        m_reverse_range(chain);
 
         return chain;
     }
@@ -910,7 +910,7 @@ public:
             return word;
         }
 
-        reverse_range(word);
+        m_reverse_range(word);
 
         return word;
     }
@@ -1268,7 +1268,7 @@ public:
         node_type* n;
 
         clear();
-        n = make_node(std::forward<Args>(_args)...);
+        n = m_make_node(std::forward<Args>(_args)...);
 
         base::set_entry(n);
         base::set_size(1);
@@ -1292,8 +1292,8 @@ public:
     {
         node_type* n;
 
-        n = make_node(std::forward<Args>(_args)...);
-        link_as_last_child(_parent, n);
+        n = m_make_node(std::forward<Args>(_args)...);
+        m_link_as_last_child(_parent, n);
         base::increment_size();
 
         return n;
@@ -1311,8 +1311,8 @@ public:
     {
         node_type* n;
 
-        n = make_node(std::forward<Args>(_args)...);
-        link_as_first_child(_parent, n);
+        n = m_make_node(std::forward<Args>(_args)...);
+        m_link_as_first_child(_parent, n);
         base::increment_size();
 
         return n;
@@ -1334,8 +1334,8 @@ public:
     {
         node_type* n;
 
-        n = make_node(std::forward<Args>(_args)...);
-        link_as_next_sibling(_sibling, n);
+        n = m_make_node(std::forward<Args>(_args)...);
+        m_link_as_next_sibling(_sibling, n);
         base::increment_size();
 
         return n;
@@ -1354,8 +1354,8 @@ public:
     {
         node_type* n;
 
-        n = make_node(std::forward<Args>(_args)...);
-        link_as_prev_sibling(_sibling, n);
+        n = m_make_node(std::forward<Args>(_args)...);
+        m_link_as_prev_sibling(_sibling, n);
         base::increment_size();
 
         return n;
@@ -1386,8 +1386,8 @@ public:
             return base::release_entry();
         }
 
-        unlink_node(_node);
-        base::set_size(base::size() - subtree_size(_node));
+        m_unlink_node(_node);
+        base::set_size(base::size() - m_subtree_size(_node));
 
         return _node;
     }
@@ -1409,7 +1409,7 @@ public:
         }
 
         detached = detach(_node);
-        destroy_subtree(detached);
+        m_destroy_subtree(detached);
 
         return;
     }
@@ -1452,8 +1452,8 @@ public:
             return false;
         }
 
-        unlink_node(_node);
-        link_as_last_child(_new_parent, _node);
+        m_unlink_node(_node);
+        m_link_as_last_child(_new_parent, _node);
 
         return true;
     }
@@ -1468,7 +1468,7 @@ public:
     void
     clear() noexcept
     {
-        destroy_all();
+        m_destroy_all();
 
         return;
     }
@@ -1543,7 +1543,7 @@ public:
             return out;
         }
 
-        clone_closure(r, out, nullptr, _pred);
+        m_clone_closure(r, out, nullptr, _pred);
 
         return out;
     }
@@ -1570,7 +1570,7 @@ public:
         }
 
         // the root survives only if something in the tree matched
-        if (!prune_node(r, _pred))
+        if (!m_prune_node(r, _pred))
         {
             clear();
 
@@ -1615,7 +1615,7 @@ public:
             return before;
         }
 
-        erase_children_if(r, _pred);
+        m_erase_children_if(r, _pred);
 
         return (before - base::size());
     }
@@ -1755,7 +1755,7 @@ public:
 
         node_type* nr = out.emplace_root(_fn(r->data()));
 
-        clone_mapped(r, out, nr, _fn);
+        m_clone_mapped(r, out, nr, _fn);
 
         return out;
     }
@@ -1966,7 +1966,7 @@ private:
 
     template<typename... Args>
     node_type*
-    make_node(
+    m_make_node(
         Args&&... _args
     )
     {
@@ -1983,7 +1983,7 @@ private:
     }
 
     void
-    destroy_node(
+    m_destroy_node(
         node_type* _node
     ) noexcept
     {
@@ -2007,7 +2007,7 @@ private:
     // the heap, not the tree depth, which matters for pathologically deep
     // trees.
     void
-    destroy_subtree(
+    m_destroy_subtree(
         node_type* _node
     ) noexcept
     {
@@ -2038,7 +2038,7 @@ private:
                 c = next;
             }
 
-            destroy_node(n);
+            m_destroy_node(n);
         }
 
         return;
@@ -2061,7 +2061,7 @@ private:
     //       unique_owning_policy if they want automatic
     //       cleanup.
     void
-    destroy_all() noexcept
+    m_destroy_all() noexcept
     {
         node_type* r;
 
@@ -2074,7 +2074,7 @@ private:
             if (r != nullptr)
             {
                 base::release_entry();
-                destroy_subtree(r);
+                m_destroy_subtree(r);
             }
 
             base::set_size(0);
@@ -2092,7 +2092,7 @@ private:
     // -----------------------------------------------------------------
 
     static void
-    link_as_first_child(
+    m_link_as_first_child(
         node_type* _parent,
         node_type* _child
     ) noexcept
@@ -2120,35 +2120,35 @@ private:
     }
 
     static void
-    link_as_last_child(
+    m_link_as_last_child(
         node_type* _parent,
         node_type* _child
     ) noexcept
     {
         node_type* old_last;
 
-        old_last = _parent->last_child_slot();
+        old_last = _parent->m_last_child_slot();
 
-        _child->parent_slot()       = _parent;
-        _child->prev_sibling_slot() = old_last;
-        _child->next_sibling_slot() = nullptr;
+        _child->m_parent_slot()       = _parent;
+        _child->m_prev_sibling_slot() = old_last;
+        _child->m_next_sibling_slot() = nullptr;
 
         if (old_last != nullptr)
         {
-            old_last->next_sibling_slot() = _child;
+            old_last->m_next_sibling_slot() = _child;
         }
         else
         {
-            _parent->first_child_slot() = _child;
+            _parent->m_first_child_slot() = _child;
         }
 
-        _parent->last_child_slot() = _child;
+        _parent->m_last_child_slot() = _child;
 
         return;
     }
 
     static void
-    link_as_next_sibling(
+    m_link_as_next_sibling(
         node_type* _anchor,
         node_type* _new_node
     ) noexcept
@@ -2178,7 +2178,7 @@ private:
     }
 
     static void
-    link_as_prev_sibling(
+    m_link_as_prev_sibling(
         node_type* _anchor,
         node_type* _new_node
     ) noexcept
@@ -2212,7 +2212,7 @@ private:
     // subtree intact. All four affected pointers (parent's first/last and the
     // two siblings' next/prev) are repaired. O(1).
     static void
-    unlink_node(
+    m_unlink_node(
         node_type* _node
     ) noexcept
     {
@@ -2254,7 +2254,7 @@ private:
     // O(subtree_size). Used by detach() to keep the tree's size counter
     // consistent.
     static size_type
-    subtree_size(
+    m_subtree_size(
         const node_type* _node
     ) noexcept
     {
@@ -2308,7 +2308,7 @@ private:
     // leaf by the time we reach it. Total cost stays O(n).
     template<typename Pred>
     bool
-    clone_closure(
+    m_clone_closure(
         const node_type* _src,
         DNaryTree&       _out,
         node_type*       _dst_parent,
@@ -2327,7 +2327,7 @@ private:
 
         while (c != nullptr)
         {
-            if (clone_closure(c, _out, d, _pred))
+            if (m_clone_closure(c, _out, d, _pred))
             {
                 any = true;
             }
@@ -2353,7 +2353,7 @@ private:
     // SHAPE, and every address carries over.
     template<typename Fn>
     void
-    clone_mapped(
+    m_clone_mapped(
         const node_type* _src,
         DNaryTree&       _out,
         node_type*       _dst,
@@ -2368,7 +2368,7 @@ private:
         {
             node_type* d = _out.append_child(_dst, _fn(c->data()));
 
-            clone_mapped(c, _out, d, _fn);
+            m_clone_mapped(c, _out, d, _fn);
 
             c = c->next_sibling();
         }
@@ -2392,7 +2392,7 @@ private:
     // address still resolves.
     template<typename Pred>
     bool
-    prune_node(
+    m_prune_node(
         node_type* _node,
         Pred&     _pred
     )
@@ -2407,7 +2407,7 @@ private:
             // capture the link before the child can be unlinked
             node_type* next = c->next_sibling();
 
-            if (prune_node(c, _pred))
+            if (m_prune_node(c, _pred))
             {
                 any = true;
             }
@@ -2431,7 +2431,7 @@ private:
     // is descended into, because a match may still lie beneath it.
     template<typename Pred>
     void
-    erase_children_if(
+    m_erase_children_if(
         node_type* _node,
         Pred&     _pred
     )
@@ -2451,7 +2451,7 @@ private:
             }
             else
             {
-                erase_children_if(c, _pred);
+                m_erase_children_if(c, _pred);
             }
 
             c = next;
@@ -2466,7 +2466,7 @@ private:
     // in.
     template<typename Container>
     static void
-    reverse_range(
+    m_reverse_range(
         Container& _c
     ) noexcept
     {

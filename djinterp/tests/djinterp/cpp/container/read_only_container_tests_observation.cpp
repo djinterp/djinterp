@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_observation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "read_only_container_tests.hpp"
@@ -390,12 +390,12 @@ bool tests_read_only_forwards_element_values_faithfully()
     const dj::DReadOnlyContainer<std::vector<ro_probe_type> > oh(objs);
 
     D_RO_CHECK(oh.size() == 2u);
-    D_RO_CHECK(oh[0].a == 7);
-    D_RO_CHECK(oh[0].b == 'q');
-    D_RO_CHECK(oh[1].a == -3);
-    D_RO_CHECK(oh[1].b == 'z');
-    D_RO_CHECK(oh.front().a == 7);
-    D_RO_CHECK(oh.back().b == 'z');
+    D_RO_CHECK(oh[0].m_a == 7);
+    D_RO_CHECK(oh[0].m_b == 'q');
+    D_RO_CHECK(oh[1].m_a == -3);
+    D_RO_CHECK(oh[1].m_b == 'z');
+    D_RO_CHECK(oh.front().m_a == 7);
+    D_RO_CHECK(oh.back().m_b == 'z');
 
     // characters, including a NUL, survive
     std::string text("a");

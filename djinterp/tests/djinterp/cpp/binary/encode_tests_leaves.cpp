@@ -30,7 +30,7 @@ bool tests_encode_bool()
     // writes through a minimal sink as well
     DRecordingSink _s;
     encode_into(_s, true);
-    D_EN_CHECK((_s.data == DByteString{ 0x01 }));
+    D_EN_CHECK((_s.m_data == DByteString{ 0x01 }));
 
     return true;
 }
@@ -205,7 +205,7 @@ bool tests_encode_member_surface()
 
     DRecordingSink _s;
     encode_into(_s, DEncCustomLeaf{});
-    D_EN_CHECK((_s.data == DByteString{ 0xAB, 0xCD, 0xEF }));
+    D_EN_CHECK((_s.m_data == DByteString{ 0xAB, 0xCD, 0xEF }));
 
     return true;
 }
@@ -231,7 +231,7 @@ bool tests_encode_writer_accumulation()
     DRecordingSink _s;
     encode_into(_s, static_cast<re_std::uint8_t>(0xAA));
     encode_into(_s, DEncCustomLeaf{});
-    D_EN_CHECK((_s.data == DByteString{ 0xAA, 0xAB, 0xCD, 0xEF }));
+    D_EN_CHECK((_s.m_data == DByteString{ 0xAA, 0xAB, 0xCD, 0xEF }));
 
     return true;
 }

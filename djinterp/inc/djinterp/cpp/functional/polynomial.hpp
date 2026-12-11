@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/cpp/functional/polynomial.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -107,16 +107,16 @@ struct DPolyVar
 {
     using value_type = X;
 
-    X content;
+    X m_content;
 
     DPolyVar()
-        : content()
+        : m_content()
     {}
 
     explicit DPolyVar(
         const X& _content
     )
-        : content(_content)
+        : m_content(_content)
     {}
 };
 
@@ -153,16 +153,16 @@ struct DPolyConst
     using constant_type = C;
     using value_type    = X;
 
-    C content;
+    C m_content;
 
     DPolyConst()
-        : content()
+        : m_content()
     {}
 
     explicit DPolyConst(
         const C& _content
     )
-        : content(_content)
+        : m_content(_content)
     {}
 };
 
@@ -190,14 +190,14 @@ struct DPolySum
             typename Right::value_type>::value,
         "poly_sum: left and right arms must agree on value_type");
 
-    bool   is_left;
-    Left   left;
-    Right right;
+    bool   m_is_left;
+    Left   m_left;
+    Right m_right;
 
     DPolySum()
-        : is_left(true),
-          left   (),
-          right  ()
+        : m_is_left(true),
+          m_left   (),
+          m_right  ()
     {}
 
     static
@@ -206,8 +206,8 @@ struct DPolySum
     )
     {
         DPolySum _r;
-        _r.is_left = true;
-        _r.left    = _l;
+        _r.m_is_left = true;
+        _r.m_left    = _l;
         return _r;
     }
 
@@ -217,8 +217,8 @@ struct DPolySum
     )
     {
         DPolySum _x;
-        _x.is_left = false;
-        _x.right   = _r;
+        _x.m_is_left = false;
+        _x.m_right   = _r;
         return _x;
     }
 };
@@ -247,20 +247,20 @@ struct DPolyProduct
         "poly_product: first and second components must agree "
         "on value_type");
 
-    First   first;
-    Second second;
+    First   m_first;
+    Second m_second;
 
     DPolyProduct()
-        : first (),
-          second()
+        : m_first (),
+          m_second()
     {}
 
     DPolyProduct(
         const First&  _first,
         const Second& _second
     )
-        : first (_first),
-          second(_second)
+        : m_first (_first),
+          m_second(_second)
     {}
 };
 
@@ -364,12 +364,12 @@ struct functor_traits<DPolyVar<X>, void>
     auto map(
         const DPolyVar<X>& _fa,
         Function           _f
-    ) -> DPolyVar< typename std::decay<decltype(_f(_fa.content))>::type>
+    ) -> DPolyVar< typename std::decay<decltype(_f(_fa.m_content))>::type>
     {
         using out_t =
-            typename std::decay<decltype(_f(_fa.content))>::type;
+            typename std::decay<decltype(_f(_fa.m_content))>::type;
 
-        return DPolyVar<out_t>(_f(_fa.content));
+        return DPolyVar<out_t>(_f(_fa.m_content));
     }
 };
 
@@ -387,16 +387,16 @@ struct traversable_traits<DPolyVar<X>, void>
     auto traverse(
         const DPolyVar<X>& _fa,
         Function           _function
-    ) -> typename monad_rebind< decltype(_function(_fa.content)), DPolyVar<applicative_value_type_t< decltype(_function(_fa.content))>> >::type
+    ) -> typename monad_rebind< decltype(_function(_fa.m_content)), DPolyVar<applicative_value_type_t< decltype(_function(_fa.m_content))>> >::type
     {
         using effect_t =
-            decltype(_function(_fa.content));        // F<B>
+            decltype(_function(_fa.m_content));        // F<B>
         using inner_t  =
             applicative_value_type_t<effect_t>;      // B
         using shape_t  = DPolyVar<inner_t>;
 
         return ::djinterp::functor_map(
-            _function(_fa.content),
+            _function(_fa.m_content),
             [](const inner_t& _x) -> shape_t
             {
                 return shape_t(_x);
@@ -498,7 +498,7 @@ struct functor_traits<DPolyConst<C, X>, void>
             typename std::decay<decltype(
                 _f(std::declval<X>()))>::type;
 
-        return DPolyConst<C, out_t>(_fa.content);
+        return DPolyConst<C, out_t>(_fa.m_content);
     }
 };
 
@@ -535,7 +535,7 @@ struct traversable_traits<DPolyConst<C, X>, void>
             typename monad_rebind<effect_t, shape_t>::type;
 
         return ::djinterp::pure<result_t>(
-            shape_t(_fa.content));
+            shape_t(_fa.m_content));
     }
 };
 
@@ -561,22 +561,22 @@ struct functor_traits<DPolySum<L, R>, void>
     auto map(
         const DPolySum<L, R>& _fa,
         Function              _f
-    ) -> DPolySum< decltype(functor_traits<L>::map(_fa.left, _f)), decltype(functor_traits<R>::map(_fa.right, _f))>
+    ) -> DPolySum< decltype(functor_traits<L>::map(_fa.m_left, _f)), decltype(functor_traits<R>::map(_fa.m_right, _f))>
     {
         using new_l =
-            decltype(functor_traits<L>::map(_fa.left,  _f));
+            decltype(functor_traits<L>::map(_fa.m_left,  _f));
         using new_r =
-            decltype(functor_traits<R>::map(_fa.right, _f));
+            decltype(functor_traits<R>::map(_fa.m_right, _f));
         using out_t = DPolySum<new_l, new_r>;
 
-        if (_fa.is_left)
+        if (_fa.m_is_left)
         {
             return out_t::inj_left(
-                functor_traits<L>::map(_fa.left, _f));
+                functor_traits<L>::map(_fa.m_left, _f));
         }
 
         return out_t::inj_right(
-            functor_traits<R>::map(_fa.right, _f));
+            functor_traits<R>::map(_fa.m_right, _f));
     }
 };
 
@@ -601,16 +601,16 @@ struct functor_traits<DPolyProduct<F, G>, void>
     auto map(
         const DPolyProduct<F, G>& _fa,
         Function                  _f
-    ) -> DPolyProduct< decltype(functor_traits<F>::map(_fa.first, _f)), decltype(functor_traits<G>::map(_fa.second, _f))>
+    ) -> DPolyProduct< decltype(functor_traits<F>::map(_fa.m_first, _f)), decltype(functor_traits<G>::map(_fa.m_second, _f))>
     {
         using new_f =
-            decltype(functor_traits<F>::map(_fa.first,  _f));
+            decltype(functor_traits<F>::map(_fa.m_first,  _f));
         using new_g =
-            decltype(functor_traits<G>::map(_fa.second, _f));
+            decltype(functor_traits<G>::map(_fa.m_second, _f));
 
         return DPolyProduct<new_f, new_g>(
-            functor_traits<F>::map(_fa.first,  _f),
-            functor_traits<G>::map(_fa.second, _f));
+            functor_traits<F>::map(_fa.m_first,  _f),
+            functor_traits<G>::map(_fa.m_second, _f));
     }
 };
 

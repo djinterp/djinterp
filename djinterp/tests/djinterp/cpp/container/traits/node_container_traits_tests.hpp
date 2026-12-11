@@ -26,7 +26,7 @@
 *                                              node_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -282,7 +282,7 @@ struct DNctGeneric
 //   struct: no aliases, no methods.  The universal negative.
 struct DNctBare
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // ===========================================================================
@@ -597,7 +597,7 @@ struct DNctPolicyIntOwns
 //   struct: a policy with no `owns` member at all.
 struct DNctPolicyNoOwns
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DNctPolicyNonstaticOwns
@@ -605,7 +605,7 @@ struct DNctPolicyNoOwns
 // constant.
 struct DNctPolicyNonstaticOwns
 {
-    bool owns;
+    bool m_owns;
 };
 
 // nct_policy_incomplete
@@ -743,7 +743,7 @@ struct DNctEntryOwnsInt
 // which is a bare bool, so it is not detected.
 struct DNctEntryOwnsNonstatic
 {
-    bool entry_owns;
+    bool m_entry_owns;
 };
 
 // DNctEntryOwnsMethod

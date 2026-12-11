@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_collectors.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <map>
@@ -120,8 +120,8 @@ bool test_collectors_to_map_by()
     std::map<int, point> indexed = to_map_by<point>(DByX()).run(values);
 
     D_INTERNAL_ACC_CHECK(indexed.size() == 2);
-    D_INTERNAL_ACC_CHECK(indexed[1].y == 99);
-    D_INTERNAL_ACC_CHECK(indexed[2].y == 20);
+    D_INTERNAL_ACC_CHECK(indexed[1].m_y == 99);
+    D_INTERNAL_ACC_CHECK(indexed[2].m_y == 20);
 
     return true;
 }
@@ -145,10 +145,10 @@ bool test_collectors_group_by()
 
     D_INTERNAL_ACC_CHECK(grouped.size() == 2);
     D_INTERNAL_ACC_CHECK(grouped[1].size() == 2);
-    D_INTERNAL_ACC_CHECK(grouped[1][0].y == 10);
-    D_INTERNAL_ACC_CHECK(grouped[1][1].y == 99);
+    D_INTERNAL_ACC_CHECK(grouped[1][0].m_y == 10);
+    D_INTERNAL_ACC_CHECK(grouped[1][1].m_y == 99);
     D_INTERNAL_ACC_CHECK(grouped[2].size() == 1);
-    D_INTERNAL_ACC_CHECK(grouped[2][0].y == 20);
+    D_INTERNAL_ACC_CHECK(grouped[2][0].m_y == 20);
 
     return true;
 }

@@ -56,10 +56,10 @@ namespace
     // each visited handler with the given topic and payload.
     struct deliver_to
     {
-        std::string topic;
-        int         payload;
+        std::string m_topic;
+        int         m_payload;
 
-        void operator()(handler& _h) const { _h(topic, payload); }
+        void operator()(handler& _h) const { _h(m_topic, m_payload); }
     };
 }
 
@@ -133,9 +133,9 @@ bool tests_registry_dispatch()
     bool ok = true;
 
     ok = ok && (visited == 2);
-    ok = ok &&
-         (first.size() == 1 && first[0].topic == "a" && first[0].payload == 5);
-    ok = ok && (second.size() == 1 && second[0].payload == 5);
+    ok = ok && (first.size() == 1 && first[0].m_topic == "a" &&
+                first[0].m_payload == 5);
+    ok = ok && (second.size() == 1 && second[0].m_payload == 5);
 
     return ok;
 }
@@ -190,7 +190,7 @@ bool tests_registry_dispatch_skips_dead()
 
     ok = ok && (visited == 1);
     ok = ok && (dead_log.empty());
-    ok = ok && (live_log.size() == 1 && live_log[0].payload == 3);
+    ok = ok && (live_log.size() == 1 && live_log[0].m_payload == 3);
 
     return ok;
 }
@@ -388,7 +388,7 @@ bool tests_registry_compact()
 
     std::size_t visited = r.dispatch("a", deliver_to{ "a", 4 });
     ok = ok && (visited == 1);
-    ok = ok && (live_log.size() == 1 && live_log[0].payload == 4);
+    ok = ok && (live_log.size() == 1 && live_log[0].m_payload == 4);
 
     return ok;
 }
@@ -559,7 +559,7 @@ bool tests_registry_reserve_topics()
 
     ok = ok && (r.subscriber_count() == 1);
     ok = ok && (visited == 1);
-    ok = ok && (log.size() == 1 && log[0].payload == 2);
+    ok = ok && (log.size() == 1 && log[0].m_payload == 2);
 
     return ok;
 }

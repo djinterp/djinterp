@@ -34,7 +34,7 @@
 *                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -181,7 +181,7 @@ struct extent_zero
 // type is classified bounded on the strength of an ordinary field.
 struct extent_data_member
 {
-    std::size_t extent;
+    std::size_t m_extent;
 };
 
 // extent_static_function

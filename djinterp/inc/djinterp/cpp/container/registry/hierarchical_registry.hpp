@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/registry/hierarchical_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -235,13 +235,13 @@ private:
     KeyCompare m_cmp;
 
     // key equivalence induced by the strict-weak comparator.
-    D_NODISCARD bool eq(const Key& _a, const Key& _b) const
+    D_NODISCARD bool m_eq(const Key& _a, const Key& _b) const
     {
         return (!m_cmp(_a, _b)) && (!m_cmp(_b, _a));
     }
 
     // lower_bound over entries by key (const / mutable).
-    typename store::const_iterator lb(const Key& _k) const
+    typename store::const_iterator m_lb(const Key& _k) const
     {
         return std::lower_bound(
             m_entries.begin(), m_entries.end(), _k,
@@ -249,7 +249,7 @@ private:
             { return m_cmp(_e.m_key, _key); });
     }
 
-    typename store::iterator lb(const Key& _k)
+    typename store::iterator m_lb(const Key& _k)
     {
         return std::lower_bound(
             m_entries.begin(), m_entries.end(), _k,
@@ -258,16 +258,16 @@ private:
     }
 
     // find_entry - pointer to the entry keyed _k, or nullptr.
-    const entry* find_entry(const Key& _k) const
+    const entry* m_find_entry(const Key& _k) const
     {
-        auto it = lb(_k);
-        return (it != m_entries.end() && eq(it->m_key, _k)) ? &*it : nullptr;
+        auto it = m_lb(_k);
+        return (it != m_entries.end() && m_eq(it->m_key, _k)) ? &*it : nullptr;
     }
 
-    entry* find_entry(const Key& _k)
+    entry* m_find_entry(const Key& _k)
     {
-        auto it = lb(_k);
-        return (it != m_entries.end() && eq(it->m_key, _k)) ? &*it : nullptr;
+        auto it = m_lb(_k);
+        return (it != m_entries.end() && m_eq(it->m_key, _k)) ? &*it : nullptr;
     }
 
 public:
@@ -338,18 +338,18 @@ public:
 
     D_NODISCARD bool local_contains(const Key& _k) const
     {
-        return (find_entry(_k) != nullptr);
+        return (m_find_entry(_k) != nullptr);
     }
 
     D_NODISCARD bool local_is_leaf(const Key& _k) const
     {
-        const entry* e = find_entry(_k);
+        const entry* e = m_find_entry(_k);
         return (e != nullptr) && (e->m_kind == cell_kind::leaf);
     }
 
     D_NODISCARD bool local_is_node(const Key& _k) const
     {
-        const entry* e = find_entry(_k);
+        const entry* e = m_find_entry(_k);
         return (e != nullptr) && (e->m_kind == cell_kind::node);
     }
 
@@ -357,14 +357,14 @@ public:
     // node). const and mutable (the value is writable in place).
     D_NODISCARD const Value* local_leaf(const Key& _k) const
     {
-        const entry* e = find_entry(_k);
+        const entry* e = m_find_entry(_k);
         return (e != nullptr && e->m_kind == cell_kind::leaf) ? &e->m_leaf
                                                               : nullptr;
     }
 
     D_NODISCARD Value* local_leaf(const Key& _k)
     {
-        entry* e = find_entry(_k);
+        entry* e = m_find_entry(_k);
         return (e != nullptr && e->m_kind == cell_kind::leaf) ? &e->m_leaf
                                                               : nullptr;
     }
@@ -373,14 +373,14 @@ public:
     // or a leaf). const and mutable.
     D_NODISCARD const DHierarchicalRegistry* local_node(const Key& _k) const
     {
-        const entry* e = find_entry(_k);
+        const entry* e = m_find_entry(_k);
         return (e != nullptr && e->m_kind == cell_kind::node) ? e->m_child.get()
                                                               : nullptr;
     }
 
     D_NODISCARD DHierarchicalRegistry* local_node(const Key& _k)
     {
-        entry* e = find_entry(_k);
+        entry* e = m_find_entry(_k);
         return (e != nullptr && e->m_kind == cell_kind::node) ? e->m_child.get()
                                                               : nullptr;
     }
@@ -393,9 +393,9 @@ public:
         Value       _v
     )
     {
-        auto it = lb(_k);
+        auto it = m_lb(_k);
 
-        if (it != m_entries.end() && eq(it->m_key, _k))
+        if (it != m_entries.end() && m_eq(it->m_key, _k))
         {
             if (it->m_kind == cell_kind::node)
             {
@@ -420,9 +420,9 @@ public:
     // holds a leaf (convert only through an explicit erase).
     DHierarchicalRegistry& make_node(const Key& _k)
     {
-        auto it = lb(_k);
+        auto it = m_lb(_k);
 
-        if (it != m_entries.end() && eq(it->m_key, _k))
+        if (it != m_entries.end() && m_eq(it->m_key, _k))
         {
             if (it->m_kind == cell_kind::node)
             {
@@ -446,9 +446,9 @@ public:
     // returns the number removed (0 or 1).
     size_type local_erase(const Key& _k)
     {
-        auto it = lb(_k);
+        auto it = m_lb(_k);
 
-        if (it != m_entries.end() && eq(it->m_key, _k))
+        if (it != m_entries.end() && m_eq(it->m_key, _k))
         {
             m_entries.erase(it);
             return size_type(1);
@@ -469,7 +469,7 @@ private:
     // leaf.
     template<typename It>
     const DHierarchicalRegistry*
-    descend_parent(It _first, It _last, Key& _out) const
+    m_descend_parent(It _first, It _last, Key& _out) const
     {
         if (_first == _last)
         {
@@ -502,7 +502,7 @@ private:
     // key is a LEAF (which cannot become a node implicitly).
     template<typename It>
     DHierarchicalRegistry*
-    descend_parent_create(It _first, It _last, Key& _out)
+    m_descend_parent_create(It _first, It _last, Key& _out)
     {
         if (_first == _last)
         {
@@ -539,11 +539,11 @@ public:
     // nodes. Returns false (changing nothing) if the path is empty, an
     // intermediate key is a leaf, or the final key already holds a node.
     template<typename It>
-    bool DSet(It _first, It _last, Value _value)
+    bool set(It _first, It _last, Value _value)
     {
         Key last_key;
         DHierarchicalRegistry* parent =
-            descend_parent_create(_first, _last, last_key);
+            m_descend_parent_create(_first, _last, last_key);
 
         if (parent == nullptr)
         {
@@ -565,7 +565,7 @@ public:
     {
         Key last_key;
         const DHierarchicalRegistry* parent =
-            descend_parent(_first, _last, last_key);
+            m_descend_parent(_first, _last, last_key);
 
         return (parent != nullptr) ? parent->local_leaf(last_key) : nullptr;
     }
@@ -644,7 +644,7 @@ public:
     {
         Key last_key;
         const DHierarchicalRegistry* parent =
-            descend_parent(_first, _last, last_key);
+            m_descend_parent(_first, _last, last_key);
         return (parent != nullptr) && parent->local_contains(last_key);
     }
 
@@ -658,7 +658,7 @@ public:
     {
         Key last_key;
         const DHierarchicalRegistry* parent =
-            descend_parent(_first, _last, last_key);
+            m_descend_parent(_first, _last, last_key);
         return (parent != nullptr) && parent->local_is_leaf(last_key);
     }
 
@@ -672,7 +672,7 @@ public:
     {
         Key last_key;
         const DHierarchicalRegistry* parent =
-            descend_parent(_first, _last, last_key);
+            m_descend_parent(_first, _last, last_key);
         return (parent != nullptr) && parent->local_is_node(last_key);
     }
 

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -89,22 +89,22 @@ NS_DJINTERP
 template<typename Fn>
 struct DProfn
 {
-    Fn fn;
+    Fn m_fn;
 
     D_CONSTEXPR
     explicit DProfn(
         Fn _f
     )
-        : fn(_f)
+        : m_fn(_f)
     {}
 
     template<typename Arg>
     D_CONSTEXPR
     auto operator()(
         Arg&& _arg
-    ) const -> decltype(fn(std::forward<Arg>(_arg)))
+    ) const -> decltype(m_fn(std::forward<Arg>(_arg)))
     {
-        return fn(std::forward<Arg>(_arg));
+        return m_fn(std::forward<Arg>(_arg));
     }
 };
 
@@ -150,19 +150,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename profunctor_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
     // DProfunctorIdentityHelper
@@ -190,17 +190,17 @@ NS_INTERNAL
              typename Post>
     struct DProfunctorDimapHelper
     {
-        Pre   pre;
-        Fn    fn;
-        Post post;
+        Pre   m_pre;
+        Fn    m_fn;
+        Post m_post;
 
         template<typename Arg>
         D_CONSTEXPR
         auto operator()(
             Arg&& _arg
-        ) const -> decltype(post(fn(pre(std::forward<Arg>(_arg)))))
+        ) const -> decltype(m_post(m_fn(m_pre(std::forward<Arg>(_arg)))))
         {
-            return post(fn(pre(std::forward<Arg>(_arg))));
+            return m_post(m_fn(m_pre(std::forward<Arg>(_arg))));
         }
     };
 
@@ -317,7 +317,7 @@ struct profunctor_traits<DProfn<Fn>, void>
     {
         return ::djinterp::make_profn(
             internal::DProfunctorDimapHelper<Pre, Fn, Post>{
-                _pre, _p.fn, _post});
+                _pre, _p.m_fn, _post});
     }
 };
 

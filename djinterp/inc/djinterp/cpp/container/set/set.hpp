@@ -1028,7 +1028,7 @@ public:
     node_type extract(const key_type& _key)            { return m_data.extract(_key); }
 
     template<typename Comp2>
-    void DMerge(std::set<Key, Comp2, Allocator>& _source)
+    void merge(std::set<Key, Comp2, Allocator>& _source)
     {
         m_data.merge(_source);
     }
@@ -1203,7 +1203,7 @@ public:
     node_type extract(const key_type& _key)            { return m_data.extract(_key); }
 
     template<typename Comp2>
-    void DMerge(std::multiset<Key, Comp2, Allocator>& _source)
+    void merge(std::multiset<Key, Comp2, Allocator>& _source)
     {
         m_data.merge(_source);
     }

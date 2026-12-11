@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/functional/consumer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -562,8 +562,8 @@ NS_INTERNAL
             const Value& _value
         ) const
         {
-            invoke_all(_value,
-                       std::integral_constant<std::size_t, 0>{});
+            m_invoke_all(_value,
+                         std::integral_constant<std::size_t, 0>{});
 
             return;
         }
@@ -574,15 +574,15 @@ NS_INTERNAL
         template<typename Value,
                  std::size_t I>
         typename std::enable_if<(I < sizeof...(Consumers))>::type
-        invoke_all(
+        m_invoke_all(
             const Value& _value,
             std::integral_constant<std::size_t, I>
         ) const
         {
             std::get<I>(m_consumers)(_value);
 
-            invoke_all(_value,
-                       std::integral_constant<std::size_t, I + 1>{});
+            m_invoke_all(_value,
+                         std::integral_constant<std::size_t, I + 1>{});
 
             return;
         }
@@ -592,7 +592,7 @@ NS_INTERNAL
         template<typename Value,
                  std::size_t I>
         typename std::enable_if<(I == sizeof...(Consumers))>::type
-        invoke_all(
+        m_invoke_all(
             const Value&,
             std::integral_constant<std::size_t, I>
         ) const

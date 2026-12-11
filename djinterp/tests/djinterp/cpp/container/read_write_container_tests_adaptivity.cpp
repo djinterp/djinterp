@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "read_write_container_tests.hpp"
@@ -249,26 +249,26 @@ bool tests_read_write_is_the_unrestricted_sibling()
     D_RW_CHECK(!rw_rows_match(wo, raw));
 
     // read_only seals the mutating side; read_write keeps it
-    D_RW_CHECK(!ro.push_back);
-    D_RW_CHECK(!ro.clear);
-    D_RW_CHECK(!ro.erase);
-    D_RW_CHECK(rw.push_back);
-    D_RW_CHECK(rw.clear);
-    D_RW_CHECK(rw.erase);
+    D_RW_CHECK(!ro.m_push_back);
+    D_RW_CHECK(!ro.m_clear);
+    D_RW_CHECK(!ro.m_erase);
+    D_RW_CHECK(rw.m_push_back);
+    D_RW_CHECK(rw.m_clear);
+    D_RW_CHECK(rw.m_erase);
 
     // write_only seals the reading side; read_write keeps it
-    D_RW_CHECK(!wo.subscript);
-    D_RW_CHECK(!wo.front);
-    D_RW_CHECK(!wo.data);
-    D_RW_CHECK(!wo.begin);
-    D_RW_CHECK(rw.subscript);
-    D_RW_CHECK(rw.front);
-    D_RW_CHECK(rw.data);
-    D_RW_CHECK(rw.begin);
+    D_RW_CHECK(!wo.m_subscript);
+    D_RW_CHECK(!wo.m_front);
+    D_RW_CHECK(!wo.m_data);
+    D_RW_CHECK(!wo.m_begin);
+    D_RW_CHECK(rw.m_subscript);
+    D_RW_CHECK(rw.m_front);
+    D_RW_CHECK(rw.m_data);
+    D_RW_CHECK(rw.m_begin);
 
     // all three agree on the value-free metadata
-    D_RW_CHECK(ro.size && rw.size && wo.size);
-    D_RW_CHECK(ro.empty && rw.empty && wo.empty);
+    D_RW_CHECK(ro.m_size && rw.m_size && wo.m_size);
+    D_RW_CHECK(ro.m_empty && rw.m_empty && wo.m_empty);
 
     // and all three hold the identical container type
     D_RW_CHECK((std::is_same<

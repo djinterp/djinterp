@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
 //   Section I - MONOID NEWTYPES (sum / product / all / any / min / max).
@@ -36,30 +36,30 @@ bool tests_sum_newtype()
 
     // default constructs to the additive identity, 0.
     DSum<int> a;
-    ok = ok && (a.value == 0);
+    ok = ok && (a.m_value == 0);
 
     // explicit ctor stores the value verbatim.
     DSum<int> b(7);
-    ok = ok && (b.value == 7);
+    ok = ok && (b.m_value == 7);
 
     // the wrapped value is a public, mutable member.
-    b.value = -3;
-    ok = ok && (b.value == -3);
+    b.m_value = -3;
+    ok = ok && (b.m_value == -3);
 
     // works over a floating element type; default is 0.0.
     DSum<double> c;
-    ok = ok && close_enough(c.value, 0.0);
+    ok = ok && close_enough(c.m_value, 0.0);
 
     DSum<double> d(2.5);
-    ok = ok && close_enough(d.value, 2.5);
+    ok = ok && close_enough(d.m_value, 2.5);
 
     // the value ctor is explicit.
     ok = ok && (std::is_constructible<DSum<int>, int>::value);
     ok = ok && (!std::is_convertible<int, DSum<int> >::value);
 
     // constexpr-constructible.
-    static_assert(DSum<int>(4).value == 4, "sum<int> explicit ctor is constexpr");
-    static_assert(DSum<int>().value  == 0, "sum<int> default is constexpr 0");
+    static_assert(DSum<int>(4).m_value == 4, "sum<int> explicit ctor is constexpr");
+    static_assert(DSum<int>().m_value  == 0, "sum<int> default is constexpr 0");
 
     return ok;
 }
@@ -82,30 +82,30 @@ bool tests_product_newtype()
     // default constructs to the multiplicative identity, 1 - the defining
     // difference from sum<T>.
     DProduct<int> a;
-    ok = ok && (a.value == 1);
+    ok = ok && (a.m_value == 1);
 
     // explicit ctor stores the value.
     DProduct<int> b(6);
-    ok = ok && (b.value == 6);
+    ok = ok && (b.m_value == 6);
 
     // public, mutable value.
-    b.value = 9;
-    ok = ok && (b.value == 9);
+    b.m_value = 9;
+    ok = ok && (b.m_value == 9);
 
     // floating element type; default is 1.0.
     DProduct<double> c;
-    ok = ok && close_enough(c.value, 1.0);
+    ok = ok && close_enough(c.m_value, 1.0);
 
     DProduct<double> d(3.5);
-    ok = ok && close_enough(d.value, 3.5);
+    ok = ok && close_enough(d.m_value, 3.5);
 
     // explicit value ctor.
     ok = ok && (std::is_constructible<DProduct<int>, int>::value);
     ok = ok && (!std::is_convertible<int, DProduct<int> >::value);
 
     // constexpr.
-    static_assert(DProduct<int>(4).value == 4, "product explicit ctor constexpr");
-    static_assert(DProduct<int>().value  == 1, "product default is constexpr 1");
+    static_assert(DProduct<int>(4).m_value == 4, "product explicit ctor constexpr");
+    static_assert(DProduct<int>().m_value  == 1, "product default is constexpr 1");
 
     return ok;
 }
@@ -126,25 +126,27 @@ bool tests_all_newtype()
 
     // default is the conjunctive identity, true.
     DAll a;
-    ok = ok && (a.value == true);
+    ok = ok && (a.m_value == true);
 
     // explicit ctor stores the flag.
     DAll t(true);
     DAll f(false);
-    ok = ok && (t.value == true);
-    ok = ok && (f.value == false);
+    ok = ok && (t.m_value == true);
+    ok = ok && (f.m_value == false);
 
     // public, mutable bool.
-    f.value = true;
-    ok = ok && (f.value == true);
+    f.m_value = true;
+    ok = ok && (f.m_value == true);
 
     // explicit ctor from bool.
     ok = ok && (std::is_constructible<DAll, bool>::value);
     ok = ok && (!std::is_convertible<bool, DAll>::value);
 
     // constexpr.
-    static_assert(DAll().value       == true,  "all default is constexpr true");
-    static_assert(DAll(false).value  == false, "all explicit ctor is constexpr");
+    static_assert(DAll().m_value       == true,
+                  "all default is constexpr true");
+    static_assert(DAll(false).m_value  == false,
+                  "all explicit ctor is constexpr");
 
     return ok;
 }
@@ -165,25 +167,27 @@ bool tests_any_newtype()
 
     // default is the disjunctive identity, false.
     DAny a;
-    ok = ok && (a.value == false);
+    ok = ok && (a.m_value == false);
 
     // explicit ctor stores the flag.
     DAny t(true);
     DAny f(false);
-    ok = ok && (t.value == true);
-    ok = ok && (f.value == false);
+    ok = ok && (t.m_value == true);
+    ok = ok && (f.m_value == false);
 
     // public, mutable bool.
-    t.value = false;
-    ok = ok && (t.value == false);
+    t.m_value = false;
+    ok = ok && (t.m_value == false);
 
     // explicit ctor from bool.
     ok = ok && (std::is_constructible<DAny, bool>::value);
     ok = ok && (!std::is_convertible<bool, DAny>::value);
 
     // constexpr.
-    static_assert(DAny().value      == false, "any default is constexpr false");
-    static_assert(DAny(true).value  == true,  "any explicit ctor is constexpr");
+    static_assert(DAny().m_value      == false,
+                  "any default is constexpr false");
+    static_assert(DAny(true).m_value  == true,
+                  "any explicit ctor is constexpr");
 
     return ok;
 }
@@ -205,15 +209,15 @@ bool tests_min_newtype()
 
     // explicit ctor stores the value.
     DMin<int> a(5);
-    ok = ok && (a.value == 5);
+    ok = ok && (a.m_value == 5);
 
     // public, mutable value.
-    a.value = -1;
-    ok = ok && (a.value == -1);
+    a.m_value = -1;
+    ok = ok && (a.m_value == -1);
 
     // floating element type.
     DMin<double> b(2.5);
-    ok = ok && close_enough(b.value, 2.5);
+    ok = ok && close_enough(b.m_value, 2.5);
 
     // NO default ctor - min<T> is value-only.
     ok = ok && (!std::is_default_constructible<DMin<int> >::value);
@@ -223,7 +227,7 @@ bool tests_min_newtype()
     ok = ok && (!std::is_convertible<int, DMin<int> >::value);
 
     // constexpr.
-    static_assert(DMin<int>(5).value == 5, "min explicit ctor is constexpr");
+    static_assert(DMin<int>(5).m_value == 5, "min explicit ctor is constexpr");
 
     return ok;
 }
@@ -245,15 +249,15 @@ bool tests_max_newtype()
 
     // explicit ctor stores the value.
     DMax<int> a(9);
-    ok = ok && (a.value == 9);
+    ok = ok && (a.m_value == 9);
 
     // public, mutable value.
-    a.value = 42;
-    ok = ok && (a.value == 42);
+    a.m_value = 42;
+    ok = ok && (a.m_value == 42);
 
     // floating element type.
     DMax<double> b(3.5);
-    ok = ok && close_enough(b.value, 3.5);
+    ok = ok && close_enough(b.m_value, 3.5);
 
     // NO default ctor.
     ok = ok && (!std::is_default_constructible<DMax<int> >::value);
@@ -263,7 +267,7 @@ bool tests_max_newtype()
     ok = ok && (!std::is_convertible<int, DMax<int> >::value);
 
     // constexpr.
-    static_assert(DMax<int>(9).value == 9, "max explicit ctor is constexpr");
+    static_assert(DMax<int>(9).m_value == 9, "max explicit ctor is constexpr");
 
     return ok;
 }
@@ -310,16 +314,16 @@ tests_newtype_constexpr_construction
 bool tests_newtype_constexpr_construction()
 {
     // every newtype is usable in a constant expression.
-    static_assert(DSum<int>(3).value      == 3,     "sum ce");
-    static_assert(DSum<int>().value       == 0,     "sum default ce");
-    static_assert(DProduct<int>(4).value  == 4,     "product ce");
-    static_assert(DProduct<int>().value   == 1,     "product default ce");
-    static_assert(DAll(false).value       == false, "all ce");
-    static_assert(DAll().value            == true,  "all default ce");
-    static_assert(DAny(true).value        == true,  "any ce");
-    static_assert(DAny().value            == false, "any default ce");
-    static_assert(DMin<int>(5).value      == 5,     "min ce");
-    static_assert(DMax<int>(9).value      == 9,     "max ce");
+    static_assert(DSum<int>(3).m_value      == 3,     "sum ce");
+    static_assert(DSum<int>().m_value       == 0,     "sum default ce");
+    static_assert(DProduct<int>(4).m_value  == 4,     "product ce");
+    static_assert(DProduct<int>().m_value   == 1,     "product default ce");
+    static_assert(DAll(false).m_value       == false, "all ce");
+    static_assert(DAll().m_value            == true,  "all default ce");
+    static_assert(DAny(true).m_value        == true,  "any ce");
+    static_assert(DAny().m_value            == false, "any default ce");
+    static_assert(DMin<int>(5).m_value      == 5,     "min ce");
+    static_assert(DMax<int>(9).m_value      == 9,     "max ce");
 
     return true;
 }

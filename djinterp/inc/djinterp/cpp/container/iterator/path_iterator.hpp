@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/path_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -260,7 +260,7 @@ public:
           m_anchor(_anchor),
           m_level(0)
     {
-        settle_begin();
+        m_settle_begin();
     }
 
     // path_iterator (end)
@@ -355,7 +355,7 @@ public:
     D_CONSTEXPR_CPP14
     DPathIterator& operator++()
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -368,7 +368,7 @@ public:
     {
         DPathIterator tmp(*this);
 
-        advance();
+        m_advance();
 
         return tmp;
     }
@@ -403,7 +403,7 @@ private:
     // mark_end
     //   places the iterator past the last component of the path.
     D_CONSTEXPR_CPP14
-    void mark_end()
+    void m_mark_end()
     {
         m_node  = m_policy.null_index();
         m_level = 0;
@@ -415,7 +415,7 @@ private:
     //   establishes the level by one climb to the anchor. A node that never
     // meets the anchor has no path to it, and the walk is empty.
     D_CONSTEXPR_CPP14
-    void settle_begin()
+    void m_settle_begin()
     {
         std::size_t level;
         index_type  node;
@@ -439,7 +439,7 @@ private:
         }
 
         // the anchor is not on this node's parent chain: there is no path
-        mark_end();
+        m_mark_end();
 
         return;
     }
@@ -449,7 +449,7 @@ private:
     // stepping off it ends the walk - the walk must never climb past its own
     // anchor, whose own ancestors lie outside the path.
     D_CONSTEXPR_CPP14
-    void advance()
+    void m_advance()
     {
         // an iterator already at its end does not advance
         if (m_policy.is_null(m_node))
@@ -460,7 +460,7 @@ private:
         // the anchor is the last component of the path
         if (m_node == m_anchor)
         {
-            mark_end();
+            m_mark_end();
 
             return;
         }
@@ -470,7 +470,7 @@ private:
         // a parent chain that misses the anchor is malformed; end the walk
         if (m_policy.is_null(m_node))
         {
-            mark_end();
+            m_mark_end();
 
             return;
         }

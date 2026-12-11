@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_signature.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -30,26 +30,26 @@ NS_TESTING
 //   - locked: blocking / blocking / mwmr / snapshot / individual
 bool tests_signature_none_locked()
 {
-    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_read_progress ==
                DConcurrencyProgress::sequential);
-    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_write_progress ==
                DConcurrencyProgress::sequential);
-    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_arity ==
                DConcurrencyArity::swmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_iteration ==
                DIterationConsistency::inconsistent);
-    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagNone>.m_reclamation ==
                DReclamationObligation::none);
 
-    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_read_progress ==
                DConcurrencyProgress::blocking);
-    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_write_progress ==
                DConcurrencyProgress::blocking);
-    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_arity ==
                DConcurrencyArity::mwmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_iteration ==
                DIterationConsistency::snapshot);
-    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagLocked>.m_reclamation ==
                DReclamationObligation::individual);
     return true;
 }
@@ -62,26 +62,26 @@ bool tests_signature_none_locked()
 //   - rcu: wait_free / blocking / swmr / weakly_consistent / grace_period
 bool tests_signature_cow_rcu()
 {
-    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_read_progress ==
                DConcurrencyProgress::wait_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_write_progress ==
                DConcurrencyProgress::lock_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_arity ==
                DConcurrencyArity::swmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_iteration ==
                DIterationConsistency::snapshot);
-    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagCow>.m_reclamation ==
                DReclamationObligation::reference_count);
 
-    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_read_progress ==
                DConcurrencyProgress::wait_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_write_progress ==
                DConcurrencyProgress::blocking);
-    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_arity ==
                DConcurrencyArity::swmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_iteration ==
                DIterationConsistency::weakly_consistent);
-    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagRcu>.m_reclamation ==
                DReclamationObligation::grace_period);
     return true;
 }
@@ -94,26 +94,26 @@ bool tests_signature_cow_rcu()
 //   - hazard: lock_free / lock_free / mwmr / weakly_consistent / hazard
 bool tests_signature_atomic_hazard()
 {
-    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_read_progress ==
                DConcurrencyProgress::lock_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_write_progress ==
                DConcurrencyProgress::lock_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_arity ==
                DConcurrencyArity::mwmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_iteration ==
                DIterationConsistency::weakly_consistent);
-    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagAtomic>.m_reclamation ==
                DReclamationObligation::none);
 
-    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_read_progress ==
                DConcurrencyProgress::lock_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_write_progress ==
                DConcurrencyProgress::lock_free);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_arity ==
                DConcurrencyArity::mwmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_iteration ==
                DIterationConsistency::weakly_consistent);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHazard>.m_reclamation ==
                DReclamationObligation::hazard);
     return true;
 }
@@ -125,15 +125,15 @@ bool tests_signature_atomic_hazard()
 //   - hybrid: blocking / blocking / mwmr / weakly_consistent / individual
 bool tests_signature_hybrid()
 {
-    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.read_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_read_progress ==
                DConcurrencyProgress::blocking);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.write_progress ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_write_progress ==
                DConcurrencyProgress::blocking);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.arity ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_arity ==
                DConcurrencyArity::mwmr);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.iteration ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_iteration ==
                DIterationConsistency::weakly_consistent);
-    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.reclamation ==
+    D_CS_CHECK(concurrency_signature_of_v<DTagHybrid>.m_reclamation ==
                DReclamationObligation::individual);
     return true;
 }
@@ -147,15 +147,15 @@ bool tests_signature_hybrid()
 bool tests_signature_projections()
 {
     D_CS_CHECK(read_progress_of_v<DTagCow> ==
-               concurrency_signature_of_v<DTagCow>.read_progress);
+               concurrency_signature_of_v<DTagCow>.m_read_progress);
     D_CS_CHECK(write_progress_of_v<DTagCow> ==
-               concurrency_signature_of_v<DTagCow>.write_progress);
+               concurrency_signature_of_v<DTagCow>.m_write_progress);
     D_CS_CHECK(concurrency_arity_of_v<DTagAtomic> ==
-               concurrency_signature_of_v<DTagAtomic>.arity);
+               concurrency_signature_of_v<DTagAtomic>.m_arity);
     D_CS_CHECK(iteration_consistency_of_v<DTagLocked> ==
-               concurrency_signature_of_v<DTagLocked>.iteration);
+               concurrency_signature_of_v<DTagLocked>.m_iteration);
     D_CS_CHECK(reclamation_obligation_of_v<DTagHazard> ==
-               concurrency_signature_of_v<DTagHazard>.reclamation);
+               concurrency_signature_of_v<DTagHazard>.m_reclamation);
 
     // and a couple of concrete projected values, for good measure
     D_CS_CHECK(read_progress_of_v<DTagRcu> ==

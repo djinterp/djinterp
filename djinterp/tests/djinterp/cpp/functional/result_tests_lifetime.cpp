@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -259,7 +259,7 @@ bool test_lifetime()
             "lifetime: err branch holds a live instance");
 
         DResult<int, tracked> copy(r);
-        record_assertion(verdict, copy.is_err() && copy.error().id == 2,
+        record_assertion(verdict, copy.is_err() && copy.error().m_id == 2,
             "lifetime: copy duplicates the error payload");
     }
     record_assertion(verdict,

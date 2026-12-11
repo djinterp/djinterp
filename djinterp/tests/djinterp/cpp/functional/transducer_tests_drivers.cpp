@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests_drivers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <vector>
@@ -152,7 +152,7 @@ bool test_drivers_short_circuit_stops_source()
 
     // take(3) marks done on the third forward, so the driver stops before
     // draining the producer: far fewer than 100 values were pulled.
-    D_INTERNAL_TRD_CHECK(prod.pos < 100);
+    D_INTERNAL_TRD_CHECK(prod.m_pos < 100);
 
     return true;
 }

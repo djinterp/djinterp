@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_atomic_state.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -77,8 +77,8 @@ bool tests_atomic_state_snapshot()
     st.increment_version();                 // version -> 1
 
     DAtomicState::snapshot snap = st.take_snapshot();
-    D_TC_CHECK(snap.size == 4u);
-    D_TC_CHECK(snap.version == 1u);
+    D_TC_CHECK(snap.m_size == 4u);
+    D_TC_CHECK(snap.m_version == 1u);
     D_TC_CHECK(st.validate_snapshot(snap));
 
     st.increment_version();                 // version -> 2

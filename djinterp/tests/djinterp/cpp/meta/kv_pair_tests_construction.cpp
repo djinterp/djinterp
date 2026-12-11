@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -105,17 +105,17 @@ bool tests_construction_rvalue_constructor_moves()
 {
     // rvalue operands -> the rvalue ctor runs -> members are move-constructed
     DKvPair<tracked, tracked> moved(tracked(7), tracked(8));
-    D_KV_CHECK(moved.key.tag == 7);
-    D_KV_CHECK(moved.value.tag == 8);
-    D_KV_CHECK(moved.key.moves >= 1);     // was moved at least once
-    D_KV_CHECK(moved.value.moves >= 1);
+    D_KV_CHECK(moved.key.m_tag == 7);
+    D_KV_CHECK(moved.value.m_tag == 8);
+    D_KV_CHECK(moved.key.m_moves >= 1);     // was moved at least once
+    D_KV_CHECK(moved.value.m_moves >= 1);
 
     // lvalue operands -> the const-ref ctor runs -> no move
     tracked k(1), v(2);
     DKvPair<tracked, tracked> copied(k, v);
-    D_KV_CHECK(copied.key.moves == 0);
-    D_KV_CHECK(copied.value.moves == 0);
-    D_KV_CHECK(copied.key.tag == 1);
+    D_KV_CHECK(copied.key.m_moves == 0);
+    D_KV_CHECK(copied.value.m_moves == 0);
+    D_KV_CHECK(copied.key.m_tag == 1);
 
     return true;
 }

@@ -32,7 +32,7 @@ bool tests_make_memento()
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     auto m = make_memento(42);
 
-    return (m.state == 42);
+    return (m.m_state == 42);
 #else
     return true;
 #endif
@@ -51,7 +51,7 @@ bool tests_make_memento_with_policy()
 
     auto m = make_memento<DCloneSnapshot>(c);
 
-    return (m.state.value == 9);
+    return (m.m_state.m_value == 9);
 #else
     return true;
 #endif
@@ -90,7 +90,7 @@ bool tests_make_caretaker()
     ct.push(DMemento<int>(1));
     ct.push(DMemento<int>(2));
 
-    return (ct.size() == 2 && ct.peek().state == 2);
+    return (ct.size() == 2 && ct.peek().m_state == 2);
 #else
     return true;
 #endif

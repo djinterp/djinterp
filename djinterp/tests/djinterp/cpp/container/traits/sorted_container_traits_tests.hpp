@@ -38,7 +38,7 @@
 *                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -212,7 +212,7 @@ bool srt_name_is(
 //   struct: not iterable - the non_container state.
 struct DSrtBare
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DSrtKeyedNotIterable
@@ -477,7 +477,7 @@ struct DSrtInvariantNonStatic
 {
     using value_type = int;
 
-    bool sorted_invariant;
+    bool m_sorted_invariant;
 
     const int* begin() const;
     const int* end() const;

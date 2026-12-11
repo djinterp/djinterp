@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/meta/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_META_LOOKUP_HPP
@@ -193,16 +193,16 @@ using ci_less = DCiLess;
 template<typename Record>
 struct DLookupResult
 {
-    const Record* record;  // borrowed; null when not found
-    std::size_t    index;   // position when found; insertion point when not
-    bool           found;   // the verdict
+    const Record* m_record;  // borrowed; null when not found
+    std::size_t    m_index;   // position when found; insertion point when not
+    bool           m_found;   // the verdict
 
     // operator bool
     //   function: the verdict, so a result may be tested directly.
     D_CONSTEXPR explicit
     operator bool() const D_NOEXCEPT
     {
-        return found;
+        return m_found;
     }
 };
 
@@ -311,15 +311,15 @@ public:
             if ( (!m_compare(key_at(index), _key)) &&
                  (!m_compare(_key, key_at(index))) )
             {
-                result.record = (m_records + index);
-                result.index  = index;
-                result.found  = true;
+                result.m_record = (m_records + index);
+                result.m_index  = index;
+                result.m_found  = true;
 
                 return result;
             }
         }
 
-        result.index = m_count;
+        result.m_index = m_count;
 
         return result;
     }
@@ -365,15 +365,15 @@ public:
             }
             else
             {
-                result.record = (m_records + mid);
-                result.index  = mid;
-                result.found  = true;
+                result.m_record = (m_records + mid);
+                result.m_index  = mid;
+                result.m_found  = true;
 
                 return result;
             }
         }
 
-        result.index = low;
+        result.m_index = low;
 
         return result;
     }
@@ -391,7 +391,7 @@ public:
     //   function: the verdict, for a caller that wants no record.
     bool contains(const key_type& _key) const D_NOEXCEPT
     {
-        return find(_key).found;
+        return find(_key).m_found;
     }
 
     const record_type* begin() const D_NOEXCEPT
@@ -504,9 +504,9 @@ public:
                                            static_cast<re_std::uint64_t>(_key));
         }
 
-        result.record = raw.record;
-        result.index  = raw.index;
-        result.found  = raw.found;
+        result.m_record = raw.record;
+        result.m_index  = raw.index;
+        result.m_found  = raw.found;
 
         return result;
     }
@@ -522,9 +522,9 @@ public:
 
         raw = ::d_lookup_find_string(this, _key);
 
-        result.record = raw.record;
-        result.index  = raw.index;
-        result.found  = raw.found;
+        result.m_record = raw.record;
+        result.m_index  = raw.index;
+        result.m_found  = raw.found;
 
         return result;
     }
@@ -592,9 +592,9 @@ static_assert(std::is_standard_layout<DLookupView>::value,
 //   THE RESULT SHAPES MUST AGREE. A caller reading `index` off one and off the
 // other must get the same meaning, so the member set is checked rather than
 // trusted to stay parallel.
-static_assert((sizeof(DLookupResult<void>::index) ==
+static_assert((sizeof(DLookupResult<void>::m_index) ==
                sizeof(((::dj_lookup_result*)0)->index)),
-              "lookup_result::index must match dj_lookup_result::index.");
+              "DLookupResult::m_index must match dj_lookup_result::index.");
 
 NS_END  // djinterp
 

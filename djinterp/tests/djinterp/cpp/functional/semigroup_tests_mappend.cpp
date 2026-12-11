@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_mappend.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_mappend.cpp
 //   Section II - mappend, the associative combine.
@@ -31,10 +31,11 @@ bool tests_mappend_dispatch()
 {
     bool ok = true;
 
-    ok = ok && (mappend(DSgSum{2}, DSgSum{3}).v == 5);
-    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).s == std::string("ab"));
-    ok = ok && (mappend(DSgMax{3}, DSgMax{7}).v == 7);
-    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).v == 4);
+    ok = ok && (mappend(DSgSum{2}, DSgSum{3}).m_v == 5);
+    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).m_s ==
+                std::string("ab"));
+    ok = ok && (mappend(DSgMax{3}, DSgMax{7}).m_v == 7);
+    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).m_v == 4);
 
     return ok;
 }
@@ -94,13 +95,14 @@ bool tests_mappend_order_preserved()
 {
     bool ok = true;
 
-    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).s == std::string("ab"));
-    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).s !=
-                mappend(DSgString{"b"}, DSgString{"a"}).s);
+    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).m_s ==
+                std::string("ab"));
+    ok = ok && (mappend(DSgString{"a"}, DSgString{"b"}).m_s !=
+                mappend(DSgString{"b"}, DSgString{"a"}).m_s);
 
-    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).v == 4);
-    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).v !=
-                mappend(DSgFirst{9}, DSgFirst{4}).v);
+    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).m_v == 4);
+    ok = ok && (mappend(DSgFirst{4}, DSgFirst{9}).m_v !=
+                mappend(DSgFirst{9}, DSgFirst{4}).m_v);
 
     return ok;
 }
@@ -115,9 +117,9 @@ bool tests_mappend_idempotent_max()
 {
     bool ok = true;
 
-    ok = ok && (mappend(DSgMax{5}, DSgMax{5}).v == 5);
-    ok = ok && (mappend(DSgMax{0}, DSgMax{0}).v == 0);
-    ok = ok && (mappend(DSgMax{-3}, DSgMax{-3}).v == -3);
+    ok = ok && (mappend(DSgMax{5}, DSgMax{5}).m_v == 5);
+    ok = ok && (mappend(DSgMax{0}, DSgMax{0}).m_v == 0);
+    ok = ok && (mappend(DSgMax{-3}, DSgMax{-3}).m_v == -3);
 
     return ok;
 }
@@ -157,13 +159,13 @@ bool tests_mappend_family_modular()
 {
     bool ok = true;
 
-    ok = ok && (mappend(z3{2}, z3{2}).v == 1);   // 4 mod 3
-    ok = ok && (mappend(z3{1}, z3{2}).v == 0);   // 3 mod 3
-    ok = ok && (mappend(z3{0}, z3{1}).v == 1);   // 1 mod 3
+    ok = ok && (mappend(z3{2}, z3{2}).m_v == 1);   // 4 mod 3
+    ok = ok && (mappend(z3{1}, z3{2}).m_v == 0);   // 3 mod 3
+    ok = ok && (mappend(z3{0}, z3{1}).m_v == 1);   // 1 mod 3
 
-    ok = ok && (mappend(DZ5{4}, DZ5{3}).v == 2);   // 7 mod 5
-    ok = ok && (mappend(DZ5{2}, DZ5{2}).v == 4);   // 4 mod 5
-    ok = ok && (mappend(DZ5{3}, DZ5{3}).v == 1);   // 6 mod 5
+    ok = ok && (mappend(DZ5{4}, DZ5{3}).m_v == 2);   // 7 mod 5
+    ok = ok && (mappend(DZ5{2}, DZ5{2}).m_v == 4);   // 4 mod 5
+    ok = ok && (mappend(DZ5{3}, DZ5{3}).m_v == 1);   // 6 mod 5
 
     return ok;
 }
@@ -178,10 +180,10 @@ bool tests_mappend_generic_thrice()
 {
     bool ok = true;
 
-    ok = ok && (thrice(DSgSum{4}).v == 12);
-    ok = ok && (thrice(DSgString{"ab"}).s == std::string("ababab"));
-    ok = ok && (thrice(DSgMax{5}).v == 5);
-    ok = ok && (thrice(z3{1}).v == 0);           // (1+1+1) mod 3
+    ok = ok && (thrice(DSgSum{4}).m_v == 12);
+    ok = ok && (thrice(DSgString{"ab"}).m_s == std::string("ababab"));
+    ok = ok && (thrice(DSgMax{5}).m_v == 5);
+    ok = ok && (thrice(z3{1}).m_v == 0);           // (1+1+1) mod 3
 
     return ok;
 }
@@ -200,11 +202,11 @@ bool tests_mappend_cvref_args()
 
     const DSgSum a{2};
     const DSgSum b{3};
-    ok = ok && (mappend(a, b).v == 5);
+    ok = ok && (mappend(a, b).m_v == 5);
 
     DSgSum c{1};
-    ok = ok && (mappend(c, c).v == 2);
-    ok = ok && (mappend(a, c).v == 3);
+    ok = ok && (mappend(c, c).m_v == 2);
+    ok = ok && (mappend(a, c).m_v == 3);
 
     return ok;
 }
@@ -269,11 +271,12 @@ bool tests_mappend_runtime_domain()
     int y = 3;
     DSgSum a{x};
     DSgSum b{y};
-    ok = ok && (mappend(a, b).v == 5);
+    ok = ok && (mappend(a, b).m_v == 5);
 
     std::string p = "foo";
     std::string q = "bar";
-    ok = ok && (mappend(DSgString{p}, DSgString{q}).s == std::string("foobar"));
+    ok = ok && (mappend(DSgString{p}, DSgString{q}).m_s ==
+                std::string("foobar"));
 
     return ok;
 }

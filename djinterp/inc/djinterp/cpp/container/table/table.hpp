@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -250,7 +250,7 @@ public:
         size_type _rows,
         size_type _cols
     )
-        : m_cells(checked_cell_count(_rows, _cols)),
+        : m_cells(m_checked_cell_count(_rows, _cols)),
           m_rows(_rows),
           m_cols(_cols)
     {}
@@ -262,7 +262,7 @@ public:
         size_type     _cols,
         const Type&  _value
     )
-        : m_cells(checked_cell_count(_rows, _cols),
+        : m_cells(m_checked_cell_count(_rows, _cols),
                   _value),
           m_rows(_rows),
           m_cols(_cols)
@@ -312,7 +312,7 @@ public:
     {
         // the buffer must exactly fill the requested shape, and the shape
         // must have a cell count std::size_t can hold
-        if (_flat.size() != checked_cell_count(_rows, _cols))
+        if (_flat.size() != m_checked_cell_count(_rows, _cols))
         {
             throw std::invalid_argument(
                 "table::from_flat: buffer size must equal _rows * _cols.");
@@ -483,7 +483,7 @@ public:
         const std::size_t width =
             static_cast<std::size_t>(std::distance(_first, _last));
 
-        adopt_or_check_width(width);
+        m_adopt_or_check_width(width);
 
         m_cells.insert(m_cells.end(), _first, _last);
         ++m_rows;
@@ -503,7 +503,7 @@ public:
             throw std::out_of_range("table::insert_row");
         }
 
-        adopt_or_check_width(_row.size());
+        m_adopt_or_check_width(_row.size());
 
         m_cells.insert(
             m_cells.begin() + (static_cast<std::size_t>(_at) *
@@ -707,7 +707,7 @@ public:
             return;
         }
 
-        storage_type rebuilt(checked_cell_count(_rows, _cols),
+        storage_type rebuilt(m_checked_cell_count(_rows, _cols),
                              _value);
 
         const std::size_t copy_rows =
@@ -761,7 +761,7 @@ public:
             return;
         }
 
-        m_cells.reserve(checked_cell_count(_row_capacity, m_cols));
+        m_cells.reserve(m_checked_cell_count(_row_capacity, m_cols));
 
         return;
     }
@@ -1049,9 +1049,9 @@ public:
         for (std::size_t i = 0; i < _count; ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.ok) { return decode_failure<DTable>(); }
+            if (!_cell.m_ok) { return decode_failure<DTable>(); }
 
-            _cells.push_back(static_cast<Type&&>(_cell.value));
+            _cells.push_back(static_cast<Type&&>(_cell.m_value));
         }
 
         return decode_success(
@@ -1085,7 +1085,7 @@ private:
     // when the product does not fit std::size_t.  A wrapped product would
     // pass every later size check and leave extents claiming cells the
     // buffer does not hold.
-    static std::size_t checked_cell_count(
+    static std::size_t m_checked_cell_count(
         size_type _rows,
         size_type _cols
     )
@@ -1106,7 +1106,7 @@ private:
     // adopt_or_check_width
     //   on a width-less (0-column) table, adopts _width as the column count;
     // otherwise requires _width to match, holding the rectangular invariant.
-    void adopt_or_check_width(std::size_t _width)
+    void m_adopt_or_check_width(std::size_t _width)
     {
         // a table that has never had a width takes this row's width
         if ( (m_cols == 0) &&

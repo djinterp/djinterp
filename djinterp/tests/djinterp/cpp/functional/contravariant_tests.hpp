@@ -71,7 +71,7 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONTRAVARIANT_TESTS_
@@ -232,16 +232,16 @@ using unary_domain_t =
 // handed its two arguments over - the evidence for the forwarding test.
 struct DForwardRecord
 {
-    bool saw_call;
-    bool adapter_is_lvalue;
-    bool context_is_lvalue;
-    bool context_is_const;
+    bool m_saw_call;
+    bool m_adapter_is_lvalue;
+    bool m_context_is_lvalue;
+    bool m_context_is_const;
 
     DForwardRecord()
-        : saw_call(false),
-          adapter_is_lvalue(false),
-          context_is_lvalue(false),
-          context_is_const(false)
+        : m_saw_call(false),
+          m_adapter_is_lvalue(false),
+          m_context_is_lvalue(false),
+          m_context_is_const(false)
     {}
 };
 
@@ -291,13 +291,13 @@ struct to_string_of
     using element_type = _Type;
     using function_type = std::function<std::string(const _Type&)>;
 
-    function_type fn;
+    function_type m_fn;
 
     std::string run(
         const _Type& _value
     ) const
     {
-        return fn(_value);
+        return m_fn(_value);
     }
 };
 
@@ -310,13 +310,13 @@ struct predicate_of
     using element_type = _Type;
     using function_type = std::function<bool(const _Type&)>;
 
-    function_type fn;
+    function_type m_fn;
 
     bool run(
         const _Type& _value
     ) const
     {
-        return fn(_value);
+        return m_fn(_value);
     }
 };
 
@@ -329,14 +329,14 @@ struct sink_of
     using element_type = _Type;
     using function_type = std::function<std::string(const _Type&)>;
 
-    std::vector<std::string>* log;
-    function_type             render;
+    std::vector<std::string>* m_log;
+    function_type             m_render;
 
     void accept(
         const _Type& _value
     ) const
     {
-        log->push_back(render(_value));
+        m_log->push_back(m_render(_value));
 
         return;
     }
@@ -363,8 +363,8 @@ template<typename _Outer,
          typename _Inner>
 struct DCtComposed
 {
-    _Inner inner;
-    _Outer outer;
+    _Inner m_inner;
+    _Outer m_outer;
 
     template<typename _Value>
     D_CONSTEXPR
@@ -372,7 +372,7 @@ struct DCtComposed
         const _Value& _value
     ) const
     {
-        return outer(inner(_value));
+        return m_outer(m_inner(_value));
     }
 };
 
@@ -385,14 +385,14 @@ struct DCtPredicate
 {
     using element_type = _Type;
 
-    _Function fn;
+    _Function m_fn;
 
     D_CONSTEXPR
     bool run(
         const _Type& _value
     ) const
     {
-        return fn(_value);
+        return m_fn(_value);
     }
 };
 
@@ -430,7 +430,7 @@ struct DCtDoubled
 // contramap) and never handed to the generic operation.
 struct DRefConsumer
 {
-    std::string tag;
+    std::string m_tag;
 };
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -615,10 +615,11 @@ struct contravariant_traits< ::djinterp::testing::predicate_of<_Type> >
         ::djinterp::testing::DForwardRecord& record =
             ::djinterp::testing::forward_log();
 
-        record.saw_call          = true;
-        record.adapter_is_lvalue = std::is_lvalue_reference<_Function>::value;
-        record.context_is_lvalue = std::is_lvalue_reference<_Predicate>::value;
-        record.context_is_const  =
+        record.m_saw_call          = true;
+        record.m_adapter_is_lvalue = std::is_lvalue_reference<_Function>::value;
+        record.m_context_is_lvalue =
+            std::is_lvalue_reference<_Predicate>::value;
+        record.m_context_is_const  =
             std::is_const<typename std::remove_reference<_Predicate>::type>::value;
 
         ::djinterp::testing::predicate_of<_Type> inner(_fa);
@@ -662,10 +663,10 @@ struct contravariant_traits<
         adapter_type adapter(std::forward<_Function>(_g));
 
         return ::djinterp::testing::sink_of<domain_type>{
-            inner.log,
+            inner.m_log,
             [inner, adapter](const domain_type& _value)
             {
-                return inner.render(adapter(_value));
+                return inner.m_render(adapter(_value));
             } };
     }
 };
@@ -692,7 +693,7 @@ struct contravariant_traits< ::djinterp::testing::DCtPredicate<_Type, _Function>
         _Predicate&& _fa
     )
     {
-        return { { std::forward<_Adapter>(_g), _fa.fn } };
+        return { { std::forward<_Adapter>(_g), _fa.m_fn } };
     }
 };
 
@@ -789,13 +790,13 @@ long string_size(
 // accepted by the generic operation.
 struct DScaledAdapter
 {
-    long factor;
+    long m_factor;
 
     long operator()(
         long _value
     ) const
     {
-        return _value * factor;
+        return _value * m_factor;
     }
 };
 

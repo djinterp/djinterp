@@ -107,32 +107,32 @@ NS_TESTING
 // adaptation policies remap onto the target vocabulary (size / get / forward).
 struct legacy_seq
 {
-    std::vector<int> data;
+    std::vector<int> m_data;
 
     std::size_t num_elements() const
     {
-        return data.size();
+        return m_data.size();
     }
 
     int& element_at(
         std::size_t _i
     )
     {
-        return data[_i];
+        return m_data[_i];
     }
 
     const int& element_at(
         std::size_t _i
     ) const
     {
-        return data[_i];
+        return m_data[_i];
     }
 
     void append(
         int _v
     )
     {
-        data.push_back(_v);
+        m_data.push_back(_v);
 
         return;
     }

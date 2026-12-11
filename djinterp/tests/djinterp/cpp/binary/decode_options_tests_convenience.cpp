@@ -27,28 +27,29 @@ bool tests_decode_options_convenience()
     // whole-buffer decode, big-endian
     D_DO_CHECK((decode_leaf<DSerialEndian::big, re_std::uint16_t>(
                     DByteString{ 0x12, 0x34 })
-                    .value == 0x1234u));
+                    .m_value == 0x1234u));
     // whole-buffer decode, little-endian
     D_DO_CHECK((decode_leaf<DSerialEndian::little, re_std::uint16_t>(
                     DByteString{ 0x34, 0x12 })
-                    .value == 0x1234u));
+                    .m_value == 0x1234u));
 
     // leading leaf only - a trailing byte is left unread
     DDecodeResult<re_std::uint8_t> _lead =
         decode_leaf<DSerialEndian::big, re_std::uint8_t>(
             DByteString{ 0xAB, 0xCD });
-    D_DO_CHECK(_lead.ok);
-    D_DO_CHECK(_lead.value == 0xABu);
+    D_DO_CHECK(_lead.m_ok);
+    D_DO_CHECK(_lead.m_value == 0xABu);
 
     // too short
     D_DO_CHECK((!decode_leaf<DSerialEndian::little, re_std::uint32_t>(
                      DByteString{ 0x01, 0x02 })
-                     .ok));
+                     .m_ok));
 
     // the same two bytes decode to different values under the two orders
     const DByteString _b = { 0x12, 0x34 };
-    D_DO_CHECK(decode_leaf<DSerialEndian::big, re_std::uint16_t>(_b).value !=
-               decode_leaf<DSerialEndian::little, re_std::uint16_t>(_b).value);
+    D_DO_CHECK(
+        decode_leaf<DSerialEndian::big, re_std::uint16_t>(_b).m_value !=
+        decode_leaf<DSerialEndian::little, re_std::uint16_t>(_b).m_value);
 
     return true;
 }

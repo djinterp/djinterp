@@ -40,7 +40,7 @@ bool tests_encode_options_convenience()
             _s,
             static_cast<re_std::uint32_t>(0xDEADBEEF));
         D_EO_CHECK(encode_leaf<DSerialEndian::big>(
-                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.data);
+                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.m_data);
     }
     // agrees with a manual encode_leaf_into, little-endian
     {
@@ -49,7 +49,7 @@ bool tests_encode_options_convenience()
             _s,
             static_cast<re_std::uint32_t>(0xDEADBEEF));
         D_EO_CHECK(encode_leaf<DSerialEndian::little>(
-                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.data);
+                       static_cast<re_std::uint32_t>(0xDEADBEEF)) == _s.m_data);
     }
 
     // the option reaches the produced bytes: the two orders differ

@@ -29,11 +29,11 @@ namespace
     // it survives being captured by value inside subscribe_all.
     struct dual_visitor
     {
-        int* pings;
-        int* pongs;
+        int* m_pings;
+        int* m_pongs;
 
-        void operator()(const ping&) const { ++(*pings); }
-        void operator()(const pong&) const { ++(*pongs); }
+        void operator()(const ping&) const { ++(*m_pings); }
+        void operator()(const pong&) const { ++(*m_pongs); }
     };
 }
 #endif
@@ -51,7 +51,7 @@ bool tests_variant_bus_subscribe_publish()
     DVariantEventBus<ping, pong> bus;
     int                           seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen += _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen += _e.m_n; });
 
     bus.publish(ping{ 4 });
     bool ok = (seen == 4);

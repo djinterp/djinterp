@@ -89,7 +89,7 @@ bool tests_token_default()
 {
     DSubscriptionToken t;
 
-    return (t.id == 0);
+    return (t.m_id == 0);
 }
 
 /*
@@ -102,7 +102,7 @@ bool tests_token_explicit()
 {
     DSubscriptionToken t(42);
 
-    return (t.id == 42);
+    return (t.m_id == 42);
 }
 
 /*
@@ -155,7 +155,7 @@ bool tests_token_id_type()
     static_assert(
         std::is_same<DSubscriptionToken::id_type, std::uint64_t>::value,
         "id_type is uint64_t");
-    static_assert(std::is_same<decltype(DSubscriptionToken().id),
+    static_assert(std::is_same<decltype(DSubscriptionToken().m_id),
                                DSubscriptionToken::id_type>::value,
                   "the id member uses id_type");
 

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_ATTRIBUTES_HPP
@@ -668,18 +668,18 @@ const char* file_detail_group_name(
 // indicates "not available".
 struct DFileTimestamps
 {
-    re_std::uint64_t created;        // birth time (btime)
-    re_std::uint64_t modified;       // last data modification
-    re_std::uint64_t accessed;       // last access
-    re_std::uint64_t changed;        // last metadata change (POSIX ctime)
+    re_std::uint64_t m_created;        // birth time (btime)
+    re_std::uint64_t m_modified;       // last data modification
+    re_std::uint64_t m_accessed;       // last access
+    re_std::uint64_t m_changed;        // last metadata change (POSIX ctime)
 
     // file_timestamps (default)
     DFileTimestamps
     ()
-        : created   (0),
-          modified  (0),
-          accessed  (0),
-          changed   (0)
+        : m_created   (0),
+          m_modified  (0),
+          m_accessed  (0),
+          m_changed   (0)
     {}
 };
 
@@ -701,43 +701,43 @@ struct DFileMetadata
     //  core
     // --------------------------------------------------------
     re_std::uint64_t    size;
-    DFileTimestamps     timestamps;
-    re_std::uint32_t    attr_flags;     // OR'd file_attr_flag
-    DFileEncoding       encoding;
+    DFileTimestamps     m_timestamps;
+    re_std::uint32_t    m_attr_flags;     // OR'd file_attr_flag
+    DFileEncoding       m_encoding;
 
     // --------------------------------------------------------
     //  permissions (POSIX)
     // --------------------------------------------------------
-    re_std::uint16_t    mode;           // raw st_mode (0 on Win)
-    re_std::uint32_t    uid;            // owner user id
-    re_std::uint32_t    gid;            // owner group id
+    re_std::uint16_t    m_mode;           // raw st_mode (0 on Win)
+    re_std::uint32_t    m_uid;            // owner user id
+    re_std::uint32_t    m_gid;            // owner group id
 
     // --------------------------------------------------------
     //  identity
     // --------------------------------------------------------
-    re_std::uint64_t    inode;          // st_ino (POSIX) / file index (Win)
-    re_std::uint32_t    link_count;     // st_nlink / number of hard links
-    re_std::uint64_t    device;         // st_dev (POSIX) / volume serial (Win)
+    re_std::uint64_t    m_inode;          // st_ino (POSIX) / file index (Win)
+    re_std::uint32_t    m_link_count;     // st_nlink / number of hard links
+    re_std::uint64_t    m_device;         // st_dev (POSIX) / vol. serial (Win)
 
     // --------------------------------------------------------
     //  padding / reserved
     // --------------------------------------------------------
-    re_std::uint8_t     _pad[3];
+    re_std::uint8_t     m_pad[3];
 
     // file_metadata (default)
     DFileMetadata
     ()
         : size          (0),
-          timestamps    (),
-          attr_flags    (file_attr_none),
-          encoding      (file_encoding_unknown),
-          mode          (0),
-          uid           (0),
-          gid           (0),
-          inode         (0),
-          link_count    (0),
-          device        (0),
-          _pad          {}
+          m_timestamps    (),
+          m_attr_flags    (file_attr_none),
+          m_encoding      (file_encoding_unknown),
+          m_mode          (0),
+          m_uid           (0),
+          m_gid           (0),
+          m_inode         (0),
+          m_link_count    (0),
+          m_device        (0),
+          m_pad          {}
     {}
 
     // --------------------------------------------------------
@@ -750,7 +750,7 @@ struct DFileMetadata
         DFileAttrFlag _flag
     ) const
     {
-        return D_FILE_ATTR_HAS(attr_flags, _flag);
+        return D_FILE_ATTR_HAS(m_attr_flags, _flag);
     }
 
     // is_readonly
@@ -1072,27 +1072,27 @@ struct DWin32AttrPopulator
             static_cast<re_std::uint64_t>(fad.nFileSizeLow);
 
         // timestamps
-        _out.timestamps.created  =
+        _out.m_timestamps.m_created  =
             filetime_to_ns(fad.ftCreationTime);
-        _out.timestamps.modified =
+        _out.m_timestamps.m_modified =
             filetime_to_ns(fad.ftLastWriteTime);
-        _out.timestamps.accessed =
+        _out.m_timestamps.m_accessed =
             filetime_to_ns(fad.ftLastAccessTime);
-        _out.timestamps.changed  =
-            _out.timestamps.modified; // Win32 has no ctime
+        _out.m_timestamps.m_changed  =
+            _out.m_timestamps.m_modified; // Win32 has no ctime
 
         // NTFS attribute flags (direct mapping).
-        _out.attr_flags = fad.dwFileAttributes;
+        _out.m_attr_flags = fad.dwFileAttributes;
 
         // synthesize portable flags.
         if (fad.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
         {
-            _out.attr_flags |= file_attr_symlink;
+            _out.m_attr_flags |= file_attr_symlink;
         }
 
         if (is_executable_extension(_path))
         {
-            _out.attr_flags |= file_attr_executable;
+            _out.m_attr_flags |= file_attr_executable;
         }
 
         // identity — requires a handle for file index.
@@ -1114,14 +1114,14 @@ struct DWin32AttrPopulator
 
             if (GetFileInformationByHandle(hFile, &bhfi))
             {
-                _out.inode =
+                _out.m_inode =
                     (static_cast<re_std::uint64_t>(
                         bhfi.nFileIndexHigh) << 32) |
                     static_cast<re_std::uint64_t>(
                         bhfi.nFileIndexLow);
 
-                _out.link_count = bhfi.nNumberOfLinks;
-                _out.device     = bhfi.dwVolumeSerialNumber;
+                _out.m_link_count = bhfi.nNumberOfLinks;
+                _out.m_device     = bhfi.dwVolumeSerialNumber;
             }
 
             CloseHandle(hFile);
@@ -1187,40 +1187,40 @@ struct DPosixAttrPopulator
         // timestamps
         //   platforms vary in which timespec fields they expose.
         #if defined(__APPLE__)
-            _out.timestamps.modified = timespec_to_ns(st.st_mtimespec);
-            _out.timestamps.accessed = timespec_to_ns(st.st_atimespec);
-            _out.timestamps.changed  = timespec_to_ns(st.st_ctimespec);
-            _out.timestamps.created  = timespec_to_ns(st.st_birthtimespec);
+            _out.m_timestamps.m_modified = timespec_to_ns(st.st_mtimespec);
+            _out.m_timestamps.m_accessed = timespec_to_ns(st.st_atimespec);
+            _out.m_timestamps.m_changed  = timespec_to_ns(st.st_ctimespec);
+            _out.m_timestamps.m_created  = timespec_to_ns(st.st_birthtimespec);
         #elif defined(__linux__)
-            _out.timestamps.modified = timespec_to_ns(st.st_mtim);
-            _out.timestamps.accessed = timespec_to_ns(st.st_atim);
-            _out.timestamps.changed  = timespec_to_ns(st.st_ctim);
-            _out.timestamps.created  = 0;  // no birth time on most Linux fs
+            _out.m_timestamps.m_modified = timespec_to_ns(st.st_mtim);
+            _out.m_timestamps.m_accessed = timespec_to_ns(st.st_atim);
+            _out.m_timestamps.m_changed  = timespec_to_ns(st.st_ctim);
+            _out.m_timestamps.m_created  = 0;  // no birth time on most Linux fs
             // statx() could provide stx_btime on Linux 4.11+ / ext4/btrfs;
             // layered on separately if needed.
         #else
             // generic POSIX fall (seconds only)
-            _out.timestamps.modified =
+            _out.m_timestamps.m_modified =
                 static_cast<re_std::uint64_t>(st.st_mtime)
                 * UINT64_C(1000000000);
-            _out.timestamps.accessed =
+            _out.m_timestamps.m_accessed =
                 static_cast<re_std::uint64_t>(st.st_atime)
                 * UINT64_C(1000000000);
-            _out.timestamps.changed  =
+            _out.m_timestamps.m_changed  =
                 static_cast<re_std::uint64_t>(st.st_ctime)
                 * UINT64_C(1000000000);
-            _out.timestamps.created  = 0;
+            _out.m_timestamps.m_created  = 0;
         #endif
 
         // raw mode and ownership
-        _out.mode = static_cast<re_std::uint16_t>(st.st_mode & 0xFFFF);
-        _out.uid  = static_cast<re_std::uint32_t>(st.st_uid);
-        _out.gid  = static_cast<re_std::uint32_t>(st.st_gid);
+        _out.m_mode = static_cast<re_std::uint16_t>(st.st_mode & 0xFFFF);
+        _out.m_uid  = static_cast<re_std::uint32_t>(st.st_uid);
+        _out.m_gid  = static_cast<re_std::uint32_t>(st.st_gid);
 
         // identity
-        _out.inode      = static_cast<re_std::uint64_t>(st.st_ino);
-        _out.link_count = static_cast<re_std::uint32_t>(st.st_nlink);
-        _out.device     = static_cast<re_std::uint64_t>(st.st_dev);
+        _out.m_inode      = static_cast<re_std::uint64_t>(st.st_ino);
+        _out.m_link_count = static_cast<re_std::uint32_t>(st.st_nlink);
+        _out.m_device     = static_cast<re_std::uint64_t>(st.st_dev);
 
         // synthesize attribute flags from st_mode.
         re_std::uint32_t flags = file_attr_none;
@@ -1301,7 +1301,7 @@ struct DPosixAttrPopulator
         }
         #endif
 
-        _out.attr_flags = flags;
+        _out.m_attr_flags = flags;
 
         return true;
     }

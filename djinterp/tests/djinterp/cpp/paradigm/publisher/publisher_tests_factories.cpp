@@ -36,17 +36,17 @@ namespace
     // explicit handler type rather than always defaulting to std::function.
     struct tally
     {
-        int* total;
+        int* m_total;
 
         explicit tally(int* _total = nullptr)
-            : total(_total)
+            : m_total(_total)
         {}
 
         void
         operator()(const std::string& /*_topic*/,
                    const int&         _payload) const
         {
-            if (total != nullptr) { *total += _payload; }
+            if (m_total != nullptr) { *m_total += _payload; }
 
             return;
         }
@@ -77,7 +77,8 @@ bool tests_make_bus()
 
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (b.subscriber_count("t") == 1);
-    ok = ok && (log.size() == 1 && log[0].topic == "t" && log[0].payload == 6);
+    ok = ok && (log.size() == 1 && log[0].m_topic == "t" &&
+                log[0].m_payload == 6);
 
     return ok;
 }
@@ -125,8 +126,8 @@ bool tests_make_message()
 
     bool ok = true;
 
-    ok = ok && (m.topic == "t");
-    ok = ok && (m.payload == 3);
+    ok = ok && (m.m_topic == "t");
+    ok = ok && (m.m_payload == 3);
 
     // the envelope routes through the message publish overload
     string_bus            b;
@@ -137,7 +138,7 @@ bool tests_make_message()
     DPubSubStatus st = b.publish(m);
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].payload == 3);
+    ok = ok && (log.size() == 1 && log[0].m_payload == 3);
 
     return ok;
 }

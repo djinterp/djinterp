@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/binary/decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -303,8 +303,8 @@ private:
 template<typename Type>
 struct DDecodeResult
 {
-    bool ok;
-    Type value;
+    bool m_ok;
+    Type m_value;
 };
 
 // 3.2    Constructors
@@ -637,12 +637,12 @@ NS_INTERNAL
                 decode_integral_leaf<underlying_type>(_reader);
 
             // the underlying value did not read
-            if (!u.ok)
+            if (!u.m_ok)
             {
                 return decode_failure<Type>();
             }
 
-            return decode_success(static_cast<Type>(u.value));
+            return decode_success(static_cast<Type>(u.m_value));
         }
     };
 

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 /*
 test_functional_parity.cpp
@@ -62,8 +62,8 @@ namespace
     //   struct: the running count of differential comparisons.
     struct parity_tally
     {
-        std::size_t compared;
-        std::size_t agreed;
+        std::size_t m_compared;
+        std::size_t m_agreed;
     };
 
     void record(
@@ -72,11 +72,11 @@ namespace
         const char*   _label
     )
     {
-        _tally.compared = _tally.compared + 1;
+        _tally.m_compared = _tally.m_compared + 1;
 
         if (_agrees)
         {
-            _tally.agreed = _tally.agreed + 1;
+            _tally.m_agreed = _tally.m_agreed + 1;
         }
         else
         {
@@ -129,27 +129,27 @@ namespace
         }
 
         // identity
-        cpp_identity = djinterp::mempty<_CppNewtype>().value;
+        cpp_identity = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid, &c_identity);
         std::snprintf(name, sizeof(name), "%s: mempty", _label);
         record(_tally, exact_bits(cpp_identity, c_identity), name);
 
         // pairwise combine
         cpp_combined = djinterp::mappend(_CppNewtype(sample[0]),
-                                         _CppNewtype(sample[1])).value;
+                                         _CppNewtype(sample[1])).m_value;
         d_mappend(d_monoid_semigroup(&_c_monoid),
                   &c_combined, &sample[0], &sample[1]);
         std::snprintf(name, sizeof(name), "%s: mappend", _label);
         record(_tally, exact_bits(cpp_combined, c_combined), name);
 
         // fold over the whole sequence
-        cpp_folded = djinterp::mconcat(lifted).value;
+        cpp_folded = djinterp::mconcat(lifted).m_value;
         d_mconcat(&_c_monoid, sample.data(), sample.size(), &c_folded);
         std::snprintf(name, sizeof(name), "%s: mconcat", _label);
         record(_tally, exact_bits(cpp_folded, c_folded), name);
 
         // the empty fold, which is answerable only because of the identity
-        cpp_folded = djinterp::mconcat(std::vector<_CppNewtype>()).value;
+        cpp_folded = djinterp::mconcat(std::vector<_CppNewtype>()).m_value;
         d_mconcat(&_c_monoid, sample.data(), 0, &c_folded);
         std::snprintf(name, sizeof(name), "%s: mconcat over empty", _label);
         record(_tally, exact_bits(cpp_folded, c_folded), name);
@@ -185,13 +185,13 @@ namespace
             packed[i] = sample[i];
         }
 
-        cpp_value = djinterp::mempty<_CppNewtype>().value;
+        cpp_value = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid, &c_value);
         std::snprintf(name, sizeof(name), "%s: mempty", _label);
         record(_tally, (cpp_value == c_value), name);
 
         cpp_pair = djinterp::mappend(_CppNewtype(true),
-                                     _CppNewtype(false)).value;
+                                     _CppNewtype(false)).m_value;
         {
             bool left  = true;
             bool right = false;
@@ -200,7 +200,7 @@ namespace
         std::snprintf(name, sizeof(name), "%s: mappend", _label);
         record(_tally, (cpp_pair == c_pair), name);
 
-        cpp_value = djinterp::mconcat(lifted).value;
+        cpp_value = djinterp::mconcat(lifted).m_value;
         d_mconcat(&_c_monoid, packed, 3, &c_value);
         std::snprintf(name, sizeof(name), "%s: mconcat", _label);
         record(_tally, (cpp_value == c_value), name);
@@ -238,12 +238,12 @@ namespace
             lifted.push_back(_CppNewtype(sample[i]));
         }
 
-        cpp_value = djinterp::mempty<_CppNewtype>().value;
+        cpp_value = djinterp::mempty<_CppNewtype>().m_value;
         d_mempty(&_c_monoid, &c_value);
         std::snprintf(name, sizeof(name), "%s: mempty", _label);
         record(_tally, exact_bits(cpp_value, c_value), name);
 
-        cpp_value = djinterp::mconcat(lifted).value;
+        cpp_value = djinterp::mconcat(lifted).m_value;
         d_mconcat(&_c_monoid, sample.data(), sample.size(), &c_value);
         std::snprintf(name, sizeof(name), "%s: mconcat", _label);
         record(_tally, exact_bits(cpp_value, c_value), name);
@@ -513,8 +513,8 @@ int main(void)
 {
     parity_tally tally;
 
-    tally.compared = 0;
-    tally.agreed   = 0;
+    tally.m_compared = 0;
+    tally.m_agreed   = 0;
 
     std::printf("djinterp [functional] C / C++ differential parity\n");
     std::printf("  algebra and fold (the layers whose C++ headers compile)\n");
@@ -555,10 +555,10 @@ int main(void)
     compare_semigroup_without_identity(tally);
 
     std::printf("\n  %lu / %lu comparisons agreed\n",
-                (unsigned long)tally.agreed,
-                (unsigned long)tally.compared);
+                (unsigned long)tally.m_agreed,
+                (unsigned long)tally.m_compared);
 
-    if (tally.agreed != tally.compared)
+    if (tally.m_agreed != tally.m_compared)
     {
         return 1;
     }

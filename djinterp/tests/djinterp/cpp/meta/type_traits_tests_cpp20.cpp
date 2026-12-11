@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_cpp20.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "./type_traits_tests.hpp"
@@ -163,7 +163,7 @@ static_assert(std::is_same<remove_cvref_t<int* const>, int*>::value,
               "remove_cvref_t<int* const> -> int* (top-level const stripped)");
 
 // class types
-struct DTestClass { int v; };
+struct DTestClass { int m_v; };
 static_assert(std::is_same<remove_cvref_t<const DTestClass&>, DTestClass>::value,
               "remove_cvref_t<const test_class&> -> test_class");
 

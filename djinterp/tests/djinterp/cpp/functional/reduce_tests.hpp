@@ -54,7 +54,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -171,7 +171,7 @@ struct DTypeLeaf
 template<typename _Leaf>
 struct DSumWith
 {
-    _Leaf leaf;
+    _Leaf m_leaf;
 
     template<typename _Element>
     D_CONSTEXPR
@@ -180,7 +180,7 @@ struct DSumWith
         _Element _x
     ) const
     {
-        return _acc + leaf(_x);
+        return _acc + m_leaf(_x);
     }
 };
 
@@ -298,7 +298,7 @@ struct widen
 // drivers take the reducer by value, so the count is kept behind a pointer.
 struct DCountingAny
 {
-    int* calls;
+    int* m_calls;
 
     template<typename _Element>
     int operator()(
@@ -306,7 +306,7 @@ struct DCountingAny
         _Element
     ) const
     {
-        ++(*calls);
+        ++(*m_calls);
         return _acc + 1;
     }
 };
@@ -319,16 +319,16 @@ struct DCountingAny
 // the range ends and needs nothing more than *, ++ and !=.
 struct DCountIter
 {
-    int n;
+    int m_n;
 
-    D_CONSTEXPR int          operator*() const { return n; }
-    D_CONSTEXPR DCountIter&  operator++()      { ++n; return *this; }
+    D_CONSTEXPR int          operator*() const { return m_n; }
+    D_CONSTEXPR DCountIter&  operator++()      { ++m_n; return *this; }
     D_CONSTEXPR
     bool operator!=(
         const DCountIter& _other
     ) const
     {
-        return n != _other.n;
+        return m_n != _other.m_n;
     }
 };
 
@@ -338,8 +338,8 @@ struct DCountIter
 // calls begin() unqualified.
 struct DAdlRange
 {
-    const int*  data;
-    std::size_t count;
+    const int*  m_data;
+    std::size_t m_count;
 };
 
 D_CONSTEXPR
@@ -347,7 +347,7 @@ const int* begin(
     const DAdlRange& _r
 )
 {
-    return _r.data;
+    return _r.m_data;
 }
 
 D_CONSTEXPR
@@ -355,7 +355,7 @@ const int* end(
     const DAdlRange& _r
 )
 {
-    return _r.data + _r.count;
+    return _r.m_data + _r.m_count;
 }
 
 // - a NON-default-constructible element type ----------------------------
@@ -367,9 +367,9 @@ const int* end(
 // all.
 struct no_default
 {
-    int v;
+    int m_v;
 
-    D_CONSTEXPR explicit no_default(int _x) : v(_x) {}
+    D_CONSTEXPR explicit no_default(int _x) : m_v(_x) {}
 
     no_default() = delete;
 };

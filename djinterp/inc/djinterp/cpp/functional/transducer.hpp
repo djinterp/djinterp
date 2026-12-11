@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/transducer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -182,16 +182,16 @@ NS_INTERNAL
     private:
         template<typename T>
         static
-        std::true_type test(
+        std::true_type m_test(
             const DTransducerBase<T>*
         );
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test(static_cast<Type*>(nullptr)));
+        using type = decltype(m_test(static_cast<Type*>(nullptr)));
     };
 
 NS_END  // internal

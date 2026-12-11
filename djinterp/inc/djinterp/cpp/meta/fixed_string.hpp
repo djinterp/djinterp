@@ -14,7 +14,7 @@
 * path:      /inc/djinterp/cpp/meta/fixed_string.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_META_FIXED_STRING_HPP
@@ -42,7 +42,7 @@ NS_DJINTERP
 template<std::size_t N>
 struct DFixedString
 {
-    char data[N];
+    char m_data[N];
 
     constexpr
     DFixedString(
@@ -51,7 +51,7 @@ struct DFixedString
     {
         for (std::size_t i = 0; i < N; ++i)
         {
-            data[i] = _s[i];
+            m_data[i] = _s[i];
         }
     }
 
@@ -60,7 +60,7 @@ struct DFixedString
     constexpr
     const char* c_str() const noexcept
     {
-        return data;
+        return m_data;
     }
 
     // size
@@ -78,7 +78,7 @@ struct DFixedString
     constexpr
     std::string_view view() const noexcept
     {
-        return std::string_view{data, N - 1};
+        return std::string_view{m_data, N - 1};
     }
 };
 

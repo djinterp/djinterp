@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
 //   Sections II-IV - recursive_traits / corecursive_traits, the detection
@@ -60,12 +60,12 @@ bool tests_recursive_traits_project()
 
     DMu<nat_f> z = DMu<nat_f>::In(nat_zero<DMu<nat_f> >());
     nat_f<DMu<nat_f> > lz = rec::project(z);
-    ok = ok && (lz.is_zero == true);
+    ok = ok && (lz.m_is_zero == true);
 
     DMu<nat_f> n = make_nat(3);
     nat_f<DMu<nat_f> > ln = rec::project(n);
-    ok = ok && (ln.is_zero == false);
-    ok = ok && (nat_to_unsigned(ln.succ) == 2);   // one layer peeled
+    ok = ok && (ln.m_is_zero == false);
+    ok = ok && (nat_to_unsigned(ln.m_succ) == 2);   // one layer peeled
 
     return ok;
 }
@@ -106,7 +106,7 @@ bool tests_corecursive_traits_embed()
 
     DMu<nat_f> z = corec::embed(nat_zero<DMu<nat_f> >());
     ok = ok && (z.empty() == false);
-    ok = ok && (z.out().is_zero == true);
+    ok = ok && (z.out().m_is_zero == true);
 
     DMu<nat_f> two = corec::embed(nat_succ<DMu<nat_f> >(make_nat(1)));
     ok = ok && (nat_to_unsigned(two) == 2);
@@ -135,8 +135,8 @@ bool tests_traits_roundtrip()
     // project . embed == id (one layer).
     nat_f<DMu<nat_f> > layer = nat_succ<DMu<nat_f> >(make_nat(2));
     nat_f<DMu<nat_f> > layer2 = rec::project(corec::embed(layer));
-    ok = ok && (layer2.is_zero == false);
-    ok = ok && (nat_to_unsigned(layer2.succ) == 2);
+    ok = ok && (layer2.m_is_zero == false);
+    ok = ok && (nat_to_unsigned(layer2.m_succ) == 2);
 
     return ok;
 }
@@ -236,14 +236,14 @@ bool tests_custom_carrier_registration()
     v.push_back(20);
     list_f<std::vector<int> > layer =
         recursive_traits<std::vector<int> >::project(v);
-    ok = ok && (layer.is_nil == false);
-    ok = ok && (layer.head == 10);
-    ok = ok && (layer.tail.size() == 1);
-    ok = ok && (layer.tail[0] == 20);
+    ok = ok && (layer.m_is_nil == false);
+    ok = ok && (layer.m_head == 10);
+    ok = ok && (layer.m_tail.size() == 1);
+    ok = ok && (layer.m_tail[0] == 20);
 
     // project of the empty vector is Nil.
     ok = ok && (recursive_traits<std::vector<int> >::project(
-                    std::vector<int>()).is_nil == true);
+                    std::vector<int>()).m_is_nil == true);
 
     // embed reassembles a layer back into a vector.
     std::vector<int> rebuilt =

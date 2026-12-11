@@ -66,10 +66,10 @@ bool tests_and_extract_merge()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.captures.size() == 2);
-    ok = ok && (*r.captures.find("a") == 1);
-    ok = ok && (*r.captures.find("b") == 2);
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_captures.size() == 2);
+    ok = ok && (*r.m_captures.find("a") == 1);
+    ok = ok && (*r.m_captures.find("b") == 2);
 
     return ok;
 }
@@ -88,9 +88,9 @@ bool tests_and_extract_collision()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.captures.size() == 1);
-    ok = ok && (*r.captures.find("k") == 2);   // right wins
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_captures.size() == 1);
+    ok = ok && (*r.m_captures.find("k") == 2);   // right wins
 
     return ok;
 }
@@ -113,8 +113,8 @@ bool tests_and_short_circuit()
 
     bool ok = true;
 
-    ok = ok && (!rl.matched && rl.captures.empty());
-    ok = ok && (!rr.matched && rr.captures.empty());
+    ok = ok && (!rl.m_matched && rl.m_captures.empty());
+    ok = ok && (!rr.m_matched && rr.m_captures.empty());
 
     return ok;
 }
@@ -207,9 +207,9 @@ bool tests_or_extract_left()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.captures.find("a") != nullptr);   // left wins
-    ok = ok && (r.captures.find("b") == nullptr);
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_captures.find("a") != nullptr);   // left wins
+    ok = ok && (r.m_captures.find("b") == nullptr);
 
     return ok;
 }
@@ -228,9 +228,9 @@ bool tests_or_extract_right()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.captures.find("b") != nullptr);
-    ok = ok && (r.captures.find("a") == nullptr);
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_captures.find("b") != nullptr);
+    ok = ok && (r.m_captures.find("a") == nullptr);
 
     return ok;
 }
@@ -308,8 +308,8 @@ bool tests_not_extract()
 
     bool ok = true;
 
-    ok = ok && (!rm.matched && rm.status == DPatternStatusNoMatch);
-    ok = ok && (rf.matched && rf.captures.empty());
+    ok = ok && (!rm.m_matched && rm.m_status == DPatternStatusNoMatch);
+    ok = ok && (rf.m_matched && rf.m_captures.empty());
 
     return ok;
 }
@@ -404,7 +404,7 @@ bool tests_combinator_factory_decay()
          (std::is_same<decltype(p),
                        DPatternAndCombinator<DTagPattern, DTagPattern>>::value);
     ok = ok && (p.match(0));
-    ok = ok && (p.extract(0).captures.size() == 2);
+    ok = ok && (p.extract(0).m_captures.size() == 2);
 
     return ok;
 }

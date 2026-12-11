@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -394,11 +394,11 @@ struct DArenaNode
     // how many links a node of this policy has
     static D_CONSTEXPR_VAR std::size_t num_links = LinkPolicy::num_links;
 
-    DNodeId          links[LinkPolicy::num_links];  // null_node when unlinked
-    re_std::uint64_t stable_id;                     // identity across arenas
-    re_std::uint32_t version;                       // bumped on each change
-    DNodeId          free_next;                     // the free list, dead
-    bool             alive;                         // allocated, or free
+    DNodeId          m_links[LinkPolicy::num_links];  // null_node when unlinked
+    re_std::uint64_t stable_id;                       // identity across arenas
+    re_std::uint32_t version;                         // bumped on each change
+    DNodeId          m_free_next;                     // the free list, dead
+    bool             alive;                           // allocated, or free
 
     /**
      * @brief Makes an empty node: unlinked, without identity, dead, and
@@ -407,7 +407,7 @@ struct DArenaNode
     DArenaNode() D_NOEXCEPT
         : stable_id(0),
           version(0),
-          free_next(null_node),
+          m_free_next(null_node),
           alive(false),
           m_empty(0),
           m_has_payload(false)
@@ -428,7 +428,7 @@ struct DArenaNode
     )
         : stable_id(_stable_id),
           version(1),
-          free_next(null_node),
+          m_free_next(null_node),
           alive(true),
           m_empty(0),
           m_has_payload(false)
@@ -450,7 +450,7 @@ struct DArenaNode
     )
         : stable_id(_stable_id),
           version(1),
-          free_next(null_node),
+          m_free_next(null_node),
           alive(true),
           m_empty(0),
           m_has_payload(false)
@@ -470,7 +470,7 @@ struct DArenaNode
     )
         : stable_id(_other.stable_id),
           version(_other.version),
-          free_next(_other.free_next),
+          m_free_next(_other.m_free_next),
           alive(_other.alive),
           m_empty(0),
           m_has_payload(false)
@@ -495,7 +495,7 @@ struct DArenaNode
     ) D_NOEXCEPT_IF(std::is_nothrow_move_constructible<Payload>::value)
         : stable_id(_other.stable_id),
           version(_other.version),
-          free_next(_other.free_next),
+          m_free_next(_other.m_free_next),
           alive(_other.alive),
           m_empty(0),
           m_has_payload(false)
@@ -667,7 +667,7 @@ struct DArenaNode
         D_STATIC_ASSERT(Index < num_links,
                         "get_link: the link index is out of range");
 
-        return links[Index];
+        return m_links[Index];
     }
 
     /**
@@ -684,7 +684,7 @@ struct DArenaNode
         D_STATIC_ASSERT(Index < num_links,
                         "set_link: the link index is out of range");
 
-        links[Index] = _target;
+        m_links[Index] = _target;
 
         return;
     }
@@ -697,7 +697,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_first_child,
                         "first_child: not in the link policy");
 
-        return links[LinkPolicy::first_child_idx];
+        return m_links[LinkPolicy::first_child_idx];
     }
 
     D_CONSTEXPR
@@ -706,7 +706,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_last_child,
                         "last_child: not in the link policy");
 
-        return links[LinkPolicy::last_child_idx];
+        return m_links[LinkPolicy::last_child_idx];
     }
 
     D_CONSTEXPR
@@ -715,7 +715,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_next_sibling,
                         "next_sibling: not in the link policy");
 
-        return links[LinkPolicy::next_sibling_idx];
+        return m_links[LinkPolicy::next_sibling_idx];
     }
 
     D_CONSTEXPR
@@ -724,7 +724,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_prev_sibling,
                         "prev_sibling: not in the link policy");
 
-        return links[LinkPolicy::prev_sibling_idx];
+        return m_links[LinkPolicy::prev_sibling_idx];
     }
 
     D_CONSTEXPR
@@ -733,7 +733,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_parent,
                         "parent: not in the link policy");
 
-        return links[LinkPolicy::parent_idx];
+        return m_links[LinkPolicy::parent_idx];
     }
 
     D_CONSTEXPR
@@ -742,7 +742,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_left,
                         "left: not in the link policy");
 
-        return links[LinkPolicy::left_idx];
+        return m_links[LinkPolicy::left_idx];
     }
 
     D_CONSTEXPR
@@ -751,7 +751,7 @@ struct DArenaNode
         D_STATIC_ASSERT(LinkPolicy::has_right,
                         "right: not in the link policy");
 
-        return links[LinkPolicy::right_idx];
+        return m_links[LinkPolicy::right_idx];
     }
 
     /**
@@ -799,7 +799,7 @@ struct DArenaNode
         // every link of the policy
         for (std::size_t index = 0; index < num_links; ++index)
         {
-            links[index] = null_node;
+            m_links[index] = null_node;
         }
 
         return;
@@ -831,14 +831,14 @@ struct DArenaNode
         // two dead nodes differ only in where the free list goes
         if (!_a.alive)
         {
-            return (_a.free_next == _b.free_next);
+            return (_a.m_free_next == _b.m_free_next);
         }
 
         // two live nodes: every link first
         for (std::size_t index = 0; index < num_links; ++index)
         {
             // a link that differs
-            if (_a.links[index] != _b.links[index])
+            if (_a.m_links[index] != _b.m_links[index])
             {
                 return false;
             }
@@ -885,7 +885,7 @@ private:
         // every link of the policy
         for (std::size_t index = 0; index < num_links; ++index)
         {
-            links[index] = _other.links[index];
+            m_links[index] = _other.m_links[index];
         }
 
         return;
@@ -902,10 +902,10 @@ private:
     {
         m_copy_links(_other);
 
-        stable_id = _other.stable_id;
-        version   = _other.version;
-        free_next = _other.free_next;
-        alive     = _other.alive;
+        stable_id   = _other.stable_id;
+        version     = _other.version;
+        m_free_next = _other.m_free_next;
+        alive       = _other.alive;
 
         return;
     }
@@ -1787,8 +1787,8 @@ public:
         //   struct: a node waiting to be visited, and its depth.
         struct frame
         {
-            DNodeId     id    = null_node;
-            std::size_t depth = 0;
+            DNodeId     m_id    = null_node;
+            std::size_t m_depth = 0;
         };
 
         std::vector<frame>   stack(1,
@@ -1801,18 +1801,18 @@ public:
             const frame visiting = stack.back();
 
             stack.pop_back();
-            _fn(visiting.id,
-                visiting.depth);
+            _fn(visiting.m_id,
+                visiting.m_depth);
 
             children.clear();
-            collect_children(visiting.id,
+            collect_children(visiting.m_id,
                              children);
 
             // the last child pushed first, so the first is visited first
             for (std::size_t at = children.size(); at > 0; --at)
             {
                 stack.push_back(frame{ children[at - 1],
-                                       visiting.depth + 1 });
+                                       visiting.m_depth + 1 });
             }
         }
 
@@ -1842,8 +1842,8 @@ public:
         //   struct: a node waiting to be visited, and its depth.
         struct frame
         {
-            DNodeId     id    = null_node;
-            std::size_t depth = 0;
+            DNodeId     m_id    = null_node;
+            std::size_t m_depth = 0;
         };
 
         std::vector<frame> queue(1,
@@ -1854,16 +1854,16 @@ public:
         {
             const frame visiting = queue[scan];
 
-            _fn(visiting.id,
-                visiting.depth);
+            _fn(visiting.m_id,
+                visiting.m_depth);
 
             // the children, first to last
-            for (DNodeId child = m_nodes[visiting.id].first_child();
+            for (DNodeId child = m_nodes[visiting.m_id].first_child();
                  child != null_node;
                  child = m_nodes[child].next_sibling())
             {
                 queue.push_back(frame{ child,
-                                       visiting.depth + 1 });
+                                       visiting.m_depth + 1 });
             }
         }
 
@@ -2249,11 +2249,11 @@ private:
         {
             node_type& node = m_nodes[id];
 
-            m_free_head = node.free_next;
+            m_free_head = node.m_free_next;
 
             node.reset_links();
-            node.free_next = null_node;
-            node.version   = 0;
+            node.m_free_next = null_node;
+            node.version     = 0;
         }
         else
         {
@@ -2278,8 +2278,8 @@ private:
     {
         node_type& node = m_nodes[_id];
 
-        node.alive     = false;
-        node.free_next = m_free_head;
+        node.alive       = false;
+        node.m_free_next = m_free_head;
         node.reset_links();
 
         m_free_head = _id;
@@ -2336,14 +2336,14 @@ private:
     ) D_NOEXCEPT
     {
         node_type&    parent = m_nodes[_parent];
-        const DNodeId old    = parent.links[_side];
+        const DNodeId old    = parent.m_links[_side];
 
         assert(_parent != _child);
 
         // the side's old child becomes a root
         if (old != null_node)
         {
-            parent.links[_side] = null_node;
+            parent.m_links[_side] = null_node;
             m_set_parent_if(m_nodes[old],
                             null_node);
         }
@@ -2351,7 +2351,7 @@ private:
         // the new child, linked to its parent
         if (_child != null_node)
         {
-            parent.links[_side] = _child;
+            parent.m_links[_side] = _child;
             m_set_parent_if(m_nodes[_child],
                             _parent);
         }
@@ -2406,11 +2406,11 @@ private:
             // left or right
             if (parent.left() == _id)
             {
-                parent.links[link_policy::left_idx] = null_node;
+                parent.m_links[link_policy::left_idx] = null_node;
             }
             else if (parent.right() == _id)
             {
-                parent.links[link_policy::right_idx] = null_node;
+                parent.m_links[link_policy::right_idx] = null_node;
             }
         }
 
@@ -2471,7 +2471,7 @@ private:
         DNodeId    _target
     ) D_NOEXCEPT
     {
-        _node.links[link_policy::first_child_idx] = _target;
+        _node.m_links[link_policy::first_child_idx] = _target;
 
         return;
     }
@@ -2482,7 +2482,7 @@ private:
         DNodeId    _target
     ) D_NOEXCEPT
     {
-        _node.links[link_policy::next_sibling_idx] = _target;
+        _node.m_links[link_policy::next_sibling_idx] = _target;
 
         return;
     }
@@ -2496,7 +2496,7 @@ private:
         // a policy with the link
         if constexpr (link_policy::has_last_child)
         {
-            _node.links[link_policy::last_child_idx] = _target;
+            _node.m_links[link_policy::last_child_idx] = _target;
         }
 
         return;
@@ -2511,7 +2511,7 @@ private:
         // a policy with the link
         if constexpr (link_policy::has_prev_sibling)
         {
-            _node.links[link_policy::prev_sibling_idx] = _target;
+            _node.m_links[link_policy::prev_sibling_idx] = _target;
         }
 
         return;
@@ -2526,7 +2526,7 @@ private:
         // a policy with the link
         if constexpr (link_policy::has_parent)
         {
-            _node.links[link_policy::parent_idx] = _target;
+            _node.m_links[link_policy::parent_idx] = _target;
         }
 
         return;
@@ -2596,7 +2596,7 @@ private:
             {
                 // a live node that links to it there
                 if ( (m_nodes[at].alive) &&
-                     (m_nodes[at].links[_link] == _id) )
+                     (m_nodes[at].m_links[_link] == _id) )
                 {
                     owner = static_cast<DNodeId>(at);
                 }

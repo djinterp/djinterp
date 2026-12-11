@@ -41,7 +41,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PUBLISHER_TESTS_
@@ -90,18 +90,18 @@ using string_registry =
 //   struct: one recorded delivery - the topic and payload a handler received.
 struct delivery
 {
-    std::string topic;
-    int         payload;
+    std::string m_topic;
+    int         m_payload;
 
     delivery()
-        : topic  (),
-          payload(0)
+        : m_topic  (),
+          m_payload(0)
     {}
 
     delivery(const std::string& _topic,
              int                _payload)
-        : topic  (_topic),
-          payload(_payload)
+        : m_topic  (_topic),
+          m_payload(_payload)
     {}
 };
 
@@ -113,10 +113,10 @@ struct delivery
 // supports.
 struct recorder
 {
-    std::vector<delivery>* log;
+    std::vector<delivery>* m_log;
 
     explicit recorder(std::vector<delivery>* _log = nullptr)
-        : log(_log)
+        : m_log(_log)
     {}
 
     void operator()(
@@ -124,9 +124,9 @@ struct recorder
         const int&         _payload
     ) const
     {
-        if (log != nullptr)
+        if (m_log != nullptr)
         {
-            log->push_back(delivery(_topic, _payload));
+            m_log->push_back(delivery(_topic, _payload));
         }
 
         return;

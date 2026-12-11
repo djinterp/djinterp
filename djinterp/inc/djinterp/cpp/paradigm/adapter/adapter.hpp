@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -1296,8 +1296,8 @@ public:
         Args&&... _args
     )
     {
-        return invoke_impl(re_std::index_sequence_for<Args...>{},
-                           std::forward<Args>(_args)...);
+        return m_invoke_impl(re_std::index_sequence_for<Args...>{},
+                             std::forward<Args>(_args)...);
     }
 
 private:
@@ -1310,7 +1310,7 @@ private:
      */
     template<std::size_t... Is,
              typename...    Args>
-    auto invoke_impl(
+    auto m_invoke_impl(
         re_std::index_sequence<Is...>,
         Args&&... _args
     )
@@ -1983,8 +1983,7 @@ template<typename AdaptationPolicy,
          typename Adaptee,
          typename Target>
     requires adaptable_to<Adaptee, Target>
-inline
-auto
+inline auto
 constrained_adapt(
     Adaptee& _adaptee
 )

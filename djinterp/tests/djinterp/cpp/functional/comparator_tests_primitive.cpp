@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "comparator_tests.hpp"
@@ -99,8 +99,8 @@ bool test_primitive_by_member_primary()
     record lo = { 1, 5 };
     record hi = { 4, 5 };
 
-    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::rank)(lo, hi) == true);
-    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::rank)(hi, lo) == false);
+    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::m_rank)(lo, hi) == true);
+    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::m_rank)(hi, lo) == false);
 
     return true;
 }
@@ -117,8 +117,8 @@ bool test_primitive_by_member_secondary()
     record a = { 9, 1 };   // higher rank, lower id
     record b = { 0, 2 };   // lower rank, higher id
 
-    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::id)(a, b) == true);
-    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::id)(b, a) == false);
+    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::m_id)(a, b) == true);
+    D_INTERNAL_CMP_CHECK(djinterp::by_member(&record::m_id)(b, a) == false);
 
     return true;
 }

@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -565,7 +565,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryPreOrderIterator& operator++() noexcept
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -577,7 +577,7 @@ public:
     {
         DNaryPreOrderIterator tmp(*this);
 
-        advance();
+        m_advance();
 
         return tmp;
     }
@@ -585,7 +585,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryPreOrderIterator& operator--() noexcept
     {
-        retreat();
+        m_retreat();
 
         return *this;
     }
@@ -597,7 +597,7 @@ public:
     {
         DNaryPreOrderIterator tmp(*this);
 
-        retreat();
+        m_retreat();
 
         return tmp;
     }
@@ -630,7 +630,7 @@ private:
     // maintaining the level. Lands on the last node, in pre-order, of the
     // subtree beneath it.
     D_CONSTEXPR_CPP14
-    void descend_rightmost() noexcept
+    void m_descend_rightmost() noexcept
     {
         while (m_current->last_child() != nullptr)
         {
@@ -648,7 +648,7 @@ private:
     // climb stopping at the anchor, whose own siblings lie outside the walk.
     // No stack: the parent link IS the unwind.
     D_CONSTEXPR_CPP14
-    void advance() noexcept
+    void m_advance() noexcept
     {
         // an iterator already at its end does not advance
         if (m_current == nullptr)
@@ -704,7 +704,7 @@ private:
     // descendant; otherwise the parent. Decrementing the anchor - the first
     // node of the order - is a no-op, as decrementing begin() always is.
     D_CONSTEXPR_CPP14
-    void retreat() noexcept
+    void m_retreat() noexcept
     {
         // from the end: the last node of the order is the anchor's
         // rightmost-deepest descendant
@@ -718,7 +718,7 @@ private:
             m_current = m_anchor;
             m_level   = 0;
 
-            descend_rightmost();
+            m_descend_rightmost();
 
             return;
         }
@@ -734,7 +734,7 @@ private:
         {
             m_current = m_current->prev_sibling();
 
-            descend_rightmost();
+            m_descend_rightmost();
 
             return;
         }
@@ -805,7 +805,7 @@ public:
         // post-order opens at the deepest-first node of the subtree
         if (m_current != nullptr)
         {
-            descend_leftmost();
+            m_descend_leftmost();
         }
     }
 
@@ -865,7 +865,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryPostOrderIterator& operator++() noexcept
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -877,7 +877,7 @@ public:
     {
         DNaryPostOrderIterator tmp(*this);
 
-        advance();
+        m_advance();
 
         return tmp;
     }
@@ -885,7 +885,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryPostOrderIterator& operator--() noexcept
     {
-        retreat();
+        m_retreat();
 
         return *this;
     }
@@ -897,7 +897,7 @@ public:
     {
         DNaryPostOrderIterator tmp(*this);
 
-        retreat();
+        m_retreat();
 
         return tmp;
     }
@@ -928,7 +928,7 @@ private:
     // descend_leftmost
     //   descends by first children while any remain, maintaining the level.
     D_CONSTEXPR_CPP14
-    void descend_leftmost() noexcept
+    void m_descend_leftmost() noexcept
     {
         while (m_current->first_child() != nullptr)
         {
@@ -945,7 +945,7 @@ private:
     // the leftmost-deepest descendant of the next sibling, or - there being
     // no next sibling - the parent, whose children are now complete.
     D_CONSTEXPR_CPP14
-    void advance() noexcept
+    void m_advance() noexcept
     {
         // an iterator already at its end does not advance
         if (m_current == nullptr)
@@ -983,7 +983,7 @@ private:
         // otherwise the next subtree opens at its own leftmost leaf
         m_current = m_current->next_sibling();
 
-        descend_leftmost();
+        m_descend_leftmost();
 
         return;
     }
@@ -994,7 +994,7 @@ private:
     // children, its LAST child; otherwise the previous sibling of the nearest
     // ancestor that has one.
     D_CONSTEXPR_CPP14
-    void retreat() noexcept
+    void m_retreat() noexcept
     {
         // from the end: post-order yields the anchor last
         if (m_current == nullptr)
@@ -1103,7 +1103,7 @@ public:
         // the frontier opens at the deepest-first node of the subtree
         if (m_current != nullptr)
         {
-            descend_leftmost();
+            m_descend_leftmost();
         }
     }
 
@@ -1162,7 +1162,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryLeafIterator& operator++() noexcept
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -1174,7 +1174,7 @@ public:
     {
         DNaryLeafIterator tmp(*this);
 
-        advance();
+        m_advance();
 
         return tmp;
     }
@@ -1182,7 +1182,7 @@ public:
     D_CONSTEXPR_CPP14
     DNaryLeafIterator& operator--() noexcept
     {
-        retreat();
+        m_retreat();
 
         return *this;
     }
@@ -1194,7 +1194,7 @@ public:
     {
         DNaryLeafIterator tmp(*this);
 
-        retreat();
+        m_retreat();
 
         return tmp;
     }
@@ -1226,7 +1226,7 @@ private:
     //   descend by first / last children while any remain, maintaining the
     // level. A leaf walk opens on the one and closes on the other.
     D_CONSTEXPR_CPP14
-    void descend_leftmost() noexcept
+    void m_descend_leftmost() noexcept
     {
         while (m_current->first_child() != nullptr)
         {
@@ -1239,7 +1239,7 @@ private:
     }
 
     D_CONSTEXPR_CPP14
-    void descend_rightmost() noexcept
+    void m_descend_rightmost() noexcept
     {
         while (m_current->last_child() != nullptr)
         {
@@ -1257,7 +1257,7 @@ private:
     // leftmost leaf. A pre-order step from a leaf lands on the next subtree in
     // document order, and its leftmost leaf is the next leaf.
     D_CONSTEXPR_CPP14
-    void advance() noexcept
+    void m_advance() noexcept
     {
         // an iterator already at its end does not advance
         if (m_current == nullptr)
@@ -1275,7 +1275,7 @@ private:
                 m_current = node->next_sibling();
                 m_level   = level;
 
-                descend_leftmost();
+                m_descend_leftmost();
 
                 return;
             }
@@ -1301,7 +1301,7 @@ private:
     // anchor's rightmost leaf; otherwise climb until an ancestor has a
     // PREVIOUS sibling, then descend to that sibling's RIGHTMOST leaf.
     D_CONSTEXPR_CPP14
-    void retreat() noexcept
+    void m_retreat() noexcept
     {
         // from the end: the last leaf is the anchor's rightmost-deepest
         if (m_current == nullptr)
@@ -1314,7 +1314,7 @@ private:
             m_current = m_anchor;
             m_level   = 0;
 
-            descend_rightmost();
+            m_descend_rightmost();
 
             return;
         }
@@ -1329,7 +1329,7 @@ private:
                 m_current = node->prev_sibling();
                 m_level   = level;
 
-                descend_rightmost();
+                m_descend_rightmost();
 
                 return;
             }
@@ -1414,7 +1414,7 @@ public:
         {
             m_frontier.push_back(entry_type(_root, 0));
 
-            advance();
+            m_advance();
         }
     }
 
@@ -1456,7 +1456,7 @@ public:
 
     DNaryLevelOrderIterator& operator++()
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -1467,7 +1467,7 @@ public:
     {
         DNaryLevelOrderIterator tmp(*this);
 
-        advance();
+        m_advance();
 
         return tmp;
     }
@@ -1499,7 +1499,7 @@ private:
     //   takes the next node from the frontier and pushes its children onto the
     // back, each one stratum deeper. Popping the front is what keeps the
     // frontier O(width): a node discovered is a node that will be consumed.
-    void advance()
+    void m_advance()
     {
         node_type* child;
 

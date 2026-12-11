@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_fixed.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <array>        // std::array
@@ -188,11 +188,11 @@ bool tests_fixed_table_serial()
     a.encode_into(bytes);
     DByteReader reader(bytes);
     DDecodeResult<tb_fixed> back = tb_fixed::decode(reader);
-    D_TBL_CHECK(back.ok);
-    D_TBL_CHECK(back.value == a);
+    D_TBL_CHECK(back.m_ok);
+    D_TBL_CHECK(back.m_value == a);
 
     DByteReader other(bytes);
-    D_TBL_CHECK(!(DFixedTable<int, 3, 2>::decode(other).ok));
+    D_TBL_CHECK(!(DFixedTable<int, 3, 2>::decode(other).m_ok));
 
     D_TBL_CHECK(is_fixed_table<tb_fixed>::value);
     D_TBL_CHECK(is_fixed_table_v<const tb_fixed&>);

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_reducers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <vector>
@@ -181,8 +181,8 @@ bool test_reducers_min_by()
 
     point result = min_by<point>(DByX()).run(values);
 
-    D_INTERNAL_ACC_CHECK(result.x == 2);
-    D_INTERNAL_ACC_CHECK(result.y == 9);
+    D_INTERNAL_ACC_CHECK(result.m_x == 2);
+    D_INTERNAL_ACC_CHECK(result.m_y == 9);
 
     return true;
 }
@@ -203,8 +203,8 @@ bool test_reducers_max_by()
 
     point result = max_by<point>(DByY()).run(values);
 
-    D_INTERNAL_ACC_CHECK(result.y == 9);
-    D_INTERNAL_ACC_CHECK(result.x == 2);
+    D_INTERNAL_ACC_CHECK(result.m_y == 9);
+    D_INTERNAL_ACC_CHECK(result.m_x == 2);
 
     return true;
 }

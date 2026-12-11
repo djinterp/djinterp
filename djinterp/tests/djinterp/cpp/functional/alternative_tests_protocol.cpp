@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_protocol.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -191,7 +191,7 @@ bool tests_alt_traits_markers()
 
     return ( specialized      &&
              value_is_int     &&
-             (!e.engaged)      &&
+             (!e.m_engaged)      &&
              (c == opt<int>(1)) );
 }
 

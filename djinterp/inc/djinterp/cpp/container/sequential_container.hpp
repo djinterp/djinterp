@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/container/sequential_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -212,12 +212,12 @@ protected:
     ~DSequentialBase() = default;
 
 private:
-    Derived& self()
+    Derived& m_self()
     {
         return static_cast<Derived&>(*this);
     }
 
-    const Derived& self() const
+    const Derived& m_self() const
     {
         return static_cast<const Derived&>(*this);
     }
@@ -231,12 +231,12 @@ public:
 
     decltype(auto) front() const
     {
-        return *std::begin(self());
+        return *std::begin(m_self());
     }
 
     decltype(auto) back() const
     {
-        auto it = std::end(self());
+        auto it = std::end(m_self());
         --it;
 
         return *it;
@@ -248,7 +248,7 @@ public:
         std::size_t _n
     ) const
     {
-        auto it = std::begin(self());
+        auto it = std::begin(m_self());
 
         std::advance(it, _n);
 
@@ -261,8 +261,8 @@ public:
     bool is_sorted() const
     {
         return std::is_sorted(
-            std::begin(self()),
-            std::end(self()));
+            std::begin(m_self()),
+            std::end(m_self()));
     }
 
     // is_sorted (custom comparator)
@@ -272,8 +272,8 @@ public:
     ) const
     {
         return std::is_sorted(
-            std::begin(self()),
-            std::end(self()),
+            std::begin(m_self()),
+            std::end(m_self()),
             _cmp);
     }
 
@@ -281,8 +281,8 @@ public:
     //   true if the sequence reads the same forwards and backwards.
     bool is_palindrome() const
     {
-        auto fwd = std::begin(self());
-        auto rev = std::end(self());
+        auto fwd = std::begin(m_self());
+        auto rev = std::end(m_self());
 
         if (fwd == rev)
         {
@@ -318,8 +318,8 @@ public:
     void reverse()
     {
         std::reverse(
-            std::begin(self()),
-            std::end(self()));
+            std::begin(m_self()),
+            std::end(m_self()));
     }
 
     // rotate_left
@@ -328,15 +328,15 @@ public:
         std::size_t _n
     )
     {
-        auto bg = std::begin(self());
+        auto bg = std::begin(m_self());
 
         std::advance(bg,
-            _n % self().size());
+            _n % m_self().size());
 
         std::rotate(
-            std::begin(self()),
+            std::begin(m_self()),
             bg,
-            std::end(self()));
+            std::end(m_self()));
     }
 
     // rotate_right
@@ -345,7 +345,7 @@ public:
         std::size_t _n
     )
     {
-        std::size_t sz = self().size();
+        std::size_t sz = m_self().size();
 
         if (sz == 0)
         {
@@ -363,31 +363,31 @@ public:
         const Value& _fill
     )
     {
-        std::size_t sz = self().size();
+        std::size_t sz = m_self().size();
 
         if (_n >= sz)
         {
             std::fill(
-                std::begin(self()),
-                std::end(self()),
+                std::begin(m_self()),
+                std::end(m_self()),
                 _fill);
 
             return;
         }
 
-        auto src = std::begin(self());
+        auto src = std::begin(m_self());
         std::advance(src, _n);
 
         std::move(src,
-                  std::end(self()),
-                  std::begin(self()));
+                  std::end(m_self()),
+                  std::begin(m_self()));
 
-        auto tail = std::end(self());
+        auto tail = std::end(m_self());
         std::advance(tail,
             -static_cast<std::ptrdiff_t>(_n));
 
         std::fill(tail,
-                  std::end(self()),
+                  std::end(m_self()),
                   _fill);
     }
 
@@ -399,32 +399,32 @@ public:
         const Value& _fill
     )
     {
-        std::size_t sz = self().size();
+        std::size_t sz = m_self().size();
 
         if (_n >= sz)
         {
             std::fill(
-                std::begin(self()),
-                std::end(self()),
+                std::begin(m_self()),
+                std::end(m_self()),
                 _fill);
 
             return;
         }
 
-        auto dst = std::end(self());
-        auto src = std::end(self());
+        auto dst = std::end(m_self());
+        auto src = std::end(m_self());
         std::advance(src,
             -static_cast<std::ptrdiff_t>(_n));
 
         std::move_backward(
-            std::begin(self()),
+            std::begin(m_self()),
             src,
             dst);
 
-        auto head = std::begin(self());
+        auto head = std::begin(m_self());
         std::advance(head, _n);
 
-        std::fill(std::begin(self()),
+        std::fill(std::begin(m_self()),
                   head,
                   _fill);
     }

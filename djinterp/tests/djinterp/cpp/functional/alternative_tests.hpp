@@ -41,7 +41,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_ALTERNATIVE_TESTS_
@@ -79,14 +79,14 @@ NS_TESTING
 template<typename _Type>
 struct opt
 {
-    bool  engaged;
-    _Type value;
+    bool  m_engaged;
+    _Type m_value;
 
     // opt
     //   constructor: the empty / disengaged value.
     opt()
-        : engaged(false),
-          value()
+        : m_engaged(false),
+          m_value()
     {
     }
 
@@ -95,8 +95,8 @@ struct opt
     opt(
         const _Type& _v
     )
-        : engaged(true),
-          value(_v)
+        : m_engaged(true),
+          m_value(_v)
     {
     }
 
@@ -108,8 +108,8 @@ struct opt
         const opt& _b
     )
     {
-        return ( (_a.engaged == _b.engaged) &&
-                 ( (!_a.engaged) || (_a.value == _b.value) ) );
+        return ( (_a.m_engaged == _b.m_engaged) &&
+                 ( (!_a.m_engaged) || (_a.m_value == _b.m_value) ) );
     }
 
     // operator!=
@@ -136,12 +136,12 @@ struct opt
 template<typename _Type>
 struct bag
 {
-    std::vector<_Type> data;
+    std::vector<_Type> m_data;
 
     // bag
     //   constructor: an empty bag.
     bag()
-        : data()
+        : m_data()
     {
     }
 
@@ -150,7 +150,7 @@ struct bag
     bag(
         std::initializer_list<_Type> _xs
     )
-        : data(_xs)
+        : m_data(_xs)
     {
     }
 };
@@ -233,7 +233,7 @@ struct alternative_traits< ::djinterp::testing::opt<_Type>, void >
         const ::djinterp::testing::opt<_Type>& _b
     )
     {
-        return _a.engaged ? _a : _b;
+        return _a.m_engaged ? _a : _b;
     }
 };
 
@@ -258,9 +258,9 @@ struct foldable_traits< ::djinterp::testing::bag<_Type>, void >
         _Function                              _function
     )
     {
-        typename std::vector<_Type>::const_iterator _it = _xs.data.begin();
+        typename std::vector<_Type>::const_iterator _it = _xs.m_data.begin();
 
-        for (; _it != _xs.data.end(); ++_it)
+        for (; _it != _xs.m_data.end(); ++_it)
         {
             _init = _function(std::move(_init), *_it);
         }

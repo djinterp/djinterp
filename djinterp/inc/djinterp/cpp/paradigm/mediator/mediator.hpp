@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -728,7 +728,7 @@ public:
                            m_handlers.end(),
                            [_token](const DHandlerEntry& e)
                            {
-                               return (e.token == _token);
+                               return (e.m_token == _token);
                            }),
             m_handlers.end());
 
@@ -752,9 +752,9 @@ public:
 
         for (auto& entry : m_handlers)
         {
-            if (entry.handler->event_type() == target_id)
+            if (entry.m_handler->event_type() == target_id)
             {
-                entry.handler->invoke(wrapped);
+                entry.m_handler->invoke(wrapped);
             }
         }
 
@@ -779,9 +779,9 @@ public:
 
         for (auto& entry : m_handlers)
         {
-            if (entry.handler->event_type() == target_id)
+            if (entry.m_handler->event_type() == target_id)
             {
-                entry.handler->invoke(wrapped);
+                entry.m_handler->invoke(wrapped);
             }
         }
 
@@ -805,9 +805,9 @@ public:
 
         for (auto& entry : m_handlers)
         {
-            if (entry.handler->event_type() == source_id)
+            if (entry.m_handler->event_type() == source_id)
             {
-                entry.handler->invoke(_event);
+                entry.m_handler->invoke(_event);
             }
         }
 
@@ -840,7 +840,7 @@ public:
 
         for (const auto& entry : m_handlers)
         {
-            if (entry.handler->event_type() == target_id)
+            if (entry.m_handler->event_type() == target_id)
             {
                 ++count;
             }
@@ -863,8 +863,8 @@ public:
 private:
     struct DHandlerEntry
     {
-        DSubscriptionId                               token;
-        std::unique_ptr<internal::event_handler_base> handler;
+        DSubscriptionId                               m_token;
+        std::unique_ptr<internal::event_handler_base> m_handler;
     };
 
     std::vector<DHandlerEntry> m_handlers;
@@ -974,7 +974,7 @@ public:
                            m_handlers.end(),
                            [_token](const DHandlerEntry& e)
                            {
-                               return (e.token == _token);
+                               return (e.m_token == _token);
                            }),
             m_handlers.end());
 
@@ -1000,7 +1000,7 @@ public:
 
         for (auto& entry : m_handlers)
         {
-            entry.handler(v);
+            entry.m_handler(v);
         }
 
         return;
@@ -1031,8 +1031,8 @@ public:
 private:
     struct DHandlerEntry
     {
-        DSubscriptionId                           token;
-        std::function<void(const event_variant&)> handler;
+        DSubscriptionId                           m_token;
+        std::function<void(const event_variant&)> m_handler;
     };
 
     std::vector<DHandlerEntry> m_handlers;
@@ -1145,7 +1145,7 @@ public:
              typename Fn>
     struct typed_handler
     {
-        Fn fn;
+        Fn m_fn;
 
         // operator()
         /**
@@ -1160,7 +1160,7 @@ public:
             // only a payload of the handler's own event type reaches it
             if (_e.template holds<Event>())
             {
-                fn(_e.template get<Event>());
+                m_fn(_e.template get<Event>());
             }
 
             return;
@@ -1203,7 +1203,7 @@ public:
                            m_slots.end(),
                            [_token](const slot_entry& s)
                            {
-                               return (s.token == _token);
+                               return (s.m_token == _token);
                            }),
             m_slots.end());
 
@@ -1225,7 +1225,7 @@ public:
                            m_slots.end(),
                            [&_channel](const slot_entry& s)
                            {
-                               return (s.channel == _channel);
+                               return (s.m_channel == _channel);
                            }),
             m_slots.end());
 
@@ -1247,9 +1247,9 @@ public:
     {
         for (auto& slot : m_slots)
         {
-            if (slot.channel == _channel)
+            if (slot.m_channel == _channel)
             {
-                slot.handler(_event);
+                slot.m_handler(_event);
             }
         }
 
@@ -1301,7 +1301,7 @@ public:
 
         for (const auto& slot : m_slots)
         {
-            if (slot.channel == _channel)
+            if (slot.m_channel == _channel)
             {
                 ++count;
             }
@@ -1323,7 +1323,7 @@ public:
     {
         for (const auto& slot : m_slots)
         {
-            if (slot.channel == _channel)
+            if (slot.m_channel == _channel)
             {
                 return true;
             }
@@ -1346,9 +1346,9 @@ public:
 private:
     struct slot_entry
     {
-        DSubscriptionId token;
-        DSignalId          channel;
-        handler_fn         handler;
+        DSubscriptionId m_token;
+        DSignalId          m_channel;
+        handler_fn         m_handler;
     };
 
     std::vector<slot_entry> m_slots;
@@ -1523,7 +1523,7 @@ protected:
         const Event& _event
     )
     {
-        broadcast_impl<0>(
+        m_broadcast_impl<0>(
             static_cast<void*>(&_sender),
             _event);
 
@@ -1538,7 +1538,7 @@ private:
     template<std::size_t I,
              typename    Event>
     typename std::enable_if<(I >= sizeof...(Colleagues))>::type
-    broadcast_impl(
+    m_broadcast_impl(
         void*         /* _sender_addr */,
         const Event& /* _event */
     )
@@ -1557,7 +1557,7 @@ private:
     template<std::size_t I,
              typename    Event>
     typename std::enable_if<(I < sizeof...(Colleagues))>::type
-    broadcast_impl(
+    m_broadcast_impl(
         void*         _sender_addr,
         const Event& _event
     )
@@ -1570,7 +1570,7 @@ private:
             colleague->on_event(_event);
         }
 
-        broadcast_impl<I + 1>(_sender_addr, _event);
+        m_broadcast_impl<I + 1>(_sender_addr, _event);
 
         return;
     }
@@ -1856,8 +1856,7 @@ constrained_subscribe(
  */
 template<typename Fn>
     requires std::invocable<Fn, const re_std::any&>
-inline
-DSubscriptionId
+inline DSubscriptionId
 constrained_connect(
     DSignalHub&      _hub,
     const DSignalId& _channel,

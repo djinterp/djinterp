@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_metadata.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -107,17 +107,17 @@ NS_DJINTERP
 template<typename Label>
 struct DHeaderCell
 {
-    Label       label;
-    std::size_t span;
+    Label       m_label;
+    std::size_t m_span;
 
     DHeaderCell()
-        : label(),
-          span(1)
+        : m_label(),
+          m_span(1)
     {}
 
     explicit DHeaderCell(Label _label, std::size_t _span = 1)
-        : label(static_cast<Label&&>(_label)),
-          span(_span)
+        : m_label(static_cast<Label&&>(_label)),
+          m_span(_span)
     {}
 };
 
@@ -188,7 +188,7 @@ D_NODISCARD std::size_t header_extent(
 
     for (const DHeaderCell<Label>& _cell : _level)
     {
-        _n += _cell.span;
+        _n += _cell.m_span;
     }
 
     return _n;
@@ -343,7 +343,7 @@ public:
     // equal the column count.
     D_NODISCARD bool conforms_columns(std::size_t _column_count) const
     {
-        return conforms_dimension<ColumnHeaders>(
+        return m_conforms_dimension<ColumnHeaders>(
             m_column_headers, m_has_column_headers, _column_count);
     }
 
@@ -351,7 +351,7 @@ public:
     //   the row-dimension counterpart of conforms_columns.
     D_NODISCARD bool conforms_rows(std::size_t _row_count) const
     {
-        return conforms_dimension<RowHeaders>(
+        return m_conforms_dimension<RowHeaders>(
             m_row_headers, m_has_row_headers, _row_count);
     }
 
@@ -373,7 +373,7 @@ private:
     // conforms_dimension - dispatch on whether the header type opts into the
     // header_extent customization point.
     template<typename Headers>
-    static bool conforms_dimension(
+    static bool m_conforms_dimension(
         const Headers& _headers,
         bool            _present,
         std::size_t     _dimension)
@@ -384,14 +384,14 @@ private:
             return true;
         }
 
-        return conforms_extent(
+        return m_conforms_extent(
             _headers, _dimension, internal::has_header_extent<Headers>{});
     }
 
     // conforms_extent (checkable) - the spanned extent must equal the
     // dimension.
     template<typename Headers>
-    static bool conforms_extent(
+    static bool m_conforms_extent(
         const Headers& _headers,
         std::size_t     _dimension,
         std::true_type  /*has_extent*/)
@@ -402,7 +402,7 @@ private:
     // conforms_extent (opaque) - no extent to read, so conformance is not
     // checked here; it is the header type's own contract.
     template<typename Headers>
-    static bool conforms_extent(
+    static bool m_conforms_extent(
         const Headers& /*_headers*/,
         std::size_t     /*_dimension*/,
         std::false_type /*no_extent*/)

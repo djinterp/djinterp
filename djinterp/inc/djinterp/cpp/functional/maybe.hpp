@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -170,7 +170,7 @@ public:
     )
         : m_has_value(true)
     {
-        construct_value(_value);
+        m_construct_value(_value);
     }
 
     // constructor (value, move)
@@ -180,7 +180,7 @@ public:
     )
         : m_has_value(true)
     {
-        construct_value(std::move(_value));
+        m_construct_value(std::move(_value));
     }
 
     // constructor (copy)
@@ -192,7 +192,7 @@ public:
     {
         if (m_has_value)
         {
-            construct_value(*_other.pointer());
+            m_construct_value(*_other.m_pointer());
         }
     }
 
@@ -205,7 +205,7 @@ public:
     {
         if (m_has_value)
         {
-            construct_value(std::move(*_other.pointer()));
+            m_construct_value(std::move(*_other.m_pointer()));
         }
     }
 
@@ -231,11 +231,11 @@ public:
         {
             if (m_has_value)
             {
-                *pointer() = *_other.pointer();
+                *m_pointer() = *_other.m_pointer();
             }
             else
             {
-                construct_value(*_other.pointer());
+                m_construct_value(*_other.m_pointer());
                 m_has_value = true;
             }
         }
@@ -263,11 +263,11 @@ public:
         {
             if (m_has_value)
             {
-                *pointer() = std::move(*_other.pointer());
+                *m_pointer() = std::move(*_other.m_pointer());
             }
             else
             {
-                construct_value(std::move(*_other.pointer()));
+                m_construct_value(std::move(*_other.m_pointer()));
                 m_has_value = true;
             }
         }
@@ -298,11 +298,11 @@ public:
     {
         if (m_has_value)
         {
-            *pointer() = _value;
+            *m_pointer() = _value;
         }
         else
         {
-            construct_value(_value);
+            m_construct_value(_value);
             m_has_value = true;
         }
 
@@ -316,11 +316,11 @@ public:
     {
         if (m_has_value)
         {
-            *pointer() = std::move(_value);
+            *m_pointer() = std::move(_value);
         }
         else
         {
-            construct_value(std::move(_value));
+            m_construct_value(std::move(_value));
             m_has_value = true;
         }
 
@@ -350,7 +350,7 @@ public:
     D_CONSTEXPR
     const Type& value() const&
     {
-        return *pointer();
+        return *m_pointer();
     }
 
     // value (mutable)
@@ -358,7 +358,7 @@ public:
     D_CONSTEXPR_CPP14
     Type& value() &
     {
-        return *pointer();
+        return *m_pointer();
     }
 
     // value (rvalue)
@@ -366,7 +366,7 @@ public:
     D_CONSTEXPR_CPP14
     Type&& value() &&
     {
-        return std::move(*pointer());
+        return std::move(*m_pointer());
     }
 
     // value_or
@@ -382,7 +382,7 @@ public:
     {
         if (m_has_value)
         {
-            return *pointer();
+            return *m_pointer();
         }
 
         return static_cast<Type>(std::forward<U>(_default));
@@ -401,7 +401,7 @@ public:
             throw std::runtime_error(_message);
         }
 
-        return *pointer();
+        return *m_pointer();
     }
 
     // reset
@@ -412,7 +412,7 @@ public:
     {
         if (m_has_value)
         {
-            destroy_value();
+            m_destroy_value();
             m_has_value = false;
         }
 
@@ -429,10 +429,10 @@ public:
     )
     {
         reset();
-        construct_value(std::forward<Args>(_args)...);
+        m_construct_value(std::forward<Args>(_args)...);
         m_has_value = true;
 
-        return *pointer();
+        return *m_pointer();
     }
 
     // map
@@ -451,7 +451,7 @@ public:
 
         if (m_has_value)
         {
-            return DMaybe<result_t>(_function(*pointer()));
+            return DMaybe<result_t>(_function(*m_pointer()));
         }
 
         return DMaybe<result_t>();
@@ -473,7 +473,7 @@ public:
 
         if (m_has_value)
         {
-            return _function(*pointer());
+            return _function(*m_pointer());
         }
 
         return result_t();
@@ -510,7 +510,7 @@ public:
         Predicate _predicate
     ) const
     {
-        if (m_has_value && _predicate(*pointer()))
+        if (m_has_value && _predicate(*m_pointer()))
         {
             return *this;
         }
@@ -533,7 +533,7 @@ public:
     {
         if (m_has_value)
         {
-            return _on_just(*pointer());
+            return _on_just(*m_pointer());
         }
 
         return _on_nothing();
@@ -581,7 +581,7 @@ private:
     // std::construct_at (constexpr in C++20).
     template<typename... Args>
     D_CONSTEXPR_CPP14
-    void construct_value(
+    void m_construct_value(
         Args&&... _args
     )
     {
@@ -595,13 +595,13 @@ private:
     //   typed pointer to the active union value. Behavior is undefined
     // unless m_has_value is true.
     D_CONSTEXPR
-    const Type* pointer() const noexcept
+    const Type* m_pointer() const noexcept
     {
         return std::addressof(m_union.m_value);
     }
 
     D_CONSTEXPR_CPP14
-    Type* pointer() noexcept
+    Type* m_pointer() noexcept
     {
         return std::addressof(m_union.m_value);
     }
@@ -609,7 +609,7 @@ private:
     // destroy_value
     //   destroys the active value via std::destroy_at (constexpr C++20).
     D_CONSTEXPR_CPP14
-    void destroy_value() noexcept
+    void m_destroy_value() noexcept
     {
         std::destroy_at(std::addressof(m_union.m_value));
 
@@ -625,7 +625,7 @@ private:
     // construct_value
     //   constructs the inner value in place from forwarded args.
     template<typename... Args>
-    void construct_value(
+    void m_construct_value(
         Args&&... _args
     )
     {
@@ -638,23 +638,23 @@ private:
     // pointer (const)
     //   typed pointer into the aligned storage. Behavior is
     // undefined unless m_has_value is true.
-    const Type* pointer() const noexcept
+    const Type* m_pointer() const noexcept
     {
         return static_cast<const Type*>(
             static_cast<const void*>(&m_storage));
     }
 
     // pointer (mutable)
-    Type* pointer() noexcept
+    Type* m_pointer() noexcept
     {
         return static_cast<Type*>(static_cast<void*>(&m_storage));
     }
 
     // destroy_value
     //   destroys the active value via an explicit destructor call.
-    void destroy_value() noexcept
+    void m_destroy_value() noexcept
     {
-        pointer()->~Type();
+        m_pointer()->~Type();
 
         return;
     }
@@ -760,7 +760,7 @@ NS_INTERNAL
     private:
         template<typename P,
                  typename U>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 static_cast<bool>(
                     std::declval<const P&>()(
@@ -770,12 +770,12 @@ NS_INTERNAL
         template<typename,
                  typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Pred, Type>(0));
+        using type = decltype(m_test<Pred, Type>(0));
     };
 
 NS_END  // internal

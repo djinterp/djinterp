@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_option_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -126,7 +126,7 @@ protected:
 
 private:
     constexpr
-    const Derived& self() const noexcept
+    const Derived& m_self() const noexcept
     {
         return static_cast<
             const Derived&>(*this);
@@ -147,8 +147,8 @@ public:
         const Key& _key
     ) const noexcept
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -170,7 +170,7 @@ public:
     ) const noexcept
     {
         return (constexpr_find_option(_key) !=
-                self().size());
+                m_self().size());
     }
 
     // constexpr_count_options
@@ -181,8 +181,8 @@ public:
         const Key& _key
     ) const noexcept
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
         std::size_t       c = 0;
 
         for (std::size_t i = 0; i < n; ++i)
@@ -206,8 +206,8 @@ public:
             std::declval<const V&>().has_value(),
             bool())
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -230,8 +230,8 @@ public:
             std::declval<const V&>().has_value(),
             std::size_t())
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -254,8 +254,8 @@ public:
             std::declval<const V&>().key,
             bool())
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -291,7 +291,7 @@ protected:
     ~DArrayOptionsImmutableBase() = default;
 
 private:
-    const Derived& self() const
+    const Derived& m_self() const
     {
         return static_cast<
             const Derived&>(*this);
@@ -309,7 +309,7 @@ public:
         std::size_t _index
     ) const
     {
-        return self().data()[_index];
+        return m_self().data()[_index];
     }
 
     // --- key-based lookup ---
@@ -322,8 +322,8 @@ public:
         const Key& _key
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -344,8 +344,8 @@ public:
         const Key& _key
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -375,8 +375,8 @@ public:
         const Key& _key
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
         std::size_t       c = 0;
 
         for (std::size_t i = 0; i < n; ++i)
@@ -400,8 +400,8 @@ public:
         Predicate _predicate
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -421,8 +421,8 @@ public:
         Predicate _predicate
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -445,7 +445,7 @@ public:
         std::size_t _count
     ) const noexcept
     {
-        std::size_t sz = self().size();
+        std::size_t sz = m_self().size();
 
         std::size_t actual_offset =
             (_offset < sz) ? _offset : sz;
@@ -458,7 +458,7 @@ public:
                 ? _count : remaining;
 
         return {
-            self().data() + actual_offset,
+            m_self().data() + actual_offset,
             actual_count
         };
     }
@@ -469,8 +469,8 @@ public:
     //   copies all option entries into a std::vector.
     std::vector<value_type> to_option_vector() const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         return std::vector<value_type>(p, p + n);
     }
@@ -485,8 +485,8 @@ public:
             std::declval<const V&>().has_value(),
             std::vector<std::size_t>())
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         std::vector<std::size_t> result;
 
@@ -512,8 +512,8 @@ public:
             std::declval<const V&>().has_value(),
             std::vector<std::size_t>())
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         std::vector<std::size_t> result;
 
@@ -536,8 +536,8 @@ public:
         const Other& _other
     ) const
     {
-        const value_type* p = self().data();
-        std::size_t       n = self().size();
+        const value_type* p = m_self().data();
+        std::size_t       n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -577,12 +577,12 @@ protected:
     ~DArrayOptionsMutableBase() = default;
 
 private:
-    Derived& self()
+    Derived& m_self()
     {
         return static_cast<Derived&>(*this);
     }
 
-    const Derived& self() const
+    const Derived& m_self() const
     {
         return static_cast<
             const Derived&>(*this);
@@ -600,7 +600,7 @@ public:
         std::size_t _index
     )
     {
-        return self().data()[_index];
+        return m_self().data()[_index];
     }
 
     // set_option_at
@@ -611,7 +611,7 @@ public:
         Value&&     _val
     )
     {
-        self().data()[_index].value =
+        m_self().data()[_index].value =
             std::forward<Value>(_val);
     }
 
@@ -627,8 +627,8 @@ public:
         Value&&    _val
     )
     {
-        value_type* p = self().data();
-        std::size_t n = self().size();
+        value_type* p = m_self().data();
+        std::size_t n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -653,8 +653,8 @@ public:
         Value&&    _val
     )
     {
-        value_type* p = self().data();
-        std::size_t n = self().size();
+        value_type* p = m_self().data();
+        std::size_t n = m_self().size();
         std::size_t c = 0;
 
         for (std::size_t i = 0; i < n; ++i)
@@ -681,8 +681,8 @@ public:
         Fn          _fn
     )
     {
-        value_type* p  = self().data();
-        std::size_t sz = self().size();
+        value_type* p  = m_self().data();
+        std::size_t sz = m_self().size();
 
         std::size_t actual_offset =
             (_offset < sz) ? _offset : sz;
@@ -719,8 +719,8 @@ public:
         const src_value* sp = _src.data();
         std::size_t      sn = _src.size();
 
-        value_type* dp = self().data();
-        std::size_t dn = self().size();
+        value_type* dp = m_self().data();
+        std::size_t dn = m_self().size();
 
         std::size_t matched = 0;
 
@@ -750,8 +750,8 @@ public:
         const Source& _src
     )
     {
-        value_type* dp = self().data();
-        std::size_t dn = self().size();
+        value_type* dp = m_self().data();
+        std::size_t dn = m_self().size();
 
         std::size_t matched = 0;
 
@@ -780,15 +780,15 @@ public:
         std::size_t _index
     )
     {
-        self().data()[_index] = value_type{};
+        m_self().data()[_index] = value_type{};
     }
 
     // clear_all_options
     //   resets every entry to default-constructed.
     void clear_all_options()
     {
-        value_type* p = self().data();
-        std::size_t n = self().size();
+        value_type* p = m_self().data();
+        std::size_t n = m_self().size();
 
         for (std::size_t i = 0; i < n; ++i)
         {
@@ -803,8 +803,8 @@ public:
         const Key& _key
     )
     {
-        value_type* p = self().data();
-        std::size_t n = self().size();
+        value_type* p = m_self().data();
+        std::size_t n = m_self().size();
         std::size_t c = 0;
 
         for (std::size_t i = 0; i < n; ++i)

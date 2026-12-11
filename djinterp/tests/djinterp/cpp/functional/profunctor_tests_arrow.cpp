@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_arrow.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_arrow.cpp
 //   Section I - profn<F>, the arrow wrapper, and make_profn.
@@ -33,7 +33,7 @@ bool tests_profn_construct()
     bool ok = true;
 
     DProfn<doubler> p{ doubler{} };
-    ok = ok && (p.fn(5) == 10);          // the stored callable is the doubler
+    ok = ok && (p.m_fn(5) == 10);          // the stored callable is the doubler
 
     auto q = make_profn(add_one{});
     ok = ok && (q(4) == 5);

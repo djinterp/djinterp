@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_FOLDABLE_TESTS_
@@ -67,12 +67,12 @@ NS_TESTING
 template<typename _Type>
 struct seq
 {
-    std::vector<_Type> data;
+    std::vector<_Type> m_data;
 
     // seq
     //   constructor: an empty sequence.
     seq()
-        : data()
+        : m_data()
     {
     }
 
@@ -81,7 +81,7 @@ struct seq
     seq(
         std::initializer_list<_Type> _xs
     )
-        : data(_xs)
+        : m_data(_xs)
     {
     }
 };
@@ -165,9 +165,9 @@ struct foldable_traits< ::djinterp::testing::seq<_Type>, void >
         _Function                              _function
     )
     {
-        typename std::vector<_Type>::const_iterator _it = _xs.data.begin();
+        typename std::vector<_Type>::const_iterator _it = _xs.m_data.begin();
 
-        for (; _it != _xs.data.end(); ++_it)
+        for (; _it != _xs.m_data.end(); ++_it)
         {
             _init = _function(std::move(_init), *_it);
         }

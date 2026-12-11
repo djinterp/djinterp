@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests_path.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "tree_floor_tests.hpp"  // D_TF_CHECK, the declarations
@@ -43,25 +43,25 @@ namespace
     //   fixture: root/{src/{main, util}, docs}, built with append_child.
     struct DTfArena
     {
-        DNodeArena<std::string> arena;
-        node_id                 root;
-        node_id                 src;
-        node_id                 main;
-        node_id                 util;
-        node_id                 docs;
+        DNodeArena<std::string> m_arena;
+        node_id                 m_root;
+        node_id                 m_src;
+        node_id                 m_main;
+        node_id                 m_util;
+        node_id                 m_docs;
 
         DTfArena()
-            : arena(),
-              root(arena.allocate(std::string("root"))),
-              src(arena.allocate(std::string("src"))),
-              main(arena.allocate(std::string("main"))),
-              util(arena.allocate(std::string("util"))),
-              docs(arena.allocate(std::string("docs")))
+            : m_arena(),
+              m_root(m_arena.allocate(std::string("root"))),
+              m_src(m_arena.allocate(std::string("src"))),
+              m_main(m_arena.allocate(std::string("main"))),
+              m_util(m_arena.allocate(std::string("util"))),
+              m_docs(m_arena.allocate(std::string("docs")))
         {
-            arena.append_child(root, src);
-            arena.append_child(src, main);
-            arena.append_child(src, util);
-            arena.append_child(root, docs);
+            m_arena.append_child(m_root, m_src);
+            m_arena.append_child(m_src, m_main);
+            m_arena.append_child(m_src, m_util);
+            m_arena.append_child(m_root, m_docs);
         }
     };
 }
@@ -77,17 +77,17 @@ tests_tree_floor_path_resolve_and_build
 bool tests_tree_floor_path_resolve_and_build()
 {
     DTfArena t;
-    auto     path = make_tree_path<DComponentView>(t.arena, name_of());
+    auto     path = make_tree_path<DComponentView>(t.m_arena, name_of());
 
-    D_TF_CHECK(path.resolve(t.root, std::string("src/util")) == t.util);
-    D_TF_CHECK(path.resolve(t.root, std::string("docs")) == t.docs);
-    D_TF_CHECK(path.resolve(t.src, std::string("main")) == t.main);
-    D_TF_CHECK(path.resolve(t.root, std::string("src/none")) == null_node);
+    D_TF_CHECK(path.resolve(t.m_root, std::string("src/util")) == t.m_util);
+    D_TF_CHECK(path.resolve(t.m_root, std::string("docs")) == t.m_docs);
+    D_TF_CHECK(path.resolve(t.m_src, std::string("main")) == t.m_main);
+    D_TF_CHECK(path.resolve(t.m_root, std::string("src/none")) == null_node);
 
     // the default separator is the platform's: '\\' on Windows, '/' elsewhere
-    D_TF_CHECK(path.build(t.util) == path.build(t.util, path_separator));
-    D_TF_CHECK(path.build(t.util, '/').find("src/util") != std::string::npos);
-    D_TF_CHECK(path.build(t.util, '\\').find("src\\util") !=
+    D_TF_CHECK(path.build(t.m_util) == path.build(t.m_util, path_separator));
+    D_TF_CHECK(path.build(t.m_util, '/').find("src/util") != std::string::npos);
+    D_TF_CHECK(path.build(t.m_util, '\\').find("src\\util") !=
                std::string::npos);
 
     return true;
@@ -104,17 +104,17 @@ tests_tree_floor_path_relations
 bool tests_tree_floor_path_relations()
 {
     DTfArena t;
-    auto     path = make_tree_path<DComponentView>(t.arena, name_of());
+    auto     path = make_tree_path<DComponentView>(t.m_arena, name_of());
 
-    D_TF_CHECK(path.depth(t.root) == 0);
-    D_TF_CHECK(path.depth(t.util) == 2);
-    D_TF_CHECK(path.ancestors(t.util).size() == 2);
-    D_TF_CHECK(path.lca(t.main, t.util) == t.src);
-    D_TF_CHECK(path.lca(t.util, t.docs) == t.root);
-    D_TF_CHECK(path.is_ancestor(t.src, t.main));
-    D_TF_CHECK(!path.is_ancestor(t.docs, t.main));
+    D_TF_CHECK(path.depth(t.m_root) == 0);
+    D_TF_CHECK(path.depth(t.m_util) == 2);
+    D_TF_CHECK(path.ancestors(t.m_util).size() == 2);
+    D_TF_CHECK(path.lca(t.m_main, t.m_util) == t.m_src);
+    D_TF_CHECK(path.lca(t.m_util, t.m_docs) == t.m_root);
+    D_TF_CHECK(path.is_ancestor(t.m_src, t.m_main));
+    D_TF_CHECK(!path.is_ancestor(t.m_docs, t.m_main));
 
-    const std::string rel = path.relative_string(t.main, t.docs);
+    const std::string rel = path.relative_string(t.m_main, t.m_docs);
 
     D_TF_CHECK(rel.find("..") != std::string::npos);
     D_TF_CHECK(rel.find("docs") != std::string::npos);

@@ -999,7 +999,7 @@ public:
     {
         for (auto& slot : m_slots)
         {
-            *slot.alive = false;
+            *slot.m_alive = false;
         }
 
         m_slots.clear();
@@ -1022,7 +1022,7 @@ public:
 
         for (auto& slot : m_slots)
         {
-            if (*slot.alive)
+            if (*slot.m_alive)
             {
                 ++result;
             }
@@ -1069,9 +1069,9 @@ public:
     {
         for (auto& slot : m_slots)
         {
-            if (*slot.alive)
+            if (*slot.m_alive)
             {
-                slot.fn(_args...);
+                slot.m_fn(_args...);
             }
         }
 
@@ -1109,7 +1109,7 @@ public:
                                      m_slots.end(),
                                      [](const slot_entry& _slot)
                                      {
-                                         return !*_slot.alive;
+                                         return !*_slot.m_alive;
                                      }),
                       m_slots.end());
 
@@ -1134,8 +1134,8 @@ public:
 private:
     struct slot_entry
     {
-        Callable               fn;
-        std::shared_ptr<bool>  alive;
+        Callable               m_fn;
+        std::shared_ptr<bool>  m_alive;
     };
 
     mutable std::vector<slot_entry> m_slots;

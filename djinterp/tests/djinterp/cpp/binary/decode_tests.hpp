@@ -78,14 +78,14 @@ NS_TESTING
 // every section.
 struct DRtLeaf
 {
-    re_std::uint32_t payload;
+    re_std::uint32_t m_payload;
 
     DRtLeaf()
-        : payload(0)
+        : m_payload(0)
     {}
 
     explicit DRtLeaf(re_std::uint32_t _p)
-        : payload(_p)
+        : m_payload(_p)
     {}
 
     template<typename _Sink>
@@ -93,10 +93,10 @@ struct DRtLeaf
         _Sink& _sink
     ) const
     {
-        _sink.push_back(static_cast<DByte>((payload >> 24) & 0xFFu));
-        _sink.push_back(static_cast<DByte>((payload >> 16) & 0xFFu));
-        _sink.push_back(static_cast<DByte>((payload >>  8) & 0xFFu));
-        _sink.push_back(static_cast<DByte>((payload >>  0) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((m_payload >> 24) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((m_payload >> 16) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((m_payload >>  8) & 0xFFu));
+        _sink.push_back(static_cast<DByte>((m_payload >>  0) & 0xFFu));
 
         return;
     }
@@ -128,7 +128,7 @@ struct DRtLeaf
 // family - the negative fixture for has_member_decode / is_leaf_decodable.
 struct DDecNoDecode
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // DDecWrongDecode

@@ -124,7 +124,7 @@ bool tests_constrained_checkpoint()
 #if D_MEMENTO_HAS_CONCEPTS
     auto m = constrained_checkpoint(123);
 
-    return (m.state == 123);
+    return (m.m_state == 123);
 #else
     return true;
 #endif

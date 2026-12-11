@@ -54,7 +54,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -198,7 +198,7 @@ bool fs_bytes_equal(
     for (std::size_t i = 0; i < _N; ++i)
     {
         // one differing byte is enough to fail the claim
-        if (_value.data[i] != _literal[i])
+        if (_value.m_data[i] != _literal[i])
         {
             return false;
         }
@@ -232,7 +232,7 @@ bool fs_null_terminated(
     const DFixedString<_N>& _value
 )
 {
-    return _value.data[_N - 1] == '\0';
+    return _value.m_data[_N - 1] == '\0';
 }
 
 // fs_is_equality_comparable
@@ -378,7 +378,7 @@ fixed_string_spec()
                 "Accessors",
                 {
                     { "tests_fixed_string_c_str",
-                      "checks ok, fs_abc.c_str() == fs_abc.data",
+                      "checks ok, fs_abc.c_str() == fs_abc.m_data",
                       &tests_fixed_string_c_str },
                     { "tests_fixed_string_size",
                       "size(): the payload length, excluding the terminating "

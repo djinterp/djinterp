@@ -78,9 +78,9 @@ bool tests_broker_subscribe_tokens()
 
     bool ok = true;
 
-    ok = ok && (s1.token().id == 1);       // never 0: that is the null token
-    ok = ok && (s2.token().id == 2);
-    ok = ok && (s3.token().id == 3);
+    ok = ok && (s1.token().m_id == 1);       // never 0: that is the null token
+    ok = ok && (s2.token().m_id == 2);
+    ok = ok && (s3.token().m_id == 3);
     ok = ok && (s1.token().valid() && s2.token().valid() && s3.token().valid());
     ok = ok && (s1.token() != s2.token());
 
@@ -108,9 +108,9 @@ bool tests_broker_publish_delivers()
     bool ok = true;
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok &&
-         (first.size() == 1 && first[0].topic == "t" && first[0].payload == 21);
-    ok = ok && (second.size() == 1 && second[0].payload == 21);
+    ok = ok && (first.size() == 1 && first[0].m_topic == "t" &&
+                first[0].m_payload == 21);
+    ok = ok && (second.size() == 1 && second[0].m_payload == 21);
 
     return ok;
 }
@@ -139,8 +139,8 @@ bool tests_broker_publish_order()
     bool ok = true;
 
     ok = ok && (log.size() == 2);
-    ok = ok && (log[0].payload == 5);      // first registered ran first
-    ok = ok && (log[1].payload == 105);
+    ok = ok && (log[0].m_payload == 5);      // first registered ran first
+    ok = ok && (log[1].m_payload == 105);
 
     return ok;
 }
@@ -188,7 +188,7 @@ bool tests_broker_publish_topic_isolation()
 
     bool ok = true;
 
-    ok = ok && (a_log.size() == 1 && a_log[0].payload == 3);
+    ok = ok && (a_log.size() == 1 && a_log[0].m_payload == 3);
     ok = ok && (b_log.empty());            // "b" saw nothing
 
     return ok;
@@ -212,7 +212,8 @@ bool tests_broker_publish_message()
     bool ok = true;
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].topic == "t" && log[0].payload == 8);
+    ok = ok && (log.size() == 1 && log[0].m_topic == "t" &&
+                log[0].m_payload == 8);
 
     return ok;
 }
@@ -235,7 +236,7 @@ bool tests_broker_operator_call()
     bool ok = true;
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].payload == 4);
+    ok = ok && (log.size() == 1 && log[0].m_payload == 4);
 
     return ok;
 }
@@ -430,7 +431,7 @@ bool tests_broker_lazy_revoke_skipped()
 
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (dead_log.empty());
-    ok = ok && (live_log.size() == 1 && live_log[0].payload == 6);
+    ok = ok && (live_log.size() == 1 && live_log[0].m_payload == 6);
 
     return ok;
 }
@@ -499,7 +500,7 @@ bool tests_broker_compact()
     ok = ok && (live.active());
 
     b.publish("t", 2);
-    ok = ok && (live_log.size() == 1 && live_log[0].payload == 2);
+    ok = ok && (live_log.size() == 1 && live_log[0].m_payload == 2);
     ok = ok && (dead_log.empty());
 
     return ok;
@@ -627,7 +628,7 @@ bool tests_broker_reserve_topics()
 
     ok = ok && (b.subscriber_count() == 1);
     ok = ok && (b.topic_count() == 1);
-    ok = ok && (log.size() == 1 && log[0].payload == 5);
+    ok = ok && (log.size() == 1 && log[0].m_payload == 5);
 
     return ok;
 }

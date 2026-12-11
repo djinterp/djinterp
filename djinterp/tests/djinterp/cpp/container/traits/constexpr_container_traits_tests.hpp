@@ -64,7 +64,7 @@
 *                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -284,7 +284,7 @@ struct tag_true_nonliteral
 {
     using is_constexpr_container = std::true_type;
 
-    std::string payload;
+    std::string m_payload;
 };
 
 // tag_false_with_extent
@@ -352,7 +352,7 @@ struct extent_zero
 // ordinary field is enough to make a type "compile-time sized".
 struct extent_data_member
 {
-    std::size_t extent;
+    std::size_t m_extent;
 };
 
 // extent_static_function
@@ -409,7 +409,7 @@ struct extent_nonliteral
 {
     static constexpr std::size_t extent = 4;
 
-    std::string payload;
+    std::string m_payload;
 };
 
 // iii. size-expression shapes
@@ -623,7 +623,7 @@ struct DSizeVirtual
 // verdict survives only because lifetime_of rescues it through the meet.
 struct DSizeWithStringMember
 {
-    std::string payload;
+    std::string m_payload;
 
     constexpr
     std::size_t size() const
@@ -651,7 +651,7 @@ struct tuple_conformer
 // runtime CONTENTS - the meet says runtime.
 struct tuple_conformer_nonliteral
 {
-    std::string payload;
+    std::string m_payload;
 };
 
 // v.   constexpr-iteration shapes
@@ -783,7 +783,7 @@ struct no_signal
 //   struct: fires nothing and holds a std::string.  Runtime on both halves.
 struct no_signal_nonliteral
 {
-    std::string payload;
+    std::string m_payload;
 };
 
 NS_END  // testing

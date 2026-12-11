@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_TESTS_
@@ -272,20 +272,20 @@ struct counting_predicate
 {
     typedef bool result_type;
 
-    int* count;
-    bool verdict;
+    int* m_count;
+    bool m_verdict;
 
     counting_predicate()
-        : count(0),
-          verdict(true)
+        : m_count(0),
+          m_verdict(true)
     {}
 
     counting_predicate(
         int* _count,
         bool _verdict
     )
-        : count(_count),
-          verdict(_verdict)
+        : m_count(_count),
+          m_verdict(_verdict)
     {}
 
     bool operator()(
@@ -293,12 +293,12 @@ struct counting_predicate
     ) const
     {
         // tally this invocation so callers can assert evaluation counts
-        if (count)
+        if (m_count)
         {
-            ++(*count);
+            ++(*m_count);
         }
 
-        return verdict;
+        return m_verdict;
     }
 };
 
@@ -321,7 +321,7 @@ struct DReturnsIntPredicate
 // for the behavioral is_predicate trait.
 struct DNotAPredicate
 {
-    int member;
+    int m_member;
 };
 
 // DReturnsVoidPredicate

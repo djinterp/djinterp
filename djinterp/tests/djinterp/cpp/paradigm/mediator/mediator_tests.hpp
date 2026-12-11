@@ -107,17 +107,17 @@ NS_TESTING
 // a handler for one type does not fire for another.
 struct ping
 {
-    int n;
+    int m_n;
 };
 
 struct pong
 {
-    int m;
+    int m_m;
 };
 
 struct tick
 {
-    int t;
+    int m_t;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_accessors.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "fixed_string_tests.hpp"
@@ -33,10 +33,10 @@ bool tests_fixed_string_c_str()
     bool ok = true;
 
     // the payload itself, not a copy
-    D_FS_CHECK(ok, fs_abc.c_str() == fs_abc.data);
+    D_FS_CHECK(ok, fs_abc.c_str() == fs_abc.m_data);
     D_FS_CHECK(ok, fs_abc.c_str() == fs_abc.c_str());
-    D_FS_CHECK(ok, fs_empty.c_str() == fs_empty.data);
-    D_FS_CHECK(ok, fs_long.c_str() == fs_long.data);
+    D_FS_CHECK(ok, fs_empty.c_str() == fs_empty.m_data);
+    D_FS_CHECK(ok, fs_long.c_str() == fs_long.m_data);
 
     // pointing at a null-terminated sequence
     D_FS_CHECK(ok, std::strcmp(fs_abc.c_str(), "abc") == 0);

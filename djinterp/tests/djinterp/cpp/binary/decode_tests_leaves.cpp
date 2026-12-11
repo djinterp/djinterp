@@ -27,23 +27,23 @@ bool tests_decode_bool()
         const DByteString _b = { 0x00 };
         DByteReader _r(_b);
         DDecodeResult<bool> _res = decode<bool>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == false);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == false);
         D_DE_CHECK(_r.exhausted());
     }
     {
         const DByteString _b = { 0x01 };
         DByteReader _r(_b);
         DDecodeResult<bool> _res = decode<bool>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == true);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == true);
     }
     {
         const DByteString _b = { 0xFF };
         DByteReader _r(_b);
         DDecodeResult<bool> _res = decode<bool>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == true);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == true);
     }
 
     return true;
@@ -63,30 +63,30 @@ bool tests_decode_unsigned_integrals()
         const DByteString _b = { 0xFF };
         DByteReader _r(_b);
         DDecodeResult<re_std::uint8_t> _res = decode<re_std::uint8_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 0xFFu);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 0xFFu);
     }
     {
         const DByteString _b = { 0x12, 0x34 };
         DByteReader _r(_b);
         DDecodeResult<re_std::uint16_t> _res = decode<re_std::uint16_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 0x1234u);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 0x1234u);
     }
     {
         const DByteString _b = { 0xDE, 0xAD, 0xBE, 0xEF };
         DByteReader _r(_b);
         DDecodeResult<re_std::uint32_t> _res = decode<re_std::uint32_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 0xDEADBEEFu);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 0xDEADBEEFu);
     }
     {
         const DByteString _b =
             { 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08 };
         DByteReader _r(_b);
         DDecodeResult<re_std::uint64_t> _res = decode<re_std::uint64_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 0x0102030405060708ull);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 0x0102030405060708ull);
     }
 
     return true;
@@ -106,42 +106,42 @@ bool tests_decode_signed_integrals()
     {
         const DByteString _b = { 0x80 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+        D_DE_CHECK(decode<re_std::int8_t>(_r).m_value ==
                    static_cast<re_std::int8_t>(-128));
     }
     {
         const DByteString _b = { 0x7F };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+        D_DE_CHECK(decode<re_std::int8_t>(_r).m_value ==
                    static_cast<re_std::int8_t>(127));
     }
     {
         const DByteString _b = { 0xFF };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<re_std::int8_t>(_r).value ==
+        D_DE_CHECK(decode<re_std::int8_t>(_r).m_value ==
                    static_cast<re_std::int8_t>(-1));
     }
     {
         const DByteString _b = { 0xFF, 0xFE };
         DByteReader _r(_b);
         DDecodeResult<re_std::int16_t> _res = decode<re_std::int16_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == static_cast<re_std::int16_t>(-2));
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == static_cast<re_std::int16_t>(-2));
     }
     {
         const DByteString _b = { 0x80, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
         DDecodeResult<re_std::int32_t> _res = decode<re_std::int32_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == (-2147483647 - 1));
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == (-2147483647 - 1));
     }
     {
         const DByteString _b =
             { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
         DByteReader _r(_b);
         DDecodeResult<re_std::int64_t> _res = decode<re_std::int64_t>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == static_cast<re_std::int64_t>(-1));
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == static_cast<re_std::int64_t>(-1));
     }
 
     return true;
@@ -161,16 +161,16 @@ bool tests_decode_enums()
         const DByteString _b = { 0x12, 0x34 };
         DByteReader _r(_b);
         DDecodeResult<DDecEnumU16> _res = decode<DDecEnumU16>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == DDecEnumU16::value);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == DDecEnumU16::value);
         D_DE_CHECK(_r.exhausted());
     }
     {
         const DByteString _b = { 0xFF, 0xFE, 0x1D, 0xC0 };
         DByteReader _r(_b);
         DDecodeResult<DDecEnumI32> _res = decode<DDecEnumI32>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == DDecEnumI32::value);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == DDecEnumI32::value);
     }
 
     return true;
@@ -190,38 +190,38 @@ bool tests_decode_floating()
         const DByteString _b = { 0x3F, 0x80, 0x00, 0x00 };
         DByteReader _r(_b);
         DDecodeResult<float> _res = decode<float>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 1.0f);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 1.0f);
     }
     {
         const DByteString _b = { 0xC0, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<float>(_r).value == -2.0f);
+        D_DE_CHECK(decode<float>(_r).m_value == -2.0f);
     }
     {
         const DByteString _b = { 0x3F, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<float>(_r).value == 0.5f);
+        D_DE_CHECK(decode<float>(_r).m_value == 0.5f);
     }
     {
         const DByteString _b =
             { 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
         DDecodeResult<double> _res = decode<double>(_r);
-        D_DE_CHECK(_res.ok);
-        D_DE_CHECK(_res.value == 1.0);
+        D_DE_CHECK(_res.m_ok);
+        D_DE_CHECK(_res.m_value == 1.0);
     }
     {
         const DByteString _b =
             { 0xC0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<double>(_r).value == -2.0);
+        D_DE_CHECK(decode<double>(_r).m_value == -2.0);
     }
     {
         const DByteString _b =
             { 0x3F, 0xE0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
         DByteReader _r(_b);
-        D_DE_CHECK(decode<double>(_r).value == 0.5);
+        D_DE_CHECK(decode<double>(_r).m_value == 0.5);
     }
 
     return true;
@@ -240,8 +240,8 @@ bool tests_decode_member_surface()
     const DByteString _b = { 0x00, 0x00, 0x00, 0x2A };
     DByteReader _r(_b);
     DDecodeResult<DRtLeaf> _res = decode<DRtLeaf>(_r);
-    D_DE_CHECK(_res.ok);
-    D_DE_CHECK(_res.value.payload == 0x2Au);
+    D_DE_CHECK(_res.m_ok);
+    D_DE_CHECK(_res.m_value.m_payload == 0x2Au);
     D_DE_CHECK(_r.exhausted());
 
     return true;
@@ -263,41 +263,41 @@ bool tests_decode_failure_paths()
         const DByteString _b = { 0x01, 0x02 };
         DByteReader _r(_b);
         DDecodeResult<re_std::uint32_t> _res = decode<re_std::uint32_t>(_r);
-        D_DE_CHECK(!_res.ok);
+        D_DE_CHECK(!_res.m_ok);
         D_DE_CHECK(!_r.good());
     }
     // truncated floating
     {
         const DByteString _b = { 0x3F, 0x80, 0x00, 0x00 };  // 4 bytes, need 8
         DByteReader _r(_b);
-        D_DE_CHECK(!decode<double>(_r).ok);
+        D_DE_CHECK(!decode<double>(_r).m_ok);
     }
     // truncated enum (underlying is 4 bytes)
     {
         const DByteString _b = { 0x12, 0x34 };
         DByteReader _r(_b);
-        D_DE_CHECK(!decode<DDecEnumI32>(_r).ok);
+        D_DE_CHECK(!decode<DDecEnumI32>(_r).m_ok);
     }
     // empty bool
     {
         const DByteString _b = {};
         DByteReader _r(_b);
-        D_DE_CHECK(!decode<bool>(_r).ok);
+        D_DE_CHECK(!decode<bool>(_r).m_ok);
     }
     // truncated member decode
     {
         const DByteString _b = { 0x00, 0x2A };  // need 4
         DByteReader _r(_b);
-        D_DE_CHECK(!decode<DRtLeaf>(_r).ok);
+        D_DE_CHECK(!decode<DRtLeaf>(_r).m_ok);
     }
     // sticky: a second decode after a failure also fails
     {
         const DByteString _b = { 0x01 };
         DByteReader _r(_b);
         D_DE_CHECK(
-            !decode<re_std::uint32_t>(_r).ok); // underflow, reader now bad
+            !decode<re_std::uint32_t>(_r).m_ok); // underflow, reader now bad
         D_DE_CHECK(
-            !decode<re_std::uint8_t>(_r).ok); // would fit, but sticky bad
+            !decode<re_std::uint8_t>(_r).m_ok); // would fit, but sticky bad
     }
 
     return true;
@@ -314,17 +314,17 @@ tests_decode_byte_string_convenience
 bool tests_decode_byte_string_convenience()
 {
     // whole-buffer decode
-    D_DE_CHECK(decode<re_std::uint16_t>(DByteString{ 0x12, 0x34 }).value ==
+    D_DE_CHECK(decode<re_std::uint16_t>(DByteString{ 0x12, 0x34 }).m_value ==
                0x1234u);
 
     // leading leaf only - a trailing byte is left unread
     DDecodeResult<re_std::uint8_t> _lead =
         decode<re_std::uint8_t>(DByteString{ 0xAB, 0xCD });
-    D_DE_CHECK(_lead.ok);
-    D_DE_CHECK(_lead.value == 0xABu);
+    D_DE_CHECK(_lead.m_ok);
+    D_DE_CHECK(_lead.m_value == 0xABu);
 
     // too short
-    D_DE_CHECK(!decode<re_std::uint16_t>(DByteString{ 0x12 }).ok);
+    D_DE_CHECK(!decode<re_std::uint16_t>(DByteString{ 0x12 }).m_ok);
 
     return true;
 }

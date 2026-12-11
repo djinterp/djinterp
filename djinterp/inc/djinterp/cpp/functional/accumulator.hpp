@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/accumulator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -925,16 +925,16 @@ NS_INTERNAL
     template<typename Type>
     struct DNthState
     {
-        Type         value;
-        std::size_t  seen;
-        std::size_t  want;
+        Type         m_value;
+        std::size_t  m_seen;
+        std::size_t  m_want;
 
         D_CONSTEXPR
-        DNthState() : value(), seen(0), want(0) {}
+        DNthState() : m_value(), m_seen(0), m_want(0) {}
 
         D_CONSTEXPR
         explicit DNthState(std::size_t _want)
-            : value(), seen(0), want(_want) {}
+            : m_value(), m_seen(0), m_want(_want) {}
     };
 
     template<typename Type>
@@ -946,8 +946,8 @@ NS_INTERNAL
             const Type&      _v
         ) const
         {
-            if (_s.seen == _s.want) { _s.value = _v; }
-            ++_s.seen;
+            if (_s.m_seen == _s.m_want) { _s.m_value = _v; }
+            ++_s.m_seen;
         }
     };
 
@@ -959,7 +959,7 @@ NS_INTERNAL
             const DNthState<Type>& _s
         ) const
         {
-            return _s.value;
+            return _s.m_value;
         }
     };
 
@@ -1841,15 +1841,15 @@ NS_INTERNAL
             const input_type& _value
         )
         {
-            step_helper(_value,
-                        std::integral_constant<std::size_t, 0>());
+            m_step_helper(_value,
+                          std::integral_constant<std::size_t, 0>());
         }
 
         D_NODISCARD
         D_CONSTEXPR_CPP14
         output_tuple finalize() const
         {
-            return finalize_helper(
+            return m_finalize_helper(
                 std::integral_constant<std::size_t, 0>(),
                 std::tuple<>());
         }
@@ -1889,29 +1889,29 @@ NS_INTERNAL
         template<std::size_t I>
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I < sizeof...(Accs))>::type
-        step_helper(const input_type& _value,
-                    std::integral_constant<std::size_t, I>)
+        m_step_helper(const input_type& _value,
+                      std::integral_constant<std::size_t, I>)
         {
             std::get<I>(m_accs).step(_value);
-            step_helper(_value,
-                        std::integral_constant<std::size_t, I + 1>());
+            m_step_helper(_value,
+                          std::integral_constant<std::size_t, I + 1>());
         }
 
         template<std::size_t I>
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I == sizeof...(Accs))>::type
-        step_helper(const input_type&,
-                    std::integral_constant<std::size_t, I>)
+        m_step_helper(const input_type&,
+                      std::integral_constant<std::size_t, I>)
         {}
 
         template<std::size_t I, typename... SoFar>
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I < sizeof...(Accs)),
                                 output_tuple>::type
-        finalize_helper(std::integral_constant<std::size_t, I>,
-                        std::tuple<SoFar...> _so_far) const
+        m_finalize_helper(std::integral_constant<std::size_t, I>,
+                          std::tuple<SoFar...> _so_far) const
         {
-            return finalize_helper(
+            return m_finalize_helper(
                 std::integral_constant<std::size_t, I + 1>(),
                 std::tuple_cat(
                     std::move(_so_far),
@@ -1922,8 +1922,8 @@ NS_INTERNAL
         D_CONSTEXPR_CPP14
         typename std::enable_if<(I == sizeof...(Accs)),
                                 output_tuple>::type
-        finalize_helper(std::integral_constant<std::size_t, I>,
-                        std::tuple<SoFar...> _so_far) const
+        m_finalize_helper(std::integral_constant<std::size_t, I>,
+                          std::tuple<SoFar...> _so_far) const
         {
             return _so_far;
         }

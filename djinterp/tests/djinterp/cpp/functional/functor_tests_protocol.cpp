@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_protocol.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  functor_tests_protocol.cpp
 //   Section I - functor_traits, is_functor (+ _v), and the deliberate absence
@@ -179,7 +179,7 @@ bool tests_functor_traits_surface()
         int>::value, "explicit value_type (dbl : int -> int)");
 
     // map, on both.
-    ok = ok && (functor_traits<DTmaybe<int> >::map(just(21), dbl()).value == 42);
+    ok = ok && (functor_traits<DTmaybe<int> >::map(just(21), dbl()).m_value == 42);
     ok = ok && (functor_traits<DLazyView<int, dbl> >::map(
                     make_view(5, dbl()), DAdd1()).get() == 11);
 

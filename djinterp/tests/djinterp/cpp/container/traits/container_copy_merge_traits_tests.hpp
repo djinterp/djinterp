@@ -42,7 +42,7 @@
 *                                   container_copy_merge_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -601,7 +601,7 @@ struct DCmMoveOnly
 //   struct: freely copyable but not iterable - the container half failing.
 struct DCmCopyableNotContainer
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // ===========================================================================

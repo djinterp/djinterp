@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests_cpp23.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "./type_traits_tests.hpp"
@@ -70,7 +70,7 @@ enum unscoped_int_t : int
 // not an enum at all - defined for the negative case
 struct enum_negative_class_t
 {
-    int x;
+    int m_x;
 };
 
 }  // namespace

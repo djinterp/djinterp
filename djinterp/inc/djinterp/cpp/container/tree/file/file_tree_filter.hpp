@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_FILTER_HPP
@@ -927,7 +927,7 @@ DFileNodeId first_matching(
     // short-circuiting.
     struct frame
     {
-        DFileNodeId id;
+        DFileNodeId m_id;
     };
 
     std::vector<frame> stack;
@@ -938,12 +938,12 @@ DFileNodeId first_matching(
         frame f = stack.back();
         stack.pop_back();
 
-        if (_predicate(f.id))
+        if (_predicate(f.m_id))
         {
-            return f.id;
+            return f.m_id;
         }
 
-        DFileNodeId c = _tree[f.id].last_child;
+        DFileNodeId c = _tree[f.m_id].last_child;
 
         while (c != null_file_node)
         {

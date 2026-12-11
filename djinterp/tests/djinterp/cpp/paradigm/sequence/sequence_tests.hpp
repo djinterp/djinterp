@@ -91,36 +91,36 @@ using DStringSequence = DSequence<std::string>;
 // reallocation.
 struct probe
 {
-    int  value;
-    bool moved_from;      // this object was the source of a move
+    int  m_value;
+    bool m_moved_from;      // this object was the source of a move
 
     probe()
-        : value     (0),
-          moved_from(false)
+        : m_value     (0),
+          m_moved_from(false)
     {}
 
     explicit probe(int _value)
-        : value     (_value),
-          moved_from(false)
+        : m_value     (_value),
+          m_moved_from(false)
     {}
 
     probe(const probe& _other)
-        : value     (_other.value),
-          moved_from(false)
+        : m_value     (_other.m_value),
+          m_moved_from(false)
     {}
 
     probe(probe&& _other) noexcept
-        : value     (_other.value),
-          moved_from(false)
+        : m_value     (_other.m_value),
+          m_moved_from(false)
     {
-        _other.moved_from = true;
+        _other.m_moved_from = true;
     }
 
     probe&
     operator=(const probe& _other)
     {
-        value      = _other.value;
-        moved_from = false;
+        m_value      = _other.m_value;
+        m_moved_from = false;
 
         return *this;
     }
@@ -128,9 +128,9 @@ struct probe
     probe&
     operator=(probe&& _other) noexcept
     {
-        value             = _other.value;
-        moved_from        = false;
-        _other.moved_from = true;
+        m_value             = _other.m_value;
+        m_moved_from        = false;
+        _other.m_moved_from = true;
 
         return *this;
     }
@@ -139,7 +139,7 @@ struct probe
         const probe& _other
     ) const
     {
-        return (value == _other.value);
+        return (m_value == _other.m_value);
     }
 };
 

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "fixed_string_tests.hpp"
@@ -43,21 +43,21 @@ bool tests_fixed_string_construction()
     D_FS_CHECK(ok, !fs_bytes_equal(fs_abc, "abd"));
 
     // in the right order
-    D_FS_CHECK(ok, fs_abc.data[0] == 'a');
-    D_FS_CHECK(ok, fs_abc.data[1] == 'b');
-    D_FS_CHECK(ok, fs_abc.data[2] == 'c');
-    D_FS_CHECK(ok, fs_abc.data[3] == '\0');
+    D_FS_CHECK(ok, fs_abc.m_data[0] == 'a');
+    D_FS_CHECK(ok, fs_abc.m_data[1] == 'b');
+    D_FS_CHECK(ok, fs_abc.m_data[2] == 'c');
+    D_FS_CHECK(ok, fs_abc.m_data[3] == '\0');
 
     // the shortest payload there is: one byte, and it is the null
     D_FS_CHECK(ok, fs_bytes_equal(fs_empty, ""));
-    D_FS_CHECK(ok, fs_empty.data[0] == '\0');
+    D_FS_CHECK(ok, fs_empty.m_data[0] == '\0');
     D_FS_CHECK(ok, fs_null_terminated(fs_empty));
 
     // a long payload, so the loop runs many iterations
     D_FS_CHECK(ok, fs_bytes_equal(fs_long, "the quick brown fox jumped over"));
     D_FS_CHECK(ok, fs_null_terminated(fs_long));
-    D_FS_CHECK(ok, fs_long.data[0] == 't');
-    D_FS_CHECK(ok, fs_long.data[30] == 'r');
+    D_FS_CHECK(ok, fs_long.m_data[0] == 't');
+    D_FS_CHECK(ok, fs_long.m_data[30] == 'r');
 
     // the same constructor at RUNTIME.  The source is written to after
     // it is declared, so this cannot collapse into a constant
@@ -66,9 +66,9 @@ bool tests_fixed_string_construction()
 
     const DFixedString<4> runtime{source};
 
-    D_FS_CHECK(ok, runtime.data[0] == 'a');
-    D_FS_CHECK(ok, runtime.data[1] == 'B');
-    D_FS_CHECK(ok, runtime.data[3] == '\0');
+    D_FS_CHECK(ok, runtime.m_data[0] == 'a');
+    D_FS_CHECK(ok, runtime.m_data[1] == 'B');
+    D_FS_CHECK(ok, runtime.m_data[3] == '\0');
     D_FS_CHECK(ok, fs_bytes_equal(runtime, "aBc"));
 
     // copies preserve every byte, both ways round
@@ -80,7 +80,7 @@ bool tests_fixed_string_construction()
     assigned = fs_abc;
 
     D_FS_CHECK(ok, fs_bytes_equal(assigned, "abc"));
-    D_FS_CHECK(ok, assigned.data[3] == '\0');
+    D_FS_CHECK(ok, assigned.m_data[3] == '\0');
 
     return ok;
 }
@@ -161,10 +161,10 @@ bool tests_fixed_string_embedded_nulls()
 
     // copied verbatim, interior null and all
     D_FS_CHECK(ok, fs_bytes_equal(fs_embedded, "a\0b"));
-    D_FS_CHECK(ok, fs_embedded.data[0] == 'a');
-    D_FS_CHECK(ok, fs_embedded.data[1] == '\0');
-    D_FS_CHECK(ok, fs_embedded.data[2] == 'b');
-    D_FS_CHECK(ok, fs_embedded.data[3] == '\0');
+    D_FS_CHECK(ok, fs_embedded.m_data[0] == 'a');
+    D_FS_CHECK(ok, fs_embedded.m_data[1] == '\0');
+    D_FS_CHECK(ok, fs_embedded.m_data[2] == 'b');
+    D_FS_CHECK(ok, fs_embedded.m_data[3] == '\0');
     D_FS_CHECK(ok, fs_extent(fs_embedded) == 4);
 
     // size() counts bytes; it does not look for a null

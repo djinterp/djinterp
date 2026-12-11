@@ -3,10 +3,11 @@
 *
 * Compressed binary trie (PATRICIA):
 *   Maps an integral or pointer Key onto Value, descending BIT BY BIT from
-* the most significant.  Each node records bit_index - how many bits of the
-* address it stands for - so the edge from a parent to a child covers the bit
-* range [parent.bit_index, child.bit_index), and a run of bits with nothing to
-* choose between is SKIPPED rather than walked.  That skip is the compression.
+* the most significant.  Each node records m_bit_index - how many bits of
+* the address it stands for - so the edge from a parent to a child covers the
+* bit range [parent.m_bit_index, child.m_bit_index), and a run of bits with
+* nothing to choose between is SKIPPED rather than walked.  That skip is the
+* compression.
 *
 *   It is the text tree with an alphabet of two, and every line of the theory
 * carries over unchanged.
@@ -46,14 +47,14 @@
 *   And, as before, they are the same invariant.  Merging a chain concatenates
 * two bit RANGES into one: [a,b) + [b,c) == [a,c).  The address is the
 * concatenation, so the merge cannot move it.  The split is that theorem read
-* backwards: you split at bit m == binary_prefix_length(key, node.key) - THE
+* backwards: you split at bit m == binary_prefix_length(key, node.m_key) - THE
 * MEET - which is the one bit where re-bracketing costs nothing.
 *
 *
 * path:      /inc/djinterp/cpp/container/tree/radix/binary_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_RADIX_BINARY_RADIX_TREE_HPP
@@ -109,13 +110,13 @@ struct DBinaryRadixNode
     using node_type  = DBinaryRadixNode<Key, Value>;
 
     // how many bits of `key` are this node's address
-    std::size_t bit_index;
+    std::size_t m_bit_index;
 
     // a representative key: every key below agrees with it on the first
     // bit_index bits
-    Key key;
+    Key m_key;
 
-    DRadixTerminal<Value> terminal;
+    DRadixTerminal<Value> m_terminal;
 
     // THE MEMBER has_radix_children PROBES FOR. It was called child_ptrs, with
     // a type alias named `children` beside it, so the trait never fired.
@@ -123,9 +124,9 @@ struct DBinaryRadixNode
 
     DBinaryRadixNode() D_NOEXCEPT
         : DRadixNodeBase<node_type>(),
-          bit_index(0u),
-          key(),
-          terminal()
+          m_bit_index(0u),
+          m_key(),
+          m_terminal()
     {
         children[0] = nullptr;
         children[1] = nullptr;
@@ -136,9 +137,9 @@ struct DBinaryRadixNode
         Key         _key
     ) D_NOEXCEPT
         : DRadixNodeBase<node_type>(),
-          bit_index(_bit_index),
-          key(_key),
-          terminal()
+          m_bit_index(_bit_index),
+          m_key(_key),
+          m_terminal()
     {
         children[0] = nullptr;
         children[1] = nullptr;
@@ -217,15 +218,15 @@ private:
 
     struct fixed_node_pool
     {
-        node_type   nodes[(Capacity > 0u) ? Capacity : 1u];
-        bool        used [(Capacity > 0u) ? Capacity : 1u];
-        std::size_t count;
+        node_type   m_nodes[(Capacity > 0u) ? Capacity : 1u];
+        bool        m_used [(Capacity > 0u) ? Capacity : 1u];
+        std::size_t m_count;
     };
 
     struct dynamic_storage
     {
-        node_type*  head;
-        std::size_t count;
+        node_type*  m_head;
+        std::size_t m_count;
     };
 
     using storage_type = typename std::conditional<
@@ -394,12 +395,12 @@ public:
     {
         const node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->terminal.present)
+        if (n == nullptr || !n->m_terminal.m_present)
         {
             return nullptr;
         }
 
-        return &n->terminal.value;
+        return &n->m_terminal.m_value;
     }
 
     template<bool W = k_writable,
@@ -409,12 +410,12 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->terminal.present)
+        if (n == nullptr || !n->m_terminal.m_present)
         {
             return nullptr;
         }
 
-        return &n->terminal.value;
+        return &n->m_terminal.m_value;
     }
 
     bool
@@ -495,7 +496,7 @@ public:
     {
         node_type* n = m_find_node(_key);
 
-        if (n == nullptr || !n->terminal.present)
+        if (n == nullptr || !n->m_terminal.m_present)
         {
             return false;
         }
@@ -587,16 +588,16 @@ public:
 
         reference
         operator*() const D_NOEXCEPT
-        { return m_cur->terminal.value; }
+        { return m_cur->m_terminal.value; }
 
         pointer
         operator->() const D_NOEXCEPT
-        { return &m_cur->terminal.value; }
+        { return &m_cur->m_terminal.value; }
 
         // key - the address. A binary node carries its own key, so unlike the
         // text tree there is nothing to reassemble: bit_index == k_key_bits
         // says every bit of it is meaningful.
-        key_type key() const D_NOEXCEPT { return m_cur->key; }
+        key_type key() const D_NOEXCEPT { return m_cur->m_key; }
 
         const_iterator&
         operator++()
@@ -605,7 +606,7 @@ public:
             {
                 m_cur = m_next_dfs(m_cur, m_root);
             }
-            while (m_cur != nullptr && !m_cur->terminal.present);
+            while (m_cur != nullptr && !m_cur->m_terminal.m_present);
 
             return *this;
         }
@@ -656,7 +657,7 @@ public:
     {
         const node_type* r = m_root_ptr();
 
-        if (r->terminal.present)
+        if (r->m_terminal.m_present)
         {
             return const_iterator(r, r);
         }
@@ -744,13 +745,13 @@ private:
     node_type*
     m_root_ptr_impl(std::true_type) const D_NOEXCEPT
     {
-        return const_cast<node_type*>(&m_store.nodes[0]);
+        return const_cast<node_type*>(&m_store.m_nodes[0]);
     }
 
     node_type*
     m_root_ptr_impl(std::false_type) const D_NOEXCEPT
     {
-        return m_store.head;
+        return m_store.m_head;
     }
 
     void
@@ -767,21 +768,21 @@ private:
              i < ((Capacity > 0u) ? Capacity : 1u);
              ++i)
         {
-            m_store.used[i] = false;
+            m_store.m_used[i] = false;
         }
 
-        m_store.used[0] = true;
-        m_store.count   = 1u;
+        m_store.m_used[0] = true;
+        m_store.m_count   = 1u;
 
-        node_type& r = m_store.nodes[0];
+        node_type& r = m_store.m_nodes[0];
 
-        r.bit_index   = 0u;
-        r.key         = key_type();
-        r.terminal    = DRadixTerminal<Value>();
-        r.is_terminal = false;
-        r.parent      = nullptr;
-        r.children[0] = nullptr;
-        r.children[1] = nullptr;
+        r.m_bit_index   = 0u;
+        r.m_key         = key_type();
+        r.m_terminal    = DRadixTerminal<Value>();
+        r.m_is_terminal = false;
+        r.parent        = nullptr;
+        r.children[0]   = nullptr;
+        r.children[1]   = nullptr;
 
         return;
     }
@@ -789,8 +790,8 @@ private:
     void
     m_init_root_impl(std::false_type)
     {
-        m_store.head  = new node_type();
-        m_store.count = 1u;
+        m_store.m_head  = new node_type();
+        m_store.m_count = 1u;
 
         return;
     }
@@ -814,20 +815,20 @@ private:
     {
         for (std::size_t i = 1u; i < Capacity; ++i)
         {
-            if (!m_store.used[i])
+            if (!m_store.m_used[i])
             {
-                node_type& n = m_store.nodes[i];
+                node_type& n = m_store.m_nodes[i];
 
-                n.bit_index   = _bit_index;
-                n.key         = _key;
-                n.terminal    = DRadixTerminal<Value>();
-                n.is_terminal = false;
-                n.parent      = nullptr;
-                n.children[0] = nullptr;
-                n.children[1] = nullptr;
+                n.m_bit_index   = _bit_index;
+                n.m_key         = _key;
+                n.m_terminal    = DRadixTerminal<Value>();
+                n.m_is_terminal = false;
+                n.parent        = nullptr;
+                n.children[0]   = nullptr;
+                n.children[1]   = nullptr;
 
-                m_store.used[i] = true;
-                ++m_store.count;
+                m_store.m_used[i] = true;
+                ++m_store.m_count;
 
                 return &n;
             }
@@ -845,7 +846,7 @@ private:
     {
         node_type* n = new node_type(_bit_index, _key);
 
-        ++m_store.count;
+        ++m_store.m_count;
 
         return n;
     }
@@ -861,28 +862,28 @@ private:
     m_free_node_impl(node_type* _node, std::true_type) D_NOEXCEPT
     {
         std::size_t i =
-            static_cast<std::size_t>(_node - &m_store.nodes[0]);
+            static_cast<std::size_t>(_node - &m_store.m_nodes[0]);
 
         if (i == 0u)
         {
             return;
         }
 
-        _node->terminal    = DRadixTerminal<Value>();
-        _node->is_terminal = false;
-        _node->parent      = nullptr;
-        _node->children[0] = nullptr;
-        _node->children[1] = nullptr;
+        _node->m_terminal    = DRadixTerminal<Value>();
+        _node->m_is_terminal = false;
+        _node->parent        = nullptr;
+        _node->children[0]   = nullptr;
+        _node->children[1]   = nullptr;
 
-        m_store.used[i] = false;
-        --m_store.count;
+        m_store.m_used[i] = false;
+        --m_store.m_count;
     }
 
     void
     m_free_node_impl(node_type* _node, std::false_type) D_NOEXCEPT
     {
         delete _node;
-        --m_store.count;
+        --m_store.m_count;
     }
 
     // ---- teardown ----------------------------------------------------
@@ -931,8 +932,8 @@ private:
     void m_destroy_root_impl(std::true_type)  D_NOEXCEPT { }
     void m_destroy_root_impl(std::false_type) D_NOEXCEPT
     {
-        delete m_store.head;
-        m_store.head = nullptr;
+        delete m_store.m_head;
+        m_store.m_head = nullptr;
     }
 
     // ---- copy / move -------------------------------------------------
@@ -954,11 +955,11 @@ private:
     node_type*
     m_copy_subtree(const node_type* _src, node_type* _parent)
     {
-        node_type* n = m_allocate_node(_src->bit_index, _src->key);
+        node_type* n = m_allocate_node(_src->m_bit_index, _src->m_key);
 
-        n->terminal    = _src->terminal;
-        n->is_terminal = _src->is_terminal;
-        n->parent      = _parent;
+        n->m_terminal    = _src->m_terminal;
+        n->m_is_terminal = _src->m_is_terminal;
+        n->parent        = _parent;
 
         m_copy_children(_src, n);
 
@@ -1009,8 +1010,8 @@ private:
             _src->children[i] = nullptr;
         }
 
-        m_store.count += (_other.m_store.count - 1u);
-        _other.m_store.count = 1u;
+        m_store.m_count += (_other.m_store.m_count - 1u);
+        _other.m_store.m_count = 1u;
     }
 
     // ---- descent -----------------------------------------------------
@@ -1027,13 +1028,13 @@ private:
 
         for (;;)
         {
-            if (n->bit_index >= k_key_bits)
+            if (n->m_bit_index >= k_key_bits)
             {
-                return ( (shared_prefix_bits(n->key, _key) >= k_key_bits)
+                return ( (shared_prefix_bits(n->m_key, _key) >= k_key_bits)
                              ? n : nullptr );
             }
 
-            std::size_t b = ( key_bit_at(_key, n->bit_index) ? 1u : 0u );
+            std::size_t b = ( key_bit_at(_key, n->m_bit_index) ? 1u : 0u );
 
             node_type* child = n->children[b];
 
@@ -1042,11 +1043,11 @@ private:
                 return nullptr;
             }
 
-            // the child's edge covers [n->bit_index, child->bit_index). It
+            // the child's edge covers [n->m_bit_index, child->m_bit_index). It
             // must
             // agree with the key over that whole range, or the key diverges
             // from this branch and is nowhere.
-            if (shared_prefix_bits(child->key, _key) < child->bit_index)
+            if (shared_prefix_bits(child->m_key, _key) < child->m_bit_index)
             {
                 return nullptr;
             }
@@ -1069,32 +1070,32 @@ private:
 
         for (;;)
         {
-            if (n->bit_index >= k_key_bits)
+            if (n->m_bit_index >= k_key_bits)
             {
                 // a full key. The descent can only have brought us here if it
                 // agrees with _key on every bit.
-                if (n->terminal.present)
+                if (n->m_terminal.m_present)
                 {
                     if (!_overwrite)
                     {
                         return false;
                     }
 
-                    n->terminal.value = static_cast<FwdValue&&>(_value);
+                    n->m_terminal.m_value = static_cast<FwdValue&&>(_value);
 
                     return false;
                 }
 
-                n->terminal.present = true;
-                n->terminal.value   = static_cast<FwdValue&&>(_value);
-                n->is_terminal      = true;
+                n->m_terminal.m_present = true;
+                n->m_terminal.m_value   = static_cast<FwdValue&&>(_value);
+                n->m_is_terminal        = true;
 
                 ++m_count;
 
                 return true;
             }
 
-            std::size_t b = ( key_bit_at(_key, n->bit_index) ? 1u : 0u );
+            std::size_t b = ( key_bit_at(_key, n->m_bit_index) ? 1u : 0u );
 
             node_type* child = n->children[b];
 
@@ -1106,7 +1107,7 @@ private:
 
                 try
                 {
-                    leaf->terminal.value = static_cast<FwdValue&&>(_value);
+                    leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
                 }
                 catch (...)
                 {
@@ -1115,9 +1116,9 @@ private:
                     throw;
                 }
 
-                leaf->terminal.present = true;
-                leaf->is_terminal      = true;
-                leaf->parent           = n;
+                leaf->m_terminal.m_present = true;
+                leaf->m_is_terminal        = true;
+                leaf->parent               = n;
 
                 n->children[b] = leaf;
 
@@ -1126,9 +1127,9 @@ private:
                 return true;
             }
 
-            std::size_t m = shared_prefix_bits(child->key, _key);
+            std::size_t m = shared_prefix_bits(child->m_key, _key);
 
-            if (m >= child->bit_index)
+            if (m >= child->m_bit_index)
             {
                 n = child;   // the edge matched entirely: step past it
 
@@ -1149,13 +1150,13 @@ private:
             // a fixed tree that is full throws bad_alloc from the second
             // allocation, and the tree must still be the tree it was, every
             // node compressed and none of the slab lost.
-            node_type* mid  = m_allocate_node(m, child->key);
+            node_type* mid  = m_allocate_node(m, child->m_key);
             node_type* leaf = nullptr;
 
             try
             {
                 leaf = m_allocate_node(k_key_bits, _key);
-                leaf->terminal.value = static_cast<FwdValue&&>(_value);
+                leaf->m_terminal.m_value = static_cast<FwdValue&&>(_value);
             }
             catch (...)
             {
@@ -1172,15 +1173,15 @@ private:
             mid->parent    = n;
             n->children[b] = mid;
 
-            std::size_t cb = ( key_bit_at(child->key, m) ? 1u : 0u );
+            std::size_t cb = ( key_bit_at(child->m_key, m) ? 1u : 0u );
             std::size_t nb = ( cb == 0u ) ? 1u : 0u;
 
             mid->children[cb] = child;
             child->parent     = mid;
 
-            leaf->terminal.present = true;
-            leaf->is_terminal      = true;
-            leaf->parent           = mid;
+            leaf->m_terminal.m_present = true;
+            leaf->m_is_terminal        = true;
+            leaf->parent               = mid;
 
             mid->children[nb] = leaf;
 
@@ -1205,7 +1206,7 @@ private:
 
         while (n != nullptr &&
                n != m_root_ptr() &&
-               !n->terminal.present &&
+               !n->m_terminal.m_present &&
                n->child_count() == 1u)
         {
             node_type* parent = n->parent;
@@ -1236,9 +1237,9 @@ private:
         std::vector<key_type>& _out
     ) const
     {
-        if (_node->terminal.present)
+        if (_node->m_terminal.m_present)
         {
-            _out.push_back(_node->key);
+            _out.push_back(_node->m_key);
         }
 
         for (std::size_t i = 0u; i < radix_binary_branches; ++i)
@@ -1273,7 +1274,7 @@ private:
     ) const D_NOEXCEPT
     {
         if (!_is_root &&
-            (_node->bit_index < k_key_bits) &&
+            (_node->m_bit_index < k_key_bits) &&
             (_node->child_count() < 2u))
         {
             return false;   // a bit range with nothing to choose between

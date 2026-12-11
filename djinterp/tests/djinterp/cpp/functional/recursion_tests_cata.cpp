@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_cata.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  recursion_tests_cata.cpp
 //   Section V - cata[phi], the universal fold.
@@ -34,7 +34,7 @@ bool tests_cata_nat_depth()
 
     auto depth = [](const nat_f<int>& _l) -> int
     {
-        return _l.is_zero ? 0 : (1 + _l.succ);
+        return _l.m_is_zero ? 0 : (1 + _l.m_succ);
     };
 
     ok = ok && (cata<int, DMu<nat_f> >(depth, make_nat(0)) == 0);
@@ -58,7 +58,7 @@ bool tests_cata_list_sum()
 
     auto sum = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (_l.head + _l.tail);
+        return _l.m_is_nil ? 0 : (_l.m_head + _l.m_tail);
     };
 
     ok = ok && (cata<int, DMu<list_f> >(sum, make_list(std::vector<int>()))
@@ -82,7 +82,7 @@ bool tests_cata_list_length()
 
     auto len = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (1 + _l.tail);
+        return _l.m_is_nil ? 0 : (1 + _l.m_tail);
     };
 
     ok = ok && (cata<int, DMu<list_f> >(len, make_list(std::vector<int>()))
@@ -107,8 +107,8 @@ bool tests_cata_list_to_string()
 
     auto render = [](const list_f<std::string>& _l) -> std::string
     {
-        return _l.is_nil ? std::string()
-                         : (std::to_string(_l.head) + _l.tail);
+        return _l.m_is_nil ? std::string()
+                           : (std::to_string(_l.m_head) + _l.m_tail);
     };
 
     ok = ok && (cata<std::string, DMu<list_f> >(
@@ -133,7 +133,7 @@ bool tests_cata_tree_leaf_sum()
 
     auto lsum = [](const tree_f<int>& _l) -> int
     {
-        return _l.is_leaf ? _l.value : (_l.left + _l.right);
+        return _l.m_is_leaf ? _l.m_value : (_l.m_left + _l.m_right);
     };
 
     ok = ok && (cata<int, DMu<tree_f> >(lsum, make_leaf(42)) == 42);
@@ -160,8 +160,9 @@ bool tests_cata_tree_height()
 
     auto height = [](const tree_f<int>& _l) -> int
     {
-        return _l.is_leaf ? 0
-                          : (1 + ((_l.left > _l.right) ? _l.left : _l.right));
+        return _l.m_is_leaf ? 0
+                            : (1 + ((_l.m_left > _l.m_right) ? _l.m_left
+                                                             : _l.m_right));
     };
 
     ok = ok && (cata<int, DMu<tree_f> >(height, make_leaf(0)) == 0);
@@ -193,11 +194,11 @@ bool tests_cata_native_vector()
 
     auto sum = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (_l.head + _l.tail);
+        return _l.m_is_nil ? 0 : (_l.m_head + _l.m_tail);
     };
     auto len = [](const list_f<int>& _l) -> int
     {
-        return _l.is_nil ? 0 : (1 + _l.tail);
+        return _l.m_is_nil ? 0 : (1 + _l.m_tail);
     };
 
     std::vector<int> v;
@@ -224,16 +225,16 @@ bool tests_cata_base_case()
     bool ok = true;
 
     ok = ok && (cata<int, DMu<nat_f> >(
-                    [](const nat_f<int>& _l){ return _l.is_zero ? 111 : 0; },
+                    [](const nat_f<int>& _l){ return _l.m_is_zero ? 111 : 0; },
                     make_nat(0)) == 111);
 
     ok = ok && (cata<int, DMu<list_f> >(
-                    [](const list_f<int>& _l){ return _l.is_nil ? 222 : 0; },
+                    [](const list_f<int>& _l){ return _l.m_is_nil ? 222 : 0; },
                     make_list(std::vector<int>())) == 222);
 
     ok = ok && (cata<int, DMu<tree_f> >(
-                    [](const tree_f<int>& _l){ return _l.is_leaf
-                                                        ? _l.value : -1; },
+                    [](const tree_f<int>& _l){ return _l.m_is_leaf
+                                                        ? _l.m_value : -1; },
                     make_leaf(333)) == 333);
 
     return ok;
@@ -283,7 +284,8 @@ bool tests_cata_algebra_forms()
 
     // lambda
     const int a = cata<int, DMu<nat_f> >(
-        [](const nat_f<int>& _l){ return _l.is_zero ? 0 : 1 + _l.succ; }, five);
+        [](const nat_f<int>& _l){ return _l.m_is_zero ? 0 : 1 + _l.m_succ; },
+        five);
     // free function
     const int b = cata<int, DMu<nat_f> >(&nat_depth_fn, five);
     // function object

@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
@@ -183,8 +183,8 @@ namespace type_traits_test_types
 // Zero). Useful as the "boring well-behaved" baseline for many traits.
 struct trivial_t
 {
-    int a;
-    char b;
+    int m_a;
+    char m_b;
 };
 
 // full_special_member_t

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -43,8 +43,8 @@ namespace
     //   struct: one row of the table; a maybe of int, held or not.
     struct maybe_parity_case
     {
-        bool held;
-        int  value;
+        bool m_held;
+        int  m_value;
     };
 
     const maybe_parity_case k_maybe_cases[] =
@@ -122,9 +122,9 @@ namespace
     {
         struct dj_maybe view = D_MAYBE_VIEW(_cell);
 
-        if (_case.held)
+        if (_case.m_held)
         {
-            (void)d_maybe_just(&view, &_case.value);
+            (void)d_maybe_just(&view, &_case.m_value);
         }
         else
         {
@@ -141,7 +141,7 @@ namespace
         const maybe_parity_case& _case
     )
     {
-        return _case.held ? just(_case.value) : nothing<int>();
+        return _case.m_held ? just(_case.m_value) : nothing<int>();
     }
 
     // same

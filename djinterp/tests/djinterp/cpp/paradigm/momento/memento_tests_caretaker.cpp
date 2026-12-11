@@ -61,7 +61,7 @@ bool tests_caretaker_pop()
 
     bool ok = true;
 
-    ok = ok && (m.state == 2);
+    ok = ok && (m.m_state == 2);
     ok = ok && (ct.size() == 1);
 
     return ok;
@@ -82,7 +82,7 @@ bool tests_caretaker_peek()
 
     bool ok = true;
 
-    ok = ok && (ct.peek().state == 9);
+    ok = ok && (ct.peek().m_state == 9);
     ok = ok && (ct.size() == 2);
 
     return ok;
@@ -103,9 +103,9 @@ bool tests_caretaker_at()
 
     bool ok = true;
 
-    ok = ok && (ct.at(0).state == 10);
-    ok = ok && (ct.at(1).state == 20);
-    ok = ok && (ct.at(2).state == 30);
+    ok = ok && (ct.at(0).m_state == 10);
+    ok = ok && (ct.at(1).m_state == 20);
+    ok = ok && (ct.at(2).m_state == 30);
 
     return ok;
 }
@@ -145,8 +145,8 @@ bool tests_caretaker_for_each()
     int first = -1;
     ct.for_each([&](const DMemento<int>& _m)
     {
-        if (first < 0) { first = _m.state; }
-        sum += _m.state;
+        if (first < 0) { first = _m.m_state; }
+        sum += _m.m_state;
     });
 
     bool ok = true;
@@ -175,7 +175,7 @@ bool tests_caretaker_for_each_reverse()
     int first = -1;
     ct.for_each_reverse([&](const DMemento<int>& _m)
     {
-        if (first < 0) { first = _m.state; }
+        if (first < 0) { first = _m.m_state; }
         ++count;
     });
 
@@ -204,7 +204,7 @@ bool tests_caretaker_try_pop()
 
     bool ok = true;
 
-    ok = ok && (got.has_value() && got->state == 8);
+    ok = ok && (got.has_value() && got->m_state == 8);
 
     std::optional<DMemento<int> > none = ct.try_pop();
     ok = ok && (!none.has_value());
@@ -234,8 +234,8 @@ bool tests_caretaker_coalescing()
     bool ok = true;
 
     ok = ok && (ct.size() == 2);
-    ok = ok && (ct.at(0).state == 7);
-    ok = ok && (ct.at(1).state == 8);
+    ok = ok && (ct.at(0).m_state == 7);
+    ok = ok && (ct.at(1).m_state == 8);
 
     return ok;
 }
@@ -259,8 +259,8 @@ bool tests_caretaker_bounded()
     bool ok = true;
 
     ok = ok && (ct.size() == 3);
-    ok = ok && (ct.at(0).state == 4);   // 1..3 evicted
-    ok = ok && (ct.peek().state == 6);
+    ok = ok && (ct.at(0).m_state == 4);   // 1..3 evicted
+    ok = ok && (ct.peek().m_state == 6);
 
     return ok;
 }

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_base.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t, std::ptrdiff_t
@@ -35,19 +35,19 @@ namespace
 struct tb_grid
     : public DTableBase<tb_grid, int, std::size_t, std::ptrdiff_t>
 {
-    int         cells[6];
-    std::size_t r;
-    std::size_t c;
+    int         m_cells[6];
+    std::size_t m_r;
+    std::size_t m_c;
 
     tb_grid(int _a, int _b, int _c, int _d, int _e, int _f)
-        : cells{ _a, _b, _c, _d, _e, _f },
-          r(2),
-          c(3)
+        : m_cells{ _a, _b, _c, _d, _e, _f },
+          m_r(2),
+          m_c(3)
     {}
 
-    const int*  data() const noexcept { return cells; }
-    std::size_t rows() const noexcept { return r; }
-    std::size_t cols() const noexcept { return c; }
+    const int*  data() const noexcept { return m_cells; }
+    std::size_t rows() const noexcept { return m_r; }
+    std::size_t cols() const noexcept { return m_c; }
 };
 
 // tb_shape_only
@@ -55,11 +55,11 @@ struct tb_grid
 // three members content_equals reads, for a comparison across types.
 struct tb_shape_only
 {
-    int vals[6];
+    int m_vals[6];
 
     std::size_t row_count()    const { return 2; }
     std::size_t column_count() const { return 3; }
-    const int*  data()         const { return vals; }
+    const int*  data()         const { return m_vals; }
 };
 
 }  // namespace

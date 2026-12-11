@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -94,7 +94,7 @@ struct DNotSemigroup
 // not a literal type, so it drives the runtime path.
 struct DSgString
 {
-    std::string s;
+    std::string m_s;
 };
 
 inline
@@ -103,7 +103,7 @@ bool operator==(
     const DSgString& _b
 )
 {
-    return (_a.s == _b.s);
+    return (_a.m_s == _b.m_s);
 }
 
 // DSgSum
@@ -111,7 +111,7 @@ bool operator==(
 // combine, so mappend folds it at compile time.
 struct DSgSum
 {
-    int v;
+    int m_v;
 };
 
 constexpr
@@ -120,7 +120,7 @@ bool operator==(
     const DSgSum& _b
 )
 {
-    return (_a.v == _b.v);
+    return (_a.m_v == _b.m_v);
 }
 
 // DSgMax
@@ -128,7 +128,7 @@ bool operator==(
 // (combine(a, a) == a).  Literal type, constexpr combine.
 struct DSgMax
 {
-    int v;
+    int m_v;
 };
 
 constexpr
@@ -137,7 +137,7 @@ bool operator==(
     const DSgMax& _b
 )
 {
-    return (_a.v == _b.v);
+    return (_a.m_v == _b.m_v);
 }
 
 // DSgFirst
@@ -145,7 +145,7 @@ bool operator==(
 // emphatically non-commutative; literal type, constexpr combine.
 struct DSgFirst
 {
-    int v;
+    int m_v;
 };
 
 constexpr
@@ -154,7 +154,7 @@ bool operator==(
     const DSgFirst& _b
 )
 {
-    return (_a.v == _b.v);
+    return (_a.m_v == _b.m_v);
 }
 
 // - the modular family (Z/nZ), detected via the _Enable SFINAE hook ------
@@ -165,13 +165,13 @@ bool operator==(
 // through the trait's _Enable parameter) serves both.
 struct z3
 {
-    int                        v;
+    int                        m_v;
     static constexpr int       modulus = 3;
 };
 
 struct DZ5
 {
-    int                        v;
+    int                        m_v;
     static constexpr int       modulus = 5;
 };
 
@@ -181,7 +181,7 @@ bool operator==(
     const z3& _b
 )
 {
-    return (_a.v == _b.v);
+    return (_a.m_v == _b.m_v);
 }
 
 constexpr
@@ -190,7 +190,7 @@ bool operator==(
     const DZ5& _b
 )
 {
-    return (_a.v == _b.v);
+    return (_a.m_v == _b.m_v);
 }
 
 // is_modular
@@ -216,7 +216,7 @@ struct is_modular<DZ5> : std::true_type
 // on the marker rather than on the presence of combine.
 struct DSgNoMarker
 {
-    int v;
+    int m_v;
 };
 
 // - generic helper -------------------------------------------------------
@@ -413,7 +413,7 @@ struct semigroup_traits<testing::DSgString, void>
         const testing::DSgString& _b
     )
     {
-        return testing::DSgString{ _a.s + _b.s };
+        return testing::DSgString{ _a.m_s + _b.m_s };
     }
 };
 
@@ -429,7 +429,7 @@ struct semigroup_traits<testing::DSgSum, void>
         const testing::DSgSum& _b
     )
     {
-        return testing::DSgSum{ _a.v + _b.v };
+        return testing::DSgSum{ _a.m_v + _b.m_v };
     }
 };
 
@@ -445,7 +445,7 @@ struct semigroup_traits<testing::DSgMax, void>
         const testing::DSgMax& _b
     )
     {
-        return testing::DSgMax{ (_a.v > _b.v) ? _a.v : _b.v };
+        return testing::DSgMax{ (_a.m_v > _b.m_v) ? _a.m_v : _b.m_v };
     }
 };
 
@@ -482,7 +482,7 @@ struct semigroup_traits<
         const _Type& _b
     )
     {
-        return _Type{ (_a.v + _b.v) % _Type::modulus };
+        return _Type{ (_a.m_v + _b.m_v) % _Type::modulus };
     }
 };
 

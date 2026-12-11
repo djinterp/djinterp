@@ -33,11 +33,11 @@
 *   using namespace djinterp;
 *   auto total = mconcat(std::vector<sum<int> >{
 *                    sum<int>(1), sum<int>(2),
-*                    sum<int>(3) }).value;                    // 6
+*                    sum<int>(3) }).m_value;                    // 6
 *
 *   // fold any Foldable through a monoid:
 *   maybe<int> m = just(5);
-*   int s = fold_monoid(m, [](int x){ return sum<int>(x); }).value;  // 5
+*   int s = fold_monoid(m, [](int x){ return sum<int>(x); }).m_value;  // 5
 *
 *   std::string j = mconcat(std::vector<std::string>{ "a", "b", "c" });       // "abc"
 *
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/functional/monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -110,18 +110,18 @@ NS_DJINTERP
 template<typename Type>
 struct DSum
 {
-    Type value;
+    Type m_value;
 
     D_CONSTEXPR
     DSum()
-        : value(Type())
+        : m_value(Type())
     {}
 
     D_CONSTEXPR
     explicit DSum(
         Type _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -135,18 +135,18 @@ using sum = DSum<Type>;
 template<typename Type>
 struct DProduct
 {
-    Type value;
+    Type m_value;
 
     D_CONSTEXPR
     DProduct()
-        : value(Type(1))
+        : m_value(Type(1))
     {}
 
     D_CONSTEXPR
     explicit DProduct(
         Type _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -159,18 +159,18 @@ using product = DProduct<Type>;
 // identity true.
 struct DAll
 {
-    bool value;
+    bool m_value;
 
     D_CONSTEXPR
     DAll()
-        : value(true)
+        : m_value(true)
     {}
 
     D_CONSTEXPR
     explicit DAll(
         bool _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -182,18 +182,18 @@ using all = DAll;
 // identity false.
 struct DAny
 {
-    bool value;
+    bool m_value;
 
     D_CONSTEXPR
     DAny()
-        : value(false)
+        : m_value(false)
     {}
 
     D_CONSTEXPR
     explicit DAny(
         bool _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -207,13 +207,13 @@ using any = DAny;
 template<typename Type>
 struct DMin
 {
-    Type value;
+    Type m_value;
 
     D_CONSTEXPR
     explicit DMin(
         Type _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -228,13 +228,13 @@ using min = DMin<Type>;
 template<typename Type>
 struct DMax
 {
-    Type value;
+    Type m_value;
 
     D_CONSTEXPR
     explicit DMax(
         Type _value
     )
-        : value(_value)
+        : m_value(_value)
     {}
 };
 
@@ -271,19 +271,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename monoid_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal
@@ -407,7 +407,7 @@ struct semigroup_traits<DSum<Type>, void>
         const DSum<Type>& _b
     )
     {
-        return DSum<Type>(_a.value + _b.value);
+        return DSum<Type>(_a.m_value + _b.m_value);
     }
 };
 
@@ -436,7 +436,7 @@ struct semigroup_traits<DProduct<Type>, void>
         const DProduct<Type>& _b
     )
     {
-        return DProduct<Type>(_a.value * _b.value);
+        return DProduct<Type>(_a.m_value * _b.m_value);
     }
 };
 
@@ -465,7 +465,7 @@ struct semigroup_traits<DAll, void>
         const DAll& _b
     )
     {
-        return DAll(_a.value && _b.value);
+        return DAll(_a.m_value && _b.m_value);
     }
 };
 
@@ -494,7 +494,7 @@ struct semigroup_traits<DAny, void>
         const DAny& _b
     )
     {
-        return DAny(_a.value || _b.value);
+        return DAny(_a.m_value || _b.m_value);
     }
 };
 
@@ -523,7 +523,7 @@ struct semigroup_traits<DMin<Type>, void>
         const DMin<Type>& _b
     )
     {
-        return (_b.value < _a.value) ? _b : _a;
+        return (_b.m_value < _a.m_value) ? _b : _a;
     }
 };
 
@@ -552,7 +552,7 @@ struct semigroup_traits<DMax<Type>, void>
         const DMax<Type>& _b
     )
     {
-        return (_a.value < _b.value) ? _b : _a;
+        return (_a.m_value < _b.m_value) ? _b : _a;
     }
 };
 
@@ -582,7 +582,7 @@ struct monoid_traits<DMax<Type>, void>
 // be supplied explicitly because it cannot be deduced (the dual of how
 // monad_unit / pure take their type explicitly).
 //
-//   Example: mempty<sum<int>>().value -> 0
+//   Example: mempty<sum<int>>().m_value -> 0
 template<typename Monoid>
 D_NODISCARD
 D_CONSTEXPR
@@ -618,7 +618,7 @@ NS_END  // internal
 // themselves a monoid, into a single value - folding from mempty with
 // mappend. The empty foldable yields mempty.
 //
-//   Example: mconcat(vector<sum<int>>{1,2,3}).value -> 6
+//   Example: mconcat(vector<sum<int>>{1,2,3}).m_value -> 6
 template<typename Foldable>
 D_NODISCARD
 D_CONSTEXPR

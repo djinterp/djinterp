@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/read_only_container_tests_adaptivity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "read_only_container_tests.hpp"
@@ -262,18 +262,18 @@ bool tests_read_only_detection_battery_is_sound()
     // yet it has the full observation surface
     const ro_caps arr = ro_probe<std::array<int, 3> >();
 
-    D_RO_CHECK(arr.size);
-    D_RO_CHECK(arr.subscript);
-    D_RO_CHECK(arr.data);
+    D_RO_CHECK(arr.m_size);
+    D_RO_CHECK(arr.m_subscript);
+    D_RO_CHECK(arr.m_data);
 
     // the roll-ups agree with the individual detectors
     const ro_caps vec = ro_probe<std::vector<int> >();
 
     D_RO_CHECK(ro_any_mutator(vec) ==
-               (vec.push_back || vec.push_front || vec.emplace_back ||
-                vec.pop_back  || vec.pop_front  || vec.clear        ||
-                vec.resize    || vec.reserve    || vec.insert       ||
-                vec.erase));
+               (vec.m_push_back || vec.m_push_front || vec.m_emplace_back ||
+                vec.m_pop_back  || vec.m_pop_front  || vec.m_clear        ||
+                vec.m_resize    || vec.m_reserve    || vec.m_insert       ||
+                vec.m_erase));
     D_RO_CHECK(ro_observers_match(vec, vec));
     D_RO_CHECK(!ro_observers_match(vec, ro_probe<std::list<int> >()));
 

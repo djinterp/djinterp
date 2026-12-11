@@ -73,7 +73,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_VISITOR_TESTS_
@@ -206,21 +206,21 @@ class shape_counter : public DConcreteVisitor<std::string,
                                               classic_tri>
 {
 public:
-    int circles;
-    int rects;
-    int tris;
+    int m_circles;
+    int m_rects;
+    int m_tris;
 
     shape_counter()
-        : circles(0)
-        , rects(0)
-        , tris(0)
+        : m_circles(0)
+        , m_rects(0)
+        , m_tris(0)
     {}
 
     std::string visit(
         classic_circle&
     )
     {
-        ++circles;
+        ++m_circles;
         return "c";
     }
 
@@ -228,7 +228,7 @@ public:
         classic_rect&
     )
     {
-        ++rects;
+        ++m_rects;
         return "r";
     }
 
@@ -236,7 +236,7 @@ public:
         classic_tri&
     )
     {
-        ++tris;
+        ++m_tris;
         return "t";
     }
 };
@@ -277,10 +277,10 @@ public:
 class dot : public dot_base
 {
 public:
-    int hits;
+    int m_hits;
 
     dot()
-        : hits(0)
+        : m_hits(0)
     {}
 
     D_VISITABLE(void)
@@ -291,18 +291,18 @@ public:
 class dot_counter : public DConcreteVisitor<void, dot>
 {
 public:
-    int count;
+    int m_count;
 
     dot_counter()
-        : count(0)
+        : m_count(0)
     {}
 
     void visit(
         dot& _d
     )
     {
-        ++count;
-        ++_d.hits;
+        ++m_count;
+        ++_d.m_hits;
     }
 };
 
@@ -322,10 +322,10 @@ class acyclic_tri;
 class acyclic_circle : public DAcyclicVisitable<>
 {
 public:
-    int seen;
+    int m_seen;
 
     acyclic_circle()
-        : seen(0)
+        : m_seen(0)
     {}
 
     D_ACYCLIC_VISITABLE(acyclic_circle, void)
@@ -334,10 +334,10 @@ public:
 class acyclic_rect : public DAcyclicVisitable<>
 {
 public:
-    int seen;
+    int m_seen;
 
     acyclic_rect()
-        : seen(0)
+        : m_seen(0)
     {}
 
     D_ACYCLIC_VISITABLE(acyclic_rect, void)
@@ -346,10 +346,10 @@ public:
 class acyclic_tri : public DAcyclicVisitable<>
 {
 public:
-    int seen;
+    int m_seen;
 
     acyclic_tri()
-        : seen(0)
+        : m_seen(0)
     {}
 
     D_ACYCLIC_VISITABLE(acyclic_tri, void)
@@ -365,28 +365,28 @@ class round_visitor : public DAcyclicVisitor,
                       public DVisitorOf<acyclic_rect>
 {
 public:
-    int circles;
-    int rects;
+    int m_circles;
+    int m_rects;
 
     round_visitor()
-        : circles(0)
-        , rects(0)
+        : m_circles(0)
+        , m_rects(0)
     {}
 
     void visit(
         acyclic_circle& _e
     )
     {
-        ++circles;
-        ++_e.seen;
+        ++m_circles;
+        ++_e.m_seen;
     }
 
     void visit(
         acyclic_rect& _e
     )
     {
-        ++rects;
-        ++_e.seen;
+        ++m_rects;
+        ++_e.m_seen;
     }
 };
 
@@ -434,30 +434,30 @@ public:
 class static_circle : public DStaticVisitable<static_circle>
 {
 public:
-    int id;
+    int m_id;
 
     static_circle()
-        : id(1)
+        : m_id(1)
     {}
 };
 
 class static_rect : public DStaticVisitable<static_rect>
 {
 public:
-    int id;
+    int m_id;
 
     static_rect()
-        : id(2)
+        : m_id(2)
     {}
 };
 
 class static_tri : public DStaticVisitable<static_tri>
 {
 public:
-    int id;
+    int m_id;
 
     static_tri()
-        : id(3)
+        : m_id(3)
     {}
 };
 
@@ -530,14 +530,14 @@ public:
         static_circle& _e
     )
     {
-        return _e.id * 10;
+        return _e.m_id * 10;
     }
 
     int visit(
         static_rect& _e
     )
     {
-        return _e.id * 10;
+        return _e.m_id * 10;
     }
 };
 

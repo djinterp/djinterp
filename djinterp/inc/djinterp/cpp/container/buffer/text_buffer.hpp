@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -621,7 +621,7 @@ public:
         }
 
         return std::string(
-            content_begin_(), this->size());
+            m_content_begin(), this->size());
     }
 
     // stream_to
@@ -640,7 +640,7 @@ public:
         std::size_t n =
             std::min(this->size(), _cap);
 
-        std::memcpy(_buf, content_begin_(), n);
+        std::memcpy(_buf, m_content_begin(), n);
 
         return n;
     }
@@ -672,7 +672,7 @@ public:
             return "";
         }
 
-        return content_begin_();
+        return m_content_begin();
     }
 
     // str
@@ -690,7 +690,7 @@ public:
     std::string_view view() const noexcept
     {
         return std::string_view(
-            content_begin_(), this->size());
+            m_content_begin(), this->size());
     }
 #endif  // C++17
 
@@ -716,7 +716,7 @@ public:
         }
 
         return std::string(
-            content_begin_() + _pos, _len);
+            m_content_begin() + _pos, _len);
     }
 
     // line_count
@@ -724,7 +724,7 @@ public:
     // region.
     size_type line_count() const noexcept
     {
-        const char* p   = content_begin_();
+        const char* p   = m_content_begin();
         size_type   sz  = this->size();
         size_type   cnt = 0;
 
@@ -755,7 +755,7 @@ public:
 
     iterator begin() noexcept
     {
-        return content_begin_mut_();
+        return m_content_begin_mut();
     }
 
     iterator end() noexcept
@@ -767,7 +767,7 @@ public:
 
     const_iterator begin() const noexcept
     {
-        return content_begin_();
+        return m_content_begin();
     }
 
     const_iterator end() const noexcept
@@ -825,43 +825,43 @@ public:
 
     reference operator[](size_type _pos) noexcept
     {
-        return content_begin_mut_()[_pos];
+        return m_content_begin_mut()[_pos];
     }
 
     const_reference
     operator[](size_type _pos) const noexcept
     {
-        return content_begin_()[_pos];
+        return m_content_begin()[_pos];
     }
 
     reference at(size_type _pos)
     {
         if (_pos >= this->size())
         {
-            out_of_range_("text_buffer::at: index out of range");
+            m_out_of_range("text_buffer::at: index out of range");
         }
 
-        return content_begin_mut_()[_pos];
+        return m_content_begin_mut()[_pos];
     }
 
     const_reference at(size_type _pos) const
     {
         if (_pos >= this->size())
         {
-            out_of_range_("text_buffer::at: index out of range");
+            m_out_of_range("text_buffer::at: index out of range");
         }
 
-        return content_begin_()[_pos];
+        return m_content_begin()[_pos];
     }
 
     reference front() noexcept
     {
-        return *content_begin_mut_();
+        return *m_content_begin_mut();
     }
 
     const_reference front() const noexcept
     {
-        return *content_begin_();
+        return *m_content_begin();
     }
 
     reference back() noexcept
@@ -879,12 +879,12 @@ public:
 
     const char* data() const noexcept
     {
-        return content_begin_();
+        return m_content_begin();
     }
 
     char* data() noexcept
     {
-        return content_begin_mut_();
+        return m_content_begin_mut();
     }
 
     size_type capacity() const noexcept
@@ -973,7 +973,7 @@ private:
     //   write_only: m_data
     //   dual: m_data + read_pos
 
-    const char* content_begin_() const noexcept
+    const char* m_content_begin() const noexcept
     {
         if (!m_data)
         {
@@ -982,7 +982,7 @@ private:
 
         if constexpr (CursorPolicy::has_read_cursor)
         {
-            return m_data + this->m_cursors.read_pos;
+            return m_data + this->m_cursors.m_read_pos;
         }
         else
         {
@@ -990,7 +990,7 @@ private:
         }
     }
 
-    char* content_begin_mut_() noexcept
+    char* m_content_begin_mut() noexcept
     {
         if (!m_data)
         {
@@ -999,7 +999,7 @@ private:
 
         if constexpr (CursorPolicy::has_read_cursor)
         {
-            return m_data + this->m_cursors.read_pos;
+            return m_data + this->m_cursors.m_read_pos;
         }
         else
         {
@@ -1013,12 +1013,12 @@ private:
     // rejects a throw without exceptions even in a template no one
     // instantiates (decision 136 of the register).
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-    [[noreturn]] static void out_of_range_(const char* _what)
+    [[noreturn]] static void m_out_of_range(const char* _what)
     {
         throw std::out_of_range(_what);
     }
 #else
-    [[noreturn]] static void out_of_range_(const char*)
+    [[noreturn]] static void m_out_of_range(const char*)
     {
         std::abort();
     }
@@ -1090,7 +1090,7 @@ private:
     // raw_capacity
     //   returns the true allocation size (including the reserved null
     // terminator byte). Used internally; capacity() reports the usable size.
-    size_type raw_capacity() const noexcept
+    size_type m_raw_capacity() const noexcept
     {
         return m_capacity;
     }

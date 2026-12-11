@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_functor.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_functor.cpp
 //   Section III - functor_traits specialisations, functor_map, the functor
@@ -150,18 +150,18 @@ bool tests_functor_map_poly_var()
     DPolyVar<int> v(5);
     auto r = functor_map(v, [](int _x){ return _x * 2; });
     ok = ok && (std::is_same<decltype(r), DPolyVar<int> >::value);
-    ok = ok && (r.content == 10);
+    ok = ok && (r.m_content == 10);
 
     // type-changing map.
     auto r2 = functor_map(DPolyVar<int>(3),
                           [](int _x){ return static_cast<double>(_x) + 0.5; });
     ok = ok && (std::is_same<decltype(r2), DPolyVar<double> >::value);
-    ok = ok && close_enough(r2.content, 3.5);
+    ok = ok && close_enough(r2.m_content, 3.5);
 
     // trait map == free function.
     auto r3 = functor_traits<DPolyVar<int> >::map(
         DPolyVar<int>(4), [](int _x){ return _x + 1; });
-    ok = ok && (r3.content == 5);
+    ok = ok && (r3.m_content == 5);
 
     return ok;
 }
@@ -213,7 +213,7 @@ bool tests_functor_map_poly_const()
                              return static_cast<double>(_x);
                          });
     ok = ok && (std::is_same<decltype(r), DPolyConst<char, double> >::value);
-    ok = ok && (r.content == 'a');
+    ok = ok && (r.m_content == 'a');
     ok = ok && (called == false);
 
     return ok;
@@ -240,14 +240,14 @@ bool tests_functor_map_poly_sum()
     sum_t sl = sum_t::inj_left(arm_l(5));
     auto rl = functor_map(sl, [](int _x){ return static_cast<double>(_x); });
     ok = ok && (std::is_same<decltype(rl), out_t>::value);
-    ok = ok && (rl.is_left == true);
-    ok = ok && close_enough(rl.left.content, 5.0);
+    ok = ok && (rl.m_is_left == true);
+    ok = ok && close_enough(rl.m_left.m_content, 5.0);
 
     // right-active (constant arm's payload preserved).
     sum_t sr = sum_t::inj_right(arm_r('q'));
     auto rr = functor_map(sr, [](int _x){ return static_cast<double>(_x); });
-    ok = ok && (rr.is_left == false);
-    ok = ok && (rr.right.content == 'q');
+    ok = ok && (rr.m_is_left == false);
+    ok = ok && (rr.m_right.m_content == 'q');
 
     return ok;
 }
@@ -272,8 +272,8 @@ bool tests_functor_map_poly_product()
     prod_t p(comp_a(4), comp_b('m'));
     auto r = functor_map(p, [](int _x){ return static_cast<double>(_x); });
     ok = ok && (std::is_same<decltype(r), out_t>::value);
-    ok = ok && close_enough(r.first.content, 4.0);
-    ok = ok && (r.second.content == 'm');
+    ok = ok && close_enough(r.m_first.m_content, 4.0);
+    ok = ok && (r.m_second.m_content == 'm');
 
     return ok;
 }
@@ -291,23 +291,23 @@ bool tests_functor_law_identity()
     // poly_var.
     auto rv = functor_map(DPolyVar<int>(7), [](int _x){ return _x; });
     ok = ok && (std::is_same<decltype(rv), DPolyVar<int> >::value);
-    ok = ok && (rv.content == 7);
+    ok = ok && (rv.m_content == 7);
 
     // poly_const (payload preserved, X unchanged).
     auto rc = functor_map(DPolyConst<char, int>('a'), [](int _x){ return _x; });
-    ok = ok && (rc.content == 'a');
+    ok = ok && (rc.m_content == 'a');
 
     // poly_sum.
     typedef DPolySum<DPolyVar<int>, DPolyUnit<int> > sum_t;
     sum_t s = sum_t::inj_left(DPolyVar<int>(3));
     auto rs = functor_map(s, [](int _x){ return _x; });
-    ok = ok && (rs.is_left && (rs.left.content == 3));
+    ok = ok && (rs.m_is_left && (rs.m_left.m_content == 3));
 
     // poly_product.
     DPolyProduct<DPolyVar<int>, DPolyVar<int> > p(
         DPolyVar<int>(1), DPolyVar<int>(2));
     auto rp = functor_map(p, [](int _x){ return _x; });
-    ok = ok && ((rp.first.content == 1) && (rp.second.content == 2));
+    ok = ok && ((rp.m_first.m_content == 1) && (rp.m_second.m_content == 2));
 
     return ok;
 }
@@ -329,17 +329,17 @@ bool tests_functor_law_composition()
     DPolyVar<int> v(5);
     auto lhs = functor_map(v, [f, g](int _x){ return g(f(_x)); });
     auto rhs = functor_map(functor_map(v, f), g);
-    ok = ok && (lhs.content == rhs.content);
-    ok = ok && (lhs.content == 12);
+    ok = ok && (lhs.m_content == rhs.m_content);
+    ok = ok && (lhs.m_content == 12);
 
     // poly_product.
     DPolyProduct<DPolyVar<int>, DPolyVar<int> > p(
         DPolyVar<int>(3), DPolyVar<int>(4));
     auto plhs = functor_map(p, [f, g](int _x){ return g(f(_x)); });
     auto prhs = functor_map(functor_map(p, f), g);
-    ok = ok && (plhs.first.content  == prhs.first.content);
-    ok = ok && (plhs.second.content == prhs.second.content);
-    ok = ok && (plhs.first.content  == (3 + 1) * 2);
+    ok = ok && (plhs.m_first.m_content  == prhs.m_first.m_content);
+    ok = ok && (plhs.m_second.m_content == prhs.m_second.m_content);
+    ok = ok && (plhs.m_first.m_content  == (3 + 1) * 2);
 
     return ok;
 }
@@ -369,7 +369,7 @@ bool tests_functor_cata_integration()
     // the depth algebra phi : nat_f<int> -> int.
     auto depth = [](const nat_f<int>& _layer) -> int
     {
-        return _layer.is_left ? 0 : (1 + _layer.right.content);
+        return _layer.m_is_left ? 0 : (1 + _layer.m_right.m_content);
     };
 
     ok = ok && (cata<int, Nat>(depth, zero)  == 0);

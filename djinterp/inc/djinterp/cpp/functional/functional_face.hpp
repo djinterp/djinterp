@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/functional/functional_face.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_FUNCTIONAL_FACE_HPP
@@ -93,9 +93,9 @@ namespace face
 class DReducer
 {
 public:
-    DReducer() : core_(d_reducer_make(nullptr, nullptr)) {}
+    DReducer() : m_core(d_reducer_make(nullptr, nullptr)) {}
 
-    explicit DReducer(const dj_reducer& _core) : core_(_core) {}
+    explicit DReducer(const dj_reducer& _core) : m_core(_core) {}
 
     static
     DReducer from_fold(
@@ -121,7 +121,7 @@ public:
         return DReducer(d_reducer_from_quantifier(&_quantifier));
     }
 
-    bool is_valid() const { return d_reducer_is_valid(&core_); }
+    bool is_valid() const { return d_reducer_is_valid(&m_core); }
 
     std::size_t drive(
         dj_reducing_state& _state,
@@ -130,15 +130,15 @@ public:
         std::size_t        _element_size
     ) const
     {
-        return d_reducer_drive_array(&core_, &_state, _elements,
+        return d_reducer_drive_array(&m_core, &_state, _elements,
                                      _count, _element_size);
     }
 
-    const dj_reducer& core() const { return core_; }
-    dj_reducer&       core()       { return core_; }
+    const dj_reducer& core() const { return m_core; }
+    dj_reducer&       core()       { return m_core; }
 
 private:
-    dj_reducer core_;
+    dj_reducer m_core;
 };
 
 // old name, until 0.9.0-rc.1
@@ -151,7 +151,7 @@ using reducer = DReducer;
 class DSemigroup
 {
 public:
-    explicit DSemigroup(const dj_semigroup& _core) : core_(_core) {}
+    explicit DSemigroup(const dj_semigroup& _core) : m_core(_core) {}
 
     static
     DSemigroup first(
@@ -169,7 +169,7 @@ public:
         return DSemigroup(d_semigroup_last(_width));
     }
 
-    bool is_valid() const { return d_semigroup_is_valid(&core_); }
+    bool is_valid() const { return d_semigroup_is_valid(&m_core); }
 
     bool mappend(
         void*       _result,
@@ -177,7 +177,7 @@ public:
         const void* _right
     ) const
     {
-        return d_mappend(&core_, _result, _left, _right);
+        return d_mappend(&m_core, _result, _left, _right);
     }
 
     bool reduce(
@@ -186,18 +186,18 @@ public:
         void*       _accumulator
     ) const
     {
-        return d_semigroup_reduce(&core_, _elements, _count, _accumulator);
+        return d_semigroup_reduce(&m_core, _elements, _count, _accumulator);
     }
 
     DReducer as_reducer() const
     {
-        return DReducer(d_semigroup_reducer(&core_));
+        return DReducer(d_semigroup_reducer(&m_core));
     }
 
-    const dj_semigroup& core() const { return core_; }
+    const dj_semigroup& core() const { return m_core; }
 
 private:
-    dj_semigroup core_;
+    dj_semigroup m_core;
 };
 
 // old name, until 0.9.0-rc.1
@@ -209,7 +209,7 @@ using semigroup = DSemigroup;
 class DMonoid
 {
 public:
-    explicit DMonoid(const dj_monoid& _core) : core_(_core) {}
+    explicit DMonoid(const dj_monoid& _core) : m_core(_core) {}
 
     static DMonoid sum_intmax()     { return DMonoid(d_monoid_sum_intmax()); }
     static DMonoid product_intmax() { return DMonoid(d_monoid_product_intmax()); }
@@ -219,9 +219,9 @@ public:
     static DMonoid all_of()         { return DMonoid(d_monoid_all()); }
     static DMonoid any_of()         { return DMonoid(d_monoid_any()); }
 
-    bool is_valid() const { return d_monoid_is_valid(&core_); }
+    bool is_valid() const { return d_monoid_is_valid(&m_core); }
 
-    bool mempty(void* _out) const { return d_mempty(&core_, _out); }
+    bool mempty(void* _out) const { return d_mempty(&m_core, _out); }
 
     bool mconcat(
         const void* _elements,
@@ -229,20 +229,20 @@ public:
         void*       _out
     ) const
     {
-        return d_mconcat(&core_, _elements, _count, _out);
+        return d_mconcat(&m_core, _elements, _count, _out);
     }
 
     DSemigroup forget() const
     {
-        return DSemigroup(*d_monoid_semigroup(&core_));
+        return DSemigroup(*d_monoid_semigroup(&m_core));
     }
 
-    DReducer as_reducer() const { return DReducer(d_monoid_reducer(&core_)); }
+    DReducer as_reducer() const { return DReducer(d_monoid_reducer(&m_core)); }
 
-    const dj_monoid& core() const { return core_; }
+    const dj_monoid& core() const { return m_core; }
 
 private:
-    dj_monoid core_;
+    dj_monoid m_core;
 };
 
 // old name, until 0.9.0-rc.1
@@ -254,20 +254,20 @@ using monoid = DMonoid;
 class DProducer
 {
 public:
-    DProducer() : core_(d_producer_empty(0)) {}
+    DProducer() : m_core(d_producer_empty(0)) {}
 
-    explicit DProducer(const dj_producer& _core) : core_(_core) {}
+    explicit DProducer(const dj_producer& _core) : m_core(_core) {}
 
-    bool is_valid() const { return d_producer_is_valid(&core_); }
+    bool is_valid() const { return d_producer_is_valid(&m_core); }
 
-    bool next(void* _out) { return core_.next(core_.state, _out); }
+    bool next(void* _out) { return m_core.next(m_core.state, _out); }
 
     std::size_t collect(
         void*       _out_array,
         std::size_t _capacity
     )
     {
-        return d_producer_collect(&core_, _out_array, _capacity);
+        return d_producer_collect(&m_core, _out_array, _capacity);
     }
 
     std::size_t drive(
@@ -276,14 +276,14 @@ public:
         void*              _scratch
     )
     {
-        return d_producer_drive(&core_, &_reducer.core(), &_state, _scratch);
+        return d_producer_drive(&m_core, &_reducer.core(), &_state, _scratch);
     }
 
-    const dj_producer& core() const { return core_; }
-    dj_producer&       core()       { return core_; }
+    const dj_producer& core() const { return m_core; }
+    dj_producer&       core()       { return m_core; }
 
 private:
-    dj_producer core_;
+    dj_producer m_core;
 };
 
 // old name, until 0.9.0-rc.1
@@ -301,22 +301,22 @@ template<typename T>
 class DMaybe
 {
 public:
-    DMaybe() { view_ = make_view(); d_maybe_nothing(&view_); }
+    DMaybe() { m_view = m_make_view(); d_maybe_nothing(&m_view); }
 
     explicit
     DMaybe(
         const T& _value
     )
     {
-        view_ = make_view();
-        d_maybe_just(&view_, &_value);
+        m_view = m_make_view();
+        d_maybe_just(&m_view, &_value);
     }
 
-    bool is_just()    const { return d_maybe_is_just(&view_); }
-    bool is_nothing() const { return d_maybe_is_nothing(&view_); }
+    bool is_just()    const { return d_maybe_is_just(&m_view); }
+    bool is_nothing() const { return d_maybe_is_nothing(&m_view); }
 
-    bool set(const T& _value) { return d_maybe_just(&view_, &_value); }
-    bool clear()              { return d_maybe_nothing(&view_); }
+    bool set(const T& _value) { return d_maybe_just(&m_view, &_value); }
+    bool clear()              { return d_maybe_nothing(&m_view); }
 
     T value_or(
         const T& _fallback
@@ -324,7 +324,7 @@ public:
     {
         T out;
 
-        d_maybe_value_or(&view_, &out, &_fallback);
+        d_maybe_value_or(&m_view, &out, &_fallback);
 
         return out;
     }
@@ -336,7 +336,7 @@ public:
         void*          _context = 0
     )
     {
-        return d_maybe_map(&view_, &_out.view(), _transform, _context);
+        return d_maybe_map(&m_view, &_out.view(), _transform, _context);
     }
 
     template<typename U>
@@ -346,7 +346,7 @@ public:
         void*      _context = 0
     )
     {
-        return d_maybe_bind(&view_, &_out.view(), _arrow, _context);
+        return d_maybe_bind(&m_view, &_out.view(), _arrow, _context);
     }
 
     bool alt(
@@ -354,7 +354,7 @@ public:
         DMaybe<T>&       _out
     ) const
     {
-        return d_maybe_alt(&view_, &_second.view(), &_out.view());
+        return d_maybe_alt(&m_view, &_second.view(), &_out.view());
     }
 
     std::size_t drive(
@@ -362,11 +362,11 @@ public:
         dj_reducing_state& _state
     ) const
     {
-        return d_maybe_drive(&view_, &_reducer.core(), &_state);
+        return d_maybe_drive(&m_view, &_reducer.core(), &_state);
     }
 
-    dj_maybe&       view()       { return view_; }
-    const dj_maybe& view() const { return const_cast<dj_maybe&>(view_); }
+    dj_maybe&       view()       { return m_view; }
+    const dj_maybe& view() const { return const_cast<dj_maybe&>(m_view); }
 
     // the cell: THE layout, from the shared macro, not restated here
     struct cell
@@ -374,18 +374,18 @@ public:
         D_MAYBE_FIELDS(T)
     };
 
-    const cell& storage() const { return cell_; }
+    const cell& storage() const { return m_cell; }
 
 private:
-    dj_maybe make_view()
+    dj_maybe m_make_view()
     {
-        return d_maybe_view(&cell_.has_value,
-                            &cell_.value,
-                            sizeof(cell_.value));
+        return d_maybe_view(&m_cell.has_value,
+                            &m_cell.value,
+                            sizeof(m_cell.value));
     }
 
-    cell    cell_;
-    dj_maybe view_;
+    cell    m_cell;
+    dj_maybe m_view;
 };
 
 // old name, until 0.9.0-rc.1
@@ -398,13 +398,13 @@ template<typename T, typename E>
 class DResult
 {
 public:
-    DResult() { view_ = make_view(); }
+    DResult() { m_view = m_make_view(); }
 
-    bool is_ok()  const { return d_result_is_ok(&view_); }
-    bool is_err() const { return d_result_is_err(&view_); }
+    bool is_ok()  const { return d_result_is_ok(&m_view); }
+    bool is_err() const { return d_result_is_err(&m_view); }
 
-    bool set_ok(const T& _value)  { return d_result_ok(&view_, &_value); }
-    bool set_err(const E& _error) { return d_result_err(&view_, &_error); }
+    bool set_ok(const T& _value)  { return d_result_ok(&m_view, &_value); }
+    bool set_err(const E& _error) { return d_result_err(&m_view, &_error); }
 
     T value_or(
         const T& _fallback
@@ -412,12 +412,12 @@ public:
     {
         T out;
 
-        d_result_value_or(&view_, &out, &_fallback);
+        d_result_value_or(&m_view, &out, &_fallback);
 
         return out;
     }
 
-    bool error(E& _out) const { return d_result_error(&view_, &_out); }
+    bool error(E& _out) const { return d_result_error(&m_view, &_out); }
 
     template<typename U>
     bool map(
@@ -426,14 +426,14 @@ public:
         void*          _ctx = 0
     )
     {
-        return d_result_map(&view_, &_out.view(), _transform, _ctx);
+        return d_result_map(&m_view, &_out.view(), _transform, _ctx);
     }
 
     bool to_maybe(
         DMaybe<T>& _out
     ) const
     {
-        return d_result_to_maybe(&view_, &_out.view());
+        return d_result_to_maybe(&m_view, &_out.view());
     }
 
     std::size_t drive(
@@ -441,11 +441,11 @@ public:
         dj_reducing_state& _state
     ) const
     {
-        return d_result_drive(&view_, &_reducer.core(), &_state);
+        return d_result_drive(&m_view, &_reducer.core(), &_state);
     }
 
-    dj_result&       view()       { return view_; }
-    const dj_result& view() const { return const_cast<dj_result&>(view_); }
+    dj_result&       view()       { return m_view; }
+    const dj_result& view() const { return const_cast<dj_result&>(m_view); }
 
     // the cell: THE layout, from the shared macro, not restated here
     struct cell
@@ -453,19 +453,19 @@ public:
         D_RESULT_FIELDS(T, E)
     };
 
-    const cell& storage() const { return cell_; }
+    const cell& storage() const { return m_cell; }
 
 private:
-    dj_result make_view()
+    dj_result m_make_view()
     {
-        return d_result_view(&cell_.is_ok,
-                             &cell_.payload,
-                             sizeof(cell_.payload.value),
-                             sizeof(cell_.payload.error));
+        return d_result_view(&m_cell.is_ok,
+                             &m_cell.payload,
+                             sizeof(m_cell.payload.value),
+                             sizeof(m_cell.payload.error));
     }
 
-    cell     cell_;
-    dj_result view_;
+    cell     m_cell;
+    dj_result m_view;
 };
 
 // old name, until 0.9.0-rc.1

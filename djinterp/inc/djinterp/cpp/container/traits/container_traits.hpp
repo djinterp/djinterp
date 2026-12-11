@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -333,7 +333,7 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto test(int)
+        static constexpr auto m_test(int)
             -> std::bool_constant<(static_cast<void>(U{}.size()), true)>
         {
             return {};
@@ -341,7 +341,7 @@ NS_INTERNAL
 
         template<typename>
         static constexpr
-        std::false_type test(
+        std::false_type m_test(
             ...
         )
         {
@@ -350,7 +350,7 @@ NS_INTERNAL
 
     public:
         static constexpr bool value =
-            decltype(test<Type>(0))::value;
+            decltype(m_test<Type>(0))::value;
     };
 
     template<typename Type,
@@ -365,7 +365,7 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto test(int)
+        static constexpr auto m_test(int)
             -> std::bool_constant<
                    (static_cast<void>(U{}.max_size()), true)>
         {
@@ -374,7 +374,7 @@ NS_INTERNAL
 
         template<typename>
         static constexpr
-        std::false_type test(
+        std::false_type m_test(
             ...
         )
         {
@@ -383,7 +383,7 @@ NS_INTERNAL
 
     public:
         static constexpr bool value =
-            decltype(test<Type>(0))::value;
+            decltype(m_test<Type>(0))::value;
     };
 
     template<typename Type,
@@ -400,7 +400,7 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static constexpr auto test(int)
+        static constexpr auto m_test(int)
             -> std::bool_constant<
                    (U{}.min_size(), true)>
         {
@@ -409,7 +409,7 @@ NS_INTERNAL
 
         template<typename>
         static constexpr
-        std::false_type test(
+        std::false_type m_test(
             ...
         )
         {
@@ -418,7 +418,7 @@ NS_INTERNAL
 
     public:
         static constexpr bool value =
-            decltype(test<Type>(0))::value;
+            decltype(m_test<Type>(0))::value;
     };
 
     // fixed size: size() == max_size() always

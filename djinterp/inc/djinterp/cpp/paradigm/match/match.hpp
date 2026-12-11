@@ -452,7 +452,7 @@ public:
         const input_type& _in
     ) const
     {
-        capture_map_type caps = m_pattern.extract(_in).captures;
+        capture_map_type caps = m_pattern.extract(_in).m_captures;
 
         return internal::invoke_handler(m_handler,
                                         _in,
@@ -621,8 +621,8 @@ public:
 
         erased_clause clause;
 
-        clause.test = make_test(_pattern);
-        clause.run  = make_run(
+        clause.m_test = m_make_test(_pattern);
+        clause.m_run  = m_make_run(
             std::integral_constant<bool,
                 internal::handler_takes_input_captures<
                     Handler, input_type, caps_type>::value>(),
@@ -679,9 +679,9 @@ public:
 
         erased_clause clause;
 
-        clause.test = make_guarded_test(_pattern,
-                                        _guard);
-        clause.run  = make_run(
+        clause.m_test = m_make_guarded_test(_pattern,
+                                            _guard);
+        clause.m_run  = m_make_run(
             std::integral_constant<bool,
                 internal::handler_takes_input_captures<
                     Handler, input_type, caps_type>::value>(),
@@ -760,9 +760,9 @@ public:
     {
         for (const erased_clause& _c : m_clauses)
         {
-            if (_c.test(_in))
+            if (_c.m_test(_in))
             {
-                return just(_c.run(_in));
+                return just(_c.m_run(_in));
             }
         }
 
@@ -790,9 +790,9 @@ public:
     {
         for (const erased_clause& _c : m_clauses)
         {
-            if (_c.test(_in))
+            if (_c.m_test(_in))
             {
-                return ok<output_type, status_type>(_c.run(_in));
+                return ok<output_type, status_type>(_c.m_run(_in));
             }
         }
 
@@ -850,8 +850,8 @@ private:
     // clause.  test decides applicability; run produces the output.
     struct erased_clause
     {
-        std::function<bool(const input_type&)>        test;
-        std::function<output_type(const input_type&)> run;
+        std::function<bool(const input_type&)>        m_test;
+        std::function<output_type(const input_type&)> m_run;
     };
 
     // make_test
@@ -863,7 +863,7 @@ private:
      */
     template<typename Pattern>
     static std::function<bool(const input_type&)>
-    make_test
+    m_make_test
     (
         const Pattern& _pattern
     )
@@ -886,7 +886,7 @@ private:
     template<typename Pattern,
              typename Guard>
     static std::function<bool(const input_type&)>
-    make_guarded_test
+    m_make_guarded_test
     (
         const Pattern& _pattern,
         const Guard&   _guard
@@ -912,7 +912,7 @@ private:
     template<typename Pattern,
              typename Handler>
     static std::function<output_type(const input_type&)>
-    make_run
+    m_make_run
     (
         std::true_type  /*_capture_aware*/,
         const Pattern& _pattern,
@@ -922,7 +922,7 @@ private:
         return [_pattern, _handler](const input_type& _in) -> output_type
         {
             typename Pattern::capture_map_type caps =
-                _pattern.extract(_in).captures;
+                _pattern.extract(_in).m_captures;
 
             return _handler(_in,
                             caps);
@@ -940,7 +940,7 @@ private:
     template<typename Pattern,
              typename Handler>
     static std::function<output_type(const input_type&)>
-    make_run
+    m_make_run
     (
         std::false_type /*_capture_aware*/,
         const Pattern& /*_pattern*/,

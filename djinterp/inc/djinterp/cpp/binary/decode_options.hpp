@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -463,12 +463,12 @@ decode_leaf(
         internal::decode_integral_leaf_e<E, underlying_type>(_reader);
 
     // the underlying value did not read
-    if (!u.ok)
+    if (!u.m_ok)
     {
         return decode_failure<clean_type>();
     }
 
-    return decode_success(static_cast<clean_type>(u.value));
+    return decode_success(static_cast<clean_type>(u.m_value));
 }
 
 // 2.1.5

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/monad_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "./monad_tests.hpp"
@@ -28,7 +28,7 @@ namespace {
     // guard requires a monad LHS).
     struct DPipedFlag
     {
-        int value;
+        int m_value;
     };
 
     inline
@@ -37,7 +37,7 @@ namespace {
         const DPipedFlag& _rhs
     )
     {
-        return DPipedFlag{ _lhs.value + _rhs.value };
+        return DPipedFlag{ _lhs.m_value + _rhs.m_value };
     }
 
 }  // namespace
@@ -223,7 +223,7 @@ bool monad_tests_pipeline()
             DPipedFlag r = DPipedFlag{ 2 } | DPipedFlag{ 3 };
 
             record_assertion(verdict,
-                (r.value == 5),
+                (r.m_value == 5),
                 "user-defined operator| on a non-monad is unaffected");
         });
 

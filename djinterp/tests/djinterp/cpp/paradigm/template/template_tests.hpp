@@ -412,7 +412,7 @@ struct DDigitGrammar
 // the suite can prove the continuation actually SAW the first result.
 struct DSecondDigit
 {
-    int accumulated;
+    int m_accumulated;
 
     DIntOutcome operator()(
         const carrier& _source
@@ -421,7 +421,7 @@ struct DSecondDigit
         if (!_source.empty() && is_digit(_source[0]))
         {
             return parse_success<err_type>(
-                (accumulated * 10) + static_cast<int>(_source[0] - '0'),
+                (m_accumulated * 10) + static_cast<int>(_source[0] - '0'),
                 _source.substr(1));
         }
 
@@ -438,7 +438,7 @@ struct DFoldContinuation
     ) const
     {
         DSecondDigit next;
-        next.accumulated = _value;
+        next.m_accumulated = _value;
 
         return next;
     }

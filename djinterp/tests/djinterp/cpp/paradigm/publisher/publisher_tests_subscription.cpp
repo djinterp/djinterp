@@ -193,7 +193,8 @@ bool tests_subscription_release()
     ok = ok && (b.subscriber_count("t") == 1);   // the registration lives on
 
     b.publish("t", 7);
-    ok = ok && (log.size() == 1 && log[0].payload == 7);   // and still receives
+    // and still receives
+    ok = ok && (log.size() == 1 && log[0].m_payload == 7);
 
     return ok;
 }

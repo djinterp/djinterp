@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_recursion.cpp
 * link(s):   ch-recursion.tex
 * author(s): djinterp DTest suite                            created: 2026.07.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -99,9 +99,9 @@ bool tests_env_layer_map_holes()
     const ::djinterp::DEnvLayer< int, opt, int > m =
         ::djinterp::functor_map(e, dbl());
 
-    return ( (m.ann == 7) &&
-             m.layer.has &&
-             (m.layer.val == 8) );
+    return ( (m.m_ann == 7) &&
+             m.m_layer.m_has &&
+             (m.m_layer.m_val == 8) );
 }
 
 /*
@@ -118,8 +118,8 @@ bool tests_env_layer_map_empty()
     const ::djinterp::DEnvLayer< int, opt, int > m =
         ::djinterp::functor_map(e, dbl());
 
-    return ( (m.ann == 7) &&
-             (!m.layer.has) );
+    return ( (m.m_ann == 7) &&
+             (!m.m_layer.m_has) );
 }
 
 /*
@@ -136,9 +136,9 @@ bool tests_env_layer_map_type_change()
     const ::djinterp::DEnvLayer< int, opt, std::string > m =
         ::djinterp::functor_map(e, show());
 
-    return ( (m.ann == 7) &&
-             m.layer.has &&
-             (m.layer.val == "4") );
+    return ( (m.m_ann == 7) &&
+             m.m_layer.m_has &&
+             (m.m_layer.m_val == "4") );
 }
 
 /*
@@ -227,9 +227,9 @@ bool tests_project_reads_head_and_children()
     const ::djinterp::DEnvLayer< int, opt, cf_t > peeled =
         ::djinterp::recursive_traits< cf_t >::project(chain);
 
-    return ( (peeled.ann == 3) &&
-             peeled.layer.has &&
-             (peeled.layer.val.head() == 2) );
+    return ( (peeled.m_ann == 3) &&
+             peeled.m_layer.m_has &&
+             (peeled.m_layer.m_val.head() == 2) );
 }
 
 /*
@@ -265,8 +265,8 @@ bool tests_project_leaf()
     const ::djinterp::DEnvLayer< int, opt, cf_t > peeled =
         ::djinterp::recursive_traits< cf_t >::project(leaf);
 
-    return ( (peeled.ann == 5) &&
-             (!peeled.layer.has) );
+    return ( (peeled.m_ann == 5) &&
+             (!peeled.m_layer.m_has) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -379,7 +379,8 @@ bool tests_annotated_cata_matches_raw_cata()
         ::djinterp::cata<int>(
             [](const ::djinterp::DEnvLayer< int, opt, int >& _env) -> int
             {
-                return _env.ann + (_env.layer.has ? _env.layer.val : 0);
+                return _env.m_ann +
+                       (_env.m_layer.m_has ? _env.m_layer.m_val : 0);
             },
             chain);
 

@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -121,8 +121,8 @@ NS_TESTING
 // primary ordering field; `id` is the secondary (tie-break) field.
 struct record
 {
-    int rank;
-    int id;
+    int m_rank;
+    int m_id;
 };
 
 // get_rank
@@ -133,7 +133,7 @@ struct get_rank
         const record& _r
     ) const
     {
-        return _r.rank;
+        return _r.m_rank;
     }
 };
 
@@ -145,7 +145,7 @@ struct get_id
         const record& _r
     ) const
     {
-        return _r.id;
+        return _r.m_id;
     }
 };
 
@@ -157,7 +157,7 @@ int rank_of(
     const record& _r
 )
 {
-    return _r.rank;
+    return _r.m_rank;
 }
 
 // asc_int

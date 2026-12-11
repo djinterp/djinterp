@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  monoid_tests_operations.cpp
 //   Section IV - GENERIC MONOID OPERATIONS (mempty / mconcat / fold_monoid).
@@ -37,13 +37,13 @@ bool tests_mempty()
 {
     bool ok = true;
 
-    ok = ok && (mempty<DSum<int> >().value     == 0);
-    ok = ok && (mempty<DProduct<int> >().value == 1);
-    ok = ok && (mempty<DAll>().value           == true);
-    ok = ok && (mempty<DAny>().value           == false);
-    ok = ok && (mempty<DMin<int> >().value ==
+    ok = ok && (mempty<DSum<int> >().m_value     == 0);
+    ok = ok && (mempty<DProduct<int> >().m_value == 1);
+    ok = ok && (mempty<DAll>().m_value           == true);
+    ok = ok && (mempty<DAny>().m_value           == false);
+    ok = ok && (mempty<DMin<int> >().m_value ==
                 (std::numeric_limits<int>::max)());
-    ok = ok && (mempty<DMax<int> >().value ==
+    ok = ok && (mempty<DMax<int> >().m_value ==
                 (std::numeric_limits<int>::lowest)());
     ok = ok && (mempty<std::string>().empty());
     ok = ok && (mempty<std::vector<int> >().empty());
@@ -53,10 +53,10 @@ bool tests_mempty()
                                DSum<int> >::value, "mempty type");
 
     // constexpr numeric identities.
-    static_assert(mempty<DSum<int> >().value == 0,     "sum empty ce");
-    static_assert(mempty<DProduct<int> >().value == 1, "product empty ce");
-    static_assert(mempty<DAll>().value == true,        "all empty ce");
-    static_assert(mempty<DAny>().value == false,       "any empty ce");
+    static_assert(mempty<DSum<int> >().m_value == 0,     "sum empty ce");
+    static_assert(mempty<DProduct<int> >().m_value == 1, "product empty ce");
+    static_assert(mempty<DAll>().m_value == true,        "all empty ce");
+    static_assert(mempty<DAny>().m_value == false,       "any empty ce");
 
     return ok;
 }
@@ -76,28 +76,28 @@ bool tests_mconcat_multi()
 
     // additive / multiplicative.
     ok = ok && (mconcat(std::vector<DSum<int> >{
-                    DSum<int>(1), DSum<int>(2), DSum<int>(3) }).value == 6);
+                    DSum<int>(1), DSum<int>(2), DSum<int>(3) }).m_value == 6);
     ok = ok && (mconcat(std::vector<DProduct<int> >{
                     DProduct<int>(2), DProduct<int>(3),
-                    DProduct<int>(4) }).value == 24);
+                    DProduct<int>(4) }).m_value == 24);
 
     // boolean conjunction / disjunction.
     ok = ok && (mconcat(std::vector<DAll>{
-                    DAll(true), DAll(true), DAll(true) }).value == true);
+                    DAll(true), DAll(true), DAll(true) }).m_value == true);
     ok = ok && (mconcat(std::vector<DAll>{
-                    DAll(true), DAll(false), DAll(true) }).value == false);
+                    DAll(true), DAll(false), DAll(true) }).m_value == false);
     ok = ok && (mconcat(std::vector<DAny>{
-                    DAny(false), DAny(false) }).value == false);
+                    DAny(false), DAny(false) }).m_value == false);
     ok = ok && (mconcat(std::vector<DAny>{
-                    DAny(false), DAny(true), DAny(false) }).value == true);
+                    DAny(false), DAny(true), DAny(false) }).m_value == true);
 
     // minimum / maximum across the sequence.
     ok = ok && (mconcat(std::vector<DMin<int> >{
                     DMin<int>(5), DMin<int>(3), DMin<int>(8),
-                    DMin<int>(1) }).value == 1);
+                    DMin<int>(1) }).m_value == 1);
     ok = ok && (mconcat(std::vector<DMax<int> >{
                     DMax<int>(5), DMax<int>(3), DMax<int>(8),
-                    DMax<int>(1) }).value == 8);
+                    DMax<int>(1) }).m_value == 8);
 
     // string concatenation.
     ok = ok && (mconcat(std::vector<std::string>{ "a", "b", "c" }) == "abc");
@@ -115,10 +115,11 @@ bool tests_mconcat_single()
 {
     bool ok = true;
 
-    ok = ok && (mconcat(std::vector<DSum<int> >{ DSum<int>(42) }).value == 42);
+    ok = ok && (mconcat(std::vector<DSum<int> >{ DSum<int>(42) }).m_value ==
+                42);
     ok = ok && (mconcat(std::vector<std::string>{ "x" }) == "x");
-    ok = ok && (mconcat(std::vector<DMin<int> >{ DMin<int>(7) }).value == 7);
-    ok = ok && (mconcat(std::vector<DMax<int> >{ DMax<int>(7) }).value == 7);
+    ok = ok && (mconcat(std::vector<DMin<int> >{ DMin<int>(7) }).m_value == 7);
+    ok = ok && (mconcat(std::vector<DMax<int> >{ DMax<int>(7) }).m_value == 7);
 
     return ok;
 }
@@ -133,13 +134,13 @@ bool tests_mconcat_empty()
 {
     bool ok = true;
 
-    ok = ok && (mconcat(std::vector<DSum<int> >{}).value == 0);
-    ok = ok && (mconcat(std::vector<DProduct<int> >{}).value == 1);
-    ok = ok && (mconcat(std::vector<DAll>{}).value == true);
-    ok = ok && (mconcat(std::vector<DAny>{}).value == false);
-    ok = ok && (mconcat(std::vector<DMin<int> >{}).value ==
+    ok = ok && (mconcat(std::vector<DSum<int> >{}).m_value == 0);
+    ok = ok && (mconcat(std::vector<DProduct<int> >{}).m_value == 1);
+    ok = ok && (mconcat(std::vector<DAll>{}).m_value == true);
+    ok = ok && (mconcat(std::vector<DAny>{}).m_value == false);
+    ok = ok && (mconcat(std::vector<DMin<int> >{}).m_value ==
                 (std::numeric_limits<int>::max)());
-    ok = ok && (mconcat(std::vector<DMax<int> >{}).value ==
+    ok = ok && (mconcat(std::vector<DMax<int> >{}).m_value ==
                 (std::numeric_limits<int>::lowest)());
     ok = ok && (mconcat(std::vector<std::string>{}).empty());
 
@@ -212,29 +213,29 @@ bool tests_fold_monoid_multi()
 
     // map each int into a sum -> total.
     ok = ok && (fold_monoid(std::vector<int>{ 1, 2, 3 },
-                    [](int _x){ return DSum<int>(_x); }).value == 6);
+                    [](int _x){ return DSum<int>(_x); }).m_value == 6);
 
     // map into a product.
     ok = ok && (fold_monoid(std::vector<int>{ 1, 2, 3, 4 },
-                    [](int _x){ return DProduct<int>(_x); }).value == 24);
+                    [](int _x){ return DProduct<int>(_x); }).m_value == 24);
 
     // map into max / min -> extremum.
     ok = ok && (fold_monoid(std::vector<int>{ 5, 2, 9, 1 },
-                    [](int _x){ return DMax<int>(_x); }).value == 9);
+                    [](int _x){ return DMax<int>(_x); }).m_value == 9);
     ok = ok && (fold_monoid(std::vector<int>{ 5, 2, 9, 1 },
-                    [](int _x){ return DMin<int>(_x); }).value == 1);
+                    [](int _x){ return DMin<int>(_x); }).m_value == 1);
 
     // map into a predicate monoid -> are all elements positive?
     ok = ok && (fold_monoid(std::vector<int>{ 1, 2, 3 },
-                    [](int _x){ return DAll(_x > 0); }).value == true);
+                    [](int _x){ return DAll(_x > 0); }).m_value == true);
     ok = ok && (fold_monoid(std::vector<int>{ 1, -2, 3 },
-                    [](int _x){ return DAll(_x > 0); }).value == false);
+                    [](int _x){ return DAll(_x > 0); }).m_value == false);
 
     // map string -> length, then sum the lengths.
     ok = ok && (fold_monoid(std::vector<std::string>{ "a", "bb", "ccc" },
                     [](const std::string& _s){
                         return DSum<std::size_t>(_s.size());
-                    }).value == static_cast<std::size_t>(6));
+                    }).m_value == static_cast<std::size_t>(6));
 
     return ok;
 }
@@ -251,9 +252,9 @@ bool tests_fold_monoid_empty()
     bool ok = true;
 
     ok = ok && (fold_monoid(std::vector<int>{},
-                    [](int _x){ return DSum<int>(_x); }).value == 0);
+                    [](int _x){ return DSum<int>(_x); }).m_value == 0);
     ok = ok && (fold_monoid(std::vector<int>{},
-                    [](int _x){ return DProduct<int>(_x); }).value == 1);
+                    [](int _x){ return DProduct<int>(_x); }).m_value == 1);
     ok = ok && (fold_monoid(std::vector<int>{},
                     [](int _x){ return std::to_string(_x); }).empty());
 
@@ -276,7 +277,7 @@ bool tests_fold_monoid_type_deduction()
     auto s = fold_monoid(std::vector<int>{ 1, 2, 3 },
                          [](int _x){ return DSum<long>(_x); });
     ok = ok && (std::is_same<decltype(s), DSum<long> >::value);
-    ok = ok && (s.value == 6L);
+    ok = ok && (s.m_value == 6L);
 
     // deduced monoid is std::string.
     auto str = fold_monoid(std::vector<int>{ 1, 2, 3 },

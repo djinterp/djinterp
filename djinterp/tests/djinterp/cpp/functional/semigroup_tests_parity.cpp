@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -37,8 +37,8 @@ namespace
 
     struct semigroup_parity_pair
     {
-        intmax_t left;
-        intmax_t right;
+        intmax_t m_left;
+        intmax_t m_right;
     };
 
     const semigroup_parity_pair k_semigroup_pairs[] =
@@ -110,8 +110,8 @@ bool test_parity_c_kernel()
 
     for (std::size_t i = 0; i < k_semigroup_pair_count; ++i)
     {
-        const intmax_t l = k_semigroup_pairs[i].left;
-        const intmax_t r = k_semigroup_pairs[i].right;
+        const intmax_t l = k_semigroup_pairs[i].m_left;
+        const intmax_t r = k_semigroup_pairs[i].m_right;
         const bool          small = (l > -1000) && (l < 1000) &&
                                     (r > -1000) && (r < 1000);
         intmax_t       out = 0;
@@ -122,18 +122,18 @@ bool test_parity_c_kernel()
         {
             ok = ok && (c_combine(c_sum, l, r) ==
                         mappend(DSum<intmax_t>(l),
-                                DSum<intmax_t>(r)).value);
+                                DSum<intmax_t>(r)).m_value);
             ok = ok && (c_combine(c_product, l, r) ==
                         mappend(DProduct<intmax_t>(l),
-                                DProduct<intmax_t>(r)).value);
+                                DProduct<intmax_t>(r)).m_value);
         }
 
         ok = ok && (c_combine(c_min, l, r) ==
                     mappend(DMin<intmax_t>(l),
-                            DMin<intmax_t>(r)).value);
+                            DMin<intmax_t>(r)).m_value);
         ok = ok && (c_combine(c_max, l, r) ==
                     mappend(DMax<intmax_t>(l),
-                            DMax<intmax_t>(r)).value);
+                            DMax<intmax_t>(r)).m_value);
     }
 
     for (int a = 0; a < 2; ++a)
@@ -144,9 +144,9 @@ bool test_parity_c_kernel()
             const bool r = (b != 0);
 
             ok = ok && (c_combine_bool(c_all, l, r) ==
-                        mappend(DAll(l), DAll(r)).value);
+                        mappend(DAll(l), DAll(r)).m_value);
             ok = ok && (c_combine_bool(c_any, l, r) ==
-                        mappend(DAny(l), DAny(r)).value);
+                        mappend(DAny(l), DAny(r)).m_value);
         }
     }
 

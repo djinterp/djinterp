@@ -43,18 +43,19 @@ tests_decode_options_leaf_bool
 bool tests_decode_options_leaf_bool()
 {
     D_DO_CHECK(
-        (dl<DSerialEndian::big, bool>(DByteString{ 0x01 }).value == true));
+        (dl<DSerialEndian::big, bool>(DByteString{ 0x01 }).m_value == true));
     D_DO_CHECK(
-        (dl<DSerialEndian::big, bool>(DByteString{ 0x00 }).value == false));
+        (dl<DSerialEndian::big, bool>(DByteString{ 0x00 }).m_value == false));
     D_DO_CHECK(
-        (dl<DSerialEndian::little, bool>(DByteString{ 0x01 }).value == true));
+        (dl<DSerialEndian::little, bool>(DByteString{ 0x01 }).m_value == true));
     D_DO_CHECK(
-        (dl<DSerialEndian::little, bool>(DByteString{ 0x00 }).value == false));
+        (dl<DSerialEndian::little, bool>(DByteString{ 0x00 }).m_value ==
+         false));
 
     const DByteString _b = { 0x01 };
     DByteReader _r(_b);
     DDecodeResult<bool> _res = decode_leaf<DSerialEndian::big, bool>(_r);
-    D_DO_CHECK(_res.ok);
+    D_DO_CHECK(_res.m_ok);
     D_DO_CHECK(_r.exhausted());
 
     return true;
@@ -74,38 +75,38 @@ bool tests_decode_options_leaf_integrals()
     // unsigned, both orders yield the same value
     D_DO_CHECK(
         (dl<DSerialEndian::big, re_std::uint16_t>(DByteString{ 0x12, 0x34 })
-             .value == 0x1234u));
+             .m_value == 0x1234u));
     D_DO_CHECK(
         (dl<DSerialEndian::little, re_std::uint16_t>(DByteString{ 0x34, 0x12 })
-             .value == 0x1234u));
+             .m_value == 0x1234u));
     D_DO_CHECK((dl<DSerialEndian::big, re_std::uint32_t>(
                     DByteString{ 0xDE, 0xAD, 0xBE, 0xEF })
-                    .value == 0xDEADBEEFu));
+                    .m_value == 0xDEADBEEFu));
     D_DO_CHECK((dl<DSerialEndian::little, re_std::uint32_t>(
                     DByteString{ 0xEF, 0xBE, 0xAD, 0xDE })
-                    .value == 0xDEADBEEFu));
+                    .m_value == 0xDEADBEEFu));
 
     // signed
     D_DO_CHECK(
         (dl<DSerialEndian::big, re_std::int16_t>(DByteString{ 0xFF, 0xFE })
-             .value == static_cast<re_std::int16_t>(-2)));
+             .m_value == static_cast<re_std::int16_t>(-2)));
     D_DO_CHECK(
         (dl<DSerialEndian::little, re_std::int16_t>(DByteString{ 0xFE, 0xFF })
-             .value == static_cast<re_std::int16_t>(-2)));
+             .m_value == static_cast<re_std::int16_t>(-2)));
     D_DO_CHECK((dl<DSerialEndian::big, re_std::int32_t>(
                     DByteString{ 0x80, 0x00, 0x00, 0x00 })
-                    .value == (-2147483647 - 1)));
+                    .m_value == (-2147483647 - 1)));
     D_DO_CHECK((dl<DSerialEndian::little, re_std::int32_t>(
                     DByteString{ 0x00, 0x00, 0x00, 0x80 })
-                    .value == (-2147483647 - 1)));
+                    .m_value == (-2147483647 - 1)));
 
     // one byte, order-invariant
     D_DO_CHECK(
-        (dl<DSerialEndian::big, re_std::uint8_t>(DByteString{ 0xFF }).value ==
+        (dl<DSerialEndian::big, re_std::uint8_t>(DByteString{ 0xFF }).m_value ==
          0xFFu));
-    D_DO_CHECK((
-        dl<DSerialEndian::little, re_std::uint8_t>(DByteString{ 0xFF }).value ==
-        0xFFu));
+    D_DO_CHECK((dl<DSerialEndian::little, re_std::uint8_t>(
+                    DByteString{ 0xFF })
+                    .m_value == 0xFFu));
 
     return true;
 }
@@ -119,18 +120,17 @@ tests_decode_options_leaf_enums
 */
 bool tests_decode_options_leaf_enums()
 {
-    D_DO_CHECK(
-        (dl<DSerialEndian::big, DDoEnumU16>(DByteString{ 0x12, 0x34 }).value ==
-         DDoEnumU16::value));
+    D_DO_CHECK((dl<DSerialEndian::big, DDoEnumU16>(DByteString{ 0x12, 0x34 })
+                    .m_value == DDoEnumU16::value));
     D_DO_CHECK((dl<DSerialEndian::little, DDoEnumU16>(DByteString{ 0x34, 0x12 })
-                    .value == DDoEnumU16::value));
+                    .m_value == DDoEnumU16::value));
 
     D_DO_CHECK((dl<DSerialEndian::big, DDoEnumI32>(
                     DByteString{ 0xFF, 0xFE, 0x1D, 0xC0 })
-                    .value == DDoEnumI32::value));
+                    .m_value == DDoEnumI32::value));
     D_DO_CHECK((dl<DSerialEndian::little, DDoEnumI32>(
                     DByteString{ 0xC0, 0x1D, 0xFE, 0xFF })
-                    .value == DDoEnumI32::value));
+                    .m_value == DDoEnumI32::value));
 
     return true;
 }
@@ -147,19 +147,19 @@ bool tests_decode_options_leaf_floating()
 {
     D_DO_CHECK(
         (dl<DSerialEndian::big, float>(DByteString{ 0x3F, 0x80, 0x00, 0x00 })
-             .value == 1.0f));
+             .m_value == 1.0f));
     D_DO_CHECK(
         (dl<DSerialEndian::little, float>(DByteString{ 0x00, 0x00, 0x80, 0x3F })
-             .value == 1.0f));
+             .m_value == 1.0f));
 
     D_DO_CHECK(
         (dl<DSerialEndian::big, double>(
              DByteString{ 0x3F, 0xF0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 })
-             .value == 1.0));
+             .m_value == 1.0));
     D_DO_CHECK(
         (dl<DSerialEndian::little, double>(
              DByteString{ 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x3F })
-             .value == 1.0));
+             .m_value == 1.0));
 
     return true;
 }
@@ -177,13 +177,15 @@ bool tests_decode_options_leaf_member()
 {
     const DByteString _b = { 0x00, 0x00, 0x00, 0x2A };
 
-    D_DO_CHECK((dl<DSerialEndian::big, DDoLeaf>(_b).value.payload == 0x2Au));
-    D_DO_CHECK((dl<DSerialEndian::little, DDoLeaf>(_b).value.payload == 0x2Au));
+    D_DO_CHECK(
+        (dl<DSerialEndian::big, DDoLeaf>(_b).m_value.m_payload == 0x2Au));
+    D_DO_CHECK(
+        (dl<DSerialEndian::little, DDoLeaf>(_b).m_value.m_payload == 0x2Au));
 
     DByteReader _r(_b);
     DDecodeResult<DDoLeaf> _res =
         decode_leaf<DSerialEndian::little, DDoLeaf>(_r);
-    D_DO_CHECK(_res.ok);
+    D_DO_CHECK(_res.m_ok);
     D_DO_CHECK(_r.exhausted());
 
     return true;
@@ -205,21 +207,22 @@ bool tests_decode_options_leaf_failures()
         DByteReader _r(_b);
         DDecodeResult<re_std::uint32_t> _res =
             decode_leaf<DSerialEndian::little, re_std::uint32_t>(_r);
-        D_DO_CHECK(!_res.ok);
+        D_DO_CHECK(!_res.m_ok);
         D_DO_CHECK(!_r.good());
     }
     // truncated floating, big-endian
     D_DO_CHECK(
         (!dl<DSerialEndian::big, double>(DByteString{ 0x3F, 0x80, 0x00, 0x00 })
-              .ok));
+              .m_ok));
     // truncated enum
-    D_DO_CHECK(
-        (!dl<DSerialEndian::little, DDoEnumI32>(DByteString{ 0x12, 0x34 }).ok));
+    D_DO_CHECK((!dl<DSerialEndian::little, DDoEnumI32>(
+                     DByteString{ 0x12, 0x34 })
+                     .m_ok));
     // empty bool
-    D_DO_CHECK((!dl<DSerialEndian::big, bool>(DByteString{}).ok));
+    D_DO_CHECK((!dl<DSerialEndian::big, bool>(DByteString{}).m_ok));
     // truncated member
     D_DO_CHECK(
-        (!dl<DSerialEndian::big, DDoLeaf>(DByteString{ 0x00, 0x2A }).ok));
+        (!dl<DSerialEndian::big, DDoLeaf>(DByteString{ 0x00, 0x2A }).m_ok));
 
     return true;
 }
@@ -240,40 +243,41 @@ bool tests_decode_options_big_matches_decode()
         const DByteString _b = { 0x01 };
         DByteReader _r1(_b);
         DByteReader _r2(_b);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, bool>(_r1).value
-                   == decode<bool>(_r2).value);
+        D_DO_CHECK(decode_leaf<DSerialEndian::big, bool>(_r1).m_value
+                   == decode<bool>(_r2).m_value);
     }
     // unsigned integral
     {
         const DByteString _b = { 0xDE, 0xAD, 0xBE, 0xEF };
         DByteReader _r1(_b);
         DByteReader _r2(_b);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, re_std::uint32_t>(_r1).value
-                   == decode<re_std::uint32_t>(_r2).value);
+        D_DO_CHECK(
+            decode_leaf<DSerialEndian::big, re_std::uint32_t>(_r1).m_value ==
+            decode<re_std::uint32_t>(_r2).m_value);
     }
     // signed integral
     {
         const DByteString _b = { 0x80, 0x00, 0x00, 0x00 };
         DByteReader _r1(_b);
         DByteReader _r2(_b);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, re_std::int32_t>(_r1).value
-                   == decode<re_std::int32_t>(_r2).value);
+        D_DO_CHECK(decode_leaf<DSerialEndian::big, re_std::int32_t>(_r1).m_value
+                   == decode<re_std::int32_t>(_r2).m_value);
     }
     // enum
     {
         const DByteString _b = { 0xFF, 0xFE, 0x1D, 0xC0 };
         DByteReader _r1(_b);
         DByteReader _r2(_b);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, DDoEnumI32>(_r1).value
-                   == decode<DDoEnumI32>(_r2).value);
+        D_DO_CHECK(decode_leaf<DSerialEndian::big, DDoEnumI32>(_r1).m_value
+                   == decode<DDoEnumI32>(_r2).m_value);
     }
     // float and double
     {
         const DByteString _f = { 0x3F, 0x80, 0x00, 0x00 };
         DByteReader _r1(_f);
         DByteReader _r2(_f);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, float>(_r1).value
-                   == decode<float>(_r2).value);
+        D_DO_CHECK(decode_leaf<DSerialEndian::big, float>(_r1).m_value
+                   == decode<float>(_r2).m_value);
     }
     {
         const DByteString _d = {
@@ -281,8 +285,8 @@ bool tests_decode_options_big_matches_decode()
         };
         DByteReader _r1(_d);
         DByteReader _r2(_d);
-        D_DO_CHECK(decode_leaf<DSerialEndian::big, double>(_r1).value
-                   == decode<double>(_r2).value);
+        D_DO_CHECK(decode_leaf<DSerialEndian::big, double>(_r1).m_value
+                   == decode<double>(_r2).m_value);
     }
 
     return true;

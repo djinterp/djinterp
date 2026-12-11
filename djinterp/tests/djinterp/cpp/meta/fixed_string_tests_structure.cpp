@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_structure.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "fixed_string_tests.hpp"
@@ -37,16 +37,16 @@ bool tests_fixed_string_layout()
     D_FS_CHECK(ok, sizeof(DFixedString<4>) == 4);
     D_FS_CHECK(ok, sizeof(DFixedString<32>) == 32);
     D_FS_CHECK(ok, sizeof(fs_abc) == 4);
-    D_FS_CHECK(ok, sizeof(fs_abc) == sizeof(fs_abc.data));
+    D_FS_CHECK(ok, sizeof(fs_abc) == sizeof(fs_abc.m_data));
 
     // a real array member, of the right extent
-    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString<4>::data), char[4]>);
-    D_FS_CHECK(ok, std::is_array_v<decltype(DFixedString<4>::data)>);
-    D_FS_CHECK(ok, std::extent_v<decltype(DFixedString<4>::data)> == 4);
-    D_FS_CHECK(ok, std::extent_v<decltype(DFixedString<32>::data)> == 32);
+    D_FS_CHECK(ok, std::is_same_v<decltype(DFixedString<4>::m_data), char[4]>);
+    D_FS_CHECK(ok, std::is_array_v<decltype(DFixedString<4>::m_data)>);
+    D_FS_CHECK(ok, std::extent_v<decltype(DFixedString<4>::m_data)> == 4);
+    D_FS_CHECK(ok, std::extent_v<decltype(DFixedString<32>::m_data)> == 32);
     D_FS_CHECK(ok, std::is_same_v<
                        std::remove_extent_t<
-                           decltype(DFixedString<4>::data)>,
+                           decltype(DFixedString<4>::m_data)>,
                        char>);
 
     // char alignment, standard layout, and genuinely stateful
@@ -57,9 +57,9 @@ bool tests_fixed_string_layout()
 
     // the payload is public - that this line compiles is the claim - and
     // it is not mutable, so a const object's bytes are const
-    D_FS_CHECK(ok, fs_abc.data[0] == 'a');
+    D_FS_CHECK(ok, fs_abc.m_data[0] == 'a');
     D_FS_CHECK(ok, std::is_const_v<
-                       std::remove_reference_t<decltype(fs_abc.data[0])>>);
+                       std::remove_reference_t<decltype(fs_abc.m_data[0])>>);
 
     return ok;
 }

@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/container/threadsafe_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -585,12 +585,12 @@ locked_apply_read(
 // atomic - no mutex needed for reading individual fields.
 struct DAtomicState
 {
-    DAtomicSize    size;
-    DAtomicVersion version;
+    DAtomicSize    m_size;
+    DAtomicVersion m_version;
 
     DAtomicState() noexcept
-        : size(0),
-          version(0)
+        : m_size(0),
+          m_version(0)
     {}
 
     // size operations
@@ -599,7 +599,7 @@ struct DAtomicState
         std::memory_order _order = std::memory_order_acquire
     ) const noexcept
     {
-        return size.load(_order);
+        return m_size.load(_order);
     }
 
     void store_size(
@@ -607,8 +607,8 @@ struct DAtomicState
         std::memory_order _order = std::memory_order_release
     ) noexcept
     {
-        size.store(_n,
-                   _order);
+        m_size.store(_n,
+                     _order);
 
         return;
     }
@@ -618,8 +618,8 @@ struct DAtomicState
         std::memory_order _order = std::memory_order_acq_rel
     ) noexcept
     {
-        return size.fetch_add(_n,
-                              _order);
+        return m_size.fetch_add(_n,
+                                _order);
     }
 
     std::size_t fetch_sub_size(
@@ -627,8 +627,8 @@ struct DAtomicState
         std::memory_order _order = std::memory_order_acq_rel
     ) noexcept
     {
-        return size.fetch_sub(_n,
-                              _order);
+        return m_size.fetch_sub(_n,
+                                _order);
     }
 
     // version operations
@@ -637,15 +637,15 @@ struct DAtomicState
         std::memory_order _order = std::memory_order_acquire
     ) const noexcept
     {
-        return version.load(_order);
+        return m_version.load(_order);
     }
 
     re_std::uint64_t increment_version(
         std::memory_order _order = std::memory_order_acq_rel
     ) noexcept
     {
-        return version.fetch_add(1,
-                                 _order);
+        return m_version.fetch_add(1,
+                                   _order);
     }
 
     // seqlock operations
@@ -665,10 +665,10 @@ struct DAtomicState
      */
     re_std::uint64_t begin_write() noexcept
     {
-        const re_std::uint64_t seq = version.load(std::memory_order_relaxed);
+        const re_std::uint64_t seq = m_version.load(std::memory_order_relaxed);
 
-        version.store(seq + 1,
-                      std::memory_order_relaxed);
+        m_version.store(seq + 1,
+                        std::memory_order_relaxed);
         std::atomic_thread_fence(std::memory_order_release);
 
         return seq;
@@ -685,8 +685,8 @@ struct DAtomicState
         re_std::uint64_t _seq
     ) noexcept
     {
-        version.store(_seq + 2,
-                      std::memory_order_release);
+        m_version.store(_seq + 2,
+                        std::memory_order_release);
 
         return;
     }
@@ -696,7 +696,7 @@ struct DAtomicState
     // write is under way and the copy will fail read_validate.
     re_std::uint64_t read_begin() const noexcept
     {
-        return version.load(std::memory_order_acquire);
+        return m_version.load(std::memory_order_acquire);
     }
 
     // read_validate
@@ -709,7 +709,7 @@ struct DAtomicState
         std::atomic_thread_fence(std::memory_order_acquire);
 
         return ( ((_seq & 1u) == 0u) &&
-                 (version.load(std::memory_order_relaxed) == _seq) );
+                 (m_version.load(std::memory_order_relaxed) == _seq) );
     }
 
     // writes
@@ -717,7 +717,7 @@ struct DAtomicState
     // end_write; a write under way doesn't count yet.
     re_std::uint64_t writes() const noexcept
     {
-        return (version.load(std::memory_order_acquire) / 2u);
+        return (m_version.load(std::memory_order_acquire) / 2u);
     }
 
     // snapshot
@@ -725,15 +725,15 @@ struct DAtomicState
     // NOT jointly atomic - the two loads are sequentially consistent).
     struct snapshot
     {
-        std::size_t      size;
-        re_std::uint64_t version;
+        std::size_t      m_size;
+        re_std::uint64_t m_version;
     };
 
     snapshot take_snapshot() const noexcept
     {
         return {
-            size.load(std::memory_order_seq_cst),
-            version.load(std::memory_order_seq_cst)
+            m_size.load(std::memory_order_seq_cst),
+            m_version.load(std::memory_order_seq_cst)
         };
     }
 
@@ -744,9 +744,9 @@ struct DAtomicState
         const snapshot& _snap
     ) const noexcept
     {
-        return (version.load(
+        return (m_version.load(
             std::memory_order_acquire) ==
-                _snap.version);
+                _snap.m_version);
     }
 };
 

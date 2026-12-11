@@ -48,7 +48,7 @@ tests_adapted_ref_basic
 bool tests_adapted_ref_basic()
 {
     legacy_seq s;
-    s.data = { 1, 2, 3 };
+    s.m_data = { 1, 2, 3 };
 
     DAdaptedRef<legacy_seq, legacy_policy> r(s);
 
@@ -78,14 +78,14 @@ tests_adapted_ref_mutation
 bool tests_adapted_ref_mutation()
 {
     legacy_seq s;
-    s.data = { 1, 2, 3 };
+    s.m_data = { 1, 2, 3 };
 
     DAdaptedRef<legacy_seq, legacy_policy> r(s);
 
     bool ok = true;
 
     r.get(1) = 99;
-    ok = ok && (s.data[1] == 99);
+    ok = ok && (s.m_data[1] == 99);
 
     r.adaptee().append(4);
     ok = ok && (r.size() == 4);
@@ -104,7 +104,7 @@ tests_adapted_ref_const
 bool tests_adapted_ref_const()
 {
     legacy_seq s;
-    s.data = { 5, 6, 7 };
+    s.m_data = { 5, 6, 7 };
 
     const DAdaptedRef<legacy_seq, legacy_policy> r(s);
 
@@ -131,7 +131,7 @@ tests_adapted_const_ref
 bool tests_adapted_const_ref()
 {
     legacy_seq s;
-    s.data = { 10, 20 };
+    s.m_data = { 10, 20 };
 
     DAdaptedConstRef<legacy_seq, legacy_policy> r(s);
 

@@ -239,8 +239,8 @@ bool tests_static_visitor_apply_dispatches_by_type()
     // a different visitor over the same elements
     id_visitor iv;
 
-    ok = ok && (iv.apply(c) == 10);   // c.id * 10
-    ok = ok && (iv.apply(r) == 20);   // r.id * 10
+    ok = ok && (iv.apply(c) == 10);   // c.m_id * 10
+    ok = ok && (iv.apply(r) == 20);   // r.m_id * 10
     ok = ok && (iv.apply(c) != iv.apply(r));
 
     return ok;

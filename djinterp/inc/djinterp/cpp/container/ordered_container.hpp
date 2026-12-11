@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/ordered_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ public:
     auto front() const
         -> decltype(*std::begin(std::declval<const D&>()))
     {
-        return *std::begin(self());
+        return *std::begin(m_self());
     }
 
     // back
@@ -126,7 +126,7 @@ public:
     auto back() const
         -> decltype(*std::begin(std::declval<const D&>()))
     {
-        auto _it = std::end(self());
+        auto _it = std::end(m_self());
         --_it;
 
         return *_it;
@@ -138,7 +138,7 @@ public:
     auto nth(std::size_t _n) const
         -> decltype(std::begin(std::declval<const D&>()))
     {
-        auto _it = std::begin(self());
+        auto _it = std::begin(m_self());
         std::advance(_it, _n);
 
         return _it;
@@ -151,7 +151,7 @@ public:
     // positions - a checkable property of THIS container's contents.
     bool is_sorted() const
     {
-        return std::is_sorted(std::begin(self()), std::end(self()));
+        return std::is_sorted(std::begin(m_self()), std::end(m_self()));
     }
 
     // is_sorted (custom comparator)
@@ -160,15 +160,15 @@ public:
         Compare _cmp
     ) const
     {
-        return std::is_sorted(std::begin(self()), std::end(self()), _cmp);
+        return std::is_sorted(std::begin(m_self()), std::end(m_self()), _cmp);
     }
 
     // is_palindrome
     //   true iff the sequence reads the same forwards and backwards.
     bool is_palindrome() const
     {
-        auto _fwd = std::begin(self());
-        auto _rev = std::end(self());
+        auto _fwd = std::begin(m_self());
+        auto _rev = std::end(m_self());
 
         // an empty sequence is trivially a palindrome.
         if (_fwd == _rev)
@@ -204,7 +204,7 @@ public:
     //   reverses the element order.
     void reverse()
     {
-        std::reverse(std::begin(self()), std::end(self()));
+        std::reverse(std::begin(m_self()), std::end(m_self()));
 
         return;
     }
@@ -215,10 +215,10 @@ public:
         std::size_t _n
     )
     {
-        auto _mid = std::begin(self());
-        std::advance(_mid, _n % self().size());
+        auto _mid = std::begin(m_self());
+        std::advance(_mid, _n % m_self().size());
 
-        std::rotate(std::begin(self()), _mid, std::end(self()));
+        std::rotate(std::begin(m_self()), _mid, std::end(m_self()));
 
         return;
     }
@@ -229,7 +229,7 @@ public:
         std::size_t _n
     )
     {
-        std::size_t _sz = self().size();
+        std::size_t _sz = m_self().size();
 
         // nothing to rotate in an empty sequence.
         if (_sz == 0)
@@ -250,23 +250,23 @@ public:
         const Value& _fill
     )
     {
-        std::size_t _sz = self().size();
+        std::size_t _sz = m_self().size();
 
         // a shift at or beyond the size clears to fill.
         if (_n >= _sz)
         {
-            std::fill(std::begin(self()), std::end(self()), _fill);
+            std::fill(std::begin(m_self()), std::end(m_self()), _fill);
 
             return;
         }
 
-        auto _src = std::begin(self());
+        auto _src = std::begin(m_self());
         std::advance(_src, _n);
-        std::move(_src, std::end(self()), std::begin(self()));
+        std::move(_src, std::end(m_self()), std::begin(m_self()));
 
-        auto _tail = std::end(self());
+        auto _tail = std::end(m_self());
         std::advance(_tail, -static_cast<std::ptrdiff_t>(_n));
-        std::fill(_tail, std::end(self()), _fill);
+        std::fill(_tail, std::end(m_self()), _fill);
 
         return;
     }
@@ -279,23 +279,23 @@ public:
         const Value& _fill
     )
     {
-        std::size_t _sz = self().size();
+        std::size_t _sz = m_self().size();
 
         // a shift at or beyond the size clears to fill.
         if (_n >= _sz)
         {
-            std::fill(std::begin(self()), std::end(self()), _fill);
+            std::fill(std::begin(m_self()), std::end(m_self()), _fill);
 
             return;
         }
 
-        auto _src = std::end(self());
+        auto _src = std::end(m_self());
         std::advance(_src, -static_cast<std::ptrdiff_t>(_n));
-        std::move_backward(std::begin(self()), _src, std::end(self()));
+        std::move_backward(std::begin(m_self()), _src, std::end(m_self()));
 
-        auto _head = std::begin(self());
+        auto _head = std::begin(m_self());
         std::advance(_head, _n);
-        std::fill(std::begin(self()), _head, _fill);
+        std::fill(std::begin(m_self()), _head, _fill);
 
         return;
     }
@@ -303,12 +303,12 @@ public:
 private:
     // self
     //   the derived reference, via the CRTP downcast.
-    Derived& self()
+    Derived& m_self()
     {
         return static_cast<Derived&>(*this);
     }
 
-    const Derived& self() const
+    const Derived& m_self() const
     {
         return static_cast<const Derived&>(*this);
     }

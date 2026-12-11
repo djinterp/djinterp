@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_type.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -35,7 +35,7 @@ bool tests_default_ctor()
     ::djinterp::DCofree< opt, int > n;
 
     return ( (n.head() == 0) &&
-             (!n.unwrap().has) );
+             (!n.unwrap().m_has) );
 }
 
 /*
@@ -65,7 +65,7 @@ bool tests_make_empty_layer_is_leaf()
 
     const cf_t n = cf_t::make(5, cf_t::layer_type());
 
-    return (!n.unwrap().has);
+    return (!n.unwrap().m_has);
 }
 
 /*

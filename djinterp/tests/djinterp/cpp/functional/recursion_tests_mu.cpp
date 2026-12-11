@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_mu.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  recursion_tests_mu.cpp
 //   Section I - mu<F>, the least fixed point (ctor, In, out, empty, sharing).
@@ -66,11 +66,11 @@ bool tests_mu_out_returns_layer()
     bool ok = true;
 
     DMu<nat_f> z = DMu<nat_f>::In(nat_zero<DMu<nat_f> >());
-    ok = ok && (z.out().is_zero == true);
+    ok = ok && (z.out().m_is_zero == true);
 
     DMu<nat_f> s = DMu<nat_f>::In(nat_succ<DMu<nat_f> >(z));
-    ok = ok && (s.out().is_zero == false);
-    ok = ok && (s.out().succ.out().is_zero == true);   // child is the Zero
+    ok = ok && (s.out().m_is_zero == false);
+    ok = ok && (s.out().m_succ.out().m_is_zero == true);   // child is the Zero
 
     return ok;
 }
@@ -114,19 +114,19 @@ bool tests_mu_sharing()
         DMu<nat_f>::In(nat_zero<DMu<nat_f> >())));
     DMu<nat_f> b = a;
     ok = ok && (b.empty() == false);
-    ok = ok && (b.out().is_zero == a.out().is_zero);
+    ok = ok && (b.out().m_is_zero == a.out().m_is_zero);
 
     // assignment likewise.
     DMu<nat_f> c;
     c = a;
     ok = ok && (c.empty() == false);
-    ok = ok && (c.out().is_zero == false);
+    ok = ok && (c.out().m_is_zero == false);
 
     // In copies its argument: mutating the source afterwards is invisible.
     nat_f<DMu<nat_f> > layer = nat_zero<DMu<nat_f> >();   // Zero
     DMu<nat_f> boxed = DMu<nat_f>::In(layer);
-    layer.is_zero = false;                              // tamper with the source
-    ok = ok && (boxed.out().is_zero == true);           // boxed copy intact
+    layer.m_is_zero = false;                              // tamper with the source
+    ok = ok && (boxed.out().m_is_zero == true);           // boxed copy intact
 
     return ok;
 }
@@ -145,17 +145,18 @@ bool tests_mu_nested_navigation()
 
     // walk a Peano chain of length 3.
     DMu<nat_f> n = make_nat(3);
-    ok = ok && (n.out().is_zero == false);
-    ok = ok && (n.out().succ.out().is_zero == false);
-    ok = ok && (n.out().succ.out().succ.out().is_zero == false);
-    ok = ok && (n.out().succ.out().succ.out().succ.out().is_zero == true);
+    ok = ok && (n.out().m_is_zero == false);
+    ok = ok && (n.out().m_succ.out().m_is_zero == false);
+    ok = ok && (n.out().m_succ.out().m_succ.out().m_is_zero == false);
+    ok = ok &&
+         (n.out().m_succ.out().m_succ.out().m_succ.out().m_is_zero == true);
 
     // both children of a Branch are reachable.
     DMu<tree_f> t = make_branch(make_leaf(4), make_leaf(9));
-    ok = ok && (t.out().is_leaf == false);
-    ok = ok && (t.out().left.out().is_leaf == true);
-    ok = ok && (t.out().left.out().value == 4);
-    ok = ok && (t.out().right.out().value == 9);
+    ok = ok && (t.out().m_is_leaf == false);
+    ok = ok && (t.out().m_left.out().m_is_leaf == true);
+    ok = ok && (t.out().m_left.out().m_value == 4);
+    ok = ok && (t.out().m_right.out().m_value == 9);
 
     return ok;
 }

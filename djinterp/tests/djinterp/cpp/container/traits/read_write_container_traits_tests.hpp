@@ -37,7 +37,7 @@
 *                                       read_write_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -565,8 +565,8 @@ struct DRwTagNonStatic
 {
     struct bits
     {
-        bool can_read;
-        bool can_write;
+        bool m_can_read;
+        bool m_can_write;
     };
 
     using value_type = int;
@@ -696,7 +696,7 @@ struct DRwBoth
 //   struct: neither surface - not access-classifiable.
 struct DRwInert
 {
-    int unrelated;
+    int m_unrelated;
 };
 
 // ===========================================================================

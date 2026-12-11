@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named98.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.11.04
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ NS_INTERNAL
     //   type: sizeof-distinguishable return type for SFINAE failure.
     struct no_type
     {
-        char padding[2];
+        char m_padding[2];
     };
 
     // default_constructible_test
@@ -94,19 +94,19 @@ NS_INTERNAL
     private:
         template<typename U>
         static
-        yes_type test(
+        yes_type m_test(
             int (*)[sizeof(new U)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
     // copy_constructible_test
@@ -116,23 +116,23 @@ NS_INTERNAL
     {
     private:
         static
-        T& make_ref();
+        T& m_make_ref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof(U(make_ref()))]
+        yes_type m_test(
+            int (*)[sizeof(U(m_make_ref()))]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
     // copy_assignable_test
@@ -142,25 +142,25 @@ NS_INTERNAL
     {
     private:
         static
-        T& make_lref();
+        T& m_make_lref();
         static
-        const T& make_cref();
+        const T& m_make_cref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof(make_lref() = make_cref(), 1)]
+        yes_type m_test(
+            int (*)[sizeof(m_make_lref() = m_make_cref(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
     // destructible_test
@@ -174,19 +174,19 @@ NS_INTERNAL
     private:
         template<typename U>
         static
-        yes_type test(
+        yes_type m_test(
             int (*)[sizeof(static_cast<U*>(0)->~U(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
 NS_END  // internal
@@ -331,23 +331,23 @@ NS_INTERNAL
     {
     private:
         static
-        T& make_ref();
+        T& m_make_ref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof(make_ref() == make_ref(), 1)]
+        yes_type m_test(
+            int (*)[sizeof(m_make_ref() == m_make_ref(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
     // less_than_comparable_test
@@ -357,23 +357,23 @@ NS_INTERNAL
     {
     private:
         static
-        T& make_ref();
+        T& m_make_ref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof(make_ref() < make_ref(), 1)]
+        yes_type m_test(
+            int (*)[sizeof(m_make_ref() < m_make_ref(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<T>(0)) == sizeof(yes_type));
+            (sizeof(m_test<T>(0)) == sizeof(yes_type));
     };
 
 NS_END  // internal
@@ -415,23 +415,24 @@ NS_INTERNAL
     {
     private:
         static
-        C& make_ref();
+        C& m_make_ref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof( make_ref().begin(), make_ref().end(), make_ref().size(), 1)]
+        yes_type m_test(
+            int (*)[sizeof( m_make_ref().begin(), m_make_ref().end(),
+                            m_make_ref().size(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<C>(0)) == sizeof(yes_type));
+            (sizeof(m_test<C>(0)) == sizeof(yes_type));
     };
 
 NS_END  // internal
@@ -463,23 +464,23 @@ NS_INTERNAL
     {
     private:
         static
-        I& make_ref();
+        I& m_make_ref();
 
         template<typename U>
         static
-        yes_type test(
-            int (*)[sizeof(*make_ref(), ++make_ref(), 1)]
+        yes_type m_test(
+            int (*)[sizeof(*m_make_ref(), ++m_make_ref(), 1)]
         );
 
         template<typename U>
         static
-        no_type test(
+        no_type m_test(
             ...
         );
 
     public:
         static const bool value =
-            (sizeof(test<I>(0)) == sizeof(yes_type));
+            (sizeof(m_test<I>(0)) == sizeof(yes_type));
     };
 
 NS_END  // internal

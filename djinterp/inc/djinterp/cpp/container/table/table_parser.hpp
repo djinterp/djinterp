@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -119,21 +119,21 @@ NS_DJINTERP
 // is read.
 struct DParseGridOptions
 {
-    char             delimiter;       // the cell delimiter
-    char             separator_fill;  // the fill that marks a separator line
-    DTableStrictness cell_count;      // how strictly a row must cover the columns
-    DTrimPolicy      trim;            // whether cell text is trimmed
-    bool             skip_blank;      // ignore blank lines between rows
+    char             m_delimiter;       // the cell delimiter
+    char             m_separator_fill;  // the fill that marks a separator line
+    DTableStrictness m_cell_count;      // how strictly a row must cover the columns
+    DTrimPolicy      m_trim;            // whether cell text is trimmed
+    bool             m_skip_blank;      // ignore blank lines between rows
 
     //   Every field is READ from the resolved config: the characters so render
     // and parse cannot drift apart, and the grades so the runtime dialect
     // starts where the compile-time defaults do. One knob, one home.
     DParseGridOptions()
-        : delimiter(D_INTERNAL_TABLE_DELIMITER),
-          separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
-          cell_count(default_cell_count),
-          trim(default_trim),
-          skip_blank(true)
+        : m_delimiter(D_INTERNAL_TABLE_DELIMITER),
+          m_separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
+          m_cell_count(default_cell_count),
+          m_trim(default_trim),
+          m_skip_blank(true)
     {}
 };
 
@@ -151,22 +151,22 @@ using parse_grid_options = DParseGridOptions;
 // what the spans are read from.
 struct DGridLine
 {
-    std::vector<std::size_t> delimiters;   // the delimiter column offsets
-    std::vector<std::string> cells;        // the text between them
-    std::size_t              line_offset;  // where the line began in the input
-    bool                     is_separator; // a rule line, not a row
+    std::vector<std::size_t> m_delimiters;   // the delimiter column offsets
+    std::vector<std::string> m_cells;        // the text between them
+    std::size_t              m_line_offset;  // the line's start in the input
+    bool                     m_is_separator; // a rule line, not a row
 
     DGridLine()
-        : delimiters(),
-          cells(),
-          line_offset(0),
-          is_separator(false)
+        : m_delimiters(),
+          m_cells(),
+          m_line_offset(0),
+          m_is_separator(false)
     {}
 
     // cell_count - the cells the line carries (one fewer than its delimiters).
     D_NODISCARD std::size_t cell_count() const
     {
-        return cells.size();
+        return m_cells.size();
     }
 };
 
@@ -230,7 +230,7 @@ NS_INTERNAL
         {
             const char _c = _line[_i];
 
-            if (_c == _opts.separator_fill)
+            if (_c == _opts.m_separator_fill)
             {
                 _saw_fill = true;
 
@@ -238,7 +238,7 @@ NS_INTERNAL
             }
 
             // anything that is not a delimiter or trimmable is real content
-            if ((_c != _opts.delimiter) && (!grid_is_space(_c)))
+            if ((_c != _opts.m_delimiter) && (!grid_is_space(_c)))
             {
                 return false;
             }
@@ -261,32 +261,32 @@ D_NODISCARD inline DGridLine scan_line(
 {
     DGridLine _g;
 
-    _g.line_offset  = _line_offset;
-    _g.is_separator = internal::looks_like_separator(_line, _opts);
+    _g.m_line_offset  = _line_offset;
+    _g.m_is_separator = internal::looks_like_separator(_line, _opts);
 
     // record every delimiter's column
     for (std::size_t _i = 0; _i < _line.size(); ++_i)
     {
-        if (_line[_i] == _opts.delimiter)
+        if (_line[_i] == _opts.m_delimiter)
         {
-            _g.delimiters.push_back(_i);
+            _g.m_delimiters.push_back(_i);
         }
     }
 
     // the text between consecutive delimiters is a cell
-    for (std::size_t _i = 0; (_i + 1) < _g.delimiters.size(); ++_i)
+    for (std::size_t _i = 0; (_i + 1) < _g.m_delimiters.size(); ++_i)
     {
-        const std::size_t _b = _g.delimiters[_i] + 1;
-        const std::size_t _e = _g.delimiters[_i + 1];
+        const std::size_t _b = _g.m_delimiters[_i] + 1;
+        const std::size_t _e = _g.m_delimiters[_i + 1];
 
         std::string _text = _line.substr(_b, _e - _b);
 
-        if (_opts.trim == DTrimPolicy::trim)
+        if (_opts.m_trim == DTrimPolicy::trim)
         {
             _text = internal::grid_trim(_text);
         }
 
-        _g.cells.push_back(_text);
+        _g.m_cells.push_back(_text);
     }
 
     return _g;
@@ -326,7 +326,7 @@ D_NODISCARD inline std::vector<DGridLine> scan_grid(
         // a blank line carries no row
         if (_trimmed.empty())
         {
-            if (_opts.skip_blank)
+            if (_opts.m_skip_blank)
             {
                 continue;
             }
@@ -335,7 +335,7 @@ D_NODISCARD inline std::vector<DGridLine> scan_grid(
         const DGridLine _g = scan_line(_line, _begin, _opts);
 
         // a line with no delimiters is not part of the grid
-        if (_g.delimiters.size() < 2)
+        if (_g.m_delimiters.size() < 2)
         {
             continue;
         }
@@ -370,14 +370,14 @@ D_NODISCARD inline std::vector<std::size_t> column_boundaries(
 
     for (std::size_t _i = 0; _i < _lines.size(); ++_i)
     {
-        if (_lines[_i].is_separator)
+        if (_lines[_i].m_is_separator)
         {
             continue;
         }
 
-        if (_lines[_i].delimiters.size() > _best.size())
+        if (_lines[_i].m_delimiters.size() > _best.size())
         {
-            _best = _lines[_i].delimiters;
+            _best = _lines[_i].m_delimiters;
         }
     }
 
@@ -461,7 +461,7 @@ NS_INTERNAL
 
         std::size_t _c = 0;
 
-        for (std::size_t _i = 0; _i < _line.cells.size(); ++_i)
+        for (std::size_t _i = 0; _i < _line.m_cells.size(); ++_i)
         {
             if (_c >= _width)
             {
@@ -469,8 +469,8 @@ NS_INTERNAL
             }
 
             const std::size_t _span = span_of(_boundaries,
-                                              _line.delimiters[_i],
-                                              _line.delimiters[_i + 1]);
+                                              _line.m_delimiters[_i],
+                                              _line.m_delimiters[_i + 1]);
 
             // never let a span run past the grid
             const std::size_t _fit =
@@ -481,11 +481,11 @@ NS_INTERNAL
             // at its anchor, and the covered positions defer to it
             if (_fit > 1)
             {
-                _model.merge(_r, _c, 1, _fit, _line.cells[_i]);
+                _model.merge(_r, _c, 1, _fit, _line.m_cells[_i]);
             }
             else
             {
-                _model.set(_r, _c, _line.cells[_i]);
+                _model.set(_r, _c, _line.m_cells[_i]);
             }
 
             _c += _fit;
@@ -511,7 +511,7 @@ NS_INTERNAL
 
         std::size_t _c = 0;
 
-        for (std::size_t _i = 0; _i < _line.cells.size(); ++_i)
+        for (std::size_t _i = 0; _i < _line.m_cells.size(); ++_i)
         {
             if (_c >= _width)
             {
@@ -519,13 +519,13 @@ NS_INTERNAL
             }
 
             const std::size_t _span = span_of(_boundaries,
-                                              _line.delimiters[_i],
-                                              _line.delimiters[_i + 1]);
+                                              _line.m_delimiters[_i],
+                                              _line.m_delimiters[_i + 1]);
 
             const std::size_t _fit =
                 ((_c + _span) > _width) ? (_width - _c) : _span;
 
-            _level.push_back(DHeaderCell<std::string>(_line.cells[_i], _fit));
+            _level.push_back(DHeaderCell<std::string>(_line.m_cells[_i], _fit));
 
             _c += _fit;
         }
@@ -588,7 +588,7 @@ parse_table(
 
     for (std::size_t _i = 0; _i < _lines.size(); ++_i)
     {
-        if (_lines[_i].is_separator)
+        if (_lines[_i].m_is_separator)
         {
             _sep = _i;
 
@@ -606,7 +606,7 @@ parse_table(
          ++_i)
     {
         // a later rule line is not a row
-        if (_lines[_i].is_separator)
+        if (_lines[_i].m_is_separator)
         {
             continue;
         }
@@ -623,10 +623,10 @@ parse_table(
             internal::fill_row(_model, *_body[_r], _bounds, _r);
 
         // the cell_count policy, applied
-        if (!internal::row_span_ok(_opts.cell_count, _covered, _width))
+        if (!internal::row_span_ok(_opts.m_cell_count, _covered, _width))
         {
             return result_type::make_error(
-                parse::DParseStatusMalformed, _body[_r]->line_offset,
+                parse::DParseStatusMalformed, _body[_r]->m_line_offset,
                 "parse_table: a row does not cover the table's columns.  Its "
                 "cells' spans must total the grid's width; relax this with a "
                 "cell_count policy (truncate / pad / lenient).");
@@ -725,8 +725,8 @@ D_NODISCARD bool models_equal(
             const DRegionValue _oa = _a.layout().owner_of(_r, _c);
             const DRegionValue _ob = _b.layout().owner_of(_r, _c);
 
-            if ( (_oa.row0 != _ob.row0) || (_oa.col0 != _ob.col0) ||
-                 (_oa.rows != _ob.rows) || (_oa.cols != _ob.cols) )
+            if ( (_oa.m_row0 != _ob.m_row0) || (_oa.m_col0 != _ob.m_col0) ||
+                 (_oa.m_rows != _ob.m_rows) || (_oa.m_cols != _ob.m_cols) )
             {
                 return false;
             }

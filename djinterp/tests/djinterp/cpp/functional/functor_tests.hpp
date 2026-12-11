@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -149,8 +149,8 @@ struct DTmaybe
 {
     using value_type = _Type;
 
-    _Type value;
-    bool  has;
+    _Type m_value;
+    bool  m_has;
 };
 
 template<typename _Type>
@@ -179,7 +179,7 @@ struct DTbox
 {
     using value_type = _Type;
 
-    _Type value;
+    _Type m_value;
 };
 
 template<typename _Type>
@@ -198,16 +198,16 @@ template<typename _Fn,
          typename _Gn>
 struct composed
 {
-    _Fn f;
-    _Gn g;
+    _Fn m_f;
+    _Gn m_g;
 
     template<typename _Arg>
     constexpr
     auto operator()(
         _Arg _a
-    ) const -> decltype(g(f(_a)))
+    ) const -> decltype(m_g(m_f(_a)))
     {
-        return g(f(_a));
+        return m_g(m_f(_a));
     }
 };
 
@@ -220,10 +220,10 @@ template<typename _Src,
          typename _Fn>
 struct DLazyView
 {
-    _Src src;
-    _Fn  fn;
+    _Src m_src;
+    _Fn  m_fn;
 
-    constexpr auto get() const -> decltype(fn(src)) { return fn(src); }
+    constexpr auto get() const -> decltype(m_fn(m_src)) { return m_fn(m_src); }
 };
 
 template<typename _Src,
@@ -641,11 +641,11 @@ struct monad_traits<testing::DTmaybe<_Type> >
     auto bind(
         const testing::DTmaybe<_Type>& _m,
         _Function                      _f
-    ) -> decltype(_f(_m.value))
+    ) -> decltype(_f(_m.m_value))
     {
-        using result_t = decltype(_f(_m.value));
+        using result_t = decltype(_f(_m.m_value));
         using inner_t  = typename result_t::value_type;
-        return _m.has ? _f(_m.value) : result_t{ inner_t{}, false };
+        return _m.m_has ? _f(_m.m_value) : result_t{ inner_t{}, false };
     }
 };
 
@@ -672,9 +672,9 @@ struct monad_traits<testing::DTbox<_Type> >
     auto bind(
         const testing::DTbox<_Type>& _m,
         _Function                    _f
-    ) -> decltype(_f(_m.value))
+    ) -> decltype(_f(_m.m_value))
     {
-        return _f(_m.value);
+        return _f(_m.m_value);
     }
 };
 
@@ -705,7 +705,7 @@ struct functor_traits<testing::DLazyView<_Src, _Fn>, void>
     )
     {
         return testing::DLazyView<_Src, testing::composed<_Fn, _Gn> >{
-            _v.src, testing::composed<_Fn, _Gn>{ _v.fn, _g } };
+            _v.m_src, testing::composed<_Fn, _Gn>{ _v.m_fn, _g } };
     }
 };
 

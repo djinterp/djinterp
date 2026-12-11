@@ -164,14 +164,14 @@ struct DSubscriptionToken
 {
     using id_type = re_std::uint64_t;
 
-    id_type id;
+    id_type m_id;
 
     // DSubscriptionToken (default)
     /**
      * @brief Constructs a null token (id == 0).
      */
     DSubscriptionToken() D_NOEXCEPT
-        : id(0)
+        : m_id(0)
     {}
 
     // DSubscriptionToken (id)
@@ -183,7 +183,7 @@ struct DSubscriptionToken
     explicit DSubscriptionToken(
         id_type _id
     ) D_NOEXCEPT
-        : id(_id)
+        : m_id(_id)
     {}
 
     // valid
@@ -195,7 +195,7 @@ struct DSubscriptionToken
     D_NODISCARD
     bool valid() const D_NOEXCEPT
     {
-        return (id != 0);
+        return (m_id != 0);
     }
 
     // operator==
@@ -212,7 +212,7 @@ struct DSubscriptionToken
         const DSubscriptionToken& _b
     ) D_NOEXCEPT
     {
-        return (_a.id == _b.id);
+        return (_a.m_id == _b.m_id);
     }
 
     // operator!=
@@ -609,16 +609,16 @@ struct DPubsubMessage
     using topic_type   = Topic;
     using payload_type = Payload;
 
-    Topic    topic;
-    Payload payload;
+    Topic    m_topic;
+    Payload m_payload;
 
     // DPubsubMessage (default)
     /**
      * @brief Constructs a value-initialized message.
      */
     DPubsubMessage()
-        : topic  (),
-          payload()
+        : m_topic  (),
+          m_payload()
     {}
 
     // DPubsubMessage (copy fields)
@@ -632,8 +632,8 @@ struct DPubsubMessage
         const Topic&   _topic,
         const Payload& _payload
     )
-        : topic  (_topic),
-          payload(_payload)
+        : m_topic  (_topic),
+          m_payload(_payload)
     {}
 
     // DPubsubMessage (move fields)
@@ -647,8 +647,8 @@ struct DPubsubMessage
         Topic&&   _topic,
         Payload&& _payload
     )
-        : topic  (std::move(_topic)),
-          payload(std::move(_payload))
+        : m_topic  (std::move(_topic)),
+          m_payload(std::move(_payload))
     {}
 };
 
@@ -689,9 +689,9 @@ private:
     //   struct: a single subscriber registration within one topic.
     struct entry
     {
-        token_type            token;
-        handler_type          handler;
-        std::shared_ptr<bool> alive;
+        token_type            m_token;
+        handler_type          m_handler;
+        std::shared_ptr<bool> m_alive;
 
         // entry
         /**
@@ -706,9 +706,9 @@ private:
             handler_type          _handler,
             std::shared_ptr<bool> _alive
         )
-            : token  (_token),
-              handler(std::move(_handler)),
-              alive  (std::move(_alive))
+            : m_token  (_token),
+              m_handler(std::move(_handler)),
+              m_alive  (std::move(_alive))
         {}
     };
 
@@ -716,8 +716,8 @@ private:
     //   struct: all subscribers registered against one topic value.
     struct bucket
     {
-        topic_type         topic;
-        std::vector<entry> entries;
+        topic_type         m_topic;
+        std::vector<entry> m_entries;
 
         // bucket
         /**
@@ -728,8 +728,8 @@ private:
         explicit bucket(
             const topic_type& _topic
         )
-            : topic  (_topic),
-              entries()
+            : m_topic  (_topic),
+              m_entries()
         {}
     };
 
@@ -765,7 +765,7 @@ public:
         std::shared_ptr<bool> _alive
     )
     {
-        bucket* b = find_bucket(_topic);
+        bucket* b = m_find_bucket(_topic);
 
         // create the bucket the first time a topic is seen.
         if (!b)
@@ -774,9 +774,9 @@ public:
             b = &m_buckets.back();
         }
 
-        b->entries.emplace_back(_token,
-                                std::move(_handler),
-                                std::move(_alive));
+        b->m_entries.emplace_back(_token,
+                                  std::move(_handler),
+                                  std::move(_alive));
 
         return;
     }
@@ -796,16 +796,16 @@ public:
         // scan every bucket for the matching token.
         for (size_type b = 0; b < m_buckets.size(); ++b)
         {
-            std::vector<entry>& es = m_buckets[b].entries;
+            std::vector<entry>& es = m_buckets[b].m_entries;
 
             for (auto it = es.begin(); it != es.end(); ++it)
             {
-                if (it->token == _token)
+                if (it->m_token == _token)
                 {
                     // deactivate, then erase the entry.
-                    if (it->alive)
+                    if (it->m_alive)
                     {
-                        *it->alive = false;
+                        *it->m_alive = false;
                     }
 
                     es.erase(it);
@@ -841,16 +841,16 @@ public:
         // find and drop the whole bucket for this topic.
         for (size_type b = 0; b < m_buckets.size(); ++b)
         {
-            if (m_buckets[b].topic == _topic)
+            if (m_buckets[b].m_topic == _topic)
             {
-                std::vector<entry>& es = m_buckets[b].entries;
+                std::vector<entry>& es = m_buckets[b].m_entries;
 
                 // deactivate each flag before discarding the bucket.
                 for (entry& e : es)
                 {
-                    if (e.alive)
+                    if (e.m_alive)
                     {
-                        *e.alive = false;
+                        *e.m_alive = false;
                     }
                 }
 
@@ -874,11 +874,11 @@ public:
         // deactivate every flag, across every topic.
         for (bucket& b : m_buckets)
         {
-            for (entry& e : b.entries)
+            for (entry& e : b.m_entries)
             {
-                if (e.alive)
+                if (e.m_alive)
                 {
-                    *e.alive = false;
+                    *e.m_alive = false;
                 }
             }
         }
@@ -902,7 +902,7 @@ public:
         // walk buckets back-to-front so erasures don't shift the cursor.
         for (size_type i = m_buckets.size(); i-- > 0; )
         {
-            std::vector<entry>& es = m_buckets[i].entries;
+            std::vector<entry>& es = m_buckets[i].m_entries;
 
             const size_type before = es.size();
 
@@ -913,7 +913,7 @@ public:
                     es.end(),
                     [](const entry& _e)
                     {
-                        return !(_e.alive && *_e.alive);
+                        return !(_e.m_alive && *_e.m_alive);
                     }),
                 es.end());
 
@@ -951,7 +951,7 @@ public:
         Fn                _fn
     )
     {
-        bucket* b = find_bucket(_topic);
+        bucket* b = m_find_bucket(_topic);
 
         // an unknown topic has no subscribers.
         if (!b)
@@ -962,12 +962,12 @@ public:
         size_type delivered = 0;
 
         // visit each live handler in order.
-        for (entry& e : b->entries)
+        for (entry& e : b->m_entries)
         {
-            if ( (e.alive) &&
-                 (*e.alive) )
+            if ( (e.m_alive) &&
+                 (*e.m_alive) )
             {
-                _fn(e.handler);
+                _fn(e.m_handler);
                 ++delivered;
             }
         }
@@ -993,10 +993,10 @@ public:
         // tally live entries in every bucket.
         for (const bucket& b : m_buckets)
         {
-            for (const entry& e : b.entries)
+            for (const entry& e : b.m_entries)
             {
-                if ( (e.alive) &&
-                     (*e.alive) )
+                if ( (e.m_alive) &&
+                     (*e.m_alive) )
                 {
                     ++n;
                 }
@@ -1018,7 +1018,7 @@ public:
         const topic_type& _topic
     ) const
     {
-        const bucket* b = find_bucket(_topic);
+        const bucket* b = m_find_bucket(_topic);
 
         // an unknown topic has no subscribers.
         if (!b)
@@ -1029,10 +1029,10 @@ public:
         size_type n = 0;
 
         // tally live entries in the topic's bucket.
-        for (const entry& e : b->entries)
+        for (const entry& e : b->m_entries)
         {
-            if ( (e.alive) &&
-                 (*e.alive) )
+            if ( (e.m_alive) &&
+                 (*e.m_alive) )
             {
                 ++n;
             }
@@ -1072,10 +1072,10 @@ public:
         // count buckets holding any live entry.
         for (const bucket& b : m_buckets)
         {
-            for (const entry& e : b.entries)
+            for (const entry& e : b.m_entries)
             {
-                if ( (e.alive) &&
-                     (*e.alive) )
+                if ( (e.m_alive) &&
+                     (*e.m_alive) )
                 {
                     ++n;
 
@@ -1123,14 +1123,14 @@ private:
      * @return the bucket for _topic, or nullptr if none exists.
      */
     D_NODISCARD
-    bucket* find_bucket(
+    bucket* m_find_bucket(
         const topic_type& _topic
     )
     {
         // linear search by topic equality.
         for (bucket& b : m_buckets)
         {
-            if (b.topic == _topic)
+            if (b.m_topic == _topic)
             {
                 return &b;
             }
@@ -1147,14 +1147,14 @@ private:
      * @return a pointer to it, or `nullptr` if none exists.
      */
     D_NODISCARD
-    const bucket* find_bucket(
+    const bucket* m_find_bucket(
         const topic_type& _topic
     ) const
     {
         // linear search by topic equality.
         for (const bucket& b : m_buckets)
         {
-            if (b.topic == _topic)
+            if (b.m_topic == _topic)
             {
                 return &b;
             }
@@ -1330,8 +1330,8 @@ public:
         const payload_type& _payload
     )
     {
-        return self().do_publish(_topic,
-                                 _payload);
+        return m_self().do_publish(_topic,
+                                   _payload);
     }
 
     // publish (message)
@@ -1346,8 +1346,8 @@ public:
         const message_type& _message
     )
     {
-        return self().do_publish(_message.topic,
-                                 _message.payload);
+        return m_self().do_publish(_message.m_topic,
+                                   _message.m_payload);
     }
 
     // operator()
@@ -1365,8 +1365,8 @@ public:
         const payload_type& _payload
     )
     {
-        return self().do_publish(_topic,
-                                 _payload);
+        return m_self().do_publish(_topic,
+                                   _payload);
     }
 
     // --------------------------------------------------------
@@ -1435,8 +1435,8 @@ public:
     )
     {
         // honour the veto hook before touching the registry.
-        if (!self().should_publish(_topic,
-                                   _payload))
+        if (!m_self().should_publish(_topic,
+                                     _payload))
         {
             return DPubSubStatusRejected;
         }
@@ -1446,9 +1446,9 @@ public:
             _topic,
             [&](handler_type& _h)
             {
-                self().do_deliver(_h,
-                                  _topic,
-                                  _payload);
+                m_self().do_deliver(_h,
+                                    _topic,
+                                    _payload);
             });
 
         return (delivered > 0)
@@ -1613,7 +1613,7 @@ private:
      */
     D_NODISCARD
     derived_type&
-    self() D_NOEXCEPT
+    m_self() D_NOEXCEPT
     {
         return *static_cast<derived_type*>(this);
     }
@@ -1626,7 +1626,7 @@ private:
      */
     D_NODISCARD
     const derived_type&
-    self() const D_NOEXCEPT
+    m_self() const D_NOEXCEPT
     {
         return *static_cast<const derived_type*>(this);
     }

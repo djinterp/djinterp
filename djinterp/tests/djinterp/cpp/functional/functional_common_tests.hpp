@@ -35,7 +35,7 @@
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -160,7 +160,7 @@ struct DThreeArgFn
 // not_callable: no operator() at all.
 struct not_callable
 {
-    int x;
+    int m_x;
 };
 
 // free functions (function pointers / references are callables too).

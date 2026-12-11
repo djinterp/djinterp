@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_left.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -230,9 +230,9 @@ bool tests_fold_left_over_seq()
     seq<int> s;
     int      sum;
 
-    s.data.push_back(5);
-    s.data.push_back(10);
-    s.data.push_back(15);
+    s.m_data.push_back(5);
+    s.m_data.push_back(10);
+    s.m_data.push_back(15);
 
     sum = ::djinterp::fold_left(
         s,

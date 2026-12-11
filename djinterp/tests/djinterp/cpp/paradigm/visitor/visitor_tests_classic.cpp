@@ -561,16 +561,16 @@ bool tests_d_visitable_void_return()
 
     bool ok = true;
 
-    ok = ok && (v.count == 3);    // once per accept()
-    ok = ok && (d.hits  == 3);    // the visitor got the element BY REFERENCE
+    ok = ok && (v.m_count == 3);    // once per accept()
+    ok = ok && (d.m_hits  == 3);    // the visitor got the element BY REFERENCE
 
     // and through the erased visitor base
     DVisitorBase<void>& erased = v;
 
     d.accept(erased);
 
-    ok = ok && (v.count == 4);
-    ok = ok && (d.hits  == 4);
+    ok = ok && (v.m_count == 4);
+    ok = ok && (d.m_hits  == 4);
 
     return ok;
 }
@@ -686,12 +686,12 @@ bool tests_classic_visitor_accumulates_across_a_traversal()
 
     bool ok = true;
 
-    ok = ok && (v.circles == 2);
-    ok = ok && (v.rects   == 1);
-    ok = ok && (v.tris    == 3);
+    ok = ok && (v.m_circles == 2);
+    ok = ok && (v.m_rects   == 1);
+    ok = ok && (v.m_tris    == 3);
 
     // the total is the traversal length: nothing was dropped or double-counted
-    ok = ok && ((v.circles + v.rects + v.tris) == 6);
+    ok = ok && ((v.m_circles + v.m_rects + v.m_tris) == 6);
 
     return ok;
 }

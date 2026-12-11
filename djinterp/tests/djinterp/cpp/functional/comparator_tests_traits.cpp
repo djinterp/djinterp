@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "comparator_tests.hpp"
@@ -26,7 +26,7 @@ NS_TESTING
 // of the comparator/predicate shapes.
 struct DNotCmp
 {
-    int x;
+    int m_x;
 };
 
 // ---- compile-time fixtures ----

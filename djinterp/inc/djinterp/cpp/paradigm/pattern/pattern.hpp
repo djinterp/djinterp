@@ -512,18 +512,18 @@ struct DPatternMatchResult
 {
     using capture_map_type = DPatternCaptureMap<Key, Value>;
 
-    bool                matched;
-    DPatternStatus      status;
-    capture_map_type    captures;
+    bool                m_matched;
+    DPatternStatus      m_status;
+    capture_map_type    m_captures;
 
     // DPatternMatchResult (default)
     /**
      * @brief Constructs an unmatched result.
      */
     DPatternMatchResult()
-        : matched (false),
-          status  (DPatternStatusNoMatch),
-          captures()
+        : m_matched (false),
+          m_status  (DPatternStatusNoMatch),
+          m_captures()
     {}
 
     // DPatternMatchResult (success)
@@ -535,9 +535,9 @@ struct DPatternMatchResult
     explicit DPatternMatchResult(
         capture_map_type _captures
     )
-        : matched (true),
-          status  (DPatternStatusOk),
-          captures(std::move(_captures))
+        : m_matched (true),
+          m_status  (DPatternStatusOk),
+          m_captures(std::move(_captures))
     {}
 
     // DPatternMatchResult (failure)
@@ -549,9 +549,9 @@ struct DPatternMatchResult
     explicit DPatternMatchResult(
         DPatternStatus _status
     )
-        : matched (false),
-          status  (_status),
-          captures()
+        : m_matched (false),
+          m_status  (_status),
+          m_captures()
     {}
 
     // operator bool
@@ -563,7 +563,7 @@ struct DPatternMatchResult
     D_NODISCARD
     explicit operator bool() const
     {
-        return matched;
+        return m_matched;
     }
 };
 
@@ -613,9 +613,9 @@ public:
         const typename D::input_type& _in
     ) const
     {
-        check_conformance();
+        m_check_conformance();
 
-        return self().do_match(_in);
+        return m_self().do_match(_in);
     }
 
     // -----------------------------------------------------------------
@@ -636,9 +636,9 @@ public:
         const typename D::input_type& _in
     ) const
     {
-        check_conformance();
+        m_check_conformance();
 
-        return self().do_match(_in);
+        return m_self().do_match(_in);
     }
 
     // -----------------------------------------------------------------
@@ -661,9 +661,9 @@ public:
         const typename D::input_type& _in
     ) const
     {
-        check_conformance();
+        m_check_conformance();
 
-        return self().do_extract(_in);
+        return m_self().do_extract(_in);
     }
 
     // -----------------------------------------------------------------
@@ -685,9 +685,9 @@ public:
                                   typename D::value_type>& _captures
     ) const
     {
-        check_conformance();
+        m_check_conformance();
 
-        return self().do_render(_captures);
+        return m_self().do_render(_captures);
     }
 
     // -----------------------------------------------------------------
@@ -716,11 +716,11 @@ public:
         const typename D::value_type& _value
     ) const
     {
-        check_conformance();
+        m_check_conformance();
 
-        return self().do_rewrite(_in,
-                                 _key,
-                                 _value);
+        return m_self().do_rewrite(_in,
+                                   _key,
+                                   _value);
     }
 
 protected:
@@ -735,7 +735,7 @@ private:
      * @return a reference to it.
      */
     D_NODISCARD
-    derived_type& self()
+    derived_type& m_self()
     {
         return *static_cast<derived_type*>(this);
     }
@@ -747,7 +747,7 @@ private:
      * @return a const reference to it.
      */
     D_NODISCARD
-    const derived_type& self() const
+    const derived_type& m_self() const
     {
         return *static_cast<const derived_type*>(this);
     }
@@ -760,7 +760,7 @@ private:
      * Mirrors the approach used by parse/scanner<>.
      */
     static
-    void check_conformance()
+    void m_check_conformance()
     {
         static_assert(
             pattern_has_input_type<derived_type>::value,
@@ -1019,23 +1019,23 @@ public:
     {
         auto a = m_a.do_extract(_in);
 
-        if (!a.matched)
+        if (!a.m_matched)
         {
             return match_result_type(DPatternStatusNoMatch);
         }
 
         auto b = m_b.do_extract(_in);
 
-        if (!b.matched)
+        if (!b.m_matched)
         {
             return match_result_type(DPatternStatusNoMatch);
         }
 
         // merge: right-hand keys overwrite left on collision
-        a.captures.merge(b.captures,
-                         true);
+        a.m_captures.merge(b.m_captures,
+                           true);
 
-        return match_result_type(std::move(a.captures));
+        return match_result_type(std::move(a.m_captures));
     }
 
     // do_render
@@ -1214,7 +1214,7 @@ public:
     {
         auto a = m_a.do_extract(_in);
 
-        if (a.matched)
+        if (a.m_matched)
         {
             return a;
         }

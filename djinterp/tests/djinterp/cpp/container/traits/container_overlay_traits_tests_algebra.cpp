@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_overlay_traits_tests_algebra.cpp
 * link(s):   TBA
 * author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -47,11 +47,11 @@ bool tests_overlay_top()
     bool _ovl_ok = true;
 
     constexpr DOverlay t = overlay_top();
-    D_OVL_CHECK( (t.mult == DMultiplicityKind::sequence) );
-    D_OVL_CHECK( (!t.keyed) );
-    D_OVL_CHECK( (!t.sorted) );
-    D_OVL_CHECK( (!t.capacity_bounded) );
-    D_OVL_CHECK( (!t.domain_bounded) );
+    D_OVL_CHECK( (t.m_mult == DMultiplicityKind::sequence) );
+    D_OVL_CHECK( (!t.m_keyed) );
+    D_OVL_CHECK( (!t.m_sorted) );
+    D_OVL_CHECK( (!t.m_capacity_bounded) );
+    D_OVL_CHECK( (!t.m_domain_bounded) );
 
     return _ovl_ok;
 }
@@ -121,41 +121,42 @@ bool tests_overlay_meet()
     // meet(set, multiset): tighter multiplicity wins -> unique, no flags
     {
         constexpr DOverlay m = overlay_meet(ovl_set, ovl_mset);
-        D_OVL_CHECK( (m.mult == DMultiplicityKind::unique) );
-        D_OVL_CHECK( (!m.keyed && !m.sorted && !m.capacity_bounded && !m.domain_bounded) );
+        D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
+        D_OVL_CHECK( (!m.m_keyed && !m.m_sorted && !m.m_capacity_bounded && !m.m_domain_bounded) );
     }
 
     // meet(set, map): equal multiplicity, keyed flag unions in
     {
         constexpr DOverlay m = overlay_meet(ovl_set, ovl_map);
-        D_OVL_CHECK( (m.mult == DMultiplicityKind::unique) );
-        D_OVL_CHECK( (m.keyed) );
-        D_OVL_CHECK( (!m.sorted && !m.capacity_bounded && !m.domain_bounded) );
+        D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );
+        D_OVL_CHECK( (m.m_keyed) );
+        D_OVL_CHECK( (!m.m_sorted && !m.m_capacity_bounded &&
+                      !m.m_domain_bounded) );
     }
 
     // meet(bounded set, sorted sequence): tighter mult (unique) + union of flags
     {
         constexpr DOverlay m = overlay_meet(ovl_bset, ovl_srt);
-        D_OVL_CHECK( (m.mult == DMultiplicityKind::unique) );   // unique (rank 0) < sequence (rank 2)
-        D_OVL_CHECK( (m.sorted) );                              // from the sorted operand
-        D_OVL_CHECK( (m.capacity_bounded) );                   // from the bounded operand
-        D_OVL_CHECK( (!m.keyed && !m.domain_bounded) );
+        D_OVL_CHECK( (m.m_mult == DMultiplicityKind::unique) );   // unique (rank 0) < sequence (rank 2)
+        D_OVL_CHECK( (m.m_sorted) );                              // from the sorted operand
+        D_OVL_CHECK( (m.m_capacity_bounded) );                   // from the bounded operand
+        D_OVL_CHECK( (!m.m_keyed && !m.m_domain_bounded) );
     }
 
     // top is the identity: meet(x, top) == x
     {
         constexpr DOverlay m = overlay_meet(ovl_set, ovl_top);
-        D_OVL_CHECK( (m.mult == ovl_set.mult) );
-        D_OVL_CHECK( (m.keyed == ovl_set.keyed) );
-        D_OVL_CHECK( (m.capacity_bounded == ovl_set.capacity_bounded) );
+        D_OVL_CHECK( (m.m_mult == ovl_set.m_mult) );
+        D_OVL_CHECK( (m.m_keyed == ovl_set.m_keyed) );
+        D_OVL_CHECK( (m.m_capacity_bounded == ovl_set.m_capacity_bounded) );
     }
 
     // commutative in value (multiplicity picks the tighter regardless of order)
     {
         constexpr DOverlay ab = overlay_meet(ovl_set, ovl_mset);
         constexpr DOverlay ba = overlay_meet(ovl_mset, ovl_set);
-        D_OVL_CHECK( (ab.mult == ba.mult) );
-        D_OVL_CHECK( (ab.keyed == ba.keyed) );
+        D_OVL_CHECK( (ab.m_mult == ba.m_mult) );
+        D_OVL_CHECK( (ab.m_keyed == ba.m_keyed) );
     }
 
     return _ovl_ok;

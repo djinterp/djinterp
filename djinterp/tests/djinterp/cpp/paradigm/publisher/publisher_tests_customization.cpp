@@ -67,17 +67,17 @@ namespace
     // type itself, proving the handler parameter accepts any invocable.
     struct accumulate
     {
-        int* total;
+        int* m_total;
 
         explicit accumulate(int* _total = nullptr)
-            : total(_total)
+            : m_total(_total)
         {}
 
         void
         operator()(const std::string& /*_topic*/,
                    const int&         _payload) const
         {
-            if (total != nullptr) { *total += _payload; }
+            if (m_total != nullptr) { *m_total += _payload; }
 
             return;
         }
@@ -89,17 +89,17 @@ namespace
     // int_topic_bus: topics need only be copy-constructible and ==-comparable.
     struct int_accumulate
     {
-        int* total;
+        int* m_total;
 
         explicit int_accumulate(int* _total = nullptr)
-            : total(_total)
+            : m_total(_total)
         {}
 
         void
         operator()(const int& /*_topic*/,
                    const int& _payload) const
         {
-            if (total != nullptr) { *total += _payload; }
+            if (m_total != nullptr) { *m_total += _payload; }
 
             return;
         }
@@ -114,10 +114,10 @@ namespace
     struct veto_broker
         : DBroker<veto_broker, std::string, int>
     {
-        bool open;
+        bool m_open;
 
         veto_broker()
-            : open(true)
+            : m_open(true)
         {}
 
         D_NODISCARD
@@ -125,7 +125,7 @@ namespace
         should_publish(const std::string& /*_topic*/,
                        const int&         _payload)
         {
-            return (open && _payload > 0);
+            return (m_open && _payload > 0);
         }
     };
 
@@ -154,17 +154,17 @@ namespace
     struct counting_broker
         : DBroker<counting_broker, std::string, int>
     {
-        int published;
+        int m_published;
 
         counting_broker()
-            : published(0)
+            : m_published(0)
         {}
 
         DPubSubStatus
         do_publish(const std::string& /*_topic*/,
                    const int&         /*_payload*/)
         {
-            ++published;
+            ++m_published;
 
             return DPubSubStatusTopicNotFound; // a code the default never emits
         }
@@ -194,8 +194,8 @@ bool tests_bus_default_hooks()
     ok = ok && (st == DPubSubStatusOk);
     ok = ok && (st != DPubSubStatusRejected);            // nothing vetoed
     ok = ok && (log.size() == 1);
-    ok = ok &&
-         (log[0].topic == "t" && log[0].payload == 11); // delivered verbatim
+    // delivered verbatim
+    ok = ok && (log[0].m_topic == "t" && log[0].m_payload == 11);
 
     return ok;
 }
@@ -339,7 +339,8 @@ bool tests_hook_should_publish_veto()
 
     ok = ok && (allowed == DPubSubStatusOk);
     ok = ok && (vetoed == DPubSubStatusRejected);
-    ok = ok && (log.size() == 1 && log[0].payload == 5); // only the allowed one
+    // only the allowed one
+    ok = ok && (log.size() == 1 && log[0].m_payload == 5);
 
     return ok;
 }
@@ -359,7 +360,7 @@ bool tests_hook_should_publish_state()
 
     DSubscription s = vb.subscribe("t", recorder(&log));
 
-    vb.open = false;
+    vb.m_open = false;
     DPubSubStatus closed = vb.publish("t", 5);
 
     bool ok = true;
@@ -369,11 +370,11 @@ bool tests_hook_should_publish_state()
     ok = ok && (s.active());               // the registration is unaffected
     ok = ok && (vb.subscriber_count("t") == 1);
 
-    vb.open = true;
+    vb.m_open = true;
     DPubSubStatus reopened = vb.publish("t", 5);
 
     ok = ok && (reopened == DPubSubStatusOk);
-    ok = ok && (log.size() == 1 && log[0].payload == 5);
+    ok = ok && (log.size() == 1 && log[0].m_payload == 5);
 
     return ok;
 }
@@ -401,10 +402,10 @@ bool tests_hook_do_deliver_override()
     bool ok = true;
 
     ok = ok && (st == DPubSubStatusOk);
-    ok = ok && (first.size() == 1 && first[0].payload == 10);    // doubled
+    ok = ok && (first.size() == 1 && first[0].m_payload == 10);    // doubled
     ok = ok &&
-         (second.size() == 1 && second[0].payload == 10); // every subscriber
-    ok = ok && (first[0].topic == "t"); // topic passes through
+         (second.size() == 1 && second[0].m_payload == 10); // every subscriber
+    ok = ok && (first[0].m_topic == "t"); // topic passes through
 
     return ok;
 }
@@ -430,7 +431,7 @@ bool tests_hook_do_publish_override()
 
     bool ok = true;
 
-    ok = ok && (cb.published == 1);
+    ok = ok && (cb.m_published == 1);
     ok = ok &&
          (st == DPubSubStatusTopicNotFound); // the default never returns this
     ok = ok && (log.empty());                // delivery bypassed entirely
@@ -439,7 +440,7 @@ bool tests_hook_do_publish_override()
     cb.publish(DPubsubMessage<std::string, int>("t", 1));
     cb("t", 1);
 
-    ok = ok && (cb.published == 3);
+    ok = ok && (cb.m_published == 3);
     ok = ok && (log.empty());
     ok = ok && (cb.subscriber_count("t") == 1); // the registration still exists
 

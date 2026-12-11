@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -206,12 +206,12 @@ NS_END  // internal
 // so it composes and compares at compile time.
 struct DOverlay
 {
-    DMultiplicityKind::value mult;             // mu  (bag-level): the E + m
+    DMultiplicityKind::value m_mult;             // mu  (bag-level): the E + m
                                                // parameter
-    bool                     keyed;            // eta (static)
-    bool                     sorted;           // sigma (sequence-level)
-    bool                     capacity_bounded; // gamma (bag-level)
-    bool                     domain_bounded;   // delta (bag-level)
+    bool                     m_keyed;            // eta (static)
+    bool                     m_sorted;           // sigma (sequence-level)
+    bool                     m_capacity_bounded; // gamma (bag-level)
+    bool                     m_domain_bounded;   // delta (bag-level)
 };
 
 // old name, until 0.9.0-rc.1
@@ -233,7 +233,7 @@ bool is_order_blind(
     DOverlay _o
 ) noexcept
 {
-    return !_o.sorted;
+    return !_o.m_sorted;
 }
 
 // overlay_subsumes
@@ -248,12 +248,12 @@ bool overlay_subsumes(
 ) noexcept
 {
     return
-        ( ( multiplicity_kind_rank(_a.mult)
-                <= multiplicity_kind_rank(_b.mult) )     &&
-          ( !_b.keyed            || _a.keyed )            &&
-          ( !_b.sorted           || _a.sorted )           &&
-          ( !_b.capacity_bounded || _a.capacity_bounded ) &&
-          ( !_b.domain_bounded   || _a.domain_bounded ) );
+        ( ( multiplicity_kind_rank(_a.m_mult)
+                <= multiplicity_kind_rank(_b.m_mult) )     &&
+          ( !_b.m_keyed            || _a.m_keyed )            &&
+          ( !_b.m_sorted           || _a.m_sorted )           &&
+          ( !_b.m_capacity_bounded || _a.m_capacity_bounded ) &&
+          ( !_b.m_domain_bounded   || _a.m_domain_bounded ) );
 }
 
 // overlay_meet
@@ -267,12 +267,13 @@ DOverlay overlay_meet(
 ) noexcept
 {
     return DOverlay{
-        (   multiplicity_kind_rank(_a.mult) <= multiplicity_kind_rank(_b.mult)
-                ? _a.mult : _b.mult ),
-        _a.keyed            || _b.keyed,
-        _a.sorted           || _b.sorted,
-        _a.capacity_bounded || _b.capacity_bounded,
-        _a.domain_bounded   || _b.domain_bounded
+        (   multiplicity_kind_rank(_a.m_mult)
+                <= multiplicity_kind_rank(_b.m_mult)
+                ? _a.m_mult : _b.m_mult ),
+        _a.m_keyed            || _b.m_keyed,
+        _a.m_sorted           || _b.m_sorted,
+        _a.m_capacity_bounded || _b.m_capacity_bounded,
+        _a.m_domain_bounded   || _b.m_domain_bounded
     };
 }
 

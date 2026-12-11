@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/tree/tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -583,7 +583,7 @@ public:
           m_root(_root),
           m_level(0)
     {
-        settle_begin();
+        m_settle_begin();
     }
 
     // tree_iterator (end)
@@ -680,7 +680,7 @@ public:
     DTreeIterator&
     operator++()
     {
-        advance();
+        m_advance();
 
         return *this;
     }
@@ -729,7 +729,7 @@ private:
     //   places the iterator past the last node of the traversal.
     D_CONSTEXPR_CPP14
     void
-    mark_end()
+    m_mark_end()
     {
         m_node  = m_policy.null_index();
         m_level = 0;
@@ -742,7 +742,7 @@ private:
     // maintaining the level. Lands on the leftmost leaf beneath it.
     D_CONSTEXPR_CPP14
     void
-    descend_leftmost()
+    m_descend_leftmost()
     {
         index_type child = m_policy.first_child(*m_container, m_node);
 
@@ -764,12 +764,12 @@ private:
     // order (which open at the same node, the deepest-first of the subtree).
     D_CONSTEXPR_CPP14
     void
-    settle_begin()
+    m_settle_begin()
     {
         // a null-rooted traversal is empty and already at its end
         if (m_policy.is_null(m_node))
         {
-            mark_end();
+            m_mark_end();
 
             return;
         }
@@ -777,7 +777,7 @@ private:
         // pre-order opens at the root; the other two open at the leftmost leaf
         if (Order != DTreeOrder::pre)
         {
-            descend_leftmost();
+            m_descend_leftmost();
         }
 
         return;
@@ -789,7 +789,7 @@ private:
     // climb stopping at the root that bounds the traversal.
     D_CONSTEXPR_CPP14
     void
-    advance_pre()
+    m_advance_pre()
     {
         index_type child = m_policy.first_child(*m_container, m_node);
 
@@ -829,7 +829,7 @@ private:
             --level;
         }
 
-        mark_end();
+        m_mark_end();
 
         return;
     }
@@ -840,12 +840,12 @@ private:
     // the parent, whose children are now complete.
     D_CONSTEXPR_CPP14
     void
-    advance_post()
+    m_advance_post()
     {
         // the root is the last node a post-order walk visits
         if (m_node == m_root)
         {
-            mark_end();
+            m_mark_end();
 
             return;
         }
@@ -860,7 +860,7 @@ private:
             // a parent chain that misses the root is malformed; end the walk
             if (m_policy.is_null(m_node))
             {
-                mark_end();
+                m_mark_end();
 
                 return;
             }
@@ -873,7 +873,7 @@ private:
         // otherwise the next subtree opens at its own leftmost leaf
         m_node = sibling;
 
-        descend_leftmost();
+        m_descend_leftmost();
 
         return;
     }
@@ -885,14 +885,14 @@ private:
     // descent, and it visits the frontier of the container exactly.
     D_CONSTEXPR_CPP14
     void
-    advance_leaf()
+    m_advance_leaf()
     {
-        advance_pre();
+        m_advance_pre();
 
         // the walk may have ended; there is nothing left to descend into
         if (!m_policy.is_null(m_node))
         {
-            descend_leftmost();
+            m_descend_leftmost();
         }
 
         return;
@@ -903,7 +903,7 @@ private:
     // constant, so the branch below folds and costs nothing at runtime.
     D_CONSTEXPR_CPP14
     void
-    advance()
+    m_advance()
     {
         // an iterator already at its end does not advance
         if (m_policy.is_null(m_node))
@@ -913,15 +913,15 @@ private:
 
         if (Order == DTreeOrder::post)
         {
-            advance_post();
+            m_advance_post();
         }
         else if (Order == DTreeOrder::leaf)
         {
-            advance_leaf();
+            m_advance_leaf();
         }
         else
         {
-            advance_pre();
+            m_advance_pre();
         }
 
         return;

@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests_ana.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  recursion_tests_ana.cpp
 //   Section VI - ana[psi], the universal unfold.
@@ -139,14 +139,14 @@ bool tests_ana_base_case()
     };
     DMu<nat_f> z = ana<DMu<nat_f>, int>(grow, 0);
     ok = ok && (z.empty() == false);
-    ok = ok && (z.out().is_zero == true);
+    ok = ok && (z.out().m_is_zero == true);
 
     auto down = [](int _n) -> list_f<int>
     {
         return (_n <= 0) ? list_nil<int>() : list_cons<int>(_n, _n - 1);
     };
     DMu<list_f> nil = ana<DMu<list_f>, int>(down, 0);
-    ok = ok && (nil.out().is_nil == true);
+    ok = ok && (nil.out().m_is_nil == true);
 
     return ok;
 }
@@ -168,20 +168,22 @@ bool tests_ana_produces_structure()
         return (_n <= 0) ? nat_zero<int>() : nat_succ<int>(_n - 1);
     };
     DMu<nat_f> n = ana<DMu<nat_f>, int>(grow, 3);
-    ok = ok && (n.out().is_zero == false);
-    ok = ok && (n.out().succ.out().is_zero == false);
-    ok = ok && (n.out().succ.out().succ.out().is_zero == false);
-    ok = ok && (n.out().succ.out().succ.out().succ.out().is_zero == true);
+    ok = ok && (n.out().m_is_zero == false);
+    ok = ok && (n.out().m_succ.out().m_is_zero == false);
+    ok = ok && (n.out().m_succ.out().m_succ.out().m_is_zero == false);
+    ok = ok &&
+         (n.out().m_succ.out().m_succ.out().m_succ.out().m_is_zero == true);
 
     auto down = [](int _n) -> list_f<int>
     {
         return (_n <= 0) ? list_nil<int>() : list_cons<int>(_n, _n - 1);
     };
     DMu<list_f> l = ana<DMu<list_f>, int>(down, 3);
-    ok = ok && (l.out().head == 3);
-    ok = ok && (l.out().tail.out().head == 2);
-    ok = ok && (l.out().tail.out().tail.out().head == 1);
-    ok = ok && (l.out().tail.out().tail.out().tail.out().is_nil == true);
+    ok = ok && (l.out().m_head == 3);
+    ok = ok && (l.out().m_tail.out().m_head == 2);
+    ok = ok && (l.out().m_tail.out().m_tail.out().m_head == 1);
+    ok = ok &&
+         (l.out().m_tail.out().m_tail.out().m_tail.out().m_is_nil == true);
 
     return ok;
 }

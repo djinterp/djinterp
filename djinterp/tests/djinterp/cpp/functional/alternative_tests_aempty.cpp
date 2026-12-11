@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/functional/alternative_tests_aempty.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -33,7 +33,7 @@ bool tests_aempty_opt_int_empty()
 {
     const opt<int> e = ::djinterp::aempty< opt<int> >();
 
-    return (!e.engaged);
+    return (!e.m_engaged);
 }
 
 /*
@@ -46,7 +46,7 @@ bool tests_aempty_opt_string_empty()
 {
     const opt<std::string> e = ::djinterp::aempty< opt<std::string> >();
 
-    return (!e.engaged);
+    return (!e.m_engaged);
 }
 
 /*
@@ -88,8 +88,8 @@ bool tests_aempty_distinct_types()
     const opt<int>    ei = ::djinterp::aempty< opt<int> >();
     const opt<double> ed = ::djinterp::aempty< opt<double> >();
 
-    return ( (!ei.engaged) &&
-             (!ed.engaged) );
+    return ( (!ei.m_engaged) &&
+             (!ed.m_engaged) );
 }
 
 ///////////////////////////////////////////////////////////////////////////////

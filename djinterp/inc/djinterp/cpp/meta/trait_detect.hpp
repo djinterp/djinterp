@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/meta/trait_detect.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_META_TRAIT_DETECT_HPP
@@ -101,7 +101,7 @@
 //   Below C++11 there is no decltype, so a probe is an EXPRESSION inside sizeof
 // rather than a type. Defined at every level, so the parity test can set it
 // beside the other engines; the public names select it below C++11: a trait's
-// two overloads of d_probe differ in whether their parameter type can be
+// two overloads of m_probe differ in whether their parameter type can be
 // formed, and sizeof of the chosen overload's result says which one won.
 
 NS_DJINTERP
@@ -174,15 +174,15 @@ NS_END  // djinterp
     {                                                                        \
     private:                                                                 \
         template<typename Probe>                                             \
-        static ::djinterp::internal::trait_detect_yes& d_probe(PROBE);       \
+        static ::djinterp::internal::trait_detect_yes& m_probe(PROBE);       \
         template<typename Probe>                                             \
-        static ::djinterp::internal::DTraitDetectNo&  d_probe(...);         \
+        static ::djinterp::internal::DTraitDetectNo&  m_probe(...);         \
                                                                              \
     public:                                                                  \
         typedef bool value_type;                                             \
                                                                              \
         static const bool value =                                            \
-            ( sizeof(d_probe<Type>(0)) ==                                    \
+            ( sizeof(m_probe<Type>(0)) ==                                    \
               sizeof(::djinterp::internal::trait_detect_yes) );              \
     };
 

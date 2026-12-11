@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_template.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -58,7 +58,7 @@ bool tests_table_template()
     D_TBL_CHECK(t.cols() == 5);
     D_TBL_CHECK(t.at(0,0) == "headers...");
     // the placeholder spans 5 cells
-    D_TBL_CHECK(t.layout().owner_of(0,0).cols == 5);
+    D_TBL_CHECK(t.layout().owner_of(0,0).m_cols == 5);
 
     // ... and `headers` is bound to only FOUR values (the sketch's exact case)
     DMultiBindings b4;
@@ -120,7 +120,7 @@ bool tests_table_template()
         D_TBL_CHECK(r.ok());                                  // not an error
         D_TBL_CHECK(r.value().at(0,0) == "headers...");       // untouched
         // span preserved
-        D_TBL_CHECK(r.value().layout().owner_of(0,0).cols == 5);
+        D_TBL_CHECK(r.value().layout().owner_of(0,0).m_cols == 5);
     }
 
     // -----------------------------------------------------------------------
@@ -185,9 +185,9 @@ bool tests_table_template()
         const auto& hs = f.metadata().column_headers();
         D_TBL_CHECK(hs.size() == 1);
         D_TBL_CHECK(hs[0].size() == 3);
-        D_TBL_CHECK(hs[0][0].label == "X" && hs[0][1].label == "Y"
-                    && hs[0][2].label == "Z");
-        for (const auto& hc : hs[0]) D_TBL_CHECK(hc.span == 1);
+        D_TBL_CHECK(hs[0][0].m_label == "X" && hs[0][1].m_label == "Y"
+                    && hs[0][2].m_label == "Z");
+        for (const auto& hc : hs[0]) D_TBL_CHECK(hc.m_span == 1);
         // the level's EXTENT is unchanged, so table_metadata still conforms
         D_TBL_CHECK(f.metadata().conforms_columns(3));
         D_TBL_CHECK(f.conforms());

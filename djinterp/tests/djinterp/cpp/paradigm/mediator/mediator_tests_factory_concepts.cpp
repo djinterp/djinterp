@@ -73,7 +73,7 @@ bool tests_make_event_bus()
                   "make_event_bus returns event_bus");
 
     int seen = 0;
-    bus.subscribe<ping>([&](const ping& _e) { seen = _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen = _e.m_n; });
     bus.publish(ping{ 21 });
 
     return (seen == 21);
@@ -126,9 +126,9 @@ bool tests_subscribe_many()
     std::vector<DSubscriptionId> tokens =
         subscribe_many<ping>(
             bus,
-            [&](const ping& _e) { total += _e.n; },
-            [&](const ping& _e) { total += _e.n; },
-            [&](const ping& _e) { total += _e.n; });
+            [&](const ping& _e) { total += _e.m_n; },
+            [&](const ping& _e) { total += _e.m_n; },
+            [&](const ping& _e) { total += _e.m_n; });
 
     bool ok = true;
 
@@ -270,7 +270,7 @@ bool tests_constrained_subscribe()
     DEventBus bus;
     int       seen = 0;
 
-    constrained_subscribe<ping>(bus, [&](const ping& _e) { seen = _e.n; });
+    constrained_subscribe<ping>(bus, [&](const ping& _e) { seen = _e.m_n; });
 
     bus.publish(ping{ 44 });
 

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -104,12 +104,12 @@ public:
     // is_sentinel
     //   field: true when this node is a sentinel / dummy. Real payload data
     // members on a sentinel are unspecified.
-    bool is_sentinel;
+    bool m_is_sentinel;
 
     // linked_list_node_base
     //   constructor: default — non-sentinel.
     constexpr DLinkedListNodeBase() noexcept
-        : is_sentinel(false)
+        : m_is_sentinel(false)
     {}
 };
 
@@ -832,9 +832,9 @@ private:
 
     struct DFixedPool
     {
-        node_type   nodes[(Capacity > 0u) ? Capacity : 1u];
-        bool        used [(Capacity > 0u) ? Capacity : 1u];
-        std::size_t count;
+        node_type   m_nodes[(Capacity > 0u) ? Capacity : 1u];
+        bool        m_used [(Capacity > 0u) ? Capacity : 1u];
+        std::size_t m_count;
     };
 
     struct dynamic_storage
@@ -845,8 +845,8 @@ private:
             typename std::allocator_traits<Allocator>::
                 template rebind_alloc<node_type>;
 
-        node_alloc  alloc;
-        std::size_t count;
+        node_alloc  m_alloc;
+        std::size_t m_count;
     };
 
     using storage_type = typename std::conditional<

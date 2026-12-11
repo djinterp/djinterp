@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_ITERATOR_HIERARCHICAL_ITERATOR_HPP
@@ -123,7 +123,7 @@ public:
             m_inner = std::begin(*m_outer);
         }
 
-        settle();
+        m_settle();
     }
 
     // ------------------------------------------------------------------
@@ -153,7 +153,7 @@ public:
     D_CONSTEXPR_CPP14 DHierarchicalIterator& operator++()
     {
         ++m_inner;
-        settle();
+        m_settle();
 
         return *this;
     }
@@ -191,7 +191,7 @@ private:
     // settle
     //   advances past exhausted / empty inner ranges until either a leaf is in
     // view or the outer range is spent.
-    D_CONSTEXPR_CPP14 void settle()
+    D_CONSTEXPR_CPP14 void m_settle()
     {
         while (    m_outer != m_outer_end
                 && m_inner == std::end(*m_outer) )

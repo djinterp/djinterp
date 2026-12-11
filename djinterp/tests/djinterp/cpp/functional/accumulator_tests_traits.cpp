@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <type_traits>
@@ -22,7 +22,7 @@ NS_TESTING
 // accumulator typedefs or interface; every accumulator trait must reject it.
 struct DNotAcc
 {
-    int x;
+    int m_x;
 };
 
 // ---- compile-time fixtures ----

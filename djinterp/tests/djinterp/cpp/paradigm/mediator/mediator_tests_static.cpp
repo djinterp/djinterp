@@ -32,9 +32,9 @@ namespace
     // originate a ping through the mediator via the protected send().
     struct button : DStaticColleague<button, ui_mediator>
     {
-        std::vector<int> got;
+        std::vector<int> m_got;
 
-        void on_event(const ping& _e) { got.push_back(_e.n); }
+        void on_event(const ping& _e) { m_got.push_back(_e.m_n); }
 
         void press(int _n) { this->send(ping{ _n }); }
     };
@@ -42,9 +42,9 @@ namespace
     // label : a second, structurally-identical static colleague.
     struct label : DStaticColleague<label, ui_mediator>
     {
-        std::vector<int> got;
+        std::vector<int> m_got;
 
-        void on_event(const ping& _e) { got.push_back(_e.n); }
+        void on_event(const ping& _e) { m_got.push_back(_e.m_n); }
 
         void nudge(int _n) { this->send(ping{ _n }); }
     };
@@ -148,8 +148,8 @@ bool tests_static_mediator_broadcast()
 
     bool ok = true;
 
-    ok = ok && (b.got.empty());
-    ok = ok && (l.got.size() == 1 && l.got[0] == 5);
+    ok = ok && (b.m_got.empty());
+    ok = ok && (l.m_got.size() == 1 && l.m_got[0] == 5);
 
     return ok;
 }
@@ -174,8 +174,8 @@ bool tests_static_mediator_broadcast_reverse()
 
     bool ok = true;
 
-    ok = ok && (l.got.empty());
-    ok = ok && (b.got.size() == 1 && b.got[0] == 11);
+    ok = ok && (l.m_got.empty());
+    ok = ok && (b.m_got.size() == 1 && b.m_got[0] == 11);
 
     return ok;
 }
@@ -195,7 +195,7 @@ bool tests_static_colleague_send_no_mediator()
     bool ok = (solo.mediator() == nullptr);
 
     solo.press(9);      // must be a no-op
-    ok = ok && (solo.got.empty());
+    ok = ok && (solo.m_got.empty());
 
     return ok;
 }

@@ -69,8 +69,8 @@ bool tests_bounded_history_evicts()
     bool ok = true;
 
     ok = ok && (h.size() == 3);
-    ok = ok && (h.front().state == 3);   // 1 and 2 evicted
-    ok = ok && (h.back().state == 5);
+    ok = ok && (h.front().m_state == 3);   // 1 and 2 evicted
+    ok = ok && (h.back().m_state == 5);
 
     return ok;
 }

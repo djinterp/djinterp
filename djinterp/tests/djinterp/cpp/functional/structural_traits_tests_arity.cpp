@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_arity.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_arity.cpp
 //   Section II - the arity trilogy: is_nullary_callable, is_unary_callable,
@@ -190,11 +190,11 @@ bool tests_arity_mutable_lvalue_contract()
     // the mutating fixtures are genuinely mutating.
     DMutStep m;
     ok = ok && (m(5) == 10);
-    ok = ok && (m.calls == 1);
+    ok = ok && (m.m_calls == 1);
 
     DTallyReducer t;
     ok = ok && (t(0, 4) == 4);
-    ok = ok && (t.seen == 1);
+    ok = ok && (t.m_seen == 1);
 
     return ok;
 }

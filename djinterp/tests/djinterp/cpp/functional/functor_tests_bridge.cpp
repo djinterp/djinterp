@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests_bridge.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  functor_tests_bridge.cpp
 //   Section I.2 - the blanket monad bridge: every monad is a functor, keyed on
@@ -95,12 +95,12 @@ bool tests_bridge_derives_map_from_monad_map()
     bool ok = true;
 
     // same value.
-    ok = ok && (functor_map(just(21), dbl()).value ==
-                monad_map(just(21), dbl()).value);
-    ok = ok && (functor_map(nothing<int>(), dbl()).has ==
-                monad_map(nothing<int>(), dbl()).has);
-    ok = ok && (functor_map(boxed(5), DAdd1()).value ==
-                monad_map(boxed(5), DAdd1()).value);
+    ok = ok && (functor_map(just(21), dbl()).m_value ==
+                monad_map(just(21), dbl()).m_value);
+    ok = ok && (functor_map(nothing<int>(), dbl()).m_has ==
+                monad_map(nothing<int>(), dbl()).m_has);
+    ok = ok && (functor_map(boxed(5), DAdd1()).m_value ==
+                monad_map(boxed(5), DAdd1()).m_value);
 
     // same type.
     static_assert(std::is_same<decltype(functor_map(just(21), dbl())),
@@ -189,11 +189,11 @@ bool tests_bridge_zero_wiring_for_a_new_monad()
     static_assert(std::is_same<functor_value_type_t<DTbox<int> >, int>::value,
                   "value type");
 
-    ok = ok && (functor_map(boxed(21), dbl()).value == 42);
-    ok = ok && (functor_map(boxed(4), DAdd1()).value == 5);
+    ok = ok && (functor_map(boxed(21), dbl()).m_value == 42);
+    ok = ok && (functor_map(boxed(4), DAdd1()).m_value == 5);
 
     // and it changes the inner type, through the bridge's rebind.
-    ok = ok && (functor_map(boxed(3), DToStr()).value == std::string("xxx"));
+    ok = ok && (functor_map(boxed(3), DToStr()).m_value == std::string("xxx"));
     static_assert(std::is_same<decltype(functor_map(boxed(3), is_even())),
                                DTbox<bool> >::value, "int -> bool");
 
@@ -227,7 +227,7 @@ bool tests_bridge_does_not_overlap_explicit()
     ok = ok && (functor_map(make_view(5, dbl()), DAdd1()).get() == 11);
 
     // the two roads coexist under one generic call.
-    ok = ok && (functor_map(just(21), dbl()).value == 42);
+    ok = ok && (functor_map(just(21), dbl()).m_value == 42);
     ok = ok && (functor_map(make_view(21, DIdentFn()), dbl()).get() == 42);
 
     return ok;
@@ -247,21 +247,21 @@ bool tests_bridge_preserves_monad_context()
 
     // present stays present.
     const DTmaybe<int> present = functor_map(just(21), dbl());
-    ok = ok && (present.has);
-    ok = ok && (present.value == 42);
+    ok = ok && (present.m_has);
+    ok = ok && (present.m_value == 42);
 
     // absent stays absent.
     const DTmaybe<int> absent = functor_map(nothing<int>(), dbl());
-    ok = ok && (!absent.has);
+    ok = ok && (!absent.m_has);
 
     // absent stays absent across a type change, too.
     const DTmaybe<bool> absent_b = functor_map(nothing<int>(), is_even());
-    ok = ok && (!absent_b.has);
+    ok = ok && (!absent_b.m_has);
     static_assert(std::is_same<decltype(functor_map(nothing<int>(), is_even())),
                                DTmaybe<bool> >::value, "context rebound");
 
     // the identity monad has no empty case: it always carries a value.
-    ok = ok && (functor_map(boxed(7), dbl()).value == 14);
+    ok = ok && (functor_map(boxed(7), dbl()).m_value == 14);
 
     return ok;
 }

@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -1191,18 +1191,18 @@ NS_INTERNAL
     private:
         template<typename F>
         static
-        auto test(
+        auto m_test(
             int
         ) -> decltype( std::declval<const F&>()(std::declval<const Source&>()));
 
         template<typename>
         static
-        no_result test(
+        no_result m_test(
             ...
         );
 
     public:
-        typedef decltype(test<Fn>(0)) raw_type;
+        typedef decltype(m_test<Fn>(0)) raw_type;
     };
 
     // (is_maybe detection is provided by maybe.hpp's djinterp::is_maybe, which

@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/tree/tree_floor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_TREE_FLOOR_TESTS_
@@ -132,7 +132,7 @@ struct DTfHybridNode
 //   fixture: no child model at all.
 struct DTfPlain
 {
-    int value;
+    int m_value;
 };
 
 // DTfRootedTree

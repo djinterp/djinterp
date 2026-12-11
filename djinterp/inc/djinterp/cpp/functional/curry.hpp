@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/curry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -246,7 +246,7 @@ NS_INTERNAL
             Arg&& _arg
         ) const -> typename std::conditional< is_invocable<Fn, Args..., Arg>::value, invoke_result_of<Arg>, extend_result_of<Arg> >::type::type
         {
-            return dispatch(
+            return m_dispatch(
                 std::forward<Arg>(_arg),
                 typename is_invocable<Fn, Args..., Arg>::type{});
         }
@@ -277,7 +277,7 @@ NS_INTERNAL
             Rest&&... _rest
         ) const -> typename std::conditional< is_invocable<Fn, Args..., A0, A1, Rest...>::value, invoke_result_of<A0, A1, Rest...>, extend_result_of<A0, A1, Rest...> >::type::type
         {
-            return call_multi(
+            return m_call_multi(
                 typename is_invocable<
                     Fn, Args..., A0, A1, Rest...>::type{},
                 std::forward<A0>(_a0),
@@ -291,7 +291,7 @@ NS_INTERNAL
         // sufficient to invoke; the call happens here.
         template<typename Arg>
         D_CONSTEXPR
-        auto dispatch(
+        auto m_dispatch(
             Arg&& _arg,
             std::true_type
         ) const -> decltype(internal::apply_tuple( std::declval<const Fn&>(), std::tuple_cat( std::declval<const std::tuple<Args...>&>(), std::make_tuple(std::forward<Arg>(_arg)))))
@@ -308,7 +308,7 @@ NS_INTERNAL
         // DCurryHelper holding the appended arg is returned.
         template<typename Arg>
         D_CONSTEXPR
-        DCurryHelper<Fn, Args..., typename std::decay<Arg>::type> dispatch(
+        DCurryHelper<Fn, Args..., typename std::decay<Arg>::type> m_dispatch(
             Arg&& _arg,
             std::false_type
         ) const
@@ -325,7 +325,7 @@ NS_INTERNAL
         //   invoke immediately with the full argument list.
         template<typename... NewArgs>
         D_CONSTEXPR
-        auto call_multi(
+        auto m_call_multi(
             std::true_type,
             NewArgs&&... _new_args
         ) const -> decltype(internal::apply_tuple( std::declval<const Fn&>(), std::tuple_cat( std::declval<const std::tuple<Args...>&>(), std::forward_as_tuple( std::forward<NewArgs>(_new_args)...))))
@@ -345,7 +345,7 @@ NS_INTERNAL
         DCurryHelper<Fn,
                      Args...,
                      typename std::decay<NewArgs>::type...>
-        call_multi(
+        m_call_multi(
             std::false_type,
             NewArgs&&... _new_args
         ) const

@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.11.10
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_CONTAINER_PATH_HPP
@@ -168,8 +168,8 @@ NS_DJINTERP
 // by substrings of a string pool.
 struct DComponentView
 {
-    const char* data;
-    std::size_t length;
+    const char* m_data;
+    std::size_t m_length;
 
     // operator==
     //   compares two views for byte-wise equality. The zero-length case is
@@ -180,17 +180,17 @@ struct DComponentView
         const DComponentView& _other
     ) const
     {
-        if (length != _other.length)
+        if (m_length != _other.m_length)
         {
             return false;
         }
 
-        if (length == 0)
+        if (m_length == 0)
         {
             return true;
         }
 
-        return (std::memcmp(data, _other.data, length) == 0);
+        return (std::memcmp(m_data, _other.m_data, m_length) == 0);
     }
 
     // operator!=
@@ -234,17 +234,17 @@ using component_view = DComponentView;
 template<typename Component>
 struct DPathAddress
 {
-    std::size_t             up_count;
-    std::vector<Component> components;
-    bool                    valid;
+    std::size_t             m_up_count;
+    std::vector<Component> m_components;
+    bool                    m_valid;
 
     // path_address (default)
     //   an INVALID address: no relation between the two nodes has been
     // established. container_path_relative sets valid explicitly.
     DPathAddress()
-        : up_count(0),
-          components(),
-          valid(false)
+        : m_up_count(0),
+          m_components(),
+          m_valid(false)
     {}
 };
 
@@ -719,21 +719,21 @@ DPathAddress<typename Policy::component_type> container_path_relative(
         return result;
     }
 
-    result.valid = true;
+    result.m_valid = true;
 
     // k: the ascents from _from up to the meet
     Index current = _from;
 
     while (!(current == meet))
     {
-        ++result.up_count;
+        ++result.m_up_count;
 
         current = _policy.parent(_container, current);
     }
 
     // v: the labels descending from the meet to _to. The MEET contributes no
     // label, exactly as a root does not - it is where this address starts.
-    result.components =
+    result.m_components =
         container_path_address(_policy, _container, meet, _to);
 
     return result;
@@ -929,8 +929,8 @@ Index container_path_resolve(
         }
 
         DComponentView label;
-        label.data   = _path + splits[i].offset;
-        label.length = splits[i].length;
+        label.m_data   = _path + splits[i].m_offset;
+        label.m_length = splits[i].m_length;
 
         current = tree_find_child(_policy, _container, current, label);
     }
@@ -987,7 +987,7 @@ std::string container_path_build_from(
             result += _sep;
         }
 
-        result.append(word[i].data, word[i].length);
+        result.append(word[i].m_data, word[i].m_length);
     }
 
     return result;
@@ -1045,15 +1045,15 @@ bool container_path_build_is_faithful(
     for (std::size_t i = 0; i < word.size(); ++i)
     {
         // an empty label renders to nothing and is dropped by the parse
-        if (word[i].length == 0)
+        if (word[i].m_length == 0)
         {
             return false;
         }
 
-        for (std::size_t c = 0; c < word[i].length; ++c)
+        for (std::size_t c = 0; c < word[i].m_length; ++c)
         {
-            if ( (word[i].data[c] == _sep) ||
-                 (djinterp::path_is_separator(word[i].data[c])) )
+            if ( (word[i].m_data[c] == _sep) ||
+                 (djinterp::path_is_separator(word[i].m_data[c])) )
             {
                 return false;
             }
@@ -1089,7 +1089,7 @@ std::string container_path_relative_string(
         _to);
 
     // no meet: there is no relative address to render
-    if (!addr.valid)
+    if (!addr.m_valid)
     {
         return std::string();
     }
@@ -1097,7 +1097,7 @@ std::string container_path_relative_string(
     std::string result;
 
     // one ".." per ascent to the meet
-    for (std::size_t i = 0; i < addr.up_count; ++i)
+    for (std::size_t i = 0; i < addr.m_up_count; ++i)
     {
         if (!result.empty())
         {
@@ -1108,14 +1108,15 @@ std::string container_path_relative_string(
     }
 
     // then the labels descending from the meet
-    for (std::size_t i = 0; i < addr.components.size(); ++i)
+    for (std::size_t i = 0; i < addr.m_components.size(); ++i)
     {
         if (!result.empty())
         {
             result += _sep;
         }
 
-        result.append(addr.components[i].data, addr.components[i].length);
+        result.append(addr.m_components[i].m_data,
+                      addr.m_components[i].m_length);
     }
 
     // the same node: no ascent and no descent

@@ -56,10 +56,10 @@ bool tests_clone_snapshot()
 {
     clonable_state c(7);
     clonable_state snap = DCloneSnapshot::capture(c);
-    c.value = 1;
+    c.m_value = 1;
     DCloneSnapshot::restore(c, snap);
 
-    return (c.value == 7);
+    return (c.m_value == 7);
 }
 
 /*
@@ -74,13 +74,13 @@ bool tests_serialized_snapshot()
 {
     serializable_state x(3);
     std::vector<char> snap = DSerializedSnapshot::capture(x);
-    x.value = 1;
+    x.m_value = 1;
     DSerializedSnapshot::restore(x, snap);
 
     bool ok = true;
 
     ok = ok && (snap.size() == 1);
-    ok = ok && (x.value == 3);
+    ok = ok && (x.m_value == 3);
 
     return ok;
 }
@@ -104,8 +104,8 @@ bool tests_delta_snapshot_baseline()
 
     bool ok = true;
 
-    ok = ok && (base.is_baseline);
-    ok = ok && (restored.value == 10);
+    ok = ok && (base.m_is_baseline);
+    ok = ok && (restored.m_value == 10);
 
     return ok;
 }
@@ -130,8 +130,8 @@ bool tests_delta_snapshot_delta()
 
     bool ok = true;
 
-    ok = ok && (!rec.is_baseline);
-    ok = ok && (state.value == 25);
+    ok = ok && (!rec.m_is_baseline);
+    ok = ok && (state.m_value == 25);
 
     return ok;
 }
@@ -150,9 +150,9 @@ bool tests_delta_record()
 
     bool ok = true;
 
-    ok = ok && (!def.is_baseline);
-    ok = ok && (rec.diff == 42);
-    ok = ok && (rec.is_baseline);
+    ok = ok && (!def.m_is_baseline);
+    ok = ok && (rec.m_diff == 42);
+    ok = ok && (rec.m_is_baseline);
 
     return ok;
 }

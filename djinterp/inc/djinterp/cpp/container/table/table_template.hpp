@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.10.31
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -114,14 +114,14 @@ NS_DJINTERP
 // of C++ ellipses, say) can move them.
 struct DTemplateSyntax
 {
-    std::string ellipsis;         // marks a MULTI-cell placeholder: "headers..."
-    char        iteration_sigil;  // marks an ITERATED cell: "bar#"
+    std::string m_ellipsis;         // marks a MULTI-cell placeholder: "headers..."
+    char        m_iteration_sigil;  // marks an ITERATED cell: "bar#"
 
     //   Read from cfg_table.h so a dialect that collides with the defaults
     // moves them in ONE place rather than in each module that spells them.
     DTemplateSyntax()
-        : ellipsis(D_INTERNAL_TABLE_ELLIPSIS),
-          iteration_sigil(D_INTERNAL_TABLE_ITERATION_SIGIL)
+        : m_ellipsis(D_INTERNAL_TABLE_ELLIPSIS),
+          m_iteration_sigil(D_INTERNAL_TABLE_ITERATION_SIGIL)
     {}
 };
 
@@ -141,7 +141,7 @@ D_NODISCARD inline bool is_multi_placeholder(
     const DTemplateSyntax& _syntax = DTemplateSyntax()
 )
 {
-    const std::size_t _n = _syntax.ellipsis.size();
+    const std::size_t _n = _syntax.m_ellipsis.size();
 
     // a bare ellipsis names no key, so the text must be strictly longer
     if (_text.size() <= _n)
@@ -149,7 +149,7 @@ D_NODISCARD inline bool is_multi_placeholder(
         return false;
     }
 
-    return (_text.compare(_text.size() - _n, _n, _syntax.ellipsis) == 0);
+    return (_text.compare(_text.size() - _n, _n, _syntax.m_ellipsis) == 0);
 }
 
 // multi_placeholder_key
@@ -165,7 +165,7 @@ D_NODISCARD inline std::string multi_placeholder_key(
         return _text;
     }
 
-    return _text.substr(0, _text.size() - _syntax.ellipsis.size());
+    return _text.substr(0, _text.size() - _syntax.m_ellipsis.size());
 }
 
 // is_iterated
@@ -181,8 +181,8 @@ D_NODISCARD inline bool is_iterated(
         return false;
     }
 
-    return ( (_text[_text.size() - 1] == _syntax.iteration_sigil) ||
-             (_text[0] == _syntax.iteration_sigil) );
+    return ( (_text[_text.size() - 1] == _syntax.m_iteration_sigil) ||
+             (_text[0] == _syntax.m_iteration_sigil) );
 }
 
 // iteration_of
@@ -199,7 +199,7 @@ D_NODISCARD inline std::string iteration_of(
     }
 
     // strip whichever end carries the sigil
-    if (_text[_text.size() - 1] == _syntax.iteration_sigil)
+    if (_text[_text.size() - 1] == _syntax.m_iteration_sigil)
     {
         return _text.substr(0, _text.size() - 1);
     }
@@ -338,10 +338,10 @@ NS_INTERNAL
 
             for (std::size_t _i = 0; _i < _stack[_l].size(); ++_i)
             {
-                const std::string& _label = _stack[_l][_i].label;
+                const std::string& _label = _stack[_l][_i].m_label;
 
                 const std::size_t _span =
-                    (_stack[_l][_i].span > 0) ? _stack[_l][_i].span : 1;
+                    (_stack[_l][_i].m_span > 0) ? _stack[_l][_i].m_span : 1;
 
                 const bool _is_run = is_multi_placeholder(_label, _syntax);
 
@@ -473,7 +473,7 @@ D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>> expand_multi_p
         {
             const DRegionValue _owner = _model.layout().owner_of(_r, _c);
 
-            const std::size_t _span = _owner.cols;
+            const std::size_t _span = _owner.m_cols;
 
             // a cell whose anchor lies in an earlier row is covered from
             // above; it is not this row's to write
@@ -501,7 +501,7 @@ D_NODISCARD parse::parse_result<DTableModelValue<Cell, Metadata>> expand_multi_p
             {
                 if (_span > 1)
                 {
-                    _out.merge(_r, _c, _owner.rows, _span, _text);
+                    _out.merge(_r, _c, _owner.m_rows, _span, _text);
                 }
                 else
                 {
@@ -583,7 +583,7 @@ D_NODISCARD DTableModelValue<Cell, Metadata> interpolate_cells(
     {
         const DRegionValue& _m = _merges[_i];
 
-        _out.layout().add_merge(_m.row0, _m.col0, _m.rows, _m.cols);
+        _out.layout().add_merge(_m.m_row0, _m.m_col0, _m.m_rows, _m.m_cols);
     }
 
     // every atomic cell's text through the engine

@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/functional/recursion.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -220,19 +220,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename recursive_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
     // is_corecursive_helper
@@ -241,19 +241,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename corecursive_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal

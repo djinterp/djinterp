@@ -27,7 +27,7 @@ bool rt_e(
 {
     DDecodeResult<_Type> _r = decode_leaf<_E, _Type>(encode_leaf<_E>(_v));
 
-    return ( _r.ok && ( _r.value == _v ) );
+    return ( _r.m_ok && ( _r.m_value == _v ) );
 }
 
 // rt_len
@@ -81,8 +81,8 @@ bool tests_decode_options_roundtrip_scalars()
     {
         DDecodeResult<DDoLeaf> _r = decode_leaf<DSerialEndian::big, DDoLeaf>(
             encode_leaf<DSerialEndian::big>(DDoLeaf(0xDEADBEEFu)));
-        D_DO_CHECK(_r.ok);
-        D_DO_CHECK(_r.value.payload == 0xDEADBEEFu);
+        D_DO_CHECK(_r.m_ok);
+        D_DO_CHECK(_r.m_value.m_payload == 0xDEADBEEFu);
     }
 
     return true;

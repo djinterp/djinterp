@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -118,12 +118,12 @@ struct nat_f
 {
     using value_type = _X;
 
-    bool is_zero;
-    _X   succ;
+    bool m_is_zero;
+    _X   m_succ;
 
     nat_f()
-        : is_zero(true),
-          succ()
+        : m_is_zero(true),
+          m_succ()
     {}
 };
 
@@ -132,7 +132,7 @@ inline
 nat_f<_X> nat_zero()
 {
     nat_f<_X> _n;
-    _n.is_zero = true;
+    _n.m_is_zero = true;
     return _n;
 }
 
@@ -143,8 +143,8 @@ nat_f<_X> nat_succ(
 )
 {
     nat_f<_X> _n;
-    _n.is_zero = false;
-    _n.succ    = _x;
+    _n.m_is_zero = false;
+    _n.m_succ    = _x;
     return _n;
 }
 
@@ -158,14 +158,14 @@ struct list_f
 {
     using value_type = _X;
 
-    bool is_nil;
-    int  head;
-    _X   tail;
+    bool m_is_nil;
+    int  m_head;
+    _X   m_tail;
 
     list_f()
-        : is_nil(true),
-          head(0),
-          tail()
+        : m_is_nil(true),
+          m_head(0),
+          m_tail()
     {}
 };
 
@@ -174,7 +174,7 @@ inline
 list_f<_X> list_nil()
 {
     list_f<_X> _l;
-    _l.is_nil = true;
+    _l.m_is_nil = true;
     return _l;
 }
 
@@ -186,9 +186,9 @@ list_f<_X> list_cons(
 )
 {
     list_f<_X> _l;
-    _l.is_nil = false;
-    _l.head   = _head;
-    _l.tail   = _tail;
+    _l.m_is_nil = false;
+    _l.m_head   = _head;
+    _l.m_tail   = _tail;
     return _l;
 }
 
@@ -203,16 +203,16 @@ struct tree_f
 {
     using value_type = _X;
 
-    bool is_leaf;
-    int  value;
-    _X   left;
-    _X   right;
+    bool m_is_leaf;
+    int  m_value;
+    _X   m_left;
+    _X   m_right;
 
     tree_f()
-        : is_leaf(true),
-          value(0),
-          left(),
-          right()
+        : m_is_leaf(true),
+          m_value(0),
+          m_left(),
+          m_right()
     {}
 };
 
@@ -223,8 +223,8 @@ tree_f<_X> tree_leaf(
 )
 {
     tree_f<_X> _t;
-    _t.is_leaf = true;
-    _t.value   = _value;
+    _t.m_is_leaf = true;
+    _t.m_value   = _value;
     return _t;
 }
 
@@ -236,9 +236,9 @@ tree_f<_X> tree_branch(
 )
 {
     tree_f<_X> _t;
-    _t.is_leaf = false;
-    _t.left    = _left;
-    _t.right   = _right;
+    _t.m_is_leaf = false;
+    _t.m_left    = _left;
+    _t.m_right   = _right;
     return _t;
 }
 
@@ -252,7 +252,7 @@ int nat_depth_fn(
     const nat_f<int>& _layer
 )
 {
-    return _layer.is_zero ? 0 : (1 + _layer.succ);
+    return _layer.m_is_zero ? 0 : (1 + _layer.m_succ);
 }
 
 struct DNatDepthAlg
@@ -261,7 +261,7 @@ struct DNatDepthAlg
         const nat_f<int>& _layer
     ) const
     {
-        return _layer.is_zero ? 0 : (1 + _layer.succ);
+        return _layer.m_is_zero ? 0 : (1 + _layer.m_succ);
     }
 };
 
@@ -357,10 +357,10 @@ unsigned nat_to_unsigned(
 {
     unsigned         _d   = 0;
     const DMu<nat_f>* _cur = &_m;
-    while (!_cur->out().is_zero)
+    while (!_cur->out().m_is_zero)
     {
         ++_d;
-        _cur = &_cur->out().succ;
+        _cur = &_cur->out().m_succ;
     }
     return _d;
 }
@@ -373,10 +373,10 @@ std::vector<int> list_to_vector(
 {
     std::vector<int>  _r;
     const DMu<list_f>* _cur = &_m;
-    while (!_cur->out().is_nil)
+    while (!_cur->out().m_is_nil)
     {
-        _r.push_back(_cur->out().head);
-        _cur = &_cur->out().tail;
+        _r.push_back(_cur->out().m_head);
+        _cur = &_cur->out().m_tail;
     }
     return _r;
 }
@@ -388,12 +388,12 @@ int tree_leaf_sum_manual(
 )
 {
     const tree_f<DMu<tree_f> >& _layer = _m.out();
-    if (_layer.is_leaf)
+    if (_layer.m_is_leaf)
     {
-        return _layer.value;
+        return _layer.m_value;
     }
-    return tree_leaf_sum_manual(_layer.left)
-         + tree_leaf_sum_manual(_layer.right);
+    return tree_leaf_sum_manual(_layer.m_left)
+         + tree_leaf_sum_manual(_layer.m_right);
 }
 
 // tree_height_manual: edges on the longest root-to-leaf path (leaf = 0).
@@ -403,12 +403,12 @@ int tree_height_manual(
 )
 {
     const tree_f<DMu<tree_f> >& _layer = _m.out();
-    if (_layer.is_leaf)
+    if (_layer.m_is_leaf)
     {
         return 0;
     }
-    const int _lh = tree_height_manual(_layer.left);
-    const int _rh = tree_height_manual(_layer.right);
+    const int _lh = tree_height_manual(_layer.m_left);
+    const int _rh = tree_height_manual(_layer.m_right);
     return 1 + ((_lh > _rh) ? _lh : _rh);
 }
 #endif  // !DTEST_SPEC_MODE  (fixtures)
@@ -692,19 +692,19 @@ struct functor_traits<testing::nat_f<_X>, void>
     auto map(
         const testing::nat_f<_X>& _fa,
         _Function                 _f
-    ) -> testing::nat_f<typename std::decay<decltype(_f(_fa.succ))>::type>
+    ) -> testing::nat_f<typename std::decay<decltype(_f(_fa.m_succ))>::type>
     {
-        using out_t = typename std::decay<decltype(_f(_fa.succ))>::type;
+        using out_t = typename std::decay<decltype(_f(_fa.m_succ))>::type;
 
         testing::nat_f<out_t> _r;
-        if (_fa.is_zero)
+        if (_fa.m_is_zero)
         {
-            _r.is_zero = true;
+            _r.m_is_zero = true;
         }
         else
         {
-            _r.is_zero = false;
-            _r.succ    = _f(_fa.succ);
+            _r.m_is_zero = false;
+            _r.m_succ    = _f(_fa.m_succ);
         }
         return _r;
     }
@@ -726,20 +726,20 @@ struct functor_traits<testing::list_f<_X>, void>
     auto map(
         const testing::list_f<_X>& _fa,
         _Function                  _f
-    ) -> testing::list_f<typename std::decay<decltype(_f(_fa.tail))>::type>
+    ) -> testing::list_f<typename std::decay<decltype(_f(_fa.m_tail))>::type>
     {
-        using out_t = typename std::decay<decltype(_f(_fa.tail))>::type;
+        using out_t = typename std::decay<decltype(_f(_fa.m_tail))>::type;
 
         testing::list_f<out_t> _r;
-        if (_fa.is_nil)
+        if (_fa.m_is_nil)
         {
-            _r.is_nil = true;
+            _r.m_is_nil = true;
         }
         else
         {
-            _r.is_nil = false;
-            _r.head   = _fa.head;
-            _r.tail   = _f(_fa.tail);
+            _r.m_is_nil = false;
+            _r.m_head   = _fa.m_head;
+            _r.m_tail   = _f(_fa.m_tail);
         }
         return _r;
     }
@@ -761,21 +761,21 @@ struct functor_traits<testing::tree_f<_X>, void>
     auto map(
         const testing::tree_f<_X>& _fa,
         _Function                  _f
-    ) -> testing::tree_f<typename std::decay<decltype(_f(_fa.left))>::type>
+    ) -> testing::tree_f<typename std::decay<decltype(_f(_fa.m_left))>::type>
     {
-        using out_t = typename std::decay<decltype(_f(_fa.left))>::type;
+        using out_t = typename std::decay<decltype(_f(_fa.m_left))>::type;
 
         testing::tree_f<out_t> _r;
-        if (_fa.is_leaf)
+        if (_fa.m_is_leaf)
         {
-            _r.is_leaf = true;
-            _r.value   = _fa.value;
+            _r.m_is_leaf = true;
+            _r.m_value   = _fa.m_value;
         }
         else
         {
-            _r.is_leaf = false;
-            _r.left    = _f(_fa.left);
-            _r.right   = _f(_fa.right);
+            _r.m_is_leaf = false;
+            _r.m_left    = _f(_fa.m_left);
+            _r.m_right   = _f(_fa.m_right);
         }
         return _r;
     }
@@ -822,13 +822,13 @@ struct corecursive_traits<std::vector<int>, void>
         const testing::list_f<std::vector<int> >& _layer
     )
     {
-        if (_layer.is_nil)
+        if (_layer.m_is_nil)
         {
             return std::vector<int>();
         }
         std::vector<int> _r;
-        _r.push_back(_layer.head);
-        _r.insert(_r.end(), _layer.tail.begin(), _layer.tail.end());
+        _r.push_back(_layer.m_head);
+        _r.insert(_r.end(), _layer.m_tail.begin(), _layer.m_tail.end());
         return _r;
     }
 };

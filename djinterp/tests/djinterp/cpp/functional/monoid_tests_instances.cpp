@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_instances.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  monoid_tests_instances.cpp
 //   Section III - INSTANCES (each type's combine + identity + monoid laws).
@@ -131,29 +131,30 @@ bool tests_sum_instance()
     const DSum<int> e = monoid_traits<DSum<int> >::empty();
 
     // combine is +; empty is 0.
-    ok = ok && (semigroup_traits<DSum<int> >::combine(a, b).value == 5);
-    ok = ok && (e.value == 0);
-    ok = ok && (mappend(a, b).value == 5);
+    ok = ok && (semigroup_traits<DSum<int> >::combine(a, b).m_value == 5);
+    ok = ok && (e.m_value == 0);
+    ok = ok && (mappend(a, b).m_value == 5);
 
     // identity laws: 0 + x == x == x + 0.
-    ok = ok && (mappend(e, a).value == a.value);
-    ok = ok && (mappend(a, e).value == a.value);
+    ok = ok && (mappend(e, a).m_value == a.m_value);
+    ok = ok && (mappend(a, e).m_value == a.m_value);
 
     // associativity.
-    ok = ok && (mappend(mappend(a, b), c).value ==
-                mappend(a, mappend(b, c)).value);
+    ok = ok && (mappend(mappend(a, b), c).m_value ==
+                mappend(a, mappend(b, c)).m_value);
 
     // negative summands.
-    ok = ok && (mappend(DSum<int>(-4), DSum<int>(10)).value == 6);
+    ok = ok && (mappend(DSum<int>(-4), DSum<int>(10)).m_value == 6);
 
     // floating element type.
     ok = ok && close_enough(
-                   mappend(DSum<double>(1.5), DSum<double>(2.25)).value, 3.75);
-    ok = ok && close_enough(monoid_traits<DSum<double> >::empty().value, 0.0);
+                   mappend(DSum<double>(1.5), DSum<double>(2.25)).m_value,
+                   3.75);
+    ok = ok && close_enough(monoid_traits<DSum<double> >::empty().m_value, 0.0);
 
     // constexpr algebra.
-    static_assert(mappend(DSum<int>(2), DSum<int>(3)).value == 5, "sum ce");
-    static_assert(mempty<DSum<int> >().value == 0, "sum empty ce");
+    static_assert(mappend(DSum<int>(2), DSum<int>(3)).m_value == 5, "sum ce");
+    static_assert(mempty<DSum<int> >().m_value == 0, "sum empty ce");
 
     return ok;
 }
@@ -180,32 +181,33 @@ bool tests_product_instance()
     const DProduct<int> e = monoid_traits<DProduct<int> >::empty();
 
     // combine is *; empty is 1.
-    ok = ok && (semigroup_traits<DProduct<int> >::combine(a, b).value == 6);
-    ok = ok && (e.value == 1);
-    ok = ok && (mappend(a, b).value == 6);
+    ok = ok && (semigroup_traits<DProduct<int> >::combine(a, b).m_value == 6);
+    ok = ok && (e.m_value == 1);
+    ok = ok && (mappend(a, b).m_value == 6);
 
     // identity laws: 1 * x == x == x * 1.
-    ok = ok && (mappend(e, a).value == a.value);
-    ok = ok && (mappend(a, e).value == a.value);
+    ok = ok && (mappend(e, a).m_value == a.m_value);
+    ok = ok && (mappend(a, e).m_value == a.m_value);
 
     // associativity.
-    ok = ok && (mappend(mappend(a, b), c).value ==
-                mappend(a, mappend(b, c)).value);
+    ok = ok && (mappend(mappend(a, b), c).m_value ==
+                mappend(a, mappend(b, c)).m_value);
 
     // absorbing element: anything times 0 is 0.
-    ok = ok && (mappend(a, DProduct<int>(0)).value == 0);
+    ok = ok && (mappend(a, DProduct<int>(0)).m_value == 0);
 
     // floating element type.
     ok = ok && close_enough(
-                   mappend(DProduct<double>(2.0), DProduct<double>(2.5)).value,
+                   mappend(DProduct<double>(2.0),
+                           DProduct<double>(2.5)).m_value,
                    5.0);
-    ok = ok && close_enough(monoid_traits<DProduct<double> >::empty().value,
+    ok = ok && close_enough(monoid_traits<DProduct<double> >::empty().m_value,
                             1.0);
 
     // constexpr algebra.
-    static_assert(mappend(DProduct<int>(3), DProduct<int>(4)).value == 12,
+    static_assert(mappend(DProduct<int>(3), DProduct<int>(4)).m_value == 12,
                   "product ce");
-    static_assert(mempty<DProduct<int> >().value == 1, "product empty ce");
+    static_assert(mempty<DProduct<int> >().m_value == 1, "product empty ce");
 
     return ok;
 }
@@ -227,26 +229,26 @@ bool tests_all_instance()
     const DAll e = monoid_traits<DAll>::empty();
 
     // empty is true.
-    ok = ok && (e.value == true);
+    ok = ok && (e.m_value == true);
 
     // combine is &&: full truth table.
-    ok = ok && (mappend(DAll(true),  DAll(true)).value  == true);
-    ok = ok && (mappend(DAll(true),  DAll(false)).value == false);
-    ok = ok && (mappend(DAll(false), DAll(true)).value  == false);
-    ok = ok && (mappend(DAll(false), DAll(false)).value == false);
+    ok = ok && (mappend(DAll(true),  DAll(true)).m_value  == true);
+    ok = ok && (mappend(DAll(true),  DAll(false)).m_value == false);
+    ok = ok && (mappend(DAll(false), DAll(true)).m_value  == false);
+    ok = ok && (mappend(DAll(false), DAll(false)).m_value == false);
 
     // identity: x && true == x, both directions.
-    ok = ok && (mappend(DAll(true),  e).value == true);
-    ok = ok && (mappend(DAll(false), e).value == false);
-    ok = ok && (mappend(e, DAll(false)).value == false);
+    ok = ok && (mappend(DAll(true),  e).m_value == true);
+    ok = ok && (mappend(DAll(false), e).m_value == false);
+    ok = ok && (mappend(e, DAll(false)).m_value == false);
 
     // associativity.
-    ok = ok && (mappend(mappend(DAll(true), DAll(false)), DAll(true)).value ==
-                mappend(DAll(true), mappend(DAll(false), DAll(true))).value);
+    ok = ok && (mappend(mappend(DAll(true), DAll(false)), DAll(true)).m_value ==
+                mappend(DAll(true), mappend(DAll(false), DAll(true))).m_value);
 
     // constexpr.
-    static_assert(mappend(DAll(true), DAll(false)).value == false, "all ce");
-    static_assert(mempty<DAll>().value == true, "all empty ce");
+    static_assert(mappend(DAll(true), DAll(false)).m_value == false, "all ce");
+    static_assert(mempty<DAll>().m_value == true, "all empty ce");
 
     return ok;
 }
@@ -268,26 +270,27 @@ bool tests_any_instance()
     const DAny e = monoid_traits<DAny>::empty();
 
     // empty is false.
-    ok = ok && (e.value == false);
+    ok = ok && (e.m_value == false);
 
     // combine is ||: full truth table.
-    ok = ok && (mappend(DAny(true),  DAny(true)).value  == true);
-    ok = ok && (mappend(DAny(true),  DAny(false)).value == true);
-    ok = ok && (mappend(DAny(false), DAny(true)).value  == true);
-    ok = ok && (mappend(DAny(false), DAny(false)).value == false);
+    ok = ok && (mappend(DAny(true),  DAny(true)).m_value  == true);
+    ok = ok && (mappend(DAny(true),  DAny(false)).m_value == true);
+    ok = ok && (mappend(DAny(false), DAny(true)).m_value  == true);
+    ok = ok && (mappend(DAny(false), DAny(false)).m_value == false);
 
     // identity: x || false == x, both directions.
-    ok = ok && (mappend(DAny(true),  e).value == true);
-    ok = ok && (mappend(DAny(false), e).value == false);
-    ok = ok && (mappend(e, DAny(true)).value  == true);
+    ok = ok && (mappend(DAny(true),  e).m_value == true);
+    ok = ok && (mappend(DAny(false), e).m_value == false);
+    ok = ok && (mappend(e, DAny(true)).m_value  == true);
 
     // associativity.
-    ok = ok && (mappend(mappend(DAny(false), DAny(true)), DAny(false)).value ==
-                mappend(DAny(false), mappend(DAny(true), DAny(false))).value);
+    ok = ok && (mappend(mappend(DAny(false), DAny(true)),
+                        DAny(false)).m_value ==
+                mappend(DAny(false), mappend(DAny(true), DAny(false))).m_value);
 
     // constexpr.
-    static_assert(mappend(DAny(false), DAny(true)).value == true, "any ce");
-    static_assert(mempty<DAny>().value == false, "any empty ce");
+    static_assert(mappend(DAny(false), DAny(true)).m_value == true, "any ce");
+    static_assert(mempty<DAny>().m_value == false, "any empty ce");
 
     return ok;
 }
@@ -311,35 +314,35 @@ bool tests_min_instance()
     const DMin<int> e = monoid_traits<DMin<int> >::empty();
 
     // empty is the largest representable value (never wins a min).
-    ok = ok && (e.value == (std::numeric_limits<int>::max)());
+    ok = ok && (e.m_value == (std::numeric_limits<int>::max)());
 
     // combine keeps the smaller operand.
-    ok = ok && (mappend(DMin<int>(3), DMin<int>(5)).value == 3);
-    ok = ok && (mappend(DMin<int>(5), DMin<int>(3)).value == 3);
-    ok = ok && (mappend(DMin<int>(-2), DMin<int>(4)).value == -2);
+    ok = ok && (mappend(DMin<int>(3), DMin<int>(5)).m_value == 3);
+    ok = ok && (mappend(DMin<int>(5), DMin<int>(3)).m_value == 3);
+    ok = ok && (mappend(DMin<int>(-2), DMin<int>(4)).m_value == -2);
 
     // a tie resolves to the (equal) value.
-    ok = ok && (mappend(DMin<int>(7), DMin<int>(7)).value == 7);
+    ok = ok && (mappend(DMin<int>(7), DMin<int>(7)).m_value == 7);
 
     // identity: min(x, +inf) == x == min(+inf, x).
-    ok = ok && (mappend(DMin<int>(9), e).value == 9);
-    ok = ok && (mappend(e, DMin<int>(9)).value == 9);
-    ok = ok && (mappend(DMin<int>(-100), e).value == -100);
+    ok = ok && (mappend(DMin<int>(9), e).m_value == 9);
+    ok = ok && (mappend(e, DMin<int>(9)).m_value == 9);
+    ok = ok && (mappend(DMin<int>(-100), e).m_value == -100);
 
     // identity edge: operand already equal to the identity.
-    ok = ok && (mappend(e, e).value == (std::numeric_limits<int>::max)());
+    ok = ok && (mappend(e, e).m_value == (std::numeric_limits<int>::max)());
 
     // associativity.
-    ok = ok && (mappend(mappend(DMin<int>(4), DMin<int>(1)), DMin<int>(9)).value ==
-                mappend(DMin<int>(4), mappend(DMin<int>(1), DMin<int>(9))).value);
+    ok = ok && (mappend(mappend(DMin<int>(4), DMin<int>(1)), DMin<int>(9)).m_value ==
+                mappend(DMin<int>(4), mappend(DMin<int>(1), DMin<int>(9))).m_value);
 
     // floating element type.
     ok = ok && close_enough(
-                   mappend(DMin<double>(1.5), DMin<double>(0.5)).value, 0.5);
+                   mappend(DMin<double>(1.5), DMin<double>(0.5)).m_value, 0.5);
 
     // constexpr.
-    static_assert(mappend(DMin<int>(3), DMin<int>(5)).value == 3, "min ce");
-    static_assert(mempty<DMin<int> >().value ==
+    static_assert(mappend(DMin<int>(3), DMin<int>(5)).m_value == 3, "min ce");
+    static_assert(mempty<DMin<int> >().m_value ==
                   (std::numeric_limits<int>::max)(), "min empty ce");
 
     return ok;
@@ -364,35 +367,35 @@ bool tests_max_instance()
     const DMax<int> e = monoid_traits<DMax<int> >::empty();
 
     // empty is the smallest representable value (never wins a max).
-    ok = ok && (e.value == (std::numeric_limits<int>::lowest)());
+    ok = ok && (e.m_value == (std::numeric_limits<int>::lowest)());
 
     // combine keeps the larger operand.
-    ok = ok && (mappend(DMax<int>(3), DMax<int>(5)).value == 5);
-    ok = ok && (mappend(DMax<int>(5), DMax<int>(3)).value == 5);
-    ok = ok && (mappend(DMax<int>(-2), DMax<int>(-9)).value == -2);
+    ok = ok && (mappend(DMax<int>(3), DMax<int>(5)).m_value == 5);
+    ok = ok && (mappend(DMax<int>(5), DMax<int>(3)).m_value == 5);
+    ok = ok && (mappend(DMax<int>(-2), DMax<int>(-9)).m_value == -2);
 
     // a tie.
-    ok = ok && (mappend(DMax<int>(7), DMax<int>(7)).value == 7);
+    ok = ok && (mappend(DMax<int>(7), DMax<int>(7)).m_value == 7);
 
     // identity: max(x, -inf) == x == max(-inf, x).
-    ok = ok && (mappend(DMax<int>(9), e).value == 9);
-    ok = ok && (mappend(e, DMax<int>(9)).value == 9);
-    ok = ok && (mappend(DMax<int>(-100), e).value == -100);
+    ok = ok && (mappend(DMax<int>(9), e).m_value == 9);
+    ok = ok && (mappend(e, DMax<int>(9)).m_value == 9);
+    ok = ok && (mappend(DMax<int>(-100), e).m_value == -100);
 
     // identity edge.
-    ok = ok && (mappend(e, e).value == (std::numeric_limits<int>::lowest)());
+    ok = ok && (mappend(e, e).m_value == (std::numeric_limits<int>::lowest)());
 
     // associativity.
-    ok = ok && (mappend(mappend(DMax<int>(4), DMax<int>(1)), DMax<int>(9)).value ==
-                mappend(DMax<int>(4), mappend(DMax<int>(1), DMax<int>(9))).value);
+    ok = ok && (mappend(mappend(DMax<int>(4), DMax<int>(1)), DMax<int>(9)).m_value ==
+                mappend(DMax<int>(4), mappend(DMax<int>(1), DMax<int>(9))).m_value);
 
     // floating element type.
     ok = ok && close_enough(
-                   mappend(DMax<double>(1.5), DMax<double>(0.5)).value, 1.5);
+                   mappend(DMax<double>(1.5), DMax<double>(0.5)).m_value, 1.5);
 
     // constexpr.
-    static_assert(mappend(DMax<int>(3), DMax<int>(5)).value == 5, "max ce");
-    static_assert(mempty<DMax<int> >().value ==
+    static_assert(mappend(DMax<int>(3), DMax<int>(5)).m_value == 5, "max ce");
+    static_assert(mempty<DMax<int> >().m_value ==
                   (std::numeric_limits<int>::lowest)(), "max empty ce");
 
     return ok;

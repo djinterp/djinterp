@@ -26,7 +26,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -110,20 +110,20 @@ bool close_enough(
 template<typename _Value>
 struct DTestMaybe
 {
-    bool    has;
-    _Value  val;
+    bool    m_has;
+    _Value  m_val;
 
     DTestMaybe()
-        : has(false),
-          val()
+        : m_has(false),
+          m_val()
     {}
 
     DTestMaybe(
         bool          _has,
         const _Value& _val
     )
-        : has(_has),
-          val(_val)
+        : m_has(_has),
+          m_val(_val)
     {}
 };
 
@@ -409,17 +409,17 @@ struct monad_traits<testing::DTestMaybe<_Value> >
     auto bind(
         const testing::DTestMaybe<_Value>& _m,
         _Function                          _function
-    ) -> decltype(_function(_m.val))
+    ) -> decltype(_function(_m.m_val))
     {
-        using result_monad = decltype(_function(_m.val));
+        using result_monad = decltype(_function(_m.m_val));
 
-        if (_m.has)
+        if (_m.m_has)
         {
-            return _function(_m.val);
+            return _function(_m.m_val);
         }
 
         result_monad _absent;
-        _absent.has = false;
+        _absent.m_has = false;
 
         return _absent;
     }

@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -592,16 +592,16 @@ NS_INTERNAL
     template<typename DiffType>
     struct delta_record
     {
-        DiffType diff;
-        bool     is_baseline;
+        DiffType m_diff;
+        bool     m_is_baseline;
 
         // delta_record (default)
         /**
          * @brief Constructs an empty, non-baseline record.
          */
         delta_record()
-            : diff(),
-              is_baseline(false)
+            : m_diff(),
+              m_is_baseline(false)
         {}
 
         // delta_record (diff)
@@ -616,8 +616,8 @@ NS_INTERNAL
             DiffType _d,
             bool     _baseline = false
         )
-            : diff(std::move(_d)),
-              is_baseline(_baseline)
+            : m_diff(std::move(_d)),
+              m_is_baseline(_baseline)
         {}
     };
 
@@ -695,7 +695,7 @@ struct DDeltaSnapshot
     )
     {
         State base{};
-        base.apply_diff(_record.diff);
+        base.apply_diff(_record.m_diff);
         _state = std::move(base);
 
         return;
@@ -715,7 +715,7 @@ struct DDeltaSnapshot
         const snapshot_type_for<State>& _record
     )
     {
-        _state.apply_diff(_record.diff);
+        _state.apply_diff(_record.m_diff);
 
         return;
     }
@@ -736,8 +736,8 @@ template<typename CaptureCallable,
          typename RestoreCallable>
 struct DExternalSnapshot
 {
-    CaptureCallable capture_fn;
-    RestoreCallable restore_fn;
+    CaptureCallable m_capture_fn;
+    RestoreCallable m_restore_fn;
 
     template<typename State>
     using snapshot_type_for =
@@ -756,7 +756,7 @@ struct DExternalSnapshot
         const State& _state
     ) const -> snapshot_type_for<State>
     {
-        return capture_fn(_state);
+        return m_capture_fn(_state);
     }
 
     // restore
@@ -773,8 +773,8 @@ struct DExternalSnapshot
         const Snapshot& _snapshot
     ) const
     {
-        restore_fn(_state,
-                   _snapshot);
+        m_restore_fn(_state,
+                     _snapshot);
 
         return;
     }
@@ -937,7 +937,7 @@ struct DCoalescingHistory
             return true;
         }
 
-        return !(_history.back().state == _snapshot);
+        return !(_history.back().m_state == _snapshot);
     }
 
     // after_push
@@ -970,10 +970,10 @@ using coalescing_history = DCoalescingHistory;
 // monotonic sequence number and a user-provided description tag.
 struct DMementoMetadata
 {
-    std::size_t sequence;
+    std::size_t m_sequence;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    std::string_view tag;
+    std::string_view m_tag;
 #endif
 
     // DMementoMetadata (default)
@@ -981,9 +981,9 @@ struct DMementoMetadata
      * @brief Constructs metadata of sequence number 0 and no tag.
      */
     DMementoMetadata()
-        : sequence(0)
+        : m_sequence(0)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-        , tag()
+        , m_tag()
 #endif
     {}
 
@@ -996,9 +996,9 @@ struct DMementoMetadata
     explicit DMementoMetadata(
         std::size_t _seq
     )
-        : sequence(_seq)
+        : m_sequence(_seq)
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-        , tag()
+        , m_tag()
 #endif
     {}
 
@@ -1014,8 +1014,8 @@ struct DMementoMetadata
         std::size_t      _seq,
         std::string_view _tag
     )
-        : sequence(_seq),
-          tag(_tag)
+        : m_sequence(_seq),
+          m_tag(_tag)
     {}
 #endif
 };
@@ -1033,16 +1033,16 @@ struct DMemento
 {
     using snapshot_type = Snapshot;
 
-    Snapshot         state;
-    DMementoMetadata meta;
+    Snapshot         m_state;
+    DMementoMetadata m_meta;
 
     // DMemento (default)
     /**
      * @brief Constructs a memento of a value-initialized snapshot.
      */
     DMemento()
-        : state(),
-          meta()
+        : m_state(),
+          m_meta()
     {}
 
     // DMemento (snapshot)
@@ -1056,8 +1056,8 @@ struct DMemento
         Snapshot         _s,
         DMementoMetadata _m = DMementoMetadata()
     )
-        : state(std::move(_s)),
-          meta(_m)
+        : m_state(std::move(_s)),
+          m_meta(_m)
     {}
 };
 
@@ -1161,7 +1161,7 @@ public:
         // rewind the monotonic memento counter.
         const std::size_t saved_sequence = m_sequence;
         SnapshotPolicy::restore(self,
-                                 _memento.state);
+                                 _memento.m_state);
         m_sequence = saved_sequence;
 
         return;
@@ -1219,7 +1219,7 @@ public:
     )
     {
         if (HistoryPolicy::should_push(m_history,
-                                       _m.state))
+                                       _m.m_state))
         {
             m_history.push_back(std::move(_m));
             HistoryPolicy::after_push(m_history);
@@ -1485,7 +1485,7 @@ public:
         // restore from undo
         memento_type prev = m_undo.pop();
         SnapshotPolicy::restore(_state,
-                                 prev.state);
+                                 prev.m_state);
 
         return true;
     }
@@ -1518,7 +1518,7 @@ public:
         // restore from redo
         memento_type next = m_redo.pop();
         SnapshotPolicy::restore(_state,
-                                 next.state);
+                                 next.m_state);
 
         return true;
     }
@@ -2113,8 +2113,7 @@ using any_memento_caretaker = DAnyMementoCaretaker<HistoryPolicy>;
  */
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State>
-inline
-auto
+inline auto
 make_memento(
     const State& _state
 )
@@ -2136,15 +2135,14 @@ make_memento(
 template<typename SnapshotPolicy = DDeepCopySnapshot,
          typename State,
          typename Snapshot>
-inline
-void
+inline void
 restore_memento(
     State&                   _state,
     const DMemento<Snapshot>& _m
 )
 {
     SnapshotPolicy::restore(_state,
-                             _m.state);
+                             _m.m_state);
 
     return;
 }
@@ -2158,8 +2156,7 @@ restore_memento(
  */
 template<typename Snapshot,
          typename HistoryPolicy = DUnlimitedHistory>
-inline
-DMementoCaretaker<Snapshot, HistoryPolicy>
+inline DMementoCaretaker<Snapshot, HistoryPolicy>
 make_caretaker()
 {
     return DMementoCaretaker<Snapshot, HistoryPolicy>{};
@@ -2175,8 +2172,7 @@ make_caretaker()
 template<typename State,
          typename SnapshotPolicy = DDeepCopySnapshot,
          typename HistoryPolicy   = DUnlimitedHistory>
-inline
-DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>
+inline DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>
 make_undo_redo()
 {
     return DUndoRedoStack<State, SnapshotPolicy, HistoryPolicy>{};
@@ -2250,8 +2246,7 @@ concept history_policy = requires(
 template<typename       Policy = DDeepCopySnapshot,
          memento_source State>
 requires snapshot_strategy<Policy, State>
-inline
-auto
+inline auto
 constrained_checkpoint(
     const State& _state
 )

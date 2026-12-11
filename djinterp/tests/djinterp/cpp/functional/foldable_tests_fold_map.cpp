@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_map.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -253,10 +253,10 @@ bool tests_fold_map_over_seq()
     seq<int> s;
     int      result;
 
-    s.data.push_back(1);
-    s.data.push_back(2);
-    s.data.push_back(3);
-    s.data.push_back(4);
+    s.m_data.push_back(1);
+    s.m_data.push_back(2);
+    s.m_data.push_back(3);
+    s.m_data.push_back(4);
 
     result = ::djinterp::fold_map(
         s,

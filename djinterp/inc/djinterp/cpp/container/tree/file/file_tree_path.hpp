@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_FILE_FILE_TREE_PATH_HPP
@@ -258,7 +258,7 @@ public:
         return container_path_resolve(
             m_policy,
             m_tree,
-            start(_root),
+            m_start(_root),
             _path,
             std::strlen(_path));
     }
@@ -572,7 +572,7 @@ public:
             return result;
         }
 
-        m_tree.visit_breadth_first(start(_root),
+        m_tree.visit_breadth_first(m_start(_root),
             [&](DFileNodeId _id, std::size_t)
             {
                 result.push_back(build(_id, _sep));
@@ -640,7 +640,7 @@ public:
             return result;
         }
 
-        m_tree.visit_breadth_first(start(_root),
+        m_tree.visit_breadth_first(m_start(_root),
             [&](DFileNodeId _id, std::size_t _d)
             {
                 if (_d == _depth)
@@ -710,7 +710,7 @@ private:
     //   _root, or the tree's root when _root is null_file_node: the default of
     // every function here that takes a starting node.
     DFileNodeId
-    start
+    m_start
     (
         DFileNodeId _root
     ) const

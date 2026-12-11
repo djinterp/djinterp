@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // FLOOR, FOR NOW: below C++17, concurrency_strategy_traits.hpp's floor,
@@ -90,10 +90,10 @@ bool tests_classification_signature_fields()
     D_CS_CHECK(rcu_c::iteration      == iteration_consistency_of_v<DTagRcu>);
     D_CS_CHECK(rcu_c::reclamation    == reclamation_obligation_of_v<DTagRcu>);
 
-    D_CS_CHECK(rcu_c::signature.read_progress ==
-               concurrency_signature_of_v<DTagRcu>.read_progress);
-    D_CS_CHECK(rcu_c::signature.reclamation ==
-               concurrency_signature_of_v<DTagRcu>.reclamation);
+    D_CS_CHECK(rcu_c::signature.m_read_progress ==
+               concurrency_signature_of_v<DTagRcu>.m_read_progress);
+    D_CS_CHECK(rcu_c::signature.m_reclamation ==
+               concurrency_signature_of_v<DTagRcu>.m_reclamation);
 
     // a concrete cross-check on the atomic row
     using at_c = DContainerConcurrencyClass<DTagAtomic>;

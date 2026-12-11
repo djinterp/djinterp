@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -56,7 +56,7 @@ namespace
             wrapped.push_back(Newtype(_elements[i]));
         }
 
-        return mconcat(wrapped).value;
+        return mconcat(wrapped).m_value;
     }
 
     template<typename Value>
@@ -117,16 +117,16 @@ bool test_parity_c_kernel()
     const struct dj_monoid any_b  = d_monoid_any();
 
     // mempty
-    ok = ok && (c_mempty<intmax_t>(sum_i, ok)  == mempty<DSum<intmax_t> >().value);
-    ok = ok && (c_mempty<intmax_t>(prod_i, ok) == mempty<DProduct<intmax_t> >().value);
-    ok = ok && (c_mempty<intmax_t>(min_i, ok)  == mempty<DMin<intmax_t> >().value);
-    ok = ok && (c_mempty<intmax_t>(max_i, ok)  == mempty<DMax<intmax_t> >().value);
-    ok = ok && (c_mempty<double>(sum_d, ok)         == mempty<DSum<double> >().value);
-    ok = ok && (c_mempty<double>(prod_d, ok)        == mempty<DProduct<double> >().value);
-    ok = ok && (c_mempty<double>(min_d, ok)         == mempty<DMin<double> >().value);
-    ok = ok && (c_mempty<double>(max_d, ok)         == mempty<DMax<double> >().value);
-    ok = ok && (c_mempty<bool>(all_b, ok)           == mempty<DAll>().value);
-    ok = ok && (c_mempty<bool>(any_b, ok)           == mempty<DAny>().value);
+    ok = ok && (c_mempty<intmax_t>(sum_i, ok)  == mempty<DSum<intmax_t> >().m_value);
+    ok = ok && (c_mempty<intmax_t>(prod_i, ok) == mempty<DProduct<intmax_t> >().m_value);
+    ok = ok && (c_mempty<intmax_t>(min_i, ok)  == mempty<DMin<intmax_t> >().m_value);
+    ok = ok && (c_mempty<intmax_t>(max_i, ok)  == mempty<DMax<intmax_t> >().m_value);
+    ok = ok && (c_mempty<double>(sum_d, ok)         == mempty<DSum<double> >().m_value);
+    ok = ok && (c_mempty<double>(prod_d, ok)        == mempty<DProduct<double> >().m_value);
+    ok = ok && (c_mempty<double>(min_d, ok)         == mempty<DMin<double> >().m_value);
+    ok = ok && (c_mempty<double>(max_d, ok)         == mempty<DMax<double> >().m_value);
+    ok = ok && (c_mempty<bool>(all_b, ok)           == mempty<DAll>().m_value);
+    ok = ok && (c_mempty<bool>(any_b, ok)           == mempty<DAny>().m_value);
 
     // mconcat, over every prefix
     for (std::size_t n = 0; n <= (sizeof(k_monoid_ints) / sizeof(k_monoid_ints[0])); ++n)

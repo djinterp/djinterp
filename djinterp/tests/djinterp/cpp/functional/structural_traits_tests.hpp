@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -245,7 +245,7 @@ struct DMrtOnly
 
 struct DMrtData
 {
-    int match_result_type;      // a data member, NOT a nested type
+    int m_match_result_type;      // a data member, NOT a nested type
 };
 
 // - callables, by arity and by qualifier ---------------------------------
@@ -259,11 +259,11 @@ struct DConstStep
 // DMutStep:    a NON-const operator()      - accepted; the probe is not const.
 struct DMutStep
 {
-    int calls;
+    int m_calls;
 
-    DMutStep() : calls(0) {}
+    DMutStep() : m_calls(0) {}
 
-    int operator()(int _x) { ++calls; return _x * 2; }
+    int operator()(int _x) { ++m_calls; return _x * 2; }
 };
 
 // DLrefStep:   an &-qualified operator()   - accepted; the probe is an lvalue.
@@ -300,11 +300,11 @@ struct DNilConst
 
 struct DNilMut
 {
-    int calls;
+    int m_calls;
 
-    DNilMut() : calls(0) {}
+    DNilMut() : m_calls(0) {}
 
-    int operator()() { return ++calls; }
+    int operator()() { return ++m_calls; }
 };
 
 struct DNilLref
@@ -320,7 +320,7 @@ struct DNilRref
 // not_callable: no operator() at all.
 struct not_callable
 {
-    int x;
+    int m_x;
 };
 
 // - reducers and transducers ---------------------------------------------
@@ -335,11 +335,11 @@ struct sum_reducer
 //                must be.
 struct DTallyReducer
 {
-    int seen;
+    int m_seen;
 
-    DTallyReducer() : seen(0) {}
+    DTallyReducer() : m_seen(0) {}
 
-    int operator()(int _acc, int _x) { ++seen; return _acc + _x; }
+    int operator()(int _acc, int _x) { ++m_seen; return _acc + _x; }
 };
 
 // void_reducer:  binary, but yields void - still satisfies Reducer, which
@@ -353,9 +353,9 @@ struct void_reducer
 //                  before handing it to the wrapped reducer.
 struct DDoubledReducer
 {
-    sum_reducer rf;
+    sum_reducer m_rf;
 
-    int operator()(int _acc, int _x) const { return rf(_acc, _x * 2); }
+    int operator()(int _acc, int _x) const { return m_rf(_acc, _x * 2); }
 };
 
 // DDoublingXform:  a transducer - reducer -> reducer.
@@ -376,16 +376,16 @@ struct DDoublingXform
 //            yields three values, then exhausts.
 struct DSrcPull
 {
-    int n;
+    int m_n;
 
-    DSrcPull() : n(0) {}
+    DSrcPull() : m_n(0) {}
 
     maybe<int> operator()()
     {
-        if (n < 3)
+        if (m_n < 3)
         {
-            maybe<int> m = { n * 10, true };
-            ++n;
+            maybe<int> m = { m_n * 10, true };
+            ++m_n;
             return m;
         }
         maybe<int> m = { 0, false };
@@ -408,11 +408,11 @@ struct DSrcConst
 //            dereferenceable, so they are optional-like.
 struct src_ptr
 {
-    int v;
+    int m_v;
 
-    src_ptr() : v(5) {}
+    src_ptr() : m_v(5) {}
 
-    int* operator()() { return &v; }
+    int* operator()() { return &m_v; }
 };
 
 // DSrcInt:   yields int - bool-testable, NOT dereferenceable.
@@ -453,15 +453,15 @@ struct step_count
 // DStepMut:   a stateful unfold step - non-const operator().
 struct DStepMut
 {
-    int calls;
+    int m_calls;
 
-    DStepMut() : calls(0) {}
+    DStepMut() : m_calls(0) {}
 
     maybe<int> operator()(
         int _s
     )
     {
-        ++calls;
+        ++m_calls;
         maybe<int> m = { _s + 1, _s < 2 };
         return m;
     }

@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -424,7 +424,7 @@ private:
     };
 
     static constexpr ll_shape
-    pick_shape() noexcept
+    m_pick_shape() noexcept
     {
         return is_xor_linked_node<Node>::value
                  ? shape_xor
@@ -435,7 +435,7 @@ private:
                  : shape_singly;
     }
 
-    using ll_node_shape = std::integral_constant<ll_shape, pick_shape()>;
+    using ll_node_shape = std::integral_constant<ll_shape, m_pick_shape()>;
 
     // -----------------------------------------------------------------
     // step helpers - singly

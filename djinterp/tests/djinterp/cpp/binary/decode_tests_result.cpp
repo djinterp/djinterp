@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_result.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -28,16 +28,16 @@ tests_decode_result_type
 bool tests_decode_result_type()
 {
     DDecodeResult<int> _ok{ true, 42 };
-    D_DE_CHECK(_ok.ok);
-    D_DE_CHECK(_ok.value == 42);
+    D_DE_CHECK(_ok.m_ok);
+    D_DE_CHECK(_ok.m_value == 42);
 
     DDecodeResult<int> _no{ false, 0 };
-    D_DE_CHECK(!_no.ok);
-    D_DE_CHECK(_no.value == 0);
+    D_DE_CHECK(!_no.m_ok);
+    D_DE_CHECK(_no.m_value == 0);
 
     DDecodeResult<double> _d{ true, 0.5 };
-    D_DE_CHECK(_d.ok);
-    D_DE_CHECK(_d.value == 0.5);
+    D_DE_CHECK(_d.m_ok);
+    D_DE_CHECK(_d.m_value == 0.5);
 
     return true;
 }
@@ -56,28 +56,28 @@ bool tests_decode_success_failure()
 {
     // basic success
     DDecodeResult<int> _s = decode_success(7);
-    D_DE_CHECK(_s.ok);
-    D_DE_CHECK(_s.value == 7);
+    D_DE_CHECK(_s.m_ok);
+    D_DE_CHECK(_s.m_value == 7);
 
     // an lvalue argument still deduces a value-typed result (clean_t strip)
     int _lv = 99;
     DDecodeResult<int> _s2 = decode_success(_lv);
-    D_DE_CHECK(_s2.ok);
-    D_DE_CHECK(_s2.value == 99);
+    D_DE_CHECK(_s2.m_ok);
+    D_DE_CHECK(_s2.m_value == 99);
 
     // a movable custom value carried through
     DDecodeResult<DRtLeaf> _sc = decode_success(DRtLeaf(0xABCDEF01u));
-    D_DE_CHECK(_sc.ok);
-    D_DE_CHECK(_sc.value.payload == 0xABCDEF01u);
+    D_DE_CHECK(_sc.m_ok);
+    D_DE_CHECK(_sc.m_value.m_payload == 0xABCDEF01u);
 
     // failure carries a default-constructed value
     DDecodeResult<int> _f = decode_failure<int>();
-    D_DE_CHECK(!_f.ok);
-    D_DE_CHECK(_f.value == 0);
+    D_DE_CHECK(!_f.m_ok);
+    D_DE_CHECK(_f.m_value == 0);
 
     DDecodeResult<DRtLeaf> _fc = decode_failure<DRtLeaf>();
-    D_DE_CHECK(!_fc.ok);
-    D_DE_CHECK(_fc.value.payload == 0u);
+    D_DE_CHECK(!_fc.m_ok);
+    D_DE_CHECK(_fc.m_value.m_payload == 0u);
 
     return true;
 }

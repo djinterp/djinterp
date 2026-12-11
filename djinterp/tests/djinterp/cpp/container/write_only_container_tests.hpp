@@ -52,7 +52,7 @@
 *                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -229,29 +229,29 @@ D_WO_DETECT(wo_has_erase,
 // for a single type.
 struct wo_caps
 {
-    bool size;
-    bool empty;
+    bool m_size;
+    bool m_empty;
 
-    bool subscript;
-    bool front;
-    bool back;
-    bool data;
-    bool begin;
-    bool end;
-    bool cbegin;
-    bool cend;
+    bool m_subscript;
+    bool m_front;
+    bool m_back;
+    bool m_data;
+    bool m_begin;
+    bool m_end;
+    bool m_cbegin;
+    bool m_cend;
 
-    bool push_back;
-    bool emplace_back;
-    bool clear;
+    bool m_push_back;
+    bool m_emplace_back;
+    bool m_clear;
 
-    bool push_front;
-    bool pop_back;
-    bool pop_front;
-    bool resize;
-    bool reserve;
-    bool insert;
-    bool erase;
+    bool m_push_front;
+    bool m_pop_back;
+    bool m_pop_front;
+    bool m_resize;
+    bool m_reserve;
+    bool m_insert;
+    bool m_erase;
 };
 
 // wo_probe
@@ -262,29 +262,29 @@ wo_caps wo_probe()
 {
     wo_caps c;
 
-    c.size  = wo_has_size<_T>::value;
-    c.empty = wo_has_empty<_T>::value;
+    c.m_size  = wo_has_size<_T>::value;
+    c.m_empty = wo_has_empty<_T>::value;
 
-    c.subscript = wo_has_sub<_T>::value;
-    c.front     = wo_has_front<_T>::value;
-    c.back      = wo_has_back<_T>::value;
-    c.data      = wo_has_data<_T>::value;
-    c.begin     = wo_has_begin<_T>::value;
-    c.end       = wo_has_end<_T>::value;
-    c.cbegin    = wo_has_cbegin<_T>::value;
-    c.cend      = wo_has_cend<_T>::value;
+    c.m_subscript = wo_has_sub<_T>::value;
+    c.m_front     = wo_has_front<_T>::value;
+    c.m_back      = wo_has_back<_T>::value;
+    c.m_data      = wo_has_data<_T>::value;
+    c.m_begin     = wo_has_begin<_T>::value;
+    c.m_end       = wo_has_end<_T>::value;
+    c.m_cbegin    = wo_has_cbegin<_T>::value;
+    c.m_cend      = wo_has_cend<_T>::value;
 
-    c.push_back    = wo_has_push_back<_T>::value;
-    c.emplace_back = wo_has_emplace_back<_T>::value;
-    c.clear        = wo_has_clear<_T>::value;
+    c.m_push_back    = wo_has_push_back<_T>::value;
+    c.m_emplace_back = wo_has_emplace_back<_T>::value;
+    c.m_clear        = wo_has_clear<_T>::value;
 
-    c.push_front = wo_has_push_front<_T>::value;
-    c.pop_back   = wo_has_pop_back<_T>::value;
-    c.pop_front  = wo_has_pop_front<_T>::value;
-    c.resize     = wo_has_resize<_T>::value;
-    c.reserve    = wo_has_reserve<_T>::value;
-    c.insert     = wo_has_insert<_T>::value;
-    c.erase      = wo_has_erase<_T>::value;
+    c.m_push_front = wo_has_push_front<_T>::value;
+    c.m_pop_back   = wo_has_pop_back<_T>::value;
+    c.m_pop_front  = wo_has_pop_front<_T>::value;
+    c.m_resize     = wo_has_resize<_T>::value;
+    c.m_reserve    = wo_has_reserve<_T>::value;
+    c.m_insert     = wo_has_insert<_T>::value;
+    c.m_erase      = wo_has_erase<_T>::value;
 
     return c;
 }
@@ -299,8 +299,8 @@ bool wo_any_reader(
     const wo_caps& _c
 )
 {
-    return ( _c.subscript || _c.front  || _c.back   || _c.data ||
-             _c.begin     || _c.end    || _c.cbegin || _c.cend );
+    return ( _c.m_subscript || _c.m_front  || _c.m_back   || _c.m_data ||
+             _c.m_begin     || _c.m_end    || _c.m_cbegin || _c.m_cend );
 }
 
 // wo_any_positional_edit
@@ -312,9 +312,9 @@ bool wo_any_positional_edit(
     const wo_caps& _c
 )
 {
-    return ( _c.push_front || _c.pop_back || _c.pop_front ||
-             _c.resize     || _c.reserve  || _c.insert    ||
-             _c.erase );
+    return ( _c.m_push_front || _c.m_pop_back || _c.m_pop_front ||
+             _c.m_resize     || _c.m_reserve  || _c.m_insert    ||
+             _c.m_erase );
 }
 
 // wo_probe_type
@@ -327,12 +327,12 @@ struct wo_probe_type
     static int s_live;
     static int s_constructed;
 
-    int  a;
-    char b;
+    int  m_a;
+    char m_b;
 
     wo_probe_type()
-        : a(0),
-          b('\0')
+        : m_a(0),
+          m_b('\0')
     {
         ++s_live;
         ++s_constructed;
@@ -342,8 +342,8 @@ struct wo_probe_type
         int  _a,
         char _b
     )
-        : a(_a),
-          b(_b)
+        : m_a(_a),
+          m_b(_b)
     {
         ++s_live;
         ++s_constructed;
@@ -352,8 +352,8 @@ struct wo_probe_type
     wo_probe_type(
         const wo_probe_type& _other
     )
-        : a(_other.a),
-          b(_other.b)
+        : m_a(_other.m_a),
+          m_b(_other.m_b)
     {
         ++s_live;
         ++s_constructed;
@@ -364,8 +364,8 @@ struct wo_probe_type
         const wo_probe_type& _other
     )
     {
-        a = _other.a;
-        b = _other.b;
+        m_a = _other.m_a;
+        m_b = _other.m_b;
 
         return *this;
     }

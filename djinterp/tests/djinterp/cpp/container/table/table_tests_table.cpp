@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_table.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <cstddef>      // std::size_t
@@ -439,8 +439,8 @@ bool tests_table_serial()
     t.encode_into(bytes);
     DByteReader reader(bytes);
     DDecodeResult<tb_int_table> back = tb_int_table::decode(reader);
-    D_TBL_CHECK(back.ok);
-    D_TBL_CHECK(back.value == t);
+    D_TBL_CHECK(back.m_ok);
+    D_TBL_CHECK(back.m_value == t);
 
     DByteString little;
     t.encode_into_e<DSerialEndian::little, DSerialLength::u32>(little);
@@ -448,12 +448,12 @@ bool tests_table_serial()
     DDecodeResult<tb_int_table> lback =
         tb_int_table::decode_e<DSerialEndian::little,
                                DSerialLength::u32>(lreader);
-    D_TBL_CHECK(lback.ok);
-    D_TBL_CHECK(lback.value == t);
+    D_TBL_CHECK(lback.m_ok);
+    D_TBL_CHECK(lback.m_value == t);
 
     DByteString cut(bytes.begin(), bytes.end() - 1);
     DByteReader creader(cut);
-    D_TBL_CHECK(!tb_int_table::decode(creader).ok);
+    D_TBL_CHECK(!tb_int_table::decode(creader).m_ok);
 
     // a big-endian u64 header claiming 2^32 x 2^32 and no cells
     DByteString hostile;
@@ -467,7 +467,7 @@ bool tests_table_serial()
         }
     }
     DByteReader hreader(hostile);
-    D_TBL_CHECK(!tb_int_table::decode(hreader).ok);
+    D_TBL_CHECK(!tb_int_table::decode(hreader).m_ok);
 
     return true;
 }

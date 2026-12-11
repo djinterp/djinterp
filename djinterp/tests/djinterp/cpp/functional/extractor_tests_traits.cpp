@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <type_traits>
@@ -21,7 +21,7 @@ NS_TESTING
 // shape.
 struct DNotExt
 {
-    int x;
+    int m_x;
 };
 
 // ---- compile-time fixtures ----
@@ -29,7 +29,7 @@ struct DNotExt
 // static_asserts read as plain type predicates. Every fixture is built from
 // named functors (never lambdas) so decltype in this unevaluated context is
 // well-formed from C++11 upward.
-typedef decltype(djinterp::from_member(&DPerson::age))            age_ext_t;
+typedef decltype(djinterp::from_member(&DPerson::m_age))            age_ext_t;
 typedef decltype(djinterp::from_function(get_dept()))            dept_ext_t;
 typedef decltype(djinterp::make_identity<DPerson>())                   identity_t;
 typedef decltype(djinterp::filtered(get_age(), is_adult()))      filtered_t;

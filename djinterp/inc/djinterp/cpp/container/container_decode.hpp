@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/container/container_decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -364,14 +364,14 @@ DDecodeResult<clean_t<Container>> decode_container(
     DDecodeResult<DDecodeLengthType> _length =
         decode<DDecodeLengthType>(_reader);
 
-    if (!_length.ok)
+    if (!_length.m_ok)
     {
         return decode_failure<container_type>();
     }
 
     // a fresh, empty container - the rebuilt value is a new object
     container_type    _container;
-    const std::size_t _count = static_cast<std::size_t>(_length.value);
+    const std::size_t _count = static_cast<std::size_t>(_length.m_value);
 
     // pre-size where possible, but never trust a corrupt oversized count
     // beyond the bytes actually left to read (each component costs at least
@@ -386,13 +386,13 @@ DDecodeResult<clean_t<Container>> decode_container(
             internal::element_decoder<value_type>::from(_reader);
 
         // a short or invalid component fails the whole container
-        if (!_element.ok)
+        if (!_element.m_ok)
         {
             return decode_failure<container_type>();
         }
 
         internal::container_appender<container_type>::append(
-            _container, static_cast<value_type&&>(_element.value));
+            _container, static_cast<value_type&&>(_element.m_value));
     }
 
     return decode_success(static_cast<container_type&&>(_container));

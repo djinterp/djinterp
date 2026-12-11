@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/functional/cofree.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -237,14 +237,14 @@ NS_INTERNAL
              typename Function>
     struct DCofreeMapStep
     {
-        Function function;
+        Function m_function;
 
         std::shared_ptr<DCofree<F, B> > operator()(
             const std::shared_ptr<DCofree<F, A> >& _child
         ) const
         {
             return std::make_shared<DCofree<F, B> >(
-                ::djinterp::cofree_map(*_child, function));
+                ::djinterp::cofree_map(*_child, m_function));
         }
     };
 
@@ -257,14 +257,14 @@ NS_INTERNAL
              typename Function>
     struct DCofreeExtendStep
     {
-        Function function;
+        Function m_function;
 
         std::shared_ptr<DCofree<F, B> > operator()(
             const std::shared_ptr<DCofree<F, A> >& _child
         ) const
         {
             return std::make_shared<DCofree<F, B> >(
-                ::djinterp::cofree_extend(*_child, function));
+                ::djinterp::cofree_extend(*_child, m_function));
         }
     };
 
@@ -278,15 +278,15 @@ NS_INTERNAL
              typename LayerFn>
     struct DCofreeUnfoldStep
     {
-        HeadFn   head_fn;
-        LayerFn layer_fn;
+        HeadFn   m_head_fn;
+        LayerFn m_layer_fn;
 
         std::shared_ptr<DCofree<F, A> > operator()(
             const Seed& _seed
         ) const
         {
             return std::make_shared<DCofree<F, A> >(
-                ::djinterp::unfold_cofree<F>(_seed, head_fn, layer_fn));
+                ::djinterp::unfold_cofree<F>(_seed, m_head_fn, m_layer_fn));
         }
     };
 
@@ -455,8 +455,8 @@ template<typename                 B,
          typename                 X>
 struct DEnvLayer
 {
-    B       ann;
-    F<X>  layer;
+    B       m_ann;
+    F<X>  m_layer;
 };
 
 // functor_traits<DEnvLayer<B, F, X>>
@@ -489,8 +489,8 @@ struct functor_traits<DEnvLayer<B, F, X>, void>
             std::declval<Function&>()(std::declval<const X&>()))>::type;
 
         return DEnvLayer<B, F, to_type>{
-            _env.ann,
-            ::djinterp::functor_map(_env.layer, _function) };
+            _env.m_ann,
+            ::djinterp::functor_map(_env.m_layer, _function) };
     }
 };
 
@@ -559,8 +559,8 @@ Result annotated_cata(
     return ::djinterp::cata<Result>(
         [_algebra](const DEnvLayer<B, F, Result>& _env) -> Result
         {
-            // _env.layer is F<Result> - the children already folded to R
-            return _algebra(_env.ann, _env.layer);
+            // _env.m_layer is F<Result> - the children already folded to R
+            return _algebra(_env.m_ann, _env.m_layer);
         },
         _value);
 }

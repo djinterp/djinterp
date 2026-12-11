@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TREE_NARY_NARY_TREE_NODE_HPP
@@ -321,35 +321,35 @@ NS_DJINTERP
         // -----------------------------------------------------------------
 
         D_CONSTEXPR
-        link_type& parent_slot() noexcept
+        link_type& m_parent_slot() noexcept
         {
             return base::template get_node<
                 internal::nary_link_parent>();
         }
 
         D_CONSTEXPR
-        link_type& first_child_slot() noexcept
+        link_type& m_first_child_slot() noexcept
         {
             return base::template get_node<
                 internal::nary_link_first_child>();
         }
 
         D_CONSTEXPR
-        link_type& last_child_slot() noexcept
+        link_type& m_last_child_slot() noexcept
         {
             return base::template get_node<
                 internal::nary_link_last_child>();
         }
 
         D_CONSTEXPR
-        link_type& next_sibling_slot() noexcept
+        link_type& m_next_sibling_slot() noexcept
         {
             return base::template get_node<
                 internal::nary_link_next_sibling>();
         }
 
         D_CONSTEXPR
-        link_type& prev_sibling_slot() noexcept
+        link_type& m_prev_sibling_slot() noexcept
         {
             return base::template get_node<
                 internal::nary_link_prev_sibling>();

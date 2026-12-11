@@ -30,16 +30,16 @@ namespace
     // surfaces the protected members for inspection.
     struct test_colleague : DColleagueBase
     {
-        std::vector<int> received;        // payload of every delivered event
-        DColleagueId     last_sender = static_cast<DColleagueId>(-1);
+        std::vector<int> m_received;        // payload of every delivered event
+        DColleagueId     m_last_sender = static_cast<DColleagueId>(-1);
 
         void on_event(
             DColleagueId       _sender,
             const re_std::any& _event
         ) override
         {
-            last_sender = _sender;
-            received.push_back(_event.get<int>());
+            m_last_sender = _sender;
+            m_received.push_back(_event.get<int>());
 
             return;
         }
@@ -149,11 +149,11 @@ bool tests_concrete_mediator_broadcast()
 
     bool ok = true;
 
-    ok = ok && (a.received.empty());
-    ok = ok && (b.received.size() == 1 && b.received[0] == 42);
-    ok = ok && (c.received.size() == 1 && c.received[0] == 42);
-    ok = ok && (b.last_sender == ida);
-    ok = ok && (c.last_sender == ida);
+    ok = ok && (a.m_received.empty());
+    ok = ok && (b.m_received.size() == 1 && b.m_received[0] == 42);
+    ok = ok && (c.m_received.size() == 1 && c.m_received[0] == 42);
+    ok = ok && (b.m_last_sender == ida);
+    ok = ok && (c.m_last_sender == ida);
 
     return ok;
 }
@@ -180,8 +180,8 @@ bool tests_concrete_mediator_remove()
     bool ok = (med.colleague_count() == 2);
 
     a.do_send(9);
-    ok = ok && (b.received.empty());
-    ok = ok && (c.received.size() == 1 && c.received[0] == 9);
+    ok = ok && (b.m_received.empty());
+    ok = ok && (c.m_received.size() == 1 && c.m_received[0] == 9);
 
     return ok;
 }
@@ -200,7 +200,7 @@ bool tests_colleague_send_no_mediator()
     bool ok = (solo.bound_mediator() == nullptr);
 
     solo.do_send(123);        // must be a no-op, not a crash
-    ok = ok && (solo.received.empty());
+    ok = ok && (solo.m_received.empty());
 
     return ok;
 }

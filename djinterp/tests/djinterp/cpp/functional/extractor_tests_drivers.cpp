@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_drivers.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <map>
@@ -179,13 +179,13 @@ bool test_drivers_group_by_extractor()
 
     const std::vector<DPerson>& g10 = groups[10];
     D_INTERNAL_EXT_CHECK(g10.size() == 2);
-    D_INTERNAL_EXT_CHECK(g10[0].id == 1);
-    D_INTERNAL_EXT_CHECK(g10[1].id == 3);
+    D_INTERNAL_EXT_CHECK(g10[0].m_id == 1);
+    D_INTERNAL_EXT_CHECK(g10[1].m_id == 3);
 
     const std::vector<DPerson>& g20 = groups[20];
     D_INTERNAL_EXT_CHECK(g20.size() == 2);
-    D_INTERNAL_EXT_CHECK(g20[0].id == 2);
-    D_INTERNAL_EXT_CHECK(g20[1].id == 4);
+    D_INTERNAL_EXT_CHECK(g20[0].m_id == 2);
+    D_INTERNAL_EXT_CHECK(g20[1].m_id == 4);
 
     return true;
 }

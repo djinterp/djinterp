@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/arena/arena_tests_node.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 #include "./arena_tests.hpp"  // corresponding header
 
@@ -47,12 +47,12 @@ tests_arena_node_default_state()
     D_AN_CHECK(fresh.stable_id == 0);
     D_AN_CHECK(fresh.version   == 0);
     D_AN_CHECK(!fresh.alive);
-    D_AN_CHECK(fresh.free_next == null_node);
+    D_AN_CHECK(fresh.m_free_next == null_node);
 
     // every link of the policy is unset
     for (std::size_t index = 0; index < node::num_links; ++index)
     {
-        D_AN_CHECK(fresh.links[index] == null_node);
+        D_AN_CHECK(fresh.m_links[index] == null_node);
     }
 
     D_AN_CHECK(!fresh.has_children());
@@ -84,9 +84,9 @@ tests_arena_node_constructed_state()
     D_AN_CHECK(copied.version   == 1);
     D_AN_CHECK(copied.alive);
     D_AN_CHECK(copied.data()    == 7);
-    D_AN_CHECK(copied.free_next == null_node);
-    D_AN_CHECK(copied.links[0]  == null_node);
-    D_AN_CHECK(copied.links[1]  == null_node);
+    D_AN_CHECK(copied.m_free_next == null_node);
+    D_AN_CHECK(copied.m_links[0]  == null_node);
+    D_AN_CHECK(copied.m_links[1]  == null_node);
 
     D_AN_CHECK(moved.stable_id == 43);
     D_AN_CHECK(moved.version   == 1);
@@ -206,14 +206,14 @@ tests_arena_node_equality()
 
     D_AN_CHECK(first != second);
 
-    first.alive      = false;
-    first.free_next  = 4;
-    second.free_next = 4;
+    first.alive        = false;
+    first.m_free_next  = 4;
+    second.m_free_next = 4;
 
     // payloads 5 and 6, but both slots are dead
     D_AN_CHECK(first == second);
 
-    second.free_next = 9;
+    second.m_free_next = 9;
 
     D_AN_CHECK(first != second);
 

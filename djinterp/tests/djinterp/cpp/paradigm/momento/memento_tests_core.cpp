@@ -30,9 +30,9 @@ namespace
     struct doc_state
         : DMementoOriginator<doc_state, DDeepCopySnapshot>
     {
-        int value;
+        int m_value;
 
-        doc_state() : value(0) {}
+        doc_state() : m_value(0) {}
     };
 }
 
@@ -46,7 +46,7 @@ bool tests_memento_metadata_default()
 {
     DMementoMetadata meta;
 
-    return (meta.sequence == 0);
+    return (meta.m_sequence == 0);
 }
 
 /*
@@ -59,7 +59,7 @@ bool tests_memento_metadata_sequence()
 {
     DMementoMetadata meta(11);
 
-    return (meta.sequence == 11);
+    return (meta.m_sequence == 11);
 }
 
 /*
@@ -75,8 +75,8 @@ bool tests_memento_metadata_tag()
 
     bool ok = true;
 
-    ok = ok && (meta.sequence == 4);
-    ok = ok && (meta.tag == std::string_view("checkpoint"));
+    ok = ok && (meta.m_sequence == 4);
+    ok = ok && (meta.m_tag == std::string_view("checkpoint"));
 
     return ok;
 #else
@@ -97,8 +97,8 @@ bool tests_memento_construction()
 
     bool ok = true;
 
-    ok = ok && (m.state == 42);
-    ok = ok && (m.meta.sequence == 3);
+    ok = ok && (m.m_state == 42);
+    ok = ok && (m.m_meta.m_sequence == 3);
 
     return ok;
 }
@@ -115,8 +115,8 @@ bool tests_memento_default()
 
     bool ok = true;
 
-    ok = ok && (m.state == 0);
-    ok = ok && (m.meta.sequence == 0);
+    ok = ok && (m.m_state == 0);
+    ok = ok && (m.m_meta.m_sequence == 0);
 
     return ok;
 }
@@ -131,14 +131,14 @@ tests_originator_create_restore
 bool tests_originator_create_restore()
 {
     doc_state d;
-    d.value = 3;
+    d.m_value = 3;
 
     doc_state::memento_type snap = d.create_memento();
 
-    d.value = 99;
+    d.m_value = 99;
     d.restore_memento(snap);
 
-    return (d.value == 3);
+    return (d.m_value == 3);
 }
 
 /*
@@ -160,9 +160,9 @@ bool tests_originator_sequence_monotonic()
     doc_state::memento_type m1 = d.create_memento();
     doc_state::memento_type m2 = d.create_memento();
 
-    ok = ok && (m0.meta.sequence == 0);
-    ok = ok && (m1.meta.sequence == 1);
-    ok = ok && (m2.meta.sequence == 2);
+    ok = ok && (m0.m_meta.m_sequence == 0);
+    ok = ok && (m1.m_meta.m_sequence == 1);
+    ok = ok && (m2.m_meta.m_sequence == 2);
     ok = ok && (d.current_sequence() == 3);
 
     return ok;
@@ -178,15 +178,15 @@ bool tests_originator_tagged()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     doc_state d;
-    d.value = 5;
+    d.m_value = 5;
 
     doc_state::memento_type m = d.create_memento(std::string_view("save-A"));
 
     bool ok = true;
 
-    ok = ok && (m.meta.sequence == 0);
-    ok = ok && (m.meta.tag == std::string_view("save-A"));
-    ok = ok && (m.state.value == 5);
+    ok = ok && (m.m_meta.m_sequence == 0);
+    ok = ok && (m.m_meta.m_tag == std::string_view("save-A"));
+    ok = ok && (m.m_state.m_value == 5);
 
     return ok;
 #else

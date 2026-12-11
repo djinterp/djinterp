@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_values.cpp
 //   Section I - value-level poly_* vocabulary (var/unit/const/sum/product).
@@ -38,15 +38,15 @@ bool tests_poly_var()
 
     // default construction value-initialises content (int() == 0).
     DPolyVar<int> a;
-    ok = ok && (a.content == 0);
+    ok = ok && (a.m_content == 0);
 
     // explicit ctor stores the value.
     DPolyVar<int> b(7);
-    ok = ok && (b.content == 7);
+    ok = ok && (b.m_content == 7);
 
     // content is public and mutable.
-    b.content = -3;
-    ok = ok && (b.content == -3);
+    b.m_content = -3;
+    ok = ok && (b.m_content == -3);
 
     // the value ctor is explicit.
     ok = ok && (std::is_constructible<DPolyVar<int>, int>::value);
@@ -103,15 +103,15 @@ bool tests_poly_const()
 
     // default construction value-initialises content.
     DPolyConst<int, double> a;
-    ok = ok && (a.content == 0);
+    ok = ok && (a.m_content == 0);
 
     // explicit ctor stores the constant.
     DPolyConst<char, int> b('a');
-    ok = ok && (b.content == 'a');
+    ok = ok && (b.m_content == 'a');
 
     // public, mutable payload.
-    b.content = 'z';
-    ok = ok && (b.content == 'z');
+    b.m_content = 'z';
+    ok = ok && (b.m_content == 'z');
 
     // the ctor from C is explicit.
     ok = ok && (std::is_constructible<DPolyConst<char, int>, char>::value);
@@ -142,17 +142,17 @@ bool tests_poly_sum()
 
     // default construction is left-tagged.
     sum_t d;
-    ok = ok && (d.is_left == true);
+    ok = ok && (d.m_is_left == true);
 
     // inj_left: left-tagged, holds the given left arm.
     sum_t l = sum_t::inj_left(arm_l(5));
-    ok = ok && (l.is_left == true);
-    ok = ok && (l.left.content == 5);
+    ok = ok && (l.m_is_left == true);
+    ok = ok && (l.m_left.m_content == 5);
 
     // inj_right: right-tagged, holds the given right arm.
     sum_t r = sum_t::inj_right(arm_r('q'));
-    ok = ok && (r.is_left == false);
-    ok = ok && (r.right.content == 'q');
+    ok = ok && (r.m_is_left == false);
+    ok = ok && (r.m_right.m_content == 'q');
 
     return ok;
 }
@@ -179,16 +179,16 @@ bool tests_poly_product()
 
     // default construction value-initialises both components.
     prod_t d;
-    ok = ok && (d.first.content == 0);
+    ok = ok && (d.m_first.m_content == 0);
 
     // the two-argument ctor stores both components.
     prod_t p(comp_a(4), comp_b('m'));
-    ok = ok && (p.first.content  == 4);
-    ok = ok && (p.second.content == 'm');
+    ok = ok && (p.m_first.m_content  == 4);
+    ok = ok && (p.m_second.m_content == 'm');
 
     // components are public and mutable.
-    p.first.content = 9;
-    ok = ok && (p.first.content == 9);
+    p.m_first.m_content = 9;
+    ok = ok && (p.m_first.m_content == 9);
 
     return ok;
 }

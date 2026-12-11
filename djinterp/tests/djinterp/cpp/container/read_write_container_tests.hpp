@@ -51,7 +51,7 @@
 *                read_write_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -229,27 +229,27 @@ D_RW_DETECT(rw_has_erase,
 // container's row exactly.
 struct rw_caps
 {
-    bool size;
-    bool empty;
-    bool subscript;
-    bool front;
-    bool back;
-    bool data;
-    bool begin;
-    bool end;
-    bool cbegin;
-    bool cend;
+    bool m_size;
+    bool m_empty;
+    bool m_subscript;
+    bool m_front;
+    bool m_back;
+    bool m_data;
+    bool m_begin;
+    bool m_end;
+    bool m_cbegin;
+    bool m_cend;
 
-    bool push_back;
-    bool push_front;
-    bool emplace_back;
-    bool pop_back;
-    bool pop_front;
-    bool clear;
-    bool resize;
-    bool reserve;
-    bool insert;
-    bool erase;
+    bool m_push_back;
+    bool m_push_front;
+    bool m_emplace_back;
+    bool m_pop_back;
+    bool m_pop_front;
+    bool m_clear;
+    bool m_resize;
+    bool m_reserve;
+    bool m_insert;
+    bool m_erase;
 };
 
 // rw_probe
@@ -260,27 +260,27 @@ rw_caps rw_probe()
 {
     rw_caps c;
 
-    c.size      = rw_has_size<_T>::value;
-    c.empty     = rw_has_empty<_T>::value;
-    c.subscript = rw_has_sub<_T>::value;
-    c.front     = rw_has_front<_T>::value;
-    c.back      = rw_has_back<_T>::value;
-    c.data      = rw_has_data<_T>::value;
-    c.begin     = rw_has_begin<_T>::value;
-    c.end       = rw_has_end<_T>::value;
-    c.cbegin    = rw_has_cbegin<_T>::value;
-    c.cend      = rw_has_cend<_T>::value;
+    c.m_size      = rw_has_size<_T>::value;
+    c.m_empty     = rw_has_empty<_T>::value;
+    c.m_subscript = rw_has_sub<_T>::value;
+    c.m_front     = rw_has_front<_T>::value;
+    c.m_back      = rw_has_back<_T>::value;
+    c.m_data      = rw_has_data<_T>::value;
+    c.m_begin     = rw_has_begin<_T>::value;
+    c.m_end       = rw_has_end<_T>::value;
+    c.m_cbegin    = rw_has_cbegin<_T>::value;
+    c.m_cend      = rw_has_cend<_T>::value;
 
-    c.push_back    = rw_has_push_back<_T>::value;
-    c.push_front   = rw_has_push_front<_T>::value;
-    c.emplace_back = rw_has_emplace_back<_T>::value;
-    c.pop_back     = rw_has_pop_back<_T>::value;
-    c.pop_front    = rw_has_pop_front<_T>::value;
-    c.clear        = rw_has_clear<_T>::value;
-    c.resize       = rw_has_resize<_T>::value;
-    c.reserve      = rw_has_reserve<_T>::value;
-    c.insert       = rw_has_insert<_T>::value;
-    c.erase        = rw_has_erase<_T>::value;
+    c.m_push_back    = rw_has_push_back<_T>::value;
+    c.m_push_front   = rw_has_push_front<_T>::value;
+    c.m_emplace_back = rw_has_emplace_back<_T>::value;
+    c.m_pop_back     = rw_has_pop_back<_T>::value;
+    c.m_pop_front    = rw_has_pop_front<_T>::value;
+    c.m_clear        = rw_has_clear<_T>::value;
+    c.m_resize       = rw_has_resize<_T>::value;
+    c.m_reserve      = rw_has_reserve<_T>::value;
+    c.m_insert       = rw_has_insert<_T>::value;
+    c.m_erase        = rw_has_erase<_T>::value;
 
     return c;
 }
@@ -294,26 +294,26 @@ bool rw_rows_match(
     const rw_caps& _b
 )
 {
-    return ( (_a.size         == _b.size)         &&
-             (_a.empty        == _b.empty)        &&
-             (_a.subscript    == _b.subscript)    &&
-             (_a.front        == _b.front)        &&
-             (_a.back         == _b.back)         &&
-             (_a.data         == _b.data)         &&
-             (_a.begin        == _b.begin)        &&
-             (_a.end          == _b.end)          &&
-             (_a.cbegin       == _b.cbegin)       &&
-             (_a.cend         == _b.cend)         &&
-             (_a.push_back    == _b.push_back)    &&
-             (_a.push_front   == _b.push_front)   &&
-             (_a.emplace_back == _b.emplace_back) &&
-             (_a.pop_back     == _b.pop_back)     &&
-             (_a.pop_front    == _b.pop_front)    &&
-             (_a.clear        == _b.clear)        &&
-             (_a.resize       == _b.resize)       &&
-             (_a.reserve      == _b.reserve)      &&
-             (_a.insert       == _b.insert)       &&
-             (_a.erase        == _b.erase) );
+    return ( (_a.m_size         == _b.m_size)         &&
+             (_a.m_empty        == _b.m_empty)        &&
+             (_a.m_subscript    == _b.m_subscript)    &&
+             (_a.m_front        == _b.m_front)        &&
+             (_a.m_back         == _b.m_back)         &&
+             (_a.m_data         == _b.m_data)         &&
+             (_a.m_begin        == _b.m_begin)        &&
+             (_a.m_end          == _b.m_end)          &&
+             (_a.m_cbegin       == _b.m_cbegin)       &&
+             (_a.m_cend         == _b.m_cend)         &&
+             (_a.m_push_back    == _b.m_push_back)    &&
+             (_a.m_push_front   == _b.m_push_front)   &&
+             (_a.m_emplace_back == _b.m_emplace_back) &&
+             (_a.m_pop_back     == _b.m_pop_back)     &&
+             (_a.m_pop_front    == _b.m_pop_front)    &&
+             (_a.m_clear        == _b.m_clear)        &&
+             (_a.m_resize       == _b.m_resize)       &&
+             (_a.m_reserve      == _b.m_reserve)      &&
+             (_a.m_insert       == _b.m_insert)       &&
+             (_a.m_erase        == _b.m_erase) );
 }
 
 // rw_report_mismatch
@@ -330,44 +330,44 @@ void rw_report_mismatch(
     struct cell
     {
         const char* name;
-        bool        wrapped;
-        bool        raw;
+        bool        m_wrapped;
+        bool        m_raw;
     };
 
     const cell cells[20] =
     {
-        { "size",         _wrapped.size,         _raw.size },
-        { "empty",        _wrapped.empty,        _raw.empty },
-        { "subscript",    _wrapped.subscript,    _raw.subscript },
-        { "front",        _wrapped.front,        _raw.front },
-        { "back",         _wrapped.back,         _raw.back },
-        { "data",         _wrapped.data,         _raw.data },
-        { "begin",        _wrapped.begin,        _raw.begin },
-        { "end",          _wrapped.end,          _raw.end },
-        { "cbegin",       _wrapped.cbegin,       _raw.cbegin },
-        { "cend",         _wrapped.cend,         _raw.cend },
-        { "push_back",    _wrapped.push_back,    _raw.push_back },
-        { "push_front",   _wrapped.push_front,   _raw.push_front },
-        { "emplace_back", _wrapped.emplace_back, _raw.emplace_back },
-        { "pop_back",     _wrapped.pop_back,     _raw.pop_back },
-        { "pop_front",    _wrapped.pop_front,    _raw.pop_front },
-        { "clear",        _wrapped.clear,        _raw.clear },
-        { "resize",       _wrapped.resize,       _raw.resize },
-        { "reserve",      _wrapped.reserve,      _raw.reserve },
-        { "insert",       _wrapped.insert,       _raw.insert },
-        { "erase",        _wrapped.erase,        _raw.erase },
+        { "size",         _wrapped.m_size,         _raw.m_size },
+        { "empty",        _wrapped.m_empty,        _raw.m_empty },
+        { "subscript",    _wrapped.m_subscript,    _raw.m_subscript },
+        { "front",        _wrapped.m_front,        _raw.m_front },
+        { "back",         _wrapped.m_back,         _raw.m_back },
+        { "data",         _wrapped.m_data,         _raw.m_data },
+        { "begin",        _wrapped.m_begin,        _raw.m_begin },
+        { "end",          _wrapped.m_end,          _raw.m_end },
+        { "cbegin",       _wrapped.m_cbegin,       _raw.m_cbegin },
+        { "cend",         _wrapped.m_cend,         _raw.m_cend },
+        { "push_back",    _wrapped.m_push_back,    _raw.m_push_back },
+        { "push_front",   _wrapped.m_push_front,   _raw.m_push_front },
+        { "emplace_back", _wrapped.m_emplace_back, _raw.m_emplace_back },
+        { "pop_back",     _wrapped.m_pop_back,     _raw.m_pop_back },
+        { "pop_front",    _wrapped.m_pop_front,    _raw.m_pop_front },
+        { "clear",        _wrapped.m_clear,        _raw.m_clear },
+        { "resize",       _wrapped.m_resize,       _raw.m_resize },
+        { "reserve",      _wrapped.m_reserve,      _raw.m_reserve },
+        { "insert",       _wrapped.m_insert,       _raw.m_insert },
+        { "erase",        _wrapped.m_erase,        _raw.m_erase },
     };
 
     std::size_t i = 0;
 
     for (i = 0; i < 20u; ++i)
     {
-        if (cells[i].wrapped != cells[i].raw)
+        if (cells[i].m_wrapped != cells[i].m_raw)
         {
             std::printf("    [FAIL] %s: %s wrapped=%d raw=%d\n",
                         _what, cells[i].name,
-                        static_cast<int>(cells[i].wrapped),
-                        static_cast<int>(cells[i].raw));
+                        static_cast<int>(cells[i].m_wrapped),
+                        static_cast<int>(cells[i].m_raw));
         }
     }
 
@@ -393,20 +393,20 @@ struct rw_const_pointee
 // be shown to forward more than one argument.
 struct rw_probe_type
 {
-    int  a;
-    char b;
+    int  m_a;
+    char m_b;
 
     rw_probe_type()
-        : a(0),
-          b('\0')
+        : m_a(0),
+          m_b('\0')
     {}
 
     rw_probe_type(
         int  _a,
         char _b
     )
-        : a(_a),
-          b(_b)
+        : m_a(_a),
+          m_b(_b)
     {}
 };
 

@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/functional/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -188,16 +188,16 @@ NS_INTERNAL
     private:
         template<typename U>
         static
-        std::true_type test(
+        std::true_type m_test(
             const DViewBase<U>*
         );
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test(static_cast<Type*>(nullptr)));
+        using type = decltype(m_test(static_cast<Type*>(nullptr)));
     };
 
 NS_END  // internal
@@ -226,19 +226,19 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             std::begin(std::declval<U&>()),
             std::end(std::declval<U&>()),
             std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal
@@ -1099,7 +1099,7 @@ public:
               m_end(_end),
               m_predicate(_predicate)
         {
-            advance_to_match();
+            m_advance_to_match();
         }
 
         D_NODISCARD reference operator*() const
@@ -1110,7 +1110,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
-            advance_to_match();
+            m_advance_to_match();
 
             return *this;
         }
@@ -1146,7 +1146,7 @@ public:
         //   skip non-matching elements; called from the constructor
         // and from each ++ to maintain the invariant that *m_it
         // satisfies the predicate (or m_it == m_end).
-        void advance_to_match()
+        void m_advance_to_match()
         {
             while ( (m_it != m_end) &&
                     !(*m_predicate)(*m_it) )
@@ -1381,7 +1381,7 @@ public:
               m_predicate(_predicate),
               m_is_end(_is_end)
         {
-            recheck();
+            m_recheck();
         }
 
         D_NODISCARD reference operator*() const
@@ -1392,7 +1392,7 @@ public:
         iterator& operator++()
         {
             ++m_it;
-            recheck();
+            m_recheck();
 
             return *this;
         }
@@ -1429,7 +1429,7 @@ public:
         //   updates m_is_end based on the current position: true
         // if the inner iterator is at end, or if the predicate
         // currently fails.
-        void recheck()
+        void m_recheck()
         {
             if (m_is_end)
             {
@@ -2066,7 +2066,7 @@ public:
             , m_chunk_size(_chunk_size < 1 ? 1 : _chunk_size)
             , m_current()
         {
-            load();
+            m_load();
         }
 
         D_NODISCARD const value_type& operator*() const
@@ -2076,7 +2076,7 @@ public:
 
         iterator& operator++()
         {
-            load();
+            m_load();
 
             return *this;
         }
@@ -2113,7 +2113,7 @@ public:
         //   pulls up to m_chunk_size elements from the underlying
         // iterator into m_current. If no elements are available,
         // m_current is left empty, which signals end-of-stream.
-        void load()
+        void m_load()
         {
             m_current.clear();
 
@@ -2601,19 +2601,19 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             std::declval<const U&>().apply(
                 std::declval<DSingleView<int>>()),
             std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal
@@ -2632,18 +2632,18 @@ NS_INTERNAL
     private:
         template<typename U>
         static
-        auto test(
+        auto m_test(
             int
         ) -> typename std::enable_if< is_view<decltype( std::declval<const U&>().apply( std::declval<DSingleView<int>>()))>::value, std::true_type>::type;
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 NS_END  // internal
 
@@ -3169,19 +3169,19 @@ NS_INTERNAL
     {
     private:
         template<typename U>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             std::declval<const U&>().apply(
                 std::declval<DSingleView<int>>()),
             std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal

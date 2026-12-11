@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "extractor_tests.hpp"
@@ -40,7 +40,7 @@ test_pipeline_mapped_adapter
 bool test_pipeline_mapped_adapter()
 {
     DPerson p = { 1, 16, 10 };
-    int v = ( djinterp::from_member(&DPerson::age)
+    int v = ( djinterp::from_member(&DPerson::m_age)
               | djinterp::mapped(times_two()) )(p);
 
     D_INTERNAL_EXT_CHECK(v == 32);
@@ -61,12 +61,12 @@ bool test_pipeline_filtered_adapter()
     DPerson adult = { 1, 30, 10 };
     DPerson minor = { 2, 15, 20 };
 
-    DMaybe<int> m_ok = ( djinterp::from_member(&DPerson::age)
+    DMaybe<int> m_ok = ( djinterp::from_member(&DPerson::m_age)
                         | djinterp::filtered(is_adult()) )(adult);
     D_INTERNAL_EXT_CHECK(m_ok.has_value());
     D_INTERNAL_EXT_CHECK(m_ok.value() == 30);
 
-    DMaybe<int> m_no = ( djinterp::from_member(&DPerson::age)
+    DMaybe<int> m_no = ( djinterp::from_member(&DPerson::m_age)
                         | djinterp::filtered(is_adult()) )(minor);
     D_INTERNAL_EXT_CHECK(m_no.is_nothing());
 
@@ -85,7 +85,7 @@ bool test_pipeline_chained()
 {
     DPerson minor = { 2, 15, 20 };
 
-    DMaybe<int> m = ( djinterp::from_member(&DPerson::age)
+    DMaybe<int> m = ( djinterp::from_member(&DPerson::m_age)
                      | djinterp::mapped(times_two())
                      | djinterp::filtered(is_adult()) )(minor);
 
@@ -113,10 +113,10 @@ bool test_pipeline_equivalence()
                                  times_two())(p);
     D_INTERNAL_EXT_CHECK(piped_then == direct_then);
 
-    int piped_map = ( djinterp::from_member(&DPerson::age)
+    int piped_map = ( djinterp::from_member(&DPerson::m_age)
                       | djinterp::mapped(times_two()) )(p);
     int direct_map =
-        djinterp::mapped(djinterp::from_member(&DPerson::age),
+        djinterp::mapped(djinterp::from_member(&DPerson::m_age),
                            times_two())(p);
     D_INTERNAL_EXT_CHECK(piped_map == direct_map);
 

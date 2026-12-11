@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_construction.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -234,8 +234,8 @@ tests_construction_noexcept_follows_conversion()
     // and the throwing path still builds the values
     throws2 t(3,
               4);
-    D_AY_CHECK(( (t[0].value == 3) &&
-                 (t[1].value == 4) ));
+    D_AY_CHECK(( (t[0].m_value == 3) &&
+                 (t[1].m_value == 4) ));
 
     return true;
 }

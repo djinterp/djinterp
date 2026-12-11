@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_
@@ -78,8 +78,8 @@ template<typename _A,
          typename _B>
 struct two
 {
-    _A a;
-    _B b;
+    _A m_a;
+    _B m_b;
 
     // two
     //   constructor: wraps a first and a second value.
@@ -87,8 +87,8 @@ struct two
         const _A& _first,
         const _B& _second
     )
-        : a(_first),
-          b(_second)
+        : m_a(_first),
+          m_b(_second)
     {
     }
 
@@ -100,8 +100,8 @@ struct two
         const two& _y
     )
     {
-        return ( (_x.a == _y.a) &&
-                 (_x.b == _y.b) );
+        return ( (_x.m_a == _y.m_a) &&
+                 (_x.m_b == _y.m_b) );
     }
 
     // operator!=
@@ -268,7 +268,7 @@ struct bifunctor_traits< ::djinterp::testing::two<_A, _B>, void >
             std::declval<_Second&>()(std::declval<const _B&>()))>::type;
 
         return ::djinterp::testing::two<mapped_first_t, mapped_second_t>(
-            _f(_t.a), _g(_t.b));
+            _f(_t.m_a), _g(_t.m_b));
     }
 };
 

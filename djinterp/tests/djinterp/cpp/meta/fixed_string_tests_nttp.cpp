@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_nttp.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "fixed_string_tests.hpp"
@@ -180,14 +180,14 @@ bool tests_fixed_string_nttp_round_trip()
     // the empty payload survives
     D_FS_CHECK(ok, fs_holder<"">::value.size() == 0);
     D_FS_CHECK(ok, fs_holder<"">::value.view().empty());
-    D_FS_CHECK(ok, fs_holder<"">::value.data[0] == '\0');
+    D_FS_CHECK(ok, fs_holder<"">::value.m_data[0] == '\0');
 
     // and so does an interior null - the shape a C-string shortcut
     // anywhere in the pipeline would have truncated
     D_FS_CHECK(ok, fs_bytes_equal(fs_holder<fs_embedded>::value, "a\0b"));
     D_FS_CHECK(ok, fs_holder<fs_embedded>::value.size() == 3);
-    D_FS_CHECK(ok, fs_holder<fs_embedded>::value.data[1] == '\0');
-    D_FS_CHECK(ok, fs_holder<fs_embedded>::value.data[2] == 'b');
+    D_FS_CHECK(ok, fs_holder<fs_embedded>::value.m_data[1] == '\0');
+    D_FS_CHECK(ok, fs_holder<fs_embedded>::value.m_data[2] == 'b');
     D_FS_CHECK(ok, std::strlen(fs_holder<fs_embedded>::value.c_str())
                    == 1);
 

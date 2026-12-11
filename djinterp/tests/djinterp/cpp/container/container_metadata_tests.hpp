@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -140,7 +140,7 @@ public:
 //   struct: a plain type with no metadata surface.
 struct DCmNotCarried
 {
-    int value;
+    int m_value;
 };
 
 #endif  // !DTEST_SPEC_MODE

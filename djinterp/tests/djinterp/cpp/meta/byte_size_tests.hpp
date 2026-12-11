@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_BYTE_SIZE_TESTS_
@@ -101,7 +101,7 @@ struct has_size_only     { std::size_t size()     const { return 3; } };
 struct has_allocator_only{ using allocator_type = std::allocator<int>; };
 struct has_reserve_only  { void reserve(std::size_t) {} };
 struct has_c_str_only    { const char* c_str() const { return ""; } };
-struct has_nothing       { int _pad; };
+struct has_nothing       { int m_pad; };
 
 // ---- dynamically-sited disjunction drivers (allocator OR reserve) ----
 //   alloc-only and reserve-only isolate each side of the ||; sited_both and
@@ -136,14 +136,14 @@ struct inline_bag
 {
     using value_type = _Type;
 
-    _Type _cells[_Count];
+    _Type m_cells[_Count];
 
-    const _Type* begin() const { return _cells; }
-    const _Type* end()   const { return _cells + _Count; }
+    const _Type* begin() const { return m_cells; }
+    const _Type* end()   const { return m_cells + _Count; }
 };
 
 // ---- an element type with a large sizeof, for footprint arithmetic ----
-struct wide_cell { char _bytes[32]; };
+struct wide_cell { char m_bytes[32]; };
 
 }  // namespace byte_size_test_types
 #endif  // !DTEST_SPEC_MODE  (fixtures)

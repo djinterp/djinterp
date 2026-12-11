@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests_classification.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "lifetime_tests.hpp"
@@ -78,7 +78,7 @@ bool tests_classification_literal_without_opt_in_is_both()
     D_LT_CHECK(lifetime_of<int>::value == DLifetime::both);
     D_LT_CHECK(lifetime_of<double>::value == DLifetime::both);
 
-    struct trivial_local { int a; char b; };
+    struct trivial_local { int m_a; char m_b; };
     D_LT_CHECK(lifetime_of<trivial_local>::value == DLifetime::both);
 
     return true;
@@ -98,7 +98,7 @@ bool tests_classification_nonliteral_falls_back_to_runtime()
     D_LT_CHECK(lifetime_of<nonliteral>::value == DLifetime::runtime);
     D_LT_CHECK(lifetime_of<std::string>::value == DLifetime::runtime);
 
-    struct holds_string { std::string s; };
+    struct holds_string { std::string m_s; };
     D_LT_CHECK(lifetime_of<holds_string>::value == DLifetime::runtime);
 
     D_LT_CHECK(lifetime_of<void>::value == DLifetime::runtime);

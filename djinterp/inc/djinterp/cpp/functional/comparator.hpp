@@ -19,7 +19,7 @@
 * path:      /inc/djinterp/cpp/functional/comparator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COMPARATOR_HPP
@@ -525,18 +525,18 @@ NS_INTERNAL
     {
     private:
         template<typename T, typename P>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             std::declval<const T&>().apply(std::declval<P>()),
             std::true_type{});
 
         template<typename, typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type, Probe>(0));
+        using type = decltype(m_test<Type, Probe>(0));
     };
 
 NS_END  // internal
@@ -769,7 +769,7 @@ NS_INTERNAL
     {
     private:
         template<typename F>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             static_cast<bool>(
                 std::declval<const F&>()(std::declval<const A&>(),
                                           std::declval<const B&>())),
@@ -777,12 +777,12 @@ NS_INTERNAL
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        typedef decltype(test<Fn>(0)) type;
+        typedef decltype(m_test<Fn>(0)) type;
         static D_CONSTEXPR bool value = type::value;
     };
 
@@ -797,18 +797,18 @@ NS_INTERNAL
     private:
         template<typename T>
         static
-        std::true_type test(
+        std::true_type m_test(
             typename T::result_type*
         );
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        typedef decltype(test<Type>(0)) type;
+        typedef decltype(m_test<Type>(0)) type;
         static D_CONSTEXPR bool value = type::value;
     };
 

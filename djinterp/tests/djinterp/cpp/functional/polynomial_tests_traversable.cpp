@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_traversable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_traversable.cpp
 //   Section IV - traversable_traits specialisations, traverse, and sequence.
@@ -109,13 +109,13 @@ bool tests_traverse_poly_var()
                       [](int _x){ return t_just(_x + 1); });
     ok = ok && (std::is_same<decltype(r),
                              DTestMaybe<DPolyVar<int> > >::value);
-    ok = ok && (r.has == true);
-    ok = ok && (r.val.content == 6);
+    ok = ok && (r.m_has == true);
+    ok = ok && (r.m_val.m_content == 6);
 
     // absent effect -> nothing.
     auto rn = traverse(DPolyVar<int>(5),
                        [](int _x){ (void)_x; return t_nothing<int>(); });
-    ok = ok && (rn.has == false);
+    ok = ok && (rn.m_has == false);
 
     // type-changing effect.
     auto rd = traverse(DPolyVar<int>(5),
@@ -124,8 +124,8 @@ bool tests_traverse_poly_var()
                        });
     ok = ok && (std::is_same<decltype(rd),
                              DTestMaybe<DPolyVar<double> > >::value);
-    ok = ok && (rd.has == true);
-    ok = ok && close_enough(rd.val.content, 5.5);
+    ok = ok && (rd.m_has == true);
+    ok = ok && close_enough(rd.m_val.m_content, 5.5);
 
     return ok;
 }
@@ -153,7 +153,7 @@ bool tests_traverse_poly_unit()
     ok = ok && (called == false);                       // ...but never called
     ok = ok && (std::is_same<decltype(r),
                              DTestMaybe<DPolyUnit<double> > >::value);
-    ok = ok && (r.has == true);                         // pure => present
+    ok = ok && (r.m_has == true);                         // pure => present
 
     return ok;
 }
@@ -180,8 +180,8 @@ bool tests_traverse_poly_const()
     ok = ok && (called == false);
     ok = ok && (std::is_same<decltype(r),
                              DTestMaybe<DPolyConst<char, double> > >::value);
-    ok = ok && (r.has == true);
-    ok = ok && (r.val.content == 'z');
+    ok = ok && (r.m_has == true);
+    ok = ok && (r.m_val.m_content == 'z');
 
     return ok;
 }
@@ -202,12 +202,12 @@ bool tests_sequence_poly_var()
     auto r = traverse_sequence(DPolyVar<DTestMaybe<int> >(t_just(7)));
     ok = ok && (std::is_same<decltype(r),
                              DTestMaybe<DPolyVar<int> > >::value);
-    ok = ok && (r.has == true);
-    ok = ok && (r.val.content == 7);
+    ok = ok && (r.m_has == true);
+    ok = ok && (r.m_val.m_content == 7);
 
     // absent -> nothing.
     auto rn = traverse_sequence(DPolyVar<DTestMaybe<int> >(t_nothing<int>()));
-    ok = ok && (rn.has == false);
+    ok = ok && (rn.m_has == false);
 
     return ok;
 }
@@ -227,14 +227,14 @@ bool tests_sequence_poly_unit_const()
     auto ru = traverse_sequence(DPolyUnit<DTestMaybe<int> >());
     ok = ok && (std::is_same<decltype(ru),
                              DTestMaybe<DPolyUnit<int> > >::value);
-    ok = ok && (ru.has == true);
+    ok = ok && (ru.m_has == true);
 
     // const: constant threads through, present.
     auto rc = traverse_sequence(DPolyConst<char, DTestMaybe<int> >('k'));
     ok = ok && (std::is_same<decltype(rc),
                              DTestMaybe<DPolyConst<char, int> > >::value);
-    ok = ok && (rc.has == true);
-    ok = ok && (rc.val.content == 'k');
+    ok = ok && (rc.m_has == true);
+    ok = ok && (rc.m_val.m_content == 'k');
 
     return ok;
 }

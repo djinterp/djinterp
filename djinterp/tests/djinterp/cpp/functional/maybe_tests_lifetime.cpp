@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/functional/maybe_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.01
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -281,12 +281,12 @@ bool test_lifetime()
 
         // emplace constructs again
         m.emplace(2);
-        record_assertion(verdict, m.has_value() && m.value().id == 2,
+        record_assertion(verdict, m.has_value() && m.value().m_id == 2,
             "lifetime: emplace re-creates the contained value");
 
         // copy then independent destruction
         DMaybe<tracked> copy(m);
-        record_assertion(verdict, copy.has_value() && copy.value().id == 2,
+        record_assertion(verdict, copy.has_value() && copy.value().m_id == 2,
             "lifetime: copy duplicates the payload");
     }   // both maybes destroyed here
 

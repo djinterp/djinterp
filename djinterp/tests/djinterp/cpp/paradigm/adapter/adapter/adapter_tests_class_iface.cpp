@@ -47,25 +47,25 @@ namespace
     //   type: the adaptee implementation, with an idiosyncratic member.
     struct legacy_rect
     {
-        int w;
-        int h;
+        int m_w;
+        int m_h;
 
         legacy_rect()
-            : w(0),
-              h(0)
+            : m_w(0),
+              m_h(0)
         {}
 
         legacy_rect(
                 int _w,
                 int _h
             )
-            : w(_w),
-              h(_h)
+            : m_w(_w),
+              m_h(_h)
         {}
 
         int compute_area() const
         {
-            return w * h;
+            return m_w * m_h;
         }
     };
 
@@ -148,10 +148,10 @@ namespace
     //   type: a trivial adaptee for the by_pointer interface_adapter.
     struct counter_box
     {
-        int n;
+        int m_n;
 
         counter_box()
-            : n(0)
+            : m_n(0)
         {}
     };
 
@@ -167,14 +167,14 @@ namespace
 
         void bump()
         {
-            this->adaptee().n++;                 // non-const adaptee()
+            this->adaptee().m_n++;                 // non-const adaptee()
 
             return;
         }
 
         int value() const
         {
-            return this->adaptee().n;            // const adaptee()
+            return this->adaptee().m_n;            // const adaptee()
         }
     };
 
@@ -184,19 +184,19 @@ namespace
     //   type: a stateful adaptee whose add() the forwarding policies target.
     struct accumulator
     {
-        int total;
+        int m_total;
 
         accumulator()
-            : total(0)
+            : m_total(0)
         {}
 
         int add(
             int _n
         )
         {
-            total += _n;
+            m_total += _n;
 
-            return total;
+            return m_total;
         }
     };
 
@@ -230,7 +230,7 @@ bool tests_class_adapter_basic()
     ok = ok && (a.area() == 12);
 
     // mutate through non-const adaptee_ref()
-    a.raw().w = 5;
+    a.raw().m_w = 5;
     ok = ok && (a.area() == 20);
 
     return ok;
@@ -274,8 +274,8 @@ bool tests_class_adapter_constructors()
 
     // default ctor
     rect_adapter a1;
-    a1.raw().w = 2;
-    a1.raw().h = 3;
+    a1.raw().m_w = 2;
+    a1.raw().m_h = 3;
     ok = ok && (a1.area() == 6);
 
     // copy-adaptee ctor
@@ -373,7 +373,7 @@ bool tests_interface_adapter_by_pointer()
 
     c.bump();
     c.bump();
-    ok = ok && (box.n == 2);
+    ok = ok && (box.m_n == 2);
     ok = ok && (c.value() == 2);
 
     return ok;
@@ -389,7 +389,7 @@ tests_interface_adapter_const_adaptee
 bool tests_interface_adapter_const_adaptee()
 {
     counter_box box;
-    box.n = 5;
+    box.m_n = 5;
 
     const boxed_counter c(&box);
 
@@ -415,7 +415,7 @@ bool tests_forward_as_is()
 
     const int r1 = DForwardAsIs::invoke(acc, &accumulator::add, 5);
     ok = ok && (r1 == 5);
-    ok = ok && (acc.total == 5);
+    ok = ok && (acc.m_total == 5);
 
     const int r2 = DForwardAsIs::invoke(acc, &accumulator::add, 3);
     ok = ok && (r2 == 8);
@@ -442,7 +442,7 @@ bool tests_forward_with_transform()
                                                           d,
                                                           5);
     ok = ok && (r == 10);
-    ok = ok && (acc.total == 10);
+    ok = ok && (acc.m_total == 10);
 
     return ok;
 }

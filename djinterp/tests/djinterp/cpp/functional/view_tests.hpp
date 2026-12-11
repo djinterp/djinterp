@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/functional/view_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -274,10 +274,10 @@ struct counter
 // sink, so the side effect can be observed after the drain.
 struct accumulate_into
 {
-    long* sink;
+    long* m_sink;
 
     explicit accumulate_into(long* _sink)
-        : sink(_sink)
+        : m_sink(_sink)
     {
     }
 
@@ -285,7 +285,7 @@ struct accumulate_into
         int _x
     ) const
     {
-        *sink += _x;
+        *m_sink += _x;
     }
 };
 #endif  // !DTEST_SPEC_MODE  (fixtures)

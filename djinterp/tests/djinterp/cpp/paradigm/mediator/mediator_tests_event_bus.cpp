@@ -49,7 +49,7 @@ bool tests_event_bus_subscribe_publish()
     DEventBus bus;
     int       seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen += _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen += _e.m_n; });
 
     bool ok = (bus.handler_count() == 1);
 
@@ -100,9 +100,9 @@ bool tests_event_bus_multiple_handlers()
     DEventBus bus;
     int       total = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { total += _e.n; });
-    bus.subscribe<ping>([&](const ping& _e) { total += _e.n; });
-    bus.subscribe<ping>([&](const ping& _e) { total += _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { total += _e.m_n; });
+    bus.subscribe<ping>([&](const ping& _e) { total += _e.m_n; });
+    bus.subscribe<ping>([&](const ping& _e) { total += _e.m_n; });
 
     bool ok = (bus.handler_count_for<ping>() == 3);
 
@@ -151,7 +151,7 @@ bool tests_event_bus_publish_move()
     DEventBus bus;
     int       seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen = _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen = _e.m_n; });
 
     bus.publish(ping{ 77 });        // rvalue
 
@@ -169,7 +169,7 @@ bool tests_event_bus_publish_lvalue()
     DEventBus bus;
     int       seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen = _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen = _e.m_n; });
 
     const ping e{ 33 };
     bus.publish(e);                 // const lvalue
@@ -188,7 +188,7 @@ bool tests_event_bus_notify()
     DEventBus bus;
     int       seen = 0;
 
-    bus.subscribe<ping>([&](const ping& _e) { seen = _e.n; });
+    bus.subscribe<ping>([&](const ping& _e) { seen = _e.m_n; });
 
     re_std::any wrapped(ping{ 55 });
     bus.notify(wrapped);

@@ -141,7 +141,7 @@ bool tests_any_memento_metadata()
 {
     DAnyMemento m(int(9), DMementoMetadata(6));
 
-    return (m.metadata().sequence == 6);
+    return (m.metadata().m_sequence == 6);
 }
 
 /*

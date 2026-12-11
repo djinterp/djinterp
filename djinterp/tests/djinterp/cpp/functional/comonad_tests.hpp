@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.11.11
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_TESTS_
@@ -79,12 +79,12 @@ NS_TESTING
 template<typename _A>
 struct ident
 {
-    _A value;
+    _A m_value;
 
     ident(
         const _A& _v
     )
-        : value(_v)
+        : m_value(_v)
     {
     }
 
@@ -94,7 +94,7 @@ struct ident
         const ident& _b
     )
     {
-        return (_a.value == _b.value);
+        return (_a.m_value == _b.m_value);
     }
 
     friend
@@ -268,7 +268,7 @@ struct comonad_traits< ::djinterp::testing::ident<_A>, void >
         const ::djinterp::testing::ident<_A>& _w
     )
     {
-        return _w.value;
+        return _w.m_value;
     }
 
     template<typename _Function>

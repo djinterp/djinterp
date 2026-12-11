@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -490,16 +490,16 @@ D_CONSTEXPR bool split_valid_v = split_valid<Split>::value;
 // the compile-time region.
 struct DRegionValue
 {
-    std::size_t row0;
-    std::size_t col0;
-    std::size_t rows;
-    std::size_t cols;
+    std::size_t m_row0;
+    std::size_t m_col0;
+    std::size_t m_rows;
+    std::size_t m_cols;
 
     D_CONSTEXPR DRegionValue() D_NOEXCEPT
-        : row0(0),
-          col0(0),
-          rows(1),
-          cols(1)
+        : m_row0(0),
+          m_col0(0),
+          m_rows(1),
+          m_cols(1)
     {}
 
     D_CONSTEXPR DRegionValue(
@@ -508,16 +508,16 @@ struct DRegionValue
         std::size_t _rows,
         std::size_t _cols
     ) D_NOEXCEPT
-        : row0(_row0),
-          col0(_col0),
-          rows(_rows),
-          cols(_cols)
+        : m_row0(_row0),
+          m_col0(_col0),
+          m_rows(_rows),
+          m_cols(_cols)
     {}
 
     // extent - |R_C|.
     D_NODISCARD D_CONSTEXPR std::size_t extent() const D_NOEXCEPT
     {
-        return (rows * cols);
+        return (m_rows * m_cols);
     }
 
     // is_merge - spans more than one atomic position.
@@ -532,19 +532,19 @@ struct DRegionValue
         std::size_t _col
     ) const D_NOEXCEPT
     {
-        return ( (_row >= row0) && (_row < row0 + rows) &&
-                 (_col >= col0) && (_col < col0 + cols) );
+        return ( (_row >= m_row0) && (_row < m_row0 + m_rows) &&
+                 (_col >= m_col0) && (_col < m_col0 + m_cols) );
     }
 
     // anchor_row / anchor_col - min_lex R_C.
     D_NODISCARD D_CONSTEXPR std::size_t anchor_row() const D_NOEXCEPT
     {
-        return row0;
+        return m_row0;
     }
 
     D_NODISCARD D_CONSTEXPR std::size_t anchor_col() const D_NOEXCEPT
     {
-        return col0;
+        return m_col0;
     }
 };
 
@@ -558,10 +558,10 @@ D_NODISCARD D_CONSTEXPR inline bool regions_overlap_rt(
     const DRegionValue& _b
 ) D_NOEXCEPT
 {
-    return ( (_a.row0 < _b.row0 + _b.rows) &&
-             (_b.row0 < _a.row0 + _a.rows) &&
-             (_a.col0 < _b.col0 + _b.cols) &&
-             (_b.col0 < _a.col0 + _a.cols) );
+    return ( (_a.m_row0 < _b.m_row0 + _b.m_rows) &&
+             (_b.m_row0 < _a.m_row0 + _a.m_rows) &&
+             (_a.m_col0 < _b.m_col0 + _b.m_cols) &&
+             (_b.m_col0 < _a.m_col0 + _a.m_cols) );
 }
 
 // DRuntimeLayout
@@ -642,8 +642,8 @@ public:
         {
             const DRegionValue& _m = m_merges[i];
 
-            if ( (_m.row0 + _m.rows > _height) ||
-                 (_m.col0 + _m.cols > _width) )
+            if ( (_m.m_row0 + _m.m_rows > _height) ||
+                 (_m.m_col0 + _m.m_cols > _width) )
             {
                 return false;
             }

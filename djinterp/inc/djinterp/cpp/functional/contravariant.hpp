@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/contravariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_CONTRAVARIANT_HPP
@@ -108,19 +108,19 @@ NS_INTERNAL
     {
     private:
         template<typename T>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename contravariant_traits<T>::is_specialized{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Type>(0));
+        using type = decltype(m_test<Type>(0));
     };
 
 NS_END  // internal

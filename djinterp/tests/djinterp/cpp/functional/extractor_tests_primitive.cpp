@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <tuple>
@@ -29,9 +29,9 @@ bool test_primitive_identity()
     D_INTERNAL_EXT_CHECK(djinterp::make_identity<int>()(42) == 42);
 
     DPerson p = { 1, 30, 10 };
-    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).id == 1);
-    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).age == 30);
-    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).dept == 10);
+    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).m_id == 1);
+    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).m_age == 30);
+    D_INTERNAL_EXT_CHECK(djinterp::make_identity<DPerson>()(p).m_dept == 10);
 
     return true;
 }
@@ -93,9 +93,9 @@ bool test_primitive_from_member()
 {
     DPerson p = { 5, 33, 99 };
 
-    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::id)(p) == 5);
-    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::age)(p) == 33);
-    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::dept)(p) == 99);
+    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::m_id)(p) == 5);
+    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::m_age)(p) == 33);
+    D_INTERNAL_EXT_CHECK(djinterp::from_member(&DPerson::m_dept)(p) == 99);
 
     return true;
 }

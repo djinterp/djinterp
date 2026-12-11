@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/function_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -320,19 +320,19 @@ NS_INTERNAL
     {
     private:
         template<typename F>
-        static auto test(int)
+        static auto m_test(int)
             -> decltype(
                 typename function_traits<F>::return_type{},
                 std::true_type{});
 
         template<typename>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Fn>(0));
+        using type = decltype(m_test<Fn>(0));
     };
 
 NS_END  // internal
@@ -382,18 +382,18 @@ NS_INTERNAL
     private:
         template<typename F>
         static
-        auto test(
+        auto m_test(
             int
         ) -> decltype( std::declval<const F&>()(std::declval<Args>()...));
 
         template<typename>
         static
-        call_nonesuch test(
+        call_nonesuch m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Fn>(0));
+        using type = decltype(m_test<Fn>(0));
     };
 
 NS_END  // internal

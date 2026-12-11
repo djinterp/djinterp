@@ -65,7 +65,7 @@ bool tests_object_adapter_by_reference()
 {
 #if D_ADAPTER_BYREF_FIXED
     legacy_seq s;
-    s.data = { 10, 20, 30 };
+    s.m_data = { 10, 20, 30 };
 
     DObjectAdapter<legacy_seq, legacy_policy> a(s);   // default: by_reference
 
@@ -75,7 +75,7 @@ bool tests_object_adapter_by_reference()
     ok = ok && (a.get(0) == 10);
 
     a.get(1) = 99;
-    ok = ok && (s.data[1] == 99);
+    ok = ok && (s.m_data[1] == 99);
     ok = ok && (&a.adaptee() == &s);
 
     return ok;
@@ -98,7 +98,7 @@ tests_object_adapter_by_pointer
 bool tests_object_adapter_by_pointer()
 {
     legacy_seq s;
-    s.data = { 10, 20, 30 };
+    s.m_data = { 10, 20, 30 };
 
     DObjectAdapter<legacy_seq, legacy_policy, DByPointer> a(&s);
 
@@ -110,7 +110,7 @@ bool tests_object_adapter_by_pointer()
 
     // write-through non-const get()
     a.get(1) = 99;
-    ok = ok && (s.data[1] == 99);
+    ok = ok && (s.m_data[1] == 99);
 
     // non-const adaptee()
     ok = ok && (&a.adaptee() == &s);
@@ -132,7 +132,7 @@ tests_object_adapter_by_value
 bool tests_object_adapter_by_value()
 {
     legacy_seq s;
-    s.data = { 1, 2, 3 };
+    s.m_data = { 1, 2, 3 };
 
     DObjectAdapter<legacy_seq, legacy_policy, DByValue> a(s);   // owning copy
 
@@ -144,7 +144,7 @@ bool tests_object_adapter_by_value()
     // write-through mutates the copy, not the source
     a.get(0) = 7;
     ok = ok && (a.get(0) == 7);
-    ok = ok && (s.data[0] == 1);
+    ok = ok && (s.m_data[0] == 1);
 
     ok = ok && (a.adaptee().num_elements() == 3);
 
@@ -162,7 +162,7 @@ tests_object_adapter_by_shared_ptr
 bool tests_object_adapter_by_shared_ptr()
 {
     std::shared_ptr<legacy_seq> sp = std::make_shared<legacy_seq>();
-    sp->data = { 5, 6 };
+    sp->m_data = { 5, 6 };
 
     DObjectAdapter<legacy_seq, legacy_policy, DBySharedPtr> a(sp);
 
@@ -173,7 +173,7 @@ bool tests_object_adapter_by_shared_ptr()
 
     // shared ownership: mutation visible through the original handle
     a.get(0) = 50;
-    ok = ok && (sp->data[0] == 50);
+    ok = ok && (sp->m_data[0] == 50);
 
     ok = ok && (a.adaptee().num_elements() == 2);
 
@@ -191,7 +191,7 @@ tests_object_adapter_by_unique_ptr
 bool tests_object_adapter_by_unique_ptr()
 {
     std::unique_ptr<legacy_seq> up(new legacy_seq());
-    up->data = { 7, 8, 9 };
+    up->m_data = { 7, 8, 9 };
 
     DObjectAdapter<legacy_seq, legacy_policy, DByUniquePtr> a(std::move(up));
 
@@ -220,7 +220,7 @@ tests_object_adapter_const_access
 bool tests_object_adapter_const_access()
 {
     legacy_seq s;
-    s.data = { 11, 22, 33 };
+    s.m_data = { 11, 22, 33 };
 
     const DObjectAdapter<legacy_seq, legacy_policy, DByPointer> a(&s);
 
@@ -247,7 +247,7 @@ tests_object_adapter_forward
 bool tests_object_adapter_forward()
 {
     legacy_seq s;
-    s.data = { 1, 2 };
+    s.m_data = { 1, 2 };
 
     DObjectAdapter<legacy_seq, legacy_policy, DByPointer> a(&s);
 
@@ -255,12 +255,12 @@ bool tests_object_adapter_forward()
 
     const std::size_t n1 = a.forward(3);
     ok = ok && (n1 == 3);
-    ok = ok && (s.data.size() == 3);
-    ok = ok && (s.data[2] == 3);
+    ok = ok && (s.m_data.size() == 3);
+    ok = ok && (s.m_data[2] == 3);
 
     const std::size_t n2 = a.forward(4);
     ok = ok && (n2 == 4);
-    ok = ok && (s.data[3] == 4);
+    ok = ok && (s.m_data[3] == 4);
 
     return ok;
 }

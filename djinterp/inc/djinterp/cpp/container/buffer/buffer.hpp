@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -288,7 +288,7 @@ struct DWriteOnlyCursorPolicy
 
     struct cursor_state
     {
-        std::size_t write_pos;
+        std::size_t m_write_pos;
     };
 
     // init
@@ -308,7 +308,7 @@ struct DWriteOnlyCursorPolicy
         std::size_t         _capacity
     ) noexcept
     {
-        return _capacity - _state.write_pos;
+        return _capacity - _state.m_write_pos;
     }
 
     // advance_write
@@ -319,7 +319,7 @@ struct DWriteOnlyCursorPolicy
         std::size_t   _n
     ) noexcept
     {
-        _state.write_pos += _n;
+        _state.m_write_pos += _n;
 
         return;
     }
@@ -331,7 +331,7 @@ struct DWriteOnlyCursorPolicy
         const cursor_state& _state
     ) noexcept
     {
-        return _state.write_pos;
+        return _state.m_write_pos;
     }
 
     // reset
@@ -341,7 +341,7 @@ struct DWriteOnlyCursorPolicy
         cursor_state& _state
     ) noexcept
     {
-        _state.write_pos = 0;
+        _state.m_write_pos = 0;
 
         return;
     }
@@ -362,8 +362,8 @@ struct DDualCursorPolicy
 
     struct cursor_state
     {
-        std::size_t write_pos;
-        std::size_t read_pos;
+        std::size_t m_write_pos;
+        std::size_t m_read_pos;
     };
 
     // init
@@ -383,7 +383,7 @@ struct DDualCursorPolicy
         std::size_t         _capacity
     ) noexcept
     {
-        return _capacity - _state.write_pos;
+        return _capacity - _state.m_write_pos;
     }
 
     // readable
@@ -394,7 +394,7 @@ struct DDualCursorPolicy
         const cursor_state& _state
     ) noexcept
     {
-        return _state.write_pos - _state.read_pos;
+        return _state.m_write_pos - _state.m_read_pos;
     }
 
     // advance_write
@@ -405,7 +405,7 @@ struct DDualCursorPolicy
         std::size_t   _n
     ) noexcept
     {
-        _state.write_pos += _n;
+        _state.m_write_pos += _n;
 
         return;
     }
@@ -418,7 +418,7 @@ struct DDualCursorPolicy
         std::size_t   _n
     ) noexcept
     {
-        _state.read_pos += _n;
+        _state.m_read_pos += _n;
 
         return;
     }
@@ -430,7 +430,7 @@ struct DDualCursorPolicy
         const cursor_state& _state
     ) noexcept
     {
-        return _state.write_pos;
+        return _state.m_write_pos;
     }
 
     // consumed
@@ -440,7 +440,7 @@ struct DDualCursorPolicy
         const cursor_state& _state
     ) noexcept
     {
-        return _state.read_pos;
+        return _state.m_read_pos;
     }
 
     // reset
@@ -450,8 +450,8 @@ struct DDualCursorPolicy
         cursor_state& _state
     ) noexcept
     {
-        _state.write_pos = 0;
-        _state.read_pos  = 0;
+        _state.m_write_pos = 0;
+        _state.m_read_pos  = 0;
 
         return;
     }
@@ -468,15 +468,15 @@ struct DDualCursorPolicy
         std::size_t pending = readable(_state);
 
         if ( (pending > 0)       &&
-             (_state.read_pos > 0) )
+             (_state.m_read_pos > 0) )
         {
             std::memmove(_data,
-                         _data + _state.read_pos,
+                         _data + _state.m_read_pos,
                          pending);
         }
 
-        _state.read_pos  = 0;
-        _state.write_pos = pending;
+        _state.m_read_pos  = 0;
+        _state.m_write_pos = pending;
 
         return pending;
     }
@@ -547,12 +547,12 @@ protected:
     }
 
 private:
-    Derived& self()
+    Derived& m_self()
     {
         return static_cast<Derived&>(*this);
     }
 
-    const Derived& self() const
+    const Derived& m_self() const
     {
         return static_cast<const Derived&>(*this);
     }
@@ -605,7 +605,7 @@ public:
     {
         return CursorPolicy::writable(
                    m_cursors,
-                   self().capacity()) == 0
+                   m_self().capacity()) == 0
             && !GrowthPolicy::can_grow;
     }
 
@@ -630,7 +630,7 @@ public:
     std::size_t writable() const noexcept
     {
         return CursorPolicy::writable(
-            m_cursors, self().capacity());
+            m_cursors, m_self().capacity());
     }
 
     // write_position
@@ -662,7 +662,7 @@ public:
         {
             // growth failed - write what fits
             _n = CursorPolicy::writable(
-                     m_cursors, self().capacity());
+                     m_cursors, m_self().capacity());
 
             if (_n == 0)
             {
@@ -671,7 +671,7 @@ public:
         }
 
         std::memcpy(
-            self().storage()
+            m_self().storage()
                 + CursorPolicy::written(m_cursors),
             _src,
             _n);
@@ -707,7 +707,7 @@ public:
         if (!ensure_writable(_n))
         {
             _n = CursorPolicy::writable(
-                     m_cursors, self().capacity());
+                     m_cursors, m_self().capacity());
 
             if (_n == 0)
             {
@@ -716,7 +716,7 @@ public:
         }
 
         std::memset(
-            self().storage()
+            m_self().storage()
                 + CursorPolicy::written(m_cursors),
             static_cast<unsigned char>(_byte),
             _n);
@@ -752,7 +752,7 @@ public:
 
         std::memcpy(
             _dst,
-            self().storage() + m_cursors.read_pos,
+            m_self().storage() + m_cursors.m_read_pos,
             _n);
 
         CursorPolicy::advance_read(m_cursors, _n);
@@ -767,7 +767,7 @@ public:
     std::enable_if_t<CP::has_read_cursor, const char*>
     peek() const noexcept
     {
-        return self().storage() + m_cursors.read_pos;
+        return m_self().storage() + m_cursors.m_read_pos;
     }
 
     // read_position
@@ -820,7 +820,7 @@ public:
     compact() noexcept
     {
         return CursorPolicy::compact(
-            m_cursors, self().storage());
+            m_cursors, m_self().storage());
     }
 
     // --- data access ---
@@ -830,7 +830,7 @@ public:
     // may write directly and then call commit() to advance the cursor.
     char* write_head() noexcept
     {
-        return self().storage()
+        return m_self().storage()
             + CursorPolicy::written(m_cursors);
     }
 
@@ -864,11 +864,11 @@ public:
     {
         CursorPolicy::reset(m_cursors);
 
-        if (self().capacity() > 0)
+        if (m_self().capacity() > 0)
         {
-            std::memset(self().storage(),
+            std::memset(m_self().storage(),
                         0,
-                        self().capacity());
+                        m_self().capacity());
         }
 
         return;
@@ -884,7 +884,7 @@ public:
         std::size_t _capacity
     ) noexcept
     {
-        if (_capacity <= self().capacity())
+        if (_capacity <= m_self().capacity())
         {
             return true;
         }
@@ -897,9 +897,9 @@ public:
         {
             std::size_t new_cap =
                 GrowthPolicy::compute(
-                    self().capacity(), _capacity);
+                    m_self().capacity(), _capacity);
 
-            return self().grow(new_cap);
+            return m_self().grow(new_cap);
         }
     }
 
@@ -914,7 +914,7 @@ protected:
     {
         std::size_t avail =
             CursorPolicy::writable(
-                m_cursors, self().capacity());
+                m_cursors, m_self().capacity());
 
         if (avail >= _n)
         {
@@ -932,9 +932,9 @@ protected:
 
             std::size_t new_cap =
                 GrowthPolicy::compute(
-                    self().capacity(), needed);
+                    m_self().capacity(), needed);
 
-            return self().grow(new_cap);
+            return m_self().grow(new_cap);
         }
     }
 

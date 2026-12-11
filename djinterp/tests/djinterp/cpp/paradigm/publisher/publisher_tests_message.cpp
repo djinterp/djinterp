@@ -51,8 +51,8 @@ bool tests_message_default()
 
     bool ok = true;
 
-    ok = ok && (m.topic.empty());
-    ok = ok && (m.payload == 0);
+    ok = ok && (m.m_topic.empty());
+    ok = ok && (m.m_payload == 0);
 
     return ok;
 }
@@ -73,8 +73,8 @@ bool tests_message_copy_ctor()
 
     bool ok = true;
 
-    ok = ok && (m.topic == "sensor");
-    ok = ok && (m.payload == 21);
+    ok = ok && (m.m_topic == "sensor");
+    ok = ok && (m.m_payload == 21);
     ok = ok && (topic == "sensor");       // source untouched
 
     return ok;
@@ -97,8 +97,8 @@ bool tests_message_move_ctor()
 
     bool ok = true;
 
-    ok = ok && (m.topic == "a-long-topic-name-defeating-sso-optimisation");
-    ok = ok && (m.payload == 9);
+    ok = ok && (m.m_topic == "a-long-topic-name-defeating-sso-optimisation");
+    ok = ok && (m.m_payload == 9);
     ok = ok && (topic.empty());          // the source string was moved out of
 
     return ok;
@@ -117,9 +117,9 @@ bool tests_message_typedefs()
                   "topic_type");
     static_assert(std::is_same<message::payload_type, int>::value,
                   "payload_type");
-    static_assert(std::is_same<decltype(message().topic), std::string>::value,
+    static_assert(std::is_same<decltype(message().m_topic), std::string>::value,
                   "topic member");
-    static_assert(std::is_same<decltype(message().payload), int>::value,
+    static_assert(std::is_same<decltype(message().m_payload), int>::value,
                   "payload member");
 
     return ( std::is_same<message::topic_type, std::string>::value &&

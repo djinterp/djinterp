@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_PRODUCER_TESTS_
@@ -225,19 +225,19 @@ struct is_even_pred
 //   struct: nullary callable returning a fixed value. Drives generate(...).
 struct DConstantSource
 {
-    int value;
+    int m_value;
 
     DConstantSource()
-        : value(0)
+        : m_value(0)
     {}
 
     explicit DConstantSource(int _value)
-        : value(_value)
+        : m_value(_value)
     {}
 
     int operator()() const
     {
-        return value;
+        return m_value;
     }
 };
 
@@ -247,15 +247,15 @@ struct DConstantSource
 // generate(...) a distinguishable, ordered output stream.
 struct DCountingSource
 {
-    mutable int next;
+    mutable int m_next;
 
     DCountingSource()
-        : next(0)
+        : m_next(0)
     {}
 
     int operator()() const
     {
-        return next++;
+        return m_next++;
     }
 };
 
@@ -279,23 +279,23 @@ struct DSumStep
 // the consumer remains copyable (for_each takes its consumer by value).
 struct DPushConsumer
 {
-    std::vector<int>* sink;
+    std::vector<int>* m_sink;
 
     DPushConsumer()
-        : sink(0)
+        : m_sink(0)
     {}
 
     explicit DPushConsumer(std::vector<int>* _sink)
-        : sink(_sink)
+        : m_sink(_sink)
     {}
 
     void operator()(
         int _value
     ) const
     {
-        if (sink)
+        if (m_sink)
         {
-            sink->push_back(_value);
+            m_sink->push_back(_value);
         }
 
         return;

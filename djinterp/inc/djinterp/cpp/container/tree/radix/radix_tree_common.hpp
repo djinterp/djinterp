@@ -132,7 +132,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -952,16 +952,16 @@ DContainerStorageKind radix_storage_kind_of(
 struct DTextPrefixMatchResult
 {
     // |meet| - how many leading bytes the two words share
-    std::size_t common_len;
+    std::size_t m_common_len;
 
     // the meet is the whole key  (key is a prefix of, or equal to, edge)
-    bool key_consumed;
+    bool m_key_consumed;
 
     // the meet is the whole edge (edge is a prefix of, or equal to, key)
-    bool edge_consumed;
+    bool m_edge_consumed;
 
     // the meet is both  (key == edge)
-    bool exact;
+    bool m_exact;
 };
 
 // old name, until 0.9.0-rc.1
@@ -1000,10 +1000,10 @@ DTextPrefixMatchResult text_prefix_compare(
 {
     DTextPrefixMatchResult r = {};
 
-    r.common_len    = common_prefix_length(_key, _edge);
-    r.key_consumed  = (r.common_len == _key.size());
-    r.edge_consumed = (r.common_len == _edge.size());
-    r.exact         = (r.key_consumed && r.edge_consumed);
+    r.m_common_len    = common_prefix_length(_key, _edge);
+    r.m_key_consumed  = (r.m_common_len == _key.size());
+    r.m_edge_consumed = (r.m_common_len == _edge.size());
+    r.m_exact         = (r.m_key_consumed && r.m_edge_consumed);
 
     return r;
 }
@@ -1081,28 +1081,28 @@ template<typename Value>
 struct DRadixTerminal
 {
     // true when a stored key terminates here
-    bool present;
+    bool m_present;
 
     // the mapped value; indeterminate when present == false
-    Value value;
+    Value m_value;
 
     D_CONSTEXPR DRadixTerminal() D_NOEXCEPT
-        : present(false),
-          value()
+        : m_present(false),
+          m_value()
     {}
 
     D_CONSTEXPR explicit
     DRadixTerminal(const Value& _v)
         noexcept(std::is_nothrow_copy_constructible<Value>::value)
-        : present(true),
-          value(_v)
+        : m_present(true),
+          m_value(_v)
     {}
 
     D_CONSTEXPR explicit
     DRadixTerminal(Value&& _v)
         noexcept(std::is_nothrow_move_constructible<Value>::value)
-        : present(true),
-          value(static_cast<Value&&>(_v))
+        : m_present(true),
+          m_value(static_cast<Value&&>(_v))
     {}
 };
 
@@ -1126,11 +1126,11 @@ struct DRadixNodeBase
     Derived* parent;
 
     // true when a complete key terminates at this node
-    bool is_terminal;
+    bool m_is_terminal;
 
     D_CONSTEXPR DRadixNodeBase() D_NOEXCEPT
         : parent(nullptr),
-          is_terminal(false)
+          m_is_terminal(false)
     {}
 };
 
@@ -1149,13 +1149,13 @@ using radix_node_base = DRadixNodeBase<Derived>;
 template<typename NodePtr>
 struct DRadixTraversalFrame
 {
-    NodePtr     node;
-    std::size_t child_index;
+    NodePtr     m_node;
+    std::size_t m_child_index;
 
     D_CONSTEXPR explicit
     DRadixTraversalFrame(NodePtr _n) D_NOEXCEPT
-        : node(_n),
-          child_index(0u)
+        : m_node(_n),
+          m_child_index(0u)
     {}
 };
 

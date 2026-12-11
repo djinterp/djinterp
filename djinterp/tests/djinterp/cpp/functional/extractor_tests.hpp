@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -120,9 +120,9 @@ NS_TESTING
 // in heavier value types.
 struct DPerson
 {
-    int id;
-    int age;
-    int dept;
+    int m_id;
+    int m_age;
+    int m_dept;
 };
 
 // get_id / get_age / get_dept
@@ -134,7 +134,7 @@ struct get_id
         const DPerson& _p
     ) const
     {
-        return _p.id;
+        return _p.m_id;
     }
 };
 
@@ -144,7 +144,7 @@ struct get_age
         const DPerson& _p
     ) const
     {
-        return _p.age;
+        return _p.m_age;
     }
 };
 
@@ -154,7 +154,7 @@ struct get_dept
         const DPerson& _p
     ) const
     {
-        return _p.dept;
+        return _p.m_dept;
     }
 };
 
@@ -178,7 +178,7 @@ struct dept_nonzero
         const DPerson& _p
     ) const
     {
-        return (_p.dept != 0);
+        return (_p.m_dept != 0);
     }
 };
 
@@ -202,7 +202,7 @@ int age_of(
     const DPerson& _p
 )
 {
-    return _p.age;
+    return _p.m_age;
 }
 
 // checked_age
@@ -214,12 +214,12 @@ struct checked_age
         const DPerson& _p
     ) const
     {
-        if (_p.age < 0)
+        if (_p.m_age < 0)
         {
             throw std::runtime_error("checked_age: negative");
         }
 
-        return _p.age;
+        return _p.m_age;
     }
 };
 

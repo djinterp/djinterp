@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_parser.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.11.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -70,17 +70,17 @@ bool tests_table_parser()
     const auto& outer = stack[0];
     D_TBL_CHECK(outer.size() == 3);
     // the empty leading cell
-    D_TBL_CHECK(outer[0].span == 1);
+    D_TBL_CHECK(outer[0].m_span == 1);
     // bar+alpha
-    D_TBL_CHECK(outer[1].label == "something"      && outer[1].span == 2);
+    D_TBL_CHECK(outer[1].m_label == "something"      && outer[1].m_span == 2);
     // beta+gamma
-    D_TBL_CHECK(outer[2].label == "something else" && outer[2].span == 2);
+    D_TBL_CHECK(outer[2].m_label == "something else" && outer[2].m_span == 2);
 
     // the finer level is 5 unit-span labels
     const auto& inner = stack[1];
     D_TBL_CHECK(inner.size() == 5);
-    for (const auto& hc : inner) D_TBL_CHECK(hc.span == 1);
-    D_TBL_CHECK(inner[0].label == "foo" && inner[4].label == "gamma");
+    for (const auto& hc : inner) D_TBL_CHECK(hc.m_span == 1);
+    D_TBL_CHECK(inner[0].m_label == "foo" && inner[4].m_label == "gamma");
 
     // table_metadata's own conformance: the finest level spans the columns
     D_TBL_CHECK(m.metadata().conforms_columns(5));
@@ -168,7 +168,7 @@ bool tests_table_parser()
         static_assert(bm::owner_of<0,2>::anchor_col == 1, "type side");
         // text side
         D_TBL_CHECK(tm.layout().owner_of(0,2).anchor_col() == 1);
-        D_TBL_CHECK((tm.layout().owner_of(0,2).cols
+        D_TBL_CHECK((tm.layout().owner_of(0,2).m_cols
                     == bm::owner_of<0,2>::cols));
     }
 
@@ -184,7 +184,7 @@ bool tests_table_parser()
     {
         // a lenient dialect tolerates a short row; the exact one is the default
         DParseGridOptions lenient;
-        lenient.cell_count = DTableStrictness::lenient;
+        lenient.m_cell_count = DTableStrictness::lenient;
         auto ok = parse_table_text<>("| a | b | c |\n| d |\n", lenient);
         D_TBL_CHECK(ok.ok());
     }

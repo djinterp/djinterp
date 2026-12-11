@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -105,10 +105,10 @@ struct DTmaybe
 {
     using value_type = _Type;
 
-    std::optional<_Type> slot;
+    std::optional<_Type> m_slot;
 
-    D_CONSTEXPR bool         has() const { return slot.has_value(); }
-    D_CONSTEXPR const _Type& get() const { return *slot; }
+    D_CONSTEXPR bool         has() const { return m_slot.has_value(); }
+    D_CONSTEXPR const _Type& get() const { return *m_slot; }
 };
 
 template<typename _Type>
@@ -198,13 +198,13 @@ struct to_maybe_str
 // is observable - and so is the fact that an EMPTY structure never calls it.
 struct logging_fn
 {
-    std::vector<int>* log;
+    std::vector<int>* m_log;
 
     DTbox<int> operator()(
         int _x
     ) const
     {
-        log->push_back(_x);
+        m_log->push_back(_x);
         return boxed(_x);
     }
 };

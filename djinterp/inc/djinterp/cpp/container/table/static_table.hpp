@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/container/table/static_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -404,9 +404,9 @@ public:
         for (std::size_t i = 0; i < (Rows * Cols); ++i)
         {
             DDecodeResult<Type> _cell = decode_leaf<E, Type>(_reader);
-            if (!_cell.ok) { return decode_failure<DStaticTable>(); }
+            if (!_cell.m_ok) { return decode_failure<DStaticTable>(); }
 
-            _cells[i] = static_cast<Type&&>(_cell.value);
+            _cells[i] = static_cast<Type&&>(_cell.m_value);
         }
 
         return decode_success(DStaticTable(_cells));

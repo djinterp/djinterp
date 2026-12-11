@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEMENTO_TESTS_
@@ -70,23 +70,23 @@ NS_TESTING
 //   type: implements the save_state()/restore_state() protocol.
 struct sr_state
 {
-    int value;
+    int m_value;
 
-    sr_state() : value(0) {}
-    explicit sr_state(int _v) : value(_v) {}
+    sr_state() : m_value(0) {}
+    explicit sr_state(int _v) : m_value(_v) {}
 
-    int  save_state() const     { return value; }
-    void restore_state(int _s)  { value = _s; }
+    int  save_state() const     { return m_value; }
+    void restore_state(int _s)  { m_value = _s; }
 };
 
 // clonable_state
 //   type: provides clone() (used by clone_snapshot).
 struct clonable_state
 {
-    int value;
+    int m_value;
 
-    clonable_state() : value(0) {}
-    explicit clonable_state(int _v) : value(_v) {}
+    clonable_state() : m_value(0) {}
+    explicit clonable_state(int _v) : m_value(_v) {}
 
     clonable_state clone() const { return *this; }
 };
@@ -95,21 +95,21 @@ struct clonable_state
 //   type: provides serialize()/deserialize() (used by serialized_snapshot).
 struct serializable_state
 {
-    int value;
+    int m_value;
 
-    serializable_state() : value(0) {}
-    explicit serializable_state(int _v) : value(_v) {}
+    serializable_state() : m_value(0) {}
+    explicit serializable_state(int _v) : m_value(_v) {}
 
     std::vector<char> serialize() const
     {
-        return std::vector<char>(1, static_cast<char>(value));
+        return std::vector<char>(1, static_cast<char>(m_value));
     }
 
     void deserialize(
         const std::vector<char>& _bytes
     )
     {
-        value = _bytes.empty() ? 0 : static_cast<int>(_bytes[0]);
+        m_value = _bytes.empty() ? 0 : static_cast<int>(_bytes[0]);
     }
 };
 
@@ -118,26 +118,26 @@ struct serializable_state
 // signed value delta and apply_diff adds it, so the policy round-trips.
 struct diffable_state
 {
-    int value;
+    int m_value;
 
-    diffable_state() : value(0) {}
-    explicit diffable_state(int _v) : value(_v) {}
+    diffable_state() : m_value(0) {}
+    explicit diffable_state(int _v) : m_value(_v) {}
 
     int diff(const diffable_state& _other) const
     {
-        return value - _other.value;
+        return m_value - _other.m_value;
     }
-    void apply_diff(int _delta)                   { value += _delta; }
+    void apply_diff(int _delta)                   { m_value += _delta; }
 };
 
 // plain_state
 //   type: copyable only - no memento-protocol members.
 struct plain_state
 {
-    int value;
+    int m_value;
 
-    plain_state() : value(0) {}
-    explicit plain_state(int _v) : value(_v) {}
+    plain_state() : m_value(0) {}
+    explicit plain_state(int _v) : m_value(_v) {}
 };
 
 // eq_state
@@ -145,37 +145,40 @@ struct plain_state
 // trait).
 struct eq_state
 {
-    int value;
+    int m_value;
 
-    eq_state() : value(0) {}
-    explicit eq_state(int _v) : value(_v) {}
+    eq_state() : m_value(0) {}
+    explicit eq_state(int _v) : m_value(_v) {}
 
-    bool operator==(const eq_state& _o) const { return value == _o.value; }
+    bool operator==(const eq_state& _o) const { return m_value == _o.m_value; }
 };
 
 // full_state
 //   type: every memento capability at once (used by the aggregate trait).
 struct full_state
 {
-    int value;
+    int m_value;
 
-    full_state() : value(0) {}
-    explicit full_state(int _v) : value(_v) {}
+    full_state() : m_value(0) {}
+    explicit full_state(int _v) : m_value(_v) {}
 
-    int  save_state() const    { return value; }
-    void restore_state(int _s) { value = _s; }
+    int  save_state() const    { return m_value; }
+    void restore_state(int _s) { m_value = _s; }
     full_state clone() const   { return *this; }
     std::vector<char> serialize() const
     {
-        return std::vector<char>(1, static_cast<char>(value));
+        return std::vector<char>(1, static_cast<char>(m_value));
     }
     void deserialize(const std::vector<char>& _b)
     {
-        value = _b.empty() ? 0 : static_cast<int>(_b[0]);
+        m_value = _b.empty() ? 0 : static_cast<int>(_b[0]);
     }
-    int  diff(const full_state& _o) const { return value - _o.value; }
-    void apply_diff(int _d)               { value += _d; }
-    bool operator==(const full_state& _o) const { return value == _o.value; }
+    int  diff(const full_state& _o) const { return m_value - _o.m_value; }
+    void apply_diff(int _d)               { m_value += _d; }
+    bool operator==(const full_state& _o) const
+    {
+        return m_value == _o.m_value;
+    }
 };
 
 ///////////////////////////////////////////////////////////////////////////////

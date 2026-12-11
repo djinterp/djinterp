@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -43,8 +43,8 @@ namespace
     //   struct: one row of the table; a success or an error, each an int.
     struct result_parity_case
     {
-        bool ok;
-        int  payload;
+        bool m_ok;
+        int  m_payload;
     };
 
     const result_parity_case k_result_cases[] =
@@ -126,13 +126,13 @@ namespace
     {
         struct dj_result view = D_RESULT_VIEW(_cell);
 
-        if (_case.ok)
+        if (_case.m_ok)
         {
-            (void)d_result_ok(&view, &_case.payload);
+            (void)d_result_ok(&view, &_case.m_payload);
         }
         else
         {
-            (void)d_result_err(&view, &_case.payload);
+            (void)d_result_err(&view, &_case.m_payload);
         }
 
         return;
@@ -143,8 +143,8 @@ namespace
         const result_parity_case& _case
     )
     {
-        return _case.ok ? ok<int, int>(_case.payload)
-                        : err<int, int>(_case.payload);
+        return _case.m_ok ? ok<int, int>(_case.m_payload)
+                          : err<int, int>(_case.m_payload);
     }
 
     // same

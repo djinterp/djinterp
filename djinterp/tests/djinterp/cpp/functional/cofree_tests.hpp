@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COFREE_TESTS_
@@ -69,20 +69,20 @@ NS_TESTING
 template<typename _Type>
 struct opt
 {
-    bool   has;
-    _Type  val;
+    bool   m_has;
+    _Type  m_val;
 
     opt()
-        : has(false),
-          val()
+        : m_has(false),
+          m_val()
     {
     }
 
     opt(
         const _Type& _v
     )
-        : has(true),
-          val(_v)
+        : m_has(true),
+          m_val(_v)
     {
     }
 };
@@ -108,10 +108,10 @@ std::vector<_A> chain_to_vector(
         std::shared_ptr< ::djinterp::DCofree< ::djinterp::testing::opt, _A > > >
             _layer = _node.unwrap();
 
-    while (_layer.has)
+    while (_layer.m_has)
     {
         std::shared_ptr< ::djinterp::DCofree< ::djinterp::testing::opt, _A > >
-            _child = _layer.val;
+            _child = _layer.m_val;
 
         _out.push_back(_child->head());
         _layer = _child->unwrap();
@@ -265,7 +265,7 @@ struct DSumAlg
         const opt<int>& _folded
     ) const
     {
-        return _ann + (_folded.has ? _folded.val : 0);
+        return _ann + (_folded.m_has ? _folded.m_val : 0);
     }
 };
 
@@ -280,7 +280,7 @@ struct DLenAlg
     ) const
     {
         return static_cast<std::size_t>(1) +
-               (_folded.has ? _folded.val : static_cast<std::size_t>(0));
+               (_folded.m_has ? _folded.m_val : static_cast<std::size_t>(0));
     }
 };
 
@@ -294,7 +294,7 @@ struct DMaxAlg
         const opt<int>& _folded
     ) const
     {
-        return (_folded.has && (_folded.val > _ann)) ? _folded.val : _ann;
+        return (_folded.m_has && (_folded.m_val > _ann)) ? _folded.m_val : _ann;
     }
 };
 
@@ -309,7 +309,7 @@ struct DJoinAlg
     ) const
     {
         return std::to_string(_ann) +
-               (_folded.has ? ("," + _folded.val) : std::string());
+               (_folded.m_has ? ("," + _folded.m_val) : std::string());
     }
 };
 
@@ -347,13 +347,13 @@ struct functor_traits< ::djinterp::testing::opt<_Type>, void >
     auto map(
         const ::djinterp::testing::opt<_Type>& _fa,
         _Function                              _function
-    ) -> ::djinterp::testing::opt< typename std::decay<decltype(_function(_fa.val))>::type>
+    ) -> ::djinterp::testing::opt< typename std::decay<decltype(_function(_fa.m_val))>::type>
     {
         using mapped_t =
-            typename std::decay<decltype(_function(_fa.val))>::type;
+            typename std::decay<decltype(_function(_fa.m_val))>::type;
 
-        return _fa.has
-            ? ::djinterp::testing::opt<mapped_t>(_function(_fa.val))
+        return _fa.m_has
+            ? ::djinterp::testing::opt<mapped_t>(_function(_fa.m_val))
             : ::djinterp::testing::opt<mapped_t>();
     }
 };

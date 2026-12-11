@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.10.16
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -495,7 +495,7 @@ public:
         DDecodeResult<clean_t<Type>> _result =
             decode<Type>(_rd);
 
-        if (_result.ok)
+        if (_result.m_ok)
         {
             const size_type _consumed = _before - _rd.remaining();
 
@@ -579,7 +579,7 @@ public:
 
     iterator begin() noexcept
     {
-        return content_begin_mut_();
+        return m_content_begin_mut();
     }
 
     iterator end() noexcept
@@ -591,7 +591,7 @@ public:
 
     const_iterator begin() const noexcept
     {
-        return content_begin_();
+        return m_content_begin();
     }
 
     const_iterator end() const noexcept
@@ -649,43 +649,43 @@ public:
 
     reference operator[](size_type _pos) noexcept
     {
-        return content_begin_mut_()[_pos];
+        return m_content_begin_mut()[_pos];
     }
 
     const_reference
     operator[](size_type _pos) const noexcept
     {
-        return content_begin_()[_pos];
+        return m_content_begin()[_pos];
     }
 
     reference at(size_type _pos)
     {
         if (_pos >= this->size())
         {
-            out_of_range_("byte_buffer::at: index out of range");
+            m_out_of_range("byte_buffer::at: index out of range");
         }
 
-        return content_begin_mut_()[_pos];
+        return m_content_begin_mut()[_pos];
     }
 
     const_reference at(size_type _pos) const
     {
         if (_pos >= this->size())
         {
-            out_of_range_("byte_buffer::at: index out of range");
+            m_out_of_range("byte_buffer::at: index out of range");
         }
 
-        return content_begin_()[_pos];
+        return m_content_begin()[_pos];
     }
 
     reference front() noexcept
     {
-        return *content_begin_mut_();
+        return *m_content_begin_mut();
     }
 
     const_reference front() const noexcept
     {
-        return *content_begin_();
+        return *m_content_begin();
     }
 
     reference back() noexcept
@@ -705,12 +705,12 @@ public:
 
     const DByte* data() const noexcept
     {
-        return content_begin_();
+        return m_content_begin();
     }
 
     DByte* data() noexcept
     {
-        return content_begin_mut_();
+        return m_content_begin_mut();
     }
 
     // capacity
@@ -793,7 +793,7 @@ private:
     //   write_only: m_data
     //   dual: m_data + read_pos
 
-    const DByte* content_begin_() const noexcept
+    const DByte* m_content_begin() const noexcept
     {
         if (!m_data)
         {
@@ -803,7 +803,7 @@ private:
         if constexpr (CursorPolicy::has_read_cursor)
         {
             return reinterpret_cast<const DByte*>(
-                m_data + this->m_cursors.read_pos);
+                m_data + this->m_cursors.m_read_pos);
         }
         else
         {
@@ -811,7 +811,7 @@ private:
         }
     }
 
-    DByte* content_begin_mut_() noexcept
+    DByte* m_content_begin_mut() noexcept
     {
         if (!m_data)
         {
@@ -821,7 +821,7 @@ private:
         if constexpr (CursorPolicy::has_read_cursor)
         {
             return reinterpret_cast<DByte*>(
-                m_data + this->m_cursors.read_pos);
+                m_data + this->m_cursors.m_read_pos);
         }
         else
         {
@@ -835,12 +835,12 @@ private:
     // rejects a throw without exceptions even in a template no one
     // instantiates (decision 136 of the register).
 #if (D_ENV_CPP98_HAS_EXCEPTION == 1)
-    [[noreturn]] static void out_of_range_(const char* _what)
+    [[noreturn]] static void m_out_of_range(const char* _what)
     {
         throw std::out_of_range(_what);
     }
 #else
-    [[noreturn]] static void out_of_range_(const char*)
+    [[noreturn]] static void m_out_of_range(const char*)
     {
         std::abort();
     }

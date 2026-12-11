@@ -223,7 +223,7 @@ bool tests_signal_hub_connect_typed()
     int        seen = 0;
 
     hub.connect_typed<ping>("chan",
-                            [&](const ping& _e) { seen += _e.n; });
+                            [&](const ping& _e) { seen += _e.m_n; });
 
     hub.emit("chan", re_std::any(ping{ 6 }));       // match
     bool ok = (seen == 6);
@@ -251,7 +251,7 @@ bool tests_signal_hub_emit_typed()
                 [&](const re_std::any& _e)
                 { raw_holds_ping = _e.holds<ping>(); });
     hub.connect_typed<ping>("chan",
-                            [&](const ping& _e) { typed_seen = _e.n; });
+                            [&](const ping& _e) { typed_seen = _e.m_n; });
 
     hub.emit_typed<ping>("chan", ping{ 8 });
 

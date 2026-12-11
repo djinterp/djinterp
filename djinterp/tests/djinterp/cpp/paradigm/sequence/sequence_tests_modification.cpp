@@ -50,12 +50,12 @@ bool tests_push_back_copy()
     bool ok = true;
 
     ok = ok && (s.size() == 1);
-    ok = ok && (s[0].value == 7);
-    ok = ok && (!source.moved_from);       // the source was not moved from
-    ok = ok && (source.value == 7);        // and still holds its value
+    ok = ok && (s[0].m_value == 7);
+    ok = ok && (!source.m_moved_from);       // the source was not moved from
+    ok = ok && (source.m_value == 7);        // and still holds its value
 
     s.push_back(probe(8));
-    ok = ok && (s.size() == 2 && s[1].value == 8);
+    ok = ok && (s.size() == 2 && s[1].m_value == 8);
 
     return ok;
 }
@@ -78,8 +78,8 @@ bool tests_push_back_move()
     bool ok = true;
 
     ok = ok && (s.size() == 1);
-    ok = ok && (s[0].value == 9);
-    ok = ok && (source.moved_from);        // the moving overload really ran
+    ok = ok && (s[0].m_value == 9);
+    ok = ok && (source.m_moved_from);        // the moving overload really ran
 
     // and the same for a class type with observable move semantics
     DStringSequence strings;

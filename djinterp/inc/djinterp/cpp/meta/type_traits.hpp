@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_META_TYPE_TRAITS_HPP
@@ -463,7 +463,7 @@ NS_INTERNAL
     private:
         template<typename F,
                  typename... As>
-        static auto test(int) -> decltype(
+        static auto m_test(int) -> decltype(
             std::declval<F>()(std::declval<As>()...),
             std::true_type{}
         );
@@ -471,12 +471,12 @@ NS_INTERNAL
         template<typename,
                  typename...>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Fn, Args...>(0));
+        using type = decltype(m_test<Fn, Args...>(0));
     };
 
     // is_invocable_r_helper
@@ -490,7 +490,7 @@ NS_INTERNAL
         template<typename R,
                  typename F,
                  typename... As>
-        static auto test(int) -> typename std::enable_if<
+        static auto m_test(int) -> typename std::enable_if<
             std::is_convertible<
                 decltype(std::declval<F>()(std::declval<As>()...)),
                 R
@@ -502,12 +502,12 @@ NS_INTERNAL
                  typename,
                  typename...>
         static
-        std::false_type test(
+        std::false_type m_test(
             ...
         );
 
     public:
-        using type = decltype(test<Ret, Fn, Args...>(0));
+        using type = decltype(m_test<Ret, Fn, Args...>(0));
     };
 NS_END  // internal
 

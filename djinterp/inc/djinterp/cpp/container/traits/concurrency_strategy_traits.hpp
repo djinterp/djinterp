@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.10.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -759,11 +759,11 @@ inline constexpr DConcurrencyStrategy concurrency_strategy_of_v =
 // copy-on-write and RCU are wait-free for readers while serializing writers).
 struct DConcurrencySignature
 {
-    DConcurrencyProgress::value   read_progress;
-    DConcurrencyProgress::value   write_progress;
-    DConcurrencyArity::value      arity;
-    DIterationConsistency::value  iteration;
-    DReclamationObligation::value reclamation;
+    DConcurrencyProgress::value   m_read_progress;
+    DConcurrencyProgress::value   m_write_progress;
+    DConcurrencyArity::value      m_arity;
+    DIterationConsistency::value  m_iteration;
+    DReclamationObligation::value m_reclamation;
 };
 
 NS_INTERNAL
@@ -916,29 +916,29 @@ inline constexpr DConcurrencySignature concurrency_signature_of_v =
 //   trait: the per-side progress grade of Type's realisation.
 template<typename Type>
 inline constexpr DConcurrencyProgress::value read_progress_of_v =
-    concurrency_signature_of<Type>::value.read_progress;
+    concurrency_signature_of<Type>::value.m_read_progress;
 
 template<typename Type>
 inline constexpr DConcurrencyProgress::value write_progress_of_v =
-    concurrency_signature_of<Type>::value.write_progress;
+    concurrency_signature_of<Type>::value.m_write_progress;
 
 // concurrency_arity_of
 //   trait: the interface arity (SWMR / MWMR) of Type's realisation.
 template<typename Type>
 inline constexpr DConcurrencyArity::value concurrency_arity_of_v =
-    concurrency_signature_of<Type>::value.arity;
+    concurrency_signature_of<Type>::value.m_arity;
 
 // iteration_consistency_of
 //   trait: the overlap-semantics of a concurrent traversal of Type.
 template<typename Type>
 inline constexpr DIterationConsistency::value iteration_consistency_of_v =
-    concurrency_signature_of<Type>::value.iteration;
+    concurrency_signature_of<Type>::value.m_iteration;
 
 // reclamation_obligation_of
 //   trait: the safe-reclamation discipline Type owes.
 template<typename Type>
 inline constexpr DReclamationObligation::value reclamation_obligation_of_v =
-    concurrency_signature_of<Type>::value.reclamation;
+    concurrency_signature_of<Type>::value.m_reclamation;
 
 // is_lock_free_container / is_wait_free_reader_container
 //   trait: progress-grade shorthands. A container is "lock-free" here when
@@ -1002,15 +1002,15 @@ struct DContainerConcurrencyClass
     static constexpr DConcurrencySignature         signature =
         concurrency_signature_of_v<Type>;
     static constexpr DConcurrencyProgress::value   read_progress =
-        signature.read_progress;
+        signature.m_read_progress;
     static constexpr DConcurrencyProgress::value   write_progress =
-        signature.write_progress;
+        signature.m_write_progress;
     static constexpr DConcurrencyArity::value      arity =
-        signature.arity;
+        signature.m_arity;
     static constexpr DIterationConsistency::value  iteration =
-        signature.iteration;
+        signature.m_iteration;
     static constexpr DReclamationObligation::value reclamation =
-        signature.reclamation;
+        signature.m_reclamation;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 };
 

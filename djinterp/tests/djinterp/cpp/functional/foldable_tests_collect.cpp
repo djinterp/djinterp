@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_collect.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // djinterp
@@ -150,9 +150,9 @@ bool tests_to_vector_over_seq()
     std::vector<int> out;
     std::vector<int> expected;
 
-    s.data.push_back(5);
-    s.data.push_back(6);
-    s.data.push_back(7);
+    s.m_data.push_back(5);
+    s.m_data.push_back(6);
+    s.m_data.push_back(7);
 
     expected.push_back(5);
     expected.push_back(6);
@@ -221,11 +221,11 @@ bool tests_length_over_seq()
     seq<int> s;
     seq<int> empty;
 
-    s.data.push_back(1);
-    s.data.push_back(2);
-    s.data.push_back(3);
-    s.data.push_back(4);
-    s.data.push_back(5);
+    s.m_data.push_back(1);
+    s.m_data.push_back(2);
+    s.m_data.push_back(3);
+    s.m_data.push_back(4);
+    s.m_data.push_back(5);
 
     return ( (::djinterp::fold_length(s)     == static_cast<std::size_t>(5)) &&
              (::djinterp::fold_length(empty) == static_cast<std::size_t>(0)) );
@@ -281,7 +281,7 @@ bool tests_is_empty_over_seq()
     seq<int> empty;
     seq<int> one;
 
-    one.data.push_back(1);
+    one.m_data.push_back(1);
 
     return ( (::djinterp::fold_is_empty(empty)) &&
              (!::djinterp::fold_is_empty(one)) );

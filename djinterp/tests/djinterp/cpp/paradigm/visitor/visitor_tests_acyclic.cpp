@@ -55,10 +55,10 @@ namespace
     class late_element : public DAcyclicVisitable<>
     {
     public:
-        int seen;
+        int m_seen;
 
         late_element()
-            : seen(0)
+            : m_seen(0)
         {}
 
         D_ACYCLIC_VISITABLE(late_element, void)
@@ -71,18 +71,18 @@ namespace
                          public DVisitorOf<late_element>
     {
     public:
-        int lates;
+        int m_lates;
 
         late_visitor()
-            : lates(0)
+            : m_lates(0)
         {}
 
         void visit(
             late_element& _e
         )
         {
-            ++lates;
-            ++_e.seen;
+            ++m_lates;
+            ++_e.m_seen;
         }
     };
 }
@@ -222,7 +222,7 @@ bool tests_acyclic_visitable_default_is_void()
 
     c.accept(v);
 
-    return (c.seen == 1);
+    return (c.m_seen == 1);
 }
 
 /*
@@ -294,12 +294,12 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 
     bool ok = true;
 
-    ok = ok && (v.circles == 1);
-    ok = ok && (v.rects   == 1);
+    ok = ok && (v.m_circles == 1);
+    ok = ok && (v.m_rects   == 1);
 
     // the element itself was mutated - so visit() got *this, not a copy
-    ok = ok && (c.seen == 1);
-    ok = ok && (r.seen == 1);
+    ok = ok && (c.m_seen == 1);
+    ok = ok && (r.m_seen == 1);
 
     // and through the element root, whose static type carries no element
     // identity
@@ -307,9 +307,9 @@ bool tests_d_acyclic_visitable_dispatches_to_the_matching_interface()
 
     elem->accept(v);
 
-    ok = ok && (v.circles == 2);
-    ok = ok && (c.seen    == 2);
-    ok = ok && (v.rects   == 1);    // still: the rect overload did not fire
+    ok = ok && (v.m_circles == 2);
+    ok = ok && (c.m_seen    == 2);
+    ok = ok && (v.m_rects   == 1);    // still: the rect overload did not fire
 
     return ok;
 }
@@ -346,22 +346,22 @@ bool tests_d_acyclic_visitable_ignores_unhandled()
 
     bool ok = true;
 
-    ok = ok && (t.seen    == 0);   // nothing ran on the element
-    ok = ok && (v.circles == 0);   // and no OTHER overload fired by mistake
-    ok = ok && (v.rects   == 0);
+    ok = ok && (t.m_seen    == 0);   // nothing ran on the element
+    ok = ok && (v.m_circles == 0);   // and no OTHER overload fired by mistake
+    ok = ok && (v.m_rects   == 0);
 
     // the visitor is undamaged and still works for what it handles
     c.accept(v);
 
-    ok = ok && (v.circles == 1);
-    ok = ok && (c.seen    == 1);
+    ok = ok && (v.m_circles == 1);
+    ok = ok && (c.m_seen    == 1);
 
     // and skipping is repeatable, not a one-off
     t.accept(v);
     t.accept(v);
 
-    ok = ok && (t.seen    == 0);
-    ok = ok && (v.circles == 1);   // still untouched by the triangles
+    ok = ok && (t.m_seen    == 0);
+    ok = ok && (v.m_circles == 1);   // still untouched by the triangles
 
     return ok;
 }
@@ -390,9 +390,9 @@ bool tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor()
 
     bool ok = true;
 
-    ok = ok && (c.seen == 0);
-    ok = ok && (r.seen == 0);
-    ok = ok && (t.seen == 0);
+    ok = ok && (c.m_seen == 0);
+    ok = ok && (r.m_seen == 0);
+    ok = ok && (t.m_seen == 0);
 
     return ok;
 }
@@ -495,29 +495,29 @@ bool tests_acyclic_visitor_is_decoupled_from_the_element_set()
 
     late.accept(old_visitor);
 
-    ok = ok && (late.seen           == 0);
-    ok = ok && (old_visitor.circles == 0);
-    ok = ok && (old_visitor.rects   == 0);
+    ok = ok && (late.m_seen           == 0);
+    ok = ok && (old_visitor.m_circles == 0);
+    ok = ok && (old_visitor.m_rects   == 0);
 
     // a NEW visitor handles the new element...
     late_visitor new_visitor;
 
     late.accept(new_visitor);
 
-    ok = ok && (new_visitor.lates == 1);
-    ok = ok && (late.seen         == 1);
+    ok = ok && (new_visitor.m_lates == 1);
+    ok = ok && (late.m_seen         == 1);
 
     // ...and ignores the old ones, without either side having been modified
     old_elem.accept(new_visitor);
 
-    ok = ok && (old_elem.seen     == 0);
-    ok = ok && (new_visitor.lates == 1);
+    ok = ok && (old_elem.m_seen     == 0);
+    ok = ok && (new_visitor.m_lates == 1);
 
     // the old pairing still works, untouched by any of this
     old_elem.accept(old_visitor);
 
-    ok = ok && (old_elem.seen       == 1);
-    ok = ok && (old_visitor.circles == 1);
+    ok = ok && (old_elem.m_seen       == 1);
+    ok = ok && (old_visitor.m_circles == 1);
 
     return ok;
 }
@@ -560,16 +560,16 @@ bool tests_acyclic_visitor_accumulates_across_a_traversal()
 
     bool ok = true;
 
-    ok = ok && (v.circles == 2);
-    ok = ok && (v.rects   == 1);
+    ok = ok && (v.m_circles == 2);
+    ok = ok && (v.m_rects   == 1);
 
     // the unhandled ones contributed nothing at all
-    ok = ok && (t1.seen == 0);
-    ok = ok && (t2.seen == 0);
+    ok = ok && (t1.m_seen == 0);
+    ok = ok && (t2.m_seen == 0);
 
     // and the tallies sum to the HANDLED count (3), not the traversal length
     // (5)
-    ok = ok && ((v.circles + v.rects) == 3);
+    ok = ok && ((v.m_circles + v.m_rects) == 3);
 
     return ok;
 }

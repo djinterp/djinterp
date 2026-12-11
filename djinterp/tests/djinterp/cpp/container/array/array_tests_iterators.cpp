@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests_iterators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -166,7 +166,7 @@ bool tests_iterators_chunk()
     for (auto it = first; it != last; ++it, ++n)
     {
         D_AY_CHECK(n < 3);
-        D_AY_CHECK((*it).size == sizes[n]);
+        D_AY_CHECK((*it).m_size == sizes[n]);
         D_AY_CHECK((*it)[0] == starts[n]);
     }
 
@@ -206,7 +206,7 @@ bool tests_iterators_window()
     for (auto it = first; it != last; ++it, ++n)
     {
         D_AY_CHECK(n < 3);
-        D_AY_CHECK((*it).size == 3);
+        D_AY_CHECK((*it).m_size == 3);
         D_AY_CHECK((*it)[0] == static_cast<int>(n));
         D_AY_CHECK((*it)[2] == static_cast<int>(n) + 2);
     }
@@ -216,7 +216,7 @@ bool tests_iterators_window()
 
     auto whole = make_window_iterator(seq, seq + 5, 5);
     D_AY_CHECK(std::distance(whole, make_window_end(seq, seq + 5, 5)) == 1);
-    D_AY_CHECK((*whole).size == 5);
+    D_AY_CHECK((*whole).m_size == 5);
 
     auto ones = make_window_iterator(seq, seq + 5, 1);
     D_AY_CHECK(std::distance(ones, make_window_end(seq, seq + 5, 1)) == 5);

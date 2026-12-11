@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 // std
@@ -50,9 +50,9 @@ namespace
 
     struct producer_parity_range
     {
-        intmax_t start;
-        intmax_t end;
-        intmax_t step;
+        intmax_t m_start;
+        intmax_t m_end;
+        intmax_t m_step;
     };
 
     // ranges: ascending, descending, a step that overshoots, an empty one,
@@ -92,12 +92,13 @@ bool test_parity_c_kernel()
         const producer_parity_range& r = k_producer_ranges[i];
         struct dj_producer_range_state st;
         struct dj_producer             p =
-            d_producer_range(&st, r.start, r.end, r.step);
+            d_producer_range(&st, r.m_start, r.m_end, r.m_step);
 
-        D_PRODUCER_CHECK(c_drain(p) == range(r.start, r.end, r.step).collect());
+        D_PRODUCER_CHECK(c_drain(p) ==
+                         range(r.m_start, r.m_end, r.m_step).collect());
 
-        p = d_producer_iota(&st, r.start, r.end);
-        D_PRODUCER_CHECK(c_drain(p) == iota(r.start, r.end).collect());
+        p = d_producer_iota(&st, r.m_start, r.m_end);
+        D_PRODUCER_CHECK(c_drain(p) == iota(r.m_start, r.m_end).collect());
     }
 
     // repeat_n

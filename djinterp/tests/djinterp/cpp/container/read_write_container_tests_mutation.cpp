@@ -5,7 +5,7 @@
 * path:      /tests/djinterp/cpp/container/read_write_container_tests_mutation.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "read_write_container_tests.hpp"
@@ -144,29 +144,29 @@ bool tests_read_write_emplace_back_forwards_args()
     objs.emplace_back(-3, 'z');
 
     D_RW_CHECK(objs.size() == 2u);
-    D_RW_CHECK(objs[0].a == 7);
-    D_RW_CHECK(objs[0].b == 'q');
-    D_RW_CHECK(objs[1].a == -3);
-    D_RW_CHECK(objs[1].b == 'z');
+    D_RW_CHECK(objs[0].m_a == 7);
+    D_RW_CHECK(objs[0].m_b == 'q');
+    D_RW_CHECK(objs[1].m_a == -3);
+    D_RW_CHECK(objs[1].m_b == 'z');
 
     // the arguments are not transposed
     objs.emplace_back(1, 'a');
-    D_RW_CHECK(objs.back().a == 1);
-    D_RW_CHECK(objs.back().b == 'a');
+    D_RW_CHECK(objs.back().m_a == 1);
+    D_RW_CHECK(objs.back().m_b == 'a');
 
     // no arguments at all constructs a default element
     objs.emplace_back();
     D_RW_CHECK(objs.size() == 4u);
-    D_RW_CHECK(objs.back().a == 0);
-    D_RW_CHECK(objs.back().b == '\0');
+    D_RW_CHECK(objs.back().m_a == 0);
+    D_RW_CHECK(objs.back().m_b == '\0');
 
     // a node container
     dj::DReadWriteContainer<std::list<rw_probe_type> > l;
 
     l.emplace_back(5, 'm');
     D_RW_CHECK(l.size() == 1u);
-    D_RW_CHECK(l.front().a == 5);
-    D_RW_CHECK(l.front().b == 'm');
+    D_RW_CHECK(l.front().m_a == 5);
+    D_RW_CHECK(l.front().m_b == 'm');
 
     return true;
 }

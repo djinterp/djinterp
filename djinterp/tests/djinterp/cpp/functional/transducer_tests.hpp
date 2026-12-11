@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.11.14
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -156,19 +156,19 @@ struct is_even
 // (for take_while / drop_while).
 struct under
 {
-    int bound;
+    int m_bound;
 
     explicit under(
         int _b
     )
-        : bound(_b)
+        : m_bound(_b)
     {}
 
     bool operator()(
         int _x
     ) const
     {
-        return (_x < bound);
+        return (_x < m_bound);
     }
 };
 
@@ -177,19 +177,19 @@ struct under
 // tap). Holds a pointer so copies of the closure share one tally.
 struct counter
 {
-    int* hits;
+    int* m_hits;
 
     explicit counter(
         int* _hits
     )
-        : hits(_hits)
+        : m_hits(_hits)
     {}
 
     void operator()(
         int
     ) const
     {
-        ++(*hits);
+        ++(*m_hits);
     }
 };
 
@@ -217,22 +217,22 @@ struct DIntSumAcc
 {
     typedef int input_type;
 
-    int total;
+    int m_total;
 
     DIntSumAcc()
-        : total(0)
+        : m_total(0)
     {}
 
     void step(
         int _v
     )
     {
-        total += _v;
+        m_total += _v;
     }
 
     int finalize() const
     {
-        return total;
+        return m_total;
     }
 };
 
@@ -250,25 +250,25 @@ struct DRangeProducer
         int  value;
     };
 
-    int count;
-    int pos;
+    int m_count;
+    int m_pos;
 
     explicit DRangeProducer(
         int _count
     )
-        : count(_count)
-        , pos(0)
+        : m_count(_count)
+        , m_pos(0)
     {}
 
     step_type operator()()
     {
         step_type s;
 
-        if (pos < count)
+        if (m_pos < m_count)
         {
             s.has_value = true;
-            s.value     = pos;
-            ++pos;
+            s.value     = m_pos;
+            ++m_pos;
         }
         else
         {
@@ -299,7 +299,7 @@ struct DIntReducer
 // call operator of the reducer shape.
 struct DNotAReducer
 {
-    int x;
+    int m_x;
 };
 
 ///////////////////////////////////////////////////////////////////////////////

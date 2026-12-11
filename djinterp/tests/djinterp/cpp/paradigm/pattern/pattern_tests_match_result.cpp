@@ -40,9 +40,9 @@ bool tests_match_result_default()
 
     bool ok = true;
 
-    ok = ok && (!r.matched);
-    ok = ok && (r.status == DPatternStatusNoMatch);
-    ok = ok && (r.captures.empty());
+    ok = ok && (!r.m_matched);
+    ok = ok && (r.m_status == DPatternStatusNoMatch);
+    ok = ok && (r.m_captures.empty());
 
     return ok;
 }
@@ -62,8 +62,8 @@ bool tests_match_result_success()
 
     bool ok = true;
 
-    ok = ok && (r.matched);
-    ok = ok && (r.status == DPatternStatusOk);
+    ok = ok && (r.m_matched);
+    ok = ok && (r.m_status == DPatternStatusOk);
 
     return ok;
 }
@@ -81,9 +81,9 @@ bool tests_match_result_failure()
 
     bool ok = true;
 
-    ok = ok && (!r.matched);
-    ok = ok && (r.status == DPatternStatusMalformed);
-    ok = ok && (r.captures.empty());
+    ok = ok && (!r.m_matched);
+    ok = ok && (r.m_status == DPatternStatusMalformed);
+    ok = ok && (r.m_captures.empty());
 
     return ok;
 }
@@ -127,9 +127,9 @@ bool tests_match_result_captures()
 
     bool ok = true;
 
-    ok = ok && (r.captures.size() == 2);
-    ok = ok && (*r.captures.find("a") == 11);
-    ok = ok && (*r.captures.find("b") == 22);
+    ok = ok && (r.m_captures.size() == 2);
+    ok = ok && (*r.m_captures.find("a") == 11);
+    ok = ok && (*r.m_captures.find("b") == 22);
 
     return ok;
 }

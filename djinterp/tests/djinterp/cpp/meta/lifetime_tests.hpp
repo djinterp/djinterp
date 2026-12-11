@@ -65,7 +65,7 @@
 * path:      /tests/djinterp/cpp/meta/lifetime_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_LIFETIME_TESTS_
@@ -180,7 +180,7 @@ struct opt_none
 // is_literal_type.
 struct DLiteralNoopt
 {
-    int x;
+    int m_x;
 };
 
 // nonliteral

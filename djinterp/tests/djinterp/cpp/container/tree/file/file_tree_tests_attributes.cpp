@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_attributes.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.11.23
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, DFtScratch, the declarations
@@ -69,12 +69,12 @@ bool tests_file_tree_attributes_metadata()
     DFileMetadata m;
 
     D_FT_CHECK(m.size == 0);
-    D_FT_CHECK(m.attr_flags == file_attr_none);
-    D_FT_CHECK(m.encoding == file_encoding_unknown);
-    D_FT_CHECK(m.timestamps.modified == 0);
+    D_FT_CHECK(m.m_attr_flags == file_attr_none);
+    D_FT_CHECK(m.m_encoding == file_encoding_unknown);
+    D_FT_CHECK(m.m_timestamps.m_modified == 0);
     D_FT_CHECK(!m.is_directory());
 
-    m.attr_flags = file_attr_directory | file_attr_hidden;
+    m.m_attr_flags = file_attr_directory | file_attr_hidden;
 
     D_FT_CHECK(m.is_directory());
     D_FT_CHECK(m.is_hidden());
@@ -103,7 +103,7 @@ bool tests_file_tree_attributes_populate()
     DFileMetadata missing;
     DFileMetadata nothing;
 
-    D_FT_CHECK(s.ok);
+    D_FT_CHECK(s.m_ok);
     D_FT_CHECK(DFileAttributesDefault::populate(s.path() + "/a.txt",
                                                 file_meta));
     D_FT_CHECK(file_meta.size == 5);

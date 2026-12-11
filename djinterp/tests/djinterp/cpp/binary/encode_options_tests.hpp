@@ -77,13 +77,13 @@ NS_TESTING
 // byte_string.
 struct DEoSink
 {
-    DByteString data;
+    DByteString m_data;
 
     void push_back(
         DByte _b
     )
     {
-        data.push_back(_b);
+        m_data.push_back(_b);
 
         return;
     }
