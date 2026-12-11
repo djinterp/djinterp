@@ -1,43 +1,66 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                  output_stream_std.hpp
 *
-*   The standard library meets the output stream, both ways, at every level
-* from C++98: a stream can write to a std::string or a std::ostream, and a
+* The standard library meets the output stream, both ways, at every level from
+* C++98: a stream can write to a std::string or a std::ostream, and a
 * std::ostream can write to a stream (DOutputStreambuf), so `os << x` reaches
 * the console, a file, a dj_string or a document destination.
 *
-*   THE STREAMBUF'S PUT AREA IS THE STREAM'S WINDOW. DOutputStreambuf keeps no
+*   The streambuf's put area is the stream's window. DOutputStreambuf keeps no
 * buffer: its put area is the window the stream lends, so `os << 'c'` is
 * std::streambuf's own inline sputc into the destination's storage, and
 * overflow, xsputn and sync hand the window back and take it again. While a
-* std::ostream over it is in use, write to the stream through it alone, or
-* flush it first (`os.flush()`, std::flush), which hands the window back.
+* std::ostream over it is in use, write to the stream through it alone, or flush
+* it first (`os.flush()`, std::flush), which hands the window back.
 *
-*   NOTHING THROWS ACROSS THE C BOUNDARY. The kernel calls the std::string and
+*   Nothing throws across the C boundary. The kernel calls the std::string and
 * std::ostream writers through function pointers, from C frames an exception
 * cannot be thrown through. So each catches everything - std::bad_alloc, an
-* ostream whose exceptions() mask is set - and reports a short write
-* instead, which the stream records as D_OSTREAM_FAILED. They have C language
-* linkage, because linkage is part of a function's type and the slots' types
-* are declared in C; at least one compiler (Oracle's) holds that line.
+* ostream whose exceptions() mask is set - and reports a short write instead,
+* which the stream records as D_OSTREAM_FAILED. They have C language linkage,
+* because linkage is part of a function's type and the slots' types are declared
+* in C; at least one compiler (Oracle's) holds that line.
 *
-*   A std::string IS A TRANSPORT, NOT A WINDOW. Writing in place into a
+*   A std::string is a transport, not a window. Writing in place into a
 * std::string means resizing it first, which zero-fills what it adds, so each
-* byte would be written twice anyway - once by resize, once by the stream -
-* and the string would be unsafe to read between flushes. Appending from the
+* byte would be written twice anyway - once by resize, once by the stream - and
+* the string would be unsafe to read between flushes. Appending from the
 * stream's buffer costs the same and leaves the string the caller's: give the
 * stream a buffer (DBufferedOutputStream) and the string grows once per buffer.
 *
-*   LOCALE. iostreams format numbers with the stream's locale, which is the
+*   Locale. iostreams format numbers with the stream's locale, which is the
 * program's global one unless told otherwise. For output a machine will read,
 * imbue std::locale::classic() on the std::ostream, or write numbers through
 * DOutputStream::print, which no locale reaches.
+*
+* HOW TO USE
+* ----------
+*   Point a stream at a std::string or a std::ostream, or put a std::ostream
+* over a stream:
+*
+*     std::string   s;
+*     DOutputStream os;
+*
+*     attach_std_string(os, s);
+*     os << "hello";
+*     os.flush();
+*
+*     DOutputStreambuf buf(os);
+*     std::ostream     out(&buf);
+*
+* OPTIONS
+* -------
+*   The destination, at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/output/output_stream_std.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.11.05
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -55,8 +78,8 @@ TABLE OF CONTENTS
     1.  DOutputStreambuf
 */
 
-#ifndef DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_STD_HPP
-#define DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_STD_HPP 1
+#ifndef DJINTERP_UTIL_OUTPUT_STREAM_STD_HPP
+#define DJINTERP_UTIL_OUTPUT_STREAM_STD_HPP 1
 
 // std
 #include <cstddef>    // std::size_t
@@ -92,7 +115,9 @@ NS_INTERNAL
          * @param[in] _size     how many.
          * @return _size, or 0 when the append threw.
          */
-        inline std::size_t d_internal_cxx_string_write(
+        inline
+        std::size_t
+        d_internal_cxx_string_write(
             void*       _context,
             const void* _data,
             std::size_t _size
@@ -121,7 +146,9 @@ NS_INTERNAL
          * @param[in] _size     how many.
          * @return the bytes the std::ostream took.
          */
-        inline std::size_t d_internal_cxx_ostream_write(
+        inline
+        std::size_t
+        d_internal_cxx_ostream_write(
             void*       _context,
             const void* _data,
             std::size_t _size
@@ -142,7 +169,8 @@ NS_INTERNAL
                                                   ? most
                                                   : (_size - at);
 
-                    out->write(bytes + at, static_cast<std::streamsize>(chunk));
+                    out->write(bytes + at,
+                               static_cast<std::streamsize>(chunk));
 
                     if (out->fail())
                     {
@@ -166,7 +194,9 @@ NS_INTERNAL
          * @param[in] _context  the std::ostream.
          * @return 1 or 0.
          */
-        inline int32_t d_internal_cxx_ostream_flush(
+        inline
+        int32_t
+        d_internal_cxx_ostream_flush(
             void* _context
         )
         {
@@ -190,7 +220,9 @@ NS_INTERNAL
      *
      * @return the table; one object, function-local, shared by every unit.
      */
-    inline const struct dj_ostream_ops* ostream_ops()
+    inline
+    const struct dj_ostream_ops*
+    ostream_ops()
     {
         static const struct dj_ostream_ops ops =
         {
@@ -219,7 +251,9 @@ NS_END  // internal
  * @param[in] _target  the string, which must outlive the sink.
  * @return the sink.
  */
-inline struct dj_pack_sink make_sink(
+inline
+struct dj_pack_sink
+make_sink(
     std::string& _target
 )
 {
@@ -237,7 +271,9 @@ inline struct dj_pack_sink make_sink(
  * @param[in] _target  the stream, which must outlive the sink.
  * @return the sink.
  */
-inline struct dj_pack_sink make_sink(
+inline
+struct dj_pack_sink
+make_sink(
     std::ostream& _target
 )
 {
@@ -256,7 +292,9 @@ inline struct dj_pack_sink make_sink(
  * @param[in]     _target  the string, which must outlive it.
  * @return true on success.
  */
-inline bool attach_std_string(
+inline
+bool
+attach_std_string(
     DOutputStream& _stream,
     std::string&   _target
 )
@@ -271,12 +309,15 @@ inline bool attach_std_string(
  * @param[in]     _target  the std::ostream, which must outlive it.
  * @return true on success.
  */
-inline bool attach_std_ostream(
+inline
+bool
+attach_std_ostream(
     DOutputStream& _stream,
     std::ostream&  _target
 )
 {
-    return _stream.attach(make_sink(_target), internal::ostream_ops());
+    return _stream.attach(make_sink(_target),
+                          internal::ostream_ops());
 }
 
 // 2.2    operator<< for std::string
@@ -288,12 +329,15 @@ inline bool attach_std_ostream(
  * @param[in]     _text    the string.
  * @return _stream.
  */
-inline DOutputStream& operator<<(
+inline
+DOutputStream&
+operator<<(
     DOutputStream&     _stream,
     const std::string& _text
 )
 {
-    (void)_stream.write(_text.data(), _text.size());
+    (void)_stream.write(_text.data(),
+                        _text.size());
 
     return _stream;
 }
@@ -344,7 +388,8 @@ public:
     /**
      * @brief Hands the window back, so the stream holds every byte.
      */
-    virtual ~DOutputStreambuf()
+    virtual
+    ~DOutputStreambuf()
     {
         (void)give();
     }
@@ -356,19 +401,21 @@ protected:
      * @param[in] _c  the character, or end-of-file as a no-op.
      * @return _c, or end-of-file when the stream refused it.
      */
-    virtual int_type overflow(
+    virtual
+    int_type overflow(
         int_type _c
     )
     {
-        if (traits_type::eq_int_type(_c, traits_type::eof()))
+        if (traits_type::eq_int_type(_c,
+                                     traits_type::eof()))
         {
             return traits_type::not_eof(_c);
         }
 
         const bool ok = ( (give() != 0) &&
-                          (d_ostream_write_char(m_stream,
-                                                traits_type::to_char_type(_c))
-                             != 0) );
+                          (d_ostream_write_char(
+                               m_stream,
+                               traits_type::to_char_type(_c)) != 0) );
 
         take();
 
@@ -382,7 +429,8 @@ protected:
      * @param[in] _size  how many.
      * @return _size, or 0 when the stream refused them.
      */
-    virtual std::streamsize xsputn(
+    virtual
+    std::streamsize xsputn(
         const char*     _data,
         std::streamsize _size
     )
@@ -393,10 +441,10 @@ protected:
         }
 
         const bool ok = ( (give() != 0) &&
-                          (d_ostream_write(m_stream,
-                                           _data,
-                                           static_cast<std::size_t>(_size))
-                             != 0) );
+                          (d_ostream_write(
+                               m_stream,
+                               _data,
+                               static_cast<std::size_t>(_size)) != 0) );
 
         take();
 
@@ -408,7 +456,8 @@ protected:
      *
      * @return 0, or -1 when the stream failed.
      */
-    virtual int sync()
+    virtual
+    int sync()
     {
         const bool ok = ( (give() != 0) &&
                           (d_ostream_flush(m_stream) != 0) );
@@ -419,8 +468,11 @@ protected:
     }
 
 private:
-    // give
-    //   function: hands the put area back to the stream as its writes.
+    /**
+     * @brief Hands the put area back to the stream as its writes.
+     *
+     * @return 1, or 0 when the stream has failed.
+     */
     int32_t give()
     {
         struct dj_ostream_cursor cursor;
@@ -428,11 +480,13 @@ private:
         cursor.cur = reinterpret_cast<unsigned char*>(pptr());
         cursor.end = reinterpret_cast<unsigned char*>(epptr());
 
-        return d_ostream_cursor_give(m_stream, cursor);
+        return d_ostream_cursor_give(m_stream,
+                                     cursor);
     }
 
-    // take
-    //   function: takes the stream's window as the put area.
+    /**
+     * @brief Takes the stream's window as the put area.
+     */
     void take()
     {
         const struct dj_ostream_cursor cursor = d_ostream_cursor_take(m_stream);
@@ -444,6 +498,7 @@ private:
     }
 
     D_DELETED_FN(DOutputStreambuf(const DOutputStreambuf& _other))
+
     D_DELETED_FN(DOutputStreambuf& operator=(const DOutputStreambuf& _other))
 
     struct dj_ostream* m_stream;
@@ -451,4 +506,4 @@ private:
 
 NS_END  // djinterp
 
-#endif  // DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_STD_HPP
+#endif  // DJINTERP_UTIL_OUTPUT_STREAM_STD_HPP

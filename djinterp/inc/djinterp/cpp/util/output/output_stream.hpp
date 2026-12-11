@@ -1,52 +1,73 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                      output_stream.hpp
 *
-*   The C++ face of the output stream in c/util/ostream/ostream.h:
-* DOutputStream, one object that writes to the console, a file, a dj_string, a
-* caller's array, several streams at once, or anything else with a sink;
-* DOutputCursor, an output iterator over its window, so std::copy,
-* std::format_to and fmt::format_to write into any of those directly; and
-* DBufferedOutputStream, a DOutputStream that carries its own buffer.
+* The C++ face of the output stream in c/util/ostream/ostream.h: DOutputStream,
+* one object that writes to the console, a file, a dj_string, a caller's array,
+* several streams at once, or anything else with a sink; DOutputCursor, an
+* output iterator over its window, so std::copy, std::format_to and
+* fmt::format_to write into any of those directly; and DBufferedOutputStream, a
+* DOutputStream that carries its own buffer.
 *
-*   C++98 AND UP, ADDING ONLY. Every member compiles at C++98. C++11 adds the
-* moves and the explicit bool conversion, C++17 string_view; nothing above
-* C++98 replaces anything below it, so the same source builds at every level.
-* The data members are the same at every level - the C stream and the
-* destination's state - so a member added above C++98 cannot change the
-* layout (decision 3.5's review rule), and all the state is a C struct, the
-* boundary 3.5 already names for mixing.
+*   C++98 and up, adding only. Every member compiles at C++98. C++11 adds the
+* moves and the explicit bool conversion, C++17 string_view; nothing above C++98
+* replaces anything below it, so the same source builds at every level. The data
+* members are the same at every level - the C stream and the destination's
+* state - so a member added above C++98 cannot change the layout (decision 3.5's
+* review rule), and all the state is a C struct, the boundary 3.5 already names
+* for mixing.
 *
-*   NOTHING HERE COSTS MORE THAN THE C. Every member is inline and forwards to
+*   Nothing here costs more than the C. Every member is inline and forwards to
 * the kernel; the writes are the kernel's inline paths. Failure is reported by
-* value - a bool return, with status() and last_errno() to say why - and
-* nothing throws (D3). There is no OS here: every platform decision was made
-* once, in c/util and c/filesys. Non-copyable at every level, movable from
-* C++11 (D4).
+* value - a bool return, with status() and last_errno() to say why - and nothing
+* throws (D3). There is no OS here: every platform decision was made once, in
+* c/util and c/filesys. Non-copyable at every level, movable from C++11 (D4).
 *
-*   A MOVE RE-POINTS WHAT POINTED INTO THE OBJECT. The C stream may hold the
+*   A move re-points what pointed into the object. The C stream may hold the
 * address of the destination's state (a console's, a fixed array's) or of a
-* buffer the object carries, and its window may point into either; a move
-* points them at the new object's copies. A sink taken with as_sink(), a
-* cursor, or the stream handed to a fan-out through get() hold this object's
-* address too, and a move invalidates them as it would any pointer.
+* buffer the object carries, and its window may point into either; a move points
+* them at the new object's copies. A sink taken with as_sink(), a cursor, or the
+* stream handed to a fan-out through get() hold this object's address too, and a
+* move invalidates them as it would any pointer.
 *
-*   STANDARD-LIBRARY ADAPTERS ARE ELSEWHERE. A std::string, a std::ostream and
-* a std::streambuf over a stream are in output_stream_std.hpp, so a unit that
+*   Standard-library adapters are elsewhere. A std::string, a std::ostream and a
+* std::streambuf over a stream are in output_stream_std.hpp, so a unit that
 * writes only to the console or a file includes no iostream.
 *
-*   NUMBERS FOR PEOPLE ARE TEXT'S. Integers are written here, in place and
+*   Numbers for people are text's. Integers are written here, in place and
 * untouched by the locale. A double, and printf, are number formatting, which
 * lives in text above the kernel (ruling 3): cpp/text/output_format.hpp adds
-* write_double(os, value), operator<<(os, double) and
-* write_formatted(os, format, ...).
-* Without it, streaming a double does not compile: no integer overload is a
-* better match than another.
+* write_double(os, value), operator<<(os, double) and write_formatted(os,
+* format, ...). Without it, streaming a double does not compile: no integer
+* overload is a better match than another.
+*
+* HOW TO USE
+* ----------
+*   Attach a stream to a destination, write, and ask whether it all arrived:
+*
+*     DOutputStream os;
+*
+*     os.attach_console(DConsoleChannel::out);
+*     os << "total: " << 42 << '\n';
+*     bool ok = os.flush();
+*
+*   open_file, attach_string, attach_fixed and attach_fanout reach the other
+* destinations; DBufferedOutputStream<Size> carries its own buffer.
+*
+* OPTIONS
+* -------
+*   The destination and the flags it is attached with; the UTF-8 policy
+* (set_utf8); a buffer (set_buffer).
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OSTREAM_BUFFER_SIZE (config/c/util/ostream/cfg_ostream.h, 4096): the
+* size DBufferedOutputStream carries when none is given.
 *
 *
 * path:      /inc/djinterp/cpp/util/output/output_stream.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -75,8 +96,8 @@ TABLE OF CONTENTS
     1.  DOutputStreamSink
 */
 
-#ifndef DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_HPP
-#define DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_HPP 1
+#ifndef DJINTERP_UTIL_OUTPUT_STREAM_HPP
+#define DJINTERP_UTIL_OUTPUT_STREAM_HPP 1
 
 // std
 #include <cstddef>     // std::size_t, std::ptrdiff_t
@@ -85,18 +106,19 @@ TABLE OF CONTENTS
 #include <functional>  // std::less: the move's pointer test
 #include <iterator>    // std::output_iterator_tag
 // djinterp
-#include "../../djinterp.hpp"                         // framework root
-#include "../../../c/util/ostream/ostream.h"          // struct dj_ostream
+#include "../../djinterp.hpp"  // framework root
+#include "../../../c/util/ostream/ostream.h"  // struct dj_ostream
 #include "../../../c/util/ostream/ostream_console.h"  // d_ostream_init_console
-#include "../../../c/util/ostream/ostream_file.h"     // d_ostream_open_file
-#include "../../../config/c/util/ostream/cfg_ostream.h"
-                                    // D_CFG_OSTREAM_BUFFER_SIZE
+#include "../../../c/util/ostream/ostream_file.h"  // d_ostream_open_file
+#include "../../../config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_BUFFER_SIZE
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // int32_t, INT64_MAX
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+    // std
     #include <string_view>  // std::string_view
 #endif
+
 
 NS_DJINTERP
 
@@ -111,6 +133,8 @@ NS_DJINTERP
 //   struct: the console's channels, a struct-scoped enum (decision 3.4).
 struct DConsoleChannel
 {
+    // value
+    //   enum: the channels.
     enum value
     {
         out = D_OSTREAM_CONSOLE_OUT,
@@ -166,27 +190,55 @@ public:
                                           : empty())
     {}
 
-    // the output iterator's protocol: *it = c writes, ++ is the write's
+    /**
+     * @brief Gives the cursor itself, as an output iterator's *it does: *it = c
+     *        is the write.
+     *
+     * @return this cursor.
+     */
     DOutputCursor& operator*() D_NOEXCEPT
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing, as an output iterator's ++it does here: the write
+     *        already moved on.
+     *
+     * @return this cursor.
+     */
     DOutputCursor& operator++() D_NOEXCEPT
     {
         return *this;
     }
 
-    DOutputCursor& operator++(int) D_NOEXCEPT
+    /**
+     * @brief Does nothing, as an output iterator's it++ does here: the write
+     *        already moved on.
+     *
+     * @return this cursor.
+     */
+    DOutputCursor& operator++(
+        int
+    ) D_NOEXCEPT
     {
         return *this;
     }
 
+    /**
+     * @brief Writes a byte through the cursor: into the stream's window while
+     *        it has room, else through the stream.
+     *
+     * @param[in] _c  the byte.
+     * @return this cursor.
+     */
     DOutputCursor& operator=(
         char _c
     ) D_NOEXCEPT
     {
-        m_cursor = d_ostream_cursor_put(m_stream, m_cursor, _c);
+        m_cursor = d_ostream_cursor_put(m_stream,
+                                        m_cursor,
+                                        _c);
 
         return *this;
     }
@@ -200,7 +252,9 @@ public:
         char _c
     ) D_NOEXCEPT
     {
-        m_cursor = d_ostream_cursor_put(m_stream, m_cursor, _c);
+        m_cursor = d_ostream_cursor_put(m_stream,
+                                        m_cursor,
+                                        _c);
 
         return;
     }
@@ -216,7 +270,10 @@ public:
         std::size_t _size
     ) D_NOEXCEPT
     {
-        m_cursor = d_ostream_cursor_write(m_stream, m_cursor, _data, _size);
+        m_cursor = d_ostream_cursor_write(m_stream,
+                                          m_cursor,
+                                          _data,
+                                          _size);
 
         return;
     }
@@ -229,7 +286,8 @@ public:
     bool give() D_NOEXCEPT
     {
         return ( (m_stream != D_NULLPTR) &&
-                 (d_ostream_cursor_give(m_stream, m_cursor) != 0) );
+                 (d_ostream_cursor_give(m_stream,
+                                        m_cursor) != 0) );
     }
 
     /**
@@ -237,16 +295,21 @@ public:
      *
      * @return the stream.
      */
-    D_NODISCARD struct dj_ostream* stream() const D_NOEXCEPT
+    D_NODISCARD
+    struct dj_ostream* stream() const D_NOEXCEPT
     {
         return m_stream;
     }
 
 private:
-    // empty
-    //   function: a cursor with no room, so every write takes the slow path,
-    // which refuses it for want of a stream.
-    static struct dj_ostream_cursor empty() D_NOEXCEPT
+    /**
+     * @brief Makes a cursor with no room, so every write takes the slow path,
+     *        which refuses it for want of a stream.
+     *
+     * @return the cursor.
+     */
+    static
+    struct dj_ostream_cursor empty() D_NOEXCEPT
     {
         struct dj_ostream_cursor cursor;
 
@@ -274,8 +337,8 @@ private:
 class DOutputStream
 {
 public:
-    // 3.1.1  Construction and destruction
-    //--------------------------------------------------------------------------
+    // 3.1.1
+    // Construction and destruction
     /**
      * @brief Constructs a stream with no destination; is_valid() is false
      *        until one is attached.
@@ -297,8 +360,8 @@ public:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // 3.1.2  Transfer
-    //--------------------------------------------------------------------------
+    // 3.1.2
+    // Transfer
     /**
      * @brief Moves the stream into a new object, so exactly one closes it.
      *        C++11 and later, ADDITIVE.
@@ -315,7 +378,8 @@ public:
         : m_default_buffer(D_NULLPTR),
           m_default_capacity(0)
     {
-        take(_other, false);
+        take(_other,
+             false);
     }
 
     /**
@@ -335,15 +399,16 @@ public:
         if (this != &_other)
         {
             (void)d_ostream_close(&m_stream);
-            take(_other, false);
+            take(_other,
+                 false);
         }
 
         return *this;
     }
 #endif  // D_MOVE_ENABLED
 
-    // 3.1.3  Destinations
-    //--------------------------------------------------------------------------
+    // 3.1.3
+    // Destinations
     //   Each closes the current destination first. On failure the stream has
     // none, and status() says why. A transport takes the buffer the object
     // carries, if it carries one.
@@ -365,7 +430,10 @@ public:
     {
         release();
 
-        return settle(d_ostream_init(&m_stream, _sink, _ops, _flags));
+        return settle(d_ostream_init(&m_stream,
+                                     _sink,
+                                     _ops,
+                                     _flags));
     }
 
     /**
@@ -421,7 +489,9 @@ public:
     {
         release();
 
-        return settle(d_ostream_open_file(&m_stream, _path, _append ? 1 : 0));
+        return settle(d_ostream_open_file(&m_stream,
+                                          _path,
+                                          _append ? 1 : 0));
     }
 
     /**
@@ -437,7 +507,8 @@ public:
     {
         release();
 
-        return d_ostream_init_string(&m_stream, _string) != 0;
+        return d_ostream_init_string(&m_stream,
+                                     _string) != 0;
     }
 
     /**
@@ -471,7 +542,9 @@ public:
      */
     bool attach_counter() D_NOEXCEPT
     {
-        return attach_fixed(D_NULLPTR, 0, false);
+        return attach_fixed(D_NULLPTR,
+                            0,
+                            false);
     }
 
     /**
@@ -487,7 +560,8 @@ public:
     {
         release();
 
-        return settle(d_ostream_init_fanout(&m_stream, &_fanout));
+        return settle(d_ostream_init_fanout(&m_stream,
+                                            &_fanout));
     }
 
     /**
@@ -503,11 +577,13 @@ public:
         std::size_t _capacity
     ) D_NOEXCEPT
     {
-        return d_ostream_set_buffer(&m_stream, _buffer, _capacity) != 0;
+        return d_ostream_set_buffer(&m_stream,
+                                    _buffer,
+                                    _capacity) != 0;
     }
 
-    // 3.1.4  Output
-    //--------------------------------------------------------------------------
+    // 3.1.4
+    // Output
     //   Every write reports whether the stream is still healthy; the first
     // failure is kept, so checking once at the end is enough.
 
@@ -523,7 +599,9 @@ public:
         std::size_t _size
     ) D_NOEXCEPT
     {
-        return d_ostream_write(&m_stream, _data, _size) != 0;
+        return d_ostream_write(&m_stream,
+                               _data,
+                               _size) != 0;
     }
 
     /**
@@ -536,7 +614,8 @@ public:
         const char* _cstr
     ) D_NOEXCEPT
     {
-        return d_ostream_write_cstr(&m_stream, _cstr) != 0;
+        return d_ostream_write_cstr(&m_stream,
+                                    _cstr) != 0;
     }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -550,7 +629,9 @@ public:
         std::string_view _text
     ) D_NOEXCEPT
     {
-        return d_ostream_write(&m_stream, _text.data(), _text.size()) != 0;
+        return d_ostream_write(&m_stream,
+                               _text.data(),
+                               _text.size()) != 0;
     }
 #endif  // C++17
 
@@ -566,7 +647,9 @@ public:
         const Text& _text
     ) D_NOEXCEPT
     {
-        return d_ostream_write(&m_stream, _text.data(), _text.size()) != 0;
+        return d_ostream_write(&m_stream,
+                               _text.data(),
+                               _text.size()) != 0;
     }
 
     /**
@@ -579,7 +662,8 @@ public:
         char _c
     ) D_NOEXCEPT
     {
-        return d_ostream_write_char(&m_stream, _c) != 0;
+        return d_ostream_write_char(&m_stream,
+                                    _c) != 0;
     }
 
     /**
@@ -594,40 +678,79 @@ public:
         std::size_t _count
     ) D_NOEXCEPT
     {
-        return d_ostream_fill(&m_stream, _c, _count) != 0;
+        return d_ostream_fill(&m_stream,
+                              _c,
+                              _count) != 0;
     }
 
     // print: integers in decimal, converted in place; no locale reaches them
+
+    /**
+     * @brief Writes an int in decimal, converted in place, with no locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     bool print(
         int _value
     ) D_NOEXCEPT
     {
-        return d_ostream_write_int(&m_stream, _value) != 0;
+        return d_ostream_write_int(&m_stream,
+                                   _value) != 0;
     }
 
+    /**
+     * @brief Writes an unsigned int in decimal, converted in place, with no
+     *        locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     bool print(
         unsigned int _value
     ) D_NOEXCEPT
     {
-        return d_ostream_write_uint(&m_stream, _value) != 0;
+        return d_ostream_write_uint(&m_stream,
+                                    _value) != 0;
     }
 
+    /**
+     * @brief Writes a long in decimal, converted in place, with no locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     bool print(
         long _value
     ) D_NOEXCEPT
     {
-        return d_ostream_write_long(&m_stream, _value) != 0;
+        return d_ostream_write_long(&m_stream,
+                                    _value) != 0;
     }
 
+    /**
+     * @brief Writes an unsigned long in decimal, converted in place, with no
+     *        locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     bool print(
         unsigned long _value
     ) D_NOEXCEPT
     {
-        return d_ostream_write_ulong(&m_stream, _value) != 0;
+        return d_ostream_write_ulong(&m_stream,
+                                     _value) != 0;
     }
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
       (defined(INT64_MAX)) )
+    /**
+     * @brief Writes a long long in decimal, converted in place, with no locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     D_LONG_LONG_DIAG_PUSH
     bool print(
         long long _value
@@ -637,6 +760,13 @@ public:
                                      static_cast<int64_t>(_value)) != 0;
     }
 
+    /**
+     * @brief Writes an unsigned long long in decimal, converted in place, with
+     *        no locale.
+     *
+     * @param[in] _value  the value.
+     * @return true if every byte was taken.
+     */
     bool print(
         unsigned long long _value
     ) D_NOEXCEPT
@@ -659,29 +789,52 @@ public:
         int32_t     _digits = 0
     ) D_NOEXCEPT
     {
-        return d_ostream_write_hex(&m_stream, _value, _digits) != 0;
+        return d_ostream_write_hex(&m_stream,
+                                   _value,
+                                   _digits) != 0;
     }
 
     // operator<<: the writes above, chained; check the stream once after
+
+    /**
+     * @brief Writes a C string; check the stream once after a chain.
+     *
+     * @param[in] _cstr  the string.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         const char* _cstr
     ) D_NOEXCEPT
     {
-        (void)d_ostream_write_cstr(&m_stream, _cstr);
+        (void)d_ostream_write_cstr(&m_stream,
+                                   _cstr);
 
         return *this;
     }
 
+    /**
+     * @brief Writes a byte.
+     *
+     * @param[in] _c  the byte.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         char _c
     ) D_NOEXCEPT
     {
-        (void)d_ostream_write_char(&m_stream, _c);
+        (void)d_ostream_write_char(&m_stream,
+                                   _c);
 
         return *this;
     }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
+    /**
+     * @brief Writes text.
+     *
+     * @param[in] _text  the text.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         std::string_view _text
     ) D_NOEXCEPT
@@ -692,6 +845,12 @@ public:
     }
 #endif  // C++17
 
+    /**
+     * @brief Writes an int in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         int _value
     ) D_NOEXCEPT
@@ -701,6 +860,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Writes an unsigned int in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         unsigned int _value
     ) D_NOEXCEPT
@@ -710,6 +875,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Writes a long in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         long _value
     ) D_NOEXCEPT
@@ -719,6 +890,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Writes an unsigned long in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         unsigned long _value
     ) D_NOEXCEPT
@@ -730,6 +907,12 @@ public:
 
 #if ( (D_ENV_HAS_LONG_LONG) &&                                                 \
       (defined(INT64_MAX)) )
+    /**
+     * @brief Writes a long long in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     D_LONG_LONG_DIAG_PUSH
     DOutputStream& operator<<(
         long long _value
@@ -740,6 +923,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Writes an unsigned long long in decimal, as print does.
+     *
+     * @param[in] _value  the value.
+     * @return this stream, for chaining.
+     */
     DOutputStream& operator<<(
         unsigned long long _value
     ) D_NOEXCEPT
@@ -751,14 +940,15 @@ public:
     D_LONG_LONG_DIAG_POP
 #endif  // long long
 
-    // 3.1.5  Cursors
-    //--------------------------------------------------------------------------
+    // 3.1.5
+    // Cursors
     /**
      * @brief Takes the window as an output iterator.
      *
      * @return the cursor; give it back before using the stream otherwise.
      */
-    D_NODISCARD DOutputCursor cursor() D_NOEXCEPT
+    D_NODISCARD
+    DOutputCursor cursor() D_NOEXCEPT
     {
         return DOutputCursor(&m_stream);
     }
@@ -776,8 +966,8 @@ public:
         return _cursor.give();
     }
 
-    // 3.1.6  Flush and close
-    //--------------------------------------------------------------------------
+    // 3.1.6
+    // Flush and close
     /**
      * @brief Delivers or commits the window, then flushes the destination.
      *
@@ -798,14 +988,15 @@ public:
         return d_ostream_close(&m_stream) != 0;
     }
 
-    // 3.1.7  Observers
-    //--------------------------------------------------------------------------
+    // 3.1.7
+    // Observers
     /**
      * @brief Whether the stream can be written: attached, healthy, open.
      *
      * @return true or false.
      */
-    D_NODISCARD bool is_valid() const D_NOEXCEPT
+    D_NODISCARD
+    bool is_valid() const D_NOEXCEPT
     {
         return d_ostream_is_ok(&m_stream) != 0;
     }
@@ -817,24 +1008,44 @@ public:
      *
      * @return true or false.
      */
-    D_EXPLICIT_BOOL operator bool() const D_NOEXCEPT
+    D_EXPLICIT_BOOL
+    operator bool() const D_NOEXCEPT
     {
         return is_valid();
     }
 #endif  // C++11
 
     // the first failure (enum dj_ostream_status) and its errno; bytes written
-    D_NODISCARD int32_t status() const D_NOEXCEPT
+
+    /**
+     * @brief Gives the stream's first failure.
+     *
+     * @return an enum dj_ostream_status; D_OSTREAM_OK while nothing has failed.
+     */
+    D_NODISCARD
+    int32_t status() const D_NOEXCEPT
     {
         return d_ostream_status(&m_stream);
     }
 
-    D_NODISCARD int32_t last_errno() const D_NOEXCEPT
+    /**
+     * @brief Gives the errno the first failure left.
+     *
+     * @return the errno, or 0.
+     */
+    D_NODISCARD
+    int32_t last_errno() const D_NOEXCEPT
     {
         return d_ostream_last_errno(&m_stream);
     }
 
-    D_NODISCARD std::size_t written() const D_NOEXCEPT
+    /**
+     * @brief Counts the bytes the stream has taken.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t written() const D_NOEXCEPT
     {
         return d_ostream_written(&m_stream);
     }
@@ -847,13 +1058,23 @@ public:
      *                     for the build's knob.
      * @return true, or false for any other value, which changes nothing.
      */
-    bool set_utf8(int32_t _policy) D_NOEXCEPT
+    bool set_utf8(
+        int32_t _policy
+    ) D_NOEXCEPT
     {
-        return d_ostream_set_utf8(&m_stream, _policy) != 0;
+        return d_ostream_set_utf8(&m_stream,
+                                  _policy) != 0;
     }
 
     // the stream's choice for invalid UTF-8; 0 when the build's knob decides
-    D_NODISCARD int32_t utf8() const D_NOEXCEPT
+
+    /**
+     * @brief Gives the stream's choice for invalid UTF-8.
+     *
+     * @return the policy, or 0 where the build's knob decides.
+     */
+    D_NODISCARD
+    int32_t utf8() const D_NOEXCEPT
     {
         return d_ostream_utf8(&m_stream);
     }
@@ -863,7 +1084,8 @@ public:
      *
      * @return the length; 0 for any other destination.
      */
-    D_NODISCARD std::size_t fixed_length() const D_NOEXCEPT
+    D_NODISCARD
+    std::size_t fixed_length() const D_NOEXCEPT
     {
         return (m_stream.sink.context == &m_state.fixed)
                    ? d_ostream_fixed_length(&m_state.fixed)
@@ -875,7 +1097,8 @@ public:
      *
      * @return true when it did; false for any other destination.
      */
-    D_NODISCARD bool fixed_truncated() const D_NOEXCEPT
+    D_NODISCARD
+    bool fixed_truncated() const D_NOEXCEPT
     {
         return ( (m_stream.sink.context == &m_state.fixed) &&
                  (d_ostream_fixed_truncated(&m_state.fixed) != 0) );
@@ -891,7 +1114,8 @@ public:
         struct dj_ostream_info& _out
     ) const D_NOEXCEPT
     {
-        return d_ostream_query(&m_stream, &_out) != 0;
+        return d_ostream_query(&m_stream,
+                               &_out) != 0;
     }
 
     /**
@@ -906,12 +1130,25 @@ public:
     }
 
     // the C stream, for a C API or a fan-out
-    D_NODISCARD struct dj_ostream* get() D_NOEXCEPT
+
+    /**
+     * @brief Gives the C stream, for a C API or a fan-out.
+     *
+     * @return the C stream.
+     */
+    D_NODISCARD
+    struct dj_ostream* get() D_NOEXCEPT
     {
         return &m_stream;
     }
 
-    D_NODISCARD const struct dj_ostream* get() const D_NOEXCEPT
+    /**
+     * @brief Gives the C stream, read-only.
+     *
+     * @return the C stream.
+     */
+    D_NODISCARD
+    const struct dj_ostream* get() const D_NOEXCEPT
     {
         return &m_stream;
     }
@@ -923,7 +1160,8 @@ public:
      * @return the sink; valid while this object is neither moved nor
      *         destroyed.
      */
-    D_NODISCARD struct dj_pack_sink as_sink() D_NOEXCEPT
+    D_NODISCARD
+    struct dj_pack_sink as_sink() D_NOEXCEPT
     {
         return d_ostream_as_sink(&m_stream);
     }
@@ -945,7 +1183,8 @@ protected:
           m_default_capacity(0)
     {
         (void)_carry;
-        take(_other, true);
+        take(_other,
+             true);
     }
 
     /**
@@ -961,7 +1200,8 @@ protected:
         if (this != &_other)
         {
             (void)d_ostream_close(&m_stream);
-            take(_other, true);
+            take(_other,
+                 true);
         }
 
         return;
@@ -1003,32 +1243,63 @@ protected:
         std::size_t _size
     ) D_NOEXCEPT
     {
-        relocate_one(m_stream.cur, _from, _to, _size);
-        relocate_one(m_stream.end, _from, _to, _size);
-        relocate_one(m_stream.base, _from, _to, _size);
-        relocate_one(m_stream.limit, _from, _to, _size);
-        relocate_one(m_stream.buffer, _from, _to, _size);
-        relocate_one(m_default_buffer, _from, _to, _size);
+        relocate_one(m_stream.cur,
+                     _from,
+                     _to,
+                     _size);
+        relocate_one(m_stream.end,
+                     _from,
+                     _to,
+                     _size);
+        relocate_one(m_stream.base,
+                     _from,
+                     _to,
+                     _size);
+        relocate_one(m_stream.limit,
+                     _from,
+                     _to,
+                     _size);
+        relocate_one(m_stream.buffer,
+                     _from,
+                     _to,
+                     _size);
+        relocate_one(m_default_buffer,
+                     _from,
+                     _to,
+                     _size);
 
         unsigned char* context = static_cast<unsigned char*>(
             m_stream.sink.context);
 
-        relocate_one(context, _from, _to, _size);
+        relocate_one(context,
+                     _from,
+                     _to,
+                     _size);
         m_stream.sink.context = context;
 
         return;
     }
 
 private:
-    // 3.1.8  Implementation
-    //--------------------------------------------------------------------------
+    // 3.1.8
+    // Implementation
     // never copyable - two owners would close one destination twice
     D_DELETED_FN(DOutputStream(const DOutputStream& _other))
+
     D_DELETED_FN(DOutputStream& operator=(const DOutputStream& _other))
 
-    // relocate_one
-    //   function: moves one pointer from _from's storage to _to's.
-    static void relocate_one(
+    /**
+     * @brief Moves one pointer from one object's storage to another's, keeping
+     *        its offset.
+     *
+     * @param[in,out] _pointer  the pointer; left alone if it does not point
+     *                          into `_from`.
+     * @param[in]     _from     the old storage.
+     * @param[in]     _to       the new storage.
+     * @param[in]     _size     the storage's size, in bytes.
+     */
+    static
+    void relocate_one(
         unsigned char*& _pointer,
         const void*     _from,
         void*           _to,
@@ -1039,8 +1310,10 @@ private:
             static_cast<const unsigned char*>(_from);
         std::less<const unsigned char*> before;
 
-        if ( (!before(_pointer, from)) &&
-             (before(_pointer, from + _size)) )
+        if ( (!before(_pointer,
+                      from)) &&
+             (before(_pointer,
+                     from + _size)) )
         {
             _pointer = static_cast<unsigned char*>(_to) + (_pointer - from);
         }
@@ -1048,8 +1321,9 @@ private:
         return;
     }
 
-    // reset
-    //   function: leaves the stream with no destination.
+    /**
+     * @brief Leaves the stream with no destination.
+     */
     void reset() D_NOEXCEPT
     {
         struct dj_pack_sink none;
@@ -1057,13 +1331,17 @@ private:
         none.write   = D_NULLPTR;
         none.context = D_NULLPTR;
 
-        (void)d_ostream_init(&m_stream, none, D_NULLPTR, 0);
+        (void)d_ostream_init(&m_stream,
+                             none,
+                             D_NULLPTR,
+                             0);
 
         return;
     }
 
-    // release
-    //   function: closes the current destination, before another is attached.
+    /**
+     * @brief Closes the current destination, before another is attached.
+     */
     void release() D_NOEXCEPT
     {
         (void)d_ostream_close(&m_stream);
@@ -1071,9 +1349,13 @@ private:
         return;
     }
 
-    // settle
-    //   function: after a transport is attached, lends it the buffer this
-    // object carries, if any; passes the attach's answer through.
+    /**
+     * @brief Lends the buffer this object carries, if any, to a transport just
+     *        attached.
+     *
+     * @param[in] _attached  the attach's answer.
+     * @return the attach's answer, passed through.
+     */
     bool settle(
         int32_t _attached
     ) D_NOEXCEPT
@@ -1090,21 +1372,29 @@ private:
     }
 
 #if (D_MOVE_ENABLED == 1)
-    // take
-    //   function: takes _other's stream and destination state, re-points what
-    // pointed into _other at this object, and leaves _other with nothing.
-    // Without _carry, a buffer _other carries is delivered first, since it
-    // stays with _other; a buffer this object carries is then lent instead.
+    /**
+     * @brief Takes another stream's stream and destination, re-points whatever
+     *        pointed into it at this object, and leaves it with nothing.
+     *
+     * @note Without `_carry`, a buffer `_other` carries is delivered first, as
+     *       it stays with `_other`, and a buffer this object carries is lent
+     *       instead.
+     *
+     * @param[in,out] _other  the stream taken from.
+     * @param[in]     _carry  true if this object takes `_other`'s buffer too.
+     */
     void take(
         DOutputStream& _other,
         bool           _carry
     ) D_NOEXCEPT
     {
-        if ( (!_carry) &&
+        if ( (!_carry)                              &&
              (_other.m_default_buffer != D_NULLPTR) &&
              (_other.m_stream.buffer == _other.m_default_buffer) )
         {
-            (void)d_ostream_set_buffer(&_other.m_stream, D_NULLPTR, 0);
+            (void)d_ostream_set_buffer(&_other.m_stream,
+                                       D_NULLPTR,
+                                       0);
         }
 
         m_stream = _other.m_stream;
@@ -1116,7 +1406,9 @@ private:
             m_default_capacity = _other.m_default_capacity;
         }
 
-        relocate(&_other, this, sizeof(DOutputStream));
+        relocate(&_other,
+                 this,
+                 sizeof(DOutputStream));
         _other.reset();
 
         if ( (!_carry) &&
@@ -1156,10 +1448,15 @@ template<std::size_t Size = D_CFG_OSTREAM_BUFFER_SIZE>
 class DBufferedOutputStream : public DOutputStream
 {
 public:
+    /**
+     * @brief Constructs a stream with no destination, its own buffer of Size
+     *        bytes ready to lend.
+     */
     DBufferedOutputStream() D_NOEXCEPT
         : DOutputStream()
     {
-        use_default_buffer(m_storage, Size);
+        use_default_buffer(m_storage,
+                           Size);
     }
 
     /**
@@ -1208,13 +1505,17 @@ public:
 
 private:
     D_DELETED_FN(DBufferedOutputStream(const DBufferedOutputStream& _other))
+
     D_DELETED_FN(DBufferedOutputStream& operator=(
                      const DBufferedOutputStream& _other))
 
 #if (D_MOVE_ENABLED == 1)
-    // adopt_storage
-    //   function: copies the buffer's bytes and re-points the stream at this
-    // object's buffer; the base has already taken everything else.
+    /**
+     * @brief Copies another stream's buffered bytes and re-points the stream at
+     *        this object's buffer; the base has taken everything else.
+     *
+     * @param[in,out] _other  the stream moved from.
+     */
     void adopt_storage(
         DBufferedOutputStream& _other
     ) D_NOEXCEPT
@@ -1224,8 +1525,11 @@ private:
             m_storage[i] = _other.m_storage[i];
         }
 
-        relocate(_other.m_storage, m_storage, Size);
-        _other.use_default_buffer(_other.m_storage, Size);
+        relocate(_other.m_storage,
+                 m_storage,
+                 Size);
+        _other.use_default_buffer(_other.m_storage,
+                                  Size);
 
         return;
     }
@@ -1250,6 +1554,11 @@ struct DOutputStreamSink
 {
     struct dj_ostream* stream;
 
+    /**
+     * @brief Constructs a sink over a C stream.
+     *
+     * @param[in,out] _stream  the stream; must outlive the sink.
+     */
     explicit
     DOutputStreamSink(
         struct dj_ostream* _stream
@@ -1257,6 +1566,11 @@ struct DOutputStreamSink
         : stream(_stream)
     {}
 
+    /**
+     * @brief Constructs a sink over a stream.
+     *
+     * @param[in,out] _stream  the stream; must outlive the sink.
+     */
     explicit
     DOutputStreamSink(
         DOutputStream& _stream
@@ -1264,12 +1578,21 @@ struct DOutputStreamSink
         : stream(_stream.get())
     {}
 
+    /**
+     * @brief Writes bytes to the stream; a failure is kept by the stream, which
+     *        the caller checks after.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     */
     void operator()(
         const char* _data,
         std::size_t _size
     ) const D_NOEXCEPT
     {
-        (void)d_ostream_write(stream, _data, _size);
+        (void)d_ostream_write(stream,
+                              _data,
+                              _size);
 
         return;
     }
@@ -1280,7 +1603,8 @@ struct DOutputStreamSink
      *
      * @return true while the stream is healthy.
      */
-    D_NODISCARD bool ok() const D_NOEXCEPT
+    D_NODISCARD
+    bool ok() const D_NOEXCEPT
     {
         return d_ostream_is_ok(stream) != 0;
     }
@@ -1288,4 +1612,4 @@ struct DOutputStreamSink
 
 NS_END  // djinterp
 
-#endif  // DJINTERP_UTIL_OUTPUT_OUTPUT_STREAM_HPP
+#endif  // DJINTERP_UTIL_OUTPUT_STREAM_HPP
