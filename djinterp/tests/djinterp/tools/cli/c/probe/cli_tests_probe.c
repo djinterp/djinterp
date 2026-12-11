@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/tools/cli/c/probe/cli_tests_probe.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>    // fopen, fopen_s, fprintf, fclose
@@ -301,8 +301,8 @@ d_tests_cli_probe_base(
         return "(none)";
     }
 
-    const char* const slash = strrchr(_path,
-                                      '/');
+    const char* slash = strrchr(_path,
+                                '/');
 #if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     {
         const char* const back = strrchr(_path,
@@ -339,6 +339,8 @@ d_tests_cli_probe_open(
         return NULL;
     }
 
+    FILE* report = NULL;
+
 #if D_ENV_COMPILER_MSVC_FAMILY
     // the Microsoft runtime's own open
     if (fopen_s(&report,
@@ -348,8 +350,8 @@ d_tests_cli_probe_open(
         report = NULL;
     }
 #else
-    FILE* const report = fopen(_name,
-                               "wb");
+    report = fopen(_name,
+                   "wb");
 #endif
 
     return report;
