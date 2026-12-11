@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_env_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_desc.h"  // corresponding header
 
@@ -20,21 +20,23 @@
 // 1.  NAMES
 //==============================================================================
 
-// KIND_NAMES, SOURCE_NAMES, INDEX_KEYS
-//   constants: the words a kind and a source are written by, and the keys of
+// dj_internal_option_env_kind_names, dj_internal_option_env_source_names,
+// dj_internal_option_env_index_keys
+//   variables: the words a kind and a source are written by, and the keys of
 // a setting's layers, by number; every one static, so a collecting machine
 // may keep them.
-static const char* const KIND_NAMES[] =
+static const char* const dj_internal_option_env_kind_names[] =
 {
     "none", "bool", "int", "real", "text", "choice", "flags"
 };
 
-static const char* const SOURCE_NAMES[] =
+static const char* const dj_internal_option_env_source_names[] =
 {
     "default", "program", "file", "environment", "command_line", "override"
 };
 
-static const char* const INDEX_KEYS[D_OPTION_ENV_DESC_LAYERS_MAX] =
+static const char* const
+dj_internal_option_env_index_keys[D_OPTION_ENV_DESC_LAYERS_MAX] =
 {
     "0", "1", "2",  "3",  "4",  "5",  "6",  "7",
     "8", "9", "10", "11", "12", "13", "14", "15"
@@ -255,7 +257,7 @@ d_internal_option_env_desc_refuses(
         if ((_decl->refused & D_OPTION_ENV_REFUSES(source)) != 0u)
         {
             stopped = d_desc_emit(_sink,
-                                  SOURCE_NAMES[source],
+                                  dj_internal_option_env_source_names[source],
                                   NULL,
                                   d_ostream_value_bool(1),
                                   D_DESC_LAYER_POLICY,
@@ -428,7 +430,7 @@ d_internal_option_env_desc_layers(
          ++i)
     {
         if (d_desc_enter(_sink,
-                         INDEX_KEYS[i],
+                         dj_internal_option_env_index_keys[i],
                          NULL) == 0)
         {
             stopped = (_sink->stopped != 0u) ? 1 : 0;
@@ -441,7 +443,7 @@ d_internal_option_env_desc_layers(
                               NULL,
                               d_ostream_value_text(
                                   d_internal_option_env_desc_word(
-                                      SOURCE_NAMES,
+                                      dj_internal_option_env_source_names,
                                       6u,
                                       layers[i].value.source)),
                               D_DESC_LAYER_PROVENANCE,
@@ -510,7 +512,7 @@ d_internal_option_env_desc_core(
                                 NULL,
                                 d_ostream_value_text(
                                     d_internal_option_env_desc_word(
-                                        SOURCE_NAMES,
+                                        dj_internal_option_env_source_names,
                                         6u,
                                         _value->source)),
                                 D_DESC_LAYER_PROVENANCE,
@@ -532,7 +534,7 @@ d_internal_option_env_desc_core(
                                 NULL,
                                 d_ostream_value_text(
                                     d_internal_option_env_desc_word(
-                                        KIND_NAMES,
+                                        dj_internal_option_env_kind_names,
                                         7u,
                                         _decl->kind)),
                                 D_DESC_LAYER_TYPE,

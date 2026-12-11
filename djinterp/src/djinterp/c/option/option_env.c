@@ -33,7 +33,7 @@
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
@@ -126,16 +126,16 @@ D_CFG_OPTION_ENV_GETENV(
 //   constant: the longest name d_option_env_suggest measures.
 #define D_INTERNAL_OPTION_ENV_NAME_MAX  63u
 
-// KIND_NAMES
-//   constant: the kinds' names, by value.
-static const char* const KIND_NAMES[] =
+// dj_internal_option_env_kind_names
+//   variable: the kinds' names, by value.
+static const char* const dj_internal_option_env_kind_names[] =
 {
     "unknown", "bool", "int", "real", "text", "choice", "flags"
 };
 
-// SOURCE_NAMES
-//   constant: the sources' names, by value.
-static const char* const SOURCE_NAMES[] =
+// dj_internal_option_env_source_names
+//   variable: the sources' names, by value.
+static const char* const dj_internal_option_env_source_names[] =
 {
     "default", "program", "file", "environment", "command line", "override"
 };
@@ -1660,10 +1660,10 @@ d_option_env_kind_name(
     if ( (_kind < D_OPTION_ENV_KIND_BOOL) ||
          (_kind > D_OPTION_ENV_KIND_FLAGS) )
     {
-        return KIND_NAMES[0];
+        return dj_internal_option_env_kind_names[0];
     }
 
-    return KIND_NAMES[_kind];
+    return dj_internal_option_env_kind_names[_kind];
 }
 
 /*
@@ -1681,7 +1681,7 @@ d_option_env_source_name(
         return "unknown";
     }
 
-    return SOURCE_NAMES[_source];
+    return dj_internal_option_env_source_names[_source];
 }
 
 
@@ -4953,9 +4953,9 @@ d_option_env_reason_of(
                : (int32_t)D_OPTION_ENV_REASON_TEXT;
 }
 
-// REASON_NAMES
-//   constant: each reason's stock words, by number.
-static const char* const REASON_NAMES[] =
+// dj_internal_option_env_reason_names
+//   variable: each reason's stock words, by number.
+static const char* const dj_internal_option_env_reason_names[] =
 {
     "",
     "no such setting",
@@ -4981,9 +4981,10 @@ d_option_env_reason_name(
 )
 {
     return ( (_reason >= 0) &&
-             ((size_t)_reason < (sizeof(REASON_NAMES) /
-                                 sizeof(REASON_NAMES[0]))) )
-               ? REASON_NAMES[_reason]
+             ((size_t)_reason <
+                  (sizeof(dj_internal_option_env_reason_names) /
+                   sizeof(dj_internal_option_env_reason_names[0]))) )
+               ? dj_internal_option_env_reason_names[_reason]
                : "?";
 }
 

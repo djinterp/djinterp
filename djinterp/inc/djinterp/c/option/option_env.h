@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/c/option/option_env.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 
 /*
@@ -1135,7 +1135,7 @@ d_option_env_source_name(
 // D_INTERNAL_OPTION_ENV_DJIN_VAR
 //   macro: a setting's table row as a pointer to the djin's row.
 #define D_INTERNAL_OPTION_ENV_DJIN_VAR(m, id, row)                             \
-    &d_internal_##m##_djin_rows[d_##m##_setting_##id],
+    &dj_internal_##m##_djin_rows[d_##m##_setting_##id],
 
 // D_INTERNAL_OPTION_ENV_DJIN_NAME
 //   macro: a scope's table row as its name.
@@ -1194,12 +1194,12 @@ d_option_env_source_name(
                                       text_room)                               \
     D_STATIC_ASSERT(d_##m##_settings > 0,                                      \
                     "a djin made from a table has a setting at least");        \
-    static const struct dj_option_env_var d_internal_##m##_djin_rows[] =       \
+    static const struct dj_option_env_var dj_internal_##m##_djin_rows[] =      \
     {                                                                          \
         setting_rows(D_INTERNAL_OPTION_ENV_DJIN_ROW,                           \
                      m)                                                        \
     };                                                                         \
-    static const char* const d_internal_##m##_djin_scopes[] =                  \
+    static const char* const dj_internal_##m##_djin_scopes[] =                 \
     {                                                                          \
         scope_rows(D_INTERNAL_OPTION_ENV_DJIN_NAME,                            \
                    m)                                                          \
@@ -1214,28 +1214,28 @@ d_option_env_source_name(
     {                                                                          \
         struct dj_option_env               frame;                              \
         struct dj_internal_##m##_djin_room room;                               \
-    } d_internal_##m##_djin =                                                  \
+    } dj_internal_##m##_djin =                                                 \
     {                                                                          \
         .frame =                                                               \
         {                                                                      \
             .set =                                                             \
             {                                                                  \
-                .options        = d_internal_##m##_djin.room.option_block,     \
+                .options        = dj_internal_##m##_djin.room.option_block,    \
                 .values         = (unsigned char*)                             \
-                                      d_internal_##m##_djin.room.value_block,  \
+                                      dj_internal_##m##_djin.room.value_block, \
                 .count          = 0u,                                          \
                 .capacity       = D_OPTION_ENV_DJIN_BINDINGS(                  \
                                       d_##m##_settings,                        \
                                       d_##m##_scopes),                         \
                 .value_used     = 0u,                                          \
                 .value_capacity = (uint32_t)sizeof(                            \
-                                      d_internal_##m##_djin.room.value_block)  \
+                                      dj_internal_##m##_djin.room.value_block) \
             },                                                                 \
-            .vars          = d_internal_##m##_djin.room.var_block,             \
-            .scopes        = d_internal_##m##_djin_scopes,                     \
+            .vars          = dj_internal_##m##_djin.room.var_block,            \
+            .scopes        = dj_internal_##m##_djin_scopes,                    \
             .name          = (djin_name),                                      \
-            .text          = d_internal_##m##_djin.room.text_block,            \
-            .text_capacity = sizeof(d_internal_##m##_djin.room.text_block),    \
+            .text          = dj_internal_##m##_djin.room.text_block,           \
+            .text_capacity = sizeof(dj_internal_##m##_djin.room.text_block),   \
             .var_count     = (uint32_t)d_##m##_settings,                       \
             .var_capacity  = (uint32_t)d_##m##_settings,                       \
             .scope_count   = (uint32_t)d_##m##_scopes                          \
@@ -1249,7 +1249,7 @@ d_option_env_source_name(
     struct dj_option_env*                                                      \
     d_##m##_djin(void)                                                         \
     {                                                                          \
-        return &d_internal_##m##_djin.frame;                                   \
+        return &dj_internal_##m##_djin.frame;                                  \
     }
 
 // 2.5.6

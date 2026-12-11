@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -47,28 +47,28 @@
     #define D_INTERNAL_OPTION_ENV_REGISTRY_REPORT  NULL
 #endif
 
-// d_internal_option_env_program
+// dj_internal_option_env_program
 //   variable: the program's registry, its root frame over its own storage,
 // named "djinterp".
-static struct dj_option_env_registry d_internal_option_env_program =
+static struct dj_option_env_registry dj_internal_option_env_program =
 {
     .frame =
     {
         .set =
         {
             .options        =
-                d_internal_option_env_program.storage.option_block,
+                dj_internal_option_env_program.storage.option_block,
             .values         = (unsigned char*)
-                d_internal_option_env_program.storage.value_block,
+                dj_internal_option_env_program.storage.value_block,
             .count          = 0u,
             .capacity       = (uint32_t)D_CFG_OPTION_ENV_REGISTRY_BINDINGS,
             .value_used     = 0u,
             .value_capacity = (uint32_t)(sizeof(uint64_t) *
                                          D_CFG_OPTION_ENV_REGISTRY_BINDINGS)
         },
-        .vars          = d_internal_option_env_program.storage.var_block,
+        .vars          = dj_internal_option_env_program.storage.var_block,
         .name          = "djinterp",
-        .text          = d_internal_option_env_program.storage.text_block,
+        .text          = dj_internal_option_env_program.storage.text_block,
         .text_capacity = (size_t)D_CFG_OPTION_ENV_REGISTRY_TEXT,
         .var_capacity  = (uint32_t)D_CFG_OPTION_ENV_REGISTRY_VARIABLES
     },
@@ -87,7 +87,7 @@ d_option_env_registry
 struct dj_option_env_registry*
 d_option_env_registry(void)
 {
-    return &d_internal_option_env_program;
+    return &dj_internal_option_env_program;
 }
 
 /*
