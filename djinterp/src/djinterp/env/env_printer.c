@@ -34,7 +34,7 @@
 * path:      /src/djinterp/env/env_printer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../inc/djinterp/env/env_printer.h"  // corresponding header
 // std
@@ -71,12 +71,12 @@
 
 
 //==============================================================================
-// 1.  THE SCHEMA
+// 1.  THE dj_internal_env_printer_schema
 //==============================================================================
 
-// STYLES
-//   constant: the `style` variable's names.
-static const struct dj_option_env_name STYLES[] =
+// dj_internal_env_printer_styles
+//   variable: the `style` variable's names.
+static const struct dj_option_env_name dj_internal_env_printer_styles[] =
 {
     { "text",     D_ENV_STYLE_TEXT     },
     { "json",     D_ENV_STYLE_JSON     },
@@ -85,9 +85,9 @@ static const struct dj_option_env_name STYLES[] =
     { "keyvalue", D_ENV_STYLE_KEYVALUE }
 };
 
-// SECTION_NAMES
-//   constant: the `sections` variable's names: every section, and sets.
-static const struct dj_option_env_name SECTION_NAMES[] =
+// dj_internal_env_printer_section_names
+//   variable: the `sections` variable's names: every section, and sets.
+static const struct dj_option_env_name dj_internal_env_printer_section_names[] =
 {
     { "none",                0x0000                     },
     { "language",            D_ENV_SECTION_LANGUAGE     },
@@ -105,27 +105,29 @@ static const struct dj_option_env_name SECTION_NAMES[] =
     { "all",                 D_ENV_SECTIONS_ALL         }
 };
 
-// FEATURE_FILTERS
-//   constant: the `features` variable's names.
-static const struct dj_option_env_name FEATURE_FILTERS[] =
+// dj_internal_env_printer_feature_filters
+//   variable: the `features` variable's names.
+static const struct dj_option_env_name
+dj_internal_env_printer_feature_filters[] =
 {
     { "all",         D_ENV_FEATURES_ALL         },
     { "supported",   D_ENV_FEATURES_SUPPORTED   },
     { "unsupported", D_ENV_FEATURES_UNSUPPORTED }
 };
 
-// SCHEMA
-//   constant: the printer's variables, in enum dj_env_printer_var's order,
+// dj_internal_env_printer_schema
+//   variable: the printer's variables, in enum dj_env_printer_var's order,
 // their defaults pinned here.
-static const struct dj_option_env_var SCHEMA[D_ENV_PRINTER_VARS] =
+static const struct dj_option_env_var
+dj_internal_env_printer_schema[D_ENV_PRINTER_VARS] =
 {
     D_OPTION_ENV_CHOICE_KNOB("style",
-                             STYLES,
+                             dj_internal_env_printer_styles,
                              D_CFG_ENV_PRINTER_STYLE,
                              "the preset a template that is not set comes "
                              "from"),
     D_OPTION_ENV_FLAGS_KNOB("sections",
-                            SECTION_NAMES,
+                            dj_internal_env_printer_section_names,
                             D_CFG_ENV_PRINTER_SECTIONS,
                             "the sections shown"),
     D_OPTION_ENV_TEXT("select",
@@ -133,7 +135,7 @@ static const struct dj_option_env_var SCHEMA[D_ENV_PRINTER_VARS] =
                       "rules over section.name paths, [+|-]glob, the last "
                       "that matches deciding"),
     D_OPTION_ENV_CHOICE("features",
-                        FEATURE_FILTERS,
+                        dj_internal_env_printer_feature_filters,
                         D_ENV_FEATURES_ALL,
                         "the C++ features shown"),
     D_OPTION_ENV_TEXT("title",
@@ -197,9 +199,10 @@ static const struct dj_option_env_var SCHEMA[D_ENV_PRINTER_VARS] =
                       "template: between items; unset: the style's")
 };
 
-// SCOPES
-//   constant: the scopes' names, the sections' slugs, in their ids' order.
-static const char* const SCOPES[D_INTERNAL_ENV_PRINTER_SCOPES] =
+// dj_internal_env_printer_scopes
+//   variable: the scopes' names, the sections' slugs, in their ids' order.
+static const char* const
+dj_internal_env_printer_scopes[D_INTERNAL_ENV_PRINTER_SCOPES] =
 {
     "language",
     "compiler",
@@ -213,9 +216,9 @@ static const char* const SCOPES[D_INTERNAL_ENV_PRINTER_SCOPES] =
     "cpp_features"
 };
 
-// FIELD_NAMES
-//   constant: the fields' names, in enum dj_env_field's order.
-static const char* const FIELD_NAMES[D_ENV_FIELDS] =
+// dj_internal_env_printer_field_names
+//   variable: the fields' names, in enum dj_env_field's order.
+static const char* const dj_internal_env_printer_field_names[D_ENV_FIELDS] =
 {
     "section",
     "section_title",
@@ -239,30 +242,31 @@ static const char* const FIELD_NAMES[D_ENV_FIELDS] =
     "width"
 };
 
-// KIND_NAMES
-//   constant: what {kind} says, by item kind; entries say their value's.
-static const char* const KIND_NAMES[] =
+// dj_internal_env_printer_kind_names
+//   variable: what {kind} says, by item kind; entries say their value's.
+static const char* const dj_internal_env_printer_kind_names[] =
 {
     "report", "section", "entry", "feature", "note"
 };
 
-// VALUE_KIND_NAMES
-//   constant: what {kind} says for an entry, by its value's kind.
-static const char* const VALUE_KIND_NAMES[] =
+// dj_internal_env_printer_value_kind_names
+//   variable: what {kind} says for an entry, by its value's kind.
+static const char* const dj_internal_env_printer_value_kind_names[] =
 {
     "text", "integer", "boolean"
 };
 
 
 //==============================================================================
-// 2.  THE PRESETS
+// 2.  THE dj_internal_env_printer_presets
 //==============================================================================
 
-// PRESETS
-//   constant: each style's template for each part, in enum dj_env_template's
+// dj_internal_env_printer_presets
+//   variable: each style's template for each part, in enum dj_env_template's
 // order. They are written in the language any program's templates are, and
 // d_env_style_template gives them out to start a program's own from.
-static const char* const PRESETS[D_ENV_STYLE_COUNT][D_ENV_TEMPLATE_COUNT] =
+static const char* const
+dj_internal_env_printer_presets[D_ENV_STYLE_COUNT][D_ENV_TEMPLATE_COUNT] =
 {
     // text: aligned lines; the column fits the section's longest label
     {
@@ -362,39 +366,39 @@ D_OPTION_ENV_DECLARE(dj_internal_env_printer_djin_storage,
                      D_CFG_ENV_PRINTER_VARIABLES,
                      D_CFG_ENV_PRINTER_TEXT);
 
-// dj_internal_env_printer_djin
+// dj_internal_env_printer_djin_state
 //   struct: the djin: its frame, and the storage the frame points into.
-struct dj_internal_env_printer_djin
+struct dj_internal_env_printer_djin_state
 {
     struct dj_option_env                        frame;
     struct dj_internal_env_printer_djin_storage storage;
 };
 
-// d_internal_env_printer_djin
+// dj_internal_env_printer_djin
 //   variable: the djin "env_printer": the printer's variables declared, in
 // the schema's order, and the sections' slugs as its scopes, by its
 // initialiser - what d_option_env_declare_all and d_option_env_set_scopes
 // would leave - so it is ready before the program runs.
-static struct dj_internal_env_printer_djin d_internal_env_printer_djin =
+static struct dj_internal_env_printer_djin_state dj_internal_env_printer_djin =
 {
     .frame =
     {
         .set =
         {
             .options        =
-                d_internal_env_printer_djin.storage.option_block,
+                dj_internal_env_printer_djin.storage.option_block,
             .values         = (unsigned char*)
-                d_internal_env_printer_djin.storage.value_block,
+                dj_internal_env_printer_djin.storage.value_block,
             .count          = 0u,
             .capacity       = (uint32_t)D_CFG_ENV_PRINTER_BINDINGS,
             .value_used     = 0u,
             .value_capacity = (uint32_t)(sizeof(uint64_t) *
                                          D_CFG_ENV_PRINTER_BINDINGS)
         },
-        .vars          = d_internal_env_printer_djin.storage.var_block,
-        .scopes        = SCOPES,
+        .vars          = dj_internal_env_printer_djin.storage.var_block,
+        .scopes        = dj_internal_env_printer_scopes,
         .name          = "env_printer",
-        .text          = d_internal_env_printer_djin.storage.text_block,
+        .text          = dj_internal_env_printer_djin.storage.text_block,
         .text_capacity = (size_t)D_CFG_ENV_PRINTER_TEXT,
         .var_count     = (uint32_t)D_ENV_PRINTER_VARS,
         .var_capacity  = (uint32_t)D_CFG_ENV_PRINTER_VARIABLES,
@@ -404,28 +408,28 @@ static struct dj_internal_env_printer_djin d_internal_env_printer_djin =
     {
         .var_block =
         {
-            &SCHEMA[D_ENV_PRINTER_STYLE],
-            &SCHEMA[D_ENV_PRINTER_SECTIONS],
-            &SCHEMA[D_ENV_PRINTER_SELECT],
-            &SCHEMA[D_ENV_PRINTER_FEATURES],
-            &SCHEMA[D_ENV_PRINTER_TITLE],
-            &SCHEMA[D_ENV_PRINTER_SHOW_TITLE],
-            &SCHEMA[D_ENV_PRINTER_SHOW_STANDARDS],
-            &SCHEMA[D_ENV_PRINTER_SHOW_DESCRIPTIONS],
-            &SCHEMA[D_ENV_PRINTER_KEY_WIDTH],
-            &SCHEMA[D_ENV_PRINTER_NAME_WIDTH],
-            &SCHEMA[D_ENV_PRINTER_PREFIX],
-            &SCHEMA[D_ENV_PRINTER_TRUE_TEXT],
-            &SCHEMA[D_ENV_PRINTER_FALSE_TEXT],
-            &SCHEMA[D_ENV_PRINTER_REPORT_BEGIN],
-            &SCHEMA[D_ENV_PRINTER_REPORT_END],
-            &SCHEMA[D_ENV_PRINTER_SECTION_BEGIN],
-            &SCHEMA[D_ENV_PRINTER_SECTION_END],
-            &SCHEMA[D_ENV_PRINTER_SECTION_SEPARATOR],
-            &SCHEMA[D_ENV_PRINTER_ENTRY],
-            &SCHEMA[D_ENV_PRINTER_FEATURE],
-            &SCHEMA[D_ENV_PRINTER_NOTE],
-            &SCHEMA[D_ENV_PRINTER_ITEM_SEPARATOR]
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_STYLE],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SECTIONS],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SELECT],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_FEATURES],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_TITLE],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SHOW_TITLE],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SHOW_STANDARDS],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SHOW_DESCRIPTIONS],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_KEY_WIDTH],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_NAME_WIDTH],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_PREFIX],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_TRUE_TEXT],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_FALSE_TEXT],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_REPORT_BEGIN],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_REPORT_END],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SECTION_BEGIN],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SECTION_END],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_SECTION_SEPARATOR],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_ENTRY],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_FEATURE],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_NOTE],
+            &dj_internal_env_printer_schema[D_ENV_PRINTER_ITEM_SEPARATOR]
         }
     }
 };
@@ -437,7 +441,7 @@ d_env_printer_djin
 struct dj_option_env*
 d_env_printer_djin(void)
 {
-    return &d_internal_env_printer_djin.frame;
+    return &dj_internal_env_printer_djin.frame;
 }
 
 /*
@@ -452,7 +456,7 @@ d_env_printer_register(
     return d_option_env_registry_add((_registry != NULL)
                                          ? _registry
                                          : d_option_env_registry(),
-                                     &d_internal_env_printer_djin.frame);
+                                     &dj_internal_env_printer_djin.frame);
 }
 
 
@@ -479,7 +483,7 @@ d_internal_env_printer_find_schema(
                                                  k - 1u);
 
         if (d_option_env_var_at(_env,
-                                var) == &SCHEMA[0])
+                                var) == &dj_internal_env_printer_schema[0])
         {
             return var;
         }
@@ -609,8 +613,8 @@ d_internal_env_printer_lookup(
 
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
-        if ( (strlen(FIELD_NAMES[i]) == _size) &&
-             (memcmp(FIELD_NAMES[i],
+        if ( (strlen(dj_internal_env_printer_field_names[i]) == _size) &&
+             (memcmp(dj_internal_env_printer_field_names[i],
                      _name,
                      _size) == 0) )
         {
@@ -691,7 +695,7 @@ d_internal_env_printer_compile(
 
         if (source == NULL)
         {
-            source = PRESETS[style][part];
+            source = dj_internal_env_printer_presets[style][part];
         }
 
         const int32_t status = d_ostream_template_compile(
@@ -795,14 +799,14 @@ d_env_printer_init_in(
     // no frame above declares them: this one does
     if (base == D_OPTION_ENV_NONE)
     {
-        const struct dj_option_result declared = d_option_env_declare_all(
-                                                     &_printer->env,
-                                                     SCHEMA,
-                                                     D_ENV_PRINTER_VARS);
+        const struct dj_option_result declared =
+            d_option_env_declare_all(&_printer->env,
+                                     dj_internal_env_printer_schema,
+                                     D_ENV_PRINTER_VARS);
 
         if ( (!declared.is_ok) ||
              (!d_option_env_set_scopes(&_printer->env,
-                                       SCOPES,
+                                       dj_internal_env_printer_scopes,
                                        D_INTERNAL_ENV_PRINTER_SCOPES).is_ok) )
         {
             d_option_env_detach(&_printer->env);
@@ -979,7 +983,7 @@ d_internal_env_printer_taken(
 
     for (uint32_t i = 0u; i < D_ENV_FIELDS; ++i)
     {
-        if (strcmp(FIELD_NAMES[i],
+        if (strcmp(dj_internal_env_printer_field_names[i],
                    _name) == 0)
         {
             return 1;
@@ -1229,7 +1233,7 @@ d_env_style_template(
         return NULL;
     }
 
-    return PRESETS[_style][_part];
+    return dj_internal_env_printer_presets[_style][_part];
 }
 
 
@@ -1924,8 +1928,10 @@ d_internal_env_printer_what(
                           ( (entry != NULL) &&
                             (entry->kind >= D_ENV_VALUE_TEXT) &&
                             (entry->kind <= D_ENV_VALUE_BOOLEAN) )
-                              ? VALUE_KIND_NAMES[entry->kind]
-                              : KIND_NAMES[item->kind]);
+                              ? dj_internal_env_printer_value_kind_names[
+                                    entry->kind]
+                              : dj_internal_env_printer_kind_names[
+                                    item->kind]);
             break;
         case D_ENV_FIELD_STANDARD:
             if (feature != NULL)
@@ -2588,10 +2594,10 @@ d_internal_env_printer_dump_var(
     // the sections' own bindings
     for (uint32_t i = 0u; i < D_INTERNAL_ENV_PRINTER_SCOPES; ++i)
     {
-        const struct dj_option_result scope = d_option_env_find_scope(
-                                                  env,
-                                                  SCOPES[i],
-                                                  strlen(SCOPES[i]));
+        const struct dj_option_result scope =
+            d_option_env_find_scope(env,
+                                    dj_internal_env_printer_scopes[i],
+                                    strlen(dj_internal_env_printer_scopes[i]));
 
         if ( (scope.is_ok) &&
              (d_internal_env_printer_bound(env,
