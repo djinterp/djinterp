@@ -76,23 +76,23 @@ tests_http_vocabulary()
     }
 
     result = D_TESTS_NET_CHECK(
-                 ( (net::to_c(net::http_method::other) ==
+                 ( (net::to_c(net::DHttpMethod::other) ==
                     D_HTTP_METHOD_OTHER)                 &&
                    (net::from_c(D_HTTP_METHOD_PATCH) ==
-                    net::http_method::patch)             &&
-                   (net::to_c(net::http_version::http_3) ==
+                    net::DHttpMethod::patch)             &&
+                   (net::to_c(net::DHttpVersion::http_3) ==
                     D_HTTP_VERSION_3)                    &&
                    (net::from_c(D_HTTP_STATUS_CLASS_REDIRECTION) ==
-                    net::http_status_class::redirection) &&
-                   (net::to_c(net::http_error::field_value) ==
+                    net::DHttpStatusClass::redirection) &&
+                   (net::to_c(net::DHttpError::field_value) ==
                     D_HTTP_ERROR_FIELD_VALUE)            &&
-                   (net::to_c(net::http_error::host) ==
+                   (net::to_c(net::DHttpError::host) ==
                     D_HTTP_ERROR_HOST)                   &&
-                   (static_cast<int>(net::http_status::im_a_teapot) ==
+                   (static_cast<int>(net::DHttpStatus::im_a_teapot) ==
                     D_HTTP_STATUS_IM_A_TEAPOT) ),
                  "enumerators equal their C counterparts") && result;
     result = D_TESTS_NET_CHECK(mapped,
-                               "errors map onto io_error as onto dj_net_error")
+                               "errors map onto DIoError as onto dj_net_error")
              && result;
 
     return result;
@@ -109,39 +109,39 @@ tests_http_methods
 bool
 tests_http_methods()
 {
-    net::http_method::value patch     = net::http_method::get;
-    net::http_method::value extension = net::http_method::get;
-    net::http_method::value untouched = net::http_method::trace;
+    net::DHttpMethod::value patch     = net::DHttpMethod::get;
+    net::DHttpMethod::value extension = net::DHttpMethod::get;
+    net::DHttpMethod::value untouched = net::DHttpMethod::trace;
     bool                    result    = true;
 
-    const net::http_error::value parsed  = net::parse_http_method("PATCH",
+    const net::DHttpError::value parsed  = net::parse_http_method("PATCH",
                                                                   patch);
-    const net::http_error::value other   = net::parse_http_method("get",
+    const net::DHttpError::value other   = net::parse_http_method("get",
                                                                   extension);
-    const net::http_error::value refused = net::parse_http_method("G T",
+    const net::DHttpError::value refused = net::parse_http_method("G T",
                                                                   untouched);
 
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_method_name(
-                                         net::http_method::delete_),
+                                         net::DHttpMethod::delete_),
                                    "DELETE")) &&
-                   (net::http_method_name(net::http_method::other) ==
+                   (net::http_method_name(net::DHttpMethod::other) ==
                     D_NULLPTR) ),
                  "method names, and none for an extension") && result;
     result = D_TESTS_NET_CHECK(
-                 ( (parsed == net::http_error::none)      &&
-                   (patch == net::http_method::patch)     &&
-                   (other == net::http_error::none)       &&
-                   (extension == net::http_method::other) &&
-                   (refused == net::http_error::method)   &&
-                   (untouched == net::http_method::trace) ),
+                 ( (parsed == net::DHttpError::none)      &&
+                   (patch == net::DHttpMethod::patch)     &&
+                   (other == net::DHttpError::none)       &&
+                   (extension == net::DHttpMethod::other) &&
+                   (refused == net::DHttpError::method)   &&
+                   (untouched == net::DHttpMethod::trace) ),
                  "parsing; a refusal leaves the output alone") && result;
     result = D_TESTS_NET_CHECK(
-                 ( (net::http_method_is_safe(net::http_method::head))      &&
-                   (!net::http_method_is_safe(net::http_method::post))     &&
-                   (net::http_method_is_idempotent(net::http_method::put)) &&
+                 ( (net::http_method_is_safe(net::DHttpMethod::head))      &&
+                   (!net::http_method_is_safe(net::DHttpMethod::post))     &&
+                   (net::http_method_is_idempotent(net::DHttpMethod::put)) &&
                    (!net::http_method_is_idempotent(
-                        net::http_method::other)) ),
+                        net::DHttpMethod::other)) ),
                  "safety and idempotence") && result;
 
     return result;
@@ -156,27 +156,27 @@ tests_http_versions
 bool
 tests_http_versions()
 {
-    net::http_version::value minor     = net::http_version::unknown;
-    net::http_version::value untouched = net::http_version::http_2;
+    net::DHttpVersion::value minor     = net::DHttpVersion::unknown;
+    net::DHttpVersion::value untouched = net::DHttpVersion::http_2;
     bool                     result    = true;
 
-    const net::http_error::value higher  = net::parse_http_version("HTTP/1.7",
+    const net::DHttpError::value higher  = net::parse_http_version("HTTP/1.7",
                                                                    minor);
-    const net::http_error::value refused = net::parse_http_version("HTTP/2.0",
+    const net::DHttpError::value refused = net::parse_http_version("HTTP/2.0",
                                                                    untouched);
 
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_version_name(
-                                         net::http_version::http_1_0),
+                                         net::DHttpVersion::http_1_0),
                                    "HTTP/1.0")) &&
-                   (net::http_version_name(net::http_version::unknown) ==
+                   (net::http_version_name(net::DHttpVersion::unknown) ==
                     D_NULLPTR) ),
                  "version names, and none for unknown") && result;
     result = D_TESTS_NET_CHECK(
-                 ( (higher == net::http_error::none)      &&
-                   (minor == net::http_version::http_1_1) &&
-                   (refused == net::http_error::version)  &&
-                   (untouched == net::http_version::http_2) ),
+                 ( (higher == net::DHttpError::none)      &&
+                   (minor == net::DHttpVersion::http_1_1) &&
+                   (refused == net::DHttpError::version)  &&
+                   (untouched == net::DHttpVersion::http_2) ),
                  "parsing; a refusal leaves the output alone") && result;
 
     return result;
@@ -196,34 +196,34 @@ tests_http_status()
     int  untouched = 7;
     bool result    = true;
 
-    const net::http_error::value parsed  = net::parse_http_status("404",
+    const net::DHttpError::value parsed  = net::parse_http_status("404",
                                                                   found);
-    const net::http_error::value refused = net::parse_http_status("600",
+    const net::DHttpError::value refused = net::parse_http_status("600",
                                                                   untouched);
 
     result = D_TESTS_NET_CHECK(
-                 ( (parsed == net::http_error::none)    &&
+                 ( (parsed == net::DHttpError::none)    &&
                    (found == 404)                       &&
-                   (refused == net::http_error::status) &&
+                   (refused == net::DHttpError::status) &&
                    (untouched == 7) ),
                  "parsing; a refusal leaves the output alone") && result;
     result = D_TESTS_NET_CHECK(
                  ( (internal::same(net::http_status_reason(413),
                                    "Content Too Large")) &&
                    (internal::same(net::http_status_reason(
-                                         net::http_status::ok),
+                                         net::DHttpStatus::ok),
                                    "OK"))                &&
-                   (net::http_status_class_of(net::http_status::found) ==
-                    net::http_status_class::redirection) &&
+                   (net::http_status_class_of(net::DHttpStatus::found) ==
+                    net::DHttpStatusClass::redirection) &&
                    (!net::http_status_allows_content(
-                        net::http_status::no_content))   &&
+                        net::DHttpStatus::no_content))   &&
                    (net::http_status_is_redirect(
-                        net::http_status::see_other)) ),
+                        net::DHttpStatus::see_other)) ),
                  "reasons, classes, content, and redirects") && result;
     result = D_TESTS_NET_CHECK(
                  ( (!net::http_status_is_valid(-200)) &&
                    (net::http_status_class_of(-404) ==
-                    net::http_status_class::none)     &&
+                    net::DHttpStatusClass::none)     &&
                    (internal::same(net::http_status_reason(-1),
                                    "")) ),
                  "a negative int is no status code") && result;
@@ -260,7 +260,7 @@ tests_http_syntax()
                                                 "Tag")) ),
                  "trimming, and names without case") && result;
     result = D_TESTS_NET_CHECK(
-                 internal::same(net::http_error_name(net::http_error::status),
+                 internal::same(net::http_error_name(net::DHttpError::status),
                                 ::d_http_error_name(D_HTTP_ERROR_STATUS)),
                  "error names are the C foundation's") && result;
 

@@ -12,18 +12,18 @@
 *   0.  batches endpoint constant
 *   I.   json_int (added to claude::internal; reuses the readers in claude.hpp)
 *   namespace djinterp::net::vendor::claude::batch
-*     II.  processing_state, request_counts, result_type (+ string helpers)
+*     II.  DProcessingState, DRequestCounts, result_type (+ string helpers)
 *     III. status  (a batch object view over its JSON)
 *     IV.  result  (one line of the JSONL results file) + parsing/indexing
 *     V.   item (custom_id + params) + create-body serialization + helpers
-*     VI.  poll_config, outcome
+*     VI.  DPollConfig, outcome
 *     VII. client - create / retrieve / cancel / delete / list / results /
 *          poll / submit_and_wait
 *   namespace djinterp::net::vendor::claude::queue
-*     VIII. run_conversation - linear dependent-turn runner over claude::client
+*     VIII. run_conversation - linear dependent-turn runner over claude::DClient
 *
 *   WHY BATCHES: a batch request is exactly {custom_id, params} where params is
-* the same object claude::message_request::to_json() already emits, so this
+* the same object claude::DMessageRequest::to_json() already emits, so this
 * layer is a thin wrapper - submit a queue, poll (most batches finish within
 * an hour; 24-hour ceiling), then stream the JSONL results and reconcile them
 * by custom_id (batch results are not returned in submission order).
@@ -37,15 +37,15 @@
 * ----------
 *     #include "djinterp/modules/net/cpp/api/claude_api.hpp"
 *     namespace batch = net::vendor::claude::batch;
-*     batch::client b(api_key);
-*     batch::outcome o = b.submit_and_wait(items);  // batch::item each
+*     batch::DClient b(api_key);
+*     batch::DOutcome o = b.submit_and_wait(items);  // batch::DItem each
 *   or create, poll and results one step at a time; queue::run_conversation runs
 * dependent turns in order.
 *
 * OPTIONS
 * -------
-*   Each wait's poll_config: interval_ms and max_wait_ms. Each item's custom_id
-* and params, a message_request.
+*   Each wait's DPollConfig: interval_ms and max_wait_ms. Each item's custom_id
+* and params, a DMessageRequest.
 *
 * CONFIGURATION
 * -------------
@@ -95,7 +95,7 @@ TABLE OF CONTENTS
 #include "../../../../c/sync/dmutex.h"  // d_thread_sleep, for the polling wait
 #include "../../c/net_common.h"         // d_net_ascii_is_*
 #include "../../c/codec/codec_line.h"   // d_net_line_next, d_net_line_chomp
-#include "./claude.hpp"                 // client, message_request, json helpers
+#include "./claude.hpp"                 // DClient, DMessageRequest, json helpers
 
 NS_DJINTERP
 NS_NET
@@ -229,10 +229,10 @@ D_NAMESPACE(batch)
 // 2.  PROCESSING STATE / COUNTS / RESULT TYPE
 //==============================================================================
 
-// processing_state
+// DProcessingState
 //   enum: the stage a Message Batch is in. `unknown` covers an unrecognized or
 // absent status string.
-struct processing_state
+struct DProcessingState
 {
     enum value
     {
@@ -243,56 +243,56 @@ struct processing_state
     };
 };
 
-// to_string(processing_state)
+// to_string(DProcessingState)
 //   function: the API token for a processing state.
 D_NODISCARD
 inline
 const char*
 to_string(
-    processing_state::value _state
+    DProcessingState::value _state
 )
 {
     switch (_state)
     {
-        case processing_state::in_progress: return "in_progress";
-        case processing_state::canceling:   return "canceling";
-        case processing_state::ended:       return "ended";
-        case processing_state::unknown:     return "";
+        case DProcessingState::in_progress: return "in_progress";
+        case DProcessingState::canceling:   return "canceling";
+        case DProcessingState::ended:       return "ended";
+        case DProcessingState::unknown:     return "";
     }
 
     return "";
 }
 
 // processing_state_from_string
-//   function: maps a status token to a processing_state.
+//   function: maps a status token to a DProcessingState.
 D_NODISCARD
 inline
-processing_state::value
+DProcessingState::value
 processing_state_from_string(
     const std::string& _token
 )
 {
     if (_token == "in_progress")
     {
-        return processing_state::in_progress;
+        return DProcessingState::in_progress;
     }
 
     if (_token == "canceling")
     {
-        return processing_state::canceling;
+        return DProcessingState::canceling;
     }
 
     if (_token == "ended")
     {
-        return processing_state::ended;
+        return DProcessingState::ended;
     }
 
-    return processing_state::unknown;
+    return DProcessingState::unknown;
 }
 
-// request_counts
+// DRequestCounts
 //   struct: the tally of per-request outcomes reported on a batch object.
-struct request_counts
+struct DRequestCounts
 {
     long processing;
     long succeeded;
@@ -300,7 +300,7 @@ struct request_counts
     long canceled;
     long expired;
 
-    request_counts()
+    DRequestCounts()
         : processing(0),
           succeeded(0),
           errored(0),
@@ -390,13 +390,13 @@ result_type_from_string(
 // 3.  STATUS
 //==============================================================================
 
-// status
+// DStatus
 //   struct: the outcome of a batch lifecycle call (create / retrieve / cancel).
 // It carries the neutral HTTP response and reads the batch object's fields on
 // demand from the JSON body. The complete body is available via raw().
-struct status
+struct DStatus
 {
-    response http;
+    DResponse http;
 
     // ok
     //   function: whether the call completed transport-cleanly with a 2xx
@@ -404,7 +404,7 @@ struct status
     D_NODISCARD
     bool ok() const
     {
-        return ( (http.error == transport_error::none) &&
+        return ( (http.error == DTransportError::none) &&
                  (http.ok()) );
     }
 
@@ -416,7 +416,7 @@ struct status
     }
 
     D_NODISCARD
-    transport_error::value transport() const
+    DTransportError::value transport() const
     {
         return http.error;
     }
@@ -449,7 +449,7 @@ struct status
     // state
     //   function: the processing status as an enum.
     D_NODISCARD
-    processing_state::value state() const
+    DProcessingState::value state() const
     {
         return processing_state_from_string(processing_status());
     }
@@ -474,11 +474,11 @@ struct status
     }
 
     // counts
-    //   function: the request_counts tally parsed from the batch object.
+    //   function: the DRequestCounts tally parsed from the batch object.
     D_NODISCARD
-    request_counts counts() const
+    DRequestCounts counts() const
     {
-        request_counts c;
+        DRequestCounts c;
         c.processing = internal::json_int(http.body,
                                           "processing");
         c.succeeded  = internal::json_int(http.body,
@@ -559,17 +559,17 @@ struct status
 // 4.  RESULT
 //==============================================================================
 
-// result
+// DResult
 //   struct: the outcome of one request within a completed batch, parsed from a
 // single line of the JSONL results file. Accessors read the line's JSON on
 // demand; the full line is available via raw().
-struct result
+struct DResult
 {
     std::string        custom_id;
     result_type::value type;
     std::string        line;  // the raw JSON for this result
 
-    result()
+    DResult()
         : custom_id(),
           type(result_type::unknown),
           line()
@@ -657,12 +657,12 @@ struct result
 // is read lazily by the result accessors.
 D_NODISCARD
 inline
-std::vector<result>
+std::vector<DResult>
 parse_results(
     const std::string& _jsonl
 )
 {
-    std::vector<result> out;
+    std::vector<DResult> out;
     ::dj_pack_text       cursor = { _jsonl.data(),
                                    _jsonl.size() };
     ::dj_pack_text       piece  = { D_NULLPTR,
@@ -679,7 +679,7 @@ parse_results(
         {
             const std::string line(text.data,
                                    text.length);
-            result            r;
+            DResult            r;
 
             r.line      = line;
             r.custom_id = internal::json_string(line,
@@ -700,10 +700,10 @@ parse_results(
 // Since batch results are unordered, callers reconcile by custom_id.
 D_NODISCARD
 inline
-const result*
+const DResult*
 find_result(
-    const std::vector<result>& _results,
-    const std::string&         _custom_id
+    const std::vector<DResult>& _results,
+    const std::string&          _custom_id
 )
 {
     // linear search over the parsed results
@@ -723,23 +723,23 @@ find_result(
 // 5.  ITEM + CREATE-BODY SERIALIZATION
 //==============================================================================
 
-// item
+// DItem
 //   struct: one request in a batch - a caller-chosen custom_id plus the
-// message parameters (a claude::message_request). custom_id must match
+// message parameters (a claude::DMessageRequest). custom_id must match
 // ^[a-zA-Z0-9_-]{1,64}$ (see is_valid_custom_id) and be unique within a batch.
-struct item
+struct DItem
 {
     std::string     custom_id;
-    message_request params;
+    DMessageRequest params;
 
-    item()
+    DItem()
         : custom_id(),
           params()
     {}
 
-    item(
+    DItem(
         const std::string&     _custom_id,
-        const message_request& _params
+        const DMessageRequest& _params
     )
         : custom_id(_custom_id),
           params(_params)
@@ -786,7 +786,7 @@ is_valid_custom_id(
 // for bulk independent one-shot requests.
 D_NODISCARD
 inline
-item
+DItem
 user_item(
     const std::string& _custom_id,
     const std::string& _prompt,
@@ -794,13 +794,13 @@ user_item(
     int                _max_tokens = 1024
 )
 {
-    message_request req;
+    DMessageRequest req;
     req.model      = _model;
     req.max_tokens = _max_tokens;
     req.add_user(_prompt);
 
-    return item(_custom_id,
-                req);
+    return DItem(_custom_id,
+                 req);
 }
 
 // build_create_body
@@ -812,10 +812,10 @@ D_NODISCARD
 inline
 std::string
 build_create_body(
-    const std::vector<item>& _items
+    const std::vector<DItem>& _items
 )
 {
-    internal::json_writer w;
+    internal::DJsonWriter w;
 
     w.begin_object();
     w.key("requests");
@@ -831,8 +831,8 @@ build_create_body(
 
         w.key("params");
 
-        // params must be non-streaming; embed the message_request JSON verbatim
-        message_request params = _items[i].params;
+        // params must be non-streaming; embed the DMessageRequest JSON verbatim
+        DMessageRequest params = _items[i].params;
         params.stream = false;
         w.value_raw(params.to_json());
 
@@ -850,21 +850,21 @@ build_create_body(
 // 6.  POLL CONFIG + OUTCOME
 //==============================================================================
 
-// poll_config
+// DPollConfig
 //   struct: controls the blocking poll loop. `interval_ms` is the pause
 // between status checks; `max_wait_ms` caps the total wait (0 = wait until the
 // batch ends or the server's 24-hour ceiling expires it).
-struct poll_config
+struct DPollConfig
 {
     long interval_ms;
     long max_wait_ms;
 
-    poll_config()
+    DPollConfig()
         : interval_ms(60000),
           max_wait_ms(0)
     {}
 
-    poll_config(
+    DPollConfig(
         long _interval_ms,
         long _max_wait_ms
     )
@@ -873,14 +873,14 @@ struct poll_config
     {}
 };
 
-// outcome
+// DOutcome
 //   struct: the combined result of a submit-then-wait run - the final batch
 // status and the parsed per-request results (empty unless the batch ended and
 // results were fetched).
-struct outcome
+struct DOutcome
 {
-    status              final_status;
-    std::vector<result> results;
+    DStatus              final_status;
+    std::vector<DResult> results;
 };
 
 
@@ -888,15 +888,15 @@ struct outcome
 // 7.  CLIENT
 //==============================================================================
 
-// client
+// DClient
 //   class: a configured entry point to the Message Batches API. Holds the API
 // key and endpoint/version settings plus the transport options, and drives the
 // batch lifecycle (create, poll, fetch results, cancel, delete, list).
-class client
+class DClient
 {
 public:
     explicit
-    client(
+    DClient(
         const std::string& _api_key,
         const std::string& _base_url = api_base_url,
         const std::string& _version  = default_version
@@ -912,7 +912,7 @@ public:
     // set_beta
     //   function: sets the anthropic-beta header value (empty to clear).
     // Returns *this for chaining.
-    client& set_beta(
+    DClient& set_beta(
         const std::string& _beta
     )
     {
@@ -924,7 +924,7 @@ public:
     // add_header
     //   function: adds/overrides a default request header applied to every
     // batch API call. Returns *this for chaining.
-    client& add_header(
+    DClient& add_header(
         const std::string& _name,
         const std::string& _value
     )
@@ -939,7 +939,7 @@ public:
     // options
     //   function: mutable access to the transport options.
     D_NODISCARD
-    curl::options& options()
+    curl::DOptions& options()
     {
         return m_options;
     }
@@ -947,7 +947,7 @@ public:
     // options (const)
     //   function: read-only access to the transport options.
     D_NODISCARD
-    const curl::options& options() const
+    const curl::DOptions& options() const
     {
         return m_options;
     }
@@ -963,15 +963,15 @@ public:
      *         error or the HTTP status, with the body.
      */
     D_NODISCARD
-    status create(
-        const std::vector<item>& _items
+    DStatus create(
+        const std::vector<DItem>& _items
     ) const
     {
-        status st;
+        DStatus st;
 
-        const request req = base_request(net::http_method::post,
-                                         batches_url(),
-                                         build_create_body(_items));
+        const DRequest req = base_request(net::DHttpMethod::post,
+                                          batches_url(),
+                                          build_create_body(_items));
         st.http = curl::perform(req,
                                 m_options);
 
@@ -987,15 +987,15 @@ public:
      *         error or the HTTP status, with the body.
      */
     D_NODISCARD
-    status retrieve(
+    DStatus retrieve(
         const std::string& _batch_id
     ) const
     {
-        status st;
+        DStatus st;
 
-        const request req = base_request(net::http_method::get,
-                                         batch_url(_batch_id),
-                                         std::string());
+        const DRequest req = base_request(net::DHttpMethod::get,
+                                          batch_url(_batch_id),
+                                          std::string());
         st.http = curl::perform(req,
                                 m_options);
 
@@ -1014,15 +1014,15 @@ public:
      *         error or the HTTP status, with the body.
      */
     D_NODISCARD
-    status cancel(
+    DStatus cancel(
         const std::string& _batch_id
     ) const
     {
-        status st;
+        DStatus st;
 
-        const request req = base_request(net::http_method::post,
-                                         batch_url(_batch_id) + "/cancel",
-                                         std::string());
+        const DRequest req = base_request(net::DHttpMethod::post,
+                                          batch_url(_batch_id) + "/cancel",
+                                          std::string());
         st.http = curl::perform(req,
                                 m_options);
 
@@ -1033,13 +1033,13 @@ public:
     //   function: deletes a batch (which must not be in progress). Returns the
     // raw neutral response.
     D_NODISCARD
-    response delete_batch(
+    DResponse delete_batch(
         const std::string& _batch_id
     ) const
     {
-        const request req = base_request(net::http_method::delete_,
-                                         batch_url(_batch_id),
-                                         std::string());
+        const DRequest req = base_request(net::DHttpMethod::delete_,
+                                          batch_url(_batch_id),
+                                          std::string());
 
         return curl::perform(req,
                              m_options);
@@ -1050,7 +1050,7 @@ public:
     // `_limit`. Returns the raw response; the body is a JSON page with a "data"
     // array of batch objects.
     D_NODISCARD
-    response list(
+    DResponse list(
         int _limit = 20
     ) const
     {
@@ -1063,9 +1063,9 @@ public:
             std::string(digits,
                         static_cast<std::size_t>(length));
 
-        const request req = base_request(net::http_method::get,
-                                         url,
-                                         std::string());
+        const DRequest req = base_request(net::DHttpMethod::get,
+                                          url,
+                                          std::string());
 
         return curl::perform(req,
                              m_options);
@@ -1077,11 +1077,11 @@ public:
     // fetched without the API credentials. Returns an empty vector when no
     // results URL is present (batch not finished).
     D_NODISCARD
-    std::vector<result> fetch_results(
-        const status& _status
+    std::vector<DResult> fetch_results(
+        const DStatus& _status
     ) const
     {
-        std::vector<result> out;
+        std::vector<DResult> out;
 
         const std::string url = _status.results_url();
 
@@ -1092,12 +1092,12 @@ public:
         }
 
         // the results URL is pre-signed: a bare GET, no auth headers
-        request req;
-        req.method = net::http_method::get;
+        DRequest req;
+        req.method = net::DHttpMethod::get;
         req.url    = url;
 
-        const response r = curl::perform(req,
-                                         m_options);
+        const DResponse r = curl::perform(req,
+                                          m_options);
 
         return parse_results(r.body);
     }
@@ -1106,7 +1106,7 @@ public:
     //   function: convenience - retrieves a batch by id and, if it has ended,
     // downloads and parses its results.
     D_NODISCARD
-    std::vector<result> results(
+    std::vector<DResult> results(
         const std::string& _batch_id
     ) const
     {
@@ -1124,16 +1124,16 @@ public:
      *         apart.
      */
     D_NODISCARD
-    status poll(
+    DStatus poll(
         const std::string& _batch_id,
-        const poll_config& _config = poll_config()
+        const DPollConfig& _config = DPollConfig()
     ) const
     {
         long waited = 0;
 
         for (;;)
         {
-            status st = retrieve(_batch_id);
+            DStatus st = retrieve(_batch_id);
 
             // a failed retrieve ends the loop; the caller inspects st.ok()
             if (!st.ok())
@@ -1172,15 +1172,15 @@ public:
     // outcome carries the failing status and no results; on a poll timeout it
     // carries the last (still-processing) status and no results.
     D_NODISCARD
-    outcome submit_and_wait(
-        const std::vector<item>& _items,
-        const poll_config&       _config = poll_config()
+    DOutcome submit_and_wait(
+        const std::vector<DItem>& _items,
+        const DPollConfig&        _config = DPollConfig()
     ) const
     {
-        outcome out;
+        DOutcome out;
 
         // submit
-        const status created = create(_items);
+        const DStatus created = create(_items);
 
         if (!created.ok())
         {
@@ -1204,17 +1204,17 @@ public:
 
 private:
     // base_request
-    //   function: builds a neutral net::request for a batch endpoint, applying
+    //   function: builds a neutral net::DRequest for a batch endpoint, applying
     // the standard Anthropic auth/version headers, any default headers, and -
     // when a body is supplied - the JSON content type and body.
     D_NODISCARD
-    request base_request(
-        net::http_method::value _method,
+    DRequest base_request(
+        net::DHttpMethod::value _method,
         const std::string&      _url,
         const std::string&      _body
     ) const
     {
-        request req;
+        DRequest req;
 
         req.method = _method;
         req.url    = _url;
@@ -1268,12 +1268,12 @@ private:
         return batches_url() + "/" + _batch_id;
     }
 
-    std::string   m_api_key;
-    std::string   m_base_url;
-    std::string   m_version;
-    std::string   m_beta;
-    curl::options m_options;
-    header_list   m_extra_headers;
+    std::string    m_api_key;
+    std::string    m_base_url;
+    std::string    m_version;
+    std::string    m_beta;
+    curl::DOptions m_options;
+    DHeaderList    m_extra_headers;
 };
 
 NS_END  // batch
@@ -1285,13 +1285,13 @@ D_NAMESPACE(queue)
 // 8.  SEQUENTIAL DEPENDENT-TURN RUNNER
 //==============================================================================
 
-// turn_result
+// DTurnResult
 //   struct: one exchanged turn in a run_conversation run - the user input that
 // was sent and the model's response to it.
-struct turn_result
+struct DTurnResult
 {
     std::string      user;
-    message_response response;
+    DMessageResponse response;
 };
 
 /**
@@ -1311,21 +1311,21 @@ struct turn_result
  */
 D_NODISCARD
 inline
-std::vector<turn_result>
+std::vector<DTurnResult>
 run_conversation(
-    const client&                   _client,
-    message_request                 _seed,
+    const DClient&                  _client,
+    DMessageRequest                 _seed,
     const std::vector<std::string>& _user_turns
 )
 {
-    std::vector<turn_result> out;
+    std::vector<DTurnResult> out;
 
     // send each user turn with the running context
     for (std::size_t i = 0; i < _user_turns.size(); ++i)
     {
         _seed.add_user(_user_turns[i]);
 
-        turn_result turn;
+        DTurnResult turn;
         turn.user     = _user_turns[i];
         turn.response = _client.send(_seed);
 

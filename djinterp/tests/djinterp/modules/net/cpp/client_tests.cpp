@@ -4,7 +4,7 @@
 * Tests of net/client.hpp.
 *   A scripted connector fails as many times as it is told, with the error it
 * is told, so the retry driver's attempts can be counted; the facade then
-* reaches a real loopback acceptor through tcp_connector. The suite runs
+* reaches a real loopback acceptor through DTcpConnector. The suite runs
 * from C++98; the by-value forms are checked from C++11, and the connector
 * concept from C++20. Link net_common.c, tcp.c and dmutex.c.
 *
@@ -18,7 +18,7 @@
 // std
 #include <ctime>    // std::time
 // djinterp
-#include "../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // tcp_connector, acceptor
+#include "../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DTcpConnector, acceptor
 
 
 // D_TESTS_NET_CHECK
@@ -37,23 +37,23 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // scripted
+    // DScripted
     //   struct: a connector that fails `failures` times with `error`, then
     // hands over a closed connection of net.hpp's; it counts its calls.
-    struct scripted
+    struct DScripted
     {
-        scripted(
+        DScripted(
             unsigned             _failures,
-            net::io_error::value _error
+            net::DIoError::value _error
         )
             : failures(_failures),
               error(_error),
               calls(0u)
         {}
 
-        net::io_error::value connect(
-            const net::endpoint& _endpoint,
-            net::open_result&    _out
+        net::DIoError::value connect(
+            const net::DEndpoint& _endpoint,
+            net::DOpenResult&     _out
         )
         {
             (void)_endpoint;
@@ -67,21 +67,21 @@ NS_INTERNAL
                 return error;
             }
 
-            _out.reset(new net::c_connection(D_NULLPTR));
+            _out.reset(new net::DCConnection(D_NULLPTR));
 
-            return net::io_error::none;
+            return net::DIoError::none;
         }
 
         unsigned             failures;
-        net::io_error::value error;
+        net::DIoError::value error;
         unsigned             calls;
     };
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-    static_assert(net::connector<scripted>,
+    static_assert(net::connector<DScripted>,
                   "a type with the in-place connect is a connector");
-    static_assert(net::connector<net::tcp_connector>,
-                  "tcp_connector is a connector");
+    static_assert(net::connector<net::DTcpConnector>,
+                  "DTcpConnector is a connector");
     static_assert(!net::connector<int>,
                   "a type without it is not");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
@@ -98,16 +98,16 @@ tests_client_retryable()
 {
     bool result = true;
 
-    result = D_TESTS_NET_CHECK( (net::is_retryable(net::io_error::timed_out)) &&
+    result = D_TESTS_NET_CHECK( (net::is_retryable(net::DIoError::timed_out)) &&
                                 (net::is_retryable(
-                                     net::io_error::connection_refused))      &&
-                                (net::is_retryable(net::io_error::interrupted)),
+                                     net::DIoError::connection_refused))      &&
+                                (net::is_retryable(net::DIoError::interrupted)),
                                 "transient failures retry") && result;
     result = D_TESTS_NET_CHECK( (!net::is_retryable(
-                                     net::io_error::invalid_argument))    &&
-                                (!net::is_retryable(net::io_error::none)) &&
+                                     net::DIoError::invalid_argument))    &&
+                                (!net::is_retryable(net::DIoError::none)) &&
                                 (!net::is_retryable(
-                                     net::io_error::access_denied)),
+                                     net::DIoError::access_denied)),
                                 "permanent failures do not") && result;
 
     return result;
@@ -123,71 +123,71 @@ tests_client_retry
 bool
 tests_client_retry()
 {
-    const net::endpoint      where("127.0.0.1",
-                                   1u);
-    const net::retry_policy  three(3u,
+    const net::DEndpoint      where("127.0.0.1",
+                                    1u);
+    const net::DRetryPolicy  three(3u,
                                    10,
                                    2.0,
                                    20);
-    internal::scripted       flaky(2u,
-                                   net::io_error::connection_refused);
-    internal::scripted       hopeless(5u,
-                                      net::io_error::invalid_argument);
-    internal::scripted       stubborn(9u,
-                                      net::io_error::timed_out);
-    internal::scripted       once(9u,
-                                  net::io_error::timed_out);
-    net::open_result         first;
-    net::open_result         second;
-    net::open_result         third;
-    net::open_result         fourth;
+    internal::DScripted       flaky(2u,
+                                    net::DIoError::connection_refused);
+    internal::DScripted       hopeless(5u,
+                                       net::DIoError::invalid_argument);
+    internal::DScripted       stubborn(9u,
+                                       net::DIoError::timed_out);
+    internal::DScripted       once(9u,
+                                   net::DIoError::timed_out);
+    net::DOpenResult         first;
+    net::DOpenResult         second;
+    net::DOpenResult         third;
+    net::DOpenResult         fourth;
     bool                     result = true;
 
-    const net::io_error::value recovered =
+    const net::DIoError::value recovered =
         net::connect_with_retry(flaky,
                                 where,
                                 first,
                                 three);
-    const net::io_error::value refused   =
+    const net::DIoError::value refused   =
         net::connect_with_retry(hopeless,
                                 where,
                                 second,
                                 three);
-    const net::io_error::value exhausted =
+    const net::DIoError::value exhausted =
         net::connect_with_retry(stubborn,
                                 where,
                                 third,
                                 three);
-    const net::io_error::value single    =
+    const net::DIoError::value single    =
         net::connect_with_retry(once,
                                 where,
                                 fourth,
-                                net::retry_policy(0u,
+                                net::DRetryPolicy(0u,
                                                   10,
                                                   2.0,
                                                   0));
 
-    result = D_TESTS_NET_CHECK( (recovered == net::io_error::none) &&
+    result = D_TESTS_NET_CHECK( (recovered == net::DIoError::none) &&
                                 (first.ok())                       &&
                                 (flaky.calls == 3u),
                                 "two transient failures, then a connection") &&
              result;
-    result = D_TESTS_NET_CHECK( (refused == net::io_error::invalid_argument) &&
+    result = D_TESTS_NET_CHECK( (refused == net::DIoError::invalid_argument) &&
                                 (hopeless.calls == 1u)                       &&
                                 (!second.ok()),
                                 "a permanent failure stops at once") && result;
-    result = D_TESTS_NET_CHECK( (exhausted == net::io_error::timed_out) &&
+    result = D_TESTS_NET_CHECK( (exhausted == net::DIoError::timed_out) &&
                                 (stubborn.calls == 3u)                  &&
-                                (third.error == net::io_error::timed_out),
+                                (third.error == net::DIoError::timed_out),
                                 "max_attempts bounds the tries") && result;
-    result = D_TESTS_NET_CHECK( (single == net::io_error::timed_out) &&
+    result = D_TESTS_NET_CHECK( (single == net::DIoError::timed_out) &&
                                 (once.calls == 1u),
                                 "zero attempts means one") && result;
 
 #if (D_MOVE_ENABLED == 1)
-    internal::scripted     later(1u,
-                                 net::io_error::connection_reset);
-    const net::open_result value = net::connect_with_retry(later,
+    internal::DScripted     later(1u,
+                                  net::DIoError::connection_reset);
+    const net::DOpenResult value = net::connect_with_retry(later,
                                                            where,
                                                            three);
 
@@ -202,36 +202,36 @@ tests_client_retry()
 /*
 tests_client_facade
   Tests the following:
-  - a client over tcp_connector reaches a loopback acceptor by host and port
+  - a client over DTcpConnector reaches a loopback acceptor by host and port
   - its retry policy is set and read back, and its backend reachable
 */
 bool
 tests_client_facade()
 {
-    net::tcp_acceptor                acceptor;
-    net::client<net::tcp_connector>  client;
-    net::open_result                 opened;
-    net::open_result                 accepted;
+    net::DTcpAcceptor                acceptor;
+    net::DClient<net::DTcpConnector> client;
+    net::DOpenResult                 opened;
+    net::DOpenResult                 accepted;
     bool                             result = true;
 
-    const bool bound = (acceptor.bind(net::endpoint("127.0.0.1",
-                                                    0u)) ==
-                        net::io_error::none);
+    const bool bound = (acceptor.bind(net::DEndpoint("127.0.0.1",
+                                                     0u)) ==
+                        net::DIoError::none);
 
-    client.set_retry(net::retry_policy(2u,
+    client.set_retry(net::DRetryPolicy(2u,
                                        10,
                                        2.0,
                                        0));
     client.backend().options().no_delay = true;
 
-    const net::io_error::value reached =
+    const net::DIoError::value reached =
         client.connect("127.0.0.1",
                        acceptor.local_endpoint().port,
                        opened);
 
     (void)acceptor.accept(accepted);
     result = D_TESTS_NET_CHECK( (bound)                          &&
-                                (reached == net::io_error::none) &&
+                                (reached == net::DIoError::none) &&
                                 (opened.ok())                    &&
                                 (accepted.ok()),
                                 "the facade connects by host and port") &&
@@ -243,8 +243,8 @@ tests_client_facade()
              result;
 
 #if (D_MOVE_ENABLED == 1)
-    net::open_result by_value = client.connect(acceptor.local_endpoint());
-    net::open_result taken;
+    net::DOpenResult by_value = client.connect(acceptor.local_endpoint());
+    net::DOpenResult taken;
 
     (void)acceptor.accept(taken);
     result = D_TESTS_NET_CHECK( (by_value.ok()) &&

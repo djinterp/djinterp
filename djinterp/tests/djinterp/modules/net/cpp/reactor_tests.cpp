@@ -2,7 +2,7 @@
 * djinterp [cpp][net]                                          reactor_tests.cpp
 *
 * Tests of net/reactor.hpp.
-*   The reactor dispatches over a pipe; then an event_server echoes on a
+*   The reactor dispatches over a pipe; then a DEventServer echoes on a
 * loopback port, its loop on a thread of dmutex.h's, while blocking clients of
 * tcp.hpp's talk to it: a short exchange, a megabyte that must queue behind a
 * full socket, and a goodbye the server answers before it closes. The suite
@@ -44,15 +44,15 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    // remover
+    // DRemover
     //   struct: a reactor callback that counts its calls, records the mask,
     // and removes its own descriptor - a removal the reactor must defer.
-    struct remover
+    struct DRemover
     {
-        remover(
-            net::reactor*           _reactor,
+        DRemover(
+            net::DReactor*          _reactor,
             int*                    _calls,
-            net::event_mask::value* _seen
+            net::DEventMask::value* _seen
         )
             : owner(_reactor),
               calls(_calls),
@@ -61,7 +61,7 @@ NS_INTERNAL
 
         void operator()(
             int                    _fd,
-            net::event_mask::value _ready
+            net::DEventMask::value _ready
         ) const
         {
             *calls += 1;
@@ -71,17 +71,17 @@ NS_INTERNAL
             return;
         }
 
-        net::reactor*           owner;
+        net::DReactor*          owner;
         int*                    calls;
-        net::event_mask::value* seen;
+        net::DEventMask::value* seen;
     };
 
-    // echo_counts
+    // DEchoCounts
     //   struct: what the echo server's callbacks counted: connections, closes,
     // and the bytes received.
-    struct echo_counts
+    struct DEchoCounts
     {
-        echo_counts()
+        DEchoCounts()
             : connects(0),
               closes(0),
               received(0u)
@@ -92,12 +92,12 @@ NS_INTERNAL
         std::size_t received;
     };
 
-    // on_connect
+    // DOnConnect
     //   struct: the echo server's on_connect: counts the connection.
-    struct on_connect
+    struct DOnConnect
     {
         void operator()(
-            net::event_connection& _connection
+            net::DEventConnection& _connection
         ) const
         {
             (void)_connection;
@@ -106,18 +106,18 @@ NS_INTERNAL
             return;
         }
 
-        echo_counts* tallied;
+        DEchoCounts* tallied;
     };
 
-    // on_data
+    // DOnData
     //   struct: the echo server's on_data: counts the bytes and sends them
     // straight back; "bye" is answered with "farewell", and the connection
     // closes.
-    struct on_data
+    struct DOnData
     {
         void operator()(
-            net::event_connection& _connection,
-            const net::byte*       _data,
+            net::DEventConnection& _connection,
+            const net::DByte*       _data,
             std::size_t            _size
         ) const
         {
@@ -141,15 +141,15 @@ NS_INTERNAL
             return;
         }
 
-        echo_counts* tallied;
+        DEchoCounts* tallied;
     };
 
-    // on_close
+    // DOnClose
     //   struct: the echo server's on_close: counts the close.
-    struct on_close
+    struct DOnClose
     {
         void operator()(
-            net::event_connection& _connection
+            net::DEventConnection& _connection
         ) const
         {
             (void)_connection;
@@ -158,24 +158,24 @@ NS_INTERNAL
             return;
         }
 
-        echo_counts* tallied;
+        DEchoCounts* tallied;
     };
 
-    // running
-    //   struct: an event_server and its loop's thread.
-    struct running
+    // DRunning
+    //   struct: a DEventServer and its loop's thread.
+    struct DRunning
     {
-        running()
+        DRunning()
             : server(),
               tallied(),
-              outcome(net::io_error::unknown),
+              outcome(net::DIoError::unknown),
               thread(),
               started(false)
         {}
 
-        net::event_server    server;
-        echo_counts          tallied;
-        net::io_error::value outcome;
+        net::DEventServer    server;
+        DEchoCounts          tallied;
+        net::DIoError::value outcome;
         dj_thread_t           thread;
         bool                 started;
     };
@@ -190,11 +190,12 @@ NS_INTERNAL
         void* _running
     )
     {
-        running* const                   work = static_cast<running*>(_running);
-        net::event_server::callbacks     calls;
-        const on_connect                 connected = { &work->tallied };
-        const on_data                    data      = { &work->tallied };
-        const on_close                   closed    = { &work->tallied };
+        DRunning* const               work      =
+            static_cast<DRunning*>(_running);
+        net::DEventServer::DCallbacks calls;
+        const DOnConnect              connected = { &work->tallied };
+        const DOnData                 data      = { &work->tallied };
+        const DOnClose                closed    = { &work->tallied };
 
         calls.on_connect = connected;
         calls.on_data    = data;
@@ -234,20 +235,20 @@ tests_reactor_mask
 bool
 tests_reactor_mask()
 {
-    net::event_mask::value mask   = net::event_mask::readable;
+    net::DEventMask::value mask   = net::DEventMask::readable;
     bool                   result = true;
 
-    mask |= net::event_mask::hangup;
+    mask |= net::DEventMask::hangup;
     result = D_TESTS_NET_CHECK( (net::has_event(mask,
-                                                net::event_mask::readable))  &&
+                                                net::DEventMask::readable))  &&
                                 (net::has_event(mask,
-                                                net::event_mask::hangup))    &&
+                                                net::DEventMask::hangup))    &&
                                 (!net::has_event(mask,
-                                                 net::event_mask::writable)) &&
+                                                 net::DEventMask::writable)) &&
                                 (net::any_event(mask))                       &&
-                                (!net::any_event(net::event_mask::none))     &&
-                                ((mask & net::event_mask::readable) ==
-                                 net::event_mask::readable),
+                                (!net::any_event(net::DEventMask::none))     &&
+                                ((mask & net::DEventMask::readable) ==
+                                 net::DEventMask::readable),
                                 "masks combine and test") && result;
 
     return result;
@@ -264,27 +265,27 @@ tests_reactor_dispatch
 bool
 tests_reactor_dispatch()
 {
-    net::reactor           loop;
+    net::DReactor          loop;
     int                    ends[2] = { -1, -1 };
     int                    calls   = 0;
-    net::event_mask::value seen    = net::event_mask::none;
+    net::DEventMask::value seen    = net::DEventMask::none;
     bool                   result  = true;
 
     const bool piped = (::pipe(ends) == 0);
     const bool added =
         ( (piped) &&
           (loop.add(ends[0],
-                    net::event_mask::readable,
-                    net::reactor::callback(internal::remover(&loop,
-                                                             &calls,
-                                                             &seen))) ==
-           net::io_error::none) );
+                    net::DEventMask::readable,
+                    net::DReactor::callback(internal::DRemover(&loop,
+                                                               &calls,
+                                                               &seen))) ==
+           net::DIoError::none) );
     const ssize_t written = (piped) ? ::write(ends[1],
                                               "x",
                                               1u)
                                     : -1;
-    const bool    first   = (loop.run_once(1000) == net::io_error::none);
-    const bool    quiet   = (loop.run_once(20) == net::io_error::none);
+    const bool    first   = (loop.run_once(1000) == net::DIoError::none);
+    const bool    quiet   = (loop.run_once(20) == net::DIoError::none);
 
     result = D_TESTS_NET_CHECK( (loop.is_valid()) &&
                                 (added)           &&
@@ -292,7 +293,7 @@ tests_reactor_dispatch()
                                 (first)           &&
                                 (calls == 1)      &&
                                 (net::has_event(seen,
-                                                net::event_mask::readable)),
+                                                net::DEventMask::readable)),
                                 "a ready descriptor's callback runs") && result;
     result = D_TESTS_NET_CHECK( (quiet)      &&
                                 (calls == 1) &&
@@ -300,10 +301,10 @@ tests_reactor_dispatch()
                                 "removing itself took effect after dispatch") &&
              result;
     result = D_TESTS_NET_CHECK( (loop.modify(ends[0],
-                                             net::event_mask::writable) ==
-                                 net::io_error::invalid_argument) &&
+                                             net::DEventMask::writable) ==
+                                 net::DIoError::invalid_argument) &&
                                 (loop.remove(ends[0]) ==
-                                 net::io_error::invalid_argument),
+                                 net::DIoError::invalid_argument),
                                 "unknown descriptors are refused") && result;
 
     // the pipe's ends, if made
@@ -319,7 +320,7 @@ tests_reactor_dispatch()
 /*
 tests_reactor_echo
   Tests the following:
-  - an event_server echoes a short message back
+  - a DEventServer echoes a short message back
   - a megabyte, more than a socket holds, queues and still comes back whole
   - "bye" is answered with "farewell" before the server closes; the
     client then sees the end of the stream
@@ -328,39 +329,39 @@ tests_reactor_echo
 bool
 tests_reactor_echo()
 {
-    internal::running  live;
-    net::tcp_connector connector;
+    internal::DRunning live;
+    net::DTcpConnector connector;
     bool               result = true;
 
-    const bool bound = (live.server.bind(net::endpoint("127.0.0.1",
-                                                       0u)) ==
-                        net::io_error::none);
+    const bool bound = (live.server.bind(net::DEndpoint("127.0.0.1",
+                                                        0u)) ==
+                        net::DIoError::none);
 
     live.started = ( (bound) &&
                      (::d_thread_create(&live.thread,
                                         &internal::run_main,
                                         &live) == 0) );
 
-    const net::endpoint where = live.server.local_endpoint();
-    net::open_result    first;
+    const net::DEndpoint where = live.server.local_endpoint();
+    net::DOpenResult     first;
     std::string         reply(4u,
                               '\0');
 
     const bool short_ok =
         ( (live.started)                                           &&
           (connector.connect(where,
-                             first) == net::io_error::none)        &&
+                             first) == net::DIoError::none)        &&
           (net::write_all(*first,
                           "ping",
-                          4u) == net::io_error::none)              &&
+                          4u) == net::DIoError::none)              &&
           (net::read_exactly(*first,
                              &reply[0],
-                             reply.size()) == net::io_error::none) &&
+                             reply.size()) == net::DIoError::none) &&
           (reply == "ping") );
 
     first.reset();
 
-    net::open_result  bulk;
+    net::DOpenResult  bulk;
     const std::size_t size = 1024u * 1024u;
     std::string       sent(size,
                            'q');
@@ -376,18 +377,18 @@ tests_reactor_echo()
     const bool bulk_ok =
         ( (live.started)                                          &&
           (connector.connect(where,
-                             bulk) == net::io_error::none)        &&
+                             bulk) == net::DIoError::none)        &&
           (net::write_all(*bulk,
                           sent.data(),
-                          sent.size()) == net::io_error::none)    &&
+                          sent.size()) == net::DIoError::none)    &&
           (net::read_exactly(*bulk,
                              &back[0],
-                             back.size()) == net::io_error::none) &&
+                             back.size()) == net::DIoError::none) &&
           (back == sent) );
 
     bulk.reset();
 
-    net::open_result last;
+    net::DOpenResult last;
     std::string      farewell(8u,
                               '\0');
     char             after = 0;
@@ -395,19 +396,19 @@ tests_reactor_echo()
     const bool bye_ok =
         ( (live.started)                                              &&
           (connector.connect(where,
-                             last) == net::io_error::none)            &&
+                             last) == net::DIoError::none)            &&
           (net::write_all(*last,
                           "bye",
-                          3u) == net::io_error::none)                 &&
+                          3u) == net::DIoError::none)                 &&
           (net::read_exactly(*last,
                              &farewell[0],
-                             farewell.size()) == net::io_error::none) &&
+                             farewell.size()) == net::DIoError::none) &&
           (farewell == "farewell") );
-    const net::io_result end =
+    const net::DIoResult end =
         (bye_ok) ? last->read(&after,
                               1u)
-                 : net::io_result(0u,
-                                  net::io_error::unknown);
+                 : net::DIoResult(0u,
+                                  net::DIoError::unknown);
 
     last.reset();
 
@@ -433,13 +434,13 @@ tests_reactor_echo()
                                "a megabyte queues and comes back whole") &&
              result;
     result = D_TESTS_NET_CHECK( (bye_ok)                           &&
-                                (end.error == net::io_error::none) &&
+                                (end.error == net::DIoError::none) &&
                                 (end.count == 0u),
                                 "a goodbye is answered before the close") &&
              result;
     result = D_TESTS_NET_CHECK( (live.tallied.connects == 3)          &&
                                 (live.tallied.closes == 3)            &&
-                                (live.outcome == net::io_error::none) &&
+                                (live.outcome == net::DIoError::none) &&
                                 (live.server.connection_count() == 0u),
                                 "three connects, three closes, a clean "
                                 "stop") && result;

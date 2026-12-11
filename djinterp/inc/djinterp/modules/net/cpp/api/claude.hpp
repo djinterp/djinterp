@@ -9,7 +9,7 @@
 *   0.  endpoint / header / model constants
 *   I.   minimal JSON writer + string reader (internal; we own the request
 *        JSON entirely, and read only the few response fields we expose)
-*   II.  role_type + message, message_request (+ to_json), message_response
+*   II.  DRoleType + message, DMessageRequest (+ to_json), DMessageResponse
 *   III. server-sent-events parser (streaming)
 *   IV.  client + quick_message convenience
 *
@@ -26,17 +26,17 @@
 *   Requires:  curl/curl.hpp (and therefore libcurl) and http.hpp, whose
 *              header helpers link http/http.c and the codec's sources;
 *              C++98 and later. The SSE callback is a re_std::function, the
-*              JSON writer's integers are long, and role_type is scoped in a
-*              struct (decision 3.4): role_type::value.
+*              JSON writer's integers are long, and DRoleType is scoped in a
+*              struct (decision 3.4): DRoleType::value.
 *
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/api/claude.hpp"
-*     net::vendor::claude::client c(api_key);
-*     net::vendor::claude::message_request req;
+*     net::vendor::claude::DClient c(api_key);
+*     net::vendor::claude::DMessageRequest req;
 *     req.model = net::vendor::claude::default_model;
 *     req.add_user("Hello");
-*     net::vendor::claude::message_response r = c.send(req);
+*     net::vendor::claude::DMessageResponse r = c.send(req);
 *     if (r.ok())
 *         text = r.text();
 *   stream() delivers server-sent events as they arrive; quick_message sends one
@@ -46,7 +46,7 @@
 * -------
 *   Each request's fields: model, messages, system, max_tokens, temperature,
 * top_p, top_k, stop_sequences and stream. Each client's base URL and API
-* version, set_beta, add_header, and options(), the curl::options of its
+* version, set_beta, add_header, and options(), the curl::DOptions of its
 * transfers.
 *
 * CONFIGURATION
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include "../../c/net_common.h"        // d_net_ascii_is_space
 #include "../../c/codec/codec_hex.h"   // d_net_hex_digit, d_net_hex_value
 #include "../../c/codec/codec_line.h"  // d_net_line_find
-#include "../curl/curl.hpp"  // curl::perform, perform_stream, body_sink
+#include "../curl/curl.hpp"  // curl::perform, perform_stream, DBodySink
 // re_std
 #include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
@@ -204,14 +204,14 @@ NS_INTERNAL
         return;
     }
 
-    // json_writer
+    // DJsonWriter
     //   class: a tiny streaming JSON builder that tracks structural state so
     // callers need not manage commas. Values are emitted with value_* methods;
     // objects/arrays are bracketed with the begin_/end_ pairs.
-    class json_writer
+    class DJsonWriter
     {
     public:
-        json_writer()
+        DJsonWriter()
             : m_out(),
               m_need_comma(false)
         {}
@@ -729,11 +729,11 @@ NS_END  // internal
 // 2.  MESSAGES: ROLE, MESSAGE, REQUEST, RESPONSE
 //==============================================================================
 
-// role_type
+// DRoleType
 //   enum: the author of a message in a conversation. (The type is named
-// role_type so that message may carry a natural `role` member without the name
+// DRoleType so that message may carry a natural `role` member without the name
 // colliding with the type inside class scope.)
-struct role_type
+struct DRoleType
 {
     enum value
     {
@@ -742,39 +742,39 @@ struct role_type
     };
 };
 
-// to_string(role_type)
+// to_string(DRoleType)
 //   function: the API token for a role ("user" / "assistant").
 D_NODISCARD
 inline
 const char*
 to_string(
-    role_type::value _role
+    DRoleType::value _role
 )
 {
     switch (_role)
     {
-        case role_type::user:      return "user";
-        case role_type::assistant: return "assistant";
+        case DRoleType::user:      return "user";
+        case DRoleType::assistant: return "assistant";
     }
 
     return "user";
 }
 
-// message
+// DMessage
 //   struct: one conversational turn - a role plus its text content. Content is
 // serialized as a JSON string (the API's shorthand for a single text block).
-struct message
+struct DMessage
 {
-    role_type::value role;
+    DRoleType::value role;
     std::string      content;
 
-    message()
-        : role(role_type::user),
+    DMessage()
+        : role(DRoleType::user),
           content()
     {}
 
-    message(
-        role_type::value   _role,
+    DMessage(
+        DRoleType::value   _role,
         const std::string& _content
     )
         : role(_role),
@@ -786,37 +786,37 @@ struct message
 //   function: constructs a user-authored message.
 D_NODISCARD
 inline
-message
+DMessage
 user_message(
     const std::string& _content
 )
 {
-    return message(role_type::user,
-                   _content);
+    return DMessage(DRoleType::user,
+                    _content);
 }
 
 // assistant_message
 //   function: constructs an assistant-authored message.
 D_NODISCARD
 inline
-message
+DMessage
 assistant_message(
     const std::string& _content
 )
 {
-    return message(role_type::assistant,
-                   _content);
+    return DMessage(DRoleType::assistant,
+                    _content);
 }
 
-// message_request
+// DMessageRequest
 //   struct: the parameters of a Messages API call. `model`, `max_tokens`, and
 // at least one message are required; the remaining fields are omitted from the
 // serialized body when left at their unset sentinels (negative numbers / empty
 // containers).
-struct message_request
+struct DMessageRequest
 {
     std::string              model;
-    std::vector<message>     messages;
+    std::vector<DMessage>    messages;
     std::string              system;          // omitted when empty
     int                      max_tokens;
     double                   temperature;     // omitted when < 0
@@ -825,7 +825,7 @@ struct message_request
     std::vector<std::string> stop_sequences;  // omitted when empty
     bool                     stream;
 
-    message_request()
+    DMessageRequest()
         : model(default_model),
           messages(),
           system(),
@@ -839,32 +839,32 @@ struct message_request
 
     // add_message
     //   function: appends a message; returns *this for chaining.
-    message_request& add_message(
-        role_type::value   _role,
+    DMessageRequest& add_message(
+        DRoleType::value   _role,
         const std::string& _content
     )
     {
-        messages.push_back(message(_role,
-                                   _content));
+        messages.push_back(DMessage(_role,
+                                    _content));
 
         return *this;
     }
 
     // add_user / add_assistant
     //   function: append a user / assistant turn; return *this for chaining.
-    message_request& add_user(
+    DMessageRequest& add_user(
         const std::string& _content
     )
     {
-        return add_message(role_type::user,
+        return add_message(DRoleType::user,
                            _content);
     }
 
-    message_request& add_assistant(
+    DMessageRequest& add_assistant(
         const std::string& _content
     )
     {
-        return add_message(role_type::assistant,
+        return add_message(DRoleType::assistant,
                            _content);
     }
 
@@ -874,7 +874,7 @@ struct message_request
     D_NODISCARD
     std::string to_json() const
     {
-        internal::json_writer w;
+        internal::DJsonWriter w;
 
         w.begin_object();
 
@@ -911,7 +911,7 @@ private:
     // write_messages
     //   function: the conversation, as to_json's "messages" array.
     void write_messages(
-        internal::json_writer& _writer
+        internal::DJsonWriter& _writer
     ) const
     {
         _writer.key("messages");
@@ -937,7 +937,7 @@ private:
     //   function: the optional sampling controls and stop sequences, each
     // only when it is set.
     void write_sampling(
-        internal::json_writer& _writer
+        internal::DJsonWriter& _writer
     ) const
     {
         // optional sampling controls
@@ -977,14 +977,14 @@ private:
     }
 };
 
-// message_response
+// DMessageResponse
 //   struct: the outcome of a Messages API call. It carries the neutral HTTP
 // response (status, headers, raw JSON body, transport error) and exposes
 // targeted accessors for the fields callers most often need. The complete
 // body is always available via raw() for full JSON parsing.
-struct message_response
+struct DMessageResponse
 {
-    response http;
+    DResponse http;
 
     // ok
     //   function: whether the call both completed transport-cleanly and
@@ -992,7 +992,7 @@ struct message_response
     D_NODISCARD
     bool ok() const
     {
-        return ( (http.error == transport_error::none) &&
+        return ( (http.error == DTransportError::none) &&
                  (http.ok()) );
     }
 
@@ -1007,7 +1007,7 @@ struct message_response
     // transport
     //   function: the library-neutral transport error (none on success).
     D_NODISCARD
-    transport_error::value transport() const
+    DTransportError::value transport() const
     {
         return http.error;
     }
@@ -1090,13 +1090,13 @@ struct message_response
 // 3.  SERVER-SENT-EVENTS PARSER
 //==============================================================================
 
-// sse_parser
+// DSseParser
 //   class: an incremental parser for the text/event-stream framing the
 // streaming Messages API emits. Bytes are handed in via feed() as they arrive;
 // each completed event (terminated by a blank line) invokes the callback with
 // the event name and the accumulated data payload. The callback returns false
-// to request that streaming stop (surfaced as transport_error::canceled).
-class sse_parser
+// to request that streaming stop (surfaced as DTransportError::canceled).
+class DSseParser
 {
 public:
     // event_fn
@@ -1105,7 +1105,7 @@ public:
                                   const std::string&)> event_fn;
 
     explicit
-    sse_parser(
+    DSseParser(
         event_fn _on_event
     )
         : m_on_event(_on_event),
@@ -1289,16 +1289,16 @@ private:
 // 4.  CLIENT + CONVENIENCE
 //==============================================================================
 
-// client
+// DClient
 //   class: a configured entry point to the Messages API. Holds the API key and
 // endpoint/version settings plus the transport options, and turns a
-// message_request into an HTTP exchange (buffered via send(), or streamed via
+// DMessageRequest into an HTTP exchange (buffered via send(), or streamed via
 // stream()).
-class client
+class DClient
 {
 public:
     explicit
-    client(
+    DClient(
         const std::string& _api_key,
         const std::string& _base_url = api_base_url,
         const std::string& _version  = default_version
@@ -1314,7 +1314,7 @@ public:
     // set_beta
     //   function: sets the anthropic-beta header value (empty to clear).
     // Returns *this for chaining.
-    client& set_beta(
+    DClient& set_beta(
         const std::string& _beta
     )
     {
@@ -1326,7 +1326,7 @@ public:
     // add_header
     //   function: adds/overrides a default request header applied to every
     // call. Returns *this for chaining.
-    client& add_header(
+    DClient& add_header(
         const std::string& _name,
         const std::string& _value
     )
@@ -1342,7 +1342,7 @@ public:
     //   function: mutable access to the transport options (timeouts, TLS
     // verification, verbosity, ...).
     D_NODISCARD
-    curl::options& options()
+    curl::DOptions& options()
     {
         return m_options;
     }
@@ -1350,22 +1350,23 @@ public:
     // options (const)
     //   function: read-only access to the transport options.
     D_NODISCARD
-    const curl::options& options() const
+    const curl::DOptions& options() const
     {
         return m_options;
     }
 
     // build_request
-    //   function: assembles the neutral net::request (URL, auth/version/content
-    // headers, any defaults, and the serialized body) for a message_request.
+    //   function: assembles the neutral net::DRequest (URL,
+    // auth/version/content headers, any defaults, and the serialized body) for
+    // a DMessageRequest.
     D_NODISCARD
-    request build_request(
-        const message_request& _request
+    DRequest build_request(
+        const DMessageRequest& _request
     ) const
     {
-        request req;
+        DRequest req;
 
-        req.method = net::http_method::post;
+        req.method = net::DHttpMethod::post;
         req.url    = m_base_url + messages_path;
 
         req.set_header(header_api_key,
@@ -1399,13 +1400,13 @@ public:
     //   function: performs a buffered (non-streaming) Messages call and returns
     // the wrapped response.
     D_NODISCARD
-    message_response send(
-        const message_request& _request
+    DMessageResponse send(
+        const DMessageRequest& _request
     ) const
     {
-        message_response out;
+        DMessageResponse out;
 
-        const request req = build_request(_request);
+        const DRequest req = build_request(_request);
         out.http = curl::perform(req,
                                  m_options);
 
@@ -1421,26 +1422,26 @@ public:
      * @param[in]  _on_event  takes each event; returns false to stop early.
      * @param[out] _meta      the response's status and headers; the body goes
      *                        to `_on_event`, and is not kept.
-     * @return transport_error::none, or the transport's error.
+     * @return DTransportError::none, or the transport's error.
      */
     D_NODISCARD
-    transport_error::value stream(
-        const message_request&      _request,
-        const sse_parser::event_fn& _on_event,
-        message_response&           _meta
+    DTransportError::value stream(
+        const DMessageRequest&      _request,
+        const DSseParser::event_fn& _on_event,
+        DMessageResponse&           _meta
     ) const
     {
-        message_request streamed = _request;
+        DMessageRequest streamed = _request;
         streamed.stream = true;
 
-        const request req = build_request(streamed);
+        const DRequest req = build_request(streamed);
 
-        sse_parser parser(_on_event);
+        DSseParser parser(_on_event);
 
         // bridge libcurl body chunks into the SSE parser
-        const curl::body_sink sink = sse_feeder(&parser);
+        const curl::DBodySink sink = DSseFeeder(&parser);
 
-        const transport_error::value err =
+        const DTransportError::value err =
             curl::perform_stream(req,
                                  sink,
                                  _meta.http,
@@ -1452,13 +1453,13 @@ public:
     }
 
 private:
-    // sse_feeder
+    // DSseFeeder
     //   struct: stream()'s sink: hands each body chunk to the SSE parser.
-    struct sse_feeder
+    struct DSseFeeder
     {
         explicit
-        sse_feeder(
-            sse_parser* _parser
+        DSseFeeder(
+            DSseParser* _parser
         )
             : parser(_parser)
         {}
@@ -1472,15 +1473,15 @@ private:
                                 _length);
         }
 
-        sse_parser* parser;
+        DSseParser* parser;
     };
 
-    std::string     m_api_key;
-    std::string     m_base_url;
-    std::string     m_version;
-    std::string     m_beta;
-    curl::options   m_options;
-    header_list     m_extra_headers;
+    std::string    m_api_key;
+    std::string    m_base_url;
+    std::string    m_version;
+    std::string    m_beta;
+    curl::DOptions m_options;
+    DHeaderList    m_extra_headers;
 };
 
 // quick_message
@@ -1488,7 +1489,7 @@ private:
 // client and return the response. `_model` defaults to default_model.
 D_NODISCARD
 inline
-message_response
+DMessageResponse
 quick_message(
     const std::string& _api_key,
     const std::string& _prompt,
@@ -1496,9 +1497,9 @@ quick_message(
     int                _max_tokens = 1024
 )
 {
-    client c(_api_key);
+    DClient c(_api_key);
 
-    message_request req;
+    DMessageRequest req;
     req.model      = _model;
     req.max_tokens = _max_tokens;
     req.add_user(_prompt);

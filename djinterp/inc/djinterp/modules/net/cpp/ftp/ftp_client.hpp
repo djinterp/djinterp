@@ -4,14 +4,14 @@
 * The C++ interface to the FTP client.
 *   A zero-cost view of ftp_client.h: `client` holds a dj_ftp_client, and each
 * member forwards to one C function, inline. The members live in
-* internal::client_base, over whatever client a class holds, so FTPS's
+* internal::DClientBase, over whatever client a class holds, so FTPS's
 * client (ftps.hpp) shares them. Callbacks are templates, so any
 * functor - or, from C++11, any lambda - serves as a sink or a source with
 * no virtual call and no allocation.
 *   C++98 is the floor; C++11 only adds: copying is deleted rather than hidden,
 * the members are noexcept, and lambdas serve as callbacks. The enumerations
-* are scoped in structs at every level (decision 3.4), so ftp::error::timed_out
-* names a value whose type is ftp::error::value, the same at every level.
+* are scoped in structs at every level (decision 3.4), so ftp::DError::timed_out
+* names a value whose type is ftp::DError::value, the same at every level.
 *   Errors are values, never exceptions, so the interface works under
 * -fno-exceptions. A callback must not throw: the C client beneath it cannot
 * unwind, so the trampolines are declared not to throw, and a throw from a
@@ -24,24 +24,23 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/ftp/ftp_client.hpp"
-*     ftp::options o;
+*     ftp::DOptions o;
 *     o.user("anna").password(secret);
-*     ftp::client c(o);
+*     ftp::DClient c(o);
 *     std::string text;
-*     ftp::string_sink sink(text);
-*     if (c.connect("ftp.example.com") == ftp::error::none &&
-*         c.login() == ftp::error::none)
-*         c.retrieve("/pub/file", sink);
+*     if (c.connect("ftp.example.com") == ftp::DError::none &&
+*         c.login() == ftp::DError::none)
+*         c.retrieve("/pub/file", text);
 *     c.quit();
 *   The client closes when destroyed. Any functor, or from C++11 any lambda,
 * serves as a sink or source.
 *
 * OPTIONS
 * -------
-*   Each client's ftp::options, whose setters chain: user, password and account,
-* security and require_security, protection and clear_control, data_mode and
-* ignore_pasv_address, verify_peer and verify_host, use_utf8, and the three
-* timeouts.
+*   Each client's ftp::DOptions, whose setters chain: user, password and
+* account, security and require_security, protection and clear_control,
+* data_mode and ignore_pasv_address, verify_peer and verify_host, use_utf8, and
+* the three timeouts.
 *
 * CONFIGURATION
 * -------------
@@ -62,30 +61,30 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Errors
-         1.  error
+         1.  DError
          2.  Conversions
     2.  Security
-         1.  security
-         2.  protection
+         1.  DSecurity
+         2.  DProtection
          3.  Conversions
     3.  Data connections
-         1.  data_mode
+         1.  DDataMode
          2.  Conversions
 2.  OPTIONS
     -------
     1.  Builder
-         1.  options
+         1.  DOptions
 3.  CLIENT
     ------
     1.  Callbacks
-         1.  internal::string_sink
-         2.  internal::string_source
+         1.  internal::DStringSink
+         2.  internal::DStringSource
          3.  internal::context_of
          4.  internal::sink_call
          5.  internal::source_call
     2.  Sessions
-         1.  internal::client_base
-         2.  client
+         1.  internal::DClientBase
+         2.  DClient
 */
 
 #ifndef DJINTERP_NET_FTP_CLIENT_HPP
@@ -97,7 +96,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../net_common.hpp"             // io_error; dj_net_error, through it
+#include "../net_common.hpp"             // DIoError; dj_net_error, through it
 #include "../../c/ftp/ftp_client.h"      // the C client
 #include "../../c/ftp/ftp_command.h"     // dj_ftp_command
 #include "../../c/ftp/ftp_common.h"      // dj_ftp_error, d_ftp_error_string
@@ -137,10 +136,10 @@ namespace ftp
 // 1.1    Errors
 //------------------------------------------------------------------------------
 // 1.1.1
-// error
+// DError
 //   enum: why an operation failed; `none` is success. The values are
 // dj_ftp_error's, whose documentation in ftp_common.h describes each.
-struct error
+struct DError
 {
     enum value
     {
@@ -180,39 +179,39 @@ struct error
 // 1.1.2
 // Conversions
 //   to_c and from_c cross to and from dj_ftp_error; error_string describes
-// an error in a short static English phrase; to_net gives the io_error it
+// an error in a short static English phrase; to_net gives the DIoError it
 // maps to, by the rules net.h gives with dj_net_error.
 inline
 ::dj_ftp_error
 to_c(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_ftp_error>(static_cast<int>(_error));
 }
 
 inline
-error::value
+DError::value
 from_c(
     ::dj_ftp_error _error
 ) D_NOEXCEPT
 {
-    return static_cast<error::value>(_error);
+    return static_cast<DError::value>(_error);
 }
 
 inline
 const char*
 error_string(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return ::d_ftp_error_string(to_c(_error));
 }
 
 inline
-io_error::value
+DIoError::value
 to_net(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return net::from_c(::d_ftp_error_to_net(to_c(_error)));
@@ -221,10 +220,10 @@ to_net(
 // 1.2    Security
 //------------------------------------------------------------------------------
 // 1.2.1
-// security
+// DSecurity
 //   enum: TLS on the control connection: none, explicit (AUTH TLS after the
 // greeting), or implicit (from the first byte, port 990 by default).
-struct security
+struct DSecurity
 {
     enum value
     {
@@ -235,11 +234,11 @@ struct security
 };
 
 // 1.2.2
-// protection
+// DProtection
 //   enum: the PROT level asked for data connections under TLS. Only clear
 // and private_ mean anything to TLS (RFC 4217 section 9); `private` being a
 // keyword, the last takes a trailing underscore.
-struct protection
+struct DProtection
 {
     enum value
     {
@@ -256,47 +255,47 @@ struct protection
 inline
 ::dj_ftp_security
 to_c(
-    security::value _security
+    DSecurity::value _security
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_ftp_security>(static_cast<int>(_security));
 }
 
 inline
-security::value
+DSecurity::value
 from_c(
     ::dj_ftp_security _security
 ) D_NOEXCEPT
 {
-    return static_cast<security::value>(_security);
+    return static_cast<DSecurity::value>(_security);
 }
 
 inline
 ::dj_ftp_protection
 to_c(
-    protection::value _protection
+    DProtection::value _protection
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_ftp_protection>(static_cast<int>(_protection));
 }
 
 inline
-protection::value
+DProtection::value
 from_c(
     ::dj_ftp_protection _protection
 ) D_NOEXCEPT
 {
-    return static_cast<protection::value>(_protection);
+    return static_cast<DProtection::value>(_protection);
 }
 
 // 1.3    Data connections
 //------------------------------------------------------------------------------
 // 1.3.1
-// data_mode
+// DDataMode
 //   enum: how data connections are made: passive, the client connecting, or
 // active, the server connecting back; extended (EPSV, EPRT) or classic
 // (PASV, PORT); and the automatic modes, which try extended first.
-struct data_mode
+struct DDataMode
 {
     enum value
     {
@@ -311,23 +310,23 @@ struct data_mode
 
 // 1.3.2
 // Conversions
-//   to_c and from_c for data_mode.
+//   to_c and from_c for DDataMode.
 inline
 ::dj_ftp_data_mode
 to_c(
-    data_mode::value _mode
+    DDataMode::value _mode
 ) D_NOEXCEPT
 {
     return static_cast< ::dj_ftp_data_mode>(static_cast<int>(_mode));
 }
 
 inline
-data_mode::value
+DDataMode::value
 from_c(
     ::dj_ftp_data_mode _mode
 ) D_NOEXCEPT
 {
-    return static_cast<data_mode::value>(_mode);
+    return static_cast<DDataMode::value>(_mode);
 }
 
 
@@ -338,28 +337,28 @@ from_c(
 // 2.1    Builder
 //------------------------------------------------------------------------------
 // 2.1.1
-// options
+// DOptions
 //   class: a client's settings, built fluently over dj_ftp_options, whose
 // defaults it starts from: anonymous, plain, passive, binary, peer and host
 // verified. The strings are borrowed, not copied: each must outlive every
 // client made from these options.
-class options
+class DOptions
 {
 public:
-    options() D_NOEXCEPT
+    DOptions() D_NOEXCEPT
     {
         ::d_ftp_options_init(&m_options);
     }
 
     explicit
-    options(
+    DOptions(
         const ::dj_ftp_options& _options
     ) D_NOEXCEPT
         : m_options(_options)
     {}
 
     // user - the login name; NULL logs in as "anonymous"
-    options& user(
+    DOptions& user(
         const char* _user
     ) D_NOEXCEPT
     {
@@ -369,7 +368,7 @@ public:
     }
 
     // password - the password; NULL sends "anonymous@"
-    options& password(
+    DOptions& password(
         const char* _password
     ) D_NOEXCEPT
     {
@@ -379,7 +378,7 @@ public:
     }
 
     // account - the ACCT a server may ask for with 332
-    options& account(
+    DOptions& account(
         const char* _account
     ) D_NOEXCEPT
     {
@@ -389,8 +388,8 @@ public:
     }
 
     // security - TLS on the control connection
-    options& security(
-        ftp::security::value _security
+    DOptions& security(
+        ftp::DSecurity::value _security
     ) D_NOEXCEPT
     {
         m_options.security = to_c(_security);
@@ -399,7 +398,7 @@ public:
     }
 
     // require_security - no fallback to plaintext, ever
-    options& require_security(
+    DOptions& require_security(
         bool _require
     ) D_NOEXCEPT
     {
@@ -409,8 +408,8 @@ public:
     }
 
     // protection - the PROT level asked for data under TLS
-    options& protection(
-        ftp::protection::value _protection
+    DOptions& protection(
+        ftp::DProtection::value _protection
     ) D_NOEXCEPT
     {
         m_options.data_protection = to_c(_protection);
@@ -419,7 +418,7 @@ public:
     }
 
     // clear_control - CCC after the login, for NAT-bound servers
-    options& clear_control(
+    DOptions& clear_control(
         bool _clear
     ) D_NOEXCEPT
     {
@@ -429,8 +428,8 @@ public:
     }
 
     // data_mode - how data connections are made
-    options& data_mode(
-        ftp::data_mode::value _mode
+    DOptions& data_mode(
+        ftp::DDataMode::value _mode
     ) D_NOEXCEPT
     {
         m_options.data_mode = to_c(_mode);
@@ -439,7 +438,7 @@ public:
     }
 
     // binary - TYPE I: bytes as they are
-    options& binary() D_NOEXCEPT
+    DOptions& binary() D_NOEXCEPT
     {
         m_options.type.data_type = D_FTP_TYPE_IMAGE;
 
@@ -447,7 +446,7 @@ public:
     }
 
     // ascii - TYPE A: line ends converted to and from CR LF
-    options& ascii() D_NOEXCEPT
+    DOptions& ascii() D_NOEXCEPT
     {
         m_options.type.data_type = D_FTP_TYPE_ASCII;
 
@@ -455,7 +454,7 @@ public:
     }
 
     // ignore_pasv_address - connect PASV data to the control peer
-    options& ignore_pasv_address(
+    DOptions& ignore_pasv_address(
         bool _ignore
     ) D_NOEXCEPT
     {
@@ -465,7 +464,7 @@ public:
     }
 
     // verify_peer - check the server's certificate
-    options& verify_peer(
+    DOptions& verify_peer(
         bool _verify
     ) D_NOEXCEPT
     {
@@ -475,7 +474,7 @@ public:
     }
 
     // verify_host - check the certificate names the host
-    options& verify_host(
+    DOptions& verify_host(
         bool _verify
     ) D_NOEXCEPT
     {
@@ -485,7 +484,7 @@ public:
     }
 
     // use_utf8 - OPTS UTF8 ON where the server offers it
-    options& use_utf8(
+    DOptions& use_utf8(
         bool _use
     ) D_NOEXCEPT
     {
@@ -495,7 +494,7 @@ public:
     }
 
     // connect_timeout - milliseconds per connection attempt; 0: none
-    options& connect_timeout(
+    DOptions& connect_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
     {
@@ -505,7 +504,7 @@ public:
     }
 
     // response_timeout - milliseconds to wait for a reply; 0: none
-    options& response_timeout(
+    DOptions& response_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
     {
@@ -515,7 +514,7 @@ public:
     }
 
     // idle_timeout - milliseconds a transfer may stall; 0: none
-    options& idle_timeout(
+    DOptions& idle_timeout(
         uint32_t _milliseconds
     ) D_NOEXCEPT
     {
@@ -547,7 +546,7 @@ private:
 // 3.1    Callbacks
 //------------------------------------------------------------------------------
 // A sink is called as `error sink(const char* data, std::size_t size)` for
-// each piece of a download, and returns error::none to continue; a source
+// each piece of a download, and returns DError::none to continue; a source
 // as `error source(char* buffer, std::size_t capacity, std::size_t& size)`,
 // setting `size` to the bytes it wrote and 0 at the end of the data. The
 // trampolines below adapt either to the C client's callbacks. Each member
@@ -557,20 +556,20 @@ namespace internal
 {
 
     // 3.1.1
-    // internal::string_sink
+    // internal::DStringSink
     //   class: a sink that appends to a string.
-    class string_sink
+    class DStringSink
     {
     public:
         explicit
-        string_sink(
+        DStringSink(
             std::string& _out
         ) D_NOEXCEPT
             : m_out(&_out)
         {}
 
         // operator() - appends the data
-        error::value operator()(
+        DError::value operator()(
             const char* _data,
             std::size_t _size
         )
@@ -578,7 +577,7 @@ namespace internal
             m_out->append(_data,
                           _size);
 
-            return error::none;
+            return DError::none;
         }
 
     private:
@@ -586,13 +585,13 @@ namespace internal
     };
 
     // 3.1.2
-    // internal::string_source
+    // internal::DStringSource
     //   class: a source that supplies a string's bytes, in order.
-    class string_source
+    class DStringSource
     {
     public:
         explicit
-        string_source(
+        DStringSource(
             const std::string& _data
         ) D_NOEXCEPT
             : m_data(&_data),
@@ -600,7 +599,7 @@ namespace internal
         {}
 
         // operator() - supplies the next bytes, and 0 at the end
-        error::value operator()(
+        DError::value operator()(
             char*        _buffer,
             std::size_t  _capacity,
             std::size_t& _size
@@ -620,7 +619,7 @@ namespace internal
 
             m_offset += _size;
 
-            return error::none;
+            return DError::none;
         }
 
     private:
@@ -704,13 +703,13 @@ namespace internal
 {
 
 // 3.2.1
-// internal::client_base
+// internal::DClientBase
 //   class template: the members of a client session - connect, login, then
 // commands and transfers, then quit - over the dj_ftp_client that Derived's
 // c_client() gives. Every member blocks, as the C client does, and reports
-// its outcome as an error. ftp::client derives from it, and so does FTPS's.
+// its outcome as an error. ftp::DClient derives from it, and so does FTPS's.
 template<typename Derived>
-class client_base
+class DClientBase
 {
 public:
     /**
@@ -719,9 +718,9 @@ public:
      *
      * @param[in] _host  the host.
      * @param[in] _port  the port; 0 picks 21, or 990 for implicit security.
-     * @return error::none, or the error, as d_ftp_client_connect's.
+     * @return DError::none, or the error, as d_ftp_client_connect's.
      */
-    error::value connect(
+    DError::value connect(
         const char* _host,
         uint16_t    _port = 0u
     ) D_NOEXCEPT
@@ -737,9 +736,9 @@ public:
      *
      * @param[in] _host  the host.
      * @param[in] _port  the port; 0 picks 21, or 990 for implicit security.
-     * @return error::none, or the error, as d_ftp_client_connect's.
+     * @return DError::none, or the error, as d_ftp_client_connect's.
      */
-    error::value connect(
+    DError::value connect(
         const std::string& _host,
         uint16_t           _port = 0u
     ) D_NOEXCEPT
@@ -751,9 +750,9 @@ public:
     /**
      * @brief Logs in: USER, PASS and ACCT as asked; secured, PBSZ and PROT.
      *
-     * @return error::none, or the error, as d_ftp_client_login's.
+     * @return DError::none, or the error, as d_ftp_client_login's.
      */
-    error::value login() D_NOEXCEPT
+    DError::value login() D_NOEXCEPT
     {
         return from_c(::d_ftp_client_login(&this->c()));
     }
@@ -765,9 +764,9 @@ public:
      *
      * @param[in] _command   the command.
      * @param[in] _argument  its argument, or NULL.
-     * @return error::none, or the error, as d_ftp_client_command's.
+     * @return DError::none, or the error, as d_ftp_client_command's.
      */
-    error::value command(
+    DError::value command(
         ::dj_ftp_command _command,
         const char*      _argument = NULL
     ) D_NOEXCEPT
@@ -782,10 +781,10 @@ public:
      *
      * @param[in]     _path  the file's path.
      * @param[in,out] _sink  takes the data, in order.
-     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     * @return DError::none, or the error, as d_ftp_client_retrieve's.
      */
     template<typename Sink>
-    error::value retrieve(
+    DError::value retrieve(
         const char* _path,
         Sink&       _sink
     ) D_NOEXCEPT
@@ -801,10 +800,10 @@ public:
      *
      * @param[in] _path  the file's path.
      * @param[in] _sink  takes the data, in order.
-     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     * @return DError::none, or the error, as d_ftp_client_retrieve's.
      */
     template<typename Sink>
-    error::value retrieve(
+    DError::value retrieve(
         const char* _path,
         const Sink& _sink
     ) D_NOEXCEPT
@@ -821,14 +820,14 @@ public:
      *
      * @param[in]     _path  the file's path.
      * @param[in,out] _out   appended to.
-     * @return error::none, or the error, as d_ftp_client_retrieve's.
+     * @return DError::none, or the error, as d_ftp_client_retrieve's.
      */
-    error::value retrieve(
+    DError::value retrieve(
         const char*  _path,
         std::string& _out
     ) D_NOEXCEPT
     {
-        internal::string_sink sink(_out);
+        internal::DStringSink sink(_out);
 
         return retrieve(_path,
                         sink);
@@ -839,10 +838,10 @@ public:
      *
      * @param[in]     _path    the file's path.
      * @param[in,out] _source  gives the data, in order.
-     * @return error::none, or the error, as d_ftp_client_store's.
+     * @return DError::none, or the error, as d_ftp_client_store's.
      */
     template<typename Source>
-    error::value store(
+    DError::value store(
         const char* _path,
         Source&     _source
     ) D_NOEXCEPT
@@ -858,10 +857,10 @@ public:
      *
      * @param[in] _path    the file's path.
      * @param[in] _source  gives the data, in order.
-     * @return error::none, or the error, as d_ftp_client_store's.
+     * @return DError::none, or the error, as d_ftp_client_store's.
      */
     template<typename Source>
-    error::value store(
+    DError::value store(
         const char*   _path,
         const Source& _source
     ) D_NOEXCEPT
@@ -878,14 +877,14 @@ public:
      *
      * @param[in] _path  the file's path.
      * @param[in] _data  the bytes.
-     * @return error::none, or the error, as d_ftp_client_store's.
+     * @return DError::none, or the error, as d_ftp_client_store's.
      */
-    error::value store(
+    DError::value store(
         const char*        _path,
         const std::string& _data
     ) D_NOEXCEPT
     {
-        internal::string_source source(_data);
+        internal::DStringSource source(_data);
 
         return store(_path,
                      source);
@@ -899,9 +898,9 @@ public:
      *
      * @param[in] _path  the file's path.
      * @param[in] _data  the bytes.
-     * @return error::none, or the error, as d_ftp_client_store's.
+     * @return DError::none, or the error, as d_ftp_client_store's.
      */
-    error::value store(
+    DError::value store(
         const char*  _path,
         std::string& _data
     ) D_NOEXCEPT
@@ -917,10 +916,10 @@ public:
      * @param[in,out] _sink        takes the listing, in order.
      * @param[out]    _out_format  the format chosen, MLSD where FEAT offered
      *                             it, LIST otherwise; may be NULL.
-     * @return error::none, or the error, as d_ftp_client_list's.
+     * @return DError::none, or the error, as d_ftp_client_list's.
      */
     template<typename Sink>
-    error::value list(
+    DError::value list(
         const char*              _path,
         Sink&                    _sink,
         ::dj_ftp_listing_format* _out_format = NULL
@@ -940,10 +939,10 @@ public:
      * @param[in]  _sink        takes the listing, in order.
      * @param[out] _out_format  the format chosen, MLSD where FEAT offered it,
      *                          LIST otherwise; may be NULL.
-     * @return error::none, or the error, as d_ftp_client_list's.
+     * @return DError::none, or the error, as d_ftp_client_list's.
      */
     template<typename Sink>
-    error::value list(
+    DError::value list(
         const char*              _path,
         const Sink&              _sink,
         ::dj_ftp_listing_format* _out_format = NULL
@@ -963,15 +962,15 @@ public:
      * @param[in,out] _out         appended to.
      * @param[out]    _out_format  the format chosen, MLSD where FEAT offered
      *                             it, LIST otherwise; may be NULL.
-     * @return error::none, or the error, as d_ftp_client_list's.
+     * @return DError::none, or the error, as d_ftp_client_list's.
      */
-    error::value list(
+    DError::value list(
         const char*              _path,
         std::string&             _out,
         ::dj_ftp_listing_format* _out_format = NULL
     ) D_NOEXCEPT
     {
-        internal::string_sink sink(_out);
+        internal::DStringSink sink(_out);
 
         return list(_path,
                     sink,
@@ -981,9 +980,9 @@ public:
     /**
      * @brief Sends QUIT, then closes every connection in order.
      *
-     * @return error::none, or the error, as d_ftp_client_quit's.
+     * @return DError::none, or the error, as d_ftp_client_quit's.
      */
-    error::value quit() D_NOEXCEPT
+    DError::value quit() D_NOEXCEPT
     {
         return from_c(::d_ftp_client_quit(&this->c()));
     }
@@ -1028,7 +1027,7 @@ public:
         return this->c().features;
     }
 
-    ftp::protection::value protection() const D_NOEXCEPT
+    ftp::DProtection::value protection() const D_NOEXCEPT
     {
         return from_c(this->c().protection);
     }
@@ -1051,10 +1050,10 @@ public:
     }
 
 protected:
-    client_base() D_NOEXCEPT
+    DClientBase() D_NOEXCEPT
     {}
 
-    ~client_base()
+    ~DClientBase()
     {}
 
     // c - the C client beneath, the derived class's
@@ -1072,30 +1071,30 @@ protected:
 }  // namespace internal
 
 // 3.2.2
-// client
-//   class: a plain FTP session, its members internal::client_base's; the
+// DClient
+//   class: a plain FTP session, its members internal::DClientBase's; the
 // destructor closes whatever is open, sending nothing. The C client holds
 // pointers into itself, so a client can be neither copied nor moved: hold
-// it where it is made, or on the heap. FTPS is ftps::client's (ftps.hpp).
-class client : public internal::client_base<client>
+// it where it is made, or on the heap. FTPS is ftps::DClient's (ftps.hpp).
+class DClient : public internal::DClientBase<DClient>
 {
 public:
-    client() D_NOEXCEPT
+    DClient() D_NOEXCEPT
     {
         ::d_ftp_client_init(&m_client,
                             NULL);
     }
 
     explicit
-    client(
-        const ftp::options& _options
+    DClient(
+        const ftp::DOptions& _options
     ) D_NOEXCEPT
     {
         ::d_ftp_client_init(&m_client,
                             &_options.c_options());
     }
 
-    ~client()
+    ~DClient()
     {
         ::d_ftp_client_close(&m_client);
     }
@@ -1112,8 +1111,8 @@ public:
     }
 
 private:
-    D_DELETED_FN(client(const client&))
-    D_DELETED_FN(client& operator=(const client&))
+    D_DELETED_FN(DClient(const DClient&))
+    D_DELETED_FN(DClient& operator=(const DClient&))
 
     ::dj_ftp_client m_client;
 };

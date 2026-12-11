@@ -13,7 +13,7 @@
 *
 * OPTIONS
 * -------
-*   None of its own: ftp::options.
+*   None of its own: ftp::DOptions.
 *
 * CONFIGURATION
 * -------------

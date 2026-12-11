@@ -3,7 +3,7 @@
 *
 * HTTP's semantics in C++, over net/http/http.h.
 *   Enumerations defined from the C ones and scoped in structs (decision 3.4:
-* the type of an http_status is http_status::value), common field names and
+* the type of a DHttpStatus is DHttpStatus::value), common field names and
 * media types as constants, constexpr from C++11, and each operation a thin
 * call into the C foundation. It supplies
 *     - the method, version, status code, class, and error enumerations    [1]
@@ -18,8 +18,8 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/http/http.hpp"
-*     net::request req;
-*     req.method = net::http_method::get;
+*     net::DRequest req;
+*     req.method = net::DHttpMethod::get;
 *     req.url    = "https://example.com/";
 *     req.set_header(net::http_field::accept, "text/html");
 *   then a transport performs it: curl.hpp, or server.hpp on the other side. The
@@ -46,11 +46,11 @@ TABLE OF CONTENTS
 1.  VOCABULARY
     ----------
     1.  Enumerations
-         1.  http_method
-         2.  http_version
-         3.  http_status
-         4.  http_status_class
-         5.  http_error
+         1.  DHttpMethod
+         2.  DHttpVersion
+         3.  DHttpStatus
+         4.  DHttpStatusClass
+         5.  DHttpError
     2.  Conversions
 2.  NAMES
     -----
@@ -68,11 +68,11 @@ TABLE OF CONTENTS
 4.  MESSAGES
     --------
     1.  Transport errors
-         1.  transport_error
-         2.  to_string(transport_error)
+         1.  DTransportError
+         2.  to_string(DTransportError)
     2.  Methods, versions and status codes
-         1.  to_string(http_method)
-         2.  to_string(http_version)
+         1.  to_string(DHttpMethod)
+         2.  to_string(DHttpVersion)
          3.  method_from_string
          4.  is_informational
          5.  is_success
@@ -82,19 +82,19 @@ TABLE OF CONTENTS
          9.  is_error
          10.  classify
          11.  reason_phrase
-         12.  reason_phrase(http_status)
+         12.  reason_phrase(DHttpStatus)
     3.  Headers
-         1.  header_field
-         2.  header_list
-         3.  headers
+         1.  DHeaderField
+         2.  DHeaderList
+         3.  DHeaders
          4.  find_header
          5.  has_header
          6.  header_value
          7.  set_header
     4.  Requests and responses
          1.  D_NET_HTTP_DEFAULT_USER_AGENT
-         2.  request
-         3.  response
+         2.  DRequest
+         3.  DResponse
 */
 
 #ifndef DJINTERP_NET_HTTP_HPP
@@ -124,10 +124,10 @@ NS_NET
 // 1.1    Enumerations
 //------------------------------------------------------------------------------
 // 1.1.1
-// http_method
+// DHttpMethod
 //   enum: a request method; other is an extension method, whose name the
 // caller keeps.
-struct http_method
+struct DHttpMethod
 {
     enum value
     {
@@ -145,9 +145,9 @@ struct http_method
 };
 
 // 1.1.2
-// http_version
+// DHttpVersion
 //   enum: a protocol version.
-struct http_version
+struct DHttpVersion
 {
     enum value
     {
@@ -160,10 +160,10 @@ struct http_version
 };
 
 // 1.1.3
-// http_status
+// DHttpStatus
 //   enum: every registered status code, by name. Any int from 100 to 599 is
 // a status code, and the operations take the int.
-struct http_status
+struct DHttpStatus
 {
     enum value
     {
@@ -239,9 +239,9 @@ struct http_status
 };
 
 // 1.1.4
-// http_status_class
+// DHttpStatusClass
 //   enum: a status code's class.
-struct http_status_class
+struct DHttpStatusClass
 {
     enum value
     {
@@ -255,9 +255,9 @@ struct http_status_class
 };
 
 // 1.1.5
-// http_error
+// DHttpError
 //   enum: why HTTP text was refused.
-struct http_error
+struct DHttpError
 {
     enum value
     {
@@ -288,7 +288,7 @@ D_NODISCARD
 inline
 dj_http_method
 to_c(
-    http_method::value _method
+    DHttpMethod::value _method
 ) D_NOEXCEPT
 {
     return static_cast<dj_http_method>(_method);
@@ -296,19 +296,19 @@ to_c(
 
 D_NODISCARD
 inline
-http_method::value
+DHttpMethod::value
 from_c(
     dj_http_method _method
 ) D_NOEXCEPT
 {
-    return static_cast<http_method::value>(_method);
+    return static_cast<DHttpMethod::value>(_method);
 }
 
 D_NODISCARD
 inline
 dj_http_version
 to_c(
-    http_version::value _version
+    DHttpVersion::value _version
 ) D_NOEXCEPT
 {
     return static_cast<dj_http_version>(_version);
@@ -316,19 +316,19 @@ to_c(
 
 D_NODISCARD
 inline
-http_version::value
+DHttpVersion::value
 from_c(
     dj_http_version _version
 ) D_NOEXCEPT
 {
-    return static_cast<http_version::value>(_version);
+    return static_cast<DHttpVersion::value>(_version);
 }
 
 D_NODISCARD
 inline
 dj_http_status_class
 to_c(
-    http_status_class::value _class
+    DHttpStatusClass::value _class
 ) D_NOEXCEPT
 {
     return static_cast<dj_http_status_class>(_class);
@@ -336,19 +336,19 @@ to_c(
 
 D_NODISCARD
 inline
-http_status_class::value
+DHttpStatusClass::value
 from_c(
     dj_http_status_class _class
 ) D_NOEXCEPT
 {
-    return static_cast<http_status_class::value>(_class);
+    return static_cast<DHttpStatusClass::value>(_class);
 }
 
 D_NODISCARD
 inline
 dj_http_error
 to_c(
-    http_error::value _error
+    DHttpError::value _error
 ) D_NOEXCEPT
 {
     return static_cast<dj_http_error>(_error);
@@ -356,12 +356,12 @@ to_c(
 
 D_NODISCARD
 inline
-http_error::value
+DHttpError::value
 from_c(
     dj_http_error _error
 ) D_NOEXCEPT
 {
-    return static_cast<http_error::value>(_error);
+    return static_cast<DHttpError::value>(_error);
 }
 
 NS_INTERNAL
@@ -477,7 +477,7 @@ D_NODISCARD
 inline
 const char*
 http_method_name(
-    http_method::value _method
+    DHttpMethod::value _method
 ) D_NOEXCEPT
 {
     return ::d_http_method_name(to_c(_method));
@@ -487,7 +487,7 @@ D_NODISCARD
 inline
 bool
 http_method_is_safe(
-    http_method::value _method
+    DHttpMethod::value _method
 ) D_NOEXCEPT
 {
     return ::d_http_method_is_safe(to_c(_method));
@@ -497,7 +497,7 @@ D_NODISCARD
 inline
 bool
 http_method_is_idempotent(
-    http_method::value _method
+    DHttpMethod::value _method
 ) D_NOEXCEPT
 {
     return ::d_http_method_is_idempotent(to_c(_method));
@@ -509,24 +509,24 @@ http_method_is_idempotent(
  * @param[in]  _text  the name.
  * @param[out] _out   receives the method, other for an extension method;
  *                    untouched on failure.
- * @return http_error::none, or http_error::method when the text is not a
+ * @return DHttpError::none, or DHttpError::method when the text is not a
  *         token.
  */
 D_NODISCARD
 inline
-http_error::value
+DHttpError::value
 parse_http_method(
     const std::string&  _text,
-    http_method::value& _out
+    DHttpMethod::value& _out
 ) D_NOEXCEPT
 {
     ::dj_http_method         method = D_HTTP_METHOD_OTHER;
-    const http_error::value found  = from_c(::d_http_method_parse(
+    const DHttpError::value found = from_c(::d_http_method_parse(
                                                 internal::http_pack(_text),
                                                 &method));
 
     // only a recognized method is written out
-    if (found == http_error::none)
+    if (found == DHttpError::none)
     {
         _out = from_c(method);
     }
@@ -541,7 +541,7 @@ D_NODISCARD
 inline
 const char*
 http_version_name(
-    http_version::value _version
+    DHttpVersion::value _version
 ) D_NOEXCEPT
 {
     return ::d_http_version_name(to_c(_version));
@@ -553,23 +553,23 @@ http_version_name(
  *
  * @param[in]  _text  the version.
  * @param[out] _out   receives the version; untouched on failure.
- * @return http_error::none, or http_error::version for any other text.
+ * @return DHttpError::none, or DHttpError::version for any other text.
  */
 D_NODISCARD
 inline
-http_error::value
+DHttpError::value
 parse_http_version(
     const std::string&   _text,
-    http_version::value& _out
+    DHttpVersion::value& _out
 ) D_NOEXCEPT
 {
     ::dj_http_version        version = D_HTTP_VERSION_UNKNOWN;
-    const http_error::value found   = from_c(::d_http_version_parse(
+    const DHttpError::value found = from_c(::d_http_version_parse(
                                                  internal::http_pack(_text),
                                                  &version));
 
     // only a recognized version is written out
-    if (found == http_error::none)
+    if (found == DHttpError::none)
     {
         _out = from_c(version);
     }
@@ -594,7 +594,7 @@ http_status_is_valid(
 
 D_NODISCARD
 inline
-http_status_class::value
+DHttpStatusClass::value
 http_status_class_of(
     int _status
 ) D_NOEXCEPT
@@ -604,9 +604,9 @@ http_status_class_of(
 
 D_NODISCARD
 inline
-http_status_class::value
+DHttpStatusClass::value
 http_status_class_of(
-    http_status::value _status
+    DHttpStatus::value _status
 ) D_NOEXCEPT
 {
     return http_status_class_of(static_cast<int>(_status));
@@ -626,7 +626,7 @@ D_NODISCARD
 inline
 const char*
 http_status_reason(
-    http_status::value _status
+    DHttpStatus::value _status
 ) D_NOEXCEPT
 {
     return http_status_reason(static_cast<int>(_status));
@@ -646,7 +646,7 @@ D_NODISCARD
 inline
 bool
 http_status_allows_content(
-    http_status::value _status
+    DHttpStatus::value _status
 ) D_NOEXCEPT
 {
     return http_status_allows_content(static_cast<int>(_status));
@@ -666,7 +666,7 @@ D_NODISCARD
 inline
 bool
 http_status_is_redirect(
-    http_status::value _status
+    DHttpStatus::value _status
 ) D_NOEXCEPT
 {
     return http_status_is_redirect(static_cast<int>(_status));
@@ -678,23 +678,23 @@ http_status_is_redirect(
  *
  * @param[in]  _text  the digits.
  * @param[out] _out   receives the code; untouched on failure.
- * @return http_error::none, or http_error::status.
+ * @return DHttpError::none, or DHttpError::status.
  */
 D_NODISCARD
 inline
-http_error::value
+DHttpError::value
 parse_http_status(
     const std::string& _text,
     int&               _out
 ) D_NOEXCEPT
 {
     unsigned int            status = 0u;
-    const http_error::value found  = from_c(::d_http_status_parse(
+    const DHttpError::value found  = from_c(::d_http_status_parse(
                                                 internal::http_pack(_text),
                                                 &status));
 
     // only a recognized code is written out
-    if (found == http_error::none)
+    if (found == DHttpError::none)
     {
         _out = static_cast<int>(status);
     }
@@ -760,19 +760,19 @@ D_NODISCARD
 inline
 const char*
 http_error_name(
-    http_error::value _error
+    DHttpError::value _error
 ) D_NOEXCEPT
 {
     return ::d_http_error_name(to_c(_error));
 }
 
-// http_error_to_net - the io_error an error maps to, by the rules net.h
+// http_error_to_net - the DIoError an error maps to, by the rules net.h
 // gives with dj_net_error
 D_NODISCARD
 inline
-io_error::value
+DIoError::value
 http_error_to_net(
-    http_error::value _error
+    DHttpError::value _error
 ) D_NOEXCEPT
 {
     return from_c(::d_http_error_to_net(to_c(_error)));
@@ -789,11 +789,11 @@ http_error_to_net(
 // 4.1    Transport errors
 //------------------------------------------------------------------------------
 // 4.1.1
-// transport_error
+// DTransportError
 //   enum: a library-neutral classification of transport-level failures, onto
 // which each backend maps its native error codes so higher layers can reason
 // about failures without depending on any specific client library.
-struct transport_error
+struct DTransportError
 {
     enum value
     {
@@ -814,43 +814,43 @@ struct transport_error
 };
 
 // 4.1.2
-// to_string(transport_error)
+// to_string(DTransportError)
 //   function: a short human-readable label for a transport error.
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
 const char*
 to_string(
-    transport_error::value _error
+    DTransportError::value _error
 )
 {
     switch (_error)
     {
-        case transport_error::none:
+        case DTransportError::none:
             return "none";
-        case transport_error::unsupported_protocol:
+        case DTransportError::unsupported_protocol:
             return "unsupported protocol";
-        case transport_error::malformed_url:
+        case DTransportError::malformed_url:
             return "malformed URL";
-        case transport_error::could_not_resolve_host:
+        case DTransportError::could_not_resolve_host:
             return "could not resolve host";
-        case transport_error::could_not_connect:
+        case DTransportError::could_not_connect:
             return "could not connect";
-        case transport_error::timed_out:
+        case DTransportError::timed_out:
             return "timed out";
-        case transport_error::tls_error:
+        case DTransportError::tls_error:
             return "TLS error";
-        case transport_error::too_many_redirects:
+        case DTransportError::too_many_redirects:
             return "too many redirects";
-        case transport_error::write_error:
+        case DTransportError::write_error:
             return "write error";
-        case transport_error::read_error:
+        case DTransportError::read_error:
             return "read error";
-        case transport_error::canceled:
+        case DTransportError::canceled:
             return "canceled";
-        case transport_error::out_of_memory:
+        case DTransportError::out_of_memory:
             return "out of memory";
-        case transport_error::unknown:
+        case DTransportError::unknown:
             return "unknown error";
     }
 
@@ -860,51 +860,51 @@ to_string(
 // 4.2    Methods, versions and status codes
 //------------------------------------------------------------------------------
 // 4.2.1
-// to_string(http_method)
+// to_string(DHttpMethod)
 //   function: canonical uppercase wire token for a method (e.g. "GET").
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
 const char*
 to_string(
-    net::http_method::value _method
+    net::DHttpMethod::value _method
 )
 {
     switch (_method)
     {
-        case net::http_method::get:     return "GET";
-        case net::http_method::head:    return "HEAD";
-        case net::http_method::post:    return "POST";
-        case net::http_method::put:     return "PUT";
-        case net::http_method::delete_: return "DELETE";
-        case net::http_method::patch:   return "PATCH";
-        case net::http_method::options: return "OPTIONS";
-        case net::http_method::trace:   return "TRACE";
-        case net::http_method::connect: return "CONNECT";
-        case net::http_method::other:   return "";
+        case net::DHttpMethod::get:     return "GET";
+        case net::DHttpMethod::head:    return "HEAD";
+        case net::DHttpMethod::post:    return "POST";
+        case net::DHttpMethod::put:     return "PUT";
+        case net::DHttpMethod::delete_: return "DELETE";
+        case net::DHttpMethod::patch:   return "PATCH";
+        case net::DHttpMethod::options: return "OPTIONS";
+        case net::DHttpMethod::trace:   return "TRACE";
+        case net::DHttpMethod::connect: return "CONNECT";
+        case net::DHttpMethod::other:   return "";
     }
 
     return "";
 }
 
 // 4.2.2
-// to_string(http_version)
+// to_string(DHttpVersion)
 //   function: the HTTP version token (e.g. "HTTP/1.1"); "" when unknown.
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
 const char*
 to_string(
-    net::http_version::value _version
+    net::DHttpVersion::value _version
 )
 {
     switch (_version)
     {
-        case net::http_version::http_1_0: return "HTTP/1.0";
-        case net::http_version::http_1_1: return "HTTP/1.1";
-        case net::http_version::http_2:   return "HTTP/2";
-        case net::http_version::http_3:   return "HTTP/3";
-        case net::http_version::unknown:  return "";
+        case net::DHttpVersion::http_1_0: return "HTTP/1.0";
+        case net::DHttpVersion::http_1_1: return "HTTP/1.1";
+        case net::DHttpVersion::http_2:   return "HTTP/2";
+        case net::DHttpVersion::http_3:   return "HTTP/3";
+        case net::DHttpVersion::unknown:  return "";
     }
 
     return "";
@@ -912,7 +912,7 @@ to_string(
 
 // 4.2.3
 // method_from_string
-//   function: maps a (case-insensitive) method token to an http_method,
+//   function: maps a (case-insensitive) method token to a DHttpMethod,
 // writing the result to `_out` and returning true on success; false (and
 // `_out` unchanged) for an unrecognized token.
 D_NODISCARD
@@ -920,24 +920,24 @@ inline
 bool
 method_from_string(
     const std::string&       _token,
-    net::http_method::value& _out
+    net::DHttpMethod::value& _out
 )
 {
     static const struct
     {
         const char*        token;
-        net::http_method::value method;
+        net::DHttpMethod::value method;
     } methods[] =
     {
-        { "GET",     net::http_method::get     },
-        { "HEAD",    net::http_method::head    },
-        { "POST",    net::http_method::post    },
-        { "PUT",     net::http_method::put     },
-        { "DELETE",  net::http_method::delete_ },
-        { "PATCH",   net::http_method::patch   },
-        { "OPTIONS", net::http_method::options },
-        { "TRACE",   net::http_method::trace   },
-        { "CONNECT", net::http_method::connect }
+        { "GET",     net::DHttpMethod::get     },
+        { "HEAD",    net::DHttpMethod::head    },
+        { "POST",    net::DHttpMethod::post    },
+        { "PUT",     net::DHttpMethod::put     },
+        { "DELETE",  net::DHttpMethod::delete_ },
+        { "PATCH",   net::DHttpMethod::patch   },
+        { "OPTIONS", net::DHttpMethod::options },
+        { "TRACE",   net::DHttpMethod::trace   },
+        { "CONNECT", net::DHttpMethod::connect }
     };
     const ::dj_pack_text token = { _token.data(),
                                   _token.size() };
@@ -1049,41 +1049,41 @@ is_error(
 
 // 4.2.10
 // classify
-//   function: the http_status_class a status code falls into.
+//   function: the DHttpStatusClass a status code falls into.
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
-net::http_status_class::value
+net::DHttpStatusClass::value
 classify(
     int _code
 )
 {
     if (is_informational(_code))
     {
-        return net::http_status_class::informational;
+        return net::DHttpStatusClass::informational;
     }
 
     if (is_success(_code))
     {
-        return net::http_status_class::successful;
+        return net::DHttpStatusClass::successful;
     }
 
     if (is_redirection(_code))
     {
-        return net::http_status_class::redirection;
+        return net::DHttpStatusClass::redirection;
     }
 
     if (is_client_error(_code))
     {
-        return net::http_status_class::client_error;
+        return net::DHttpStatusClass::client_error;
     }
 
     if (is_server_error(_code))
     {
-        return net::http_status_class::server_error;
+        return net::DHttpStatusClass::server_error;
     }
 
-    return net::http_status_class::none;
+    return net::DHttpStatusClass::none;
 }
 
 // 4.2.11
@@ -1140,14 +1140,14 @@ reason_phrase(
 }
 
 // 4.2.12
-// reason_phrase(http_status)
+// reason_phrase(DHttpStatus)
 //   function: reason-phrase overload for the enumerated status type.
 D_NODISCARD
 inline
 D_CONSTEXPR_CPP14
 const char*
 reason_phrase(
-    net::http_status::value _status
+    net::DHttpStatus::value _status
 )
 {
     return reason_phrase(static_cast<int>(_status));
@@ -1156,21 +1156,21 @@ reason_phrase(
 // 4.3    Headers
 //------------------------------------------------------------------------------
 // 4.3.1
-// header_field
+// DHeaderField
 //   type: a single HTTP header as an ordered (name, value) pair. Field names
 // are case-insensitive on the wire; the lookup helpers below honor that.
-typedef std::pair<std::string, std::string> header_field;
+typedef std::pair<std::string, std::string> DHeaderField;
 
 // 4.3.2
-// header_list
+// DHeaderList
 //   type: an ordered collection of header fields (duplicates permitted, as the
 // protocol allows).
-typedef std::vector<header_field> header_list;
+typedef std::vector<DHeaderField> DHeaderList;
 
 // 4.3.3
-// headers
-//   type: convenience alias for header_list.
-typedef header_list headers;
+// DHeaders
+//   type: convenience alias for DHeaderList.
+typedef DHeaderList DHeaders;
 
 // 4.3.4
 // find_header
@@ -1178,9 +1178,9 @@ typedef header_list headers;
 // case-insensitively, or null when absent. Const overload.
 D_NODISCARD
 inline
-const header_field*
+const DHeaderField*
 find_header(
-    const header_list& _headers,
+    const DHeaderList& _headers,
     const std::string& _name
 )
 {
@@ -1205,7 +1205,7 @@ D_NODISCARD
 inline
 bool
 has_header(
-    const header_list& _headers,
+    const DHeaderList& _headers,
     const std::string& _name
 )
 {
@@ -1221,12 +1221,12 @@ D_NODISCARD
 inline
 std::string
 header_value(
-    const header_list& _headers,
+    const DHeaderList& _headers,
     const std::string& _name,
     const std::string& _fallback = std::string()
 )
 {
-    const header_field* field = find_header(_headers,
+    const DHeaderField* field = find_header(_headers,
                                             _name);
 
     return field ? field->second : _fallback;
@@ -1239,7 +1239,7 @@ header_value(
 inline
 void
 set_header(
-    header_list&       _headers,
+    DHeaderList&       _headers,
     const std::string& _name,
     const std::string& _value
 )
@@ -1258,7 +1258,7 @@ set_header(
     }
 
     // no existing field - append
-    _headers.push_back(header_field(_name,
+    _headers.push_back(DHeaderField(_name,
                                     _value));
 
     return;
@@ -1275,29 +1275,29 @@ set_header(
 #endif  // D_NET_HTTP_DEFAULT_USER_AGENT
 
 // 4.4.2
-// request
+// DRequest
 //   struct: a library-neutral HTTP request. Backends translate it into their
 // own native calls; higher layers populate it without knowing the backend.
-struct request
+struct DRequest
 {
-    net::http_method::value  method;
+    net::DHttpMethod::value  method;
     std::string         url;
-    header_list         headers;
+    DHeaderList         headers;
     std::string         body;
-    net::http_version::value preferred_version;
+    net::DHttpVersion::value preferred_version;
 
-    request()
-        : method(net::http_method::get),
+    DRequest()
+        : method(net::DHttpMethod::get),
           url(),
           headers(),
           body(),
-          preferred_version(net::http_version::unknown)
+          preferred_version(net::DHttpVersion::unknown)
     {}
 
     // set_header
     //   function: sets a header on this request (replace-or-append,
     // case-insensitive). Returns *this for chaining.
-    request& set_header(
+    DRequest& set_header(
         const std::string& _name,
         const std::string& _value
     )
@@ -1324,26 +1324,26 @@ struct request
 };
 
 // 4.4.3
-// response
+// DResponse
 //   struct: a library-neutral HTTP response, as filled in by a backend.
 // `status` is the HTTP status code (0 when the exchange never produced one);
 // `version` the HTTP version it came in (unknown when none came, or the
 // backend can't say); `error` records any transport-level failure in
 // neutral terms.
-struct response
+struct DResponse
 {
     int                    status;
-    http_version::value    version;
-    header_list            headers;
+    DHttpVersion::value    version;
+    DHeaderList            headers;
     std::string            body;
-    transport_error::value error;
+    DTransportError::value error;
 
-    response()
+    DResponse()
         : status(0),
-          version(http_version::unknown),
+          version(DHttpVersion::unknown),
           headers(),
           body(),
-          error(transport_error::none)
+          error(DTransportError::none)
     {}
 
     // ok
@@ -1355,9 +1355,9 @@ struct response
     }
 
     // category
-    //   function: the http_status_class of this response's status code.
+    //   function: the DHttpStatusClass of this response's status code.
     D_NODISCARD
-    net::http_status_class::value category() const
+    net::DHttpStatusClass::value category() const
     {
         return classify(status);
     }

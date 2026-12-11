@@ -36,9 +36,9 @@ NS_INTERNAL
     no data().
     */
     inline
-    net::byte*
+    net::DByte*
     bytes_of(
-        std::vector<net::byte>& _bytes
+        std::vector<net::DByte>& _bytes
     )
     {
         return (_bytes.empty()) ? D_NULLPTR
@@ -50,9 +50,9 @@ NS_INTERNAL
       A const vector's first byte, or null when it has none.
     */
     inline
-    const net::byte*
+    const net::DByte*
     bytes_of(
-        const std::vector<net::byte>& _bytes
+        const std::vector<net::DByte>& _bytes
     )
     {
         return (_bytes.empty()) ? D_NULLPTR
@@ -64,13 +64,13 @@ NS_INTERNAL
       `_size` bytes of d_tests_net_pattern's sequence.
     */
     static
-    std::vector<net::byte>
+    std::vector<net::DByte>
     pattern(
         std::size_t  _size,
         unsigned int _seed
     )
     {
-        std::vector<net::byte> data(_size);
+        std::vector<net::DByte> data(_size);
 
         ::d_tests_net_pattern(bytes_of(data),
                               data.size(),
@@ -85,12 +85,12 @@ NS_INTERNAL
     through the scripted C connection.
     */
     static
-    std::vector<net::byte>
+    std::vector<net::DByte>
     c_frames(
-        const std::vector<net::byte>& _payload
+        const std::vector<net::DByte>& _payload
     )
     {
-        std::vector<net::byte> wire(_payload.size() + 16u);
+        std::vector<net::DByte> wire(_payload.size() + 16u);
         dj_tests_net_mock       mock = {};
 
         ::d_tests_net_mock_init(&mock,
@@ -111,19 +111,19 @@ NS_INTERNAL
         return wire;
     }
 
-    // memory_connection
+    // DMemoryConnection
     //   class: a C++ connection over two byte vectors. Reads drain `input`
     // and writes append to `output`, each at most `_limit` bytes at a time,
     // 0 meaning no limit. It knows its peer, 198.51.100.7:443, and counts
     // shutdowns.
-    class memory_connection : public net::connection
+    class DMemoryConnection : public net::DConnection
     {
     public:
         explicit
-        memory_connection(
+        DMemoryConnection(
             std::size_t _limit
         )
-            : net::connection(),
+            : net::DConnection(),
               input(),
               output(),
               shutdowns(0u),
@@ -134,7 +134,7 @@ NS_INTERNAL
 
         // feed - replaces the bytes reads deliver, from their start
         void feed(
-            const std::vector<net::byte>& _input
+            const std::vector<net::DByte>& _input
         )
         {
             input = _input;
@@ -143,7 +143,7 @@ NS_INTERNAL
             return;
         }
 
-        net::io_result read(
+        net::DIoResult read(
             void*       _buffer,
             std::size_t _size
         ) D_OVERRIDE
@@ -154,8 +154,8 @@ NS_INTERNAL
             // a closed connection reads nothing
             if (!m_open)
             {
-                return net::io_result(0u,
-                                      net::io_error::closed);
+                return net::DIoResult(0u,
+                                      net::DIoError::closed);
             }
 
             // an empty slice has no bytes to copy
@@ -168,32 +168,32 @@ NS_INTERNAL
 
             m_at += take;
 
-            return net::io_result(take,
-                                  net::io_error::none);
+            return net::DIoResult(take,
+                                  net::DIoError::none);
         }
 
-        net::io_result write(
+        net::DIoResult write(
             const void* _data,
             std::size_t _size
         ) D_OVERRIDE
         {
-            const net::byte* const in   = static_cast<const net::byte*>(_data);
+            const net::DByte* const in  = static_cast<const net::DByte*>(_data);
             const std::size_t      take = m_cut(_size,
                                                 _size);
 
             // a closed connection writes nothing
             if (!m_open)
             {
-                return net::io_result(0u,
-                                      net::io_error::closed);
+                return net::DIoResult(0u,
+                                      net::DIoError::closed);
             }
 
             output.insert(output.end(),
                           in,
                           in + take);
 
-            return net::io_result(take,
-                                  net::io_error::none);
+            return net::DIoResult(take,
+                                  net::DIoError::none);
         }
 
         bool is_open() const D_OVERRIDE
@@ -208,25 +208,25 @@ NS_INTERNAL
             return;
         }
 
-        net::io_error::value shutdown(
-            net::shutdown_mode::value _mode
+        net::DIoError::value shutdown(
+            net::DShutdownMode::value _mode
         ) D_OVERRIDE
         {
             (void)_mode;
             shutdowns += 1u;
 
-            return net::io_error::none;
+            return net::DIoError::none;
         }
 
-        net::endpoint remote_endpoint() const D_OVERRIDE
+        net::DEndpoint remote_endpoint() const D_OVERRIDE
         {
-            return net::endpoint("198.51.100.7",
-                                 443u);
+            return net::DEndpoint("198.51.100.7",
+                                  443u);
         }
 
-        std::vector<net::byte> input;      // the bytes reads deliver
-        std::vector<net::byte> output;     // where writes land
-        std::size_t            shutdowns;  // shutdown calls
+        std::vector<net::DByte> input;      // the bytes reads deliver
+        std::vector<net::DByte> output;     // where writes land
+        std::size_t             shutdowns;  // shutdown calls
 
     private:
         // m_cut - a request cut to what is available and to the limit
@@ -253,40 +253,40 @@ NS_END  // internal
 // the trait from C++11, and the concept from C++20, checked where they are
 // resolved
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-static_assert(net::is_byte_stream<net::connection>::value,
+static_assert(net::is_byte_stream<net::DConnection>::value,
               "the abstract connection is a byte stream");
-static_assert(net::is_byte_stream<internal::memory_connection>::value,
+static_assert(net::is_byte_stream<internal::DMemoryConnection>::value,
               "a concrete backend is a byte stream");
 static_assert(!net::is_byte_stream<std::string>::value,
               "a string is not a byte stream");
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-static_assert(net::byte_stream<net::c_connection>,
+static_assert(net::byte_stream<net::DCConnection>,
               "the concept agrees with the trait");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 /*
 tests_net_vocabulary
   Tests the following:
-  - every io_error is its dj_net_error, and describes itself identically
+  - every DIoError is its dj_net_error, and describes itself identically
   - results, shutdown modes, and protocols convert to C and back
 */
 bool
 tests_net_vocabulary()
 {
-    const net::io_result  torn(3u,
-                               net::io_error::connection_reset);
+    const net::DIoResult  torn(3u,
+                               net::DIoError::connection_reset);
     const dj_net_io_result c_torn = net::to_c(torn);
-    const net::io_result  back   = net::from_c(c_torn);
-    bool                  same   = true;
-    bool                  result = true;
+    const net::DIoResult  back    = net::from_c(c_torn);
+    bool                  same    = true;
+    bool                  result  = true;
 
     // every enumerator is its C counterpart, and describes itself the same;
     // HOST_NOT_FOUND is the last
     for (int i = 0; i <= static_cast<int>(D_NET_ERROR_HOST_NOT_FOUND); ++i)
     {
-        const dj_net_error          c_error   = static_cast<dj_net_error>(i);
-        const net::io_error::value cpp_error = net::from_c(c_error);
+        const dj_net_error          c_error  = static_cast<dj_net_error>(i);
+        const net::DIoError::value cpp_error = net::from_c(c_error);
 
         same = ( (same)                             &&
                  (static_cast<int>(cpp_error) == i) &&
@@ -298,20 +298,20 @@ tests_net_vocabulary()
     const bool results = ( (c_torn.count == 3u)                            &&
                            (c_torn.error == D_NET_ERROR_CONNECTION_RESET)  &&
                            (back.count == 3u)                              &&
-                           (back.error == net::io_error::connection_reset) &&
+                           (back.error == net::DIoError::connection_reset) &&
                            (!back.ok())                                    &&
-                           (net::io_result().eof()) );
-    const bool modes = ( (net::to_c(net::shutdown_mode::write) ==
-                          D_NET_SHUTDOWN_WRITE)     &&
-                         (net::from_c(D_NET_SHUTDOWN_BOTH) ==
-                          net::shutdown_mode::both) &&
-                         (net::to_c(net::protocol::unix_socket) ==
-                          D_NET_PROTOCOL_UNIX)      &&
-                         (net::from_c(D_NET_PROTOCOL_UDP) ==
-                          net::protocol::udp) );
+                           (net::DIoResult().eof()) );
+    const bool modes   = ( (net::to_c(net::DShutdownMode::write) ==
+                            D_NET_SHUTDOWN_WRITE)     &&
+                           (net::from_c(D_NET_SHUTDOWN_BOTH) ==
+                            net::DShutdownMode::both) &&
+                           (net::to_c(net::DProtocol::unix_socket) ==
+                            D_NET_PROTOCOL_UNIX)      &&
+                           (net::from_c(D_NET_PROTOCOL_UDP) ==
+                            net::DProtocol::udp) );
 
     result = D_TESTS_NET_CHECK(same,
-                               "io_error is dj_net_error, value and phrase") &&
+                               "DIoError is dj_net_error, value and phrase") &&
              result;
     result = D_TESTS_NET_CHECK(results,
                                "results convert to C and back") && result;
@@ -334,47 +334,47 @@ tests_net_endpoints
 bool
 tests_net_endpoints()
 {
-    const net::endpoint local = net::endpoint::local("/run/d.sock");
-    const std::string   longest(D_NET_HOST_MAX + 1u,
-                                'a');
-    net::endpoint       parsed;
+    const net::DEndpoint local = net::DEndpoint::local("/run/d.sock");
+    const std::string    longest(D_NET_HOST_MAX + 1u,
+                                 'a');
+    net::DEndpoint       parsed;
     dj_net_endpoint      record = {};
-    bool                result = true;
+    bool                 result = true;
 
-    const bool zoned = ( (net::endpoint::parse("[fe80::1%e0]:443",
-                                               parsed)) &&
-                         (parsed.host == "fe80::1%e0")  &&
-                         (parsed.port == 443u)          &&
-                         (parsed.to_string() == "[fe80::1%e0]:443") );
-    const bool plain = ( (net::endpoint::parse("example.com:80",
-                                               parsed,
-                                               net::protocol::udp))    &&
-                         (parsed == net::endpoint("example.com",
-                                                  80u,
-                                                  net::protocol::udp)) &&
-                         (parsed.to_string() == "example.com:80") );
-    const bool refused = ( (!net::endpoint::parse("::1:80",
-                                                  parsed))   &&
-                           (!net::endpoint::parse(
+    const bool zoned   = ( (net::DEndpoint::parse("[fe80::1%e0]:443",
+                                                  parsed)) &&
+                           (parsed.host == "fe80::1%e0")  &&
+                           (parsed.port == 443u)          &&
+                           (parsed.to_string() == "[fe80::1%e0]:443") );
+    const bool plain   = ( (net::DEndpoint::parse("example.com:80",
+                                                  parsed,
+                                                  net::DProtocol::udp))    &&
+                           (parsed == net::DEndpoint("example.com",
+                                                     80u,
+                                                     net::DProtocol::udp)) &&
+                           (parsed.to_string() == "example.com:80") );
+    const bool refused = ( (!net::DEndpoint::parse("::1:80",
+                                                   parsed))   &&
+                           (!net::DEndpoint::parse(
                                 "h:1",
                                 parsed,
-                                net::protocol::unix_socket)) &&
-                           (!net::endpoint::parse("h:0",
-                                                  parsed))   &&
+                                net::DProtocol::unix_socket)) &&
+                           (!net::DEndpoint::parse("h:0",
+                                                   parsed))   &&
                            (parsed.host == "example.com") );
-    const bool paths = ( (local.is_unix())                    &&
-                         (local.port == 0u)                   &&
-                         (local.to_string() == "/run/d.sock") &&
-                         (local != parsed) );
+    const bool paths   = ( (local.is_unix())                    &&
+                           (local.port == 0u)                   &&
+                           (local.to_string() == "/run/d.sock") &&
+                           (local != parsed) );
     const bool bridged = ( (net::to_c(parsed,
-                                      record) == net::io_error::none) &&
+                                      record) == net::DIoError::none) &&
                            (std::strcmp(record.host,
                                         "example.com") == 0)          &&
                            (net::from_c(record) == parsed)            &&
-                           (net::to_c(net::endpoint(longest,
-                                                    1u),
+                           (net::to_c(net::DEndpoint(longest,
+                                                     1u),
                                       record) ==
-                            net::io_error::address_invalid)           &&
+                            net::DIoError::address_invalid)           &&
                            (net::from_c(record) == parsed) );
 
     result = D_TESTS_NET_CHECK( ( (zoned) &&
@@ -396,7 +396,7 @@ tests_net_endpoints()
 /*
 tests_net_bridge_from_c
   Tests the following:
-  - a c_connection over the scripted C connection serves the C++
+  - a DCConnection over the scripted C connection serves the C++
     algorithms, across short reads
   - its shutdown and endpoint queries reach the C backend's operations
   - destroying it closes the C connection and releases it
@@ -423,27 +423,27 @@ tests_net_bridge_from_c()
 
     // the wrapper owns the C connection until the end of this block
     {
-        net::c_connection wrapped(&mock.base);
+        net::DCConnection wrapped(&mock.base);
 
-        const bool read = ( (net::read_exactly(wrapped,
-                                               text,
-                                               sizeof(text)) ==
-                             net::io_error::none) &&
-                            (std::memcmp(text,
-                                         "hello",
-                                         5u) == 0) );
+        const bool read  = ( (net::read_exactly(wrapped,
+                                                text,
+                                                sizeof(text)) ==
+                              net::DIoError::none) &&
+                             (std::memcmp(text,
+                                          "hello",
+                                          5u) == 0) );
         const bool wrote = ( (net::write_all(wrapped,
                                              std::string("world")) ==
-                              net::io_error::none) &&
+                              net::DIoError::none) &&
                              (mock.output_length == 5u) );
         const bool state = ( (wrapped.is_open())                         &&
-                             (wrapped.shutdown(net::shutdown_mode::read) ==
-                              net::io_error::none)                       &&
+                             (wrapped.shutdown(net::DShutdownMode::read) ==
+                              net::DIoError::none)                       &&
                              (mock.last_shutdown == D_NET_SHUTDOWN_READ) &&
                              (wrapped.remote_endpoint() ==
-                              net::endpoint("192.0.2.1",
-                                            80u))                        &&
-                             (wrapped.local_endpoint() == net::endpoint()) );
+                              net::DEndpoint("192.0.2.1",
+                                             80u))                        &&
+                             (wrapped.local_endpoint() == net::DEndpoint()) );
 
         result = D_TESTS_NET_CHECK( ( (read) &&
                                       (wrote) ),
@@ -472,8 +472,8 @@ tests_net_bridge_to_c
 bool
 tests_net_bridge_to_c()
 {
-    internal::memory_connection target(3u);
-    net::c_connection_adapter   adapter(target);
+    internal::DMemoryConnection target(3u);
+    net::DCConnectionAdapter   adapter(target);
     dj_net_endpoint              address = {};
     unsigned char               got[4]  = {};
     std::size_t                 done    = 0u;
@@ -533,14 +533,14 @@ tests_net_wire
 bool
 tests_net_wire()
 {
-    const std::vector<net::byte> payload = internal::pattern(
+    const std::vector<net::DByte> payload = internal::pattern(
                                                D_NET_IO_CHUNK + 300u,
                                                9u);
-    const std::vector<net::byte> c_wire  = internal::c_frames(payload);
-    internal::memory_connection  wire(0u);
-    net::c_connection_adapter    adapter(wire);
+    const std::vector<net::DByte> c_wire  = internal::c_frames(payload);
+    internal::DMemoryConnection  wire(0u);
+    net::DCConnectionAdapter    adapter(wire);
     dj_tests_net_mock             mock    = {};
-    std::vector<net::byte>       back(payload.size());
+    std::vector<net::DByte>       back(payload.size());
     std::string                  text;
     std::size_t                  length = 0u;
     bool                         result = true;
@@ -549,10 +549,10 @@ tests_net_wire()
     const bool written = ( (net::write_frame(wire,
                                              internal::bytes_of(payload),
                                              payload.size()) ==
-                            net::io_error::none) &&
+                            net::DIoError::none) &&
                            (net::write_frame(wire,
                                              std::string("hi")) ==
-                            net::io_error::none) );
+                            net::DIoError::none) );
 
     const bool identical = (wire.output == c_wire);
 
@@ -564,18 +564,18 @@ tests_net_wire()
                              internal::bytes_of(c_wire),
                              c_wire.size());
 
-    net::c_connection reader(&mock.base);
+    net::DCConnection reader(&mock.base);
 
-    const bool c_read = ( (::d_net_read_frame(adapter.get(),
-                                              internal::bytes_of(back),
-                                              back.size(),
-                                              &length) == D_NET_OK) &&
-                          (back == payload) );
+    const bool c_read   = ( (::d_net_read_frame(adapter.get(),
+                                                internal::bytes_of(back),
+                                                back.size(),
+                                                &length) == D_NET_OK) &&
+                            (back == payload) );
     const bool cpp_read = ( (net::read_frame(reader,
-                                             back) == net::io_error::none) &&
+                                             back) == net::DIoError::none) &&
                             (back == payload)                              &&
                             (net::read_frame(reader,
-                                             text) == net::io_error::none) &&
+                                             text) == net::DIoError::none) &&
                             (text == "hi") );
 
     result = D_TESTS_NET_CHECK( ( (written) &&
@@ -593,7 +593,7 @@ tests_net_wire()
 /*
 tests_net_streams
   Tests the following:
-  - read_all fills a vector, a string, and from C++17 a byte_buffer, through
+  - read_all fills a vector, a string, and from C++17 a DByteBuffer, through
     short reads and through a connection reference
   - pump copies one stream into another
   - zero chunks and NULL buffers are refused
@@ -601,49 +601,49 @@ tests_net_streams
 bool
 tests_net_streams()
 {
-    internal::memory_connection source(700u);
-    internal::memory_connection sink(333u);
-    net::connection&            base   = source;
-    std::vector<net::byte>      all;
-    std::string                 text;
-    bool                        filled = true;
-    bool                        result = true;
+    internal::DMemoryConnection source(700u);
+    internal::DMemoryConnection sink(333u);
+    net::DConnection&       base   = source;
+    std::vector<net::DByte> all;
+    std::string             text;
+    bool                    filled = true;
+    bool                    result = true;
 
     source.feed(internal::pattern(10000u,
                                   3u));
 
     const bool vector_read = ( (net::read_all(base,
-                                              all) == net::io_error::none) &&
+                                              all) == net::DIoError::none) &&
                                (all == source.input) );
 
     source.feed(source.input);
 
     const bool string_read = ( (net::read_all(source,
-                                              text) == net::io_error::none) &&
+                                              text) == net::DIoError::none) &&
                                (text.size() == 10000u) );
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    net::bytes buffer;
+    net::DBytes buffer;
 
     source.feed(source.input);
     filled = ( (net::read_all(source,
-                              buffer) == net::io_error::none) &&
+                              buffer) == net::DIoError::none) &&
                (buffer.size() == 10000u) );
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
     source.feed(source.input);
 
     const bool pumped = ( (net::pump(source,
-                                     sink) == net::io_error::none) &&
+                                     sink) == net::DIoError::none) &&
                           (sink.output == source.input) );
-    const bool edges = ( (net::read_all(source,
-                                        all,
-                                        0u) ==
-                          net::io_error::invalid_argument) &&
-                         (net::read_exactly(source,
-                                            D_NULLPTR,
-                                            1u) ==
-                          net::io_error::invalid_argument) );
+    const bool edges  = ( (net::read_all(source,
+                                         all,
+                                         0u) ==
+                           net::DIoError::invalid_argument) &&
+                          (net::read_exactly(source,
+                                             D_NULLPTR,
+                                             1u) ==
+                           net::DIoError::invalid_argument) );
 
     result = D_TESTS_NET_CHECK( ( (vector_read) &&
                                   (string_read) &&

@@ -4,8 +4,8 @@
 * C++ tests for net/sftp/sftp_client.hpp: the tiered interface over the C
 * client, against OpenSSH's own sftp-server, run as a child process whose
 * stdin and stdout are one end of a socket pair: a real server, reached by
-* client::open over the other end - tcp.hpp's socket_connection, handed to
-* the C client by net.hpp's c_connection_adapter - with no SSH session in
+* client::open over the other end - tcp.hpp's DSocketConnection, handed to
+* the C client by net.hpp's DCConnectionAdapter - with no SSH session in
 * between; and over C++ connections that fail as told. POSIX only; the
 * server's tests skip where sftp-server is not installed. The core compiles at
 * C++98, re_std::expected's value-returning forms included; C++11 adds
@@ -31,9 +31,9 @@
 #include <sys/wait.h>    // waitpid
 #include <unistd.h>      // fork, dup2, execl, close
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // net::connection
-#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"  // sftp::client
-#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // socket_connection
+#include "../../../../../../inc/djinterp/modules/net/cpp/net_common.hpp"  // net::DConnection
+#include "../../../../../../inc/djinterp/modules/net/cpp/sftp/sftp.hpp"  // sftp::DClient
+#include "../../../../../../inc/djinterp/modules/net/cpp/tcp/tcp.hpp"  // DSocketConnection
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -58,10 +58,10 @@ namespace sftp = djinterp::net::sftp;
                                __FILE__,                                       \
                                __LINE__)
 
-// child
+// DChild
 //   struct: the child server, and our end of the socket pair its stdin and
 // stdout are.
-struct child
+struct DChild
 {
     pid_t pid;
     int   fd;
@@ -77,7 +77,7 @@ of a socket pair; false where it is not installed.
 static
 bool
 spawn(
-    child& _child
+    DChild& _child
 )
 {
     int pair[2] = {};
@@ -117,7 +117,7 @@ reap
 static
 void
 reap(
-    child& _child
+    DChild& _child
 )
 {
     int status = 0;
@@ -128,21 +128,21 @@ reap(
     return;
 }
 
-// failing
-//   class: a connection whose reads fail as told - io_error::none ends the
+// DFailing
+//   class: a connection whose reads fail as told - DIoError::none ends the
 // stream - and whose writes all succeed; it counts its closes.
-class failing : public net::connection
+class DFailing : public net::DConnection
 {
 public:
     explicit
-    failing(
-        net::io_error::value _error
+    DFailing(
+        net::DIoError::value _error
     )
         : m_error(_error),
           m_closes(0)
     {}
 
-    net::io_result read(
+    net::DIoResult read(
         void*       _buffer,
         std::size_t _capacity
     ) D_OVERRIDE
@@ -150,19 +150,19 @@ public:
         (void)_buffer;
         (void)_capacity;
 
-        return net::io_result(0u,
+        return net::DIoResult(0u,
                               m_error);
     }
 
-    net::io_result write(
+    net::DIoResult write(
         const void* _data,
         std::size_t _size
     ) D_OVERRIDE
     {
         (void)_data;
 
-        return net::io_result(_size,
-                              net::io_error::none);
+        return net::DIoResult(_size,
+                              net::DIoError::none);
     }
 
     bool is_open() const D_OVERRIDE
@@ -183,7 +183,7 @@ public:
     }
 
 private:
-    net::io_error::value m_error;
+    net::DIoError::value m_error;
     int                  m_closes;
 };
 
@@ -202,26 +202,26 @@ static
 bool
 tests_sftp_client_failing(void)
 {
-    failing                   timed(net::io_error::timed_out);
-    failing                   ended(net::io_error::none);
-    failing                   reset(net::io_error::connection_reset);
-    net::c_connection_adapter timed_adapter(timed);
-    net::c_connection_adapter ended_adapter(ended);
-    net::c_connection_adapter reset_adapter(reset);
-    sftp::client              c;
+    DFailing                   timed(net::DIoError::timed_out);
+    DFailing                   ended(net::DIoError::none);
+    DFailing                   reset(net::DIoError::connection_reset);
+    net::DCConnectionAdapter timed_adapter(timed);
+    net::DCConnectionAdapter ended_adapter(ended);
+    net::DCConnectionAdapter reset_adapter(reset);
+    sftp::DClient              c;
     D_TESTS_SFTP_CLIENT_CHECK(c.open(timed_adapter.get()) ==
-                              sftp::error::transport);
+                              sftp::DError::transport);
     D_TESTS_SFTP_CLIENT_CHECK( (c.net_error() == D_NET_ERROR_TIMED_OUT) &&
                                (c.ssh_status() == D_SSH_OK)             &&
                                (!c.is_open()) );
     D_TESTS_SFTP_CLIENT_CHECK( (c.open(ended_adapter.get()) ==
-                                sftp::error::connection_lost) &&
+                                sftp::DError::connection_lost) &&
                                (c.net_error() == D_NET_ERROR_CLOSED) );
     D_TESTS_SFTP_CLIENT_CHECK( (c.open(reset_adapter.get()) ==
-                                sftp::error::connection_lost) &&
+                                sftp::DError::connection_lost) &&
                                (c.net_error() ==
                                 D_NET_ERROR_CONNECTION_RESET) );
-    D_TESTS_SFTP_CLIENT_CHECK(c.open(NULL) == sftp::error::invalid_argument);
+    D_TESTS_SFTP_CLIENT_CHECK(c.open(NULL) == sftp::DError::invalid_argument);
     c.close();
     D_TESTS_SFTP_CLIENT_CHECK( (timed.closes() == 0) &&
                                (ended.closes() == 0) &&
@@ -230,17 +230,17 @@ tests_sftp_client_failing(void)
     return true;
 }
 
-// compare
+// DCompare
 //   struct: a sink, as a function object: counts the bytes, and compares them
 // with the expected ones.
-struct compare
+struct DCompare
 {
     const std::string* expected;
     std::size_t        at;
     bool               same;
 
     explicit
-    compare(
+    DCompare(
         const std::string& _expected
     )
         : expected(&_expected),
@@ -248,7 +248,7 @@ struct compare
           same(true)
     {}
 
-    sftp::error::value operator()(
+    sftp::DError::value operator()(
         const char* _data,
         std::size_t _size
     )
@@ -260,20 +260,20 @@ struct compare
                               _size) == 0) );
         at += _size;
 
-        return sftp::error::none;
+        return sftp::DError::none;
     }
 };
 
-// finder
+// DFinder
 //   struct: a directory walker that looks for one name, and counts the entries.
-struct finder
+struct DFinder
 {
     const char* wanted;
     bool        found;
     int         entries;
 
     explicit
-    finder(
+    DFinder(
         const char* _wanted
     )
         : wanted(_wanted),
@@ -281,8 +281,8 @@ struct finder
           entries(0)
     {}
 
-    sftp::error::value operator()(
-        const sftp::name& _entry
+    sftp::DError::value operator()(
+        const sftp::DName& _entry
     )
     {
         entries++;
@@ -292,7 +292,7 @@ struct finder
                                  wanted,
                                  _entry.filename.length) == 0) ) );
 
-        return sftp::error::none;
+        return sftp::DError::none;
     }
 };
 
@@ -305,13 +305,13 @@ removals.
 static
 void
 t_session(
-    sftp::client&      _c,
+    sftp::DClient&     _c,
     const std::string& _dir
 )
 {
     std::string where;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.realpath(_dir.c_str(),
-                                            where) == sftp::error::none) &&
+                                            where) == sftp::DError::none) &&
                                (where == _dir) );
 
     // a whole file up and back: 300 KB crosses many pipelined chunks
@@ -324,50 +324,50 @@ t_session(
 
     const std::string file = _dir + "/data.bin";
     D_TESTS_SFTP_CLIENT_CHECK(_c.put(file.c_str(),
-                                     body) == sftp::error::none);
+                                     body) == sftp::DError::none);
     std::string back;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.get(file.c_str(),
-                                       back) == sftp::error::none) &&
+                                       back) == sftp::DError::none) &&
                                (back == body) );
-    compare cmp(body);
+    DCompare cmp(body);
     D_TESTS_SFTP_CLIENT_CHECK( (_c.get(file.c_str(),
-                                       cmp) == sftp::error::none) &&
+                                       cmp) == sftp::DError::none) &&
                                (cmp.same)                         &&
                                (cmp.at == body.size()) );
 
-    sftp::attributes a;
+    sftp::DAttributes a;
     D_TESTS_SFTP_CLIENT_CHECK(_c.stat(file.c_str(),
-                                      a) == sftp::error::none);
+                                      a) == sftp::DError::none);
     D_TESTS_SFTP_CLIENT_CHECK( ((a.flags & sftp::ATTR_SIZE) != 0u) &&
                                (a.size == 300000u) );
 
     // an open file: write at an offset, read it back, fstat, close
-    sftp::handle      h;
+    sftp::DHandle     h;
     const std::string small = _dir + "/small.txt";
     D_TESTS_SFTP_CLIENT_CHECK(
         _c.open_file(small.c_str(),
                      sftp::OPEN_WRITE | sftp::OPEN_CREATE | sftp::OPEN_TRUNCATE,
                      NULL,
-                     h) == sftp::error::none);
+                     h) == sftp::DError::none);
     D_TESTS_SFTP_CLIENT_CHECK(_c.write(h,
                                        0u,
                                        "hello, sftp",
                                        11u) ==
-                              sftp::error::none);
-    D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(h) == sftp::error::none);
+                              sftp::DError::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(h) == sftp::DError::none);
     D_TESTS_SFTP_CLIENT_CHECK(
         _c.open_file(small.c_str(),
                      sftp::OPEN_READ,
                      NULL,
                      h) ==
-        sftp::error::none);
+        sftp::DError::none);
     char        buffer[32] = {};
     std::size_t got        = 0u;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.read(h,
                                         7u,
                                         buffer,
                                         sizeof buffer,
-                                        got) == sftp::error::none) &&
+                                        got) == sftp::DError::none) &&
                                (got == 4u)                         &&
                                (std::memcmp(buffer,
                                             "sftp",
@@ -377,49 +377,49 @@ t_session(
                                       buffer,
                                       sizeof buffer,
                                       got) ==
-                              sftp::error::eof);
+                              sftp::DError::eof);
     D_TESTS_SFTP_CLIENT_CHECK( (_c.fstat(h,
-                                         a) == sftp::error::none) &&
+                                         a) == sftp::DError::none) &&
                                (a.size == 11u) );
-    D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(h) == sftp::error::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(h) == sftp::DError::none);
 
     // names: rename with replace, links, directories, listings
     const std::string moved = _dir + "/moved.txt";
     D_TESTS_SFTP_CLIENT_CHECK(_c.rename(small.c_str(),
                                         moved.c_str(),
                                         true) ==
-                              sftp::error::none);
+                              sftp::DError::none);
     const std::string link = _dir + "/link";
     D_TESTS_SFTP_CLIENT_CHECK(_c.symlink("moved.txt",
                                          link.c_str()) ==
-                              sftp::error::none);
+                              sftp::DError::none);
     std::string target;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.readlink(link.c_str(),
-                                            target) == sftp::error::none) &&
+                                            target) == sftp::DError::none) &&
                                (target == "moved.txt") );
     D_TESTS_SFTP_CLIENT_CHECK( (_c.lstat(link.c_str(),
-                                         a) == sftp::error::none) &&
+                                         a) == sftp::DError::none) &&
                                (S_ISLNK(a.permissions)) );
     const std::string sub = _dir + "/sub";
-    D_TESTS_SFTP_CLIENT_CHECK(_c.mkdir(sub.c_str()) == sftp::error::none);
-    finder f("sub");
+    D_TESTS_SFTP_CLIENT_CHECK(_c.mkdir(sub.c_str()) == sftp::DError::none);
+    DFinder f("sub");
     D_TESTS_SFTP_CLIENT_CHECK( (_c.list(_dir.c_str(),
-                                        f) == sftp::error::none) &&
+                                        f) == sftp::DError::none) &&
                                (f.found)                         &&
                                (f.entries >= 6) );
 
     // errors are values, switched on and described
-    const sftp::error::value e = _c.stat((_dir + "/missing").c_str(),
-                                         a);
-    D_TESTS_SFTP_CLIENT_CHECK( (e == sftp::error::no_such_file) &&
+    const sftp::DError::value e = _c.stat((_dir + "/missing").c_str(),
+                                          a);
+    D_TESTS_SFTP_CLIENT_CHECK( (e == sftp::DError::no_such_file) &&
                                (_c.status_code() == 2u) );
     int seen = 0;
     switch (e)
     {
-        case sftp::error::no_such_file:
+        case sftp::DError::no_such_file:
             seen = 1;
             break;
-        case sftp::error::permission_denied:
+        case sftp::DError::permission_denied:
             seen = 2;
             break;
         default:
@@ -429,7 +429,7 @@ t_session(
 
     D_TESTS_SFTP_CLIENT_CHECK(seen == 1);
     D_TESTS_SFTP_CLIENT_CHECK(
-        std::strcmp(sftp::error_string(sftp::error::eof),
+        std::strcmp(sftp::error_string(sftp::DError::eof),
                     d_sftp_error_string(D_SFTP_ERROR_EOF)) == 0);
     D_TESTS_SFTP_CLIENT_CHECK(
         sftp::to_c(sftp::from_c(D_SFTP_ERROR_MESSAGE_TOO_LARGE)) ==
@@ -445,23 +445,24 @@ t_session(
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static_assert(!std::is_copy_constructible<sftp::client>::value,
+    static_assert(!std::is_copy_constructible<sftp::DClient>::value,
                   "a client must not be copyable");
-    static_assert(std::is_enum<sftp::error::value>::value,
+    static_assert(std::is_enum<sftp::DError::value>::value,
                   "an error is an enumeration scoped in a struct");
 #endif
     // the value-returning forms, at every level
-    typedef re_std::expected<sftp::attributes, sftp::error::value>
+    typedef re_std::expected<sftp::DAttributes, sftp::DError::value>
                                                               attributes_result;
-    typedef re_std::expected<std::string, sftp::error::value> text_result;
-    typedef re_std::expected<sftp::handle, sftp::error::value> handle_result;
-    typedef re_std::expected<std::size_t, sftp::error::value>  count_result;
+    typedef re_std::expected<std::string, sftp::DError::value> text_result;
+    typedef re_std::expected<sftp::DHandle, sftp::DError::value> handle_result;
+    typedef re_std::expected<std::size_t, sftp::DError::value>  count_result;
     const attributes_result stat = _c.stat(file.c_str());
     D_TESTS_SFTP_CLIENT_CHECK( (stat.has_value()) &&
                                ((*stat).size == 300000u) );
     const attributes_result missing = _c.stat((_dir + "/missing").c_str());
     D_TESTS_SFTP_CLIENT_CHECK( (!missing.has_value()) &&
-                               (missing.error() == sftp::error::no_such_file) );
+                               (missing.error() ==
+                                sftp::DError::no_such_file) );
     const text_result real = _c.realpath(_dir.c_str());
     D_TESTS_SFTP_CLIENT_CHECK( (real.has_value()) &&
                                (*real == _dir) );
@@ -476,7 +477,7 @@ t_session(
                                            sizeof buffer);
         D_TESTS_SFTP_CLIENT_CHECK( (count.has_value()) &&
                                    (*count == 11u) );
-        D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(*opened) == sftp::error::none);
+        D_TESTS_SFTP_CLIENT_CHECK(_c.close_file(*opened) == sftp::DError::none);
     }
 
     const text_result pointed = _c.readlink(link.c_str());
@@ -492,24 +493,24 @@ t_session(
                                        {
                                            total += _size;
 
-                                           return sftp::error::none;
-                                       }) == sftp::error::none) &&
+                                           return sftp::DError::none;
+                                       }) == sftp::DError::none) &&
                                (total == 300000u) );
     int entries = 0;
     D_TESTS_SFTP_CLIENT_CHECK( (_c.list(_dir.c_str(),
-                                        [&entries](const sftp::name&)
+                                        [&entries](const sftp::DName&)
                                         {
                                             entries++;
 
-                                            return sftp::error::none;
-                                        }) == sftp::error::none) &&
+                                            return sftp::DError::none;
+                                        }) == sftp::DError::none) &&
                                (entries >= 6) );
 #endif
 
-    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(link.c_str()) == sftp::error::none);
-    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(moved.c_str()) == sftp::error::none);
-    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(file.c_str()) == sftp::error::none);
-    D_TESTS_SFTP_CLIENT_CHECK(_c.rmdir(sub.c_str()) == sftp::error::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(link.c_str()) == sftp::DError::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(moved.c_str()) == sftp::DError::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.remove(file.c_str()) == sftp::DError::none);
+    D_TESTS_SFTP_CLIENT_CHECK(_c.rmdir(sub.c_str()) == sftp::DError::none);
 
     return;
 }
@@ -542,17 +543,17 @@ tests_sftp_client_server(void)
         (made && ::realpath(made,
                             resolved)) ? resolved : "";
 
-    child server;
+    DChild server;
     D_TESTS_SFTP_CLIENT_CHECK(spawn(server));
     {
         // the client is made last, so it goes first, before what it borrows
-        net::socket_connection    conn(server.fd,
-                                       net::protocol::unix_socket);
-        net::c_connection_adapter adapter(conn);
-        sftp::client              c;
+        net::DSocketConnection    conn(server.fd,
+                                       net::DProtocol::unix_socket);
+        net::DCConnectionAdapter adapter(conn);
+        sftp::DClient              c;
         D_TESTS_SFTP_CLIENT_CHECK( (!c.is_open()) &&
                                    (conn.is_open()) );
-        D_TESTS_SFTP_CLIENT_CHECK(c.open(adapter.get()) == sftp::error::none);
+        D_TESTS_SFTP_CLIENT_CHECK(c.open(adapter.get()) == sftp::DError::none);
         D_TESTS_SFTP_CLIENT_CHECK( (c.is_open()) &&
                                    (c.version() == 3u) );
         if ( (c.is_open())  &&

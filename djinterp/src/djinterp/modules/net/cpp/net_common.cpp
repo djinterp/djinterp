@@ -3,7 +3,7 @@
 *
 * The out-of-line members of net_common.hpp: the C++ connection interface's
 * destructor, so its vtable has one home, and the two bridges to C -
-* c_connection's operations and c_connection_adapter's thunks and table.
+* DCConnection's operations and DCConnectionAdapter's thunks and table.
 *   Everything else in net_common.hpp is inline or a template, and stays
 * there.
 *
@@ -22,27 +22,27 @@ NS_DJINTERP
 NS_NET
 
 /*
-connection::~connection
+DConnection::~DConnection
   The interface's one out-of-line member, so its vtable has one home, here.
 */
-connection::~connection()
+DConnection::~DConnection()
 {}
 
 /*
-c_connection::~c_connection
+DCConnection::~DCConnection
   Destroys the owned C connection; a moved-from one holds none, which
 d_net_connection_destroy ignores.
 */
-c_connection::~c_connection()
+DCConnection::~DCConnection()
 {
     ::d_net_connection_destroy(m_connection);
 }
 
 /*
-c_connection::read
+DCConnection::read
   Forwards to net_common.h's dispatch and converts the result.
 */
-io_result c_connection::read(
+DIoResult DCConnection::read(
     void*       _buffer,
     std::size_t _size
 )
@@ -53,10 +53,10 @@ io_result c_connection::read(
 }
 
 /*
-c_connection::write
+DCConnection::write
   Forwards to net_common.h's dispatch and converts the result.
 */
-io_result c_connection::write(
+DIoResult DCConnection::write(
     const void* _data,
     std::size_t _size
 )
@@ -67,19 +67,19 @@ io_result c_connection::write(
 }
 
 /*
-c_connection::is_open
+DCConnection::is_open
   Forwards to net_common.h's dispatch.
 */
-bool c_connection::is_open() const
+bool DCConnection::is_open() const
 {
     return ::d_net_connection_is_open(m_connection);
 }
 
 /*
-c_connection::close
+DCConnection::close
   Forwards to net_common.h's dispatch.
 */
-void c_connection::close()
+void DCConnection::close()
 {
     ::d_net_connection_close(m_connection);
 
@@ -87,11 +87,11 @@ void c_connection::close()
 }
 
 /*
-c_connection::shutdown
+DCConnection::shutdown
   Converts the mode, forwards, and converts the error back.
 */
-io_error::value c_connection::shutdown(
-    shutdown_mode::value _mode
+DIoError::value DCConnection::shutdown(
+    DShutdownMode::value _mode
 )
 {
     return from_c(::d_net_connection_shutdown(m_connection,
@@ -99,10 +99,10 @@ io_error::value c_connection::shutdown(
 }
 
 /*
-c_connection::remote_endpoint
+DCConnection::remote_endpoint
   An address the C connection cannot give is the empty endpoint.
 */
-endpoint c_connection::remote_endpoint() const
+DEndpoint DCConnection::remote_endpoint() const
 {
     dj_net_endpoint address = {};
 
@@ -110,17 +110,17 @@ endpoint c_connection::remote_endpoint() const
     if (!::d_net_connection_remote_endpoint(m_connection,
                                             &address))
     {
-        return endpoint();
+        return DEndpoint();
     }
 
     return from_c(address);
 }
 
 /*
-c_connection::local_endpoint
+DCConnection::local_endpoint
   An address the C connection cannot give is the empty endpoint.
 */
-endpoint c_connection::local_endpoint() const
+DEndpoint DCConnection::local_endpoint() const
 {
     dj_net_endpoint address = {};
 
@@ -128,32 +128,32 @@ endpoint c_connection::local_endpoint() const
     if (!::d_net_connection_local_endpoint(m_connection,
                                            &address))
     {
-        return endpoint();
+        return DEndpoint();
     }
 
     return from_c(address);
 }
 
 /*
-c_connection_adapter::m_export
+DCConnectionAdapter::m_export
   Stores a known address; an empty host means unknown.
 */
-bool c_connection_adapter::m_export(
-    const endpoint&  _address,
+bool DCConnectionAdapter::m_export(
+    const DEndpoint& _address,
     dj_net_endpoint* _out
 ) D_NOEXCEPT
 {
     return ( (!_address.host.empty()) &&
              (to_c(_address,
-                   *_out) == io_error::none) );
+                   *_out) == DIoError::none) );
 }
 
 /*
-c_connection_adapter::m_read
+DCConnectionAdapter::m_read
   Each thunk finds its adapter from the C connection, the adapter's first
 member, and forwards to the borrowed C++ connection.
 */
-dj_net_io_result c_connection_adapter::m_read(
+dj_net_io_result DCConnectionAdapter::m_read(
     dj_net_connection* _connection,
     void*              _buffer,
     std::size_t        _size
@@ -164,10 +164,10 @@ dj_net_io_result c_connection_adapter::m_read(
 }
 
 /*
-c_connection_adapter::m_write
+DCConnectionAdapter::m_write
   As m_read.
 */
-dj_net_io_result c_connection_adapter::m_write(
+dj_net_io_result DCConnectionAdapter::m_write(
     dj_net_connection* _connection,
     const void*        _data,
     std::size_t        _size
@@ -178,10 +178,10 @@ dj_net_io_result c_connection_adapter::m_write(
 }
 
 /*
-c_connection_adapter::m_is_open
+DCConnectionAdapter::m_is_open
   As m_read.
 */
-bool c_connection_adapter::m_is_open(
+bool DCConnectionAdapter::m_is_open(
     const dj_net_connection* _connection
 ) D_NOEXCEPT
 {
@@ -189,10 +189,10 @@ bool c_connection_adapter::m_is_open(
 }
 
 /*
-c_connection_adapter::m_close
+DCConnectionAdapter::m_close
   As m_read.
 */
-void c_connection_adapter::m_close(
+void DCConnectionAdapter::m_close(
     dj_net_connection* _connection
 ) D_NOEXCEPT
 {
@@ -202,10 +202,10 @@ void c_connection_adapter::m_close(
 }
 
 /*
-c_connection_adapter::m_shutdown
+DCConnectionAdapter::m_shutdown
   As m_read, converting the mode one way and the error the other.
 */
-dj_net_error c_connection_adapter::m_shutdown(
+dj_net_error DCConnectionAdapter::m_shutdown(
     dj_net_connection* _connection,
     dj_net_shutdown    _mode
 ) D_NOEXCEPT
@@ -214,10 +214,10 @@ dj_net_error c_connection_adapter::m_shutdown(
 }
 
 /*
-c_connection_adapter::m_remote_endpoint
+DCConnectionAdapter::m_remote_endpoint
   As m_read, exporting the address through m_export.
 */
-bool c_connection_adapter::m_remote_endpoint(
+bool DCConnectionAdapter::m_remote_endpoint(
     const dj_net_connection* _connection,
     dj_net_endpoint*         _out
 ) D_NOEXCEPT
@@ -227,10 +227,10 @@ bool c_connection_adapter::m_remote_endpoint(
 }
 
 /*
-c_connection_adapter::m_local_endpoint
+DCConnectionAdapter::m_local_endpoint
   As m_read, exporting the address through m_export.
 */
-bool c_connection_adapter::m_local_endpoint(
+bool DCConnectionAdapter::m_local_endpoint(
     const dj_net_connection* _connection,
     dj_net_endpoint*         _out
 ) D_NOEXCEPT
@@ -240,22 +240,22 @@ bool c_connection_adapter::m_local_endpoint(
 }
 
 /*
-c_connection_adapter::m_vtable
+DCConnectionAdapter::m_vtable
   The one table every adapter points at: no destroy, since the adapter's
 storage belongs to its owner, and no available, since a C++ connection
 cannot say how much is waiting.
 */
-const dj_net_connection_vtable& c_connection_adapter::m_vtable() D_NOEXCEPT
+const dj_net_connection_vtable& DCConnectionAdapter::m_vtable() D_NOEXCEPT
 {
     static const dj_net_connection_vtable table =
     {
-        &c_connection_adapter::m_read,
-        &c_connection_adapter::m_write,
-        &c_connection_adapter::m_is_open,
-        &c_connection_adapter::m_close,
-        &c_connection_adapter::m_shutdown,
-        &c_connection_adapter::m_remote_endpoint,
-        &c_connection_adapter::m_local_endpoint,
+        &DCConnectionAdapter::m_read,
+        &DCConnectionAdapter::m_write,
+        &DCConnectionAdapter::m_is_open,
+        &DCConnectionAdapter::m_close,
+        &DCConnectionAdapter::m_shutdown,
+        &DCConnectionAdapter::m_remote_endpoint,
+        &DCConnectionAdapter::m_local_endpoint,
         D_NULLPTR,
         D_NULLPTR
     };

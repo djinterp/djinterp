@@ -5,7 +5,7 @@
 *   Every test opens its own sockets: an ephemeral loopback port, or a
 * unix-domain path of its own. A thread of dmutex.h's plays the second party
 * where one is needed, at every level. The suite runs from C++98: connect and
-* accept fill an open_result in place everywhere, and the moves and the
+* accept fill a DOpenResult in place everywhere, and the moves and the
 * by-value forms are checked from C++11. Link tcp.c, net_common.c and dmutex.c.
 *
 *
@@ -53,38 +53,38 @@ namespace net = ::djinterp::net;
 // the shapes the consumers rely on, checked where they are resolved; the
 // by-value forms and the moves are C++11's
 #if (D_MOVE_ENABLED == 1)
-static_assert(std::is_same<decltype(std::declval<net::tcp_connector&>()
+static_assert(std::is_same<decltype(std::declval<net::DTcpConnector&>()
                                         .connect(std::declval<
-                                            const net::endpoint&>())),
-                           net::open_result>::value,
-              "tcp_connector::connect must return open_result, as "
+                                            const net::DEndpoint&>())),
+                           net::DOpenResult>::value,
+              "DTcpConnector::connect must return DOpenResult, as "
               "client.hpp's connector concept requires");
-static_assert(std::is_same<decltype(std::declval<net::tcp_acceptor&>()
+static_assert(std::is_same<decltype(std::declval<net::DTcpAcceptor&>()
                                         .accept()),
-                           net::open_result>::value,
-              "tcp_acceptor::accept must return open_result");
-static_assert(std::is_same<net::socket_connection::native_handle_type,
+                           net::DOpenResult>::value,
+              "DTcpAcceptor::accept must return DOpenResult");
+static_assert(std::is_same<net::DSocketConnection::native_handle_type,
                            int>::value,
               "under BSD sockets the handle is an int, as reactor.hpp "
               "stores it");
 static_assert(std::is_nothrow_move_constructible<
-                  net::socket_connection>::value,
-              "socket_connection must move without throwing");
-static_assert(std::is_nothrow_move_constructible<net::tcp_acceptor>::value,
-              "tcp_acceptor must move without throwing");
-static_assert(!std::is_copy_constructible<net::socket_connection>::value,
-              "socket_connection owns its socket and must not copy");
+                  net::DSocketConnection>::value,
+              "DSocketConnection must move without throwing");
+static_assert(std::is_nothrow_move_constructible<net::DTcpAcceptor>::value,
+              "DTcpAcceptor must move without throwing");
+static_assert(!std::is_copy_constructible<net::DSocketConnection>::value,
+              "DSocketConnection owns its socket and must not copy");
 #endif  // D_MOVE_ENABLED
 
 NS_INTERNAL
 
-    // pair
+    // DPair
     //   struct: an acceptor on a loopback port, and a connection each way.
-    struct pair
+    struct DPair
     {
-        net::tcp_acceptor acceptor;
-        net::open_result  client;
-        net::open_result  server;
+        net::DTcpAcceptor acceptor;
+        net::DOpenResult  client;
+        net::DOpenResult  server;
     };
 
     /*
@@ -141,13 +141,13 @@ NS_INTERNAL
       What connecting to `_where` reports, in place.
     */
     static
-    net::io_error::value
+    net::DIoError::value
     connect_error(
-        net::tcp_connector&  _connector,
-        const net::endpoint& _where
+        net::DTcpConnector&   _connector,
+        const net::DEndpoint& _where
     )
     {
-        net::open_result attempt;
+        net::DOpenResult attempt;
 
         return _connector.connect(_where,
                                   attempt);
@@ -158,11 +158,11 @@ NS_INTERNAL
       127.0.0.1 on an ephemeral port.
     */
     static
-    net::endpoint
+    net::DEndpoint
     loopback()
     {
-        return net::endpoint("127.0.0.1",
-                             0u);
+        return net::DEndpoint("127.0.0.1",
+                              0u);
     }
 
     /*
@@ -173,13 +173,13 @@ NS_INTERNAL
     static
     bool
     open_pair(
-        pair& _pair
+        DPair& _pair
     )
     {
-        net::tcp_connector connector;
+        net::DTcpConnector connector;
 
         // the acceptor first, then one connection each way
-        if (_pair.acceptor.bind(loopback()) != net::io_error::none)
+        if (_pair.acceptor.bind(loopback()) != net::DIoError::none)
         {
             return false;
         }
@@ -200,8 +200,8 @@ NS_INTERNAL
     static
     bool
     exchange(
-        net::connection&   _from,
-        net::connection&   _to,
+        net::DConnection&  _from,
+        net::DConnection&  _to,
         const std::string& _text
     )
     {
@@ -209,11 +209,11 @@ NS_INTERNAL
                             '\0');
 
         return ( (net::write_all(_from,
-                                 _text) == net::io_error::none) &&
+                                 _text) == net::DIoError::none) &&
                  (net::read_exactly(_to,
                                     &arrived[0],
                                     arrived.size()) ==
-                  net::io_error::none)                          &&
+                  net::DIoError::none)                          &&
                  (arrived == _text) );
     }
 
@@ -244,7 +244,7 @@ NS_INTERNAL
     static
     void
     write_streams(
-        net::connection&                  _out,
+        net::DConnection&                 _out,
         const std::vector<unsigned char>& _bytes
     )
     {
@@ -262,16 +262,16 @@ NS_INTERNAL
                                    FRAME_SIZES[i]);
         }
 
-        (void)_out.shutdown(net::shutdown_mode::write);
+        (void)_out.shutdown(net::DShutdownMode::write);
 
         return;
     }
 
-    // writer
+    // DWriter
     //   struct: write_streams' arguments, carried to its thread.
-    struct writer
+    struct DWriter
     {
-        net::connection*                  out;
+        net::DConnection*                 out;
         const std::vector<unsigned char>* bytes;
     };
 
@@ -285,7 +285,7 @@ NS_INTERNAL
         void* _writer
     )
     {
-        const writer* const work = static_cast<const writer*>(_writer);
+        const DWriter* const work = static_cast<const DWriter*>(_writer);
 
         write_streams(*work->out,
                       *work->bytes);
@@ -293,12 +293,12 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    // waiter
+    // DWaiter
     //   struct: an acceptor to wait on, and what its accept reported.
-    struct waiter
+    struct DWaiter
     {
-        net::tcp_acceptor*   acceptor;
-        net::io_error::value outcome;
+        net::DTcpAcceptor*   acceptor;
+        net::DIoError::value outcome;
     };
 
     /*
@@ -311,8 +311,8 @@ NS_INTERNAL
         void* _waiter
     )
     {
-        waiter* const    work = static_cast<waiter*>(_waiter);
-        net::open_result accepted;
+        DWaiter* const   work = static_cast<DWaiter*>(_waiter);
+        net::DOpenResult accepted;
 
         work->outcome = work->acceptor->accept(accepted);
 
@@ -327,7 +327,7 @@ NS_INTERNAL
     static
     bool
     read_frames(
-        net::connection&                  _in,
+        net::DConnection&                 _in,
         const std::vector<unsigned char>& _sent
     )
     {
@@ -343,7 +343,7 @@ NS_INTERNAL
 
             framed = ( (framed)                                        &&
                        (net::read_frame(_in,
-                                        frame) == net::io_error::none) &&
+                                        frame) == net::DIoError::none) &&
                        (frame.size() == size)                          &&
                        ( (size == 0u) ||
                          (std::memcmp(bytes_of(frame),
@@ -353,7 +353,7 @@ NS_INTERNAL
 
         return ( (framed) &&
                  (net::read_frame(_in,
-                                  frame) == net::io_error::closed) );
+                                  frame) == net::DIoError::closed) );
     }
 
 NS_END  // internal
@@ -361,14 +361,14 @@ NS_END  // internal
 /*
 tests_tcp_options
   Tests the following:
-  - socket_options has the replaced tcp.hpp's defaults
+  - DSocketOptions has the replaced tcp.hpp's defaults
   - each field reaches the C options unchanged
 */
 bool
 tests_tcp_options()
 {
-    const net::socket_options defaults;
-    net::socket_options       tuned;
+    const net::DSocketOptions defaults;
+    net::DSocketOptions       tuned;
     bool                      result = true;
 
     tuned.no_delay           = true;
@@ -386,7 +386,7 @@ tests_tcp_options()
                                 (defaults.connect_timeout_ms == 0) &&
                                 (defaults.io_timeout_ms == 0)      &&
                                 (defaults.listen_backlog == 128),
-                                "socket_options keeps tcp.hpp's defaults") &&
+                                "DSocketOptions keeps tcp.hpp's defaults") &&
              result;
     result = D_TESTS_NET_CHECK( (converted.no_delay)                  &&
                                 (!converted.reuse_address)            &&
@@ -396,11 +396,11 @@ tests_tcp_options()
                                 (converted.listen_backlog == 7),
                                 "every option reaches tcp.h") && result;
     result = D_TESTS_NET_CHECK( (net::internal::from_errno(0) ==
-                                 net::io_error::none)               &&
+                                 net::DIoError::none)               &&
                                 (net::internal::from_errno(ECONNREFUSED) ==
-                                 net::io_error::connection_refused) &&
+                                 net::DIoError::connection_refused) &&
                                 (net::internal::from_errno(EAGAIN) ==
-                                 net::io_error::would_block),
+                                 net::DIoError::would_block),
                                 "the kept from_errno maps as tcp.h does") &&
              result;
 
@@ -418,11 +418,11 @@ tests_tcp_loopback
 bool
 tests_tcp_loopback()
 {
-    internal::pair pair;
-    bool           result = true;
+    internal::DPair pair;
+    bool            result = true;
 
-    const bool          opened = internal::open_pair(pair);
-    const net::endpoint bound  = pair.acceptor.local_endpoint();
+    const bool           opened = internal::open_pair(pair);
+    const net::DEndpoint bound  = pair.acceptor.local_endpoint();
 
     result = D_TESTS_NET_CHECK( (opened)                    &&
                                 (bound.host == "127.0.0.1") &&
@@ -457,8 +457,8 @@ tests_tcp_streams()
 {
     std::vector<unsigned char> sent(1024u * 1024u);
     std::vector<unsigned char> arrived(sent.size());
-    internal::pair             pair;
-    bool                       result = true;
+    internal::DPair pair;
+    bool            result = true;
 
     // bytes that differ at every short period
     for (std::size_t i = 0u; i < sent.size(); ++i)
@@ -473,21 +473,21 @@ tests_tcp_streams()
                                  "a loopback pair opens for streaming");
     }
 
-    internal::writer work   = { pair.client.get(),
+    internal::DWriter work   = { pair.client.get(),
                                 &sent };
     dj_thread_t       thread = dj_thread_t();
     const bool       began   = (::d_thread_create(&thread,
                                                   &internal::writer_main,
                                                   &work) == 0);
-    const bool       bulk   = ( (began)               &&
-                                (net::read_exactly(*pair.server.get(),
-                                                   internal::bytes_of(arrived),
-                                                   arrived.size()) ==
-                                 net::io_error::none) &&
-                                (arrived == sent) );
-    const bool       framed = ( (began) &&
-                                (internal::read_frames(*pair.server.get(),
-                                                       sent)) );
+    const bool       bulk    = ( (began)               &&
+                                 (net::read_exactly(*pair.server.get(),
+                                                    internal::bytes_of(arrived),
+                                                    arrived.size()) ==
+                                  net::DIoError::none) &&
+                                 (arrived == sent) );
+    const bool       framed  = ( (began) &&
+                                 (internal::read_frames(*pair.server.get(),
+                                                        sent)) );
 
     // the writer is waited for, if it ran
     if (began)
@@ -516,16 +516,16 @@ tests_tcp_moves
 bool
 tests_tcp_moves()
 {
-    internal::pair pair;
-    bool           result = true;
+    internal::DPair pair;
+    bool            result = true;
 
     const bool              opened = internal::open_pair(pair);
-    net::socket_connection& client =
-        *static_cast<net::socket_connection*>(pair.client.get());
+    net::DSocketConnection& client =
+        *static_cast<net::DSocketConnection*>(pair.client.get());
     const int               native = client.native_handle();
 
-    net::socket_connection moved(std::move(client));
-    net::socket_connection target(::dup(native));
+    net::DSocketConnection moved(std::move(client));
+    net::DSocketConnection target(::dup(native));
     const int              spare = target.native_handle();
 
     result = D_TESTS_NET_CHECK( (opened)                          &&
@@ -545,10 +545,10 @@ tests_tcp_moves()
              result;
 
     const int         listening = pair.acceptor.native_handle();
-    net::tcp_acceptor second(std::move(pair.acceptor));
-    net::tcp_connector connector;
+    net::DTcpAcceptor second(std::move(pair.acceptor));
+    net::DTcpConnector connector;
 
-    net::open_result again = connector.connect(second.local_endpoint());
+    net::DOpenResult again = connector.connect(second.local_endpoint());
 
     result = D_TESTS_NET_CHECK( (!pair.acceptor.is_open())            &&
                                 (second.native_handle() == listening) &&
@@ -563,7 +563,7 @@ tests_tcp_moves()
 /*
 tests_tcp_results
   Tests the following:
-  - fail closes the connection an open_result held, and records the error
+  - fail closes the connection a DOpenResult held, and records the error
   - reset adopts a new connection, closing the one it replaces
   - release hands the connection over, which the result then cannot close
   - swap exchanges connections and errors
@@ -571,31 +571,31 @@ tests_tcp_results
 bool
 tests_tcp_results()
 {
-    internal::pair pair;
-    bool           result = true;
+    internal::DPair pair;
+    bool            result = true;
 
     const bool opened = internal::open_pair(pair);
     const int  client = (opened)
-                            ? static_cast<net::socket_connection*>(
+                            ? static_cast<net::DSocketConnection*>(
                                   pair.client.get())->native_handle()
                             : -1;
     const int  server = (opened)
-                            ? static_cast<net::socket_connection*>(
+                            ? static_cast<net::DSocketConnection*>(
                                   pair.server.get())->native_handle()
                             : -1;
 
-    pair.client.fail(net::io_error::timed_out);
+    pair.client.fail(net::DIoError::timed_out);
     result = D_TESTS_NET_CHECK( (opened)                              &&
                                 (internal::descriptor_closed(client)) &&
                                 (pair.client.get() == D_NULLPTR)      &&
                                 (!pair.client.ok())                   &&
-                                (pair.client.error == net::io_error::timed_out),
+                                (pair.client.error == net::DIoError::timed_out),
                                 "fail closes what was held and keeps the "
                                 "error") &&
              result;
 
-    net::socket_connection* const spare =
-        new net::socket_connection(::dup(server));
+    net::DSocketConnection* const spare =
+        new net::DSocketConnection(::dup(server));
     const int                     copy  = spare->native_handle();
 
     pair.server.reset(spare);
@@ -607,7 +607,7 @@ tests_tcp_results()
                                 "replaced") &&
              result;
 
-    net::connection* const held = pair.server.release();
+    net::DConnection* const held = pair.server.release();
 
     result = D_TESTS_NET_CHECK( (held == spare)                  &&
                                 (pair.server.get() == D_NULLPTR) &&
@@ -618,7 +618,7 @@ tests_tcp_results()
     result = D_TESTS_NET_CHECK( (pair.client.get() == spare)     &&
                                 (pair.client.ok())               &&
                                 (pair.server.get() == D_NULLPTR) &&
-                                (pair.server.error == net::io_error::timed_out),
+                                (pair.server.error == net::DIoError::timed_out),
                                 "swap exchanges connections and errors") &&
              result;
 
@@ -628,7 +628,7 @@ tests_tcp_results()
 /*
 tests_tcp_adopt
   Tests the following:
-  - socket_connection adopts a connected descriptor and records its
+  - DSocketConnection adopts a connected descriptor and records its
     endpoints, as reactor.hpp constructs it
   - an invalid descriptor leaves it closed, and reads report closed
   - the protocol given is recorded on the endpoints, udp included
@@ -636,21 +636,21 @@ tests_tcp_adopt
 bool
 tests_tcp_adopt()
 {
-    internal::pair pair;
-    bool           result = true;
+    internal::DPair pair;
+    bool            result = true;
 
     const bool              opened = internal::open_pair(pair);
-    net::socket_connection& server =
-        *static_cast<net::socket_connection*>(pair.server.get());
+    net::DSocketConnection& server =
+        *static_cast<net::DSocketConnection*>(pair.server.get());
     const int               raw    = static_cast<int>(
                                          ::d_tcp_connection_release(
                                              &server.c_view()));
 
-    net::socket_connection adopted(raw,
-                                   net::protocol::tcp);
-    net::socket_connection tagged(::dup(raw),
-                                  net::protocol::udp);
-    net::socket_connection none(-1);
+    net::DSocketConnection adopted(raw,
+                                   net::DProtocol::tcp);
+    net::DSocketConnection tagged(::dup(raw),
+                                  net::DProtocol::udp);
+    net::DSocketConnection none(-1);
     char                   byte = '\0';
 
     result = D_TESTS_NET_CHECK( (opened)                              &&
@@ -664,9 +664,9 @@ tests_tcp_adopt()
     result = D_TESTS_NET_CHECK( (!none.is_open())       &&
                                 (none.read(&byte,
                                            1u).error ==
-                                 net::io_error::closed) &&
+                                 net::DIoError::closed) &&
                                 (tagged.remote_endpoint().proto ==
-                                 net::protocol::udp),
+                                 net::DProtocol::udp),
                                 "invalid handles close; udp is recorded") &&
              result;
 
@@ -676,22 +676,22 @@ tests_tcp_adopt()
 /*
 tests_tcp_accept_wake
   Tests the following:
-  - an accept blocked on one thread returns io_error::closed when another
+  - an accept blocked on one thread returns DIoError::closed when another
     closes the acceptor
   - accepting afterwards reports closed at once
 */
 bool
 tests_tcp_accept_wake()
 {
-    net::tcp_acceptor acceptor;
-    internal::waiter  work   = { &acceptor,
-                                 net::io_error::unknown };
-    net::open_result  late;
+    net::DTcpAcceptor acceptor;
+    internal::DWaiter  work   = { &acceptor,
+                                 net::DIoError::unknown };
+    net::DOpenResult  late;
     dj_thread_t        thread = dj_thread_t();
     bool              result  = true;
 
     const bool bound = (acceptor.bind(internal::loopback()) ==
-                        net::io_error::none);
+                        net::DIoError::none);
     const bool began = (::d_thread_create(&thread,
                                           &internal::waiter_main,
                                           &work) == 0);
@@ -708,9 +708,9 @@ tests_tcp_accept_wake()
 
     result = D_TESTS_NET_CHECK( (bound) &&
                                 (began) &&
-                                (work.outcome == net::io_error::closed),
+                                (work.outcome == net::DIoError::closed),
                                 "close wakes the blocked accept") && result;
-    result = D_TESTS_NET_CHECK(acceptor.accept(late) == net::io_error::closed,
+    result = D_TESTS_NET_CHECK(acceptor.accept(late) == net::DIoError::closed,
                                "a closed acceptor refuses at once") && result;
 
     return result;
@@ -731,21 +731,22 @@ tests_tcp_unix()
     const int           written = std::sprintf(pid,
                                                "%ld",
                                                static_cast<long>(::getpid()));
-    const std::string   path  = "/tmp/djinterp_tcp_cpp_"                       +
-                                std::string(pid,
-                                            static_cast<std::size_t>(written)) +
-                                ".sock";
-    const net::endpoint where  = net::endpoint::local(path);
-    struct stat         status = {};
-    net::tcp_acceptor   acceptor;
-    net::tcp_connector  connector;
-    bool                result = true;
+    const std::string   path    =
+        "/tmp/djinterp_tcp_cpp_"                         +
+        std::string(pid,
+                    static_cast<std::size_t>(written)) +
+        ".sock";
+    const net::DEndpoint where  = net::DEndpoint::local(path);
+    struct stat          status = {};
+    net::DTcpAcceptor    acceptor;
+    net::DTcpConnector   connector;
+    bool                 result = true;
 
-    const bool       bound  = ( (acceptor.bind(where) == net::io_error::none) &&
-                                (::stat(path.c_str(),
-                                        &status) == 0) );
-    net::open_result client;
-    net::open_result server;
+    const bool       bound = ( (acceptor.bind(where) == net::DIoError::none) &&
+                               (::stat(path.c_str(),
+                                       &status) == 0) );
+    net::DOpenResult client;
+    net::DOpenResult server;
 
     (void)connector.connect(where,
                             client);
@@ -782,34 +783,34 @@ tests_tcp_errors
 bool
 tests_tcp_errors()
 {
-    net::tcp_acceptor  held;
-    net::tcp_acceptor  second;
-    net::tcp_connector connector;
+    net::DTcpAcceptor  held;
+    net::DTcpAcceptor  second;
+    net::DTcpConnector connector;
     bool               result = true;
 
-    const bool          bound = (held.bind(internal::loopback()) ==
-                                 net::io_error::none);
-    const net::endpoint where = held.local_endpoint();
-    const bool          taken = (second.bind(where) ==
-                                 net::io_error::address_in_use);
+    const bool          bound  = (held.bind(internal::loopback()) ==
+                                 net::DIoError::none);
+    const net::DEndpoint where = held.local_endpoint();
+    const bool          taken  = (second.bind(where) ==
+                                 net::DIoError::address_in_use);
 
     held.close();
 
     const bool refused = (internal::connect_error(connector,
                                                   where) ==
-                          net::io_error::connection_refused);
+                          net::DIoError::connection_refused);
 
     connector.options().connect_timeout_ms = 1500;
 
     const bool bounded = (internal::connect_error(connector,
                                                   where) ==
-                          net::io_error::connection_refused);
-    const net::endpoint huge(std::string(300u,
-                                         'h'),
-                             80u);
-    const net::endpoint datagram("127.0.0.1",
-                                 9u,
-                                 net::protocol::udp);
+                          net::DIoError::connection_refused);
+    const net::DEndpoint huge(std::string(300u,
+                                          'h'),
+                              80u);
+    const net::DEndpoint datagram("127.0.0.1",
+                                  9u,
+                                  net::DProtocol::udp);
 
     result = D_TESTS_NET_CHECK( (bound)   &&
                                 (taken)   &&
@@ -819,19 +820,19 @@ tests_tcp_errors()
              result;
     result = D_TESTS_NET_CHECK( (internal::connect_error(connector,
                                                          huge) ==
-                                 net::io_error::address_invalid) &&
+                                 net::DIoError::address_invalid) &&
                                 (second.bind(huge) ==
-                                 net::io_error::address_invalid) &&
+                                 net::DIoError::address_invalid) &&
                                 (internal::connect_error(connector,
                                                          datagram) ==
-                                 net::io_error::invalid_argument),
+                                 net::DIoError::invalid_argument),
                                 "unholdable and UDP endpoints are refused") &&
              result;
 #if (D_MOVE_ENABLED == 1)
     result = D_TESTS_NET_CHECK( (connector.connect(huge).error ==
-                                 net::io_error::address_invalid) &&
+                                 net::DIoError::address_invalid) &&
                                 (connector.connect(datagram).error ==
-                                 net::io_error::invalid_argument),
+                                 net::DIoError::invalid_argument),
                                 "the by-value connect reports the same") &&
              result;
 #endif  // D_MOVE_ENABLED
@@ -848,18 +849,18 @@ tests_tcp_timeouts
 bool
 tests_tcp_timeouts()
 {
-    net::socket_options options;
+    net::DSocketOptions options;
 
     options.io_timeout_ms = 100;
 
-    net::tcp_acceptor  acceptor(options);
-    net::tcp_connector connector(options);
-    net::open_result   client;
-    net::open_result   server;
+    net::DTcpAcceptor  acceptor(options);
+    net::DTcpConnector connector(options);
+    net::DOpenResult   client;
+    net::DOpenResult   server;
     unsigned char      byte = 0u;
 
     const bool bound = (acceptor.bind(internal::loopback()) ==
-                        net::io_error::none);
+                        net::DIoError::none);
 
     (void)connector.connect(acceptor.local_endpoint(),
                             client);
@@ -872,10 +873,10 @@ tests_tcp_timeouts()
     return D_TESTS_NET_CHECK( (opened)                   &&
                               (client.get()->read(&byte,
                                                   1u).error ==
-                               net::io_error::timed_out) &&
+                               net::DIoError::timed_out) &&
                               (server.get()->read(&byte,
                                                   1u).error ==
-                               net::io_error::timed_out),
+                               net::DIoError::timed_out),
                               "reads under io_timeout_ms expire");
 }
 

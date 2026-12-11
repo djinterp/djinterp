@@ -49,16 +49,16 @@ D_NAMESPACE(smtp)
 
 NS_INTERNAL
 
-    // client_state
+    // DClientState
     //   struct: a kernel client; when attached, the connection it reads
     // through, which it owns, and the adapter that makes a C connection of
     // it; the host open() connected to; the TLS context the facade made
     // for the kernel's TLS session, which must outlive it; and the last
     // send's report. Heap-allocated, so the kernel's pointers into it stay
     // valid however the owning client moves.
-    struct client_state
+    struct DClientState
     {
-        client_state()
+        DClientState()
             : kernel(),
               stream(D_NULLPTR),
               adapter(D_NULLPTR),
@@ -70,33 +70,33 @@ NS_INTERNAL
             ::d_smtp_client_init(&kernel);
         }
 
-        ~client_state();
+        ~DClientState();
 
         ::dj_smtp_client            kernel;
-        net::connection*           stream;   // owned; null unless attached
-        net::c_connection_adapter* adapter;  // owned; over `stream`
+        net::DConnection*           stream;   // owned; null unless attached
+        net::DCConnectionAdapter* adapter;  // owned; over `stream`
         std::string                host;     // open()'s; empty if attached
         ::dj_tls_context*           context;  // owned; null unless made
-        tls_lease                  lease;    // held while TLS may use it
-        send_report                report;   // the last send's
+        DTlsLease                  lease;    // held while TLS may use it
+        DSendReport                report;   // the last send's
 
     private:
-        D_DELETED_FN(client_state(const client_state&))
-        D_DELETED_FN(client_state& operator=(const client_state&))
+        D_DELETED_FN(DClientState(const DClientState&))
+        D_DELETED_FN(DClientState& operator=(const DClientState&))
     };
 
-    // server_state
+    // DServerState
     //   struct: everything the accept loop and its sessions share: the
     // TLS context the server's sessions make TLS with - the caller's, or
     // `made`, which the state owns - among it. The server holds one count
     // and each running session one; whoever lets the last go deletes it, so
     // a session finishing after the server is gone still has its lock and
     // condition to signal, and its context.
-    struct server_state
+    struct DServerState
     {
-        server_state(
-            const server_options& _options,
-            const server_handler& _handler
+        DServerState(
+            const DServerOptions& _options,
+            const DServerHandler& _handler
         )
             : options(_options),
               handler(_handler),
@@ -115,7 +115,7 @@ NS_INTERNAL
             (void)::d_cond_init(&changed);
         }
 
-        ~server_state()
+        ~DServerState()
         {
             // the context goes once no session can use it
             if (tls == &made)
@@ -127,8 +127,8 @@ NS_INTERNAL
             (void)::d_mutex_destroy(&mutex);
         }
 
-        server_options         options;
-        server_handler         handler;
+        DServerOptions         options;
+        DServerHandler         handler;
         ::dj_smtp_server_config config;
         ::dj_tcp_listener       listener;
         ::dj_tls_context        made;      // the context made from options
@@ -142,8 +142,8 @@ NS_INTERNAL
         dj_cond_t               changed;
 
     private:
-        D_DELETED_FN(server_state(const server_state&))
-        D_DELETED_FN(server_state& operator=(const server_state&))
+        D_DELETED_FN(DServerState(const DServerState&))
+        D_DELETED_FN(DServerState& operator=(const DServerState&))
     };
 
     /*
@@ -152,7 +152,7 @@ NS_INTERNAL
     */
     void
     hold(
-        server_state* _state
+        DServerState* _state
     ) D_NOEXCEPT
     {
         (void)::d_mutex_lock(&_state->mutex);
@@ -169,7 +169,7 @@ NS_INTERNAL
     */
     void
     release(
-        server_state* _state
+        DServerState* _state
     ) D_NOEXCEPT
     {
         (void)::d_mutex_lock(&_state->mutex);
@@ -270,30 +270,30 @@ NS_INTERNAL
       A kernel error, and the reply that explains it if any, as the unexpected
     half of a result.
     */
-    ::re_std::unexpected<failure>
+    ::re_std::unexpected<DFailure>
     fail(
         ::dj_smtp_error        _code,
         const ::dj_smtp_reply* _reply
     )
     {
-        failure lifted;
+        DFailure lifted;
 
-        lifted.code = static_cast<smtp::error::value>(_code);
+        lifted.code = static_cast<smtp::DError::value>(_code);
 
         // the reply that explains it, when there was one
         if (_reply)
         {
-            lifted.server_reply = smtp::reply(*_reply);
+            lifted.server_reply = smtp::DReply(*_reply);
         }
 
-        return ::re_std::unexpected<failure>(lifted);
+        return ::re_std::unexpected<DFailure>(lifted);
     }
 
     /*
     finish
       A command's outcome: the reply, or the failure.
     */
-    reply_result
+    DReplyResult
     finish(
         ::dj_smtp_error        _code,
         const ::dj_smtp_reply& _reply
@@ -306,13 +306,13 @@ NS_INTERNAL
                         &_reply);
         }
 
-        return smtp::reply(_reply);
+        return smtp::DReply(_reply);
     }
 
-    // stream_close
+    // DStreamClose
     //   struct: an attached connection's close, as a function object the
     // guard can make.
-    struct stream_close
+    struct DStreamClose
     {
         bool operator()() const
         {
@@ -321,7 +321,7 @@ NS_INTERNAL
             return true;
         }
 
-        net::connection* stream;
+        net::DConnection* stream;
     };
 
     /*
@@ -331,13 +331,13 @@ NS_INTERNAL
     */
     void
     close_stream(
-        client_state* _state
+        DClientState* _state
     ) D_NOEXCEPT
     {
         // only an attached client has a stream of its own
         if (_state->stream)
         {
-            const stream_close call = { _state->stream };
+            const DStreamClose call = { _state->stream };
 
             (void)guarded(false,
                           call);
@@ -347,12 +347,12 @@ NS_INTERNAL
     }
 
     /*
-    client_state::~client_state
+    DClientState::~DClientState
       Closes the kernel's session and an attached client's stream, deletes the
     adapter and the stream, then the context, which goes after the TLS session
     made from it.
     */
-    client_state::~client_state()
+    DClientState::~DClientState()
     {
         ::d_smtp_client_close(&kernel);
         close_stream(this);
@@ -377,7 +377,7 @@ NS_INTERNAL
     ::dj_smtp_error
     make_context(
         ::dj_tls_context*  _out,
-        const tls_options& _options,
+        const DTlsOptions& _options,
         ::dj_tls_role      _role
     ) D_NOEXCEPT
     {
@@ -423,7 +423,7 @@ NS_INTERNAL
     */
     const ::dj_tls_context*
     client_context(
-        const tls_options& _options,
+        const DTlsOptions& _options,
         ::dj_tls_context** _made,
         ::dj_smtp_error*   _error
     ) D_NOEXCEPT
@@ -437,7 +437,7 @@ NS_INTERNAL
             return _options.context;
         }
 
-        // so is a tls_context's, lent; the caller holds the lease
+        // so is a DTlsContext's, lent; the caller holds the lease
         if (_options.lease.get())
         {
             return _options.lease.get();
@@ -471,7 +471,7 @@ NS_INTERNAL
     void
     kernel_options(
         ::dj_smtp_client_options* _out,
-        const client_options&     _options
+        const DClientOptions&     _options
     ) D_NOEXCEPT
     {
         ::d_smtp_client_options_init(_out);
@@ -519,7 +519,7 @@ NS_INTERNAL
     */
     void
     keep_context(
-        client_state*     _state,
+        DClientState*     _state,
         ::dj_tls_context* _made,
         bool              _had_tls
     ) D_NOEXCEPT
@@ -542,12 +542,12 @@ NS_INTERNAL
     lift
       A kernel session view as an owning session.
     */
-    session
+    DSession
     lift(
         const ::dj_smtp_session_info& _info
     )
     {
-        session lifted;
+        DSession lifted;
 
         lifted.client_domain = (_info.client_domain) ? _info.client_domain : "";
         lifted.user          = (_info.user) ? _info.user : "";
@@ -565,10 +565,10 @@ NS_INTERNAL
         return lifted;
     }
 
-    // ask_mail
+    // DAskMail
     //   struct: the call of the handler's on_mail, as a function object guarded
     // can make.
-    struct ask_mail
+    struct DAskMail
     {
         unsigned int operator()() const
         {
@@ -576,15 +576,15 @@ NS_INTERNAL
                                           std::string(sender));
         }
 
-        const server_state*          state;
+        const DServerState*          state;
         const ::dj_smtp_session_info* info;
         const char*                  sender;
     };
 
-    // ask_rcpt
+    // DAskRcpt
     //   struct: the call of the handler's on_rcpt, as a function object guarded
     // can make.
-    struct ask_rcpt
+    struct DAskRcpt
     {
         unsigned int operator()() const
         {
@@ -592,15 +592,15 @@ NS_INTERNAL
                                           std::string(recipient));
         }
 
-        const server_state*          state;
+        const DServerState*          state;
         const ::dj_smtp_session_info* info;
         const char*                  recipient;
     };
 
-    // ask_message
+    // DAskMessage
     //   struct: the call of the handler's on_message, as a function object
     // guarded can make.
-    struct ask_message
+    struct DAskMessage
     {
         unsigned int operator()() const
         {
@@ -609,16 +609,16 @@ NS_INTERNAL
                                                                  length));
         }
 
-        const server_state*          state;
+        const DServerState*          state;
         const ::dj_smtp_session_info* info;
         const char*                  data;
         std::size_t                  length;
     };
 
-    // ask_deliver
+    // DAskDeliver
     //   struct: the call of the handler's on_deliver, as a function object
     // guarded can make.
-    struct ask_deliver
+    struct DAskDeliver
     {
         unsigned int operator()() const
         {
@@ -629,7 +629,7 @@ NS_INTERNAL
                                                                  length));
         }
 
-        const server_state*          state;
+        const DServerState*          state;
         const ::dj_smtp_session_info* info;
         std::size_t                  index;
         const char*                  recipient;
@@ -637,10 +637,10 @@ NS_INTERNAL
         std::size_t                  length;
     };
 
-    // ask_auth
+    // DAskAuth
     //   struct: the call of the handler's on_auth, as a function object guarded
     // can make.
-    struct ask_auth
+    struct DAskAuth
     {
         bool operator()() const
         {
@@ -648,7 +648,7 @@ NS_INTERNAL
                                           std::string(secret));
         }
 
-        const server_state* state;
+        const DServerState* state;
         const char*         user;
         const char*         secret;
     };
@@ -665,7 +665,7 @@ NS_INTERNAL
         const char*                   _sender
     ) D_NOEXCEPT
     {
-        const ask_mail call = { static_cast<const server_state*>(_context),
+        const DAskMail call = { static_cast<const DServerState*>(_context),
                                 _info,
                                 _sender };
 
@@ -685,7 +685,7 @@ NS_INTERNAL
         const char*                   _recipient
     ) D_NOEXCEPT
     {
-        const ask_rcpt call = { static_cast<const server_state*>(_context),
+        const DAskRcpt call = { static_cast<const DServerState*>(_context),
                                 _info,
                                 _recipient };
 
@@ -706,7 +706,7 @@ NS_INTERNAL
         std::size_t                   _length
     ) D_NOEXCEPT
     {
-        const ask_message call = { static_cast<const server_state*>(
+        const DAskMessage call = { static_cast<const DServerState*>(
                                        _context),
                                    _info,
                                    _data,
@@ -731,7 +731,7 @@ NS_INTERNAL
         std::size_t                   _length
     ) D_NOEXCEPT
     {
-        const ask_deliver call = { static_cast<const server_state*>(
+        const DAskDeliver call = { static_cast<const DServerState*>(
                                        _context),
                                    _info,
                                    _index,
@@ -755,7 +755,7 @@ NS_INTERNAL
         const char* _secret
     ) D_NOEXCEPT
     {
-        const ask_auth call = { static_cast<const server_state*>(_context),
+        const DAskAuth call = { static_cast<const DServerState*>(_context),
                                 _user,
                                 _secret };
 
@@ -770,7 +770,7 @@ NS_INTERNAL
     */
     void
     configure(
-        server_state& _state
+        DServerState& _state
     ) D_NOEXCEPT
     {
         ::d_smtp_server_config_init(&_state.config);
@@ -795,10 +795,10 @@ NS_INTERNAL
     */
     ::dj_smtp_error
     server_tls(
-        server_state& _state
+        DServerState& _state
     ) D_NOEXCEPT
     {
-        const tls_options& tls  = _state.options.tls;
+        const DTlsOptions& tls  = _state.options.tls;
         ::dj_smtp_error     code = D_SMTP_OK;
 
         // a context of the caller's, or one made from files given
@@ -878,7 +878,7 @@ NS_INTERNAL
     */
     void
     serve_implicit(
-        server_state*                   _state,
+        DServerState*                   _state,
         ::dj_tcp_connection*            _connection,
         const ::dj_smtp_server_config*  _config,
         const ::dj_smtp_server_handler* _handler
@@ -920,7 +920,7 @@ NS_INTERNAL
     */
     void
     serve(
-        server_state*        _state,
+        DServerState*        _state,
         ::dj_tcp_connection* _connection
     ) D_NOEXCEPT
     {
@@ -965,12 +965,12 @@ NS_INTERNAL
         return;
     }
 
-    // session_work
+    // DSessionWork
     //   struct: what a session thread is started with: its count on the
     // state, and the accepted connection, which it owns.
-    struct session_work
+    struct DSessionWork
     {
-        server_state*      state;
+        DServerState*      state;
         ::dj_tcp_connection connection;
     };
 
@@ -983,8 +983,8 @@ NS_INTERNAL
         void* _work
     )
     {
-        session_work* const work  = static_cast<session_work*>(_work);
-        server_state* const state = work->state;
+        DSessionWork* const work  = static_cast<DSessionWork*>(_work);
+        DServerState* const state = work->state;
 
         serve(state,
               &work->connection);
@@ -1000,7 +1000,7 @@ NS_INTERNAL
     */
     bool
     stopping(
-        server_state* _state
+        DServerState* _state
     ) D_NOEXCEPT
     {
         (void)::d_mutex_lock(&_state->mutex);
@@ -1020,11 +1020,11 @@ NS_INTERNAL
     */
     void
     start_session(
-        server_state*       _state,
+        DServerState*       _state,
         ::dj_tcp_connection _accepted
     ) D_NOEXCEPT
     {
-        session_work* const work = new (std::nothrow) session_work();
+        DSessionWork* const work = new (std::nothrow) DSessionWork();
 
         // no memory for the session: the connection is dropped
         if (!work)
@@ -1087,7 +1087,7 @@ NS_INTERNAL
     */
     void
     finish_run(
-        server_state* _state
+        DServerState* _state
     ) D_NOEXCEPT
     {
         (void)::d_mutex_lock(&_state->mutex);
@@ -1114,7 +1114,7 @@ to_string
 */
 const char*
 to_string(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return ::d_smtp_error_string(static_cast< ::dj_smtp_error>(_error));
@@ -1124,9 +1124,9 @@ to_string(
 to_net
   The kernel's net error for the error, as net's own value.
 */
-io_error::value
+DIoError::value
 to_net(
-    error::value _error
+    DError::value _error
 ) D_NOEXCEPT
 {
     return net::from_c(
@@ -1134,37 +1134,37 @@ to_net(
 }
 
 /*
-status::status
+DStatus::DStatus
   No status: the C structure zeroed.
 */
-status::status() D_NOEXCEPT
+DStatus::DStatus() D_NOEXCEPT
     : ::dj_smtp_status()
 {}
 
 /*
-status::status
+DStatus::DStatus
   The kernel's status, copied.
 */
-status::status(
+DStatus::DStatus(
     const ::dj_smtp_status& _status
 ) D_NOEXCEPT
     : ::dj_smtp_status(_status)
 {}
 
 /*
-status::present
+DStatus::present
   A status is present when it has a class.
 */
-bool status::present() const D_NOEXCEPT
+bool DStatus::present() const D_NOEXCEPT
 {
     return (status_class != 0u);
 }
 
 /*
-status::to_string
+DStatus::to_string
   class.subject.detail in decimal, or nothing without a status.
 */
-std::string status::to_string() const
+std::string DStatus::to_string() const
 {
     // no status, no text
     if (!present())
@@ -1178,50 +1178,50 @@ std::string status::to_string() const
 }
 
 /*
-capabilities::capabilities
+DCapabilities::DCapabilities
   No capabilities: the C structure zeroed.
 */
-capabilities::capabilities() D_NOEXCEPT
+DCapabilities::DCapabilities() D_NOEXCEPT
     : ::dj_smtp_capabilities()
 {}
 
 /*
-capabilities::capabilities
+DCapabilities::DCapabilities
   The kernel's capabilities, copied.
 */
-capabilities::capabilities(
+DCapabilities::DCapabilities(
     const ::dj_smtp_capabilities& _capabilities
 ) D_NOEXCEPT
     : ::dj_smtp_capabilities(_capabilities)
 {}
 
 /*
-capabilities::supports
+DCapabilities::supports
   Tests the extension's bit in the kernel's set.
 */
-bool capabilities::supports(
-    extension::value _extension
+bool DCapabilities::supports(
+    DExtension::value _extension
 ) const D_NOEXCEPT
 {
     return ((extensions & static_cast<unsigned int>(_extension)) != 0u);
 }
 
 /*
-capabilities::offers
+DCapabilities::offers
   Tests the mechanism's bit in the kernel's AUTH set.
 */
-bool capabilities::offers(
-    mechanism::value _mechanism
+bool DCapabilities::offers(
+    DMechanism::value _mechanism
 ) const D_NOEXCEPT
 {
     return ((auth & static_cast<unsigned int>(_mechanism)) != 0u);
 }
 
 /*
-reply::reply
+DReply::DReply
   No reply: code 0, no status, no lines, not truncated.
 */
-reply::reply()
+DReply::DReply()
     : code(0u),
       status(),
       lines(),
@@ -1229,11 +1229,11 @@ reply::reply()
 {}
 
 /*
-reply::reply
+DReply::DReply
   Walks the kernel's stored text line by line; a line lost to truncation
 ends the walk, and `truncated` says so.
 */
-reply::reply(
+DReply::DReply(
     const ::dj_smtp_reply& _reply
 )
     : code(_reply.code),
@@ -1261,10 +1261,10 @@ reply::reply(
 }
 
 /*
-reply::text
+DReply::text
   The lines, joined by newlines.
 */
-std::string reply::text() const
+std::string DReply::text() const
 {
     std::string joined;
 
@@ -1279,47 +1279,47 @@ std::string reply::text() const
 }
 
 /*
-reply::positive
+DReply::positive
   d_smtp_code_is_positive on the code.
 */
-bool reply::positive() const D_NOEXCEPT
+bool DReply::positive() const D_NOEXCEPT
 {
     return ::d_smtp_code_is_positive(code);
 }
 
 /*
-reply::transient
+DReply::transient
   d_smtp_code_is_transient on the code.
 */
-bool reply::transient() const D_NOEXCEPT
+bool DReply::transient() const D_NOEXCEPT
 {
     return ::d_smtp_code_is_transient(code);
 }
 
 /*
-reply::permanent
+DReply::permanent
   d_smtp_code_is_permanent on the code.
 */
-bool reply::permanent() const D_NOEXCEPT
+bool DReply::permanent() const D_NOEXCEPT
 {
     return ::d_smtp_code_is_permanent(code);
 }
 
 /*
-client::client
+DClient::DClient
   A closed client: no state.
 */
-client::client() D_NOEXCEPT
+DClient::DClient() D_NOEXCEPT
     : m_state(D_NULLPTR)
 {}
 
 #if (D_MOVE_ENABLED == 1)
 /*
-client::client
+DClient::DClient
   Takes the other's state, leaving it closed.
 */
-client::client(
-    client&& _other
+DClient::DClient(
+    DClient&& _other
 ) D_NOEXCEPT
     : m_state(_other.m_state)
 {
@@ -1327,12 +1327,12 @@ client::client(
 }
 
 /*
-client::operator=
+DClient::operator=
   Deletes this client's state and takes the other's, leaving it closed; a client
 assigned to itself keeps its session.
 */
-client& client::operator=(
-    client&& _other
+DClient& DClient::operator=(
+    DClient&& _other
 ) D_NOEXCEPT
 {
     // assigning a client to itself keeps its session
@@ -1348,16 +1348,16 @@ client& client::operator=(
 #endif  // D_MOVE_ENABLED
 
 /*
-client::~client
+DClient::~DClient
   Deletes the state, which closes the session.
 */
-client::~client()
+DClient::~DClient()
 {
     delete m_state;
 }
 
 /*
-client::open
+DClient::open
   The state is made first and kept only when the opening succeeds, so a
 failed open leaves the client closed. A mode that can use TLS gets a
 context; only STARTTLS_OPTIONAL goes on without one when the build has no
@@ -1365,8 +1365,8 @@ engine to make it with, as it would go on without the upgrade - or when it
 would have nothing to check the server against: a unix-domain socket, with
 no name given, to a server the context would verify.
 */
-void_result client::open(
-    const client_options& _options
+DVoidResult DClient::open(
+    const DClientOptions& _options
 )
 {
     ::dj_smtp_client_options options = ::dj_smtp_client_options();
@@ -1381,7 +1381,7 @@ void_result client::open(
 
     // nothing to verify an optional upgrade against: none is attempted
     const bool unchecked = ( (_options.mode ==
-                              smtp::security::starttls_optional) &&
+                              smtp::DSecurity::starttls_optional) &&
                              (_options.local)                    &&
                              (_options.tls.server_name.empty())  &&
                              (_options.tls.verify_peer)          &&
@@ -1389,7 +1389,7 @@ void_result client::open(
                              (!_options.tls.lease.get()) );
 
     // a context for a mode that can use one
-    if ( (_options.mode != smtp::security::none) &&
+    if ( (_options.mode != smtp::DSecurity::none) &&
          (!unchecked) )
     {
         options.tls = internal::client_context(_options.tls,
@@ -1400,14 +1400,14 @@ void_result client::open(
     // without one, only the optional upgrade goes on, in plaintext
     if ( (code != D_SMTP_OK) &&
          ( (code != D_SMTP_ERROR_UNSUPPORTED) ||
-           (_options.mode != smtp::security::starttls_optional) ) )
+           (_options.mode != smtp::DSecurity::starttls_optional) ) )
     {
         return internal::fail(code,
                               D_NULLPTR);
     }
 
-    internal::client_state* const state =
-        new (std::nothrow) internal::client_state();
+    internal::DClientState* const state =
+        new (std::nothrow) internal::DClientState();
 
     // no state to open a session in
     if (!state)
@@ -1435,7 +1435,7 @@ void_result client::open(
     // a failed opening keeps nothing but its reply
     if (code != D_SMTP_OK)
     {
-        const ::re_std::unexpected<failure> failed =
+        const ::re_std::unexpected<DFailure> failed =
             internal::fail(code,
                            &state->kernel.reply);
 
@@ -1446,17 +1446,17 @@ void_result client::open(
 
     m_state = state;
 
-    return void_result();
+    return DVoidResult();
 }
 
 /*
-client::open
+DClient::open
   The adapter makes a C connection of the caller's, and lives in the
 heap-held state with it, so both survive every move of the client.
 */
-void_result client::open(
-    net::connection*      _connection,
-    const attach_options& _options
+DVoidResult DClient::open(
+    net::DConnection*     _connection,
+    const DAttachOptions& _options
 )
 {
     close();
@@ -1470,8 +1470,8 @@ void_result client::open(
                               D_NULLPTR);
     }
 
-    internal::client_state* const state =
-        new (std::nothrow) internal::client_state();
+    internal::DClientState* const state =
+        new (std::nothrow) internal::DClientState();
 
     // no state for the session: the stream, owned here, goes
     if (!state)
@@ -1483,7 +1483,7 @@ void_result client::open(
     }
 
     state->stream  = _connection;
-    state->adapter = new (std::nothrow) net::c_connection_adapter(
+    state->adapter = new (std::nothrow) net::DCConnectionAdapter(
                                             *_connection);
 
     ::dj_smtp_client_attach_options kernel_options;
@@ -1517,7 +1517,7 @@ void_result client::open(
     // a failed opening keeps nothing but its reply
     if (code != D_SMTP_OK)
     {
-        const ::re_std::unexpected<failure> failed =
+        const ::re_std::unexpected<DFailure> failed =
             internal::fail(code,
                            &state->kernel.reply);
 
@@ -1528,21 +1528,21 @@ void_result client::open(
 
     m_state = state;
 
-    return void_result();
+    return DVoidResult();
 }
 
 /*
-client::open
-  The three-argument form: open() with attach_options of `_secure` and
+DClient::open
+  The three-argument form: open() with DAttachOptions of `_secure` and
 `_helo_domain`, AUTH without TLS refused.
 */
-void_result client::open(
-    net::connection*   _connection,
+DVoidResult DClient::open(
+    net::DConnection*  _connection,
     bool               _secure,
     const std::string& _helo_domain
 )
 {
-    attach_options options;
+    DAttachOptions options;
 
     options.secure      = _secure;
     options.helo_domain = _helo_domain;
@@ -1553,137 +1553,137 @@ void_result client::open(
 
 #if (D_MOVE_ENABLED == 1)
 /*
-client::connect
+DClient::connect
   Opens a client, and moves it into the result; a failure is the open's.
 */
-result<client> client::connect(
-    const client_options& _options
+DResult<DClient> DClient::connect(
+    const DClientOptions& _options
 )
 {
-    client            opened;
-    const void_result outcome = opened.open(_options);
+    DClient           opened;
+    const DVoidResult outcome = opened.open(_options);
 
     // the failure, or the open client
     if (!outcome.has_value())
     {
-        return ::re_std::unexpected<failure>(outcome.error());
+        return ::re_std::unexpected<DFailure>(outcome.error());
     }
 
-    return result<client>(static_cast<client&&>(opened));
+    return DResult<DClient>(static_cast<DClient&&>(opened));
 }
 
 /*
-client::attach
+DClient::attach
   Opens a client over `_connection`, which it takes, and moves it into the
 result; a failure is the open's.
 */
-result<client> client::attach(
-    std::unique_ptr<net::connection> _connection,
-    const attach_options&            _options
+DResult<DClient> DClient::attach(
+    std::unique_ptr<net::DConnection> _connection,
+    const DAttachOptions&             _options
 )
 {
-    client            opened;
-    const void_result outcome = opened.open(_connection.release(),
+    DClient            opened;
+    const DVoidResult outcome = opened.open(_connection.release(),
                                             _options);
 
     // the failure, or the open client
     if (!outcome.has_value())
     {
-        return ::re_std::unexpected<failure>(outcome.error());
+        return ::re_std::unexpected<DFailure>(outcome.error());
     }
 
-    return result<client>(static_cast<client&&>(opened));
+    return DResult<DClient>(static_cast<DClient&&>(opened));
 }
 
 /*
-client::attach
-  attach with attach_options holding `_secure` and `_helo_domain`.
+DClient::attach
+  attach with DAttachOptions holding `_secure` and `_helo_domain`.
 */
-result<client> client::attach(
-    std::unique_ptr<net::connection> _connection,
-    bool                             _secure,
-    const std::string&               _helo_domain
+DResult<DClient> DClient::attach(
+    std::unique_ptr<net::DConnection> _connection,
+    bool                              _secure,
+    const std::string&                _helo_domain
 )
 {
-    attach_options options;
+    DAttachOptions options;
 
     options.secure      = _secure;
     options.helo_domain = _helo_domain;
 
-    return attach(static_cast<std::unique_ptr<net::connection>&&>(
+    return attach(static_cast<std::unique_ptr<net::DConnection>&&>(
                       _connection),
                   options);
 }
 #endif  // D_MOVE_ENABLED
 
 /*
-client::is_open
+DClient::is_open
   Open while it has a state whose kernel is not closed.
 */
-bool client::is_open() const D_NOEXCEPT
+bool DClient::is_open() const D_NOEXCEPT
 {
     return ( (m_state) &&
              (m_state->kernel.state != D_SMTP_CLIENT_CLOSED) );
 }
 
 /*
-client::is_secure
+DClient::is_secure
   Secure when it has a state whose kernel says so.
 */
-bool client::is_secure() const D_NOEXCEPT
+bool DClient::is_secure() const D_NOEXCEPT
 {
     return ( (m_state) &&
              (m_state->kernel.secure) );
 }
 
 /*
-client::is_authenticated
+DClient::is_authenticated
   Authenticated when it has a state whose kernel says so.
 */
-bool client::is_authenticated() const D_NOEXCEPT
+bool DClient::is_authenticated() const D_NOEXCEPT
 {
     return ( (m_state) &&
              (m_state->kernel.authenticated) );
 }
 
 /*
-client::features
+DClient::features
   The kernel's capabilities, or none without a state.
 */
-smtp::capabilities client::features() const D_NOEXCEPT
+smtp::DCapabilities DClient::features() const D_NOEXCEPT
 {
-    return (m_state) ? smtp::capabilities(m_state->kernel.capabilities)
-                     : smtp::capabilities();
+    return (m_state) ? smtp::DCapabilities(m_state->kernel.capabilities)
+                     : smtp::DCapabilities();
 }
 
 /*
-client::last_reply
+DClient::last_reply
   The kernel's last reply, or none without a state.
 */
-smtp::reply client::last_reply() const
+smtp::DReply DClient::last_reply() const
 {
-    return (m_state) ? smtp::reply(m_state->kernel.reply)
-                     : smtp::reply();
+    return (m_state) ? smtp::DReply(m_state->kernel.reply)
+                     : smtp::DReply();
 }
 
 /*
-client::last_report
+DClient::last_report
   The last send's report, or an empty one without a state.
 */
-send_report client::last_report() const
+DSendReport DClient::last_report() const
 {
     return (m_state) ? m_state->report
-                     : send_report();
+                     : DSendReport();
 }
 
 /*
-client::starttls
+DClient::starttls
   The context is made, if the caller gave none, before the kernel is asked;
 it is kept only when the kernel made the TLS session from it. The name
 checked is the one given, or else the host open() connected to.
 */
-reply_result client::starttls(
-    const tls_options& _options
+DReplyResult DClient::starttls(
+    const DTlsOptions& _options
 )
 {
     ::dj_tls_context* made = D_NULLPTR;
@@ -1731,12 +1731,12 @@ reply_result client::starttls(
 }
 
 /*
-client::authenticate
+DClient::authenticate
   Lowers the credentials to the kernel's, which authenticates; a client without
 a state fails with STATE.
 */
-reply_result client::authenticate(
-    const credentials& _credentials
+DReplyResult DClient::authenticate(
+    const DCredentials& _credentials
 )
 {
     // a closed client has no session to authenticate
@@ -1759,13 +1759,13 @@ reply_result client::authenticate(
 }
 
 /*
-client::send
+DClient::send
   The recipients are lowered to a pointer array for the kernel, and its
 per-recipient report is lifted back alongside the addresses - and kept,
 whatever the outcome, for last_report().
 */
-report_result client::send(
-    const envelope&     _envelope,
+DReportResult DClient::send(
+    const DEnvelope&    _envelope,
     re_std::string_view _message
 )
 {
@@ -1810,7 +1810,7 @@ report_result client::send(
                                                             _message.data(),
                                                             _message.size(),
                                                             &report);
-    send_report              lifted;
+    DSendReport              lifted;
 
     lifted.accepted  = report.accepted;
     lifted.data_code = report.data_code;
@@ -1819,15 +1819,15 @@ report_result client::send(
     // each recipient's answer to RCPT and to the data, beside its address
     for (std::size_t i = 0; i < count; ++i)
     {
-        recipient_result entry;
-        recipient_result delivery;
+        DRecipientResult entry;
+        DRecipientResult delivery;
 
         entry.address    = _envelope.recipients[i];
         entry.code       = statuses[i].code;
-        entry.status     = smtp::status(statuses[i].status);
+        entry.status     = smtp::DStatus(statuses[i].status);
         delivery.address = _envelope.recipients[i];
         delivery.code    = finals[i].code;
-        delivery.status  = smtp::status(finals[i].status);
+        delivery.status  = smtp::DStatus(finals[i].status);
         lifted.recipients.push_back(entry);
         lifted.deliveries.push_back(delivery);
     }
@@ -1845,10 +1845,10 @@ report_result client::send(
 }
 
 /*
-client::reset
+DClient::reset
   The kernel's RSET; a client without a state fails with STATE.
 */
-reply_result client::reset()
+DReplyResult DClient::reset()
 {
     // a closed client has no transaction to reset
     if (!m_state)
@@ -1862,10 +1862,10 @@ reply_result client::reset()
 }
 
 /*
-client::noop
+DClient::noop
   The kernel's NOOP; a client without a state fails with STATE.
 */
-reply_result client::noop()
+DReplyResult DClient::noop()
 {
     // a closed client has no one to ask
     if (!m_state)
@@ -1879,10 +1879,10 @@ reply_result client::noop()
 }
 
 /*
-client::quit
+DClient::quit
   The kernel's QUIT; a client without a state fails with STATE.
 */
-reply_result client::quit()
+DReplyResult DClient::quit()
 {
     // a closed client has no session to end
     if (!m_state)
@@ -1896,11 +1896,11 @@ reply_result client::quit()
 }
 
 /*
-client::close
+DClient::close
   The kernel leaves an attached connection to its owner, which the client
 is: it closes it here, as it closes what connect() opened.
 */
-void client::close() D_NOEXCEPT
+void DClient::close() D_NOEXCEPT
 {
     // only an opened client has anything to release
     if (m_state)
@@ -1918,37 +1918,37 @@ send
 user, send, then quit whatever the send did; a failure to open or authenticate
 ends it first. The result is the send's.
 */
-report_result
+DReportResult
 send(
-    const client_options& _options,
-    const credentials&    _credentials,
-    const envelope&       _envelope,
+    const DClientOptions& _options,
+    const DCredentials&   _credentials,
+    const DEnvelope&      _envelope,
     re_std::string_view   _message
 )
 {
-    client            session;
-    const void_result opened = session.open(_options);
+    DClient           session;
+    const DVoidResult opened = session.open(_options);
 
     // no session, no delivery
     if (!opened.has_value())
     {
-        return ::re_std::unexpected<failure>(opened.error());
+        return ::re_std::unexpected<DFailure>(opened.error());
     }
 
     // a user means authentication first
     if (!_credentials.user.empty())
     {
-        const reply_result authenticated = session.authenticate(
+        const DReplyResult authenticated = session.authenticate(
                                                _credentials);
 
         // refused credentials end the delivery
         if (!authenticated.has_value())
         {
-            return ::re_std::unexpected<failure>(authenticated.error());
+            return ::re_std::unexpected<DFailure>(authenticated.error());
         }
     }
 
-    const report_result sent = session.send(_envelope,
+    const DReportResult sent = session.send(_envelope,
                                             _message);
 
     (void)session.quit();
@@ -1957,27 +1957,27 @@ send(
 }
 
 /*
-server::server
+DServer::DServer
   Makes the shared state from the options and the handler, and configures the
 kernel's server from it.
 */
-server::server(
-    const server_options& _options,
-    const server_handler& _handler
+DServer::DServer(
+    const DServerOptions& _options,
+    const DServerHandler& _handler
 )
-    : m_state(new internal::server_state(_options,
+    : m_state(new internal::DServerState(_options,
                                          _handler))
 {
     internal::configure(*m_state);
 }
 
 /*
-server::~server
+DServer::~DServer
   A running accept loop is stopped and allowed to finish - it waits for
 its sessions - before the listener is closed beneath it; the server's
 count goes last, so a session still unwinding keeps the state alive.
 */
-server::~server()
+DServer::~DServer()
 {
     (void)::d_mutex_lock(&m_state->mutex);
     m_state->stopping = true;
@@ -1995,11 +1995,11 @@ server::~server()
 }
 
 /*
-server::listen
+DServer::listen
   The TLS context is settled before anything is bound, so a server that
 cannot have the TLS its options ask for never listens.
 */
-port_result server::listen(
+DPortResult DServer::listen(
     const std::string& _host,
     unsigned int       _port
 )
@@ -2061,16 +2061,16 @@ port_result server::listen(
 
     m_state->port = endpoint.port;
 
-    return port_result(m_state->port);
+    return DPortResult(m_state->port);
 }
 
 /*
-server::listen_local
+DServer::listen_local
   listen()'s order on a unix-domain socket: the TLS context first, then the
 path, which tcp.h clears of an old socket before binding and removes when
 the listener closes.
 */
-void_result server::listen_local(
+DVoidResult DServer::listen_local(
     const std::string& _path
 )
 {
@@ -2133,18 +2133,18 @@ void_result server::listen_local(
 
     m_state->port = 0u;
 
-    return void_result();
+    return DVoidResult();
 }
 
 /*
-server::run
+DServer::run
   Accepts in 100 ms slices so that stop() is noticed promptly, starts a
 detached thread per session, each holding a count on the state, and on the
 way out waits for every session to finish.
 */
-void_result server::run()
+DVoidResult DServer::run()
 {
-    internal::server_state* const state  = m_state;
+    internal::DServerState* const state = m_state;
     ::dj_smtp_error                failed = D_SMTP_OK;
 
     (void)::d_mutex_lock(&state->mutex);
@@ -2197,15 +2197,15 @@ void_result server::run()
                               D_NULLPTR);
     }
 
-    return void_result();
+    return DVoidResult();
 }
 
 /*
-server::stop
+DServer::stop
   Marks the state stopping, under its mutex; the loop ends when it sees the
 mark.
 */
-void server::stop() D_NOEXCEPT
+void DServer::stop() D_NOEXCEPT
 {
     (void)::d_mutex_lock(&m_state->mutex);
     m_state->stopping = true;
@@ -2215,19 +2215,19 @@ void server::stop() D_NOEXCEPT
 }
 
 /*
-server::port
+DServer::port
   The port listen bound, as the listener reported it.
 */
-unsigned int server::port() const D_NOEXCEPT
+unsigned int DServer::port() const D_NOEXCEPT
 {
     return m_state->port;
 }
 
 /*
-server::active_sessions
+DServer::active_sessions
   The sessions running, read under the state's mutex.
 */
-std::size_t server::active_sessions() const D_NOEXCEPT
+std::size_t DServer::active_sessions() const D_NOEXCEPT
 {
     (void)::d_mutex_lock(&m_state->mutex);
 

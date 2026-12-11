@@ -2,19 +2,19 @@
 * djinterp [cpp][net]                                                    tls.hpp
 *
 * TLS for net.hpp: the TLS kernel's contexts and sessions as C++ classes.
-*   tls_context is a configuration of tls.h's kernel, made live in an engine
+*   DTlsContext is a configuration of tls.h's kernel, made live in an engine
 * - the OpenSSL family's unless another is given - by prepare(), by the
 * first connection that needs it, or as soon as a use_* call completes it.
-* tls_connection is a net::connection running a kernel session over a
+* DTlsConnection is a net::DConnection running a kernel session over a
 * transport connection it owns, which adopt makes of any connection, one a
-* protocol opened in plaintext included. tls_connector connects a transport
+* protocol opened in plaintext included. DTlsConnector connects a transport
 * and handshakes at once, so that a refused certificate is the connect's
-* error, and tls_acceptor accepts one and leaves the handshake to the
+* error, and DTlsAcceptor accepts one and leaves the handshake to the
 * connection's first read or write, off the accept loop. Both are templated
 * on the transport's connector or acceptor, tcp.hpp's by default.
 *   The names and signatures are the replaced tls.hpp's, save where it named
 * OpenSSL: config() and the engine take native()'s place, session() and
-* info() native_ssl()'s, and set_min_version takes a version::value. The
+* info() native_ssl()'s, and set_min_version takes a DVersion::value. The
 * kernel checks names, versions and pins itself, the same under every
 * engine, and this header names no TLS library: without an engine a context
 * is not valid, and connects and accepts with it fail.
@@ -26,7 +26,7 @@
 * accept is using it.
 *   C++98 or later, wherever net.h has a 64-bit integer type, as the kernel
 * needs; elsewhere the header is empty. connect and accept fill an
-* open_result in place at every level, and from C++11 also return one; the
+* DOpenResult in place at every level, and from C++11 also return one; the
 * context and the connection move from C++11 and copy at no level.
 * Enumerations are scoped in structs (decision 3.4). Link tls.c,
 * tls_openssl.c, net_common.c, tcp.c, dmutex.c, sink_common.c and the codec's
@@ -39,12 +39,12 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/tls/tls.hpp"
-*     net::tls_connector<> c;  // over a tcp_connector
+*     net::DTlsConnector<> c;  // over a DTcpConnector
 *     c.set_server_name("example.com");
-*     net::open_result r = c.connect(endpoint);  // handshake included
-*   A server makes a tls_acceptor<> and loads its certificate and key on
+*     net::DOpenResult r = c.connect(endpoint);  // handshake included
+*   A server makes a DTlsAcceptor<> and loads its certificate and key on
 * context() with use_certificate_file and use_private_key_file;
-* tls_connection::adopt secures a connection opened in plaintext.
+* DTlsConnection::adopt secures a connection opened in plaintext.
 *
 * OPTIONS
 * -------
@@ -70,26 +70,26 @@ TABLE OF CONTENTS
 1.  CONTEXTS
     --------
     1.  Shared kernel contexts
-         1.  internal::tls_share
+         1.  internal::DTlsShare
          2.  internal::tls_share_make
          3.  internal::tls_share_retain
          4.  internal::tls_share_release
     2.  Contexts
-         1.  tls_lease
-         2.  tls_context
+         1.  DTlsLease
+         2.  DTlsContext
 2.  CONNECTIONS
     -----------
     1.  Errors and names
          1.  internal::tls_error
          2.  internal::tls_host
     2.  TLS connections
-         1.  tls_connection
+         1.  DTlsConnection
 3.  OPENING
     -------
     1.  Connecting
-         1.  tls_connector
+         1.  DTlsConnector
     2.  Accepting
-         1.  tls_acceptor
+         1.  DTlsAcceptor
 */
 
 #ifndef DJINTERP_NET_TLS_HPP
@@ -103,11 +103,11 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/sync/dmutex.h"   // dj_mutex_t
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../net_common.hpp"             // connection, open_result, io_error
+#include "../net_common.hpp"             // DConnection, DOpenResult, DIoError
 #include "../../c/net_common.h"          // D_INTERNAL_NET_HAS_INT64
 #include "../../c/tls/tls.h"             // dj_tls_context, dj_tls_session
 #include "../../c/tls/tls_openssl.h"     // d_tls_engine_openssl
-#include "../tcp/tcp.hpp"                // tcp_connector, tcp_acceptor
+#include "../tcp/tcp.hpp"                // DTcpConnector, DTcpAcceptor
 #include "../../config/c/cfg_net.h"      // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
@@ -129,11 +129,11 @@ NS_NET
 NS_INTERNAL
 
     // 1.1.1
-    // internal::tls_share
+    // internal::DTlsShare
     //   struct: a kernel context made live, and how many hold it: the
-    // tls_context that made it, for as long as it keeps it, and each
+    // DTlsContext that made it, for as long as it keeps it, and each
     // connection made with it. The last to let go destroys it.
-    struct tls_share
+    struct DTlsShare
     {
         ::dj_tls_context kernel;
         dj_mutex_t       lock;
@@ -154,14 +154,14 @@ NS_INTERNAL
      */
     D_NODISCARD
     inline
-    tls_share*
+    DTlsShare*
     tls_share_make(
         const ::dj_tls_engine* _engine,
         const ::dj_tls_config& _config,
         ::dj_tls_error*        _out_status
     ) D_NOEXCEPT
     {
-        tls_share* const share = new (std::nothrow) tls_share();
+        DTlsShare* const share = new (std::nothrow) DTlsShare();
 
         // no room for the share, or for its lock
         if ( (!share) ||
@@ -195,9 +195,9 @@ NS_INTERNAL
     // internal::tls_share_retain
     //   function: one more holder of `_share`, which it returns.
     inline
-    tls_share*
+    DTlsShare*
     tls_share_retain(
-        tls_share* _share
+        DTlsShare* _share
     ) D_NOEXCEPT
     {
         (void)::d_mutex_lock(&_share->lock);
@@ -219,7 +219,7 @@ NS_INTERNAL
     inline
     void
     tls_share_release(
-        tls_share* _share
+        DTlsShare* _share
     ) D_NOEXCEPT
     {
         // nothing held
@@ -250,41 +250,41 @@ NS_END  // internal
 
 // 1.2    Contexts
 //------------------------------------------------------------------------------
-class tls_connection;
-class tls_context;
+class DTlsConnection;
+class DTlsContext;
 
 // 1.2.1
-// tls_lease
-//   class: a share of a tls_context's live kernel context, for another
-// facade's sessions to use - smtp.hpp's tls_options take one - which
+// DTlsLease
+//   class: a share of a DTlsContext's live kernel context, for another
+// facade's sessions to use - smtp.hpp's DTlsOptions take one - which
 // keeps that context alive for as long as the lease lives, whatever becomes
-// of the tls_context; copies share it. An empty lease holds nothing.
-class tls_lease
+// of the DTlsContext; copies share it. An empty lease holds nothing.
+class DTlsLease
 {
 public:
-    tls_lease() D_NOEXCEPT
+    DTlsLease() D_NOEXCEPT
         : m_share(D_NULLPTR)
     {}
 
-    tls_lease(
-        const tls_lease& _other
+    DTlsLease(
+        const DTlsLease& _other
     ) D_NOEXCEPT
         : m_share((_other.m_share)
                       ? internal::tls_share_retain(_other.m_share)
                       : D_NULLPTR)
     {}
 
-    ~tls_lease()
+    ~DTlsLease()
     {
         internal::tls_share_release(m_share);
     }
 
-    tls_lease& operator=(
-        const tls_lease& _other
+    DTlsLease& operator=(
+        const DTlsLease& _other
     ) D_NOEXCEPT
     {
         // retained first, so a lease assigned to itself keeps its share
-        internal::tls_share* const held =
+        internal::DTlsShare* const held =
             (_other.m_share) ? internal::tls_share_retain(_other.m_share)
                              : D_NULLPTR;
 
@@ -303,20 +303,20 @@ public:
     }
 
 private:
-    friend class tls_context;
+    friend class DTlsContext;
 
     explicit
-    tls_lease(
-        internal::tls_share* _share
+    DTlsLease(
+        internal::DTlsShare* _share
     ) D_NOEXCEPT
         : m_share(_share)
     {}
 
-    internal::tls_share* m_share;
+    internal::DTlsShare* m_share;
 };
 
 // 1.2.2
-// tls_context
+// DTlsContext
 //   class: a TLS configuration for one role, and the kernel context made live
 // from it, which it shares with each connection made since. The defaults
 // are the kernel's: a client verifies the server's chain against the
@@ -335,13 +335,13 @@ private:
 //   The engine is the OpenSSL family's unless one is given; a build without
 // it, or a context moved from, is not valid. Not copyable; movable from
 // C++11.
-class tls_context
+class DTlsContext
 {
 public:
-    // role
+    // DRole
     //   enum: which end of a connection the context serves; the type is
-    // role::value (decision 3.4).
-    struct role
+    // DRole::value (decision 3.4).
+    struct DRole
     {
         enum value
         {
@@ -350,9 +350,9 @@ public:
         };
     };
 
-    // version
+    // DVersion
     //   enum: a protocol version, as the kernel numbers it.
-    struct version
+    struct DVersion
     {
         enum value
         {
@@ -367,24 +367,24 @@ public:
     // context by value, which C++11 can move.
     D_NODISCARD
     static
-    tls_context client()
+    DTlsContext client()
     {
-        return tls_context(role::client);
+        return DTlsContext(DRole::client);
     }
 
     D_NODISCARD
     static
-    tls_context server()
+    DTlsContext server()
     {
-        return tls_context(role::server);
+        return DTlsContext(DRole::server);
     }
 #endif  // D_MOVE_ENABLED
 
     // a context for `_role` with the kernel's defaults, made live in
     // `_engine` when first needed
     explicit
-    tls_context(
-        role::value            _role,
+    DTlsContext(
+        DRole::value           _role,
         const ::dj_tls_engine* _engine = ::d_tls_engine_openssl()
     )
         : m_engine(_engine),
@@ -396,18 +396,18 @@ public:
           m_failure(D_TLS_OK)
     {
         ::d_tls_config_init(&m_config,
-                            (_role == role::client) ? D_TLS_ROLE_CLIENT
+                            (_role == DRole::client) ? D_TLS_ROLE_CLIENT
                                                     : D_TLS_ROLE_SERVER);
     }
 
-    ~tls_context()
+    ~DTlsContext()
     {
         internal::tls_share_release(m_share);
     }
 
 #if (D_MOVE_ENABLED == 1)
-    tls_context(
-        tls_context&& _other
+    DTlsContext(
+        DTlsContext&& _other
     ) D_NOEXCEPT
         : m_engine(_other.m_engine),
           m_config(_other.m_config),
@@ -423,8 +423,8 @@ public:
         _other.m_share  = D_NULLPTR;
     }
 
-    tls_context& operator=(
-        tls_context&& _other
+    DTlsContext& operator=(
+        DTlsContext&& _other
     ) D_NOEXCEPT
     {
         // assigning a context to itself keeps it
@@ -489,7 +489,7 @@ public:
     // set_min_version
     //   function: the oldest version connections settle for.
     void set_min_version(
-        version::value _version
+        DVersion::value _version
     )
     {
         m_drop();
@@ -525,11 +525,11 @@ public:
      * @brief Trusts the system's trust anchors, as a context does from the
      *        start.
      *
-     * @return io_error::none, or the kernel's error, as net's, a complete
+     * @return DIoError::none, or the kernel's error, as net's, a complete
      *         context being made live at once.
      */
     D_NODISCARD
-    io_error::value use_default_verify_paths()
+    DIoError::value use_default_verify_paths()
     {
         m_drop();
         m_config.use_system_trust = true;
@@ -544,11 +544,11 @@ public:
      *       load is refused here.
      *
      * @param[in] _path  the bundle's path.
-     * @return io_error::none, or the error: io_error::invalid_argument for a
+     * @return DIoError::none, or the error: DIoError::invalid_argument for a
      *         file that cannot be read, or the kernel's, as net's.
      */
     D_NODISCARD
-    io_error::value use_verify_file(
+    DIoError::value use_verify_file(
         const std::string& _path
     )
     {
@@ -565,11 +565,11 @@ public:
      *       matches.
      *
      * @param[in] _path  the file's path.
-     * @return io_error::none, or io_error::invalid_argument for a file that
+     * @return DIoError::none, or DIoError::invalid_argument for a file that
      *         cannot be read.
      */
     D_NODISCARD
-    io_error::value use_certificate_file(
+    DIoError::value use_certificate_file(
         const std::string& _path
     )
     {
@@ -585,11 +585,11 @@ public:
      *       does not load, or does not match, is refused here.
      *
      * @param[in] _path  the file's path.
-     * @return io_error::none, or the error: io_error::invalid_argument for a
+     * @return DIoError::none, or the error: DIoError::invalid_argument for a
      *         file that cannot be read, or the kernel's, as net's.
      */
     D_NODISCARD
-    io_error::value use_private_key_file(
+    DIoError::value use_private_key_file(
         const std::string& _path
     )
     {
@@ -604,18 +604,18 @@ public:
      * Connects and accepts do this themselves; a server can do it early, to
      * learn of a configuration that will not load before it takes clients.
      *
-     * @return io_error::none; io_error::invalid_argument without an engine,
+     * @return DIoError::none; DIoError::invalid_argument without an engine,
      *         or for a configuration the kernel or the engine refuses, such
      *         as a file that does not load; or the engine's failure.
      *         failure() gives the kernel's reason.
      */
     D_NODISCARD
-    io_error::value prepare()
+    DIoError::value prepare()
     {
         // already live
         if (m_share)
         {
-            return io_error::none;
+            return DIoError::none;
         }
 
         // no engine to make it live in
@@ -623,7 +623,7 @@ public:
         {
             m_failure = D_TLS_ERROR_UNSUPPORTED;
 
-            return io_error::invalid_argument;
+            return DIoError::invalid_argument;
         }
 
         ::dj_tls_config config = m_config;
@@ -638,7 +638,7 @@ public:
                                                            config,
                                                            &m_failure);
 
-        return (m_share) ? io_error::none
+        return (m_share) ? DIoError::none
                          : from_c(::d_tls_error_to_net(m_failure));
     }
 
@@ -647,11 +647,11 @@ public:
     // made live now if need be; an empty lease, the reason in failure(),
     // when it cannot be.
     D_NODISCARD
-    tls_lease lease()
+    DTlsLease lease()
     {
-        io_error::value error = io_error::none;
+        DIoError::value error = DIoError::none;
 
-        return tls_lease(m_take(&error));
+        return DTlsLease(m_take(&error));
     }
 
     // failure
@@ -664,18 +664,18 @@ public:
     }
 
 private:
-    friend class tls_connection;
+    friend class DTlsConnection;
 
     // m_take
     //   function: a share of the live context for a connection, made live
     // now if need be; null, with the reason in *_out_error, without one.
-    internal::tls_share* m_take(
-        io_error::value* _out_error
+    internal::DTlsShare* m_take(
+        DIoError::value* _out_error
     )
     {
         *_out_error = prepare();
 
-        return (*_out_error == io_error::none)
+        return (*_out_error == DIoError::none)
                    ? internal::tls_share_retain(m_share)
                    : D_NULLPTR;
     }
@@ -699,10 +699,10 @@ private:
      * @param[in]  _path    the file's path.
      * @param[in]  _settle  whether to make the context live, if it is then
      *                      complete.
-     * @return io_error::none; io_error::invalid_argument for a file that cannot
+     * @return DIoError::none; DIoError::invalid_argument for a file that cannot
      *         be read; or the settling's error.
      */
-    io_error::value m_name(
+    DIoError::value m_name(
         std::string&       _slot,
         const std::string& _path,
         bool               _settle
@@ -715,7 +715,7 @@ private:
         // a file that cannot be read can name nothing
         if (!file)
         {
-            return io_error::invalid_argument;
+            return DIoError::invalid_argument;
         }
 
         (void)std::fclose(file);
@@ -723,17 +723,17 @@ private:
         _slot = _path;
 
         return (_settle) ? m_settle()
-                         : io_error::none;
+                         : DIoError::none;
     }
 
     /**
      * @brief Makes the context live if it is complete: a certificate and its
      *        key together, and a server's at all.
      *
-     * @return io_error::none, for one that waits too; or the kernel's error, as
+     * @return DIoError::none, for one that waits too; or the kernel's error, as
      *         net's.
      */
-    io_error::value m_settle()
+    DIoError::value m_settle()
     {
         const bool certificate =
             ( (!m_certificate_file.empty())            ||
@@ -749,7 +749,7 @@ private:
              ( (!certificate) &&
                (m_config.role == D_TLS_ROLE_SERVER) ) )
         {
-            return io_error::none;
+            return DIoError::none;
         }
 
         return prepare();
@@ -767,15 +767,15 @@ private:
                                 : _named.c_str();
     }
 
-    D_DELETED_FN(tls_context(const tls_context&))
-    D_DELETED_FN(tls_context& operator=(const tls_context&))
+    D_DELETED_FN(DTlsContext(const DTlsContext&))
+    D_DELETED_FN(DTlsContext& operator=(const DTlsContext&))
 
     const ::dj_tls_engine* m_engine;            // null: not valid
     ::dj_tls_config        m_config;            // all but the use_* files
     std::string           m_ca_file;           // use_verify_file's
     std::string           m_certificate_file;  // use_certificate_file's
     std::string           m_private_key_file;  // use_private_key_file's
-    internal::tls_share*  m_share;             // the live context, or null
+    internal::DTlsShare*  m_share;             // the live context, or null
     ::dj_tls_error         m_failure;           // the last prepare's reason
 };
 
@@ -803,7 +803,7 @@ NS_INTERNAL
      */
     D_NODISCARD
     inline
-    io_error::value
+    DIoError::value
     tls_error(
         const ::dj_tls_session* _session,
         ::dj_tls_error          _status
@@ -846,15 +846,15 @@ NS_END  // internal
 // 2.2    TLS connections
 //------------------------------------------------------------------------------
 // 2.2.1
-// tls_connection
-//   class: a net::connection running a kernel session over a transport
-// connection it owns, through net.hpp's c_connection_adapter; reads and
+// DTlsConnection
+//   class: a net::DConnection running a kernel session over a transport
+// connection it owns, through net.hpp's DCConnectionAdapter; reads and
 // writes go through the session's connection view, which handshakes first
 // where it has not. The session and the adapter live on the heap, as they
 // point into each other, so the connection moves from C++11; it copies at
 // no level. Destroying it sends nothing: close() says close_notify first.
-// Made by adopt, which tls_connector and tls_acceptor call.
-class tls_connection : public connection
+// Made by adopt, which DTlsConnector and DTlsAcceptor call.
+class DTlsConnection : public DConnection
 {
 public:
     /**
@@ -874,18 +874,18 @@ public:
      *                         SNI. A server's is not used.
      * @param[out] _out        on success owns the TLS connection; otherwise
      *                         holds the error.
-     * @return io_error::none, or the error _out records:
-     *         io_error::invalid_argument for no transport, a context that
+     * @return DIoError::none, or the error _out records:
+     *         DIoError::invalid_argument for no transport, a context that
      *         cannot be made live, or a host that is neither a name nor an
      *         address where the context verifies names, which goes unsent
-     *         where it does not; or io_error::out_of_memory.
+     *         where it does not; or DIoError::out_of_memory.
      */
     static
-    io_error::value adopt(
-        connection*        _transport,
-        tls_context&       _context,
+    DIoError::value adopt(
+        DConnection*       _transport,
+        DTlsContext&       _context,
         const std::string& _host,
-        open_result&       _out
+        DOpenResult&       _out
     )
     {
         std::string                host;
@@ -894,12 +894,12 @@ public:
               (internal::tls_host(_context.m_config,
                                   _host,
                                   &host)) );
-        io_error::value            error = io_error::invalid_argument;
-        internal::tls_share* const share =
+        DIoError::value            error = DIoError::invalid_argument;
+        internal::DTlsShare* const share =
             ( (_transport) &&
               (named) ) ? _context.m_take(&error)
                         : D_NULLPTR;
-        tls_connection* const      made  =
+        DTlsConnection* const      made  =
             (share) ? m_make(_transport,
                              share,
                              host,
@@ -922,19 +922,19 @@ public:
 
         _out.reset(made);
 
-        return io_error::none;
+        return DIoError::none;
     }
 
-    ~tls_connection() D_OVERRIDE
+    ~DTlsConnection() D_OVERRIDE
     {
         m_release();
     }
 
 #if (D_MOVE_ENABLED == 1)
-    tls_connection(
-        tls_connection&& _other
+    DTlsConnection(
+        DTlsConnection&& _other
     ) D_NOEXCEPT
-        : connection(),
+        : DConnection(),
           m_transport(_other.m_transport),
           m_state(_other.m_state),
           m_share(_other.m_share)
@@ -944,8 +944,8 @@ public:
         _other.m_share     = D_NULLPTR;
     }
 
-    tls_connection& operator=(
-        tls_connection&& _other
+    DTlsConnection& operator=(
+        DTlsConnection&& _other
     ) D_NOEXCEPT
     {
         // assigning a connection to itself keeps it
@@ -967,25 +967,25 @@ public:
     /**
      * @brief Runs the handshake to completion; once done, it only flushes.
      *
-     * @note tls_connector calls it at connect; otherwise the first read or
+     * @note DTlsConnector calls it at connect; otherwise the first read or
      *       write runs it.
      *
-     * @return io_error::none; io_error::closed without a session; or the
+     * @return DIoError::none; DIoError::closed without a session; or the
      *         session's error, as net's.
      */
     D_NODISCARD
-    io_error::value handshake()
+    DIoError::value handshake()
     {
         // a connection moved from has nothing to shake
         if (!m_state)
         {
-            return io_error::closed;
+            return DIoError::closed;
         }
 
         const ::dj_tls_error status =
             ::d_tls_session_handshake(&m_state->session);
 
-        return (status == D_TLS_OK) ? io_error::none
+        return (status == D_TLS_OK) ? DIoError::none
                                     : internal::tls_error(&m_state->session,
                                                           status);
     }
@@ -995,11 +995,11 @@ public:
      *
      * @param[out] _buffer  where the bytes go.
      * @param[in]  _size    the most to read.
-     * @return the count read and io_error::none, none at the peer's
-     *         close_notify; io_error::closed without a session; or the error.
+     * @return the count read and DIoError::none, none at the peer's
+     *         close_notify; DIoError::closed without a session; or the error.
      */
     D_NODISCARD
-    io_result read(
+    DIoResult read(
         void*       _buffer,
         std::size_t _size
     ) D_OVERRIDE
@@ -1008,8 +1008,8 @@ public:
                                       &m_state->session.base,
                                       _buffer,
                                       _size))
-                         : io_result(0u,
-                                     io_error::closed);
+                         : DIoResult(0u,
+                                     DIoError::closed);
     }
 
     /**
@@ -1017,11 +1017,11 @@ public:
      *
      * @param[in] _data  the bytes.
      * @param[in] _size  how many.
-     * @return the count taken and io_error::none; io_error::closed without a
+     * @return the count taken and DIoError::none; DIoError::closed without a
      *         session; or the error.
      */
     D_NODISCARD
-    io_result write(
+    DIoResult write(
         const void* _data,
         std::size_t _size
     ) D_OVERRIDE
@@ -1030,8 +1030,8 @@ public:
                                       &m_state->session.base,
                                       _data,
                                       _size))
-                         : io_result(0u,
-                                     io_error::closed);
+                         : DIoResult(0u,
+                                     DIoError::closed);
     }
 
     // is_open
@@ -1063,33 +1063,33 @@ public:
      * @brief Shuts down a direction: WRITE and BOTH send close_notify first.
      *
      * @param[in] _mode  the direction or directions.
-     * @return io_error::none; io_error::closed without a session; or the error.
+     * @return DIoError::none; DIoError::closed without a session; or the error.
      */
     D_NODISCARD
-    io_error::value shutdown(
-        shutdown_mode::value _mode
+    DIoError::value shutdown(
+        DShutdownMode::value _mode
     ) D_OVERRIDE
     {
         return (m_state) ? from_c(::d_net_connection_shutdown(
                                       &m_state->session.base,
                                       to_c(_mode)))
-                         : io_error::closed;
+                         : DIoError::closed;
     }
 
     // remote_endpoint / local_endpoint
     //   function: the addresses of the transport.
     D_NODISCARD
-    endpoint remote_endpoint() const D_OVERRIDE
+    DEndpoint remote_endpoint() const D_OVERRIDE
     {
         return (m_transport) ? m_transport->remote_endpoint()
-                             : endpoint();
+                             : DEndpoint();
     }
 
     D_NODISCARD
-    endpoint local_endpoint() const D_OVERRIDE
+    DEndpoint local_endpoint() const D_OVERRIDE
     {
         return (m_transport) ? m_transport->local_endpoint()
-                             : endpoint();
+                             : DEndpoint();
     }
 
     // session
@@ -1122,29 +1122,29 @@ public:
     }
 
 private:
-    // state
+    // DState
     //   struct: the adapter that shows the session its transport, and the
     // session; they point into each other, so they never move.
-    struct state
+    struct DState
     {
         explicit
-        state(
-            connection& _transport
+        DState(
+            DConnection& _transport
         )
             : adapter(_transport),
               session()
         {}
 
-        c_connection_adapter adapter;
+        DCConnectionAdapter adapter;
         ::dj_tls_session      session;
     };
 
-    tls_connection(
-        connection*          _transport,
-        state*               _state,
-        internal::tls_share* _share
+    DTlsConnection(
+        DConnection*         _transport,
+        DState*              _state,
+        internal::DTlsShare* _share
     )
-        : connection(),
+        : DConnection(),
           m_transport(_transport),
           m_state(_state),
           m_share(_share)
@@ -1161,14 +1161,14 @@ private:
      * @return the connection; or null, the transport and the share released.
      */
     static
-    tls_connection* m_make(
-        connection*          _transport,
-        internal::tls_share* _share,
+    DTlsConnection* m_make(
+        DConnection*         _transport,
+        internal::DTlsShare* _share,
         const std::string&   _host,
-        io_error::value*     _out_error
+        DIoError::value*     _out_error
     )
     {
-        state* const          made   = new (std::nothrow) state(*_transport);
+        DState* const          made = new (std::nothrow) DState(*_transport);
         const ::dj_pack_text   host   = { _host.c_str(),
                                          _host.size() };
         const ::dj_tls_error   status =
@@ -1177,8 +1177,8 @@ private:
                                           made->adapter.get(),
                                           host)
                    : D_TLS_ERROR_OUT_OF_MEMORY;
-        tls_connection* const tls    =
-            (status == D_TLS_OK) ? new (std::nothrow) tls_connection(
+        DTlsConnection* const tls    =
+            (status == D_TLS_OK) ? new (std::nothrow) DTlsConnection(
                                        _transport,
                                        made,
                                        _share)
@@ -1188,7 +1188,7 @@ private:
         if (!tls)
         {
             *_out_error = (status == D_TLS_OK)
-                              ? io_error::out_of_memory
+                              ? DIoError::out_of_memory
                               : from_c(::d_tls_error_to_net(status));
 
             // a state made holds a session to release
@@ -1226,12 +1226,12 @@ private:
         return;
     }
 
-    D_DELETED_FN(tls_connection(const tls_connection&))
-    D_DELETED_FN(tls_connection& operator=(const tls_connection&))
+    D_DELETED_FN(DTlsConnection(const DTlsConnection&))
+    D_DELETED_FN(DTlsConnection& operator=(const DTlsConnection&))
 
-    connection*          m_transport;  // owned
-    state*               m_state;      // owned
-    internal::tls_share* m_share;      // the context the session was made with
+    DConnection*         m_transport;  // owned
+    DState*              m_state;      // owned
+    internal::DTlsShare* m_share;      // the context the session was made with
 };
 
 
@@ -1242,7 +1242,7 @@ private:
 // 3.1    Connecting
 //------------------------------------------------------------------------------
 // 3.1.1
-// tls_connector
+// DTlsConnector
 //   class: a net::connector that connects the transport with its own
 // connector, then runs TLS over it as a client of its context, which
 // verifies by default: the server's chain against the system's trust
@@ -1250,21 +1250,21 @@ private:
 // against its certificate. The handshake runs at connect, so a certificate
 // or verification failure is the connect's error. Templated on the
 // transport connector (TCP by default).
-template<typename TransportConnector = tcp_connector>
-class tls_connector
+template<typename TransportConnector = DTcpConnector>
+class DTlsConnector
 {
 public:
-    tls_connector()
-        : m_context(tls_context::role::client),
+    DTlsConnector()
+        : m_context(DTlsContext::DRole::client),
           m_transport(),
           m_server_name()
     {}
 
     explicit
-    tls_connector(
+    DTlsConnector(
         const TransportConnector& _transport
     )
-        : m_context(tls_context::role::client),
+        : m_context(DTlsContext::DRole::client),
           m_transport(_transport),
           m_server_name()
     {}
@@ -1273,7 +1273,7 @@ public:
     //   function: access to the TLS context and the transport connector for
     // further configuration.
     D_NODISCARD
-    tls_context& context()
+    DTlsContext& context()
     {
         return m_context;
     }
@@ -1318,56 +1318,56 @@ public:
      * @param[in]  _endpoint  where to connect.
      * @param[out] _out       on success owns the TLS connection; otherwise
      *                        holds the error.
-     * @return io_error::none, or the error _out records:
-     *         io_error::access_denied for a certificate that does not
+     * @return DIoError::none, or the error _out records:
+     *         DIoError::access_denied for a certificate that does not
      *         verify, and the transport's error for a connection lost.
      */
-    io_error::value connect(
-        const endpoint& _endpoint,
-        open_result&    _out
+    DIoError::value connect(
+        const DEndpoint& _endpoint,
+        DOpenResult&     _out
     )
     {
-        const tls_context&    settings = m_context;
+        const DTlsContext&    settings = m_context;
         const std::string&    name     = (m_server_name.empty())
                                              ? _endpoint.host
                                              : m_server_name;
         std::string           host;
-        const io_error::value prepared =
+        const DIoError::value prepared =
             (internal::tls_host(settings.config(),
                                 name,
                                 &host)) ? m_context.prepare()
-                                        : io_error::invalid_argument;
+                                        : DIoError::invalid_argument;
 
         // a context that cannot be made live, or a name it cannot check,
         // costs no round trip
-        if (prepared != io_error::none)
+        if (prepared != DIoError::none)
         {
             _out.fail(prepared);
 
             return prepared;
         }
 
-        const io_error::value opened = m_transport.connect(_endpoint,
+        const DIoError::value opened = m_transport.connect(_endpoint,
                                                            _out);
-        const io_error::value made   =
-            (opened == io_error::none)
-                ? tls_connection::adopt(_out.release(),
+        const DIoError::value made   =
+            (opened == DIoError::none)
+                ? DTlsConnection::adopt(_out.release(),
                                         m_context,
                                         name,
                                         _out)
                 : opened;
 
         // a transport that failed, or a session that could not be made
-        if (made != io_error::none)
+        if (made != DIoError::none)
         {
             return made;
         }
 
-        const io_error::value shaken =
-            static_cast<tls_connection*>(_out.get())->handshake();
+        const DIoError::value shaken =
+            static_cast<DTlsConnection*>(_out.get())->handshake();
 
         // a refused handshake closes the connection and reports why
-        if (shaken != io_error::none)
+        if (shaken != DIoError::none)
         {
             _out.fail(shaken);
         }
@@ -1383,11 +1383,11 @@ public:
      * @return the connection, or the error.
      */
     D_NODISCARD
-    open_result connect(
-        const endpoint& _endpoint
+    DOpenResult connect(
+        const DEndpoint& _endpoint
     )
     {
-        open_result result;
+        DOpenResult result;
 
         (void)connect(_endpoint,
                       result);
@@ -1397,7 +1397,7 @@ public:
 #endif  // D_MOVE_ENABLED
 
 private:
-    tls_context        m_context;
+    DTlsContext        m_context;
     TransportConnector m_transport;
     std::string        m_server_name;
 };
@@ -1405,31 +1405,31 @@ private:
 // 3.2    Accepting
 //------------------------------------------------------------------------------
 // 3.2.1
-// tls_acceptor
+// DTlsAcceptor
 //   class: a net::acceptor that accepts a transport connection and runs TLS
 // over it as the server of its context, which needs a certificate and key.
 // The handshake waits for the accepted connection's first read or write, so
 // it runs on whatever thread serves the connection rather than on the accept
 // loop: a slow or hostile client cannot stall acceptance. Templated on the
 // transport acceptor (TCP by default).
-template<typename TransportAcceptor = tcp_acceptor>
-class tls_acceptor
+template<typename TransportAcceptor = DTcpAcceptor>
+class DTlsAcceptor
 {
 public:
-    tls_acceptor()
-        : m_context(tls_context::role::server),
+    DTlsAcceptor()
+        : m_context(DTlsContext::DRole::server),
           m_transport()
     {}
 
 #if (D_MOVE_ENABLED == 1)
-    // tls_acceptor(tls_context&&) - takes a configured context, which
+    // tls_acceptor(DTlsContext&&) - takes a configured context, which
     // C++11 can move in; below C++11 configure the acceptor's own through
     // context()
     explicit
-    tls_acceptor(
-        tls_context&& _context
+    DTlsAcceptor(
+        DTlsContext&& _context
     )
-        : m_context(static_cast<tls_context&&>(_context)),
+        : m_context(static_cast<DTlsContext&&>(_context)),
           m_transport()
     {}
 #endif  // D_MOVE_ENABLED
@@ -1438,7 +1438,7 @@ public:
     //   function: access to the TLS context (to load cert/key) and the
     // transport acceptor.
     D_NODISCARD
-    tls_context& context()
+    DTlsContext& context()
     {
         return m_context;
     }
@@ -1453,11 +1453,11 @@ public:
      * @brief Binds the transport acceptor.
      *
      * @param[in] _endpoint  the address and port.
-     * @return io_error::none, or the acceptor's error.
+     * @return DIoError::none, or the acceptor's error.
      */
     D_NODISCARD
-    io_error::value bind(
-        const endpoint& _endpoint
+    DIoError::value bind(
+        const DEndpoint& _endpoint
     )
     {
         return m_transport.bind(_endpoint);
@@ -1472,26 +1472,26 @@ public:
      *
      * @param[out] _out  on success owns the TLS connection; otherwise holds
      *                   the error.
-     * @return io_error::none, or the error _out records.
+     * @return DIoError::none, or the error _out records.
      */
-    io_error::value accept(
-        open_result& _out
+    DIoError::value accept(
+        DOpenResult& _out
     )
     {
-        const io_error::value prepared = m_context.prepare();
+        const DIoError::value prepared = m_context.prepare();
 
         // a context that cannot be made live takes no connection
-        if (prepared != io_error::none)
+        if (prepared != DIoError::none)
         {
             _out.fail(prepared);
 
             return prepared;
         }
 
-        const io_error::value accepted = m_transport.accept(_out);
+        const DIoError::value accepted = m_transport.accept(_out);
 
-        return (accepted == io_error::none)
-                   ? tls_connection::adopt(_out.release(),
+        return (accepted == DIoError::none)
+                   ? DTlsConnection::adopt(_out.release(),
                                            m_context,
                                            std::string(),
                                            _out)
@@ -1506,9 +1506,9 @@ public:
      * @return the connection, or the error.
      */
     D_NODISCARD
-    open_result accept()
+    DOpenResult accept()
     {
-        open_result result;
+        DOpenResult result;
 
         (void)accept(result);
 
@@ -1536,13 +1536,13 @@ public:
     // local_endpoint
     //   function: the transport acceptor's bound address.
     D_NODISCARD
-    endpoint local_endpoint() const
+    DEndpoint local_endpoint() const
     {
         return m_transport.local_endpoint();
     }
 
 private:
-    tls_context       m_context;
+    DTlsContext       m_context;
     TransportAcceptor m_transport;
 };
 

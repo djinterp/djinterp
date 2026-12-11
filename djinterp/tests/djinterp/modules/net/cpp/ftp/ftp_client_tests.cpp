@@ -6,7 +6,7 @@
 * ftps_tests_support.c. The core
 * compiles at C++98; the section guarded by C++11 adds lambdas and the
 * compile-time guarantees C++11 can state. The enumerations are scoped in
-* structs at every level (decision 3.4): an error is an ftp::error::value.
+* structs at every level (decision 3.4): an error is an ftp::DError::value.
 *
 *
 * path:      /tests/djinterp/modules/net/cpp/ftp/ftp_client_tests.cpp
@@ -19,8 +19,8 @@
 #include <cstring>  // std::memcmp, std::memcpy, std::memset, std::strcmp
 #include <string>   // std::string
 // djinterp
-#include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"  // ftp::client
-#include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::client
+#include "../../../../../../inc/djinterp/modules/net/cpp/ftp/ftp.hpp"  // ftp::DClient
+#include "../../../../../../inc/djinterp/modules/net/cpp/ftps/ftps.hpp"  // ftps::DClient
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -41,10 +41,10 @@ namespace ftps = djinterp::net::ftps;
 // each enumerator is its C counterpart, at compile time at every level; at
 // namespace scope, since below C++11 D_STATIC_ASSERT is a typedef, which a
 // block would warn of as unused
-D_STATIC_ASSERT((static_cast<int>(ftp::error::timed_out) ==
+D_STATIC_ASSERT((static_cast<int>(ftp::DError::timed_out) ==
                  D_FTP_ERROR_TIMED_OUT),
                 "an error's values are dj_ftp_error's");
-D_STATIC_ASSERT((static_cast<int>(ftp::data_mode::extended_active) ==
+D_STATIC_ASSERT((static_cast<int>(ftp::DDataMode::extended_active) ==
                  D_FTP_DATA_EXTENDED_ACTIVE),
                 "a data mode's values are dj_ftp_data_mode's");
 
@@ -77,20 +77,20 @@ checksum(
     return sum;
 }
 
-// tally
+// DTally
 //   struct: a sink, as a function object: counts the bytes, and folds them into
 // a checksum.
-struct tally
+struct DTally
 {
     std::size_t   size;
     unsigned long sum;
 
-    tally()
+    DTally()
         : size(0u),
           sum(0u)
     {}
 
-    ftp::error::value operator()(
+    ftp::DError::value operator()(
         const char* _data,
         std::size_t _size
     )
@@ -102,15 +102,15 @@ struct tally
 
         size += _size;
 
-        return ftp::error::none;
+        return ftp::DError::none;
     }
 };
 
-// refuser
+// DRefuser
 //   struct: a const sink, as a function object, that refuses the data.
-struct refuser
+struct DRefuser
 {
-    ftp::error::value operator()(
+    ftp::DError::value operator()(
         const char* _data,
         std::size_t _size
     ) const
@@ -118,7 +118,7 @@ struct refuser
         (void)_data;
         (void)_size;
 
-        return ftp::error::local_error;
+        return ftp::DError::local_error;
     }
 };
 
@@ -128,10 +128,10 @@ login_options
 five-second connect timeout.
 */
 static
-ftp::options
+ftp::DOptions
 login_options(void)
 {
-    ftp::options o;
+    ftp::DOptions o;
     o.user("alice").password("secret").connect_timeout(5000u);
 
     return o;
@@ -180,75 +180,75 @@ tests_ftp_client_plain(void)
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
-        ftp::client c(login_options());
+        ftp::DClient c(login_options());
         D_TESTS_FTP_CLIENT_CHECK(c.connect("127.0.0.1",
                                            s.port) ==
-                                 ftp::error::none);
+                                 ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK( (c.connected())  &&
                                   (!c.logged_in()) &&
                                   (!c.control_secured()) );
-        D_TESTS_FTP_CLIENT_CHECK( (c.login() == ftp::error::none) &&
+        D_TESTS_FTP_CLIENT_CHECK( (c.login() == ftp::DError::none) &&
                                   (c.logged_in()) );
 
         std::string hello;
         D_TESTS_FTP_CLIENT_CHECK( (c.retrieve("hello.txt",
-                                              hello) == ftp::error::none) &&
+                                              hello) == ftp::DError::none) &&
                                   (hello == HELLO) );
 
-        tally t;
+        DTally t;
         D_TESTS_FTP_CLIENT_CHECK(c.retrieve("big.bin",
-                                            t) == ftp::error::none);
+                                            t) == ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK( (t.size == sizeof g_big) &&
                                   (t.sum == checksum(g_big,
                                                      sizeof g_big)) );
 
         D_TESTS_FTP_CLIENT_CHECK(
             c.store("up.txt",
-                    std::string("from C++\r\n")) == ftp::error::none);
+                    std::string("from C++\r\n")) == ftp::DError::none);
         std::string       mutable_body("mutable\r\n");
         const std::string const_body("const\r\n");
         D_TESTS_FTP_CLIENT_CHECK(c.store("m.txt",
                                          mutable_body) ==
-                                 ftp::error::none);  // a non-const string
+                                 ftp::DError::none);  // a non-const string
         D_TESTS_FTP_CLIENT_CHECK(c.store("c.txt",
                                          const_body) ==
-                                 ftp::error::none);  // a const one
+                                 ftp::DError::none);  // a const one
         D_TESTS_FTP_CLIENT_CHECK(
             c.store("up.txt",
-                    std::string("from C++\r\n")) == ftp::error::none);
+                    std::string("from C++\r\n")) == ftp::DError::none);
 
         std::string          listing;
         dj_ftp_listing_format format = D_FTP_LISTING_AUTO;
         D_TESTS_FTP_CLIENT_CHECK(c.list(NULL,
                                         listing,
                                         &format) ==
-                                 ftp::error::none);
+                                 ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK( (format == D_FTP_LISTING_MLSX) &&
                                   (listing.find("hello.txt") !=
                                    std::string::npos) );
 
         D_TESTS_FTP_CLIENT_CHECK(c.command(D_FTP_COMMAND_SIZE,
                                            "hello.txt") ==
-                                 ftp::error::none);
+                                 ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK( (c.reply_code() == 213u) &&
                                   (c.reply_text() == "24") );
         D_TESTS_FTP_CLIENT_CHECK(c.command(D_FTP_COMMAND_DELE,
                                            "x") ==
-                                 ftp::error::not_implemented);
+                                 ftp::DError::not_implemented);
         D_TESTS_FTP_CLIENT_CHECK(c.command(D_FTP_COMMAND_PASV) ==
-                                 ftp::error::invalid_argument);
+                                 ftp::DError::invalid_argument);
 
         // a const, temporary sink refusing the data stops the transfer
         D_TESTS_FTP_CLIENT_CHECK(c.retrieve("hello.txt",
-                                            refuser()) ==
-                                 ftp::error::local_error);
+                                            DRefuser()) ==
+                                 ftp::DError::local_error);
         // and the session goes on
         hello.clear();
         D_TESTS_FTP_CLIENT_CHECK( (c.retrieve("hello.txt",
-                                              hello) == ftp::error::none) &&
+                                              hello) == ftp::DError::none) &&
                                   (hello == HELLO) );
 
-        D_TESTS_FTP_CLIENT_CHECK( (c.quit() == ftp::error::none) &&
+        D_TESTS_FTP_CLIENT_CHECK( (c.quit() == ftp::DError::none) &&
                                   (!c.connected()) );
     }
     d_tests_ftps_server_stop(&s);
@@ -272,14 +272,14 @@ static
 bool
 tests_ftp_client_secure(void)
 {
-    ftp::options o = login_options();
-    o.security(ftp::security::explicit_tls)
-        .protection(ftp::protection::private_)
+    ftp::DOptions o = login_options();
+    o.security(ftp::DSecurity::explicit_tls)
+        .protection(ftp::DProtection::private_)
         .require_security(true);
 
     dj_tls_config config = dj_tls_config();
-    ftps::client::tls_config(o,
-                             config);
+    ftps::DClient::tls_config(o,
+                              config);
     dj_tls_context context = dj_tls_context();
     D_TESTS_FTP_CLIENT_CHECK(d_tls_context_init(&context,
                                                 &TOY,
@@ -289,20 +289,20 @@ tests_ftp_client_secure(void)
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
-        ftps::client c(o,
-                       &context);
+        ftps::DClient c(o,
+                        &context);
         D_TESTS_FTP_CLIENT_CHECK(c.connect("localhost",
                                            s.port) ==
-                                 ftp::error::none);
+                                 ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK(c.control_secured());
-        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::error::none);
-        D_TESTS_FTP_CLIENT_CHECK(c.protection() == ftp::protection::private_);
+        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::DError::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.protection() == ftp::DProtection::private_);
 
         std::string hello;
         D_TESTS_FTP_CLIENT_CHECK( (c.retrieve("hello.txt",
-                                              hello) == ftp::error::none) &&
+                                              hello) == ftp::DError::none) &&
                                   (hello == HELLO) );
-        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::error::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::DError::none);
     }
     d_tests_ftps_server_stop(&s);
     D_TESTS_FTP_CLIENT_CHECK( (s.data_tls >= 1)   &&
@@ -323,22 +323,22 @@ static
 bool
 tests_ftp_client_active(void)
 {
-    ftp::options o = login_options();
-    o.data_mode(ftp::data_mode::active_auto);
+    ftp::DOptions o = login_options();
+    o.data_mode(ftp::DDataMode::active_auto);
 
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
-        ftp::client c(o);
+        ftp::DClient c(o);
         std::string hello;
         D_TESTS_FTP_CLIENT_CHECK(c.connect("127.0.0.1",
                                            s.port) ==
-                                 ftp::error::none);
-        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::error::none);
+                                 ftp::DError::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK( (c.retrieve("hello.txt",
-                                              hello) == ftp::error::none) &&
+                                              hello) == ftp::DError::none) &&
                                   (hello == HELLO) );
-        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::error::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::DError::none);
     }
     d_tests_ftps_server_stop(&s);
 
@@ -365,23 +365,24 @@ bool
 tests_ftp_client_errors(void)
 {
     {
-        ftp::client c;
-        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::error::bad_sequence);
-        D_TESTS_FTP_CLIENT_CHECK(c.connect("") == ftp::error::invalid_argument);
+        ftp::DClient c;
+        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::DError::bad_sequence);
+        D_TESTS_FTP_CLIENT_CHECK(c.connect("") ==
+                                 ftp::DError::invalid_argument);
 
-        const ftp::error::value e = c.connect("127.0.0.1",
-                                              1u);
-        D_TESTS_FTP_CLIENT_CHECK(e == ftp::error::connect);
+        const ftp::DError::value e = c.connect("127.0.0.1",
+                                               1u);
+        D_TESTS_FTP_CLIENT_CHECK(e == ftp::DError::connect);
         D_TESTS_FTP_CLIENT_CHECK(c.net_error() ==
                                  D_NET_ERROR_CONNECTION_REFUSED);
 
         int seen = 0;
         switch (e)
         {
-            case ftp::error::connect:
+            case ftp::DError::connect:
                 seen = 1;
                 break;
-            case ftp::error::timed_out:
+            case ftp::DError::timed_out:
                 seen = 2;
                 break;
             default:
@@ -395,13 +396,13 @@ tests_ftp_client_errors(void)
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
-        ftp::options o = login_options();
+        ftp::DOptions o = login_options();
         o.password("wrong");
-        ftp::client c(o);
+        ftp::DClient c(o);
         D_TESTS_FTP_CLIENT_CHECK(c.connect(std::string("127.0.0.1"),
                                            s.port) ==
-                                 ftp::error::none);
-        D_TESTS_FTP_CLIENT_CHECK( (c.login() == ftp::error::login_denied) &&
+                                 ftp::DError::none);
+        D_TESTS_FTP_CLIENT_CHECK( (c.login() == ftp::DError::login_denied) &&
                                   (!c.logged_in()) );
         c.close();
         D_TESTS_FTP_CLIENT_CHECK(!c.connected());
@@ -409,7 +410,7 @@ tests_ftp_client_errors(void)
     d_tests_ftps_server_stop(&s);
 
     D_TESTS_FTP_CLIENT_CHECK(
-        std::strcmp(ftp::error_string(ftp::error::timed_out),
+        std::strcmp(ftp::error_string(ftp::DError::timed_out),
                     d_ftp_error_string(D_FTP_ERROR_TIMED_OUT)) == 0);
     // to_net is d_ftp_error_to_net, error for error
     for (int e = 0; e <= static_cast<int>(D_FTP_ERROR_UNKNOWN); ++e)
@@ -422,19 +423,19 @@ tests_ftp_client_errors(void)
 
     D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::from_c(D_FTP_ERROR_TLS)) ==
                              D_FTP_ERROR_TLS);
-    D_TESTS_FTP_CLIENT_CHECK(ftp::from_c(D_FTP_OK) == ftp::error::none);
-    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::security::implicit_tls) ==
+    D_TESTS_FTP_CLIENT_CHECK(ftp::from_c(D_FTP_OK) == ftp::DError::none);
+    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::DSecurity::implicit_tls) ==
                              D_FTP_SECURITY_IMPLICIT);
-    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::protection::private_) ==
+    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::DProtection::private_) ==
                              D_FTP_PROTECTION_PRIVATE);
-    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::data_mode::extended_active) ==
+    D_TESTS_FTP_CLIENT_CHECK(ftp::to_c(ftp::DDataMode::extended_active) ==
                              D_FTP_DATA_EXTENDED_ACTIVE);
 
     // a value-initialized error is success, dj_ftp_error's zero
-    ftp::error::value defaulted = ftp::error::value();
-    D_TESTS_FTP_CLIENT_CHECK(defaulted == ftp::error::none);
+    ftp::DError::value defaulted = ftp::DError::value();
+    D_TESTS_FTP_CLIENT_CHECK(defaulted == ftp::DError::none);
 
-    ftp::options o;
+    ftp::DOptions o;
     o.ascii().use_utf8(false).verify_peer(false);
     D_TESTS_FTP_CLIENT_CHECK(o.c_options().type.data_type == D_FTP_TYPE_ASCII);
     D_TESTS_FTP_CLIENT_CHECK( (!o.c_options().use_utf8) &&
@@ -457,19 +458,19 @@ static
 bool
 tests_ftp_client_lambdas(void)
 {
-    static_assert(!std::is_copy_constructible<ftp::client>::value,
+    static_assert(!std::is_copy_constructible<ftp::DClient>::value,
                   "a client must not be copyable");
-    static_assert(std::is_enum<ftp::error::value>::value,
+    static_assert(std::is_enum<ftp::DError::value>::value,
                   "an error is a plain enumeration scoped in a struct");
 
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));
     {
-        ftp::client c(login_options());
+        ftp::DClient c(login_options());
         D_TESTS_FTP_CLIENT_CHECK(c.connect("127.0.0.1",
                                            s.port) ==
-                                 ftp::error::none);
-        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::error::none);
+                                 ftp::DError::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.login() == ftp::DError::none);
 
         std::size_t total = 0u;
         D_TESTS_FTP_CLIENT_CHECK(
@@ -478,8 +479,8 @@ tests_ftp_client_lambdas(void)
                        {
                            total += _size;
 
-                           return ftp::error::none;
-                       }) == ftp::error::none);
+                           return ftp::DError::none;
+                       }) == ftp::DError::none);
         D_TESTS_FTP_CLIENT_CHECK(total == sizeof g_big);
 
         const std::string body   = "lambda upload\r\n";
@@ -496,9 +497,9 @@ tests_ftp_client_lambdas(void)
                                 _size);
                     offset += _size;
 
-                    return ftp::error::none;
-                }) == ftp::error::none);
-        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::error::none);
+                    return ftp::DError::none;
+                }) == ftp::DError::none);
+        D_TESTS_FTP_CLIENT_CHECK(c.quit() == ftp::DError::none);
     }
     d_tests_ftps_server_stop(&s);
     D_TESTS_FTP_CLIENT_CHECK( (s.stored_len == 15u) &&

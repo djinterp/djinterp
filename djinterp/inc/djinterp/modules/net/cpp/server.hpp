@@ -4,18 +4,18 @@
 *   A small HTTP/1.1 server: it accepts connections from a transport acceptor,
 * reads requests off each, invokes a request -> response handler, and writes
 * the responses, looping for keep-alive. Templating the acceptor selects the
-* wire: net::tcp_acceptor serves http; net::tls_acceptor<> (include
+* wire: net::DTcpAcceptor serves http; net::DTlsAcceptor<> (include
 * tls/tls.hpp) serves https, the caller loading the certificate and key on
 * its context. The vocabulary is http.hpp's.
 *
 * CONTENTS (namespace djinterp::net::http):
-*   server_options   keep-alive, header/body caps, per-connection request cap,
+*   DServerOptions   keep-alive, header/body caps, per-connection request cap,
 *                    concurrent-connection cap, Server header
-*   request_handler  re_std::function<response(const request&)>
+*   DRequestHandler  re_std::function<response(const request&)>
 *   internal:        a buffered line reader, request parsing (line, headers,
 *                    Content-Length / chunked body), response serialisation
 *   serve_connection drive the request/response (keep-alive) loop on one
-*                    connection - usable with any net::connection
+*                    connection - usable with any net::DConnection
 *   server           binds/runs/stops, a thread of dmutex.h's per connection
 *
 *   HTTP/1.1 keep-alive is honoured (Connection negotiation, bounded reuse);
@@ -42,16 +42,16 @@
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/server.hpp"
-*     net::http::server<> srv;  // over a tcp_acceptor
+*     net::http::DServer<> srv;  // over a DTcpAcceptor
 *     srv.options().max_connections = 128;
 *     srv.bind(endpoint);
 *     srv.run(handler);  // response handler(const request&)
-*   For https, a server<net::tls_acceptor<> > with its certificate and key
+*   For https, a DServer<net::DTlsAcceptor<> > with its certificate and key
 * loaded on acceptor().context().
 *
 * OPTIONS
 * -------
-*   Each server's server_options: keep_alive, max_header_bytes, max_body_bytes,
+*   Each server's DServerOptions: keep_alive, max_header_bytes, max_body_bytes,
 * max_requests_per_connection, max_connections and server_name.
 *
 * CONFIGURATION
@@ -92,9 +92,9 @@ TABLE OF CONTENTS
 #include "../c/net_common.h"         // d_net_ascii_lower
 #include "../c/codec/codec_hex.h"    // d_net_hex_value
 #include "../c/codec/codec_line.h"   // d_net_line_find
-#include "./http/http.hpp"           // request, response, headers
-#include "./net_common.hpp"          // connection, open_result, write_all
-#include "./tcp/tcp.hpp"             // tcp_acceptor, the default transport
+#include "./http/http.hpp"           // DRequest, DResponse, headers
+#include "./net_common.hpp"          // DConnection, DOpenResult, write_all
+#include "./tcp/tcp.hpp"             // DTcpAcceptor, the default transport
 // re_std
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
@@ -108,11 +108,11 @@ D_NAMESPACE(http)
 // 1.  SERVER OPTIONS
 //==============================================================================
 
-// server_options
+// DServerOptions
 //   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
 // header cap, a 32 MiB body cap, up to 100 requests per kept-alive connection,
 // at most 64 connections served at once, and an identifying Server header.
-struct server_options
+struct DServerOptions
 {
     bool        keep_alive;
     std::size_t max_header_bytes;
@@ -121,7 +121,7 @@ struct server_options
     std::size_t max_connections;
     std::string server_name;
 
-    server_options()
+    DServerOptions()
         : keep_alive(true),
           max_header_bytes(64u * 1024u),
           max_body_bytes(32u * 1024u * 1024u),
@@ -131,10 +131,10 @@ struct server_options
     {}
 };
 
-// request_handler
+// DRequestHandler
 //   type: an application handler mapping a parsed request to a response; an
 // empty handler answers 404.
-typedef re_std::function<response(const request&)> request_handler;
+typedef re_std::function<DResponse(const DRequest&)> DRequestHandler;
 
 
 //==============================================================================
@@ -143,9 +143,9 @@ typedef re_std::function<response(const request&)> request_handler;
 
 NS_INTERNAL
 
-    // request_read
+    // DRequestRead
     //   enum: the outcome of trying to read one request from a connection.
-    struct request_read
+    struct DRequestRead
     {
         enum value
         {
@@ -265,16 +265,16 @@ NS_INTERNAL
                            static_cast<std::size_t>(length));
     }
 
-    // reader
-    //   class: buffers reads from a net::connection so a request can be
+    // DReader
+    //   class: buffers reads from a net::DConnection so a request can be
     // parsed line by line and by count without over-reading. Bytes are held
     // in a std::string; the consumed prefix is reclaimed as it grows.
-    class reader
+    class DReader
     {
     public:
         explicit
-        reader(
-            net::connection& _connection
+        DReader(
+            net::DConnection& _connection
         )
             : m_connection(_connection),
               m_buffer(),
@@ -289,12 +289,12 @@ NS_INTERNAL
          * @param[out] _out  the line; what came, at a failure.
          * @param[in]  _max  the most characters, a CR that would end it
          *                   counted; 0 for no cap.
-         * @return io_error::none; closed at the stream's end before a
+         * @return DIoError::none; closed at the stream's end before a
          *         terminator; message_too_large past `_max`, `_out` holding the
          *         first `_max` + 1; or the transport's error.
          */
         D_NODISCARD
-        net::io_error::value read_line(
+        net::DIoError::value read_line(
             std::string& _out,
             std::size_t  _max
         )
@@ -322,7 +322,7 @@ NS_INTERNAL
                 {
                     return take(_out,
                                 _max + 1u,
-                                net::io_error::message_too_large);
+                                net::DIoError::message_too_large);
                 }
 
                 // the line, its terminator consumed
@@ -333,15 +333,15 @@ NS_INTERNAL
                     m_pos += line.size;
                     compact();
 
-                    return net::io_error::none;
+                    return net::DIoError::none;
                 }
 
                 scanned = held.length;
 
-                const net::io_error::value filled = fill();
+                const net::DIoError::value filled = fill();
 
                 // no more bytes: what came of the line is taken
-                if (filled != net::io_error::none)
+                if (filled != net::DIoError::none)
                 {
                     return take(_out,
                                 held.length,
@@ -355,11 +355,11 @@ NS_INTERNAL
          *
          * @param[out] _out    appended to.
          * @param[in]  _count  how many.
-         * @return io_error::none; closed on a short read; or the transport's
+         * @return DIoError::none; closed on a short read; or the transport's
          *         error.
          */
         D_NODISCARD
-        net::io_error::value read_exact(
+        net::DIoError::value read_exact(
             std::string& _out,
             std::size_t  _count
         )
@@ -367,10 +367,10 @@ NS_INTERNAL
             // until enough are buffered
             while ((m_buffer.size() - m_pos) < _count)
             {
-                const net::io_error::value filled = fill();
+                const net::DIoError::value filled = fill();
 
                 // the stream ended first
-                if (filled != net::io_error::none)
+                if (filled != net::DIoError::none)
                 {
                     return filled;
                 }
@@ -382,7 +382,7 @@ NS_INTERNAL
             m_pos += _count;
             compact();
 
-            return net::io_error::none;
+            return net::DIoError::none;
         }
 
     private:
@@ -396,10 +396,10 @@ NS_INTERNAL
          * @return `_error`.
          */
         D_NODISCARD
-        net::io_error::value take(
+        net::DIoError::value take(
             std::string&         _out,
             std::size_t          _count,
-            net::io_error::value _error
+            net::DIoError::value _error
         )
         {
             _out.assign(m_buffer,
@@ -413,25 +413,25 @@ NS_INTERNAL
         /**
          * @brief Reads another chunk into the buffer.
          *
-         * @return io_error::none; closed at the stream's end; or the
+         * @return DIoError::none; closed at the stream's end; or the
          *         transport's error.
          */
         D_NODISCARD
-        net::io_error::value fill()
+        net::DIoError::value fill()
         {
             // an ended stream gives no more
             if (m_eof)
             {
-                return net::io_error::closed;
+                return net::DIoError::closed;
             }
 
             char                 chunk[16384] = {};
-            const net::io_result got          = m_connection.read(
+            const net::DIoResult got          = m_connection.read(
                 chunk,
                 sizeof(chunk));
 
             // a failed read
-            if (got.error != net::io_error::none)
+            if (got.error != net::DIoError::none)
             {
                 return got.error;
             }
@@ -441,13 +441,13 @@ NS_INTERNAL
             {
                 m_eof = true;
 
-                return net::io_error::closed;
+                return net::DIoError::closed;
             }
 
             m_buffer.append(chunk,
                             got.count);
 
-            return net::io_error::none;
+            return net::DIoError::none;
         }
 
         // compact - reclaims a consumed prefix past 64 KiB
@@ -464,10 +464,10 @@ NS_INTERNAL
             return;
         }
 
-        net::connection& m_connection;
-        std::string      m_buffer;
-        std::size_t      m_pos;
-        bool             m_eof;
+        net::DConnection& m_connection;
+        std::string       m_buffer;
+        std::size_t       m_pos;
+        bool              m_eof;
     };
 
     /**
@@ -475,17 +475,17 @@ NS_INTERNAL
      *        blank line that ends them.
      *
      * @param[in,out] _reader  the request reader.
-     * @return io_error::none, or the read's error.
+     * @return DIoError::none, or the read's error.
      */
     D_NODISCARD
     inline
-    net::io_error::value
+    net::DIoError::value
     skip_trailers(
-        reader& _reader
+        DReader& _reader
     )
     {
         std::string          trailer;
-        net::io_error::value got = net::io_error::none;
+        net::DIoError::value got = net::DIoError::none;
 
         // each trailer, ignored
         do
@@ -494,14 +494,14 @@ NS_INTERNAL
                                     65536u);
 
             // the trailers ended early
-            if (got != net::io_error::none)
+            if (got != net::DIoError::none)
             {
                 return got;
             }
         }
         while (!trailer.empty());
 
-        return net::io_error::none;
+        return net::DIoError::none;
     }
 
     /**
@@ -511,14 +511,14 @@ NS_INTERNAL
      * @param[in,out] _body    appended to.
      * @param[in]     _size    the chunk's size.
      * @param[in]     _max     the largest body, 0 for no cap.
-     * @return io_error::none; message_too_large past `_max`; unknown when the
+     * @return DIoError::none; message_too_large past `_max`; unknown when the
      *         line after is not empty; or the read's error.
      */
     D_NODISCARD
     inline
-    net::io_error::value
+    net::DIoError::value
     read_chunk_data(
-        reader&      _reader,
+        DReader&     _reader,
         std::string& _body,
         std::size_t  _size,
         std::size_t  _max
@@ -529,14 +529,14 @@ NS_INTERNAL
              ( (_size > _max) ||
                (_body.size() > (_max - _size)) ) )
         {
-            return net::io_error::message_too_large;
+            return net::DIoError::message_too_large;
         }
 
-        net::io_error::value got = _reader.read_exact(_body,
+        net::DIoError::value got = _reader.read_exact(_body,
                                                       _size);
 
         // a short chunk
-        if (got != net::io_error::none)
+        if (got != net::DIoError::none)
         {
             return got;
         }
@@ -547,13 +547,13 @@ NS_INTERNAL
                                 8u);
 
         // the CRLF after the data, which must be empty
-        if (got != net::io_error::none)
+        if (got != net::DIoError::none)
         {
             return got;
         }
 
-        return (ending.empty()) ? net::io_error::none
-                                : net::io_error::unknown;
+        return (ending.empty()) ? net::DIoError::none
+                                : net::DIoError::unknown;
     }
 
     /**
@@ -562,14 +562,14 @@ NS_INTERNAL
      * @param[in,out] _reader  the request reader.
      * @param[out]    _body    the body.
      * @param[in]     _max     the largest body, 0 for no cap.
-     * @return io_error::none; message_too_large past `_max`; unknown for a
+     * @return DIoError::none; message_too_large past `_max`; unknown for a
      *         malformed chunk header; or the read's error.
      */
     D_NODISCARD
     inline
-    net::io_error::value
+    net::DIoError::value
     read_chunked(
-        reader&      _reader,
+        DReader&     _reader,
         std::string& _body,
         std::size_t  _max
     )
@@ -578,11 +578,11 @@ NS_INTERNAL
         for (;;)
         {
             std::string          line;
-            net::io_error::value got = _reader.read_line(line,
+            net::DIoError::value got = _reader.read_line(line,
                                                          4096u);
 
             // no chunk header
-            if (got != net::io_error::none)
+            if (got != net::DIoError::none)
             {
                 return got;
             }
@@ -596,7 +596,7 @@ NS_INTERNAL
                             16u,
                             size))
             {
-                return net::io_error::unknown;
+                return net::DIoError::unknown;
             }
 
             // the last chunk: trailers up to the blank line
@@ -611,7 +611,7 @@ NS_INTERNAL
                                   _max);
 
             // a chunk too large, short, or badly ended
-            if (got != net::io_error::none)
+            if (got != net::DIoError::none)
             {
                 return got;
             }
@@ -627,7 +627,7 @@ NS_INTERNAL
     bool
     parse_request_line(
         const std::string& _line,
-        request&           _out,
+        DRequest&          _out,
         bool&              _http_1_1
     )
     {
@@ -643,7 +643,7 @@ NS_INTERNAL
             return false;
         }
 
-        net::http_method::value method = net::http_method::get;
+        net::DHttpMethod::value method = net::DHttpMethod::get;
 
         (void)method_from_string(_line.substr(0u,
                                               sp1),
@@ -662,11 +662,11 @@ NS_INTERNAL
     // headers; a line with no colon is skipped.
     D_NODISCARD
     inline
-    request_read::value
+    DRequestRead::value
     read_headers(
-        reader&               _reader,
-        const server_options& _options,
-        request&              _out
+        DReader&              _reader,
+        const DServerOptions& _options,
+        DRequest&             _out
     )
     {
         std::string line;
@@ -674,26 +674,26 @@ NS_INTERNAL
         // each header, to the blank line
         for (;;)
         {
-            const net::io_error::value got = _reader.read_line(
+            const net::DIoError::value got = _reader.read_line(
                                                  line,
                                                  _options.max_header_bytes);
 
             // a header past the cap
-            if (got == net::io_error::message_too_large)
+            if (got == net::DIoError::message_too_large)
             {
-                return request_read::too_large;
+                return DRequestRead::too_large;
             }
 
             // the stream ended mid-headers
-            if (got != net::io_error::none)
+            if (got != net::DIoError::none)
             {
-                return request_read::bad_request;
+                return DRequestRead::bad_request;
             }
 
             // the blank line ends the head
             if (line.empty())
             {
-                return request_read::ok;
+                return DRequestRead::ok;
             }
 
             const std::size_t colon = line.find(':');
@@ -708,7 +708,7 @@ NS_INTERNAL
                     ::djinterp::net::http_trim_whitespace(
                         line.substr(colon + 1u));
 
-                _out.headers.push_back(header_field(name,
+                _out.headers.push_back(DHeaderField(name,
                                                     value));
             }
         }
@@ -719,48 +719,48 @@ NS_INTERNAL
     // the client wants the connection kept alive.
     D_NODISCARD
     inline
-    request_read::value
+    DRequestRead::value
     parse_head(
-        reader&               _reader,
-        const server_options& _options,
-        request&              _out,
+        DReader&              _reader,
+        const DServerOptions& _options,
+        DRequest&             _out,
         bool&                 _keep_alive
     )
     {
         std::string                line;
         bool                       http_1_1 = false;
-        const net::io_error::value first    = _reader.read_line(
+        const net::DIoError::value first    = _reader.read_line(
                                                   line,
                                                   _options.max_header_bytes);
 
         // the end of the stream, cleanly or mid-line
-        if (first == net::io_error::closed)
+        if (first == net::DIoError::closed)
         {
-            return (line.empty()) ? request_read::clean_eof
-                                  : request_read::bad_request;
+            return (line.empty()) ? DRequestRead::clean_eof
+                                  : DRequestRead::bad_request;
         }
 
         // a request line past the cap
-        if (first == net::io_error::message_too_large)
+        if (first == net::DIoError::message_too_large)
         {
-            return request_read::too_large;
+            return DRequestRead::too_large;
         }
 
         // a read failure, or no METHOD SP target SP version
-        if ( (first != net::io_error::none) ||
+        if ( (first != net::DIoError::none) ||
              (!parse_request_line(line,
                                   _out,
                                   http_1_1)) )
         {
-            return request_read::bad_request;
+            return DRequestRead::bad_request;
         }
 
-        const request_read::value headers = read_headers(_reader,
+        const DRequestRead::value headers = read_headers(_reader,
                                                          _options,
                                                          _out);
 
         // a header past the cap, or a stream that ended mid-headers
-        if (headers != request_read::ok)
+        if (headers != DRequestRead::ok)
         {
             return headers;
         }
@@ -776,7 +776,7 @@ NS_INTERNAL
                                  : icontains(connection,
                                              "keep-alive");
 
-        return request_read::ok;
+        return DRequestRead::ok;
     }
 
     // parse_body
@@ -784,11 +784,11 @@ NS_INTERNAL
     // Content-Length, or none - into `_out`.
     D_NODISCARD
     inline
-    request_read::value
+    DRequestRead::value
     parse_body(
-        reader&               _reader,
-        const server_options& _options,
-        request&              _out
+        DReader&              _reader,
+        const DServerOptions& _options,
+        DRequest&             _out
     )
     {
         // a chunked body
@@ -797,26 +797,26 @@ NS_INTERNAL
                                    std::string()),
                       "chunked"))
         {
-            const net::io_error::value got =
+            const net::DIoError::value got =
                 read_chunked(_reader,
                              _out.body,
                              _options.max_body_bytes);
 
-            return (got == net::io_error::none)
-                       ? request_read::ok
-                       : (got == net::io_error::message_too_large)
-                             ? request_read::too_large
-                             : request_read::bad_request;
+            return (got == net::DIoError::none)
+                       ? DRequestRead::ok
+                       : (got == net::DIoError::message_too_large)
+                             ? DRequestRead::too_large
+                             : DRequestRead::bad_request;
         }
 
-        const header_field* const length_field =
+        const DHeaderField* const length_field =
             find_header(_out.headers,
                         http_field::content_length);
 
         // no length, no body
         if (!length_field)
         {
-            return request_read::ok;
+            return DRequestRead::ok;
         }
 
         std::size_t length = 0u;
@@ -826,20 +826,20 @@ NS_INTERNAL
                         10u,
                         length))
         {
-            return request_read::bad_request;
+            return DRequestRead::bad_request;
         }
 
         // a body past the cap
         if ( (_options.max_body_bytes != 0u) &&
              (length > _options.max_body_bytes) )
         {
-            return request_read::too_large;
+            return DRequestRead::too_large;
         }
 
         return (_reader.read_exact(_out.body,
-                                   length) == net::io_error::none)
-                   ? request_read::ok
-                   : request_read::bad_request;
+                                   length) == net::DIoError::none)
+                   ? DRequestRead::ok
+                   : DRequestRead::bad_request;
     }
 
     // read_request
@@ -847,21 +847,21 @@ NS_INTERNAL
     // `_out`; whether the client wants the connection kept alive.
     D_NODISCARD
     inline
-    request_read::value
+    DRequestRead::value
     read_request(
-        reader&               _reader,
-        const server_options& _options,
-        request&              _out,
+        DReader&              _reader,
+        const DServerOptions& _options,
+        DRequest&             _out,
         bool&                 _keep_alive
     )
     {
-        const request_read::value head = parse_head(_reader,
+        const DRequestRead::value head = parse_head(_reader,
                                                     _options,
                                                     _out,
                                                     _keep_alive);
 
         // a head that did not parse announces no body
-        if (head != request_read::ok)
+        if (head != DRequestRead::ok)
         {
             return head;
         }
@@ -879,8 +879,8 @@ NS_INTERNAL
     inline
     std::string
     build_response_wire(
-        const response&       _response,
-        const server_options& _options,
+        const DResponse&      _response,
+        const DServerOptions& _options,
         bool                  _keep_alive,
         bool                  _head
     )
@@ -951,12 +951,12 @@ NS_INTERNAL
     inline
     void
     write_status(
-        net::connection&      _connection,
+        net::DConnection&     _connection,
         int                   _code,
-        const server_options& _options
+        const DServerOptions& _options
     )
     {
-        response status;
+        DResponse status;
 
         status.status = _code;
         (void)net::write_all(_connection,
@@ -973,13 +973,13 @@ NS_INTERNAL
     // is found.
     D_NODISCARD
     inline
-    response
+    DResponse
     handle(
-        const request_handler& _handler,
-        const request&         _incoming
+        const DRequestHandler& _handler,
+        const DRequest&        _incoming
     )
     {
-        response answer;
+        DResponse answer;
 
         // the handler answers; with none, nothing is found
         if (!_handler.empty())
@@ -1002,7 +1002,7 @@ NS_INTERNAL
     inline
     bool
     keeps_alive(
-        const server_options& _options,
+        const DServerOptions& _options,
         bool                  _wants_keep,
         int                   _served
     )
@@ -1028,9 +1028,9 @@ NS_INTERNAL
     inline
     void
     serve_requests(
-        net::connection&       _connection,
-        const request_handler& _handler,
-        const server_options&  _options
+        net::DConnection&      _connection,
+        const DRequestHandler& _handler,
+        const DServerOptions&  _options
     );
 
 NS_END  // internal
@@ -1039,13 +1039,13 @@ NS_END  // internal
 //   function: runs the HTTP request/response loop on one connection. It parses
 // a request, invokes `_handler`, writes the response, and repeats while
 // keep-alive is in effect (bounded by the request cap), then closes. Usable
-// directly with any net::connection (one from a custom accept path, say).
+// directly with any net::DConnection (one from a custom accept path, say).
 inline
 void
 serve_connection(
-    net::connection&       _connection,
-    const request_handler& _handler,
-    const server_options&  _options
+    net::DConnection&      _connection,
+    const DRequestHandler& _handler,
+    const DServerOptions&  _options
 )
 {
     internal::serve_requests(_connection,
@@ -1063,37 +1063,37 @@ serve_connection(
 inline
 void
 internal::serve_requests(
-    net::connection&       _connection,
-    const request_handler& _handler,
-    const server_options&  _options
+    net::DConnection&      _connection,
+    const DRequestHandler& _handler,
+    const DServerOptions&  _options
 )
 {
-    internal::reader reader(_connection);
+    internal::DReader reader(_connection);
     int              served = 0;
 
     // requests, while the connection is kept
     for (;;)
     {
-        request                             incoming;
-        bool                                wants_keep = false;
-        const internal::request_read::value outcome =
+        DRequest incoming;
+        bool     wants_keep = false;
+        const internal::DRequestRead::value outcome =
             internal::read_request(reader,
                                    _options,
                                    incoming,
                                    wants_keep);
 
         // the client left between requests
-        if (outcome == internal::request_read::clean_eof)
+        if (outcome == internal::DRequestRead::clean_eof)
         {
             break;
         }
 
         // too much, or malformed: a status, then the connection closes
-        if (outcome != internal::request_read::ok)
+        if (outcome != internal::DRequestRead::ok)
         {
             internal::write_status(_connection,
                                    (outcome ==
-                                    internal::request_read::too_large)
+                                    internal::DRequestRead::too_large)
                                        ? 413
                                        : 400,
                                    _options);
@@ -1101,11 +1101,11 @@ internal::serve_requests(
             break;
         }
 
-        const response answer = internal::handle(_handler,
-                                                 incoming);
-        const bool     keep   = internal::keeps_alive(_options,
-                                                      wants_keep,
-                                                      served);
+        const DResponse answer = internal::handle(_handler,
+                                                  incoming);
+        const bool     keep    = internal::keeps_alive(_options,
+                                                       wants_keep,
+                                                       served);
 
         // a write that fails ends the connection
         if (net::write_all(_connection,
@@ -1113,8 +1113,8 @@ internal::serve_requests(
                                answer,
                                _options,
                                keep,
-                               incoming.method == net::http_method::head)) !=
-            net::io_error::none)
+                               incoming.method == net::DHttpMethod::head)) !=
+            net::DIoError::none)
         {
             break;
         }
@@ -1137,17 +1137,17 @@ internal::serve_requests(
 //==============================================================================
 
 // server
-//   class: an HTTP/1.1 server over a transport acceptor - net::tcp_acceptor
-// for http, net::tls_acceptor<> for https (load the certificate and key via
+//   class: an HTTP/1.1 server over a transport acceptor - net::DTcpAcceptor
+// for http, net::DTlsAcceptor<> for https (load the certificate and key via
 // acceptor().context()). bind(), then run(handler), which blocks serving,
 // a thread per connection and at most max_connections at once, until
 // stop(); stop() is thread-safe, and run() returns once every connection
 // has finished. The server must outlive its run(). Non-copyable.
-template<typename Acceptor = net::tcp_acceptor>
-class server
+template<typename Acceptor = net::DTcpAcceptor>
+class DServer
 {
 public:
-    server()
+    DServer()
         : m_acceptor(),
           m_options(),
           m_handler(),
@@ -1158,7 +1158,7 @@ public:
         (void)::d_cond_init(&m_finished);
     }
 
-    ~server()
+    ~DServer()
     {
         (void)::d_cond_destroy(&m_finished);
         (void)::d_mutex_destroy(&m_lock);
@@ -1167,7 +1167,7 @@ public:
     // options
     //   function: mutable access to the server options; set before run().
     D_NODISCARD
-    server_options& options()
+    DServerOptions& options()
     {
         return m_options;
     }
@@ -1184,11 +1184,11 @@ public:
      * @brief Binds the transport acceptor.
      *
      * @param[in] _endpoint  the address and port.
-     * @return io_error::none, or the acceptor's error.
+     * @return DIoError::none, or the acceptor's error.
      */
     D_NODISCARD
-    net::io_error::value bind(
-        const net::endpoint& _endpoint
+    net::DIoError::value bind(
+        const net::DEndpoint& _endpoint
     )
     {
         return m_acceptor.bind(_endpoint);
@@ -1197,7 +1197,7 @@ public:
     // local_endpoint
     //   function: the bound address (resolves an ephemeral port).
     D_NODISCARD
-    net::endpoint local_endpoint() const
+    net::DEndpoint local_endpoint() const
     {
         return m_acceptor.local_endpoint();
     }
@@ -1207,36 +1207,36 @@ public:
      *        being served.
      *
      * @param[in] _handler  answers each request.
-     * @return io_error::none after a stop, or the accept error that ended the
+     * @return DIoError::none after a stop, or the accept error that ended the
      *         loop.
      */
     D_NODISCARD
-    net::io_error::value run(
-        const request_handler& _handler
+    net::DIoError::value run(
+        const DRequestHandler& _handler
     )
     {
-        net::io_error::value result = net::io_error::none;
+        net::DIoError::value result = net::DIoError::none;
 
         m_handler = _handler;
 
         // accept until stopped, or the acceptor fails for good
         while (!stopping())
         {
-            net::open_result           accepted;
-            const net::io_error::value got = m_acceptor.accept(accepted);
+            net::DOpenResult           accepted;
+            const net::DIoError::value got = m_acceptor.accept(accepted);
 
             // a failed accept: the end, unless only one connection failed
-            if (got != net::io_error::none)
+            if (got != net::DIoError::none)
             {
                 // a connection the peer gave up on: carry on
-                if ( (got == net::io_error::connection_aborted) ||
-                     (got == net::io_error::interrupted) ||
-                     (got == net::io_error::out_of_memory) )
+                if ( (got == net::DIoError::connection_aborted) ||
+                     (got == net::DIoError::interrupted) ||
+                     (got == net::DIoError::out_of_memory) )
                 {
                     continue;
                 }
 
-                result = (stopping()) ? net::io_error::none
+                result = (stopping()) ? net::DIoError::none
                                       : got;
 
                 break;
@@ -1270,7 +1270,7 @@ public:
             if (!m_sessions[i]->done)
             {
                 (void)m_sessions[i]->connection->shutdown(
-                    net::shutdown_mode::read);
+                    net::DShutdownMode::read);
             }
         }
 
@@ -1281,17 +1281,17 @@ public:
     }
 
 private:
-    D_DELETED_FN(server(const server&))
-    D_DELETED_FN(server& operator=(const server&))
+    D_DELETED_FN(DServer(const DServer&))
+    D_DELETED_FN(DServer& operator=(const DServer&))
 
     // session
     //   struct: one connection being served on a thread of its own. The
     // connection is closed under the server's lock, so stop() never touches
     // it closed, and deleted by run()'s thread once the session is joined.
-    struct session
+    struct DSession
     {
-        server*          owner;
-        net::connection* connection;  // owned
+        DServer*          owner;
+        net::DConnection* connection;  // owned
         dj_thread_t       thread;
         bool             done;        // under the owner's lock
     };
@@ -1303,8 +1303,8 @@ private:
         void* _session
     )
     {
-        session* const work  = static_cast<session*>(_session);
-        server* const  owner = work->owner;
+        DSession* const work  = static_cast<DSession*>(_session);
+        DServer* const  owner = work->owner;
 
         internal::serve_requests(*work->connection,
                                  owner->m_handler,
@@ -1333,12 +1333,12 @@ private:
 
     // start_session - a thread for the connection, once there is room
     void start_session(
-        net::connection* _connection
+        net::DConnection* _connection
     )
     {
         reap(m_options.max_connections);
 
-        session* const work = new (std::nothrow) session();
+        DSession* const work = new (std::nothrow) DSession();
 
         // no memory for the session: the connection is dropped
         if (!work)
@@ -1362,7 +1362,7 @@ private:
         // a stop that came while it was accepted shuts it at once
         if (late)
         {
-            (void)_connection->shutdown(net::shutdown_mode::read);
+            (void)_connection->shutdown(net::DShutdownMode::read);
         }
 
         (void)::d_mutex_unlock(&m_lock);
@@ -1393,12 +1393,12 @@ private:
         // until fewer than the cap are running
         for (;;)
         {
-            std::vector<session*> running;
+            std::vector<DSession*> running;
 
             // the finished are joined, the rest kept
             for (std::size_t i = 0u; i < m_sessions.size(); ++i)
             {
-                session* const work = m_sessions[i];
+                DSession* const work = m_sessions[i];
 
                 // a finished session's thread ends at once
                 if (work->done)
@@ -1442,9 +1442,9 @@ private:
     }
 
     Acceptor              m_acceptor;
-    server_options        m_options;
-    request_handler       m_handler;
-    std::vector<session*> m_sessions;  // under m_lock
+    DServerOptions        m_options;
+    DRequestHandler       m_handler;
+    std::vector<DSession*> m_sessions;  // under m_lock
     bool                  m_stopping;  // under m_lock
     dj_mutex_t             m_lock;
     dj_cond_t              m_finished;

@@ -10,12 +10,12 @@
 * in `deliveries`. A server greets as LMTP, refuses EHLO and HELO, and
 * answers the data once for each recipient, through the handler's
 * on_deliver where there is one. Unix-domain sockets are LMTP's usual home:
-* client_options' `local` makes `host` a socket's path, and a server's
+* DClientOptions' `local` makes `host` a socket's path, and a server's
 * listen_local() listens on one.
 *   The vocabulary - errors, statuses, replies, envelopes, reports, handlers
 * and the results - is smtp.hpp's, named here as well, so the two faces'
-* values are one type. The client and server hold an smtp::client and
-* smtp::server privately, so no session of theirs can be opened in SMTP's
+* values are one type. The client and server hold an smtp::DClient and
+* smtp::DServer privately, so no session of theirs can be opened in SMTP's
 * dialect; every other member is the SMTP face's, unchanged. Options
 * derive from SMTP's with LMTP's defaults: no port, so one must be given
 * for TCP, and STARTTLS where the server offers it.
@@ -26,10 +26,10 @@
 *
 * HOW TO USE
 * ----------
-*     lmtp::client_options o;
+*     lmtp::DClientOptions o;
 *     o.host  = "/run/dovecot/lmtp";
 *     o.local = true;
-*     lmtp::client client;
+*     lmtp::DClient client;
 *     lmtp::void_result opened = client.open(o);
 *     lmtp::report_result sent = client.send(envelope, message);
 *     // sent->deliveries[i]: recipient i's own final reply; after a
@@ -38,7 +38,7 @@
 *
 * OPTIONS
 * -------
-*   smtp::client_options, smtp::attach_options and smtp::server_options,
+*   smtp::DClientOptions, smtp::DAttachOptions and smtp::DServerOptions,
 * derived with LMTP's defaults: the dialect LMTP's, whatever is set in it;
 * for a client no port, so TCP needs one, never 25, and STARTTLS where the
 * server offers it, not attempted over a socket with no name to verify; a
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.05
 *******************************************************************************/
 
 /*
@@ -67,17 +67,17 @@ TABLE OF CONTENTS
 2.  CLIENT
     ------
     1.  Options
-         1.  client_options
-         2.  attach_options
+         1.  DClientOptions
+         2.  DAttachOptions
     2.  Client
-         1.  client
+         1.  DClient
          2.  send
 3.  SERVER
     ------
     1.  Options
-         1.  server_options
+         1.  DServerOptions
     2.  Server
-         1.  server
+         1.  DServer
 */
 
 #ifndef DJINTERP_NET_LMTP_HPP
@@ -88,7 +88,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
-#include "../net_common.hpp"             // net::connection
+#include "../net_common.hpp"             // net::DConnection
 #include "../smtp/smtp.hpp"  // the SMTP face, which this holds to LMTP
 #if (D_MOVE_ENABLED == 1)
     // std
@@ -111,29 +111,29 @@ D_NAMESPACE(lmtp)
 
 // 1.1    smtp.hpp's names
 //------------------------------------------------------------------------------
-using smtp::error;
-using smtp::security;
-using smtp::mechanism;
-using smtp::extension;
-using smtp::dialect;
-using smtp::status;
-using smtp::capabilities;
-using smtp::reply;
-using smtp::failure;
-using smtp::reply_result;
-using smtp::report_result;
-using smtp::port_result;
-using smtp::void_result;
+using smtp::DError;
+using smtp::DSecurity;
+using smtp::DMechanism;
+using smtp::DExtension;
+using smtp::DDialect;
+using smtp::DStatus;
+using smtp::DCapabilities;
+using smtp::DReply;
+using smtp::DFailure;
+using smtp::DReplyResult;
+using smtp::DReportResult;
+using smtp::DPortResult;
+using smtp::DVoidResult;
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-using smtp::result;
+using smtp::DResult;
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
-using smtp::tls_options;
-using smtp::credentials;
-using smtp::envelope;
-using smtp::recipient_result;
-using smtp::send_report;
-using smtp::session;
-using smtp::server_handler;
+using smtp::DTlsOptions;
+using smtp::DCredentials;
+using smtp::DEnvelope;
+using smtp::DRecipientResult;
+using smtp::DSendReport;
+using smtp::DSession;
+using smtp::DServerHandler;
 
 
 //==============================================================================
@@ -143,52 +143,52 @@ using smtp::server_handler;
 // 2.1    Options
 //------------------------------------------------------------------------------
 // 2.1.1
-// client_options
-//   struct: smtp::client_options with LMTP's defaults: LMTP's dialect, no
+// DClientOptions
+//   struct: smtp::DClientOptions with LMTP's defaults: LMTP's dialect, no
 // port, and STARTTLS where the server offers it. A port must be given for
 // TCP; for a unix-domain socket, `local` and its path in `host`.
-struct client_options : public smtp::client_options
+struct DClientOptions : public smtp::DClientOptions
 {
-    client_options()
-        : smtp::client_options()
+    DClientOptions()
+        : smtp::DClientOptions()
     {
-        dialect = smtp::dialect::lmtp;
+        dialect = smtp::DDialect::lmtp;
         port    = 0u;
-        mode    = smtp::security::starttls_optional;
+        mode    = smtp::DSecurity::starttls_optional;
     }
 };
 
 // 2.1.2
-// attach_options
-//   struct: smtp::attach_options in LMTP's dialect.
-struct attach_options : public smtp::attach_options
+// DAttachOptions
+//   struct: smtp::DAttachOptions in LMTP's dialect.
+struct DAttachOptions : public smtp::DAttachOptions
 {
-    attach_options()
-        : smtp::attach_options()
+    DAttachOptions()
+        : smtp::DAttachOptions()
     {
-        dialect = smtp::dialect::lmtp;
+        dialect = smtp::DDialect::lmtp;
     }
 };
 
 // 2.2    Client
 //------------------------------------------------------------------------------
 // 2.2.1
-// client
-//   class: one LMTP client session: smtp::client, held to LMTP's dialect.
+// DClient
+//   class: one LMTP client session: smtp::DClient, held to LMTP's dialect.
 // Not copyable, movable from C++11; the session closes, without QUIT, when
 // the client is destroyed.
-class client : private smtp::client
+class DClient : private smtp::DClient
 {
 public:
     // a closed client, for open() to open in place
-    client() D_NOEXCEPT;
+    DClient() D_NOEXCEPT;
 #if (D_MOVE_ENABLED == 1)
-    client(
-        client&& _other
+    DClient(
+        DClient&& _other
     ) D_NOEXCEPT;
 
-    client& operator=(
-        client&& _other
+    DClient& operator=(
+        DClient&& _other
     ) D_NOEXCEPT;
 #endif  // D_MOVE_ENABLED
 
@@ -202,11 +202,11 @@ public:
      * @return nothing, or the failure with the server's reply:
      *         error::invalid_argument for TCP on port 0 or 25, or a server
      *         that refuses LHLO, error::rejected; the rest as
-     *         smtp::client::open() gives them.
+     *         smtp::DClient::open() gives them.
      */
     D_NODISCARD
-    void_result open(
-        const client_options& _options
+    DVoidResult open(
+        const DClientOptions& _options
     );
 
     /**
@@ -223,9 +223,9 @@ public:
      * @return nothing, or the failure.
      */
     D_NODISCARD
-    void_result open(
-        net::connection*      _connection,
-        const attach_options& _options
+    DVoidResult open(
+        net::DConnection*     _connection,
+        const DAttachOptions& _options
     );
 
 #if (D_MOVE_ENABLED == 1)
@@ -237,8 +237,8 @@ public:
      */
     D_NODISCARD
     static
-    result<client> connect(
-        const client_options& _options
+    DResult<DClient> connect(
+        const DClientOptions& _options
     );
 
     /**
@@ -250,9 +250,9 @@ public:
      */
     D_NODISCARD
     static
-    result<client> attach(
-        std::unique_ptr<net::connection> _connection,
-        const attach_options&            _options
+    DResult<DClient> attach(
+        std::unique_ptr<net::DConnection> _connection,
+        const DAttachOptions&             _options
     );
 #endif  // D_MOVE_ENABLED
 
@@ -261,23 +261,23 @@ public:
     // recipient was delivered to; error::rejected when none was, with the
     // last refusal; and after a connection closed partway through the
     // replies, last_report() says which came
-    using smtp::client::is_open;
-    using smtp::client::is_secure;
-    using smtp::client::is_authenticated;
-    using smtp::client::features;
-    using smtp::client::last_reply;
-    using smtp::client::last_report;
-    using smtp::client::starttls;
-    using smtp::client::authenticate;
-    using smtp::client::send;
-    using smtp::client::reset;
-    using smtp::client::noop;
-    using smtp::client::quit;
-    using smtp::client::close;
+    using smtp::DClient::is_open;
+    using smtp::DClient::is_secure;
+    using smtp::DClient::is_authenticated;
+    using smtp::DClient::features;
+    using smtp::DClient::last_reply;
+    using smtp::DClient::last_report;
+    using smtp::DClient::starttls;
+    using smtp::DClient::authenticate;
+    using smtp::DClient::send;
+    using smtp::DClient::reset;
+    using smtp::DClient::noop;
+    using smtp::DClient::quit;
+    using smtp::DClient::close;
 
 private:
-    D_DELETED_FN(client(const client&))
-    D_DELETED_FN(client& operator=(const client&))
+    D_DELETED_FN(DClient(const DClient&))
+    D_DELETED_FN(DClient& operator=(const DClient&))
 };
 
 // 2.2.2
@@ -294,11 +294,11 @@ private:
  *         failure.
  */
 D_NODISCARD
-report_result
+DReportResult
 send(
-    const client_options& _options,
-    const credentials&    _credentials,
-    const envelope&       _envelope,
+    const DClientOptions& _options,
+    const DCredentials&   _credentials,
+    const DEnvelope&      _envelope,
     re_std::string_view   _message
 );
 
@@ -310,45 +310,45 @@ send(
 // 3.1    Options
 //------------------------------------------------------------------------------
 // 3.1.1
-// server_options
-//   struct: smtp::server_options in LMTP's dialect.
-struct server_options : public smtp::server_options
+// DServerOptions
+//   struct: smtp::DServerOptions in LMTP's dialect.
+struct DServerOptions : public smtp::DServerOptions
 {
-    server_options()
-        : smtp::server_options()
+    DServerOptions()
+        : smtp::DServerOptions()
     {
-        dialect = smtp::dialect::lmtp;
+        dialect = smtp::DDialect::lmtp;
     }
 };
 
 // 3.2    Server
 //------------------------------------------------------------------------------
 // 3.2.1
-// server
-//   class: smtp::server, held to LMTP's dialect: a listener, over TCP or a
+// DServer
+//   class: smtp::DServer, held to LMTP's dialect: a listener, over TCP or a
 // unix-domain socket, whose sessions each run on a thread of their own.
 // Each accepted recipient's final reply is the handler's on_deliver's, or
 // on_message's for all of them where on_deliver is empty. Not copyable.
-class server : private smtp::server
+class DServer : private smtp::DServer
 {
 public:
     // the options' dialect is LMTP's, whatever it was set to
-    server(
-        const server_options& _options,
-        const server_handler& _handler
+    DServer(
+        const DServerOptions& _options,
+        const DServerHandler& _handler
     );
 
     // the SMTP face's members, unchanged
-    using smtp::server::listen;
-    using smtp::server::listen_local;
-    using smtp::server::run;
-    using smtp::server::stop;
-    using smtp::server::port;
-    using smtp::server::active_sessions;
+    using smtp::DServer::listen;
+    using smtp::DServer::listen_local;
+    using smtp::DServer::run;
+    using smtp::DServer::stop;
+    using smtp::DServer::port;
+    using smtp::DServer::active_sessions;
 
 private:
-    D_DELETED_FN(server(const server&))
-    D_DELETED_FN(server& operator=(const server&))
+    D_DELETED_FN(DServer(const DServer&))
+    D_DELETED_FN(DServer& operator=(const DServer&))
 };
 
 NS_END  // lmtp

@@ -10,7 +10,7 @@
 * every conversion is a cast or a field copy - and adds what C cannot
 * express:
 *     - an owning std::string endpoint                                      [3]
-*     - the runtime-polymorphic connection, with open_result, and bridges
+*     - the runtime-polymorphic connection, with DOpenResult, and bridges
 *       between it and net.h's dj_net_connection in both directions          [4]
 *     - from C++11 the is_byte_stream trait, and from C++20 the
 *       byte_stream concept, mirroring the connection surface statically    [5]
@@ -21,24 +21,24 @@
 * concrete backend. The abstract connection is itself a byte stream, so one
 * algorithm serves both.
 *   C++98 or later. Later standards only add: C++11 brings moves (of
-* open_result and c_connection) and is_byte_stream, which needs expression
+* DOpenResult and DCConnection) and is_byte_stream, which needs expression
 * SFINAE - below it the algorithms take any byte stream unchecked - C++17
-* the byte_buffer aliases, C++20 the byte_stream concept. The enumerations
+* the DByteBuffer aliases, C++20 the byte_stream concept. The enumerations
 * are scoped in structs at every level (decision 3.4), so the type of an
-* io_error is io_error::value. Errors are returned, never thrown. Link
+* DIoError is DIoError::value. Errors are returned, never thrown. Link
 * net_common.c, which defines what net_common.h declares.
 *
 * HOW TO USE
 * ----------
 *     #include "djinterp/modules/net/cpp/net_common.hpp"
-*     net::endpoint e;
-*     if (net::endpoint::parse("example.com:443", e))
+*     net::DEndpoint e;
+*     if (net::DEndpoint::parse("example.com:443", e))
 *         ...
 *     // over any connection, or any type with read and write
 *     net::write_all(connection, data, size);
 *     net::read_exactly(connection, buffer, size);
-*   A transport derives from net::connection; c_connection and
-* c_connection_adapter carry a connection across to net.h and back.
+*   A transport derives from net::DConnection; DCConnection and
+* DCConnectionAdapter carry a connection across to net.h and back.
 *
 * OPTIONS
 * -------
@@ -67,30 +67,30 @@ TABLE OF CONTENTS
 2.  VOCABULARY
     ----------
     1.  Scalars and buffers
-         1.  byte
-         2.  port_type
-         3.  byte_buffer
-         4.  bytes
+         1.  DByte
+         2.  DPortType
+         3.  DByteBuffer
+         4.  DBytes
     2.  Errors
-         1.  io_error
+         1.  DIoError
     3.  Results and modes
-         1.  io_result
-         2.  shutdown_mode
-         3.  protocol
+         1.  DIoResult
+         2.  DShutdownMode
+         3.  DProtocol
     4.  Conversions to and from C
 3.  ENDPOINTS
     ---------
     1.  The endpoint record
-         1.  endpoint
+         1.  DEndpoint
     2.  Endpoint conversions
 4.  CONNECTIONS
     -----------
     1.  The connection interface
-         1.  connection
-         2.  open_result
+         1.  DConnection
+         2.  DOpenResult
     2.  Bridges to C
-         1.  c_connection
-         2.  c_connection_adapter
+         1.  DCConnection
+         2.  DCConnectionAdapter
 5.  BYTE STREAMS
     ------------
     1.  Stream detection
@@ -125,7 +125,7 @@ TABLE OF CONTENTS
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // djinterp
-    #include "../../../cpp/container/buffer/byte_buffer.hpp"  // byte_buffer
+    #include "../../../cpp/container/buffer/byte_buffer.hpp"  // DByteBuffer
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
@@ -168,38 +168,38 @@ NS_NET
 // 2.1    Scalars and buffers
 //------------------------------------------------------------------------------
 // 2.1.1
-// byte
+// DByte
 //   type: a single octet of wire data.
-typedef unsigned char byte;
+typedef unsigned char DByte;
 
 // 2.1.2
-// port_type
+// DPortType
 //   type: a TCP or UDP port number, in host byte order; net.h's dj_net_port.
-typedef ::dj_net_port port_type;
+typedef ::dj_net_port DPortType;
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 // 2.1.3
-// byte_buffer
+// DByteBuffer
 //   type: the framework's growable byte buffer, DByteBuffer; C++17 and later,
 // its own floor. Below that, the algorithms take a std::vector<byte> or a
 // std::string instead.
-typedef ::djinterp::DByteBuffer<> byte_buffer;
+typedef ::djinterp::DByteBuffer<> DByteBuffer;
 
 // 2.1.4
-// bytes
-//   type: shorthand for byte_buffer; C++17 and later.
-typedef byte_buffer bytes;
+// DBytes
+//   type: shorthand for DByteBuffer; C++17 and later.
+typedef DByteBuffer DBytes;
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // 2.2    Errors
 //------------------------------------------------------------------------------
 // 2.2.1
-// io_error
+// DIoError
 //   enum: net.h's dj_net_error under C++ names: the transport failure
 // taxonomy every backend maps its native codes onto. Scoped in a struct at
-// every level (decision 3.4): the enumerators are io_error::none and so on,
-// the type is io_error::value.
-struct io_error
+// every level (decision 3.4): the enumerators are DIoError::none and so on,
+// the type is DIoError::value.
+struct DIoError
 {
     enum value
     {
@@ -238,7 +238,7 @@ D_NODISCARD
 inline
 const char*
 to_string(
-    io_error::value _error
+    DIoError::value _error
 )
 {
     return ::d_net_error_string(static_cast<dj_net_error>(_error));
@@ -247,19 +247,19 @@ to_string(
 // 2.3    Results and modes
 //------------------------------------------------------------------------------
 // 2.3.1
-// io_result
+// DIoResult
 //   struct: the outcome of one read or write: how many bytes moved, and any
-// error. A count of 0 with io_error::none is a clean end of stream.
-struct io_result
+// error. A count of 0 with DIoError::none is a clean end of stream.
+struct DIoResult
 {
-    io_result()
+    DIoResult()
         : count(0),
-          error(io_error::none)
+          error(DIoError::none)
     {}
 
-    io_result(
+    DIoResult(
         std::size_t     _count,
-        io_error::value _error
+        DIoError::value _error
     )
         : count(_count),
           error(_error)
@@ -269,7 +269,7 @@ struct io_result
     D_NODISCARD
     bool ok() const
     {
-        return (error == io_error::none);
+        return (error == DIoError::none);
     }
 
     // eof - whether this is a clean end of stream: no bytes, no error
@@ -277,18 +277,18 @@ struct io_result
     bool eof() const
     {
         return ( (count == 0) &&
-                 (error == io_error::none) );
+                 (error == DIoError::none) );
     }
 
     std::size_t     count;  // bytes transferred
-    io_error::value error;  // io_error::none on success
+    DIoError::value error;  // DIoError::none on success
 };
 
 // 2.3.2
-// shutdown_mode
+// DShutdownMode
 //   enum: which direction of a duplex connection a shutdown closes; the
-// type is shutdown_mode::value (decision 3.4).
-struct shutdown_mode
+// type is DShutdownMode::value (decision 3.4).
+struct DShutdownMode
 {
     enum value
     {
@@ -299,11 +299,11 @@ struct shutdown_mode
 };
 
 // 2.3.3
-// protocol
+// DProtocol
 //   enum: the transport an endpoint or connection uses; the type is
-// protocol::value (decision 3.4). `unix_socket`, not `unix`, because `unix`
+// DProtocol::value (decision 3.4). `unix_socket`, not `unix`, because `unix`
 // is a predefined macro on some platforms.
-struct protocol
+struct DProtocol
 {
     enum value
     {
@@ -321,7 +321,7 @@ D_NODISCARD
 inline
 dj_net_error
 to_c(
-    io_error::value _error
+    DIoError::value _error
 )
 {
     return static_cast<dj_net_error>(_error);
@@ -329,19 +329,19 @@ to_c(
 
 D_NODISCARD
 inline
-io_error::value
+DIoError::value
 from_c(
     dj_net_error _error
 )
 {
-    return static_cast<io_error::value>(_error);
+    return static_cast<DIoError::value>(_error);
 }
 
 D_NODISCARD
 inline
 dj_net_shutdown
 to_c(
-    shutdown_mode::value _mode
+    DShutdownMode::value _mode
 )
 {
     return static_cast<dj_net_shutdown>(_mode);
@@ -349,19 +349,19 @@ to_c(
 
 D_NODISCARD
 inline
-shutdown_mode::value
+DShutdownMode::value
 from_c(
     dj_net_shutdown _mode
 )
 {
-    return static_cast<shutdown_mode::value>(_mode);
+    return static_cast<DShutdownMode::value>(_mode);
 }
 
 D_NODISCARD
 inline
 dj_net_protocol
 to_c(
-    protocol::value _protocol
+    DProtocol::value _protocol
 )
 {
     return static_cast<dj_net_protocol>(_protocol);
@@ -369,19 +369,19 @@ to_c(
 
 D_NODISCARD
 inline
-protocol::value
+DProtocol::value
 from_c(
     dj_net_protocol _protocol
 )
 {
-    return static_cast<protocol::value>(_protocol);
+    return static_cast<DProtocol::value>(_protocol);
 }
 
 D_NODISCARD
 inline
 dj_net_io_result
 to_c(
-    const io_result& _result
+    const DIoResult& _result
 )
 {
     return ::d_net_io_result_make(_result.count,
@@ -390,12 +390,12 @@ to_c(
 
 D_NODISCARD
 inline
-io_result
+DIoResult
 from_c(
     const dj_net_io_result& _result
 )
 {
-    return io_result(_result.count,
+    return DIoResult(_result.count,
                      from_c(_result.error));
 }
 
@@ -410,22 +410,22 @@ from_c(
 // 3.1    The endpoint record
 //------------------------------------------------------------------------------
 // 3.1.1
-// endpoint
+// DEndpoint
 //   struct: a transport address: a host, a port, and a protocol. `host` is a
 // name or a numeric literal, resolved by a backend, never here; for
-// protocol::unix_socket it is a filesystem path and `port` is 0.
-struct endpoint
+// DProtocol::unix_socket it is a filesystem path and `port` is 0.
+struct DEndpoint
 {
-    endpoint()
+    DEndpoint()
         : host(),
           port(0),
-          proto(protocol::tcp)
+          proto(DProtocol::tcp)
     {}
 
-    endpoint(
+    DEndpoint(
         const std::string& _host,
-        port_type          _port,
-        protocol::value    _proto = protocol::tcp
+        DPortType          _port,
+        DProtocol::value   _proto = DProtocol::tcp
     )
         : host(_host),
           port(_port),
@@ -436,20 +436,20 @@ struct endpoint
     // a predefined macro on some platforms
     D_NODISCARD
     static
-    endpoint local(
+    DEndpoint local(
         const std::string& _path
     )
     {
-        return endpoint(_path,
-                        0,
-                        protocol::unix_socket);
+        return DEndpoint(_path,
+                         0,
+                         DProtocol::unix_socket);
     }
 
     // is_unix - whether this is a unix-domain endpoint
     D_NODISCARD
     bool is_unix() const
     {
-        return (proto == protocol::unix_socket);
+        return (proto == DProtocol::unix_socket);
     }
 
     /**
@@ -486,7 +486,7 @@ struct endpoint
     // equality - all three fields
     D_NODISCARD
     bool operator==(
-        const endpoint& _other
+        const DEndpoint& _other
     ) const
     {
         return ( (host == _other.host) &&
@@ -496,7 +496,7 @@ struct endpoint
 
     D_NODISCARD
     bool operator!=(
-        const endpoint& _other
+        const DEndpoint& _other
     ) const
     {
         return (!(*this == _other));
@@ -519,19 +519,19 @@ struct endpoint
     static
     bool parse(
         const std::string& _text,
-        endpoint&          _out,
-        protocol::value    _proto = protocol::tcp
+        DEndpoint&         _out,
+        DProtocol::value   _proto = DProtocol::tcp
     )
     {
         // unix-domain endpoints have no text form
-        if (_proto == protocol::unix_socket)
+        if (_proto == DProtocol::unix_socket)
         {
             return false;
         }
 
         const ::dj_pack_text text       = { _text.data(), _text.size() };
         ::dj_pack_text       host_text  = { D_NULLPTR, 0 };
-        port_type           port_value = 0;
+        DPortType           port_value = 0;
 
         // the C parser validates, and hands back the host within _text
         if (::d_net_endpoint_parse_parts(text,
@@ -541,17 +541,17 @@ struct endpoint
             return false;
         }
 
-        _out = endpoint(std::string(host_text.data,
-                                    host_text.length),
-                        port_value,
-                        _proto);
+        _out = DEndpoint(std::string(host_text.data,
+                                     host_text.length),
+                         port_value,
+                         _proto);
 
         return true;
     }
 
-    std::string     host;   // a name, a numeric literal, or a path
-    port_type       port;   // host byte order; 0 for unix-domain
-    protocol::value proto;  // the transport
+    std::string      host;   // a name, a numeric literal, or a path
+    DPortType        port;   // host byte order; 0 for unix-domain
+    DProtocol::value proto;  // the transport
 };
 
 // 3.2    Endpoint conversions
@@ -559,17 +559,17 @@ struct endpoint
 // from_c copies a dj_net_endpoint into an endpoint, and cannot fail.
 D_NODISCARD
 inline
-endpoint
+DEndpoint
 from_c(
     const dj_net_endpoint& _endpoint
 )
 {
     const ::dj_pack_text host = ::d_net_endpoint_host(&_endpoint);
 
-    return endpoint(std::string(host.data,
-                                host.length),
-                    _endpoint.port,
-                    from_c(_endpoint.protocol));
+    return DEndpoint(std::string(host.data,
+                                 host.length),
+                     _endpoint.port,
+                     from_c(_endpoint.protocol));
 }
 
 /**
@@ -577,14 +577,14 @@ from_c(
  *
  * @param[in]  _endpoint  the endpoint.
  * @param[out] _out       receives it; unchanged on failure.
- * @return io_error::none; io_error::address_invalid for a host longer than
+ * @return DIoError::none; DIoError::address_invalid for a host longer than
  *         D_NET_HOST_MAX or holding a NUL.
  */
 D_NODISCARD
 inline
-io_error::value
+DIoError::value
 to_c(
-    const endpoint&  _endpoint,
+    const DEndpoint& _endpoint,
     dj_net_endpoint& _out
 )
 {
@@ -607,16 +607,16 @@ to_c(
 // 4.1    The connection interface
 //------------------------------------------------------------------------------
 // 4.1.1
-// connection
+// DConnection
 //   class: an abstract, bidirectional byte stream. Backends derive from it
 // and implement the four pure operations; the other three have defaults a
 // backend may override. Every operation reports failure by its return value
 // and none throws. The base is neither copyable nor directly constructible.
-class connection
+class DConnection
 {
 public:
     virtual
-    ~connection();
+    ~DConnection();
 
     /**
      * @brief Reads up to `_size` bytes into `_buffer`.
@@ -626,12 +626,12 @@ public:
      *
      * @param[out] _buffer  receives the bytes.
      * @param[in]  _size    its size in bytes.
-     * @return the bytes read and any error; a count of 0 with io_error::none
+     * @return the bytes read and any error; a count of 0 with DIoError::none
      *         is the end of the stream.
      */
     D_NODISCARD
     virtual
-    io_result read(
+    DIoResult read(
         void*       _buffer,
         std::size_t _size
     ) = 0;
@@ -647,7 +647,7 @@ public:
      */
     D_NODISCARD
     virtual
-    io_result write(
+    DIoResult write(
         const void* _data,
         std::size_t _size
     ) = 0;
@@ -667,61 +667,61 @@ public:
      * The default does nothing and succeeds; stream backends override it.
      *
      * @param[in] _mode  the direction or directions.
-     * @return io_error::none, or the backend's error.
+     * @return DIoError::none, or the backend's error.
      */
     D_NODISCARD
     virtual
-    io_error::value shutdown(
-        shutdown_mode::value _mode
+    DIoError::value shutdown(
+        DShutdownMode::value _mode
     )
     {
         (void)_mode;
 
-        return io_error::none;
+        return DIoError::none;
     }
 
     // remote_endpoint, local_endpoint - the peer's and the local address;
     // the defaults, for backends that cannot tell, are empty endpoints
     D_NODISCARD
     virtual
-    endpoint remote_endpoint() const
+    DEndpoint remote_endpoint() const
     {
-        return endpoint();
+        return DEndpoint();
     }
 
     D_NODISCARD
     virtual
-    endpoint local_endpoint() const
+    DEndpoint local_endpoint() const
     {
-        return endpoint();
+        return DEndpoint();
     }
 
 protected:
-    connection()
+    DConnection()
     {}
 
 private:
-    D_DELETED_FN(connection(const connection&))
-    D_DELETED_FN(connection& operator=(const connection&))
+    D_DELETED_FN(DConnection(const DConnection&))
+    D_DELETED_FN(DConnection& operator=(const DConnection&))
 };
 
 // 4.1.2
-// open_result
+// DOpenResult
 //   class: an owned connection, or the error that prevented producing one;
 // what connect and accept produce. Not copyable at any level, and movable
 // from C++11. C++98 cannot return such a type by value, so every connect and
 // accept fills one in place at every level; from C++11 each also returns one.
-class open_result
+class DOpenResult
 {
 public:
-    open_result()
-        : error(io_error::none),
+    DOpenResult()
+        : error(DIoError::none),
           m_conn(D_NULLPTR)
     {}
 
     explicit
-    open_result(
-        io_error::value _error
+    DOpenResult(
+        DIoError::value _error
     )
         : error(_error),
           m_conn(D_NULLPTR)
@@ -729,17 +729,17 @@ public:
 
     // open_result(connection*) - adopts _conn, which new allocated
     explicit
-    open_result(
-        connection* _conn
+    DOpenResult(
+        DConnection* _conn
     )
-        : error(io_error::none),
+        : error(DIoError::none),
           m_conn(_conn)
     {}
 
 #if (D_MOVE_ENABLED == 1)
     // moves transfer the connection and the error, leaving the source empty
-    open_result(
-        open_result&& _other
+    DOpenResult(
+        DOpenResult&& _other
     ) D_NOEXCEPT
         : error(_other.error),
           m_conn(_other.m_conn)
@@ -747,8 +747,8 @@ public:
         _other.m_conn = D_NULLPTR;
     }
 
-    open_result& operator=(
-        open_result&& _other
+    DOpenResult& operator=(
+        DOpenResult&& _other
     ) D_NOEXCEPT
     {
         // assigning a result to itself keeps it
@@ -765,7 +765,7 @@ public:
 #endif  // D_MOVE_ENABLED
 
     // destruction closes and deletes the connection still owned
-    ~open_result()
+    ~DOpenResult()
     {
         delete m_conn;
     }
@@ -775,21 +775,21 @@ public:
     bool ok() const
     {
         return ( (m_conn != D_NULLPTR) &&
-                 (error == io_error::none) );
+                 (error == DIoError::none) );
     }
 
     // get - the connection, still owned here, or null
     D_NODISCARD
-    connection* get() const
+    DConnection* get() const
     {
         return m_conn;
     }
 
     // release - hands ownership of the connection to the caller
     D_NODISCARD
-    connection* release()
+    DConnection* release()
     {
-        connection* const released = m_conn;
+        DConnection* const released = m_conn;
 
         m_conn = D_NULLPTR;
 
@@ -799,7 +799,7 @@ public:
     // reset - adopts _conn (or nothing) with no error, deleting the
     // connection held before; what a producer calls on success
     void reset(
-        connection* _conn = D_NULLPTR
+        DConnection* _conn = D_NULLPTR
     )
     {
         // adopting the connection already held keeps it
@@ -809,7 +809,7 @@ public:
             m_conn = _conn;
         }
 
-        error = io_error::none;
+        error = DIoError::none;
 
         return;
     }
@@ -817,7 +817,7 @@ public:
     // fail - records _error and deletes any connection held; what a
     // producer calls on failure
     void fail(
-        io_error::value _error
+        DIoError::value _error
     )
     {
         delete m_conn;
@@ -829,11 +829,11 @@ public:
 
     // swap - exchanges the connections and the errors
     void swap(
-        open_result& _other
+        DOpenResult& _other
     ) D_NOEXCEPT
     {
-        connection* const      conn   = m_conn;
-        const io_error::value  failed = error;
+        DConnection* const    conn   = m_conn;
+        const DIoError::value failed = error;
 
         m_conn        = _other.m_conn;
         error         = _other.error;
@@ -845,58 +845,58 @@ public:
 
     // access - the owned connection; undefined when there is none
     D_NODISCARD
-    connection& operator*() const
+    DConnection& operator*() const
     {
         return *m_conn;
     }
 
     D_NODISCARD
-    connection* operator->() const
+    DConnection* operator->() const
     {
         return m_conn;
     }
 
-    io_error::value error;  // why there is no connection, otherwise none
+    DIoError::value error;  // why there is no connection, otherwise none
 
 private:
-    D_DELETED_FN(open_result(const open_result&))
-    D_DELETED_FN(open_result& operator=(const open_result&))
+    D_DELETED_FN(DOpenResult(const DOpenResult&))
+    D_DELETED_FN(DOpenResult& operator=(const DOpenResult&))
 
-    connection* m_conn;  // owned; null when there is none
+    DConnection* m_conn;  // owned; null when there is none
 };
 
 // 4.2    Bridges to C
 //------------------------------------------------------------------------------
 // 4.2.1
-// c_connection
+// DCConnection
 //   class: a C++ connection over a C one, which it owns. Every operation
 // forwards to net.h's dispatch, so a C backend serves C++ callers unchanged.
 // Destruction closes the C connection and releases it through its destroy
 // operation, as d_net_connection_destroy does.
-class c_connection : public connection
+class DCConnection : public DConnection
 {
 public:
     explicit
-    c_connection(
+    DCConnection(
         dj_net_connection* _connection
     ) D_NOEXCEPT
-        : connection(),
+        : DConnection(),
           m_connection(_connection)
     {}
 
 #if (D_MOVE_ENABLED == 1)
     // moves transfer ownership, leaving the source empty
-    c_connection(
-        c_connection&& _other
+    DCConnection(
+        DCConnection&& _other
     ) D_NOEXCEPT
-        : connection(),
+        : DConnection(),
           m_connection(_other.m_connection)
     {
         _other.m_connection = D_NULLPTR;
     }
 
-    c_connection& operator=(
-        c_connection&& _other
+    DCConnection& operator=(
+        DCConnection&& _other
     ) D_NOEXCEPT
     {
         // assigning a connection to itself keeps it
@@ -911,7 +911,7 @@ public:
     }
 #endif  // D_MOVE_ENABLED
 
-    ~c_connection() D_OVERRIDE;
+    ~DCConnection() D_OVERRIDE;
 
     // the connection's operations, each forwarded to net.h's dispatch
     /**
@@ -919,11 +919,11 @@ public:
      *
      * @param[out] _buffer  where the bytes go.
      * @param[in]  _size    the most to read.
-     * @return the count read and io_error::none, none at the stream's end; or
+     * @return the count read and DIoError::none, none at the stream's end; or
      *         the error.
      */
     D_NODISCARD
-    io_result read(
+    DIoResult read(
         void*       _buffer,
         std::size_t _size
     ) D_OVERRIDE;
@@ -933,10 +933,10 @@ public:
      *
      * @param[in] _data  the bytes.
      * @param[in] _size  how many.
-     * @return the count taken and io_error::none, or the error.
+     * @return the count taken and DIoError::none, or the error.
      */
     D_NODISCARD
-    io_result write(
+    DIoResult write(
         const void* _data,
         std::size_t _size
     ) D_OVERRIDE;
@@ -950,18 +950,18 @@ public:
      * @brief Shuts down a direction, through net.h's dispatch.
      *
      * @param[in] _mode  the direction or directions.
-     * @return io_error::none, or the error.
+     * @return DIoError::none, or the error.
      */
     D_NODISCARD
-    io_error::value shutdown(
-        shutdown_mode::value _mode
+    DIoError::value shutdown(
+        DShutdownMode::value _mode
     ) D_OVERRIDE;
 
     D_NODISCARD
-    endpoint remote_endpoint() const D_OVERRIDE;
+    DEndpoint remote_endpoint() const D_OVERRIDE;
 
     D_NODISCARD
-    endpoint local_endpoint() const D_OVERRIDE;
+    DEndpoint local_endpoint() const D_OVERRIDE;
 
     // native - the C connection, still owned here
     D_NODISCARD
@@ -982,14 +982,14 @@ public:
     }
 
 private:
-    D_DELETED_FN(c_connection(const c_connection&))
-    D_DELETED_FN(c_connection& operator=(const c_connection&))
+    D_DELETED_FN(DCConnection(const DCConnection&))
+    D_DELETED_FN(DCConnection& operator=(const DCConnection&))
 
     dj_net_connection* m_connection;  // owned; may be NULL
 };
 
 // 4.2.2
-// c_connection_adapter
+// DCConnectionAdapter
 //   class: a C connection over a C++ one, which it borrows. get() returns a
 // dj_net_connection* that C code - net.h's algorithms, or a C protocol
 // kernel - drives exactly as it drives a C backend. The adapter must outlive
@@ -998,12 +998,12 @@ private:
 // terminates rather than unwinding through C frames, which cannot be
 // unwound. C++98 has no such guarantee to give, and net's connections report
 // failure by value rather than throw, so none needs it.
-class c_connection_adapter
+class DCConnectionAdapter
 {
 public:
     explicit
-    c_connection_adapter(
-        connection& _target
+    DCConnectionAdapter(
+        DConnection& _target
     ) D_NOEXCEPT
         : m_base(),
           m_target(&_target)
@@ -1021,25 +1021,25 @@ public:
 private:
     // m_of - the adapter whose first member a C connection is
     static
-    c_connection_adapter& m_of(
+    DCConnectionAdapter& m_of(
         dj_net_connection* _connection
     ) D_NOEXCEPT
     {
-        return *reinterpret_cast<c_connection_adapter*>(_connection);
+        return *reinterpret_cast<DCConnectionAdapter*>(_connection);
     }
 
     static
-    const c_connection_adapter& m_of(
+    const DCConnectionAdapter& m_of(
         const dj_net_connection* _connection
     ) D_NOEXCEPT
     {
-        return *reinterpret_cast<const c_connection_adapter*>(_connection);
+        return *reinterpret_cast<const DCConnectionAdapter*>(_connection);
     }
 
     // m_export - stores a known address; an empty host means unknown
     static
     bool m_export(
-        const endpoint&  _address,
+        const DEndpoint& _address,
         dj_net_endpoint* _out
     ) D_NOEXCEPT;
 
@@ -1121,19 +1121,19 @@ private:
     static
     const dj_net_connection_vtable& m_vtable() D_NOEXCEPT;
 
-    D_DELETED_FN(c_connection_adapter(const c_connection_adapter&))
-    D_DELETED_FN(c_connection_adapter& operator=(const c_connection_adapter&))
+    D_DELETED_FN(DCConnectionAdapter(const DCConnectionAdapter&))
+    D_DELETED_FN(DCConnectionAdapter& operator=(const DCConnectionAdapter&))
 
     dj_net_connection m_base;    // the C head; must stay first
-    connection*      m_target;  // borrowed
+    DConnection*      m_target;  // borrowed
 };
 
 // the cast from the C head back to the adapter rests on standard layout,
 // which C++11 can ask about; C++98's POD rules say less, and every compiler
 // lays the class out the same either way
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-D_STATIC_ASSERT((std::is_standard_layout<c_connection_adapter>::value),
-                "c_connection_adapter must be standard-layout, so that its "
+D_STATIC_ASSERT((std::is_standard_layout<DCConnectionAdapter>::value),
+                "DCConnectionAdapter must be standard-layout, so that its "
                 "first member converts to the adapter and back");
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -1142,7 +1142,7 @@ D_STATIC_ASSERT((std::is_standard_layout<c_connection_adapter>::value),
 // 5.  BYTE STREAMS
 //==============================================================================
 // A byte stream is any type offering the connection surface statically: read
-// and write returning io_result, is_open convertible to bool, and close. The
+// and write returning DIoResult, is_open convertible to bool, and close. The
 // abstract connection is one, as is every concrete backend.
 
 // 5.1    Stream detection
@@ -1168,11 +1168,11 @@ NS_INTERNAL
             ( std::is_same<decltype(std::declval<Candidate&>().read(
                                std::declval<void*>(),
                                std::declval<std::size_t>())),
-                           io_result>::value &&
+                           DIoResult>::value &&
               std::is_same<decltype(std::declval<Candidate&>().write(
                                std::declval<const void*>(),
                                std::declval<std::size_t>())),
-                           io_result>::value &&
+                           DIoResult>::value &&
               std::is_convertible<decltype(
                                       std::declval<Candidate&>().is_open()),
                                   bool>::value &&
@@ -1226,7 +1226,7 @@ NS_INTERNAL
     {
         static_assert(is_byte_stream<Stream>::value,
                       "net: the stream must be a byte stream -- read and "
-                      "write returning io_result, is_open, close");
+                      "write returning DIoResult, is_open, close");
 
         return;
     }
@@ -1256,9 +1256,9 @@ NS_INTERNAL
     inline
     void
     append_bytes(
-        std::vector<byte>& _out,
-        const byte*        _data,
-        std::size_t        _size
+        std::vector<DByte>& _out,
+        const DByte*        _data,
+        std::size_t         _size
     )
     {
         _out.insert(_out.end(),
@@ -1272,7 +1272,7 @@ NS_INTERNAL
     void
     append_bytes(
         std::string& _out,
-        const byte*  _data,
+        const DByte* _data,
         std::size_t  _size
     )
     {
@@ -1285,9 +1285,9 @@ NS_INTERNAL
     template<typename Buffer>
     void
     append_bytes(
-        Buffer&     _out,
-        const byte* _data,
-        std::size_t _size
+        Buffer&      _out,
+        const DByte* _data,
+        std::size_t  _size
     )
     {
         _out.append(_data,
@@ -1329,14 +1329,14 @@ D_CONSTEXPR_VAR std::size_t default_max_frame = D_NET_FRAME_MAX;
  * @param[in,out] _stream  the stream.
  * @param[out]    _buffer  receives the bytes.
  * @param[in]     _size    how many to read.
- * @return io_error::none once all are read; io_error::closed if the stream
+ * @return DIoError::none once all are read; DIoError::closed if the stream
  *         ends first; otherwise the stream's error, or
- *         io_error::invalid_argument for a NULL `_buffer` with a nonzero
+ *         DIoError::invalid_argument for a NULL `_buffer` with a nonzero
  *         `_size`.
  */
 template<typename Stream>
 D_NODISCARD
-io_error::value
+DIoError::value
 read_exactly(
     Stream&     _stream,
     void*       _buffer,
@@ -1349,16 +1349,16 @@ read_exactly(
     if ( (!_buffer) &&
          (_size != 0) )
     {
-        return io_error::invalid_argument;
+        return DIoError::invalid_argument;
     }
 
-    byte* const out  = static_cast<byte*>(_buffer);
+    DByte* const out = static_cast<DByte*>(_buffer);
     std::size_t done = 0;
 
     // read until the request is met
     while (done < _size)
     {
-        const io_result result = _stream.read(out + done,
+        const DIoResult result = _stream.read(out + done,
                                               _size - done);
 
         done += result.count;
@@ -1372,11 +1372,11 @@ read_exactly(
         // so does the end of the stream, before the request was met
         if (result.count == 0)
         {
-            return io_error::closed;
+            return DIoError::closed;
         }
     }
 
-    return io_error::none;
+    return DIoError::none;
 }
 
 /**
@@ -1385,13 +1385,13 @@ read_exactly(
  * @param[in,out] _stream  the stream.
  * @param[in]     _data    the bytes.
  * @param[in]     _size    how many.
- * @return io_error::none once all are written; io_error::closed if the
+ * @return DIoError::none once all are written; DIoError::closed if the
  *         stream takes nothing without an error; otherwise the failures of
  *         read_exactly.
  */
 template<typename Stream>
 D_NODISCARD
-io_error::value
+DIoError::value
 write_all(
     Stream&     _stream,
     const void* _data,
@@ -1404,16 +1404,16 @@ write_all(
     if ( (!_data) &&
          (_size != 0) )
     {
-        return io_error::invalid_argument;
+        return DIoError::invalid_argument;
     }
 
-    const byte* const in   = static_cast<const byte*>(_data);
-    std::size_t       done = 0;
+    const DByte* const in   = static_cast<const DByte*>(_data);
+    std::size_t        done = 0;
 
     // write until everything is taken
     while (done < _size)
     {
-        const io_result result = _stream.write(in + done,
+        const DIoResult result = _stream.write(in + done,
                                                _size - done);
 
         done += result.count;
@@ -1427,11 +1427,11 @@ write_all(
         // so does a stream that takes nothing
         if (result.count == 0)
         {
-            return io_error::closed;
+            return DIoError::closed;
         }
     }
 
-    return io_error::none;
+    return DIoError::none;
 }
 
 /**
@@ -1439,11 +1439,11 @@ write_all(
  *
  * @param[in,out] _stream  the stream.
  * @param[in]     _text    the bytes.
- * @return io_error::none, or the error that stopped it.
+ * @return DIoError::none, or the error that stopped it.
  */
 template<typename Stream>
 D_NODISCARD
-io_error::value
+DIoError::value
 write_all(
     Stream&            _stream,
     const std::string& _text
@@ -1469,7 +1469,7 @@ write_all(
 template<typename Stream,
          typename Buffer>
 D_NODISCARD
-io_result
+DIoResult
 read_available(
     Stream&     _stream,
     Buffer&     _out,
@@ -1481,15 +1481,15 @@ read_available(
     // a request for nothing is answered here
     if (_max == 0)
     {
-        return io_result();
+        return DIoResult();
     }
 
     // the scratch space one read lands in
-    byte chunk[D_NET_IO_CHUNK] = {};
+    DByte chunk[D_NET_IO_CHUNK] = {};
 
     const std::size_t want   = (_max < sizeof(chunk)) ? _max
                                                       : sizeof(chunk);
-    const io_result   result = _stream.read(chunk,
+    const DIoResult   result = _stream.read(chunk,
                                             want);
 
     // keep whatever arrived
@@ -1510,13 +1510,13 @@ read_available(
  * @param[in,out] _out     the buffer appended to.
  * @param[in]     _chunk   the most each read asks for, capped at
  *                         D_NET_IO_CHUNK.
- * @return io_error::none at a clean end of stream; the stream's error; or
- *         io_error::invalid_argument for a `_chunk` of 0.
+ * @return DIoError::none at a clean end of stream; the stream's error; or
+ *         DIoError::invalid_argument for a `_chunk` of 0.
  */
 template<typename Stream,
          typename Buffer>
 D_NODISCARD
-io_error::value
+DIoError::value
 read_all(
     Stream&     _stream,
     Buffer&     _out,
@@ -1528,13 +1528,13 @@ read_all(
     // parameter validation: a zero chunk would read nothing, forever
     if (_chunk == 0)
     {
-        return io_error::invalid_argument;
+        return DIoError::invalid_argument;
     }
 
     // read until the stream ends or fails
     for (;;)
     {
-        const io_result result = read_available(_stream,
+        const DIoResult result = read_available(_stream,
                                                 _out,
                                                 _chunk);
 
@@ -1554,14 +1554,14 @@ read_all(
  * @param[in,out] _sink    the stream written to.
  * @param[in]     _chunk   the most each read asks for, capped at
  *                         D_NET_IO_CHUNK.
- * @return io_error::none when the source ends cleanly; otherwise the first
- *         error from either stream, or io_error::invalid_argument for a
+ * @return DIoError::none when the source ends cleanly; otherwise the first
+ *         error from either stream, or DIoError::invalid_argument for a
  *         `_chunk` of 0.
  */
 template<typename Source,
          typename Sink>
 D_NODISCARD
-io_error::value
+DIoError::value
 pump(
     Source&     _source,
     Sink&       _sink,
@@ -1574,11 +1574,11 @@ pump(
     // parameter validation: a zero chunk would copy nothing, forever
     if (_chunk == 0)
     {
-        return io_error::invalid_argument;
+        return DIoError::invalid_argument;
     }
 
     // the scratch space each chunk passes through
-    byte chunk[D_NET_IO_CHUNK] = {};
+    DByte chunk[D_NET_IO_CHUNK] = {};
 
     const std::size_t want = (_chunk < sizeof(chunk)) ? _chunk
                                                       : sizeof(chunk);
@@ -1586,14 +1586,14 @@ pump(
     // copy until the source ends or either side fails
     for (;;)
     {
-        const io_result       result = _source.read(chunk,
+        const DIoResult       result = _source.read(chunk,
                                                     want);
-        const io_error::value sent   = write_all(_sink,
+        const DIoError::value sent   = write_all(_sink,
                                                  chunk,
                                                  result.count);
 
         // the sink's failure takes precedence: its bytes are the ones lost
-        if (sent != io_error::none)
+        if (sent != DIoError::none)
         {
             return sent;
         }
@@ -1620,13 +1620,13 @@ pump(
  * @param[in]     _data    the payload; may be NULL when `_size` is 0.
  * @param[in]     _size    its length.
  * @param[in]     _max     the ceiling.
- * @return io_error::none; io_error::message_too_large, with nothing
+ * @return DIoError::none; DIoError::message_too_large, with nothing
  *         written, above the ceiling or 2^32 - 1; or the failures of
  *         write_all.
  */
 template<typename Stream>
 D_NODISCARD
-io_error::value
+DIoError::value
 write_frame(
     Stream&     _stream,
     const void* _data,
@@ -1640,20 +1640,20 @@ write_frame(
     if ( (!_data) &&
          (_size != 0) )
     {
-        return io_error::invalid_argument;
+        return DIoError::invalid_argument;
     }
 
-    const io_error::value checked = from_c(::d_net_frame_check(_size,
+    const DIoError::value checked = from_c(::d_net_frame_check(_size,
                                                                _max));
 
     // an oversized frame writes nothing
-    if (checked != io_error::none)
+    if (checked != DIoError::none)
     {
         return checked;
     }
 
     // the header, and room for a small payload behind it
-    byte frame[D_NET_IO_CHUNK] = {};
+    DByte frame[D_NET_IO_CHUNK] = {};
 
     ::d_net_frame_header_encode(static_cast<re_std::uint32_t>(_size),
                                 frame);
@@ -1674,12 +1674,12 @@ write_frame(
                          D_NET_FRAME_HEADER_SIZE + _size);
     }
 
-    const io_error::value header = write_all(_stream,
+    const DIoError::value header = write_all(_stream,
                                              frame,
                                              D_NET_FRAME_HEADER_SIZE);
 
     // the payload follows only a header that went out whole
-    if (header != io_error::none)
+    if (header != DIoError::none)
     {
         return header;
     }
@@ -1695,12 +1695,12 @@ write_frame(
  * @param[in,out] _stream  the stream.
  * @param[in]     _text    the payload.
  * @param[in]     _max     the largest payload a frame may carry.
- * @return io_error::none; message_too_large past `_max`; or the error that
+ * @return DIoError::none; message_too_large past `_max`; or the error that
  *         stopped it.
  */
 template<typename Stream>
 D_NODISCARD
-io_error::value
+DIoError::value
 write_frame(
     Stream&            _stream,
     const std::string& _text,
@@ -1722,14 +1722,14 @@ write_frame(
  * @param[in,out] _stream  the stream.
  * @param[out]    _out     receives the payload; empty after any failure.
  * @param[in]     _max     the ceiling.
- * @return io_error::none; io_error::message_too_large above the ceiling;
- *         io_error::closed if the stream ends within the frame; otherwise
+ * @return DIoError::none; DIoError::message_too_large above the ceiling;
+ *         DIoError::closed if the stream ends within the frame; otherwise
  *         the failures of read_exactly.
  */
 template<typename Stream,
          typename Buffer>
 D_NODISCARD
-io_error::value
+DIoError::value
 read_frame(
     Stream&     _stream,
     Buffer&     _out,
@@ -1741,15 +1741,15 @@ read_frame(
     _out.clear();
 
     // the header, then the scratch space the payload passes through
-    byte header[D_NET_FRAME_HEADER_SIZE] = {};
-    byte chunk[D_NET_IO_CHUNK]           = {};
+    DByte header[D_NET_FRAME_HEADER_SIZE] = {};
+    DByte chunk[D_NET_IO_CHUNK]           = {};
 
-    const io_error::value head = read_exactly(_stream,
+    const DIoError::value head = read_exactly(_stream,
                                               header,
                                               sizeof(header));
 
     // without a whole header there is no frame
-    if (head != io_error::none)
+    if (head != DIoError::none)
     {
         return head;
     }
@@ -1759,20 +1759,20 @@ read_frame(
     // a length above the ceiling is refused before its payload is read
     if (remaining > _max)
     {
-        return io_error::message_too_large;
+        return DIoError::message_too_large;
     }
 
     // collect the payload a chunk at a time
     while (remaining > 0)
     {
-        const std::size_t want = (remaining < sizeof(chunk)) ? remaining
+        const std::size_t want     = (remaining < sizeof(chunk)) ? remaining
                                                              : sizeof(chunk);
-        const io_error::value part = read_exactly(_stream,
+        const DIoError::value part = read_exactly(_stream,
                                                   chunk,
                                                   want);
 
         // a short or failed read leaves no partial payload behind
-        if (part != io_error::none)
+        if (part != DIoError::none)
         {
             _out.clear();
 
@@ -1785,7 +1785,7 @@ read_frame(
         remaining -= want;
     }
 
-    return io_error::none;
+    return DIoError::none;
 }
 
 NS_END  // net
