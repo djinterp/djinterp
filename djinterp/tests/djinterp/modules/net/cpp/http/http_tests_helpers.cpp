@@ -37,10 +37,13 @@
 
 namespace net = ::djinterp::net;
 
-/*
-same
-  Whether two C strings hold the same text.
-*/
+/**
+ * @brief Whether two C strings hold the same text.
+ *
+ * @param[in] _text      the text.
+ * @param[in] _expected  the text expected.
+ * @return true when they do.
+ */
 static
 bool
 same(
@@ -52,10 +55,11 @@ same(
                         _expected) == 0);
 }
 
-/*
-every_method
-  Whether each method's token, in any mix of case, yields that method.
-*/
+/**
+ * @brief Whether each method's token, in any mix of case, yields that method.
+ *
+ * @return true when each does.
+ */
 static
 bool
 every_method()
@@ -93,11 +97,12 @@ every_method()
     return true;
 }
 
-/*
-every_scheme
-  Whether each scheme's token, in any mix of case, yields that scheme, and
-other tokens yield unknown.
-*/
+/**
+ * @brief Whether each scheme's token, in any mix of case, yields that scheme,
+ *        and other tokens yield unknown.
+ *
+ * @return true when each does.
+ */
 static
 bool
 every_scheme()
@@ -132,11 +137,12 @@ every_scheme()
     return true;
 }
 
-/*
-header_lookup
-  Whether header names match in any mix of ASCII case and only so, and
-set_header replaces the first match in place or appends.
-*/
+/**
+ * @brief Whether header names match in any mix of ASCII case and only so, and
+ *        set_header replaces the first match in place or appends.
+ *
+ * @return true when they do.
+ */
 static
 bool
 header_lookup()
@@ -177,10 +183,13 @@ struct DSplitCase
     const char* path;
 };
 
-/*
-split_one
-  Whether split_url accepts a case's URL and splits it into the case's parts.
-*/
+/**
+ * @brief Whether split_url accepts a case's URL and splits it into the case's
+ *        parts.
+ *
+ * @param[in] _case  the case.
+ * @return true when it does.
+ */
 static
 bool
 split_one(
@@ -197,12 +206,13 @@ split_one(
              (parts.path == _case.path) );
 }
 
-/*
-split_urls
-  Whether split_url reads IP literals and zones, userinfo, ports, queries
-and fragments as RFC 3986 does, and refuses, leaving its output alone, a
-URL that does not parse or has no authority.
-*/
+/**
+ * @brief Whether split_url reads IP literals and zones, userinfo, ports,
+ *        queries and fragments as RFC 3986 does, and refuses, leaving its
+ *        output alone, a URL that does not parse or has no authority.
+ *
+ * @return true when every case does.
+ */
 static
 bool
 split_urls()

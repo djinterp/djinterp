@@ -68,6 +68,9 @@ NS_INTERNAL
     // in the order they were asked, and the message and greeting once.
     struct DSeen
     {
+        /**
+         * @brief Makes an empty record, its lock ready.
+         */
         DSeen()
             : recipients(),
               places(),
@@ -77,6 +80,9 @@ NS_INTERNAL
             (void)::d_mutex_init(&mutex);
         }
 
+        /**
+         * @brief Destroys the record's lock.
+         */
         ~DSeen()
         {
             (void)::d_mutex_destroy(&mutex);
@@ -93,6 +99,13 @@ NS_INTERNAL
     //   struct: the RCPT handler: refuses a local part of "reject" with 550.
     struct DRefuseRcpt
     {
+        /**
+         * @brief Refuses a recipient whose local part is "reject".
+         *
+         * @param[in] _session    the session; unused.
+         * @param[in] _recipient  the recipient.
+         * @return 550 for "reject@..."; 0, to accept, otherwise.
+         */
         unsigned int operator()(
             const lmtp::DSession& _session,
             const std::string&   _recipient
@@ -111,6 +124,11 @@ NS_INTERNAL
     // as a mailbox over its quota would, and records the rest in its seen.
     struct DDeliver
     {
+        /**
+         * @brief Makes the delivery handler over a record.
+         *
+         * @param[in,out] _into  the record, borrowed.
+         */
         explicit
         DDeliver(
             DSeen* _into
@@ -118,6 +136,16 @@ NS_INTERNAL
             : into(_into)
         {}
 
+        /**
+         * @brief Refuses a recipient whose local part is "full", as a mailbox
+         *        over its quota would, and records the rest.
+         *
+         * @param[in] _session    the session.
+         * @param[in] _place      the recipient's place among the accepted ones.
+         * @param[in] _recipient  the recipient.
+         * @param[in] _message    the message.
+         * @return 452 for "full@..."; 0, to deliver, otherwise.
+         */
         unsigned int operator()(
             const lmtp::DSession& _session,
             std::size_t          _place,
@@ -152,6 +180,9 @@ NS_INTERNAL
     // returned.
     struct DRunning
     {
+        /**
+         * @brief Makes a server that has not run: no handlers, host or port.
+         */
         DRunning()
             : handled(),
               host(D_NULLPTR),
@@ -169,10 +200,12 @@ NS_INTERNAL
         bool           started;
     };
 
-    /*
-    run_main
-      The accept loop's thread.
-    */
+    /**
+     * @brief The accept loop's thread.
+     *
+     * @param[in,out] _running  the running server, a DRunning.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     run_main(
@@ -187,12 +220,15 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Runs a server with the test handlers, listening on 127.0.0.1 or, given a
-    path, on a unix-domain socket, on a thread of its own; says whether it
-    started.
-    */
+    /**
+     * @brief Runs a server with the test handlers, listening on 127.0.0.1 or,
+     *        given a path, on a unix-domain socket, on a thread of its own;
+     *        says whether it started.
+     *
+     * @param[in,out] _server  the running server.
+     * @param[in]     _path    the socket's path; empty for TCP.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -233,10 +269,12 @@ NS_INTERNAL
         return _server.started;
     }
 
-    /*
-    finish
-      Stops a running loop and joins its thread, then deletes the server.
-    */
+    /**
+     * @brief Stops a running loop and joins its thread, then deletes the
+     *        server.
+     *
+     * @param[in,out] _server  the running server.
+     */
     static
     void
     finish(
@@ -257,10 +295,12 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    smtp_main
-      An SMTP server's accept loop, on a thread.
-    */
+    /**
+     * @brief An SMTP server's accept loop, on a thread.
+     *
+     * @param[in,out] _server  the SMTP server.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     smtp_main(
@@ -272,11 +312,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    options_for
-      A plain-text client to the running server, over TCP or, given a path, its
-    socket.
-    */
+    /**
+     * @brief A plain-text client to the running server, over TCP or, given a
+     *        path, its socket.
+     *
+     * @param[in] _server  the running server.
+     * @param[in] _path    the socket's path; empty for TCP.
+     * @return the options.
+     */
     static
     lmtp::DClientOptions
     options_for(
@@ -297,10 +340,11 @@ NS_INTERNAL
         return options;
     }
 
-    /*
-    letter
-      An envelope from alice to bob, reject, full and carol.
-    */
+    /**
+     * @brief An envelope from alice to bob, reject, full and carol.
+     *
+     * @return the envelope.
+     */
     static
     lmtp::DEnvelope
     letter()
@@ -319,13 +363,16 @@ NS_INTERNAL
     static const char* const BODY =
         "Subject: lmtp\r\n\r\n.dot\r\nend\r\n";
 
-    /*
-    delivered
-      Whether a send's report and the server's records agree with the handlers:
-    bob and carol delivered, reject refused at RCPT and given no final reply,
-    full refused after the data, and each delivery asked with its place among
-    the accepted recipients.
-    */
+    /**
+     * @brief Whether a send's report and the server's records agree with the
+     *        handlers: bob and carol delivered, reject refused at RCPT and
+     *        given no final reply, full refused after the data, and each
+     *        delivery asked with its place among the accepted recipients.
+     *
+     * @param[in]     _report  the send's report.
+     * @param[in,out] _seen    the server's records.
+     * @return true when they agree.
+     */
     static
     bool
     delivered(
@@ -362,11 +409,15 @@ NS_INTERNAL
                   "2.0.0") );
     }
 
-    /*
-    round
-      One client session against a running server: open, send the letter, quit;
-    whether every step and the report held.
-    */
+    /**
+     * @brief One client session against a running server: open, send the
+     *        letter, quit; whether every step and the report held.
+     *
+     * @param[in,out] _server   the running server.
+     * @param[in]     _path     the socket's path; empty for TCP.
+     * @param[in]     _message  the message sent.
+     * @return true when every step and the report held.
+     */
     static
     bool
     round(
@@ -397,10 +448,12 @@ NS_INTERNAL
                                   _message);
     }
 
-    /*
-    exists
-      Whether a path names anything, a socket included.
-    */
+    /**
+     * @brief Whether a path names anything, a socket included.
+     *
+     * @param[in] _path  the path.
+     * @return true when it names anything.
+     */
     static
     bool
     exists(
@@ -410,12 +463,13 @@ NS_INTERNAL
         return (::d_file_exists(_path.c_str()) != 0);
     }
 
-    /*
-    socket_path
-      A unix-domain socket's path in the directory c/filesys gives for temporary
-    files, made unlikely to be another run's; empty when it does not fit a
-    socket's address.
-    */
+    /**
+     * @brief A unix-domain socket's path in the directory c/filesys gives for
+     *        temporary files, made unlikely to be another run's; empty when it
+     *        does not fit a socket's address.
+     *
+     * @return the path; empty when it does not fit.
+     */
     static
     std::string
     socket_path()
@@ -448,6 +502,14 @@ NS_INTERNAL
     class DScriptConnection : public net::DConnection
     {
     public:
+        /**
+         * @brief Makes a connection that plays a script and records what is
+         *        written.
+         *
+         * @param[in]     _script   what the server says, in order.
+         * @param[in,out] _written  the string what the client writes goes to,
+         *                          borrowed.
+         */
         DScriptConnection(
             const std::string& _script,
             std::string*       _written
@@ -459,6 +521,14 @@ NS_INTERNAL
               m_closed(false)
         {}
 
+        /**
+         * @brief Reads the next part of the script.
+         *
+         * @param[out] _buffer  receives the bytes.
+         * @param[in]  _size    the buffer's size, in bytes.
+         * @return the bytes read; none at the end of the script, the end of the
+         *         stream.
+         */
         net::DIoResult read(
             void*       _buffer,
             std::size_t _size
@@ -481,6 +551,13 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Records what the client writes.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return all of them written, with no error.
+         */
         net::DIoResult write(
             const void* _data,
             std::size_t _size
@@ -493,11 +570,19 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Whether the connection is open.
+         *
+         * @return true until it is closed.
+         */
         bool is_open() const D_OVERRIDE
         {
             return !m_closed;
         }
 
+        /**
+         * @brief Closes the connection.
+         */
         void close() D_OVERRIDE
         {
             m_closed = true;

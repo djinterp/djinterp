@@ -116,10 +116,11 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    /*
-    pause_ms
-      Sleeps the calling thread, through dmutex.h.
-    */
+    /**
+     * @brief Sleeps the calling thread, through dmutex.h.
+     *
+     * @param[in] _milliseconds  how long, in milliseconds.
+     */
     static
     void
     pause_ms(
@@ -136,10 +137,13 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    connect_error
-      What connecting to `_where` reports, in place.
-    */
+    /**
+     * @brief What connecting to `_where` reports, in place.
+     *
+     * @param[in,out] _connector  the connector.
+     * @param[in]     _where      where to connect.
+     * @return the error the connect reports.
+     */
     static
     net::DIoError::value
     connect_error(
@@ -153,10 +157,11 @@ NS_INTERNAL
                                   attempt);
     }
 
-    /*
-    loopback
-      127.0.0.1 on an ephemeral port.
-    */
+    /**
+     * @brief 127.0.0.1 on an ephemeral port.
+     *
+     * @return the endpoint.
+     */
     static
     net::DEndpoint
     loopback()
@@ -165,11 +170,13 @@ NS_INTERNAL
                               0u);
     }
 
-    /*
-    open_pair
-      Binds, connects, and accepts on one thread; the connect completes into the
-    backlog before accept is called.
-    */
+    /**
+     * @brief Binds, connects, and accepts on one thread; the connect completes
+     *        into the backlog before accept is called.
+     *
+     * @param[out] _pair  receives the acceptor and both ends.
+     * @return true when all three opened.
+     */
     static
     bool
     open_pair(
@@ -192,11 +199,15 @@ NS_INTERNAL
                  (_pair.server.ok()) );
     }
 
-    /*
-    exchange
-      Writes a text on one connection and reads it whole on the other, through
-    net.hpp's templates.
-    */
+    /**
+     * @brief Writes a text on one connection and reads it whole on the other,
+     *        through net.hpp's templates.
+     *
+     * @param[in,out] _from  the connection written to.
+     * @param[in,out] _to    the connection read from.
+     * @param[in]     _text  the text.
+     * @return true when the text arrived whole.
+     */
     static
     bool
     exchange(
@@ -217,10 +228,12 @@ NS_INTERNAL
                  (arrived == _text) );
     }
 
-    /*
-    descriptor_closed
-      Whether fcntl calls a descriptor bad.
-    */
+    /**
+     * @brief Whether fcntl calls a descriptor bad.
+     *
+     * @param[in] _fd  the descriptor.
+     * @return true when it is closed.
+     */
     static
     bool
     descriptor_closed(
@@ -236,11 +249,14 @@ NS_INTERNAL
     //   constant: the frames the stream test sends, the empty one included.
     static const std::size_t FRAME_SIZES[] = { 0u, 5u, 70000u };
 
-    /*
-    write_streams
-      The stream test's writer: every byte, then one frame per FRAME_SIZES
-    entry, each a prefix of the same bytes, then a shutdown.
-    */
+    /**
+     * @brief The stream test's writer: every byte, then one frame per
+     *        FRAME_SIZES entry, each a prefix of the same bytes, then a
+     *        shutdown.
+     *
+     * @param[in,out] _out    the connection.
+     * @param[in]     _bytes  the bytes.
+     */
     static
     void
     write_streams(
@@ -275,10 +291,12 @@ NS_INTERNAL
         const std::vector<unsigned char>* bytes;
     };
 
-    /*
-    writer_main
-      The writer thread's body.
-    */
+    /**
+     * @brief The writer thread's body.
+     *
+     * @param[in,out] _writer  the writer, a DWriter.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     writer_main(
@@ -301,10 +319,12 @@ NS_INTERNAL
         net::DIoError::value outcome;
     };
 
-    /*
-    waiter_main
-      The waiting thread's body: one accept, its error kept.
-    */
+    /**
+     * @brief The waiting thread's body: one accept, its error kept.
+     *
+     * @param[in,out] _waiter  the waiter, a DWaiter.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     waiter_main(
@@ -319,11 +339,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    read_frames
-      Reads one frame per FRAME_SIZES entry, each checked against the prefix
-    sent, then expects the stream to have ended.
-    */
+    /**
+     * @brief Reads one frame per FRAME_SIZES entry, each checked against the
+     *        prefix sent, then expects the stream to have ended.
+     *
+     * @param[in,out] _in    the connection.
+     * @param[in]     _sent  the bytes sent.
+     * @return true when every frame matched and the stream ended.
+     */
     static
     bool
     read_frames(

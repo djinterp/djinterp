@@ -35,10 +35,13 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    /*
-    same
-      Whether a view holds exactly a string's characters.
-    */
+    /**
+     * @brief Whether a view holds exactly a string's characters.
+     *
+     * @param[in] _view  the view.
+     * @param[in] _text  the string.
+     * @return true when it does.
+     */
     static
     bool
     same(
@@ -54,11 +57,13 @@ NS_INTERNAL
                                   _view.size()) == 0) ) );
     }
 
-    /*
-    owns
-      Whether every present view of a url lies inside its own text; absent views
-    point nowhere.
-    */
+    /**
+     * @brief Whether every present view of a url lies inside its own text;
+     *        absent views point nowhere.
+     *
+     * @param[in] _url  the url.
+     * @return true when every one does.
+     */
     static
     bool
     owns(
@@ -98,11 +103,14 @@ NS_INTERNAL
         return true;
     }
 
-    /*
-    intact
-      Whether a url holds a text, owns its views, and has the query "q" and the
-    fragment "f" every ownership text ends with.
-    */
+    /**
+     * @brief Whether a url holds a text, owns its views, and has the query "q"
+     *        and the fragment "f" every ownership text ends with.
+     *
+     * @param[in] _url   the url.
+     * @param[in] _text  the text.
+     * @return true when all three hold.
+     */
     static
     bool
     intact(

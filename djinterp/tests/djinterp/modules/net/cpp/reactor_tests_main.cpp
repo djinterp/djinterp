@@ -31,10 +31,12 @@ tests_reactor_without_epoll()
     D_TEST_SKIP("no epoll: nothing to test");
 }
 
-/*
-tests_reactor_without_epoll_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without epoll runs, which says
+ *        there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_reactor_without_epoll_spec()

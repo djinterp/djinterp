@@ -69,11 +69,13 @@ struct DChild
 
 static const char* SERVER = "/usr/lib/openssh/sftp-server";
 
-/*
-spawn
-  Starts OpenSSH's sftp-server as a child whose stdin and stdout are one end
-of a socket pair; false where it is not installed.
-*/
+/**
+ * @brief Starts OpenSSH's sftp-server as a child whose stdin and stdout are one
+ *        end of a socket pair; false where it is not installed.
+ *
+ * @param[out] _child  receives the child: its process and its end of the pair.
+ * @return true when it started; false where sftp-server is not installed.
+ */
 static
 bool
 spawn(
@@ -115,10 +117,12 @@ spawn(
     return _child.pid > 0;
 }
 
-/*
-reap
-  The server exits at the end of its input, once our end is closed.
-*/
+/**
+ * @brief Waits for the server to exit, which it does at the end of its input,
+ *        once our end is closed.
+ *
+ * @param[in,out] _child  the child.
+ */
 static
 void
 reap(
@@ -139,6 +143,12 @@ reap(
 class DFailing : public net::DConnection
 {
 public:
+    /**
+     * @brief Makes a connection whose reads fail as told.
+     *
+     * @param[in] _error  the error each read gives; DIoError::none ends the
+     *                    stream.
+     */
     explicit
     DFailing(
         net::DIoError::value _error
@@ -147,6 +157,13 @@ public:
           m_closes(0)
     {}
 
+    /**
+     * @brief Reads nothing.
+     *
+     * @param[out] _buffer    unused.
+     * @param[in]  _capacity  unused.
+     * @return no bytes, and the error it was told.
+     */
     net::DIoResult read(
         void*       _buffer,
         std::size_t _capacity
@@ -159,6 +176,13 @@ public:
                               m_error);
     }
 
+    /**
+     * @brief Takes every byte.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return all of them, with no error.
+     */
     net::DIoResult write(
         const void* _data,
         std::size_t _size
@@ -170,11 +194,19 @@ public:
                               net::DIoError::none);
     }
 
+    /**
+     * @brief Whether the connection is open.
+     *
+     * @return true until it is first closed.
+     */
     bool is_open() const D_OVERRIDE
     {
         return m_closes == 0;
     }
 
+    /**
+     * @brief Counts a close.
+     */
     void close() D_OVERRIDE
     {
         m_closes++;
@@ -182,6 +214,11 @@ public:
         return;
     }
 
+    /**
+     * @brief How many closes were asked.
+     *
+     * @return the count.
+     */
     int closes() const
     {
         return m_closes;
@@ -240,6 +277,12 @@ tests_sftp_client_failing(void)
 // with the expected ones.
 struct DCompare
 {
+    /**
+     * @brief Makes a sink that compares what it is given with the expected
+     *        bytes.
+     *
+     * @param[in] _expected  the bytes expected, borrowed.
+     */
     explicit
     DCompare(
         const std::string& _expected
@@ -249,6 +292,14 @@ struct DCompare
           same(true)
     {}
 
+    /**
+     * @brief Counts the bytes and compares them with the expected ones, from
+     *        where the last left off.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return DError::none.
+     */
     sftp::DError::value operator()(
         const char* _data,
         std::size_t _size
@@ -273,6 +324,11 @@ struct DCompare
 //   struct: a directory walker that looks for one name, and counts the entries.
 struct DFinder
 {
+    /**
+     * @brief Makes a walker that looks for one name.
+     *
+     * @param[in] _wanted  the name, borrowed.
+     */
     explicit
     DFinder(
         const char* _wanted
@@ -282,6 +338,12 @@ struct DFinder
           entries(0)
     {}
 
+    /**
+     * @brief Counts an entry, and notes whether it is the one sought.
+     *
+     * @param[in] _entry  the entry.
+     * @return DError::none.
+     */
     sftp::DError::value operator()(
         const sftp::DName& _entry
     )
@@ -301,12 +363,14 @@ struct DFinder
     int         entries;
 };
 
-/*
-t_session
-  A whole session against the real server: a file opened, written, read back and
-stat'ed; realpath, a symlink and readlink; a rename, a listing, get, and the
-removals.
-*/
+/**
+ * @brief A whole session against the real server: a file opened, written, read
+ *        back and stat'ed; realpath, a symlink and readlink; a rename, a
+ *        listing, get, and the removals.
+ *
+ * @param[in,out] _c    the open client.
+ * @param[in]     _dir  the directory the session works in.
+ */
 static
 void
 t_session(

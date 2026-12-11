@@ -23,8 +23,11 @@ NS_DJINTERP
 NS_TESTING
 NS_INTERNAL
 
-    // tls_certificate_pem, tls_key_pem
-    //   function: the certificate and its key, as PEM text.
+    /**
+     * @brief The suite's certificate, as PEM text.
+     *
+     * @return the text; static.
+     */
     inline
     const char*
     tls_certificate_pem()
@@ -43,6 +46,11 @@ NS_INTERNAL
             "-----END CERTIFICATE-----\n";
     }
 
+    /**
+     * @brief The certificate's key, as PEM text.
+     *
+     * @return the text; static.
+     */
     inline
     const char*
     tls_key_pem()

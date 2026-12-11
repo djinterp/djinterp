@@ -47,6 +47,13 @@ tests_lmtp_hang_up();
 bool
 tests_lmtp_moves();
 #endif  // D_MOVE_ENABLED
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_lmtp_spec();
 

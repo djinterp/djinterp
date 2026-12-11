@@ -35,10 +35,13 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    /*
-    same
-      Whether a C string, possibly null, holds a text.
-    */
+    /**
+     * @brief Whether a C string, possibly null, holds a text.
+     *
+     * @param[in] _text      the text; NULL is no text.
+     * @param[in] _expected  the text expected.
+     * @return true when it does.
+     */
     static
     bool
     same(

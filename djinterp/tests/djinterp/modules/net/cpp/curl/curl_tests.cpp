@@ -47,10 +47,12 @@ NS_INTERNAL
     //   constant: the size of /big's body.
     static const std::size_t BIG = 100000u;
 
-    /*
-    answer
-      The response for a request's first line.
-    */
+    /**
+     * @brief The response for a request's first line.
+     *
+     * @param[in] _request  the request's text.
+     * @return the response.
+     */
     static
     std::string
     answer(
@@ -98,6 +100,9 @@ NS_INTERNAL
     // connections.
     struct DHttpServer
     {
+        /**
+         * @brief Makes a server that has not run.
+         */
         DHttpServer()
             : acceptor(),
               serving(0u),
@@ -111,11 +116,13 @@ NS_INTERNAL
         bool              started;
     };
 
-    /*
-    serve_main
-      The server thread: per connection, reads the request's head and writes the
-    answer.
-    */
+    /**
+     * @brief The server thread: per connection, reads the request's head and
+     *        writes the answer.
+     *
+     * @param[in,out] _server  the server, a DHttpServer.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     serve_main(
@@ -163,11 +170,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Binds the server to loopback and serves `_count` connections on a thread
-    of its own; says whether it started.
-    */
+    /**
+     * @brief Binds the server to loopback and serves `_count` connections on a
+     *        thread of its own; says whether it started.
+     *
+     * @param[in,out] _server  the server.
+     * @param[in]     _count   how many connections to serve.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -187,11 +197,12 @@ NS_INTERNAL
         return _server.started;
     }
 
-    /*
-    finish
-      Closes the acceptor, which ends a loop still waiting, and joins the thread
-    when start ran one.
-    */
+    /**
+     * @brief Closes the acceptor, which ends a loop still waiting, and joins
+     *        the thread when start ran one.
+     *
+     * @param[in,out] _server  the server.
+     */
     static
     void
     finish(
@@ -210,10 +221,13 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    url
-      A path on the server.
-    */
+    /**
+     * @brief A path on the server.
+     *
+     * @param[in] _server  the server.
+     * @param[in] _path    the path.
+     * @return the URL.
+     */
     static
     std::string
     url(
@@ -233,11 +247,12 @@ NS_INTERNAL
                            static_cast<std::size_t>(digits)) + _path;
     }
 
-    /*
-    quiet
-      Options that take no proxy, so the loopback is reached directly whatever
-    the environment says.
-    */
+    /**
+     * @brief Options that take no proxy, so the loopback is reached directly
+     *        whatever the environment says.
+     *
+     * @return the options.
+     */
     static
     curl::DOptions
     quiet()
@@ -254,6 +269,11 @@ NS_INTERNAL
     //   struct: a sink that counts the bytes into a total of the caller's.
     struct DCounter
     {
+        /**
+         * @brief Makes a sink that counts into a total of the caller's.
+         *
+         * @param[in,out] _total  the total, borrowed.
+         */
         explicit
         DCounter(
             std::size_t* _total
@@ -261,6 +281,13 @@ NS_INTERNAL
             : total(_total)
         {}
 
+        /**
+         * @brief Counts the bytes.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return true: always go on.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -279,6 +306,13 @@ NS_INTERNAL
     //   struct: a sink that ends the transfer.
     struct DRefuser
     {
+        /**
+         * @brief Ends the transfer.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return false: always stop.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -295,6 +329,13 @@ NS_INTERNAL
     //   struct: a sink that throws a std::runtime_error.
     struct DThrower
     {
+        /**
+         * @brief Throws a std::runtime_error.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return nothing: it always throws.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size
@@ -311,6 +352,13 @@ NS_INTERNAL
     //   struct: a sink that throws an int.
     struct DOddThrower
     {
+        /**
+         * @brief Throws an int.
+         *
+         * @param[in] _data  the bytes; unused.
+         * @param[in] _size  how many; unused.
+         * @return nothing: it always throws.
+         */
         bool operator()(
             const char* _data,
             std::size_t _size

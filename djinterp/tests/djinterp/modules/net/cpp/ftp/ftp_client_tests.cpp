@@ -57,10 +57,14 @@ D_STATIC_ASSERT((static_cast<int>(ftp::DDataMode::extended_active) ==
                                __FILE__,                                       \
                                __LINE__)
 
-/*
-checksum
-  A simple sum of a string's octets, to compare a transfer with its source.
-*/
+/**
+ * @brief A simple sum of a string's octets, to compare a transfer with its
+ *        source.
+ *
+ * @param[in] _data  the bytes.
+ * @param[in] _size  how many.
+ * @return the sum.
+ */
 static
 unsigned long
 checksum(
@@ -84,11 +88,21 @@ checksum(
 // a checksum.
 struct DTally
 {
+    /**
+     * @brief Makes an empty tally: no bytes, the sum 0.
+     */
     DTally()
         : size(0u),
           sum(0u)
     {}
 
+    /**
+     * @brief Counts the bytes received and folds them into the running sum.
+     *
+     * @param[in] _data  the bytes.
+     * @param[in] _size  how many.
+     * @return DError::none.
+     */
     ftp::DError::value operator()(
         const char* _data,
         std::size_t _size
@@ -113,6 +127,13 @@ struct DTally
 //   struct: a const sink, as a function object, that refuses the data.
 struct DRefuser
 {
+    /**
+     * @brief Refuses whatever it is given, ending the transfer.
+     *
+     * @param[in] _data  the bytes; unused.
+     * @param[in] _size  how many; unused.
+     * @return DError::local_error, always.
+     */
     ftp::DError::value operator()(
         const char* _data,
         std::size_t _size
@@ -125,11 +146,12 @@ struct DRefuser
     }
 };
 
-/*
-login_options
-  The options every session logs in with: alice and her password, and a
-five-second connect timeout.
-*/
+/**
+ * @brief The options every session logs in with: alice and her password, and a
+ *        five-second connect timeout.
+ *
+ * @return the options.
+ */
 static
 ftp::DOptions
 login_options(void)
@@ -140,11 +162,13 @@ login_options(void)
     return o;
 }
 
-/*
-start
-  Starts the shared test server with its default configuration; false when it
-could not.
-*/
+/**
+ * @brief Starts the shared test server with its default configuration; false
+ *        when it could not.
+ *
+ * @param[in,out] _server  the server.
+ * @return true when it started; false when it could not.
+ */
 static
 bool
 start(

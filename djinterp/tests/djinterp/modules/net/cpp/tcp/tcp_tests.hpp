@@ -57,6 +57,12 @@ tests_tcp_errors();
 bool
 tests_tcp_timeouts();
 
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_tcp_spec();
 

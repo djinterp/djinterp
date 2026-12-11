@@ -75,6 +75,12 @@ bool
 tests_net_url_endpoints();
 
 // the suite, over every file's tests, as DTest runs it
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_net_spec();
 

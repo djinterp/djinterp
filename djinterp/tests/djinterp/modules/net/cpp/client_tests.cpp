@@ -42,6 +42,12 @@ NS_INTERNAL
     // hands over a closed connection of net.hpp's; it counts its calls.
     struct DScripted
     {
+        /**
+         * @brief Makes a connector that fails a number of times, then succeeds.
+         *
+         * @param[in] _failures  how many connects fail first.
+         * @param[in] _error     the error each failure gives.
+         */
         DScripted(
             unsigned             _failures,
             net::DIoError::value _error
@@ -51,6 +57,15 @@ NS_INTERNAL
               calls(0u)
         {}
 
+        /**
+         * @brief Counts the call; fails while failures are left, then connects
+         *        to nothing.
+         *
+         * @param[in]  _endpoint  unused.
+         * @param[out] _out       receives the failure, or a connection of no
+         *                        transport when it succeeds.
+         * @return `error` while failures are left; DIoError::none after.
+         */
         net::DIoError::value connect(
             const net::DEndpoint& _endpoint,
             net::DOpenResult&     _out

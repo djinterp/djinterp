@@ -49,6 +49,13 @@ NS_INTERNAL
     // and removes its own descriptor - a removal the reactor must defer.
     struct DRemover
     {
+        /**
+         * @brief Makes a callback that removes its own descriptor.
+         *
+         * @param[in,out] _reactor  the reactor, borrowed.
+         * @param[in,out] _calls    the count of calls, borrowed.
+         * @param[in,out] _seen     where the mask goes, borrowed.
+         */
         DRemover(
             net::DReactor*          _reactor,
             int*                    _calls,
@@ -59,6 +66,13 @@ NS_INTERNAL
               seen(_seen)
         {}
 
+        /**
+         * @brief Counts the call, records the mask, and removes its own
+         *        descriptor, a removal the reactor must defer.
+         *
+         * @param[in] _fd     the descriptor.
+         * @param[in] _ready  its events.
+         */
         void operator()(
             int                    _fd,
             net::DEventMask::value _ready
@@ -81,6 +95,9 @@ NS_INTERNAL
     // and the bytes received.
     struct DEchoCounts
     {
+        /**
+         * @brief Makes an empty tally.
+         */
         DEchoCounts()
             : connects(0),
               closes(0),
@@ -96,6 +113,11 @@ NS_INTERNAL
     //   struct: the echo server's on_connect: counts the connection.
     struct DOnConnect
     {
+        /**
+         * @brief Counts the connection.
+         *
+         * @param[in,out] _connection  the connection; unused.
+         */
         void operator()(
             net::DEventConnection& _connection
         ) const
@@ -115,6 +137,14 @@ NS_INTERNAL
     // closes.
     struct DOnData
     {
+        /**
+         * @brief Counts the bytes and sends them straight back; "bye" is
+         *        answered with "farewell", and the connection closes.
+         *
+         * @param[in,out] _connection  the connection.
+         * @param[in]     _data        the bytes.
+         * @param[in]     _size        how many.
+         */
         void operator()(
             net::DEventConnection& _connection,
             const net::DByte*       _data,
@@ -148,6 +178,11 @@ NS_INTERNAL
     //   struct: the echo server's on_close: counts the close.
     struct DOnClose
     {
+        /**
+         * @brief Counts the close.
+         *
+         * @param[in,out] _connection  the connection; unused.
+         */
         void operator()(
             net::DEventConnection& _connection
         ) const
@@ -165,6 +200,10 @@ NS_INTERNAL
     //   struct: a DEventServer and its loop's thread.
     struct DRunning
     {
+        /**
+         * @brief Makes a server that has not run: nothing tallied, its outcome
+         *        unknown.
+         */
         DRunning()
             : server(),
               tallied(),
@@ -180,10 +219,12 @@ NS_INTERNAL
         bool                 started;
     };
 
-    /*
-    run_main
-      The server loop's thread.
-    */
+    /**
+     * @brief The server loop's thread.
+     *
+     * @param[in,out] _running  the running server, a DRunning.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     run_main(
@@ -205,10 +246,11 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    pause_ms
-      Sleeps the calling thread.
-    */
+    /**
+     * @brief Sleeps the calling thread.
+     *
+     * @param[in] _milliseconds  how long, in milliseconds.
+     */
     static
     void
     pause_ms(

@@ -45,10 +45,12 @@ namespace batch  = ::djinterp::net::vendor::claude::batch;
 
 NS_INTERNAL
 
-    /*
-    decimal
-      An unsigned number as text.
-    */
+    /**
+     * @brief An unsigned number as text.
+     *
+     * @param[in] _number  the number.
+     * @return the text.
+     */
     static
     std::string
     decimal(
@@ -69,6 +71,9 @@ NS_INTERNAL
     // serve, how often the batch has been retrieved, and the last request.
     struct DStandIn
     {
+        /**
+         * @brief Makes a stand-in that has not run.
+         */
         DStandIn()
             : acceptor(),
               serving(0u),
@@ -86,10 +91,12 @@ NS_INTERNAL
         bool              started;
     };
 
-    /*
-    base
-      The stand-in's URL.
-    */
+    /**
+     * @brief The stand-in's URL.
+     *
+     * @param[in] _api  the stand-in.
+     * @return the URL.
+     */
     static
     std::string
     base(
@@ -100,10 +107,14 @@ NS_INTERNAL
                decimal(_api.acceptor.local_endpoint().port);
     }
 
-    /*
-    reply
-      An HTTP/1.1 response with a body, closing the connection.
-    */
+    /**
+     * @brief An HTTP/1.1 response with a body, closing the connection.
+     *
+     * @param[in] _status  the status line's code and phrase.
+     * @param[in] _type    the Content-Type.
+     * @param[in] _body    the body.
+     * @return the response.
+     */
     static
     std::string
     reply(
@@ -138,10 +149,13 @@ NS_INTERNAL
         "data: {\"delta\":{\"text\":\"lo\"}}\r\n\r\n"
         "event: message_stop\ndata: {\"type\":\"message_stop\"}\n\n";
 
-    /*
-    answer
-      The stand-in's answer to one request.
-    */
+    /**
+     * @brief The stand-in's answer to one request.
+     *
+     * @param[in,out] _api      the stand-in, which records what it was asked.
+     * @param[in]     _request  the request's text.
+     * @return the response.
+     */
     static
     std::string
     answer(
@@ -230,10 +244,13 @@ NS_INTERNAL
                      "missing");
     }
 
-    /*
-    read_request
-      One request's head and its Content-Length body.
-    */
+    /**
+     * @brief One request's head and its Content-Length body.
+     *
+     * @param[in,out] _connection  the connection.
+     * @return the request; what arrived before the connection ended, when it
+     *         ended early.
+     */
     static
     std::string
     read_request(
@@ -280,10 +297,12 @@ NS_INTERNAL
         return request;
     }
 
-    /*
-    serve_main
-      The stand-in's thread: one request per connection.
-    */
+    /**
+     * @brief The stand-in's thread: one request per connection.
+     *
+     * @param[in,out] _api  the stand-in, a DStandIn.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     serve_main(
@@ -313,11 +332,14 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Binds the stand-in to loopback and serves `_count` connections on a thread
-    of its own; says whether it started.
-    */
+    /**
+     * @brief Binds the stand-in to loopback and serves `_count` connections on
+     *        a thread of its own; says whether it started.
+     *
+     * @param[in,out] _api    the stand-in.
+     * @param[in]     _count  how many connections to serve.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -337,11 +359,12 @@ NS_INTERNAL
         return _api.started;
     }
 
-    /*
-    finish
-      Closes the acceptor, which ends a loop still waiting, and joins the thread
-    when start ran one.
-    */
+    /**
+     * @brief Closes the acceptor, which ends a loop still waiting, and joins
+     *        the thread when start ran one.
+     *
+     * @param[in,out] _api  the stand-in.
+     */
     static
     void
     finish(
@@ -360,10 +383,12 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    local
-      A client of the stand-in that takes no proxy.
-    */
+    /**
+     * @brief A client of the stand-in that takes no proxy.
+     *
+     * @param[in] _api  the stand-in.
+     * @return the client.
+     */
     static
     claude::DClient
     local(
@@ -384,6 +409,12 @@ NS_INTERNAL
     // data, and the deltas' text.
     struct DEvents
     {
+        /**
+         * @brief Makes the stream test's callback over the caller's records.
+         *
+         * @param[in,out] _names  where the names go, borrowed.
+         * @param[in,out] _text   where the deltas' text goes, borrowed.
+         */
         explicit
         DEvents(
             std::vector<std::string>* _names,
@@ -393,6 +424,13 @@ NS_INTERNAL
               text(_text)
         {}
 
+        /**
+         * @brief Records an event's name, and a delta's text.
+         *
+         * @param[in] _name  the event's name.
+         * @param[in] _data  the event's data.
+         * @return true: always go on.
+         */
         bool operator()(
             const std::string& _name,
             const std::string& _data

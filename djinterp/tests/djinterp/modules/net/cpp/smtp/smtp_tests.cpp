@@ -69,6 +69,9 @@ NS_INTERNAL
     // they run on the sessions' threads.
     struct DSeen
     {
+        /**
+         * @brief Makes an empty record, its lock ready.
+         */
         DSeen()
             : sender(),
               recipients(),
@@ -78,6 +81,9 @@ NS_INTERNAL
             (void)::d_mutex_init(&mutex);
         }
 
+        /**
+         * @brief Destroys the record's lock.
+         */
         ~DSeen()
         {
             (void)::d_mutex_destroy(&mutex);
@@ -94,6 +100,13 @@ NS_INTERNAL
     //   struct: the MAIL handler: records the sender in its seen.
     struct DRecordMail
     {
+        /**
+         * @brief Records the sender.
+         *
+         * @param[in] _session  the session; unused.
+         * @param[in] _sender   the sender.
+         * @return 0, to accept.
+         */
         unsigned int operator()(
             const smtp::DSession& _session,
             const std::string&   _sender
@@ -115,6 +128,13 @@ NS_INTERNAL
     // 550, and records the rest in its seen.
     struct DRecordRcpt
     {
+        /**
+         * @brief Refuses a recipient at refused.example, and records the rest.
+         *
+         * @param[in] _session    the session; unused.
+         * @param[in] _recipient  the recipient.
+         * @return 550 for refused.example; 0, to accept, otherwise.
+         */
         unsigned int operator()(
             const smtp::DSession& _session,
             const std::string&   _recipient
@@ -143,6 +163,13 @@ NS_INTERNAL
     // user, in its seen.
     struct DRecordMessage
     {
+        /**
+         * @brief Records the message and the session's user.
+         *
+         * @param[in] _session  the session.
+         * @param[in] _message  the message.
+         * @return 0, to accept.
+         */
         unsigned int operator()(
             const smtp::DSession& _session,
             re_std::string_view  _message
@@ -164,6 +191,13 @@ NS_INTERNAL
     //   struct: the AUTH handler: only alice's secret authenticates.
     struct DRecordAuth
     {
+        /**
+         * @brief Authenticates alice's secret alone.
+         *
+         * @param[in] _user    the user.
+         * @param[in] _secret  the secret.
+         * @return true for alice's secret; false otherwise.
+         */
         bool operator()(
             const std::string& _user,
             const std::string& _secret
@@ -179,6 +213,10 @@ NS_INTERNAL
     // returned, and the sessions still active once it had.
     struct DRunning
     {
+        /**
+         * @brief Makes a server that has not run: no handlers, host or port, no
+         *        sessions left.
+         */
         DRunning()
             : handled(),
               host(D_NULLPTR),
@@ -198,10 +236,12 @@ NS_INTERNAL
         bool           started;
     };
 
-    /*
-    run_main
-      The accept loop's thread.
-    */
+    /**
+     * @brief The accept loop's thread.
+     *
+     * @param[in,out] _running  the running server, a DRunning.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     run_main(
@@ -216,10 +256,12 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    options_for
-      A plain-text client to the running server.
-    */
+    /**
+     * @brief A plain-text client to the running server.
+     *
+     * @param[in] _server  the running server.
+     * @return the options.
+     */
     static
     smtp::DClientOptions
     options_for(
@@ -238,11 +280,15 @@ NS_INTERNAL
         return options;
     }
 
-    /*
-    start
-      Runs a server with the recording handlers under `_options`, listening on
-    127.0.0.1, on a thread of its own; says whether it started.
-    */
+    /**
+     * @brief Runs a server with the recording handlers under `_options`,
+     *        listening on 127.0.0.1, on a thread of its own; says whether it
+     *        started.
+     *
+     * @param[in,out] _server   the running server.
+     * @param[in]     _options  the server's options.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -277,11 +323,13 @@ NS_INTERNAL
         return _server.started;
     }
 
-    /*
-    start
-      start under the usual options: the domain server.example, and a plain
-    server that allows AUTH in the clear.
-    */
+    /**
+     * @brief Starts a server under the usual options: the domain
+     *        server.example, plain, allowing AUTH in the clear.
+     *
+     * @param[in,out] _server  the running server.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -297,11 +345,12 @@ NS_INTERNAL
                      options);
     }
 
-    /*
-    finish
-      Stops a running loop, joins its thread and counts the sessions it left
-    active; then deletes the server.
-    */
+    /**
+     * @brief Stops a running loop, joins its thread and counts the sessions it
+     *        left active; then deletes the server.
+     *
+     * @param[in,out] _server  the running server.
+     */
     static
     void
     finish(
@@ -323,11 +372,13 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    letter
-      An envelope from alice to two recipients, one of them at the refused
-    domain when asked.
-    */
+    /**
+     * @brief An envelope from alice to two recipients, one of them at the
+     *        refused domain when asked.
+     *
+     * @param[in] _with_refused  whether one recipient is at the refused domain.
+     * @return the envelope.
+     */
     static
     smtp::DEnvelope
     letter(
@@ -359,10 +410,11 @@ NS_INTERNAL
         int                state;
     };
 
-    /*
-    run_certificates
-      The one record of the run's certificates.
-    */
+    /**
+     * @brief The one record of the run's certificates.
+     *
+     * @return the record.
+     */
     static
     DCertificates&
     run_certificates() D_NOEXCEPT
@@ -372,11 +424,13 @@ NS_INTERNAL
         return instance;
     }
 
-    /*
-    pki
-      The run's certificates, made the first time a test asks for them; null
-    without the engine, or when they cannot be made.
-    */
+    /**
+     * @brief The run's certificates, made the first time a test asks for them;
+     *        null without the engine, or when they cannot be made.
+     *
+     * @return the certificates; NULL without the engine, or when they cannot be
+     *         made.
+     */
     static
     const ::dj_tests_net_pki*
     pki() D_NOEXCEPT
@@ -393,11 +447,10 @@ NS_INTERNAL
         return (run.state == 1) ? &run.files : D_NULLPTR;
     }
 
-    /*
-    drop_pki
-      Removes the run's certificates when they were made; pki answers null from
-    then on.
-    */
+    /**
+     * @brief Removes the run's certificates when they were made; pki answers
+     *        null from then on.
+     */
     static
     void
     drop_pki() D_NOEXCEPT
@@ -415,11 +468,14 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    tls_server
-      Options for a server presenting the run's certificate, requiring TLS and
-    AUTH, implicitly or by STARTTLS.
-    */
+    /**
+     * @brief Options for a server presenting the run's certificate, requiring
+     *        TLS and AUTH, implicitly or by STARTTLS.
+     *
+     * @param[in] _files     the run's certificates.
+     * @param[in] _implicit  true for implicit TLS; false for STARTTLS.
+     * @return the options.
+     */
     static
     smtp::DServerOptions
     tls_server(
@@ -440,11 +496,18 @@ NS_INTERNAL
         return options;
     }
 
-    /*
-    tls_client
-      Options for a client of `_server` trusting the run's CA alone, by `_mode`,
-    checking the certificate against `_name` - the host, when empty.
-    */
+    /**
+     * @brief Options for a client of `_server` trusting the run's CA alone, by
+     *        `_mode`, checking the certificate against `_name` - the host, when
+     *        empty.
+     *
+     * @param[in] _server  the server.
+     * @param[in] _files   the run's certificates.
+     * @param[in] _mode    the security mode.
+     * @param[in] _name    the name the certificate is checked against; the host
+     *                     when it is empty.
+     * @return the options.
+     */
     static
     smtp::DClientOptions
     tls_client(
@@ -467,10 +530,11 @@ NS_INTERNAL
         return options;
     }
 
-    /*
-    alice
-      The credentials the handlers accept.
-    */
+    /**
+     * @brief The credentials the handlers accept.
+     *
+     * @return the credentials.
+     */
     static
     smtp::DCredentials
     alice()
@@ -491,6 +555,15 @@ NS_INTERNAL
     class DScriptConnection : public net::DConnection
     {
     public:
+        /**
+         * @brief Makes a connection that plays a script and records what is
+         *        written and whether it was closed.
+         *
+         * @param[in]     _script   what the server says, in order.
+         * @param[in,out] _written  the string what the client writes goes to,
+         *                          borrowed.
+         * @param[in,out] _closed   set when the connection is closed, borrowed.
+         */
         DScriptConnection(
             const std::string& _script,
             std::string*       _written,
@@ -503,6 +576,14 @@ NS_INTERNAL
               m_closed(_closed)
         {}
 
+        /**
+         * @brief Reads the next part of the script.
+         *
+         * @param[out] _buffer  receives the bytes.
+         * @param[in]  _size    the buffer's size, in bytes.
+         * @return the bytes read; none at the end of the script, the end of the
+         *         stream.
+         */
         net::DIoResult read(
             void*       _buffer,
             std::size_t _size
@@ -525,6 +606,13 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Records what the client writes.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return all of them written, with no error.
+         */
         net::DIoResult write(
             const void* _data,
             std::size_t _size
@@ -537,11 +625,20 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Whether the connection is open.
+         *
+         * @return true until it is closed.
+         */
         bool is_open() const D_OVERRIDE
         {
             return !*m_closed;
         }
 
+        /**
+         * @brief Closes the connection, and says so through the flag it was
+         *        given.
+         */
         void close() D_OVERRIDE
         {
             *m_closed = true;
@@ -1129,12 +1226,15 @@ tests_smtp_starttls()
     return result;
 }
 
-/*
-tests_smtp_attached_tls
-  STARTTLS over a TCP net::DConnection the test opened and handed over: the
-client checks the certificate against "localhost", then authenticates,
-delivers and quits.
-*/
+/**
+ * @brief STARTTLS over a TCP net::DConnection the test opened and handed over:
+ *        the client checks the certificate against "localhost", then
+ *        authenticates, delivers and quits.
+ *
+ * @param[in,out] _server  the running server.
+ * @param[in]     _files   the run's certificates.
+ * @return true when every check held.
+ */
 static
 bool
 tests_smtp_attached_tls(
@@ -1179,12 +1279,15 @@ tests_smtp_attached_tls(
              (sent->accepted == 2u) );
 }
 
-/*
-tests_smtp_lent_context
-  A client given a DTlsContext's lease - the context trusting the run's CA,
-made in C++ - upgrades with it and signs in, after the DTlsContext itself
-has gone: the lease keeps the live context (phase 3's finding).
-*/
+/**
+ * @brief A client given a DTlsContext's lease - the context trusting the run's
+ *        CA, made in C++ - upgrades with it and signs in, after the DTlsContext
+ *        itself has gone: the lease keeps the live context (phase 3's finding).
+ *
+ * @param[in] _server  the running server.
+ * @param[in] _files   the run's certificates.
+ * @return true when every check held.
+ */
 static
 bool
 tests_smtp_lent_context(
@@ -1223,11 +1326,15 @@ tests_smtp_lent_context(
              (session.quit().has_value()) );
 }
 
-/*
-tests_smtp_own_context
-  A client that brings a context of its own - the OpenSSL-family engine's,
-trusting the run's CA, made here - upgrades with it, and delivers.
-*/
+/**
+ * @brief A client that brings a context of its own - the OpenSSL-family
+ *        engine's, trusting the run's CA, made here - upgrades with it, and
+ *        delivers.
+ *
+ * @param[in] _server  the running server.
+ * @param[in] _files   the run's certificates.
+ * @return true when every check held.
+ */
 static
 bool
 tests_smtp_own_context(

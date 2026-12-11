@@ -30,10 +30,12 @@ tests_tls_without_int64()
     D_TEST_SKIP("no 64-bit integer type: nothing to test");
 }
 
-/*
-tests_tls_without_int64_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without a 64-bit integer type runs,
+ *        which says there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_tls_without_int64_spec()
@@ -75,10 +77,12 @@ tests_tls_without_engine()
     D_TEST_SKIP("no OpenSSL-family engine: nothing to test");
 }
 
-/*
-tests_tls_without_engine_spec
-  The module of that one test.
-*/
+/**
+ * @brief The module of the one test a build without an OpenSSL-family engine
+ *        runs, which says there is nothing to test.
+ *
+ * @return the module; static, never NULL.
+ */
 static
 const struct dj_test_module_spec*
 tests_tls_without_engine_spec()

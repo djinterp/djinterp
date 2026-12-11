@@ -70,6 +70,11 @@ NS_INTERNAL
     // them, and removed with the struct.
     struct DFiles
     {
+        /**
+         * @brief Writes the suite's certificate and key to files of their own,
+         *        named for the process; `written` says whether both were
+         *        written.
+         */
         DFiles()
             : certificate(),
               key(),
@@ -92,13 +97,22 @@ NS_INTERNAL
                                    KEY)) );
         }
 
+        /**
+         * @brief Removes both files.
+         */
         ~DFiles()
         {
             (void)std::remove(certificate.c_str());
             (void)std::remove(key.c_str());
         }
 
-        // write - a text, whole, to a new file
+        /**
+         * @brief Writes a text, whole, to a new file.
+         *
+         * @param[in] _path  the path.
+         * @param[in] _text  the text.
+         * @return true when it was written and closed; false otherwise.
+         */
         static
         bool write(
             const std::string& _path,
@@ -129,10 +143,12 @@ NS_INTERNAL
         bool        written;
     };
 
-    /*
-    pem
-      The suite's certificate and key files: one instance, made on first use.
-    */
+    /**
+     * @brief The suite's certificate and key files: one instance, made on first
+     *        use.
+     *
+     * @return the files.
+     */
     static
     DFiles&
     pem()
@@ -150,6 +166,10 @@ NS_INTERNAL
     // close_notify.
     struct DServer
     {
+        /**
+         * @brief Makes a server that has not run: nothing received, its outcome
+         *        unknown.
+         */
         DServer()
             : acceptor(),
               received(),
@@ -169,11 +189,13 @@ NS_INTERNAL
         bool                 running;
     };
 
-    /*
-    serve
-      The server thread: accepts one connection, reads a short message, answers
-    it with "world", and reads on for the end.
-    */
+    /**
+     * @brief The server thread: accepts one connection, reads a short message,
+     *        answers it with "world", and reads on for the end.
+     *
+     * @param[in,out] _server  the server, a DServer.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     serve(
@@ -222,10 +244,13 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Loads the certificate, binds to loopback, and starts the server thread.
-    */
+    /**
+     * @brief Loads the certificate, binds to loopback, and starts the server
+     *        thread.
+     *
+     * @param[in,out] _server  the server.
+     * @return true when its thread is running.
+     */
     static
     bool
     start(
@@ -250,10 +275,11 @@ NS_INTERNAL
         return _server.running;
     }
 
-    /*
-    finish
-      Waits for the server thread, if it ran.
-    */
+    /**
+     * @brief Waits for the server thread, if it ran.
+     *
+     * @param[in,out] _server  the server.
+     */
     static
     void
     finish(
@@ -273,10 +299,12 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    exchange
-      Sends "hello" on a client connection and reads the answer.
-    */
+    /**
+     * @brief Sends "hello" on a client connection and reads the answer.
+     *
+     * @param[in,out] _client  the client connection.
+     * @return true when "hello" went out and "world" came back.
+     */
     static
     bool
     exchange(
@@ -295,10 +323,12 @@ NS_INTERNAL
                  (answer == "world") );
     }
 
-    /*
-    trusting
-      Points a connector's trust at the suite's certificate.
-    */
+    /**
+     * @brief Points a connector's trust at the suite's certificate.
+     *
+     * @param[in,out] _connector  the connector.
+     * @return true when the certificate was taken as its trust.
+     */
     static
     bool
     trusting(
@@ -315,6 +345,12 @@ NS_INTERNAL
     class DCounted : public net::DConnection
     {
     public:
+        /**
+         * @brief Makes a counting connection over another, which it owns.
+         *
+         * @param[in,out] _inner   the connection, now owned here.
+         * @param[in,out] _closes  the count of closes asked, borrowed.
+         */
         DCounted(
             net::DConnection* _inner,
             int*              _closes
@@ -324,11 +360,21 @@ NS_INTERNAL
               m_closes(_closes)
         {}
 
+        /**
+         * @brief Deletes the connection it owns.
+         */
         ~DCounted() D_OVERRIDE
         {
             delete m_inner;
         }
 
+        /**
+         * @brief Reads from the connection beneath.
+         *
+         * @param[out] _buffer  receives the bytes.
+         * @param[in]  _size    the buffer's size, in bytes.
+         * @return the connection's result.
+         */
         net::DIoResult read(
             void*       _buffer,
             std::size_t _size
@@ -338,6 +384,13 @@ NS_INTERNAL
                                  _size);
         }
 
+        /**
+         * @brief Writes to the connection beneath.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return the connection's result.
+         */
         net::DIoResult write(
             const void* _data,
             std::size_t _size
@@ -347,11 +400,19 @@ NS_INTERNAL
                                   _size);
         }
 
+        /**
+         * @brief Whether the connection beneath is open.
+         *
+         * @return true while it is.
+         */
         bool is_open() const D_OVERRIDE
         {
             return m_inner->is_open();
         }
 
+        /**
+         * @brief Counts the close asked, then closes the connection beneath.
+         */
         void close() D_OVERRIDE
         {
             *m_closes += 1;
@@ -374,6 +435,11 @@ NS_INTERNAL
     class DCountingConnector
     {
     public:
+        /**
+         * @brief Makes a connector whose connections count their closes.
+         *
+         * @param[in,out] _closes  the count, borrowed.
+         */
         explicit
         DCountingConnector(
             int* _closes
@@ -382,6 +448,15 @@ NS_INTERNAL
               m_closes(_closes)
         {}
 
+        /**
+         * @brief Connects over TCP and hands the connection to a counter that
+         *        owns it.
+         *
+         * @param[in]  _endpoint  where to connect.
+         * @param[out] _out       receives the counting connection.
+         * @return DIoError::none; the error of a failed connect; out_of_memory
+         *         without a counter.
+         */
         net::DIoError::value connect(
             const net::DEndpoint& _endpoint,
             net::DOpenResult&     _out
@@ -425,6 +500,11 @@ NS_INTERNAL
     class DIdle : public net::DConnection
     {
     public:
+        /**
+         * @brief Makes an idle connection that counts its deletions.
+         *
+         * @param[in,out] _deletes  the count, borrowed.
+         */
         explicit
         DIdle(
             int* _deletes
@@ -433,11 +513,21 @@ NS_INTERNAL
               m_deletes(_deletes)
         {}
 
+        /**
+         * @brief Counts its deletion.
+         */
         ~DIdle() D_OVERRIDE
         {
             *m_deletes += 1;
         }
 
+        /**
+         * @brief Reads nothing.
+         *
+         * @param[out] _buffer  unused.
+         * @param[in]  _size    unused.
+         * @return no bytes, and DIoError::closed.
+         */
         net::DIoResult read(
             void*       _buffer,
             std::size_t _size
@@ -450,6 +540,13 @@ NS_INTERNAL
                                   net::DIoError::closed);
         }
 
+        /**
+         * @brief Writes nothing.
+         *
+         * @param[in] _data  unused.
+         * @param[in] _size  unused.
+         * @return no bytes, and DIoError::closed.
+         */
         net::DIoResult write(
             const void* _data,
             std::size_t _size
@@ -462,11 +559,19 @@ NS_INTERNAL
                                   net::DIoError::closed);
         }
 
+        /**
+         * @brief Whether it is open.
+         *
+         * @return false: never.
+         */
         bool is_open() const D_OVERRIDE
         {
             return false;
         }
 
+        /**
+         * @brief Does nothing: there is nothing to close.
+         */
         void close() D_OVERRIDE
         {
             return;
@@ -479,11 +584,12 @@ NS_INTERNAL
         int* m_deletes;
     };
 
-    /*
-    free_descriptor
-      The lowest file descriptor not in use, which the next one opened takes; -1
-    if none can be opened.
-    */
+    /**
+     * @brief The lowest file descriptor not in use, which the next one opened
+     *        takes; -1 if none can be opened.
+     *
+     * @return the descriptor; -1 when none can be opened.
+     */
     static
     int
     free_descriptor()
@@ -511,10 +617,11 @@ NS_INTERNAL
         bool            refuses;
     };
 
-    /*
-    watching
-      The suite's one watcher, which the engine's callbacks report to.
-    */
+    /**
+     * @brief The suite's one watcher, which the engine's callbacks report to.
+     *
+     * @return the watcher.
+     */
     static
     DWatcher&
     watching() D_NOEXCEPT
@@ -526,10 +633,14 @@ NS_INTERNAL
 
     extern "C"
     {
-        /*
-        watch_context
-          Counts a context, then makes it as the engine would.
-        */
+        /**
+         * @brief Counts a context, then makes it as the engine would.
+         *
+         * @param[in]  _config       the configuration.
+         * @param[in]  _plan         the plan the engine made from it.
+         * @param[out] _out_context  receives the context.
+         * @return the engine's answer.
+         */
         static
         enum dj_tls_error
         watch_context(
@@ -545,11 +656,16 @@ NS_INTERNAL
                                                             _out_context);
         }
 
-        /*
-        watch_session
-          Refuses a session, as a backend might, when told to; otherwise makes
-        it as the engine would.
-        */
+        /**
+         * @brief Refuses a session, as a backend might, when told to; otherwise
+         *        makes it as the engine would.
+         *
+         * @param[in,out] _context      the context.
+         * @param[in]     _host         the host.
+         * @param[in]     _sni          the name sent as SNI.
+         * @param[out]    _out_session  receives the session.
+         * @return the refusal asked for; the engine's answer otherwise.
+         */
         static
         enum dj_tls_error
         watch_session(
@@ -570,10 +686,11 @@ NS_INTERNAL
         }
     }
 
-    /*
-    watched_engine
-      The watcher's engine, with its counts cleared.
-    */
+    /**
+     * @brief The watcher's engine, with its counts cleared.
+     *
+     * @return the engine.
+     */
     static
     const ::dj_tls_engine*
     watched_engine()
@@ -589,11 +706,16 @@ NS_INTERNAL
         return &watch.engine;
     }
 
-    /*
-    refuses
-      Whether adopt, given an idle transport and `_context` for `_host`, refused
-    with `_error`, recorded it in the result, and deleted the transport.
-    */
+    /**
+     * @brief Whether adopt, given an idle transport and `_context` for `_host`,
+     *        refused with `_error`, recorded it in the result, and deleted the
+     *        transport.
+     *
+     * @param[in,out] _context  the context.
+     * @param[in]     _host     the host.
+     * @param[in]     _error    the error expected.
+     * @return true when all three held.
+     */
     static
     bool
     refuses(
@@ -616,10 +738,12 @@ NS_INTERNAL
                  (deletes == 1) );
     }
 
-    /*
-    shut
-      Whether a result moved nothing and found the connection closed.
-    */
+    /**
+     * @brief Whether a result moved nothing and found the connection closed.
+     *
+     * @param[in] _result  the result.
+     * @return true when it did.
+     */
     static
     bool
     shut(
@@ -636,6 +760,9 @@ NS_INTERNAL
     // what the connection reported.
     struct DUpgrader
     {
+        /**
+         * @brief Makes an upgrader that has not run, with a server's context.
+         */
         DUpgrader()
             : acceptor(),
               context(net::DTlsContext::DRole::server),
@@ -653,11 +780,14 @@ NS_INTERNAL
         bool                 running;
     };
 
-    /*
-    asks_for_tls
-      Reads a plaintext request for TLS from `_plain` and grants it, as a
-    STARTTLS-style protocol would.
-    */
+    /**
+     * @brief Reads a plaintext request for TLS from `_plain` and grants it, as
+     *        a STARTTLS-style protocol would.
+     *
+     * @param[in,out] _plain  the plaintext connection.
+     * @return DIoError::none once the grant is written; protocol for anything
+     *         but the request; the error a read or write ended with.
+     */
     static
     net::DIoError::value
     asks_for_tls(
@@ -684,12 +814,14 @@ NS_INTERNAL
                               4u);
     }
 
-    /*
-    upgrade
-      The upgrader's thread: accepts a plaintext connection, grants its request
-    for TLS, runs TLS as a server over the same connection, and answers a short
-    message with "world".
-    */
+    /**
+     * @brief The upgrader's thread: accepts a plaintext connection, grants its
+     *        request for TLS, runs TLS as a server over the same connection,
+     *        and answers a short message with "world".
+     *
+     * @param[in,out] _upgrader  the upgrader, a DUpgrader.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     upgrade(
@@ -740,11 +872,13 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start_upgrader
-      Loads the certificate, binds to loopback, and starts the upgrader's
-    thread.
-    */
+    /**
+     * @brief Loads the certificate, binds to loopback, and starts the
+     *        upgrader's thread.
+     *
+     * @param[in,out] _server  the upgrader.
+     * @return true when its thread is running.
+     */
     static
     bool
     start_upgrader(
@@ -767,10 +901,11 @@ NS_INTERNAL
         return _server.running;
     }
 
-    /*
-    finish_upgrader
-      Waits for the upgrader's thread, if it ran.
-    */
+    /**
+     * @brief Waits for the upgrader's thread, if it ran.
+     *
+     * @param[in,out] _server  the upgrader.
+     */
     static
     void
     finish_upgrader(

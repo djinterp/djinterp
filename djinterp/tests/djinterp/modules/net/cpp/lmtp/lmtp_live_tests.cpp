@@ -48,11 +48,13 @@ namespace lmtp = ::djinterp::net::lmtp;
 
 NS_INTERNAL
 
-    /*
-    setting
-      An environment variable's value, or empty, through dstdlib.h's
-    d_getenv_dup, the same on every platform.
-    */
+    /**
+     * @brief An environment variable's value, or empty, through dstdlib.h's
+     *        d_getenv_dup, the same on every platform.
+     *
+     * @param[in] _name  the variable's name.
+     * @return the value; empty when it is unset.
+     */
     static
     std::string
     setting(

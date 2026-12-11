@@ -30,11 +30,14 @@ namespace net = ::djinterp::net;
 
 NS_INTERNAL
 
-    /*
-    bytes_of
-      A vector's first byte, or null when it has none; C++98's std::vector has
-    no data().
-    */
+    /**
+     * @brief A vector's first byte, or null when it has none;
+     *
+     * @param[in,out] _bytes  the vector.
+     * @return its first byte; NULL when it is empty.
+     *
+     * C++98's std::vector has no data().
+     */
     inline
     net::DByte*
     bytes_of(
@@ -45,10 +48,12 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    /*
-    bytes_of
-      A const vector's first byte, or null when it has none.
-    */
+    /**
+     * @brief A const vector's first byte, or null when it has none.
+     *
+     * @param[in] _bytes  the vector.
+     * @return its first byte; NULL when it is empty.
+     */
     inline
     const net::DByte*
     bytes_of(
@@ -59,10 +64,13 @@ NS_INTERNAL
                                 : &_bytes[0];
     }
 
-    /*
-    pattern
-      `_size` bytes of d_tests_net_pattern's sequence.
-    */
+    /**
+     * @brief `_size` bytes of d_tests_net_pattern's sequence.
+     *
+     * @param[in] _size  how many bytes.
+     * @param[in] _seed  the sequence's seed.
+     * @return the bytes.
+     */
     static
     std::vector<net::DByte>
     pattern(
@@ -79,11 +87,13 @@ NS_INTERNAL
         return data;
     }
 
-    /*
-    c_frames
-      The bytes net.h's writer produces for `_payload` followed by "hi", written
-    through the scripted C connection.
-    */
+    /**
+     * @brief The bytes net.h's writer produces for `_payload` followed by "hi",
+     *        written through the scripted C connection.
+     *
+     * @param[in] _payload  the payload.
+     * @return the bytes.
+     */
     static
     std::vector<net::DByte>
     c_frames(
@@ -119,6 +129,13 @@ NS_INTERNAL
     class DMemoryConnection : public net::DConnection
     {
     public:
+        /**
+         * @brief Makes an open connection with nothing to read and nothing
+         *        written.
+         *
+         * @param[in] _limit  the most bytes a read or write moves at once; 0
+         *                    for no limit.
+         */
         explicit
         DMemoryConnection(
             std::size_t _limit
@@ -132,7 +149,11 @@ NS_INTERNAL
               m_open(true)
         {}
 
-        // feed - replaces the bytes reads deliver, from their start
+        /**
+         * @brief Replaces the bytes reads deliver, from their start.
+         *
+         * @param[in] _input  the bytes.
+         */
         void feed(
             const std::vector<net::DByte>& _input
         )
@@ -143,6 +164,14 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Reads the next bytes fed, up to the limit.
+         *
+         * @param[out] _buffer  receives the bytes.
+         * @param[in]  _size    the buffer's size, in bytes.
+         * @return the bytes read; none at the end of the input; none, with
+         *         DIoError::closed, once closed.
+         */
         net::DIoResult read(
             void*       _buffer,
             std::size_t _size
@@ -172,6 +201,13 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Appends to what was written, up to the limit.
+         *
+         * @param[in] _data  the bytes.
+         * @param[in] _size  how many.
+         * @return the bytes taken; none, with DIoError::closed, once closed.
+         */
         net::DIoResult write(
             const void* _data,
             std::size_t _size
@@ -196,11 +232,19 @@ NS_INTERNAL
                                   net::DIoError::none);
         }
 
+        /**
+         * @brief Whether the connection is open.
+         *
+         * @return true until it is closed.
+         */
         bool is_open() const D_OVERRIDE
         {
             return m_open;
         }
 
+        /**
+         * @brief Closes the connection.
+         */
         void close() D_OVERRIDE
         {
             m_open = false;
@@ -208,6 +252,12 @@ NS_INTERNAL
             return;
         }
 
+        /**
+         * @brief Counts a shutdown.
+         *
+         * @param[in] _mode  the mode; unused.
+         * @return DIoError::none.
+         */
         net::DIoError::value shutdown(
             net::DShutdownMode::value _mode
         ) D_OVERRIDE
@@ -218,6 +268,11 @@ NS_INTERNAL
             return net::DIoError::none;
         }
 
+        /**
+         * @brief The peer, which it knows.
+         *
+         * @return 198.51.100.7:443, over TCP.
+         */
         net::DEndpoint remote_endpoint() const D_OVERRIDE
         {
             return net::DEndpoint("198.51.100.7",
@@ -229,7 +284,13 @@ NS_INTERNAL
         std::size_t             shutdowns;  // shutdown calls
 
     private:
-        // m_cut - a request cut to what is available and to the limit
+        /**
+         * @brief A request cut to what is available and to the limit.
+         *
+         * @param[in] _wanted     how many bytes were asked for.
+         * @param[in] _available  how many are available.
+         * @return the smaller of the two, and of the limit when there is one.
+         */
         std::size_t m_cut(
             std::size_t _wanted,
             std::size_t _available

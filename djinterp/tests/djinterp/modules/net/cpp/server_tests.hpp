@@ -36,6 +36,13 @@ tests_server_concurrency();
 bool
 tests_server_https();
 #endif  // D_INTERNAL_NET_HAS_INT64
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_server_spec();
 

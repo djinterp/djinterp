@@ -58,6 +58,13 @@ NS_INTERNAL
     // with the method in a field, anything else is not found.
     struct DSite
     {
+        /**
+         * @brief Answers a request: /hello says hello, /echo sends the body
+         *        back with the method in a field, anything else is not found.
+         *
+         * @param[in] _request  the request.
+         * @return the response: 200 for the two paths it knows, 404 otherwise.
+         */
         net::DResponse operator()(
             const net::DRequest& _request
         ) const
@@ -91,6 +98,9 @@ NS_INTERNAL
     //   struct: a server, its run()'s thread, and what run() returned.
     struct DRunning
     {
+        /**
+         * @brief Makes a server that has not run.
+         */
         DRunning()
             : host(),
               outcome(net::DIoError::unknown),
@@ -104,10 +114,12 @@ NS_INTERNAL
         bool                 started;
     };
 
-    /*
-    run_main
-      The server's thread.
-    */
+    /**
+     * @brief The server's thread.
+     *
+     * @param[in,out] _running  the running server, a DRunning.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     run_main(
@@ -121,11 +133,13 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    start
-      Runs a server on loopback, with small caps on a request's head and body,
-    on a thread of its own; says whether it started.
-    */
+    /**
+     * @brief Runs a server on loopback, with small caps on a request's head and
+     *        body, on a thread of its own; says whether it started.
+     *
+     * @param[in,out] _live  the running server.
+     * @return true when it started.
+     */
     static
     bool
     start(
@@ -145,10 +159,11 @@ NS_INTERNAL
         return _live.started;
     }
 
-    /*
-    finish
-      Stops the server, and joins its thread when start ran one.
-    */
+    /**
+     * @brief Stops the server, and joins its thread when start ran one.
+     *
+     * @param[in,out] _live  the running server.
+     */
     static
     void
     finish(
@@ -167,10 +182,13 @@ NS_INTERNAL
         return;
     }
 
-    /*
-    dial
-      A TCP connection to the server.
-    */
+    /**
+     * @brief A TCP connection to the server.
+     *
+     * @param[in,out] _live  the running server.
+     * @param[out]    _out   receives the connection.
+     * @return true when it connected.
+     */
     static
     bool
     dial(
@@ -189,6 +207,9 @@ NS_INTERNAL
     // body by its Content-Length.
     struct DReply
     {
+        /**
+         * @brief Makes an empty reply: no status, head or body.
+         */
         DReply()
             : status(),
               head(),
@@ -202,10 +223,13 @@ NS_INTERNAL
         bool        complete;
     };
 
-    /*
-    field
-      A field's value in a response head, "" when absent.
-    */
+    /**
+     * @brief A field's value in a response head, "" when absent.
+     *
+     * @param[in] _reply  the reply.
+     * @param[in] _name   the field's name.
+     * @return the value; "" when the field is absent.
+     */
     static
     std::string
     field(
@@ -229,11 +253,18 @@ NS_INTERNAL
                                                    from) - from);
     }
 
-    /*
-    receive
-      Reads one response off a connection; a HEAD's body is not read. `_held`
-    keeps bytes read past one response for the next.
-    */
+    /**
+     * @brief Reads one response off a connection; a HEAD's body is not read.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in,out] _held        bytes read past one response, kept for the
+     *                             next.
+     * @param[in]     _head        whether the request was HEAD, whose response
+     *                             has no body.
+     * @return the reply.
+     *
+     * `_held` keeps bytes read past one response for the next.
+     */
     static
     DReply
     receive(
@@ -304,10 +335,12 @@ NS_INTERNAL
         return got;
     }
 
-    /*
-    closed_after
-      Whether the server closes the connection next.
-    */
+    /**
+     * @brief Whether the server closes the connection next.
+     *
+     * @param[in,out] _connection  the connection.
+     * @return true when it does.
+     */
     static
     bool
     closed_after(
@@ -322,10 +355,13 @@ NS_INTERNAL
                  (r.count == 0u) );
     }
 
-    /*
-    ask
-      Sends a request's text.
-    */
+    /**
+     * @brief Sends a request's text.
+     *
+     * @param[in,out] _connection  the connection.
+     * @param[in]     _text        the request's text.
+     * @return true when all of it was written.
+     */
     static
     bool
     ask(
@@ -343,6 +379,9 @@ NS_INTERNAL
     // what run() returned.
     struct DSecure
     {
+        /**
+         * @brief Makes an https server that has not run.
+         */
         DSecure()
             : host(),
               outcome(net::DIoError::unknown),
@@ -356,10 +395,12 @@ NS_INTERNAL
         bool                                started;
     };
 
-    /*
-    secure_main
-      The https server's thread.
-    */
+    /**
+     * @brief The https server's thread.
+     *
+     * @param[in,out] _secure  the https server, a DSecure.
+     * @return D_THREAD_SUCCESS.
+     */
     static
     dj_thread_result_t
     secure_main(
@@ -373,10 +414,13 @@ NS_INTERNAL
         return D_THREAD_SUCCESS;
     }
 
-    /*
-    pem_file
-      Writes PEM text to a new file; whether it all went.
-    */
+    /**
+     * @brief Writes PEM text to a new file; whether it all went.
+     *
+     * @param[in] _path  the path.
+     * @param[in] _text  the PEM text.
+     * @return true when all of it was written.
+     */
     static
     bool
     pem_file(

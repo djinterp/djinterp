@@ -62,10 +62,19 @@ tests_smtp_tls_paths();
 bool
 tests_smtp_moves();
 #endif  // D_MOVE_ENABLED
+
+/**
+ * @brief The suite's module, as DTest's C face runs it: every test of the
+ *        suite, in its blocks.
+ *
+ * @return the module; static, never NULL.
+ */
 const struct dj_test_module_spec*
 tests_smtp_spec();
 
-// the run's certificates removed, once DTest has run every test
+/**
+ * @brief Removes the run's certificates, once DTest has run every test.
+ */
 void
 tests_smtp_finish();
 
