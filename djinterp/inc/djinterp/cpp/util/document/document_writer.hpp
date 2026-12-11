@@ -1,44 +1,61 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                    document_writer.hpp
 *
-*   Builds a document tree incrementally through stable, position-holding
-* cursors. The tree is stored in a flat, append-only arena
-* (`std::vector<DDocNode>`); a cursor is `{arena, dj_index}` - a comonadic
-* focus into that arena. Because the arena only ever grows, an index never
-* invalidates: appending elsewhere may reallocate the vector's memory, but
-* a node at index `i` is still at index `i`, so a cursor stays anchored to
-* its node for the writer's whole life. That is what lets several cursors
-* be held at once and written to in any interleaving - the canonical
-* "X inline AND in a List-of-X section" case.
+* Builds a document tree incrementally through stable, position-holding cursors.
+*   The tree is stored in a flat, append-only arena (`std::vector<DDocNode>`); a
+* cursor is `{arena, dj_index}` - a comonadic focus into that arena. Because the
+* arena only ever grows, an index never invalidates: appending elsewhere may
+* reallocate the vector's memory, but a node at index `i` is still at index `i`,
+* so a cursor stays anchored to its node for the writer's whole life. That is
+* what lets several cursors be held at once and written to in any interleaving -
+* the canonical "X inline and in a List-of-X section" case.
 *
-*   DOCUMENT ORDER vs WRITE ORDER:
-*   A node's place in the output is fixed by the TREE, not by when it was
-* written. Build the skeleton once, capture a cursor per region, then
-* stream into each region in whatever order data arrives; the single
-* serialisation fold (`DDocumentPrinter` over `document()`) emits each
+*   Document order vs write order. A node's place in the output is fixed by the
+* tree, not by when it was written. Build the skeleton once, capture a cursor
+* per region, then stream into each region in whatever order data arrives; the
+* single serialisation fold (`DDocumentPrinter` over `document()`) emits each
 * region in its structural slot. Write order and document order are fully
 * decoupled.
 *
-*   PROTOCOL BRIDGE:
-*   `document()` returns a `DDocView` - a lightweight, read-only view over
-* the arena that satisfies the XML node protocol (name / kind / text /
-* attributes / children). So the generic `DDocumentPrinter` (and any
-* protocol-generic consumer) serialises an arena-built document through the
-* exact same code path as a pugixml or libxml++ document. The writer OWNS
+*   Protocol bridge. `document()` returns a `DDocView` - a lightweight,
+* read-only view over the arena that satisfies the XML node protocol (name /
+* kind / text / attributes / children). So the generic `DDocumentPrinter` (and
+* any protocol-generic consumer) serialises an arena-built document through the
+* exact same code path as a pugixml or libxml++ document. The writer owns
 * building; the node protocol is the meeting point with reading/printing.
 *
-*   This header depends only on `xml.hpp` (for `DXmlString` /
-* `DXmlNodeKind`); it does NOT depend on the printer - serialisation is a
-* separate concern applied to `document()`.
+*   This header depends only on `xml.hpp` (for `DXmlString` / `DXmlNodeKind`);
+* it does not depend on the printer - serialisation is a separate concern
+* applied to `document()`.
 *
-*   Requires C++17 (fold expressions in the fan-out helpers); self-
-* suppresses below it.
+*   Requires C++17 (fold expressions in the fan-out helpers); self-suppresses
+* below it.
+*
+* HOW TO USE
+* ----------
+*   Make a root, keep a cursor per region, and write into them in any order:
+*
+*     DDocumentWriter w;
+*     DCursor         body = w.root("report");
+*     DCursor         list = body.append_child("items");
+*
+*     body.append_child("title").text("Nightly");
+*     list.append_child("item").text("first");
+*     std::string xml = node_to_string(w.document());
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_writer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
@@ -46,43 +63,34 @@ TABLE OF CONTENTS
 =================
 1.  ARENA NODE
     ----------
-    a. DDocAttribute, DDocNode, DDocArena
-    b. k_none
 2.  NODE VIEW (protocol bridge)
     ---------------------------
-    a. DAttributeView / DAttributeRange
-    b. DChildRange
-    c.    DDocView
 3.  CURSOR
     ------
-    a. cursor
 4.  DOCUMENT WRITER
     ---------------
-    a. DDocumentWriter
 5.  FAN-OUT HELPERS
     ---------------
-    a. to_head
-    b. broadcast
 */
 
-#ifndef DJINTERP_UTIL_DOCUMENT_DOCUMENT_WRITER_HPP
-#define DJINTERP_UTIL_DOCUMENT_DOCUMENT_WRITER_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_WRITER_HPP
+#define DJINTERP_UTIL_DOCUMENT_WRITER_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <memory>   // std::unique_ptr
+#include <utility>  // std::pair
+#include <vector>   // std::vector
 // djinterp
-#include "../../djinterp.hpp"
-#include "../../text/xml/xml.hpp"          // DXmlString, DXmlNodeKind
+#include "../../djinterp.hpp"      // framework root
+#include "../../text/xml/xml.hpp"  // DXmlString, DXmlNodeKind
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -139,18 +147,37 @@ using DDocArena = std::vector<DDocNode>;
 class DAttributeView
 {
 public:
-    explicit DAttributeView(
+    /**
+     * @brief Constructs a view of one attribute.
+     *
+     * @param[in] _attribute  the attribute, a name and value pair; must outlive
+     *                        the view.
+     */
+    explicit
+    DAttributeView(
         const DDocAttribute* _attribute
     )
         : m_attribute(_attribute)
     {}
 
-    D_NODISCARD const DXmlString& name() const
+    /**
+     * @brief Gives the attribute's name.
+     *
+     * @return the name.
+     */
+    D_NODISCARD
+    const DXmlString& name() const
     {
         return m_attribute->first;
     }
 
-    D_NODISCARD const DXmlString& value() const
+    /**
+     * @brief Gives the attribute's value.
+     *
+     * @return the value.
+     */
+    D_NODISCARD
+    const DXmlString& value() const
     {
         return m_attribute->second;
     }
@@ -164,15 +191,29 @@ private:
 class DAttributeRange
 {
 public:
-    explicit DAttributeRange(
+    /**
+     * @brief Constructs a range over a node's attributes.
+     *
+     * @param[in] _attributes  the attributes; must outlive the range.
+     */
+    explicit
+    DAttributeRange(
         const std::vector<DDocAttribute>* _attributes
     )
         : m_attributes(_attributes)
     {}
 
+    // iterator
+    //   class: walks the range's attributes in order.
     class iterator
     {
     public:
+        /**
+         * @brief Constructs an iterator at one attribute.
+         *
+         * @param[in] _attributes  the attributes.
+         * @param[in] _index       the attribute's index.
+         */
         iterator(
             const std::vector<DDocAttribute>* _attributes,
             std::size_t                       _index
@@ -181,18 +222,37 @@ public:
             , m_index(_index)
         {}
 
-        D_NODISCARD DAttributeView operator*() const
+        /**
+         * @brief Gives a view of the attribute the iterator is at.
+         *
+         * @return the view.
+         */
+        D_NODISCARD
+        DAttributeView operator*() const
         {
             return DAttributeView(&(*m_attributes)[m_index]);
         }
 
+        /**
+         * @brief Moves to the next attribute.
+         *
+         * @return this iterator.
+         */
         iterator& operator++()
         {
             ++m_index;
+
             return *this;
         }
 
-        D_NODISCARD bool operator!=(
+        /**
+         * @brief Compares two iterators' positions.
+         *
+         * @param[in] _other  the other iterator, over the same attributes.
+         * @return true if they are at different attributes.
+         */
+        D_NODISCARD
+        bool operator!=(
             const iterator& _other
         ) const
         {
@@ -204,14 +264,28 @@ public:
         std::size_t                       m_index;
     };
 
-    D_NODISCARD iterator begin() const
+    /**
+     * @brief Gives an iterator at the first attribute.
+     *
+     * @return the iterator.
+     */
+    D_NODISCARD
+    iterator begin() const
     {
-        return iterator(m_attributes, 0);
+        return iterator(m_attributes,
+                        0);
     }
 
-    D_NODISCARD iterator end() const
+    /**
+     * @brief Gives an iterator one past the last attribute.
+     *
+     * @return the iterator.
+     */
+    D_NODISCARD
+    iterator end() const
     {
-        return iterator(m_attributes, m_attributes->size());
+        return iterator(m_attributes,
+                        m_attributes->size());
     }
 
 private:
@@ -228,34 +302,70 @@ class DDocView;
 class DChildRange
 {
 public:
+    /**
+     * @brief Constructs a range over a node's children, through their sibling
+     *        chain.
+     *
+     * @param[in] _arena  the arena the nodes live in.
+     * @param[in] _first  the first child's index, or the chain's end where
+     *                    there is none.
+     */
     DChildRange(
         const DDocArena* _arena,
-        dj_index          _first
+        dj_index         _first
     )
         : m_arena(_arena)
         , m_first(_first)
     {}
 
+    // iterator
+    //   class: walks the range's children in order.
     class iterator
     {
     public:
+        /**
+         * @brief Constructs an iterator at one child.
+         *
+         * @param[in] _arena  the arena the nodes live in.
+         * @param[in] _node   the child's index.
+         */
         iterator(
             const DDocArena* _arena,
-            dj_index          _node
+            dj_index         _node
         )
             : m_arena(_arena)
             , m_node(_node)
         {}
 
-        D_NODISCARD DDocView operator*() const;                  // completed after DDocView
+        /**
+         * @brief Gives a view of the child the iterator is at; defined once
+         *        DDocView is complete.
+         *
+         * @return the view.
+         */
+        D_NODISCARD
+        DDocView operator*() const;                  // completed after DDocView
 
+        /**
+         * @brief Moves to the next sibling.
+         *
+         * @return this iterator.
+         */
         iterator& operator++()
         {
             m_node = (*m_arena)[static_cast<std::size_t>(m_node)].next_sibling;
+
             return *this;
         }
 
-        D_NODISCARD bool operator!=(
+        /**
+         * @brief Compares two iterators' positions.
+         *
+         * @param[in] _other  the other iterator, over the same arena.
+         * @return true if they are at different nodes.
+         */
+        D_NODISCARD
+        bool operator!=(
             const iterator& _other
         ) const
         {
@@ -264,22 +374,36 @@ public:
 
     private:
         const DDocArena* m_arena;
-        dj_index          m_node;
+        dj_index         m_node;
     };
 
-    D_NODISCARD iterator begin() const
+    /**
+     * @brief Gives an iterator at the first child.
+     *
+     * @return the iterator.
+     */
+    D_NODISCARD
+    iterator begin() const
     {
-        return iterator(m_arena, m_first);
+        return iterator(m_arena,
+                        m_first);
     }
 
-    D_NODISCARD iterator end() const
+    /**
+     * @brief Gives an iterator one past the last child.
+     *
+     * @return the iterator.
+     */
+    D_NODISCARD
+    iterator end() const
     {
-        return iterator(m_arena, k_none);
+        return iterator(m_arena,
+                        k_none);
     }
 
 private:
     const DDocArena* m_arena;
-    dj_index          m_first;
+    dj_index         m_first;
 };
 
 // DDocView
@@ -289,54 +413,102 @@ private:
 class DDocView
 {
 public:
+    /**
+     * @brief Constructs a read-only view of one node.
+     *
+     * @param[in] _arena  the arena the node lives in; must outlive the view.
+     * @param[in] _node   the node's index.
+     */
     DDocView(
         const DDocArena* _arena,
-        dj_index          _node
+        dj_index         _node
     )
         : m_arena(_arena)
         , m_node(_node)
     {}
 
-    D_NODISCARD const DXmlString& name() const
+    /**
+     * @brief Gives the node's name.
+     *
+     * @return the name.
+     */
+    D_NODISCARD
+    const DXmlString& name() const
     {
         return m_at().name;
     }
 
-    D_NODISCARD const DXmlString& text() const
+    /**
+     * @brief Gives the node's text content.
+     *
+     * @return the text.
+     */
+    D_NODISCARD
+    const DXmlString& text() const
     {
         return m_at().text;
     }
 
-    D_NODISCARD DXmlNodeKind kind() const
+    /**
+     * @brief Gives the node's kind.
+     *
+     * @return the kind.
+     */
+    D_NODISCARD
+    DXmlNodeKind kind() const
     {
         return m_at().kind;
     }
 
-    D_NODISCARD DAttributeRange attributes() const
+    /**
+     * @brief Gives the node's attributes, in the order they were added.
+     *
+     * @return a range over them.
+     */
+    D_NODISCARD
+    DAttributeRange attributes() const
     {
         return DAttributeRange(&m_at().attributes);
     }
 
-    D_NODISCARD DChildRange children() const
+    /**
+     * @brief Gives the node's children, in order.
+     *
+     * @return a range over them.
+     */
+    D_NODISCARD
+    DChildRange children() const
     {
-        return DChildRange(m_arena, m_at().first_child);
+        return DChildRange(m_arena,
+                           m_at().first_child);
     }
 
 private:
+    /**
+     * @brief Gives the node viewed.
+     *
+     * @return the node.
+     */
     const DDocNode& m_at() const
     {
         return (*m_arena)[static_cast<std::size_t>(m_node)];
     }
 
     const DDocArena* m_arena;
-    dj_index          m_node;
+    dj_index         m_node;
 };
 
-// DChildRange::iterator::operator* - now that DDocView is complete.
+/**
+ * @brief Gives a view of the child the iterator is at; defined here, now that
+ *        DDocView is complete.
+ *
+ * @return the view.
+ */
 inline
 DDocView DChildRange::iterator::operator*() const
 {
-    return DDocView(m_arena, m_node);
+    return DDocView(m_arena,
+                    m_node);
 }
 
 
@@ -359,46 +531,77 @@ DDocView DChildRange::iterator::operator*() const
 class DCursor
 {
 public:
+    /**
+     * @brief Constructs a cursor at one node.
+     *
+     * @param[in,out] _arena  the arena the node lives in; must outlive the
+     *                        cursor.
+     * @param[in]     _node   the node's index.
+     */
     DCursor(
         DDocArena* _arena,
-        dj_index    _node
+        dj_index   _node
     )
         : m_arena(_arena)
         , m_node(_node)
     {}
 
-    // append_child - add a child element; return this focus (sibling chain).
+    /**
+     * @brief Adds a child element to the focus, as its last child.
+     *
+     * @param[in] _name  the child's name.
+     * @return this cursor, still at the focus, so siblings chain.
+     */
     DCursor& append_child(
         DXmlString _name
     )
     {
         const dj_index _child =
-            m_add(static_cast<DXmlString&&>(_name), m_node);
-        m_link_child(m_node, _child);
+            m_add(static_cast<DXmlString&&>(_name),
+                  m_node);
+        m_link_child(m_node,
+                     _child);
 
         return *this;
     }
 
-    // open_child - add a child element; return the child's cursor (descend).
-    D_NODISCARD DCursor open_child(
+    /**
+     * @brief Adds a child element to the focus, as its last child, to descend
+     *        into.
+     *
+     * @param[in] _name  the child's name.
+     * @return a cursor at the child.
+     */
+    D_NODISCARD
+    DCursor open_child(
         DXmlString _name
     )
     {
         const dj_index _child =
-            m_add(static_cast<DXmlString&&>(_name), m_node);
-        m_link_child(m_node, _child);
+            m_add(static_cast<DXmlString&&>(_name),
+                  m_node);
+        m_link_child(m_node,
+                     _child);
 
-        return DCursor(m_arena, _child);
+        return DCursor(m_arena,
+                       _child);
     }
 
-    // append - add a sibling immediately after the focus; return its cursor.
-    D_NODISCARD DCursor append(
+    /**
+     * @brief Adds a sibling element right after the focus.
+     *
+     * @param[in] _name  the sibling's name.
+     * @return a cursor at the sibling.
+     */
+    D_NODISCARD
+    DCursor append(
         DXmlString _name
     )
     {
         const dj_index _parent = m_at(m_node).parent;
         const dj_index _sibling =
-            m_add(static_cast<DXmlString&&>(_name), _parent);
+            m_add(static_cast<DXmlString&&>(_name),
+                  _parent);
 
         // splice _sibling in after m_node (references taken AFTER m_add, which
         // may have reallocated the arena).
@@ -414,52 +617,88 @@ public:
             }
         }
 
-        return DCursor(m_arena, _sibling);
+        return DCursor(m_arena,
+                       _sibling);
     }
 
-    // text - set the focus's text content; return the focus.
+    /**
+     * @brief Sets the focus's text content.
+     *
+     * @param[in] _text  the text.
+     * @return this cursor, at the focus.
+     */
     DCursor& text(
         DXmlString _text
     )
     {
         m_at(m_node).text = static_cast<DXmlString&&>(_text);
+
         return *this;
     }
 
-    // attr - append an attribute to the focus; return the focus.
+    /**
+     * @brief Appends an attribute to the focus.
+     *
+     * @param[in] _name   the attribute's name.
+     * @param[in] _value  its value.
+     * @return this cursor, at the focus.
+     */
     DCursor& attr(
         DXmlString _name,
         DXmlString _value
     )
     {
-        m_at(m_node).attributes.emplace_back(
-            static_cast<DXmlString&&>(_name),
-            static_cast<DXmlString&&>(_value));
+        m_at(m_node).attributes.emplace_back(static_cast<DXmlString&&>(_name),
+                                             static_cast<DXmlString&&>(_value));
+
         return *this;
     }
 
-    // kind - set the focus's node kind; return the focus.
+    /**
+     * @brief Sets the focus's node kind.
+     *
+     * @param[in] _kind  the kind.
+     * @return this cursor, at the focus.
+     */
     DCursor& kind(
         DXmlNodeKind _kind
     )
     {
         m_at(m_node).kind = _kind;
+
         return *this;
     }
 
-    // view - a read-only protocol view of the focused node.
-    D_NODISCARD DDocView view() const
+    /**
+     * @brief Gives a read-only view of the focus.
+     *
+     * @return the view.
+     */
+    D_NODISCARD
+    DDocView view() const
     {
-        return DDocView(m_arena, m_node);
+        return DDocView(m_arena,
+                        m_node);
     }
 
-    // index - the focus's arena index (its stable identity).
-    D_NODISCARD dj_index index() const
+    /**
+     * @brief Gives the focus's index in the arena, its stable identity.
+     *
+     * @return the index.
+     */
+    D_NODISCARD
+    dj_index index() const
     {
         return m_node;
     }
 
 private:
+    /**
+     * @brief Gives a node of the arena.
+     *
+     * @param[in] _node  the node's index.
+     * @return the node.
+     */
     DDocNode& m_at(
         dj_index _node
     )
@@ -467,11 +706,19 @@ private:
         return (*m_arena)[static_cast<std::size_t>(_node)];
     }
 
-    // m_add - append a fresh element node; return its index. May reallocate
-    // the arena, so callers must re-fetch any references afterwards.
+    /**
+     * @brief Appends a fresh element node to the arena.
+     *
+     * @note It may reallocate the arena, so a caller fetches any reference
+     *       again after it.
+     *
+     * @param[in] _name    the element's name.
+     * @param[in] _parent  its parent's index.
+     * @return the new node's index.
+     */
     dj_index m_add(
-        DXmlString   _name,
-        dj_index     _parent
+        DXmlString _name,
+        dj_index   _parent
     )
     {
         const dj_index _index = static_cast<dj_index>(m_arena->size());
@@ -483,7 +730,12 @@ private:
         return _index;
     }
 
-    // m_link_child - attach `_child` as the last child of `_parent`, O(1).
+    /**
+     * @brief Attaches a node as the last child of another, in constant time.
+     *
+     * @param[in] _parent  the parent's index.
+     * @param[in] _child   the child's index.
+     */
     void m_link_child(
         dj_index _parent,
         dj_index _child
@@ -505,7 +757,7 @@ private:
     }
 
     DDocArena* m_arena;
-    dj_index    m_node;
+    dj_index   m_node;
 };
 
 
@@ -523,12 +775,19 @@ private:
 class DDocumentWriter
 {
 public:
+    /**
+     * @brief Constructs a writer with an empty arena.
+     */
     DDocumentWriter()
         : m_arena(new DDocArena())
     {}
 
-    // root - create the root element and return a cursor at it. Call once,
-    // before any other building.
+    /**
+     * @brief Creates the root element; called once, before any other building.
+     *
+     * @param[in] _name  the root's name.
+     * @return a cursor at the root.
+     */
     DCursor root(
         DXmlString _name
     )
@@ -539,31 +798,56 @@ public:
         _node.name   = static_cast<DXmlString&&>(_name);
         _node.parent = k_none;
 
-        return DCursor(m_arena.get(), _index);
+        return DCursor(m_arena.get(),
+                       _index);
     }
 
-    // document - a read-only protocol view of the root node, for printing.
-    D_NODISCARD DDocView document() const
+    /**
+     * @brief Gives a read-only view of the root, for printing.
+     *
+     * @return the view.
+     */
+    D_NODISCARD
+    DDocView document() const
     {
-        return DDocView(m_arena.get(), 0);
+        return DDocView(m_arena.get(),
+                        0);
     }
 
-    // at - a cursor at an arbitrary stable index (e.g. one saved earlier).
-    D_NODISCARD DCursor at(
+    /**
+     * @brief Gives a cursor at a node by its stable index, such as one saved
+     *        earlier.
+     *
+     * @param[in] _index  the node's index.
+     * @return the cursor.
+     */
+    D_NODISCARD
+    DCursor at(
         dj_index _index
     )
     {
-        return DCursor(m_arena.get(), _index);
+        return DCursor(m_arena.get(),
+                       _index);
     }
 
-    // node_count - number of nodes built so far.
-    D_NODISCARD std::size_t node_count() const
+    /**
+     * @brief Counts the nodes built so far.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    std::size_t node_count() const
     {
         return m_arena->size();
     }
 
-    // arena - the underlying store (advanced/interop use).
-    D_NODISCARD const DDocArena& arena() const
+    /**
+     * @brief Gives the underlying store, for advanced use and interop.
+     *
+     * @return the arena.
+     */
+    D_NODISCARD
+    const DDocArena& arena() const
     {
         return *m_arena;
     }
@@ -577,17 +861,27 @@ private:
 // 5.  FAN-OUT HELPERS
 //==============================================================================
 
-// to_head
-//   function: adapt a cursor + a renderer into an event consumer. Each call
-// appends `render(event)` as the text of a fresh `element` child under the
-// head - turning a positional cursor into a `void(const Event&)` sink. The
-// head is captured by value (it is a cheap, stable handle) and keeps
-// appending under the same node.
+/**
+ * @brief Adapts a cursor and a renderer into an event consumer: each call
+ *        appends render(event) as the text of a fresh child element under the
+ *        head.
+ *
+ * @note The head is captured by value, a cheap and stable handle, and keeps
+ *       appending under the same node.
+ *
+ * @tparam    Render    a callable from an event to text.
+ * @param[in] _head     the cursor the children go under.
+ * @param[in] _element  each child's element name.
+ * @param[in] _render   the renderer.
+ * @return a sink, void(const Event&).
+ */
 template<typename Render>
-D_NODISCARD auto to_head(
-    DCursor      _head,
-    DXmlString   _element,
-    Render       _render
+D_NODISCARD
+auto
+to_head(
+    DCursor    _head,
+    DXmlString _element,
+    Render     _render
 )
 {
     return [_head, _element, _render](const auto& _event) mutable
@@ -596,14 +890,18 @@ D_NODISCARD auto to_head(
     };
 }
 
-// broadcast
-//   function: fan one input out to several sinks (the `tee` pattern). Returns
-// a sink that invokes every `_sink(input)` in order - e.g. feed one event to
-// both an inline head and a List-of-X head. Equivalent in spirit to
-// `consumers::tee`; provided here so the document-building side is
-// self-contained.
+/**
+ * @brief Fans one input out to several sinks, the tee pattern; consumers::tee
+ *        in spirit, here so the document side stands alone.
+ *
+ * @tparam    Sinks   the sinks' types.
+ * @param[in] _sinks  the sinks.
+ * @return a sink that calls every one, in order, with each input.
+ */
 template<typename... Sinks>
-D_NODISCARD auto broadcast(
+D_NODISCARD
+auto
+broadcast(
     Sinks... _sinks
 )
 {
@@ -619,4 +917,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_DOCUMENT_WRITER_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_WRITER_HPP

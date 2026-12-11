@@ -1,51 +1,64 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                        layout_spec.hpp
 *
-*   The DECLARATIVE construction surface - a pure-data description of a document
+* The declarative construction surface - a pure-data description of a document
 * lowered to the term by a free function, the idiom the test framework's
-* DModuleSpec / DBlockSpec use.  A spec is a plain aggregate tree written with
-* nested braces; `to_layout` lowers it to a DLayoutDoc.  No fluent chaining, no
+* DModuleSpec / DBlockSpec use. A spec is a plain aggregate tree written with
+* nested braces; `to_layout` lowers it to a DLayoutDoc. No fluent chaining, no
 * interpretation - just data, so a document literal reads like an outline.
 *
-*   HETEROGENEOUS CHILDREN, ONE NODE.  A section's children are a mix of
-* content, sub-sections, tables, breaks - so the generic carrier is one
-* DSpecNode variant (leaf-or-branch), and a dialect's typed *_spec aggregates
-* convert INTO it.  That conversion is what lets a braced child list hold
-* different construct specs at once (each converts to DSpecNode), exactly as
-* DBlockSpec's list holds homogeneous entries - generalised to a document's
-* heterogeneity.  The typed specs live in the dialect (they name constructs);
-* only the variant and the lowering are generic and live here.
+*   Heterogeneous children, one node. A section's children are a mix of content,
+* sub-sections, tables, breaks - so the generic carrier is one DSpecNode variant
+* (leaf-or-branch), and a dialect's typed *_spec aggregates convert into it.
+* That conversion is what lets a braced child list hold different construct
+* specs at once (each converts to DSpecNode), exactly as DBlockSpec's list
+* holds homogeneous entries - generalised to a document's heterogeneity. The
+* typed specs live in the dialect (they name constructs); only the variant and
+* the lowering are generic and live here.
 *
-*   ONE TERM, STILL.  `to_layout` produces the SAME annotated term the
-* combinator and cursor surfaces produce; content leaves stay names resolved
-* later, params stay in the bag.
+*   One term, still. `to_layout` produces the same annotated term the combinator
+* and cursor surfaces produce; content leaves stay names resolved later, params
+* stay in the bag.
 *
-*   NOTE: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
+*   Note: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
 * to your build's -I roots if they differ.
+*
+* HOW TO USE
+* ----------
+*   Write a dialect's spec aggregates in braces and lower them with to_layout;
+* report_surfaces.hpp's DDocumentSpec is the worked example.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/layout/layout_spec.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_SPEC_HPP
-#define DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_SPEC_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_SPEC_HPP
+#define DJINTERP_UTIL_DOCUMENT_LAYOUT_SPEC_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"    // framework root
-#include "./layout.hpp"          // DLayoutDoc, apply_node, make_leaf_node
+#include "../../../djinterp.hpp"  // framework root
+#include "./layout.hpp"           // DLayoutDoc, apply_node, make_leaf_node
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -68,8 +81,9 @@ struct DSpecNode
     DDocAttributes             bag;       // params (branch) / hints (leaf)
     std::vector<DSpecNode>     children;  // branch: sub-structure
 
-    // DSpecNode (default)
-    //   an empty leaf - the aggregate default.
+    /**
+     * @brief Constructs an empty leaf, the aggregate's default.
+     */
     DSpecNode()
         : is_leaf (true),
           op      (),
@@ -78,11 +92,18 @@ struct DSpecNode
           children()
     {}
 
-    // branch
-    //   factory: an application spec - op _op over _children, params _bag.
-    D_NODISCARD static DSpecNode
-    branch(
-        const OpId&           _op,
+    /**
+     * @brief Makes an application spec.
+     *
+     * @param[in] _op        its operator.
+     * @param[in] _bag       its parameters.
+     * @param[in] _children  its children.
+     * @return the spec.
+     */
+    D_NODISCARD
+    static
+    DSpecNode branch(
+        const OpId&            _op,
         DDocAttributes         _bag,
         std::vector<DSpecNode> _children
     )
@@ -96,11 +117,17 @@ struct DSpecNode
         return _n;
     }
 
-    // leaf
-    //   factory: a content-leaf spec carrying _atom (and optional hints _bag).
-    D_NODISCARD static DSpecNode
-    leaf(
-        const Atom&   _atom,
+    /**
+     * @brief Makes a content-leaf spec.
+     *
+     * @param[in] _atom  its atom.
+     * @param[in] _bag   its hints.
+     * @return the spec.
+     */
+    D_NODISCARD
+    static
+    DSpecNode leaf(
+        const Atom&    _atom,
         DDocAttributes _bag = DDocAttributes()
     )
     {
@@ -113,22 +140,29 @@ struct DSpecNode
     }
 };
 
-// to_layout
-//   function: lower a spec tree to the annotated layout term.  A leaf becomes a
-// make_leaf_node; a branch becomes an apply_node over its lowered
-// children.  Plain structural recursion (specs are finite data), producing
-// the same term the other surfaces produce.
+/**
+ * @brief Lowers a spec tree to the annotated layout term, the same term the
+ *        other surfaces make: a leaf through make_leaf_node, a branch through
+ *        apply_node over its lowered children.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _spec  the spec tree, which is finite.
+ * @return the layout.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-DLayoutDoc<OpId, Atom> to_layout(
+DLayoutDoc<OpId, Atom>
+to_layout(
     const DSpecNode<OpId, Atom>& _spec
 )
 {
     // a content leaf
     if (_spec.is_leaf)
     {
-        return make_leaf_node<OpId, Atom>(_spec.bag, _spec.atom);
+        return make_leaf_node<OpId, Atom>(_spec.bag,
+                                          _spec.atom);
     }
 
     // a branch: lower each child, then apply
@@ -140,10 +174,10 @@ DLayoutDoc<OpId, Atom> to_layout(
         _children.push_back(to_layout(_spec.children[_i]));
     }
 
-    return apply_node<OpId, Atom>(
-        _spec.bag,
-        _spec.op,
-        static_cast<std::vector<DLayoutDoc<OpId, Atom> >&&>(_children));
+    return apply_node<OpId, Atom>(_spec.bag,
+                                  _spec.op,
+                                  static_cast<std::vector<DLayoutDoc<OpId,
+                                  Atom> >&&>(_children));
 }
 
 NS_END  // djinterp
@@ -152,4 +186,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_SPEC_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_SPEC_HPP

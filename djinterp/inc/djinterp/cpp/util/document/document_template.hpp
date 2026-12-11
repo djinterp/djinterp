@@ -1,82 +1,107 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                  document_template.hpp
 *
-*   The foundational TEMPLATING module: a declarative document skeleton with
-* named slots, bound to data at render time and emitted through any
-* DDocumentRenderer.
+* The foundational templating module: a declarative document skeleton with named
+* slots, bound to data at render time and emitted through any DDocumentRenderer.
 *
-*   WHY IT IS NOT A PDF MODULE.  The old pdf_template conflated four jobs:
-* flow layout, token substitution, a named style registry, and an element list.
+*   Why it is not a PDF module. The old DPdfTemplate conflated four jobs: flow
+* layout, token substitution, a named style registry, and an element list.
 * Layout now belongs to DPdfCanvas, which measures with real font metrics and
-* owns the cursor - so what remained in pdf_template was never PDF-specific at
-* all.  Substitution, styles-by-name and an element list are DOCUMENT concerns.
+* owns the cursor - so what remained in DPdfTemplate was never PDF-specific at
+* all. Substitution, styles-by-name and an element list are document concerns.
 * Lifting them here makes one template render as monospace, Markdown, XML, HTML
 * and PDF, and leaves exactly one layout engine in the PDF layer instead of two.
 *
-*   WHAT A TEMPLATE IS.  A sequence of ELEMENTS.  Every text field is a
+*   What a template is. A sequence of elements. Every text field is a
 * DTextTemplate, so `{title}` and `{run.total}` interpolate from a binding
-* environment at render time.  An element carries a STYLE NAME, which becomes a
-* `style` hint - so a dialect that has a style registry (PDF's canvas_style,
-* HTML's class) resolves it and one that does not simply drops it.  That is the
+* environment at render time. An element carries a style name, which becomes a
+* `style` hint - so a dialect that has a style registry (PDF's DCanvasStyle,
+* HTML's class) resolves it and one that does not simply drops it. That is the
 * whole of how one skeleton serves five dialects.
 *
-*   WHAT MAKES IT A TEMPLATE RATHER THAN A FORM: the REPEAT element.  It binds a
+*   What makes it a template rather than a form: the repeat element. It binds a
 * sequence by name and emits its children once per item, with each item's fields
 * scoped under the loop variable - so a table of N rows, a section per module,
 * or a card per test are all one declaration rather than a hand-written loop.
 * Without repetition a "template" is only a document with holes.
 *
-*   WHAT IT DOES NOT DO.  It does not lay out: no cursor, no pagination, no
-* measurement.  It emits semantic calls and the renderer decides realisation.
-* It does not own a style REGISTRY either - it names styles; the renderer binds
-* them.  Both were pdf_template's, and both were the reason it could serve only
+*   What it does not do. It does not lay out: no cursor, no pagination, no
+* measurement. It emits semantic calls and the renderer decides realisation. It
+* does not own a style registry either - it names styles; the renderer binds
+* them. Both were DPdfTemplate's, and both were the reason it could serve only
 * one back end.
 *
-*   PORTABILITY:
-*   C++11 baseline (DDocumentRenderer's floor).  The binding environment is a
-* std::function, matching the rest of the document stack.
+*   Portability. C++11 baseline (DDocumentRenderer's floor). The binding
+* environment is a std::function, matching the rest of the document stack.
+*
+* HOW TO USE
+* ----------
+*   Declare the elements, bind values in a context, and render through any
+* renderer:
+*
+*     DDocumentTemplate t;
+*
+*     t.add(tmpl_heading(1, "{report.title}"))
+*      .add(tmpl_paragraph("{report.summary}"));
+*     DTemplateContext ctx;
+*
+*     ctx.values = map_bindings({ { "report.title", "Nightly" },
+*                                 { "report.summary", "ok" } });
+*     DPlainDocumentRenderer out;
+*     render_template(t, ctx, out);
+*
+* OPTIONS
+* -------
+*   The bindings, sequences and slots of the context, at each render; the
+* renderer, which chooses the dialect.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.24
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  BINDINGS                    (DBindingEnv + map / chain helpers)
-    ---------------------------------------------------------------
-2.  DTemplateElement            (the element vocabulary)
-    ----------------------------------------------------
-3.  DDocumentTemplate           (the skeleton + its builders)
-    ---------------------------------------------------------
-4.  render_template             (bind + emit through a renderer)
-    ------------------------------------------------------------
+1.  BINDINGS
+    --------
+2.  ELEMENTS (DTemplateElement)
+    ---------------------------
+3.  THE TEMPLATE (DDocumentTemplate)
+    --------------------------------
+    1.  Builders - the declarative face
+4.  RENDERING (render_template)
+    ---------------------------
 */
 
-#ifndef DJINTERP_UTIL_DOCUMENT_DOCUMENT_TEMPLATE_HPP
-#define DJINTERP_UTIL_DOCUMENT_DOCUMENT_TEMPLATE_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATE_HPP
+#define DJINTERP_UTIL_DOCUMENT_TEMPLATE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <functional>
-#include <map>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <map>         // std::map
+#include <string>      // std::string
+#include <utility>     // std::move
+#include <vector>      // std::vector
 // djinterp
-#include "../../djinterp.hpp"                    // framework root
-#include "../../text/text_template.hpp"          // DTextTemplate (the token layer)
-#include "./templates/document_attributes.hpp"   // DDocAttributes, doc_attr_*
-#include "./templates/document_renderer.hpp"     // DDocumentRenderer
+#include "../../djinterp.hpp"  // framework root
+#include "../../text/text_template.hpp"  // DTextTemplate (the token layer)
+#include "./templates/document_attributes.hpp"  // DDocAttributes, doc_attr_*
+#include "./templates/document_renderer.hpp"  // DDocumentRenderer
 
 
 NS_DJINTERP
@@ -94,10 +119,17 @@ NS_DJINTERP
 // bound template renders rather than failing.
 using DBindingEnv = std::function<std::string(const std::string&)>;
 
-// map_bindings
-//   function: a DBindingEnv over a flat map - the simple case, and what a
-// caller reaches for when the data is already assembled.
-D_NODISCARD inline DBindingEnv map_bindings(
+/**
+ * @brief Makes a binding environment over a flat map: the simple case, for data
+ *        already assembled.
+ *
+ * @param[in] _values  the names and their values, taken over.
+ * @return the environment.
+ */
+D_NODISCARD
+inline
+DBindingEnv
+map_bindings(
     std::map<std::string, std::string> _values
 )
 {
@@ -119,12 +151,23 @@ D_NODISCARD inline DBindingEnv map_bindings(
         });
 }
 
-// scoped_bindings
-//   function: _inner shadowing _outer under the prefix _scope - the mechanism
-// a repeat block uses to expose an item's fields.  A lookup of
-// "<scope>.<field>" is answered by _inner with "<field>"; everything else falls
-// through to _outer.  Composable, so nested repeats nest their scopes.
-D_NODISCARD inline DBindingEnv scoped_bindings(
+/**
+ * @brief Makes an environment in which an inner one shadows an outer one under
+ *        a prefix: how a repeat block exposes an item's fields.
+ *
+ * @note A lookup of "<scope>.<field>" is answered by `_inner` with "<field>";
+ *       everything else falls through to `_outer`. Nested repeats nest their
+ *       scopes.
+ *
+ * @param[in] _scope  the prefix.
+ * @param[in] _inner  the item's environment.
+ * @param[in] _outer  the environment around it.
+ * @return the environment.
+ */
+D_NODISCARD
+inline
+DBindingEnv
+scoped_bindings(
     const std::string& _scope,
     DBindingEnv        _inner,
     DBindingEnv        _outer
@@ -137,7 +180,9 @@ D_NODISCARD inline DBindingEnv scoped_bindings(
         {
             // inside the scope: strip the prefix and ask the inner env
             if ( (_key.size() > _prefix.size()) &&
-                 (_key.compare(0, _prefix.size(), _prefix) == 0) )
+                 (_key.compare(0,
+                               _prefix.size(),
+                               _prefix) == 0) )
             {
                 return _inner ? _inner(_key.substr(_prefix.size()))
                               : std::string();
@@ -161,11 +206,20 @@ struct DSequenceEnv
     //   the bindings for item _i.  Called count() times, in order.
     std::function<DBindingEnv(std::size_t)> at;
 
+    /**
+     * @brief Constructs an empty sequence: no count, no items.
+     */
     DSequenceEnv()
         : count(),
           at()
     {}
 
+    /**
+     * @brief Constructs a sequence from its count and its items.
+     *
+     * @param[in] _count  how many items there are.
+     * @param[in] _at     each item's environment, by index.
+     */
     DSequenceEnv(
         std::function<std::size_t()>            _count,
         std::function<DBindingEnv(std::size_t)> _at
@@ -183,7 +237,7 @@ using DSequenceLookup = std::function<DSequenceEnv(const std::string&)>;
 
 
 //==============================================================================
-// 2.  DTemplateElement
+// 2.  ELEMENTS (DTemplateElement)
 //==============================================================================
 
 // DElementKind
@@ -205,11 +259,11 @@ enum class DElementKind
 };
 
 // DTemplateElement
-//   struct: one element of a skeleton.  `text` / `secondary` are
-// token-bearing sources (interpolated at render time); `style` names a style the
-// renderer may resolve; `children` nest; `sequence` names the sequence a repeat
-// or table iterates.  Fields not meaningful for a kind are simply unused -
-// which keeps one flat type rather than a variant hierarchy over ten shapes.
+//   struct: one element of a skeleton.  `text` / `secondary` are token-bearing
+// sources (interpolated at render time); `style` names a style the renderer may
+// resolve; `children` nest; `sequence` names the sequence a repeat or table
+// iterates.  Fields not meaningful for a kind are simply unused - which keeps
+// one flat type rather than a variant hierarchy over ten shapes.
 struct DTemplateElement
 {
     DElementKind             kind;
@@ -252,6 +306,9 @@ struct DTemplateElement
 
     std::vector<DTemplateElement> children;
 
+    /**
+     * @brief Constructs a level-1 paragraph element with nothing in it.
+     */
     DTemplateElement()
         : kind(DElementKind::paragraph),
           text(),
@@ -269,7 +326,7 @@ struct DTemplateElement
 
 
 //==============================================================================
-// 3.  DDocumentTemplate
+// 3.  THE TEMPLATE (DDocumentTemplate)
 //==============================================================================
 
 // DDocumentTemplate
@@ -281,13 +338,20 @@ class DDocumentTemplate
 public:
     using element_list = std::vector<DTemplateElement>;
 
+    /**
+     * @brief Constructs an empty template, with no elements and no frame hints.
+     */
     DDocumentTemplate()
         : m_elements(),
           m_frame()
     {}
 
-    // add
-    //   append one element.
+    /**
+     * @brief Appends one element.
+     *
+     * @param[in] _element  the element.
+     * @return this template, for chaining.
+     */
     DDocumentTemplate& add(
         const DTemplateElement& _element
     )
@@ -297,26 +361,50 @@ public:
         return (*this);
     }
 
-    // frame
-    //   the hints handed to begin_document - a title, a class, a page size
-    // name.  Token-bearing values are NOT interpolated here; the frame is
-    // structure.
-    D_NODISCARD DDocAttributes& frame() D_NOEXCEPT
+    /**
+     * @brief Gives the hints handed to begin_document: a title, a class, a page
+     *        size's name.
+     *
+     * @note A token in a frame value is not interpolated: the frame is
+     *       structure.
+     *
+     * @return the hints.
+     */
+    D_NODISCARD
+    DDocAttributes& frame() D_NOEXCEPT
     {
         return m_frame;
     }
 
-    D_NODISCARD const DDocAttributes& frame() const D_NOEXCEPT
+    /**
+     * @brief Gives the hints handed to begin_document, read-only.
+     *
+     * @return the hints.
+     */
+    D_NODISCARD
+    const DDocAttributes& frame() const D_NOEXCEPT
     {
         return m_frame;
     }
 
-    D_NODISCARD const element_list& elements() const D_NOEXCEPT
+    /**
+     * @brief Gives the template's elements, read-only.
+     *
+     * @return the elements, in order.
+     */
+    D_NODISCARD
+    const element_list& elements() const D_NOEXCEPT
     {
         return m_elements;
     }
 
-    D_NODISCARD element_list& elements() D_NOEXCEPT
+    /**
+     * @brief Gives the template's elements.
+     *
+     * @return the elements, in order.
+     */
+    D_NODISCARD
+    element_list& elements() D_NOEXCEPT
     {
         return m_elements;
     }
@@ -326,14 +414,24 @@ private:
     DDocAttributes m_frame;
 };
 
-// ---------------------------------------------------------------------------
-//  builders - the declarative face
-// ---------------------------------------------------------------------------
-
+// 3.1    Builders - the declarative face
+//------------------------------------------------------------------------------
 // tmpl_heading / tmpl_paragraph / tmpl_key_value / ...
 //   functions: one per element kind, so a skeleton reads as a declaration
 // rather than as struct assignment.  Every `_text` argument is token-bearing.
-D_NODISCARD inline DTemplateElement tmpl_heading(
+
+/**
+ * @brief Builds a heading element.
+ *
+ * @param[in] _level  the level, 1 for the outermost.
+ * @param[in] _text   the title; may carry tokens.
+ * @param[in] _style  the style's name; empty for none.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_heading(
     std::size_t        _level,
     const std::string& _text,
     const std::string& _style = std::string()
@@ -349,7 +447,17 @@ D_NODISCARD inline DTemplateElement tmpl_heading(
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_paragraph(
+/**
+ * @brief Builds a paragraph element.
+ *
+ * @param[in] _text   the text; may carry tokens.
+ * @param[in] _style  the style's name; empty for none.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_paragraph(
     const std::string& _text,
     const std::string& _style = std::string()
 )
@@ -363,7 +471,18 @@ D_NODISCARD inline DTemplateElement tmpl_paragraph(
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_key_value(
+/**
+ * @brief Builds a key-value element.
+ *
+ * @param[in] _key    the label; may carry tokens.
+ * @param[in] _value  the value; may carry tokens.
+ * @param[in] _style  the style's name; empty for none.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_key_value(
     const std::string& _key,
     const std::string& _value,
     const std::string& _style = std::string()
@@ -379,7 +498,15 @@ D_NODISCARD inline DTemplateElement tmpl_key_value(
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_rule()
+/**
+ * @brief Builds a rule element.
+ *
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_rule()
 {
     DTemplateElement _e;
 
@@ -388,7 +515,16 @@ D_NODISCARD inline DTemplateElement tmpl_rule()
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_space(
+/**
+ * @brief Builds a vertical space element.
+ *
+ * @param[in] _amount  how much, in points or the dialect's own unit.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_space(
     double _amount = 6.0
 )
 {
@@ -400,7 +536,15 @@ D_NODISCARD inline DTemplateElement tmpl_space(
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_page_break()
+/**
+ * @brief Builds a page break element.
+ *
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_page_break()
 {
     DTemplateElement _e;
 
@@ -409,7 +553,17 @@ D_NODISCARD inline DTemplateElement tmpl_page_break()
     return _e;
 }
 
-D_NODISCARD inline DTemplateElement tmpl_list(
+/**
+ * @brief Builds a list element.
+ *
+ * @param[in] _ordered  true for a numbered list.
+ * @param[in] _items    the items, each an element whose text may carry tokens.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_list(
     bool                                 _ordered,
     const std::vector<DTemplateElement>& _items
 )
@@ -423,11 +577,20 @@ D_NODISCARD inline DTemplateElement tmpl_list(
     return _e;
 }
 
-// tmpl_repeat
-//   function: emit _children once per item of the sequence named _sequence,
-// with each item's fields reachable as `<scope>.<field>`.  Scope defaults to
-// the sequence name, so `repeat("modules", ...)` exposes `{modules.name}`.
-D_NODISCARD inline DTemplateElement tmpl_repeat(
+/**
+ * @brief Builds an element that emits its children once for each item of a
+ *        sequence, each item's fields reachable as `<scope>.<field>`.
+ *
+ * @param[in] _sequence  the sequence's name.
+ * @param[in] _children  the children.
+ * @param[in] _scope     the scope's name; the sequence's name where empty, so
+ *                       repeat("modules", ...) exposes {modules.name}.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_repeat(
     const std::string&                   _sequence,
     const std::vector<DTemplateElement>& _children,
     const std::string&                   _scope = std::string()
@@ -443,13 +606,20 @@ D_NODISCARD inline DTemplateElement tmpl_repeat(
     return _e;
 }
 
-// tmpl_table
-//   function: a table whose COLUMNS are declared by _columns (each a
-// token-bearing header, carrying its own align hint in `attrs`) and whose ROWS
-// come from the sequence named _sequence.  Each row's cells are the column
-// elements' `text` re-interpolated in that row's scope - so a column is
-// declared once and serves both the header and every cell.
-D_NODISCARD inline DTemplateElement tmpl_table(
+/**
+ * @brief Builds a table whose columns are declared once and whose rows come
+ *        from a sequence, each cell its column's source interpolated in its
+ *        row's scope.
+ *
+ * @param[in] _sequence  the sequence's name.
+ * @param[in] _columns   the columns, from tmpl_column.
+ * @param[in] _scope     the scope's name; the sequence's name where empty.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_table(
     const std::string&                   _sequence,
     const std::vector<DTemplateElement>& _columns,
     const std::string&                   _scope = std::string()
@@ -465,10 +635,19 @@ D_NODISCARD inline DTemplateElement tmpl_table(
     return _e;
 }
 
-// tmpl_column
-//   function: one column of a tmpl_table - `_header` is the header text and
-// `_cell` the token-bearing cell source evaluated per row.
-D_NODISCARD inline DTemplateElement tmpl_column(
+/**
+ * @brief Builds one column of a tmpl_table.
+ *
+ * @param[in] _header  the header's text; may carry tokens.
+ * @param[in] _cell    the cell's source, evaluated for each row.
+ * @param[in] _align   the column's alignment.
+ * @param[in] _style   the style's name; empty for none.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_column(
     const std::string& _header,
     const std::string& _cell,
     DTextAlignment     _align = DTextAlignment::left,
@@ -482,17 +661,26 @@ D_NODISCARD inline DTemplateElement tmpl_column(
     _e.secondary = _cell;
     _e.style     = _style;
 
-    _e.attrs.set(doc_attr_align, align_to_string(_align));
+    _e.attrs.set(doc_attr_align,
+                 align_to_string(_align));
 
     return _e;
 }
 
-// tmpl_slot
-//   function: a named hole the CALLER fills - for content a template cannot
-// express (a chart, a bespoke table, a nested document).  The renderer sees
-// whatever the slot emitter emits, so a template stays declarative without
-// having to grow a case for every irregular block.
-D_NODISCARD inline DTemplateElement tmpl_slot(
+/**
+ * @brief Builds a named hole the caller fills, for content a template cannot
+ *        express: a chart, a bespoke table, a nested document.
+ *
+ * @note The renderer sees whatever the slot's emitter emits, so a template
+ *       stays declarative without a case for every irregular block.
+ *
+ * @param[in] _name  the slot's name.
+ * @return the element.
+ */
+D_NODISCARD
+inline
+DTemplateElement
+tmpl_slot(
     const std::string& _name
 )
 {
@@ -506,7 +694,7 @@ D_NODISCARD inline DTemplateElement tmpl_slot(
 
 
 //==============================================================================
-// 4.  render_template
+// 4.  RENDERING (render_template)
 //==============================================================================
 
 // DSlotFiller
@@ -525,6 +713,10 @@ struct DTemplateContext
     DSequenceLookup sequences;
     DSlotFiller     slots;
 
+    /**
+     * @brief Constructs an empty context: no values, no sequences, no slot
+     *        filler.
+     */
     DTemplateContext()
         : values(),
           sequences(),
@@ -534,11 +726,21 @@ struct DTemplateContext
 
 NS_INTERNAL
 
-    // interpolate_helper
-    //   helper: _source with its `{tokens}` resolved against _env.  A source
-    // with no tokens still round-trips through DTextTemplate, which is cheap
-    // and keeps one code path.
-    D_NODISCARD inline std::string interpolate_helper(
+    /**
+     * @brief Resolves a source's `{tokens}` against an environment.
+     *
+     * @note A source with no tokens still goes through DTextTemplate, which is
+     *       cheap and keeps one code path; with no environment, the source
+     *       stands as literal text.
+     *
+     * @param[in] _source  the source.
+     * @param[in] _env     the environment.
+     * @return the text.
+     */
+    D_NODISCARD
+    inline
+    std::string
+    interpolate_helper(
         const std::string& _source,
         const DBindingEnv& _env
     )
@@ -559,13 +761,21 @@ NS_INTERNAL
         return _tmpl.render(
             [&_env](const view_type& _key) -> std::string
             {
-                return _env(std::string(_key.data(), _key.size()));
+                return _env(std::string(_key.data(),
+                                        _key.size()));
             });
     }
 
-    // element_attrs_helper
-    //   helper: the element's literal hints plus its style name.
-    D_NODISCARD inline DDocAttributes element_attrs_helper(
+    /**
+     * @brief Gives an element's literal hints with its style's name added.
+     *
+     * @param[in] _element  the element.
+     * @return the hints.
+     */
+    D_NODISCARD
+    inline
+    DDocAttributes
+    element_attrs_helper(
         const DTemplateElement& _element
     )
     {
@@ -575,7 +785,8 @@ NS_INTERNAL
         // empty one a renderer would then try to resolve
         if (!_element.style.empty())
         {
-            _attrs.set(doc_attr_style, _element.style);
+            _attrs.set(doc_attr_style,
+                       _element.style);
         }
 
         return _attrs;
@@ -583,11 +794,17 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// render_elements
-//   function: emit _elements through _renderer against _context.  Declared
-// ahead of itself because repeat and list bodies recurse.
+/**
+ * @brief Emits elements through a renderer against a context; declared ahead of
+ *        itself, as repeat and list bodies recurse.
+ *
+ * @param[in]     _elements  the elements.
+ * @param[in]     _context   the context.
+ * @param[in,out] _renderer  the renderer.
+ */
 inline
-void render_elements(
+void
+render_elements(
     const std::vector<DTemplateElement>& _elements,
     const DTemplateContext&              _context,
     DDocumentRenderer&                   _renderer
@@ -595,12 +812,18 @@ void render_elements(
 
 NS_INTERNAL
 
-    // render_repeat_helper
-    //   helper: emit a repeat's children once per item, each in a scoped
-    // environment.  An unresolvable or empty sequence emits nothing, which is
-    // the correct rendering of "no items" rather than an error.
+    /**
+     * @brief Emits a repeat's children once for each item, each in a scoped
+     *        environment; a sequence that does not resolve, or is empty, emits
+     *        nothing, the right rendering of no items.
+     *
+     * @param[in]     _element   the repeat.
+     * @param[in]     _context   the context.
+     * @param[in,out] _renderer  the renderer.
+     */
     inline
-    void render_repeat_helper(
+    void
+    render_repeat_helper(
         const DTemplateElement& _element,
         const DTemplateContext& _context,
         DDocumentRenderer&      _renderer
@@ -629,18 +852,26 @@ NS_INTERNAL
                                             _sequence.at(_i),
                                             _context.values);
 
-            render_elements(_element.children, _inner, _renderer);
+            render_elements(_element.children,
+                            _inner,
+                            _renderer);
         }
 
         return;
     }
 
-    // render_table_helper
-    //   helper: emit a table - the columns as headers, then one row per item
-    // of the sequence, each cell being that column's `secondary` source
-    // interpolated in the row's scope.
+    /**
+     * @brief Emits a table: the columns as headers, then a row for each item of
+     *        the sequence, each cell its column's source interpolated in the
+     *        row's scope.
+     *
+     * @param[in]     _element   the table.
+     * @param[in]     _context   the context.
+     * @param[in,out] _renderer  the renderer.
+     */
     inline
-    void render_table_helper(
+    void
+    render_table_helper(
         const DTemplateElement& _element,
         const DTemplateContext& _context,
         DDocumentRenderer&      _renderer
@@ -653,19 +884,21 @@ NS_INTERNAL
             const DTemplateElement& _col = _element.children[_c];
 
             _renderer.table_column(
-                internal::interpolate_helper(_col.text, _context.values),
-                internal::element_attrs_helper(_col));
+                          internal::interpolate_helper(_col.text,
+                                                       _context.values),
+                          internal::element_attrs_helper(_col));
         }
 
         // rows come from the sequence; a template with no sequence is a
         // header-only table, which is a legitimate (if empty) document
-        if (_context.sequences &&
-            (!_element.sequence.empty()))
+        if ( (_context.sequences) &&
+             (!_element.sequence.empty()) )
         {
             const DSequenceEnv _sequence =
                 _context.sequences(_element.sequence);
 
-            if (_sequence.count && _sequence.at)
+            if ( (_sequence.count) &&
+                 (_sequence.at) )
             {
                 const std::size_t _n = _sequence.count();
 
@@ -684,9 +917,10 @@ NS_INTERNAL
                     {
                         const DTemplateElement& _col = _element.children[_c];
 
-                        _renderer.cell(
-                            internal::interpolate_helper(_col.secondary, _row),
-                            internal::element_attrs_helper(_col));
+                        _renderer.cell(internal::interpolate_helper(
+                                                     _col.secondary,
+                                                     _row),
+                                       internal::element_attrs_helper(_col));
                     }
 
                     _renderer.end_row();
@@ -699,14 +933,104 @@ NS_INTERNAL
         return;
     }
 
+    /**
+     * @brief Emits a key-value pair, the key from the element's text and the
+     *        value from its secondary source, both interpolated against the
+     *        context's values.
+     *
+     * @param[in]     _element   the pair.
+     * @param[in]     _context   the context.
+     * @param[in,out] _renderer  the renderer.
+     */
+    inline
+    void
+    render_key_value_helper(
+        const DTemplateElement& _element,
+        const DTemplateContext& _context,
+        DDocumentRenderer&      _renderer
+    )
+    {
+        _renderer.key_value(internal::interpolate_helper(_element.text,
+                                                         _context.values),
+                            internal::interpolate_helper(_element.secondary,
+                                                         _context.values),
+                            internal::element_attrs_helper(_element));
+
+        return;
+    }
+
+    /**
+     * @brief Emits a list, an item for each child, its text interpolated
+     *        against the context's values.
+     *
+     * @param[in]     _element   the list.
+     * @param[in]     _context   the context.
+     * @param[in,out] _renderer  the renderer.
+     */
+    inline
+    void
+    render_list_helper(
+        const DTemplateElement& _element,
+        const DTemplateContext& _context,
+        DDocumentRenderer&      _renderer
+    )
+    {
+        _renderer.begin_list(_element.ordered,
+                             internal::element_attrs_helper(_element));
+
+        for (std::size_t _k = 0; _k < _element.children.size(); ++_k)
+        {
+            const DTemplateElement& _item = _element.children[_k];
+
+            _renderer.list_item(internal::interpolate_helper(_item.text,
+                                                             _context.values),
+                                internal::element_attrs_helper(_item));
+        }
+
+        _renderer.end_list();
+
+        return;
+    }
+
+    /**
+     * @brief Hands a slot to the context's filler; an unfilled slot is a hole,
+     *        not a failure, so a context with no filler emits nothing.
+     *
+     * @param[in]     _element   the slot.
+     * @param[in]     _context   the context.
+     * @param[in,out] _renderer  the renderer.
+     */
+    inline
+    void
+    render_slot_helper(
+        const DTemplateElement& _element,
+        const DTemplateContext& _context,
+        DDocumentRenderer&      _renderer
+    )
+    {
+        if (_context.slots)
+        {
+            (void)_context.slots(_element.text,
+                                 _renderer);
+        }
+
+        return;
+    }
+
 NS_END  // internal
 
-// render_elements
-//   function: the walk.  Each element interpolates its text sources against
-// the context's scalars and emits the matching renderer verb; repeat, list and
-// table recurse.
+/**
+ * @brief Walks elements: each interpolates its text against the context's
+ *        values and emits the matching renderer call; repeat, list and table
+ *        recurse.
+ *
+ * @param[in]     _elements  the elements.
+ * @param[in]     _context   the context.
+ * @param[in,out] _renderer  the renderer.
+ */
 inline
-void render_elements(
+void
+render_elements(
     const std::vector<DTemplateElement>& _elements,
     const DTemplateContext&              _context,
     DDocumentRenderer&                   _renderer
@@ -722,30 +1046,29 @@ void render_elements(
         {
             case DElementKind::heading:
             {
-                _renderer.heading(
-                    _e.level,
-                    internal::interpolate_helper(_e.text, _context.values),
-                    _attrs);
+                _renderer.heading(_e.level,
+                                  internal::interpolate_helper(_e.text,
+                                                               _context.values),
+                                  _attrs);
 
                 break;
             }
 
             case DElementKind::paragraph:
             {
-                _renderer.paragraph(
-                    internal::interpolate_helper(_e.text, _context.values),
-                    _attrs);
+                _renderer.paragraph(internal::interpolate_helper(
+                                                  _e.text,
+                                                  _context.values),
+                                    _attrs);
 
                 break;
             }
 
             case DElementKind::key_value:
             {
-                _renderer.key_value(
-                    internal::interpolate_helper(_e.text, _context.values),
-                    internal::interpolate_helper(_e.secondary,
-                                                 _context.values),
-                    _attrs);
+                internal::render_key_value_helper(_e,
+                                                  _context,
+                                                  _renderer);
 
                 break;
             }
@@ -759,7 +1082,8 @@ void render_elements(
 
             case DElementKind::space:
             {
-                _renderer.vertical_space(_e.amount, _attrs);
+                _renderer.vertical_space(_e.amount,
+                                         _attrs);
 
                 break;
             }
@@ -773,42 +1097,36 @@ void render_elements(
 
             case DElementKind::list:
             {
-                _renderer.begin_list(_e.ordered, _attrs);
-
-                for (std::size_t _k = 0; _k < _e.children.size(); ++_k)
-                {
-                    _renderer.list_item(
-                        internal::interpolate_helper(_e.children[_k].text,
-                                                     _context.values),
-                        internal::element_attrs_helper(_e.children[_k]));
-                }
-
-                _renderer.end_list();
+                internal::render_list_helper(_e,
+                                             _context,
+                                             _renderer);
 
                 break;
             }
 
             case DElementKind::table:
             {
-                internal::render_table_helper(_e, _context, _renderer);
+                internal::render_table_helper(_e,
+                                              _context,
+                                              _renderer);
 
                 break;
             }
 
             case DElementKind::repeat:
             {
-                internal::render_repeat_helper(_e, _context, _renderer);
+                internal::render_repeat_helper(_e,
+                                               _context,
+                                               _renderer);
 
                 break;
             }
 
             case DElementKind::slot:
             {
-                // an unfilled slot is a hole, not a failure
-                if (_context.slots)
-                {
-                    (void)_context.slots(_e.text, _renderer);
-                }
+                internal::render_slot_helper(_e,
+                                             _context,
+                                             _renderer);
 
                 break;
             }
@@ -818,17 +1136,21 @@ void render_elements(
     return;
 }
 
-// render_template
-//   function: render a whole skeleton as a complete document - the frame is
-// opened and closed around it, so the result stands alone.
-//
-// Usage:
-//   DHtmlDocumentRenderer _r;
-//   DTemplateContext _ctx;
-//   _ctx.values = map_bindings({{"title", "Nightly"}});
-//   render_template(_skeleton, _ctx, _r);
+/**
+ * @brief Renders a whole template as a document that stands alone, the frame
+ *        opened and closed around it.
+ *
+ * @note For example: DHtmlDocumentRenderer _r; DTemplateContext _ctx;
+ *       _ctx.values = map_bindings({{"title", "Nightly"}});
+ *       render_template(_skeleton, _ctx, _r);
+ *
+ * @param[in]     _template  the template.
+ * @param[in]     _context   the context.
+ * @param[in,out] _renderer  the renderer.
+ */
 inline
-void render_template(
+void
+render_template(
     const DDocumentTemplate& _template,
     const DTemplateContext&  _context,
     DDocumentRenderer&       _renderer
@@ -836,7 +1158,9 @@ void render_template(
 {
     _renderer.begin_document(_template.frame());
 
-    render_elements(_template.elements(), _context, _renderer);
+    render_elements(_template.elements(),
+                    _context,
+                    _renderer);
 
     _renderer.end_document();
 
@@ -847,4 +1171,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_DOCUMENT_TEMPLATE_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_TEMPLATE_HPP

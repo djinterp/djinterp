@@ -39,27 +39,47 @@ TABLE OF CONTENTS
 
 // 1.1    The bundle
 //------------------------------------------------------------------------------
-bool d_tests_document_bundle_empty(void);
-bool d_tests_document_bundle_deferred(void);
-bool d_tests_document_bundle_fluent(void);
+bool
+d_tests_document_bundle_empty(void);
+
+bool
+d_tests_document_bundle_deferred(void);
+
+bool
+d_tests_document_bundle_fluent(void);
 
 // 1.2    Names
 //------------------------------------------------------------------------------
-bool d_tests_document_bundle_indexed(void);
-bool d_tests_document_bundle_single(void);
-bool d_tests_document_bundle_policy(void);
+bool
+d_tests_document_bundle_indexed(void);
+
+bool
+d_tests_document_bundle_single(void);
+
+bool
+d_tests_document_bundle_policy(void);
 
 // 1.3    Packing
 //------------------------------------------------------------------------------
-bool d_tests_document_bundle_compress(void);
-bool d_tests_document_bundle_compress_refused(void);
-bool d_tests_document_bundle_archive(void);
-bool d_tests_document_bundle_archive_refused(void);
+bool
+d_tests_document_bundle_compress(void);
+
+bool
+d_tests_document_bundle_compress_refused(void);
+
+bool
+d_tests_document_bundle_archive(void);
+
+bool
+d_tests_document_bundle_archive_refused(void);
 
 // 1.4    Sinks
 //------------------------------------------------------------------------------
-bool d_tests_document_bundle_buffer(void);
-bool d_tests_document_bundle_disk(void);
+bool
+d_tests_document_bundle_buffer(void);
+
+bool
+d_tests_document_bundle_disk(void);
 
 
 //==============================================================================

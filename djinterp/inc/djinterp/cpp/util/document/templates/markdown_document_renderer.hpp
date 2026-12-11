@@ -1,55 +1,72 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                         markdown_document_renderer.hpp
 *
-*   The Markdown realisation of DDocumentRenderer, completing the string half of
-* the dialect set (plain / markdown / xml / html).  A heading becomes a `##`
-* run, a list becomes `-` or `1.` at the right indent, and a table becomes a
-* GitHub-flavoured pipe table - including the delimiter row, which is the one
-* place Markdown can carry a column's alignment.
+* The Markdown realisation of DDocumentRenderer, completing the string half of
+* the dialect set (plain / markdown / xml / html).
+*   A heading becomes a `##` run, a list becomes `-` or `1.` at the right
+* indent, and a table becomes a GitHub-flavoured pipe table - including the
+* delimiter row, which is the one place Markdown can carry a column's alignment.
 *
-*   MARKDOWN IS A TEXT FORMAT WITH STRUCTURE, so this renderer sits between the
+*   Markdown is a text format with structure, so this renderer sits between the
 * plain and markup ones: it has real block syntax (unlike plain, which fakes
 * headings with underlines) but no attribute surface (unlike markup, which can
-* spell any hint).  The hints it can honour it honours - `align` through the
+* spell any hint). The hints it can honour it honours - `align` through the
 * delimiter row, `bold` / `italic` through emphasis runs - and the rest
 * (`color`, `font`, `size`, `background`) it drops, per the subframework's rule.
 *
-*   ESCAPING IS POSITIONAL, NOT TOTAL.  Escaping every CommonMark punctuation
+*   Escaping is positional, not total. Escaping every CommonMark punctuation
 * character would turn ordinary prose into backslash soup ("a well\-formed
 * sentence\."), so the rule here is narrower and stated plainly: escape the
-* characters that change meaning MID-LINE - backslash, backtick, asterisk,
+* characters that change meaning mid-line - backslash, backtick, asterisk,
 * underscore, brackets, and the less-than sign - and, inside a table cell, the
-* pipe as well.  Characters that are only structural at the START of a line
-* (`-`, `#`, `.`, `+`) are left alone, because every string this renderer is
-* handed is placed after a block marker, never at column zero.  A newline inside
-* a cell becomes `<br>`, the only break a pipe table admits.
+* pipe as well. Characters that are only structural at the start of a line (`-`,
+* `#`, `.`, `+`) are left alone, because every string this renderer is handed is
+* placed after a block marker, never at column zero. A newline inside a cell
+* becomes `<br>`, the only break a pipe table admits.
 *
-*   PAGE BREAKS have no Markdown spelling.  The convention every md-to-PDF
+*   Page breaks have no Markdown spelling. The convention every md-to-PDF
 * converter honours is an inline HTML div carrying the CSS property, so that is
 * what page_break emits; a reader that ignores inline HTML sees nothing, which
 * is the correct degradation.
 *
-*   TABLES STREAM WITH ONE ROW OF LOOKAHEAD.  A pipe table's delimiter row must
+*   Tables stream with one row of lookahead. A pipe table's delimiter row must
 * follow the header row, and the header is complete once the first begin_row
-* arrives - so, unlike the plain renderer, no row storage is needed: the
-* columns are held only until the header is flushed.
+* arrives - so, unlike the plain renderer, no row storage is needed: the columns
+* are held only until the header is flushed.
 *
-*   PORTABILITY:
-*   C++11 baseline (matches DDocumentRenderer).  No third-party dependency and,
-* unlike the markup renderer, no escape-policy dependency either.
+*   Portability. C++11 baseline (matches DDocumentRenderer). No third-party
+* dependency and, unlike the markup renderer, no escape-policy dependency
+* either.
+*
+* HOW TO USE
+* ----------
+*   Render a template through it and read the Markdown:
+*
+*     DMarkdownDocumentRenderer md;
+*
+*     table.render(md);
+*     std::string text = md.str();
+*
+* OPTIONS
+* -------
+*   The hints each call carries; those it cannot spell it drops.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/markdown_document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DMarkdownDocumentRenderer   (the renderer)
-    -------------------------------------------
+1.  THE RENDERER (DMarkdownDocumentRenderer)
+    ----------------------------------------
 */
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_MARKDOWN_DOCUMENT_RENDERER_HPP
@@ -58,18 +75,18 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string, std::to_string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"      // framework root
+#include "../../../djinterp.hpp"  // framework root
 #include "./document_attributes.hpp"  // DDocAttributes, attr_*, DTextAlignment
-#include "./document_renderer.hpp"    // DDocumentRenderer, D_OVERRIDE
+#include "./document_renderer.hpp"  // DDocumentRenderer, D_OVERRIDE
 #include "../../output/output_stream.hpp"  // DOutputStream: write_to
 
 
@@ -77,7 +94,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DMarkdownDocumentRenderer
+// 1.  THE RENDERER (DMarkdownDocumentRenderer)
 //==============================================================================
 
 // DMarkdownDocumentRenderer
@@ -94,12 +111,15 @@ class DMarkdownDocumentRenderer
     : public DDocumentRenderer
 {
 public:
-    // - public type aliases -------------------------------------------------
+    // public type aliases
 
     using size_type = std::size_t;
 
-    // - construction --------------------------------------------------------
+    // construction
 
+    /**
+     * @brief Constructs a Markdown renderer with an empty document.
+     */
     DMarkdownDocumentRenderer()
         : m_out(),
           m_ordered(),
@@ -110,28 +130,38 @@ public:
           m_head_open(false)
     {}
 
-    // - result --------------------------------------------------------------
+    // result
 
-    // str
-    //   the accumulated document.
-    D_NODISCARD const std::string& str() const D_NOEXCEPT
+    /**
+     * @brief Gives the document written so far.
+     *
+     * @return the Markdown.
+     */
+    D_NODISCARD
+    const std::string& str() const D_NOEXCEPT
     {
         return m_out;
     }
 
-    // write_to
-    //   writes the accumulated document to an output stream - the console,
-    // a file, a dj_string, a caller's array, several at once. True only when
-    // every byte arrived; the stream keeps why it did not.
+    /**
+     * @brief Writes the document so far to a stream: the console, a file, a
+     *        dj_string, a caller's array, several at once.
+     *
+     * @param[in,out] _os  the stream, which keeps why it fell short.
+     * @return true only if every byte arrived.
+     */
     bool write_to(
         DOutputStream& _os
     ) const D_NOEXCEPT
     {
-        return _os.write(m_out.data(), m_out.size());
+        return _os.write(m_out.data(),
+                         m_out.size());
     }
 
-    // clear
-    //   discard the accumulated document (and any in-flight table / list).
+    /**
+     * @brief Discards the document written so far, and any table or list still
+     *        open.
+     */
     void clear()
     {
         m_out.clear();
@@ -142,8 +172,16 @@ public:
         return;
     }
 
-    // - blocks --------------------------------------------------------------
+    // blocks
 
+    /**
+     * @brief Writes an ATX heading, one to six '#', the level clamped to that
+     *        range, its text emphasised as its hints ask.
+     *
+     * @param[in] _level  the level, 1 for the outermost.
+     * @param[in] _text   the title.
+     * @param[in] _attrs  the block's hints.
+     */
     void heading(
         size_type             _level,
         const std::string&    _text,
@@ -160,25 +198,42 @@ public:
 
         separate();
 
-        m_out += std::string(_l, '#');
+        m_out += std::string(_l,
+                             '#');
         m_out += ' ';
-        m_out += emphasised(_text, _attrs);
+        m_out += emphasised(_text,
+                            _attrs);
         m_out += "\n\n";
 
         return;
     }
 
+    /**
+     * @brief Writes a paragraph, escaped and emphasised as its hints ask, then
+     *        a blank line.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _attrs  the block's hints.
+     */
     void paragraph(
         const std::string&    _text,
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        m_out += emphasised(_text, _attrs);
+        m_out += emphasised(_text,
+                            _attrs);
         m_out += "\n\n";
 
         return;
     }
 
+    /**
+     * @brief Writes a labelled value as "**key:** value", then a blank line.
+     *
+     * @param[in] _key    the label.
+     * @param[in] _value  the value.
+     * @param[in] _attrs  the block's hints.
+     */
     void key_value(
         const std::string&    _key,
         const std::string&    _value,
@@ -188,14 +243,18 @@ public:
         m_out += "**";
         m_out += escape_inline(_key);
         m_out += ":** ";
-        m_out += emphasised(_value, _attrs);
+        m_out += emphasised(_value,
+                            _attrs);
         m_out += "\n\n";
 
         return;
     }
 
-    void
-    rule(
+    /**
+     * @brief Writes a thematic break, "---", with clear air on both sides, so
+     *        it is not read as a setext underline of the line above.
+     */
+    void rule(
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
@@ -208,8 +267,10 @@ public:
         return;
     }
 
-    void
-    vertical_space(
+    /**
+     * @brief Writes a blank line, Markdown's one unit of vertical space.
+     */
+    void vertical_space(
         double                /*_amount*/,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -220,6 +281,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Writes the inline-HTML page break every Markdown-to-PDF converter
+     *        honours, which a plain reader ignores; Markdown has no spelling of
+     *        its own.
+     */
     void page_break() D_OVERRIDE
     {
         separate();
@@ -231,10 +297,15 @@ public:
         return;
     }
 
-    // - lists ---------------------------------------------------------------
+    // lists
 
-    void
-    begin_list(
+    /**
+     * @brief Opens a list, nested in any list already open.
+     *
+     * @param[in] _ordered  true to number its items, false to bullet them with
+     *                      '-'.
+     */
+    void begin_list(
         bool                  _ordered,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -245,6 +316,14 @@ public:
         return;
     }
 
+    /**
+     * @brief Writes a list item, numbered or bulleted, indented two spaces for
+     *        each level past the first; an item outside any list writes at the
+     *        margin.
+     *
+     * @param[in] _text   the item's text.
+     * @param[in] _attrs  the item's hints.
+     */
     void list_item(
         const std::string&    _text,
         const DDocAttributes& _attrs
@@ -257,11 +336,12 @@ public:
             (_depth > size_type(0)) ? ((_depth - size_type(1)) * k_list_indent)
                                     : size_type(0);
 
-        m_out += std::string(_indent, ' ');
+        m_out += std::string(_indent,
+                             ' ');
 
         // ordered lists number their items; unordered take a hyphen bullet
         if ( (_depth > size_type(0)) &&
-             m_ordered.back() )
+             (m_ordered.back()) )
         {
             ++m_counter.back();
             m_out += std::to_string(m_counter.back());
@@ -272,12 +352,17 @@ public:
             m_out += "- ";
         }
 
-        m_out += emphasised(_text, _attrs);
+        m_out += emphasised(_text,
+                            _attrs);
         m_out += '\n';
 
         return;
     }
 
+    /**
+     * @brief Closes the innermost list, a blank line after the outermost; with
+     *        none open, does nothing.
+     */
     void end_list() D_OVERRIDE
     {
         // close the innermost list, if any
@@ -296,10 +381,12 @@ public:
         return;
     }
 
-    // - tables --------------------------------------------------------------
+    // tables
 
-    void
-    begin_table(
+    /**
+     * @brief Opens a table, dropping any state left from before.
+     */
+    void begin_table(
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
@@ -309,19 +396,30 @@ public:
         return;
     }
 
+    /**
+     * @brief Declares a column: its header, escaped for a cell, and its
+     *        alignment for the delimiter row.
+     *
+     * @param[in] _header  the header's text.
+     * @param[in] _attrs   the column's hints.
+     */
     void table_column(
         const std::string&    _header,
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
         m_headers.push_back(escape_cell(_header));
-        m_aligns.push_back(attr_align(_attrs, DTextAlignment::left));
+        m_aligns.push_back(attr_align(_attrs,
+                                      DTextAlignment::left));
 
         return;
     }
 
-    void
-    begin_row(
+    /**
+     * @brief Opens a data row, writing the header and delimiter rows first,
+     *        once: all the lookahead a pipe table needs.
+     */
+    void begin_row(
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
@@ -334,16 +432,28 @@ public:
         return;
     }
 
+    /**
+     * @brief Adds a cell to the open row, escaped for a pipe table and
+     *        emphasised as its hints ask.
+     *
+     * @param[in] _text   the cell's text.
+     * @param[in] _attrs  the cell's hints.
+     */
     void cell(
         const std::string&    _text,
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        m_row.push_back(emphasised_cell(_text, _attrs));
+        m_row.push_back(emphasised_cell(_text,
+                                        _attrs));
 
         return;
     }
 
+    /**
+     * @brief Writes the open row, padded with empty cells so the pipe count
+     *        holds down the table.
+     */
     void end_row() D_OVERRIDE
     {
         // pad a short row so the pipe count stays constant down the table
@@ -358,6 +468,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Closes the table, writing its header where no row came.
+     */
     void end_table() D_OVERRIDE
     {
         // a table declared but never given a row still owes its header
@@ -371,35 +484,47 @@ public:
     }
 
 protected:
-    // write_line
-    //   the base primitive: a bare line becomes a paragraph, so a template
-    // that only calls the defaults still produces valid Markdown.
+    /**
+     * @brief Writes a bare line as a paragraph, so a template that calls only
+     *        the defaults still makes valid Markdown.
+     *
+     * @param[in] _text   the line.
+     * @param[in] _attrs  its hints.
+     */
     void write_line(
         const std::string&    _text,
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        paragraph(_text, _attrs);
+        paragraph(_text,
+                  _attrs);
 
         return;
     }
 
 private:
-    // - constants -----------------------------------------------------------
+    // constants
 
     // k_list_indent
     //   the spaces one list level indents by - two, which every Markdown
     // implementation reads as nesting for both bullet and ordered lists.
     static constexpr size_type k_list_indent = size_type(2);
 
-    // - escaping ------------------------------------------------------------
+    // escaping
 
-    // escape_inline
-    //   backslash-escape the characters that change meaning MID-LINE.  See the
-    // header note: the line-start-only structural characters are deliberately
-    // left alone, because every string handed to this renderer is placed after
-    // a block marker.
-    D_NODISCARD static std::string escape_inline(
+    /**
+     * @brief Backslash-escapes the characters that change meaning mid-line.
+     *
+     * @note The structural characters that matter only at a line's start are
+     *       left alone, as every string this renderer is handed goes after a
+     *       block marker; the header's note says more.
+     *
+     * @param[in] _text  the text.
+     * @return the escaped text.
+     */
+    D_NODISCARD
+    static
+    std::string escape_inline(
         const std::string& _text
     )
     {
@@ -413,9 +538,12 @@ private:
             const char _c = _text[_i];
 
             // the mid-line significant set; anything else passes through
-            if ( (_c == '\\') || (_c == '`') ||
-                 (_c == '*')  || (_c == '_') ||
-                 (_c == '[')  || (_c == ']') ||
+            if ( (_c == '\\') ||
+                 (_c == '`')  ||
+                 (_c == '*')  ||
+                 (_c == '_')  ||
+                 (_c == '[')  ||
+                 (_c == ']')  ||
                  (_c == '<') )
             {
                 _out += '\\';
@@ -427,11 +555,17 @@ private:
         return _out;
     }
 
-    // escape_cell
-    //   escape_inline plus the two things a pipe table cannot carry raw: the
-    // pipe (which would open a column) and a line break (which would end the
-    // row).  A break becomes the <br> every GFM implementation accepts.
-    D_NODISCARD static std::string escape_cell(
+    /**
+     * @brief Escapes text for a pipe-table cell: escape_inline, plus the pipe,
+     *        which would open a column, and a line break, which would end the
+     *        row and becomes the <br> every GFM implementation takes.
+     *
+     * @param[in] _text  the text.
+     * @return the escaped text.
+     */
+    D_NODISCARD
+    static
+    std::string escape_cell(
         const std::string& _text
     )
     {
@@ -468,31 +602,55 @@ private:
         return _out;
     }
 
-    // emphasised
-    //   _text escaped and wrapped in the emphasis runs its hints ask for -
-    // the two presentation hints Markdown can actually spell.
-    D_NODISCARD static std::string emphasised(
+    /**
+     * @brief Escapes text and wraps it in the emphasis its hints ask for: bold
+     *        and italic, the two presentation hints Markdown can spell.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _attrs  the hints.
+     * @return the Markdown.
+     */
+    D_NODISCARD
+    static
+    std::string emphasised(
         const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        return wrap_emphasis(escape_inline(_text), _attrs);
+        return wrap_emphasis(escape_inline(_text),
+                             _attrs);
     }
 
-    // emphasised_cell
-    //   the cell-safe counterpart of emphasised.
-    D_NODISCARD static std::string emphasised_cell(
+    /**
+     * @brief Escapes text for a cell and wraps it in the emphasis its hints ask
+     *        for.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _attrs  the hints.
+     * @return the Markdown.
+     */
+    D_NODISCARD
+    static
+    std::string emphasised_cell(
         const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        return wrap_emphasis(escape_cell(_text), _attrs);
+        return wrap_emphasis(escape_cell(_text),
+                             _attrs);
     }
 
-    // wrap_emphasis
-    //   apply the bold / italic hints to already-escaped text.  Both may
-    // apply; an empty string is left bare so a run of `****` never appears.
-    D_NODISCARD static std::string wrap_emphasis(
+    /**
+     * @brief Applies the bold and italic hints, either or both, to text already
+     *        escaped; empty text stays bare, so no stray `****` appears.
+     *
+     * @param[in] _escaped  the escaped text.
+     * @param[in] _attrs    the hints.
+     * @return the wrapped text.
+     */
+    D_NODISCARD
+    static
+    std::string wrap_emphasis(
         const std::string&    _escaped,
         const DDocAttributes& _attrs
     )
@@ -504,8 +662,12 @@ private:
         }
 
         std::string _out   = _escaped;
-        const bool  _bold  = attr_flag(_attrs, doc_attr_bold,   false);
-        const bool  _ital  = attr_flag(_attrs, doc_attr_italic, false);
+        const bool  _bold  = attr_flag(_attrs,
+                                       doc_attr_bold,
+                                       false);
+        const bool  _ital  = attr_flag(_attrs,
+                                       doc_attr_italic,
+                                       false);
 
         if (_ital)
         {
@@ -520,13 +682,19 @@ private:
         return _out;
     }
 
-    // - table helpers -------------------------------------------------------
+    // table helpers
 
-    // delimiter_for
-    //   the delimiter-row cell that spells an alignment - the one hint a pipe
-    // table carries structurally.  `justify` has no Markdown spelling and
-    // degrades to left.
-    D_NODISCARD static const char* delimiter_for(
+    /**
+     * @brief Spells an alignment as a delimiter-row cell, the one hint a pipe
+     *        table carries in its structure; justify, which Markdown cannot
+     *        spell, falls back to left.
+     *
+     * @param[in] _align  the alignment.
+     * @return ":---" for left, ":---:" for centre, "---:" for right.
+     */
+    D_NODISCARD
+    static
+    const char* delimiter_for(
         DTextAlignment _align
     ) D_NOEXCEPT
     {
@@ -541,9 +709,12 @@ private:
         return ":---";
     }
 
-    // emit_row
-    //   one pipe-delimited row, leading and trailing bars included so the
-    // table reads correctly even when a cell is empty.
+    /**
+     * @brief Writes one pipe-delimited row, the leading and trailing bars
+     *        included, so the table reads correctly when a cell is empty.
+     *
+     * @param[in] _cells  the row's cells.
+     */
     void emit_row(
         const std::vector<std::string>& _cells
     )
@@ -564,16 +735,17 @@ private:
         return;
     }
 
-    // flush_head
-    //   emit the header row and its delimiter row, once.  Idempotent, so both
-    // begin_row and end_table may call it.
+    /**
+     * @brief Writes the header row and its delimiter row, once; a second call
+     *        does nothing, so begin_row and end_table may both call it.
+     */
     void flush_head()
     {
         size_type _i = size_type(0);
 
         // already flushed, or a table with no columns at all
-        if ( m_head_open ||
-             m_headers.empty() )
+        if ( (m_head_open) ||
+             (m_headers.empty()) )
         {
             return;
         }
@@ -600,8 +772,9 @@ private:
         return;
     }
 
-    // clear_table
-    //   drop all in-flight table state.
+    /**
+     * @brief Drops every buffered column, row and flag.
+     */
     void clear_table()
     {
         m_headers.clear();
@@ -612,10 +785,11 @@ private:
         return;
     }
 
-    // separate
-    //   ensure the buffer ends in a blank line, so the next block starts in
-    // clear air.  A block that is not separated is absorbed into the previous
-    // paragraph by every Markdown parser.
+    /**
+     * @brief Makes the buffer end in a blank line, so the next block starts in
+     *        clear air; a block not separated is absorbed into the paragraph
+     *        before it by every Markdown parser.
+     */
     void separate()
     {
         // nothing written yet: already in clear air
@@ -638,7 +812,7 @@ private:
         return;
     }
 
-    // - state ---------------------------------------------------------------
+    // state
 
     std::string                 m_out;
     std::vector<bool>           m_ordered;    // open lists: ordered?

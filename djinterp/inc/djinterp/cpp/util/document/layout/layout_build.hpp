@@ -1,50 +1,70 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                       layout_build.hpp
 *
-*   The PROCEDURAL construction surface - a stateful cursor that assembles a
+* The procedural construction surface - a stateful cursor that assembles a
 * DLayoutDoc through imperative open / close / leaf calls, the counterpart to
-* the functional combinator surface.  The framework strives for a functional
-* AND a procedural idiom throughout; this is the procedural half for documents,
-* and it mirrors the cursor style DDocumentWriter already uses.
+* the functional combinator surface. The framework strives for a functional and
+* a procedural idiom throughout; this is the procedural half for documents, and
+* it mirrors the cursor style DDocumentWriter already uses.
 *
-*   A TREE FROM A STACK.  The cursor holds a stack of open frames; the bottom is
-* the root container.  `open` pushes a frame, `close` pops it and attaches the
+*   A tree from a stack. The cursor holds a stack of open frames; the bottom is
+* the root container. `open` pushes a frame, `close` pops it and attaches the
 * finished subtree to its parent, `leaf` / `child` append to the current frame.
 * `build` closes any still-open frames and returns the root - so a forgotten
-* close is completed rather than lost.  Every method returns *this, so calls
-* chain.  The result is the SAME annotated term the other surfaces produce; the
+* close is completed rather than lost. Every method returns *this, so calls
+* chain. The result is the same annotated term the other surfaces produce; the
 * interpreter never learns which surface built it.
 *
-*   Generic in the op-id and atom, as the term is.  A dialect wraps these with
+*   Generic in the op-id and atom, as the term is. A dialect wraps these with
 * named methods (open_section(title) over open(section_op, {title})); the
 * generic cursor imposes no construct.
 *
-*   NOTE: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
+*   Note: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
 * to your build's -I roots if they differ.
+*
+* HOW TO USE
+* ----------
+*   A dialect wraps the cursor with named methods; report_surfaces.hpp's
+* DReportDocument is one:
+*
+*     DReportDocument d;
+*
+*     d.open_section("Introduction")
+*         .content("intro.body")
+*      .close_section();
+*     DLayoutDoc<DReportOp> doc = d.build();
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/layout/layout_build.hpp
 * link(s):   ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
-#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_BUILD_HPP
-#define DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_BUILD_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_BUILD_HPP
+#define DJINTERP_UTIL_DOCUMENT_LAYOUT_BUILD_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"    // framework root
-#include "./layout.hpp"          // DLayoutDoc, apply_node, make_leaf_node
+#include "../../../djinterp.hpp"  // framework root
+#include "./layout.hpp"           // DLayoutDoc, apply_node, make_leaf_node
 
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
@@ -71,11 +91,16 @@ class DLayoutCursor
 public:
     using node_type = DLayoutDoc<OpId, Atom>;
 
-    // DLayoutCursor
-    //   opens the root container (the bottom frame) with op _root_op and the
-    // optional bag _root_bag; everything added accrues to it until build.
-    explicit DLayoutCursor(
-        const OpId&   _root_op,
+    /**
+     * @brief Constructs a cursor with the root container open, the bottom
+     *        frame, to which everything added goes until build.
+     *
+     * @param[in] _root_op   the root's operator.
+     * @param[in] _root_bag  the root's bag.
+     */
+    explicit
+    DLayoutCursor(
+        const OpId&    _root_op,
         DDocAttributes _root_bag = DDocAttributes()
     )
         : m_stack()
@@ -83,12 +108,16 @@ public:
         m_stack.push_back(frame{ _root_op, _root_bag, {} });
     }
 
-    // open
-    //   push a new construct frame; subsequent content nests inside it until
-    // the matching close.
-    DLayoutCursor&
-    open(
-        const OpId&   _op,
+    /**
+     * @brief Opens a construct; content added until the matching close nests
+     *        inside it.
+     *
+     * @param[in] _op   its operator.
+     * @param[in] _bag  its bag.
+     * @return this cursor, for chaining.
+     */
+    DLayoutCursor& open(
+        const OpId&    _op,
         DDocAttributes _bag = DDocAttributes()
     )
     {
@@ -97,12 +126,14 @@ public:
         return (*this);
     }
 
-    // close
-    //   finish the current construct and attach it to its parent's children.
-    // A close with only the root open is a no-op (there is no parent to attach
-    // to); build handles the root.
-    DLayoutCursor&
-    close()
+    /**
+     * @brief Finishes the current construct and attaches it to its parent's
+     *        children; with only the root open, does nothing, as build handles
+     *        the root.
+     *
+     * @return this cursor, for chaining.
+     */
+    DLayoutCursor& close()
     {
         if (m_stack.size() <= 1)
         {
@@ -121,25 +152,32 @@ public:
         return (*this);
     }
 
-    // leaf
-    //   append a content leaf (an atom) to the current construct.
-    DLayoutCursor&
-    leaf(
-        const Atom&   _atom,
+    /**
+     * @brief Appends a content leaf to the current construct.
+     *
+     * @param[in] _atom  the leaf's atom.
+     * @param[in] _bag   its hints.
+     * @return this cursor, for chaining.
+     */
+    DLayoutCursor& leaf(
+        const Atom&    _atom,
         DDocAttributes _bag = DDocAttributes()
     )
     {
-        m_stack.back().children.push_back(
-            make_leaf_node<OpId, Atom>(_bag, _atom));
+        m_stack.back().children.push_back(make_leaf_node<OpId,
+                                          Atom>(_bag, _atom));
 
         return (*this);
     }
 
-    // child
-    //   append an already-built subtree (from another surface, say) to the
-    // current construct - the surfaces compose.
-    DLayoutCursor&
-    child(
+    /**
+     * @brief Appends a subtree already built, from another surface say, to the
+     *        current construct: the surfaces compose.
+     *
+     * @param[in] _node  the subtree.
+     * @return this cursor, for chaining.
+     */
+    DLayoutCursor& child(
         node_type _node
     )
     {
@@ -149,12 +187,14 @@ public:
         return (*this);
     }
 
-    // build
-    //   close any still-open constructs and return the root document.  A
-    // forgotten close is completed here rather than dropped.
+    /**
+     * @brief Closes any construct still open, a forgotten close completed
+     *        rather than dropped, and gives the root document.
+     *
+     * @return the document.
+     */
     D_NODISCARD
-    node_type
-    build()
+    node_type build()
     {
         while (m_stack.size() > 1)
         {
@@ -164,17 +204,19 @@ public:
         frame _root = static_cast<frame&&>(m_stack.back());
 
         return apply_node<OpId, Atom>(
-            _root.bag,
-            _root.op,
-            static_cast<std::vector<node_type>&&>(_root.children));
+                   _root.bag,
+                   _root.op,
+                   static_cast<std::vector<node_type>&&>(_root.children));
     }
 
-    // depth
-    //   the number of currently-open constructs (root included) - handy for
-    // asserting balance in a builder loop.
+    /**
+     * @brief Counts the constructs open, the root included, to assert balance
+     *        in a builder loop.
+     *
+     * @return how many.
+     */
     D_NODISCARD
-    std::size_t
-    depth() const
+    std::size_t depth() const
     {
         return m_stack.size();
     }
@@ -199,4 +241,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_BUILD_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_BUILD_HPP

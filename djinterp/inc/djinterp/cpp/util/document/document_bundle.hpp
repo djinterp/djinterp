@@ -1,88 +1,114 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                    document_bundle.hpp
 *
-*   The assembly half of the document-output stack: a bundle collects the
-* documents a run produced - each a (logical name, extension, DEFERRED
-* producer) - and write() drives them through the output_packaging vocabulary
-* to a sink.  Content production (state -> byte_blob, in DBindingEnv /
-* the format skeletons / test_document) and assembly (bytes -> files / archive,
-* here) are the two composing halves of the pipeline:
+* The assembly half of the document-output stack: a bundle collects the
+* documents a run produced - each a (logical name, extension, deferred
+* producer) - and write() drives them through the output_packaging vocabulary to
+* a sink. Content production (state -> byte_blob, in DBindingEnv / the format
+* skeletons / test_document) and assembly (bytes -> files / archive, here) are
+* the two composing halves of the pipeline:
 *
 *     DTest state
 *        -> [ DBindingEnv + format skeleton ]   one byte_blob per document
-*        -> [ DDocumentBundle: collate + name ]  THIS LAYER
+*        -> [ DDocumentBundle: collate + name ]  this layer
 *        -> [ output_packaging: none|compress|archive ]
 *        -> sink (disk or in-memory buffer)
 *
-*   DEFERRED PRODUCERS:
-*   A bundle item holds a producer_type (std::function<byte_blob()>), not a
-* rendered buffer.  Rendering is deferred to write() time, so a producer may
-* close over a stack-built template / DBindingEnv that has gone out of scope by
-* the time the bytes are wanted, and an item that is never written is never
-* rendered.  The carrier is std::function for parity with the rest of the stack
-* (DBindingEnv's projection_type, section's count_fn / refocus_fn are all
-* std::function); producer.hpp's pull-based stream type is a different tool,
-* for  sequences of values rather than a single deferred document.
+*   Deferred producers. A bundle item holds a producer_type
+* (std::function<byte_blob()>), not a rendered buffer. Rendering is deferred to
+* write() time, so a producer may close over a stack-built template /
+* DBindingEnv that has gone out of scope by the time the bytes are wanted, and
+* an item that is never written is never rendered. The carrier is std::function
+* for parity with the rest of the stack (DBindingEnv's projection_type,
+* section's count_fn / refocus_fn are all std::function); producer.hpp's
+* pull-based stream type is a different tool, for sequences of values rather
+* than a single deferred document.
 *
-*   THE WRITE ORCHESTRATOR:
-*   write(bundle, cfg, sink) renders each item once, applies cfg's packaging
-* policy, and hands the result(s) to the sink.  In `none` / `compress` mode
-* each document is an independent (name, bytes) write; in `archive` mode every
-* document becomes an entry of one container and the sink receives a single
-* (container name, archive bytes) write.  The codec / container runtime
-* selectors are dispatched through the compress.hpp / archive.hpp internal
-* leaves, so any codec or container the build detected is reachable.
+*   The write orchestrator. write(bundle, cfg, sink) renders each item once,
+* applies cfg's packaging policy, and hands the result(s) to the sink. In `none`
+* / `compress` mode each document is an independent (name, bytes) write; in
+* `archive` mode every document becomes an entry of one container and the sink
+* receives a single (container name, archive bytes) write. The codec / container
+* runtime selectors are dispatched through the compress.hpp / archive.hpp
+* internal leaves, so any codec or container the build detected is reachable.
 *
-*   NON-THROWING ORCHESTRATION:
-*   write() returns bool (true iff every document rendered, packaged, and
-* wrote) in keeping with the facades' status-returning style; it raises nothing
-* of its own.  A producer is an arbitrary host closure: one that itself throws
-* will propagate (write() does not wrap it), exactly as a DBindingEnv
-* projection would - producers are expected to be as well-behaved as
+*   Non-throwing orchestration. write() returns bool (true iff every document
+* rendered, packaged, and wrote) in keeping with the facades' status-returning
+* style; it raises nothing of its own. A producer is an arbitrary host closure:
+* one that itself throws will propagate (write() does not wrap it), exactly as a
+* DBindingEnv projection would - producers are expected to be as well-behaved as
 * projections.
 *
-*   DTEST-AGNOSTIC:
-*   DDocumentBundle names no format, no DTestReport, no test_options.  A custom
-* DTestKind that adds documents adds bundle items; a custom destination is an
-* output_sink subclass.  Both touch this layer not at all.
+*   DTest-agnostic. DDocumentBundle names no format, no DTestReport, no
+* test_options. A custom DTestKind that adds documents adds bundle items; a
+* custom destination is a DOutputSink subclass. Both touch this layer not at
+* all.
 *
-*   PORTABILITY:
-*   C++17 (it composes output_packaging); self-suppresses below the floor.
+*   Portability. C++17 (it composes output_packaging); self-suppresses below the
+* floor.
+*
+* HOW TO USE
+* ----------
+*   Add each document as a name, an extension and a producer, then write the
+* bundle:
+*
+*     DDocumentBundle bundle;
+*     DOutputConfig   cfg;
+*
+*     bundle.add("report", "md", []
+*                { return byte_blob("# Report\n"); });
+*     bool ok = write_to_disk(bundle, cfg,
+*                             [](const std::string& _name)
+*                             { return "out/" + _name; });
+*
+*   write_to_buffer and write_custom write to memory or to a caller's
+* DOutputSink.
+*
+* OPTIONS
+* -------
+*   The DOutputConfig given to each write: pack mode, codec, container and
+* naming.
+*
+* CONFIGURATION
+* -------------
+*   D_CFG_OUTPUT_PACK, D_CFG_OUTPUT_CODEC and D_CFG_OUTPUT_FORMAT, through
+* output_packaging.hpp: the defaults of a DOutputConfig.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  BUNDLE ITEM             (DBundleItem: name + ext + deferred producer)
-    ---------------------------------------------------------------------
-2.  DOCUMENT BUNDLE         (DDocumentBundle: the fluent collection)
-    ----------------------------------------------------------------
-3.  WRITE ORCHESTRATOR      (write: render + package + sink)
-    --------------------------------------------------------
-4.  CONVENIENCE WRITES      (write_to_disk / write_to_buffer / write_custom)
-    ------------------------------------------------------------------------
+1.  BUNDLE ITEM
+    -----------
+2.  DOCUMENT BUNDLE
+    ---------------
+3.  WRITE ORCHESTRATOR
+    ------------------
+4.  CONVENIENCE WRITES
+    ------------------
 */
 
-#ifndef DJINTERP_UTIL_DOCUMENT_DOCUMENT_BUNDLE_HPP
-#define DJINTERP_UTIL_DOCUMENT_DOCUMENT_BUNDLE_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_BUNDLE_HPP
+#define DJINTERP_UTIL_DOCUMENT_BUNDLE_HPP 1
 
 // std
-#include <cstddef>
-#include <functional>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
 #include "../../djinterp.hpp"              // framework root
-#include "../output/output_packaging.hpp"  // pack_mode, output_config, sinks, ...
-#include "../compress/compress.hpp"                 // byte_blob, status, internal leaves
-#include "../archive/archive.hpp"                  // entry, entry_list, internal leaves
+#include "../output/output_packaging.hpp"  // pack_mode, DOutputConfig,
+                                           // sinks, ...
+#include "../compress/compress.hpp"        // byte_blob, status, internal leaves
+#include "../archive/archive.hpp"          // DArchiveEntry, entry_list,
+                                           // internal leaves
 
 
 // DDocumentBundle composes output_packaging (C++17); below the floor it
@@ -98,7 +124,7 @@ NS_DJINTERP
 
 // DBundleItem
 //   struct: one document of a run, named for output and rendered on demand.
-// `name` + `ext` feed the naming policy (output_config::naming); `produce` is
+// `name` + `ext` feed the naming policy (DOutputConfig::naming); `produce` is
 // the DEFERRED render that yields the document's bytes when write() asks for
 // them.
 struct DBundleItem
@@ -117,21 +143,26 @@ struct DBundleItem
     // produce: the deferred render; invoked exactly once, at write() time.
     producer_type  produce;
 
-    // DBundleItem
-    //   constructor: an empty item (no name, no extension, no producer).
+    /**
+     * @brief Constructs an empty item: no name, no extension, no producer.
+     */
     DBundleItem()
         : name(),
           ext(),
           produce()
     {}
 
-    // DBundleItem
-    //   constructor: an item named _name with extension _ext, rendered by
-    // _produce.
+    /**
+     * @brief Constructs an item.
+     *
+     * @param[in] _name     the document's name.
+     * @param[in] _ext      its extension.
+     * @param[in] _produce  what renders its bytes.
+     */
     DBundleItem(
-        std::string    _name,
-        std::string    _ext,
-        producer_type  _produce
+        std::string   _name,
+        std::string   _ext,
+        producer_type _produce
     )
         : name(static_cast<std::string&&>(_name)),
           ext(static_cast<std::string&&>(_ext)),
@@ -147,12 +178,12 @@ struct DBundleItem
 // DDocumentBundle
 //   class: an ordered, fluently-assembled collection of bundle_items.  The
 // bundle carries only logical names and deferred producers; packaging, naming,
-// and the destination are decided at write() time by an output_config and a
+// and the destination are decided at write() time by a DOutputConfig and a
 // sink, so one bundle can be written several ways.
 class DDocumentBundle
 {
 public:
-    // - public type aliases -------------------------------------------------
+    // public type aliases
 
     // item_type
     //   type: one collected document.
@@ -174,10 +205,14 @@ public:
     //   constructor: an empty bundle (no documents).
     DDocumentBundle() = default;
 
-    // add
-    //   appends a document named _name with extension _ext, rendered by
-    // _produce.  Returns *this so a whole bundle can be assembled in one fluent
-    // statement.
+    /**
+     * @brief Appends a document.
+     *
+     * @param[in] _name     its name.
+     * @param[in] _ext      its extension.
+     * @param[in] _produce  what renders its bytes.
+     * @return this bundle, so a whole bundle assembles in one statement.
+     */
     DDocumentBundle& add(
         std::string   _name,
         std::string   _ext,
@@ -191,8 +226,12 @@ public:
         return *this;
     }
 
-    // add
-    //   appends an already-built item.  Returns *this for fluent assembly.
+    /**
+     * @brief Appends an item already built.
+     *
+     * @param[in] _item  the item.
+     * @return this bundle, for chaining.
+     */
     DDocumentBundle& add(
         DBundleItem _item
     )
@@ -202,23 +241,35 @@ public:
         return *this;
     }
 
-    // items
-    //   the collected documents, in insertion order.
-    D_NODISCARD const item_list& items() const D_NOEXCEPT
+    /**
+     * @brief Gives the documents collected.
+     *
+     * @return the items, in the order added.
+     */
+    D_NODISCARD
+    const item_list& items() const D_NOEXCEPT
     {
         return m_items;
     }
 
-    // size
-    //   the number of documents in the bundle.
-    D_NODISCARD size_type size() const D_NOEXCEPT
+    /**
+     * @brief Counts the documents in the bundle.
+     *
+     * @return how many.
+     */
+    D_NODISCARD
+    size_type size() const D_NOEXCEPT
     {
         return m_items.size();
     }
 
-    // empty
-    //   true iff no document has been added.
-    D_NODISCARD bool empty() const D_NOEXCEPT
+    /**
+     * @brief Tells whether no document has been added.
+     *
+     * @return true if none has.
+     */
+    D_NODISCARD
+    bool empty() const D_NOEXCEPT
     {
         return m_items.empty();
     }
@@ -234,13 +285,23 @@ private:
 
 NS_INTERNAL
 
-// dispatch_compress
-//   helper: compress _in into _out with the runtime codec _codec through
-// compress.hpp's dispatch leaf.  Returns the facade status.
-D_NODISCARD inline status dispatch_compress(
+/**
+ * @brief Compresses bytes with a codec chosen at run time, through
+ *        compress.hpp's dispatch leaf.
+ *
+ * @param[in]  _codec  the codec.
+ * @param[in]  _in     the bytes.
+ * @param[in]  _opt    the options.
+ * @param[out] _out    the compressed bytes.
+ * @return the facade's status.
+ */
+D_NODISCARD
+inline
+status
+dispatch_compress(
     DCodecId                _codec,
     const byte_blob&        _in,
-    const compress_options& _opt,
+    const DCompressOptions& _opt,
     byte_blob&              _out
 )
 {
@@ -251,20 +312,29 @@ D_NODISCARD inline status dispatch_compress(
                                      _out);
 }
 
-// dispatch_archive
-//   helper: build a container of _entries in the runtime format _format into
-// _out through archive.hpp's dispatch leaf.  An empty entry list passes a null
-// base with count 0 (an empty vector must not be indexed).  Returns the facade
-// status.
-D_NODISCARD inline status dispatch_archive(
+/**
+ * @brief Builds a container of entries in a format chosen at run time, through
+ *        archive.hpp's dispatch leaf; an empty list passes a null base with a
+ *        count of 0, as an empty vector must not be indexed.
+ *
+ * @param[in]  _format   the format.
+ * @param[in]  _entries  the entries.
+ * @param[in]  _opt      the options.
+ * @param[out] _out      the container's bytes.
+ * @return the facade's status.
+ */
+D_NODISCARD
+inline
+status
+dispatch_archive(
     format_id              _format,
     const entry_list&      _entries,
-    const archive_options& _opt,
+    const DArchiveOptions& _opt,
     byte_blob&             _out
 )
 {
-    const entry* _first =
-        _entries.empty() ? static_cast<const entry*>(0) : &_entries[0];
+    const DArchiveEntry* _first =
+        _entries.empty() ? static_cast<const DArchiveEntry*>(0) : &_entries[0];
 
     return internal::archive_create(_format,
                                     _first,
@@ -273,11 +343,22 @@ D_NODISCARD inline status dispatch_archive(
                                     _out);
 }
 
-// resolve_name
-//   helper: the filename for item _index of _total under _cfg's naming policy,
-// falling back to default_base_name when the policy is unset.
-D_NODISCARD inline std::string resolve_name(
-    const output_config& _cfg,
+/**
+ * @brief Names one document under a configuration's naming policy, or
+ *        default_base_name where the policy is unset.
+ *
+ * @param[in] _cfg    the configuration.
+ * @param[in] _name   the document's name.
+ * @param[in] _ext    its extension.
+ * @param[in] _index  its index in the run, from 0.
+ * @param[in] _total  how many documents the run writes.
+ * @return the file name.
+ */
+D_NODISCARD
+inline
+std::string
+resolve_name(
+    const DOutputConfig& _cfg,
     const std::string&   _name,
     const std::string&   _ext,
     std::size_t          _index,
@@ -286,34 +367,47 @@ D_NODISCARD inline std::string resolve_name(
 {
     if (!_cfg.naming)
     {
-        return default_base_name(_name, _ext, _index, _total);
+        return default_base_name(_name,
+                                 _ext,
+                                 _index,
+                                 _total);
     }
 
-    return _cfg.naming(_name, _ext, _index, _total);
+    return _cfg.naming(_name,
+                       _ext,
+                       _index,
+                       _total);
 }
 
 NS_END  // internal
 
-// write
-//   function: render _bundle, package it per _cfg, and write the result to
-// _sink.  Returns true iff every document rendered, packaged, and wrote
-// successfully; false on the first sink rejection or facade error.  An empty
-// bundle is a successful no-op.
-//
-//   The three modes:
-//     none      - for each item: render, name, sink.write_item(name, bytes).
-//     compress  - as none, but each item's bytes are run through cfg.codec and
-//                 cfg's codec suffix is appended to its name.
-//     archive   - each item becomes an entry (named by the policy) of one
-//                 container built in cfg.format; the sink receives a single
-//                 write of (archive_name + format extension, container bytes).
-//
-//   A producer is invoked exactly once.  write() raises nothing itself; a
-// producer that throws propagates.
-D_NODISCARD inline bool write(
+/**
+ * @brief Renders a bundle, packages it as a configuration says, and writes the
+ *        result to a sink; an empty bundle succeeds and writes nothing.
+ *
+ * @note In none mode, each item is rendered, named and written. In compress
+ *       mode, as in none, but each item's bytes go through cfg.codec and its
+ *       name gains the codec's suffix. In archive mode, each item becomes an
+ *       entry, named by the policy, of one container in cfg.format, and the
+ *       sink takes a single write: archive_name plus the format's extension,
+ *       and the container's bytes.
+ *
+ * @note Each producer is called once. write() throws nothing of its own; a
+ *       producer that throws propagates.
+ *
+ * @param[in]     _bundle  the bundle.
+ * @param[in]     _cfg     the configuration.
+ * @param[in,out] _sink    the sink.
+ * @return true if every document rendered, packaged and wrote; false at the
+ *         first sink refusal or facade error.
+ */
+D_NODISCARD
+inline
+bool
+write(
     const DDocumentBundle& _bundle,
-    const output_config&   _cfg,
-    output_sink&           _sink
+    const DOutputConfig&   _cfg,
+    DOutputSink&           _sink
 )
 {
     const DDocumentBundle::item_list& _items = _bundle.items();
@@ -326,7 +420,7 @@ D_NODISCARD inline bool write(
         return true;
     }
 
-    // ---- archive: every document is an entry of one container --------------
+    // archive: every document is an entry of one container
     if (_cfg.pack == pack_mode::archive)
     {
         entry_list  _entries;
@@ -337,7 +431,7 @@ D_NODISCARD inline bool write(
 
         for (_i = 0; _i < _total; ++_i)
         {
-            entry _e;
+            DArchiveEntry _e;
             _e.name = internal::resolve_name(_cfg,
                                              _items[_i].name,
                                              _items[_i].ext,
@@ -345,7 +439,7 @@ D_NODISCARD inline bool write(
                                              _total);
             _e.data = _items[_i].produce();   // deferred render (once)
 
-            _entries.push_back(static_cast<entry&&>(_e));
+            _entries.push_back(static_cast<DArchiveEntry&&>(_e));
         }
 
         _s = internal::dispatch_archive(_cfg.format,
@@ -365,7 +459,7 @@ D_NODISCARD inline bool write(
                                 _blob);
     }
 
-    // ---- none / compress: each document is an independent write -----------
+    // none / compress: each document is an independent write
     for (_i = 0; _i < _total; ++_i)
     {
         std::string _name = internal::resolve_name(_cfg,
@@ -394,7 +488,8 @@ D_NODISCARD inline bool write(
         }
 
         // a sink rejection aborts the run's write
-        if (!_sink.write_item(_name, _bytes))
+        if (!_sink.write_item(_name,
+                              _bytes))
         {
             return false;
         }
@@ -408,53 +503,85 @@ D_NODISCARD inline bool write(
 // 4.  CONVENIENCE WRITES
 //==============================================================================
 
-// write_to_disk
-//   function: write _bundle per _cfg to disk, naming each file through _path
-// (filename -> destination path).  Builds a disk_output_sink and forwards to
-// write(); returns its result.
-D_NODISCARD inline bool write_to_disk(
+/**
+ * @brief Writes a bundle to disk as a configuration says, through a
+ *        DDiskOutputSink.
+ *
+ * @param[in] _bundle  the bundle.
+ * @param[in] _cfg     the configuration.
+ * @param[in] _path    the policy from a file name to its path.
+ * @return what write() returns.
+ */
+D_NODISCARD
+inline
+bool
+write_to_disk(
     const DDocumentBundle&    _bundle,
-    const output_config&      _cfg,
-    disk_output_sink::path_fn _path
+    const DOutputConfig&      _cfg,
+    DDiskOutputSink::path_fn _path
 )
 {
-    disk_output_sink _sink(static_cast<disk_output_sink::path_fn&&>(_path));
+    DDiskOutputSink _sink(static_cast<DDiskOutputSink::path_fn&&>(_path));
 
-    return write(_bundle, _cfg, _sink);
+    return write(_bundle,
+                 _cfg,
+                 _sink);
 }
 
-// write_to_buffer
-//   function: write _bundle per _cfg into the in-memory buffer _out, with
-// _separator placed between documents (relevant only in `none` / `compress`
-// mode; `archive` mode yields a single container).  Builds a buffer_output_sink
-// and forwards to write(); returns its result.
-D_NODISCARD inline bool write_to_buffer(
+/**
+ * @brief Writes a bundle into a buffer as a configuration says, through a
+ *        DBufferOutputSink.
+ *
+ * @param[in]     _bundle     the bundle.
+ * @param[in]     _cfg        the configuration.
+ * @param[in,out] _out        the buffer.
+ * @param[in]     _separator  what goes between documents, in none and compress
+ *                            modes; archive mode writes one container.
+ * @return what write() returns.
+ */
+D_NODISCARD
+inline
+bool
+write_to_buffer(
     const DDocumentBundle& _bundle,
-    const output_config&   _cfg,
+    const DOutputConfig&   _cfg,
     byte_blob&             _out,
     const std::string&     _separator = std::string()
 )
 {
-    buffer_output_sink _sink(_out, _separator);
+    DBufferOutputSink _sink(_out,
+                            _separator);
 
-    return write(_bundle, _cfg, _sink);
+    return write(_bundle,
+                 _cfg,
+                 _sink);
 }
 
-// write_custom
-//   function: write _bundle per _cfg to a caller-supplied _sink.  A thin alias
-// over write() for symmetry with the disk / buffer helpers when the destination
-// is a custom output_sink subclass.
-D_NODISCARD inline bool write_custom(
+/**
+ * @brief Writes a bundle to a caller's sink as a configuration says: write()
+ *        under a name, beside the disk and buffer forms.
+ *
+ * @param[in]     _bundle  the bundle.
+ * @param[in]     _cfg     the configuration.
+ * @param[in,out] _sink    the sink.
+ * @return what write() returns.
+ */
+D_NODISCARD
+inline
+bool
+write_custom(
     const DDocumentBundle& _bundle,
-    const output_config&   _cfg,
-    output_sink&           _sink
+    const DOutputConfig&   _cfg,
+    DOutputSink&           _sink
 )
 {
-    return write(_bundle, _cfg, _sink);
+    return write(_bundle,
+                 _cfg,
+                 _sink);
 }
 
 NS_END  // djinterp
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-#endif  // DJINTERP_UTIL_DOCUMENT_DOCUMENT_BUNDLE_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_BUNDLE_HPP

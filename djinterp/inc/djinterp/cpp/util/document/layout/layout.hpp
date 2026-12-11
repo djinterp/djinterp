@@ -1,95 +1,108 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                             layout.hpp
 *
-*   The platform-agnostic DOCUMENT-STRUCTURE term, and nothing that names a
-* specific construct.  A document has content and structure; this module is
-* the structure - how a document is organised (title pages, sections, page
-* breaks, tables of contents, numbering) with no commitment to text vs PDF vs
-* HTML, and no commitment to WHICH constructs exist.  The specific constructs
-* derive separately (a dialect header registers them); the foundation stays
-* closed to none of them.
+* The platform-agnostic document-structure term, and nothing that names a
+* specific construct.
+*   A document has content and structure; this module is the structure - how a
+* document is organised (title pages, sections, page breaks, tables of contents,
+* numbering) with no commitment to text vs PDF vs HTML, and no commitment to
+* which constructs exist. The specific constructs derive separately (a dialect
+* header registers them); the foundation stays closed to none of them.
 *
-*   A LAYOUT IS AN ANNOTATED EXPRESSION.  The structure of a document is a tree
-* of structural operators over content-reference leaves - exactly an
-* expression (expression.hpp).  Every node also carries a DDocAttributes bag:
-* its PARAMETERS (a section's title, a cover's author) and, after the
-* interpret passes, its COMPUTED data (assigned number, cross-reference
-* anchor).  Parameters are part of the layout spec, so they live IN the tree
-* as the node's annotation; content is the other half of the document, so it
-* lives OUTSIDE the tree and is resolved by name at render time (see
-* layout_interpret.hpp).  The annotated term is therefore
+*   A layout is an annotated expression. The structure of a document is a tree
+* of structural operators over content-reference leaves - exactly an expression
+* (expression.hpp). Every node also carries a DDocAttributes bag: its parameters
+* (a section's title, a cover's author) and, after the interpret passes, its
+* computed data (assigned number, cross-reference anchor). Parameters are part
+* of the layout spec, so they live in the tree as the node's annotation; content
+* is the other half of the document, so it lives outside the tree and is
+* resolved by name at render time (see layout_interpret.hpp). The annotated term
+* is therefore
 *
-*     DLayout<OpId, Atom>      = expression<OpId, Atom>                  (bare)
-*     DLayoutDoc<OpId, Atom>  = annotated_expression<OpId, Atom, DDocAttributes>
-*                             = cofree<expr_layer<OpId, Atom, _>, DDocAttributes>
+*    DLayout<OpId, Atom>      = expression<OpId, Atom>                  (bare)
+*    DLayoutDoc<OpId, Atom>  = annotated_expression<OpId, Atom, DDocAttributes>
+*                            = cofree<expr_layer<OpId, Atom, _>, DDocAttributes>
 *
-* and cofree.hpp makes it foldable by the universal cata, so every
-* pass over a layout is one `annotated_cata` with a different algebra.
+*   and cofree.hpp makes it foldable by the universal cata, so every pass over a
+* layout is one `annotated_cata` with a different algebra.
 *
-*   GENERIC IN THE OP-ID (both key conventions).  OpId is a free parameter, as
-* it is for expression: a dialect keys its constructs by a value (an enum / an
-* int code / a fixed_string, resolved through the value-keyed lookup family or
-* the runtime operator_signature) for a dynamic layout, or by a type (resolved
-* through the type-keyed lookup family) for a fully compile-time one.  The
+*   Generic in the op-id (both key conventions). OpId is a free parameter, as it
+* is for expression: a dialect keys its constructs by a value (an enum / an int
+* code / a fixed_string, resolved through the value-keyed lookup family or the
+* runtime operator_signature) for a dynamic layout, or by a type (resolved
+* through the type-keyed lookup family) for a fully compile-time one. The
 * foundation imposes neither; it only asks OpId be default-constructible,
 * copyable, and equality-comparable - the same shape the expression term asks.
 *
-*   THE ATOM IS THE CONTENT BOUNDARY.  A leaf carries a DLayoutAtom: a body_ref
-* or meta_ref (a NAME resolved externally - structure pointing at content it
-* does not embed) or a literal (inline text).  The term is generic in the atom
+*   The atom is the content boundary. A leaf carries a DLayoutAtom: a body_ref
+* or meta_ref (a name resolved externally - structure pointing at content it
+* does not embed) or a literal (inline text). The term is generic in the atom
 * too (as expression is); DLayoutAtom is the batteries-included default.
 *
-*   Requires C++14+ (the higher-order deduction the expression / recursion
-* layer already uses); self-suppresses below it, mirroring template.hpp.
+*   Requires C++14+ (the higher-order deduction the expression / recursion layer
+* already uses); self-suppresses below it, mirroring template.hpp.
 *
-*   NOTE: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
+*   Note: include paths are relative to /inc/djinterp/cpp/util/document/; adjust
 * to your build's -I roots if they differ.
+*
+* HOW TO USE
+* ----------
+*   A dialect (report_dialect.hpp) builds the term; this header gives the node
+* operations: apply_node and make_leaf_node to build, and bag_of, is_leaf,
+* atom_of, op_of and children_of to read.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/layout/layout.hpp
 * link(s):   ch-recursion.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DLayoutAtom                        (the content-reference leaf)
-    ---------------------------------------------------------------
-2.  TERM ALIASES                       (layout / DLayoutDoc)
-    --------------------------------------------------------
-3.  NODE BUILDERS                      (apply_node / make_leaf_node +
-                                        atom sugar)
-    ------------------------------------------------------------------------
-4.  OBSERVERS                          (bag_of / is_leaf / atom_of / ...)
-    ---------------------------------------------------------------------
-5.  FORGET / ANNOTATE                  (bridge to the bare expression term)
-    -----------------------------------------------------------------------
+1.  ATOMS (DLayoutAtom)
+    -------------------
+2.  TERM ALIASES
+    ------------
+3.  NODE BUILDERS
+    -------------
+4.  OBSERVERS
+    ---------
+5.  FORGET / ANNOTATE
+    -----------------
 */
 
-#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_HPP
-#define DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_LAYOUT_HPP
+#define DJINTERP_UTIL_DOCUMENT_LAYOUT_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <memory>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <memory>   // std::shared_ptr, std::make_shared
+#include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"                       // framework root
-#include "../../../../modules/parse/cpp/expression/expression.hpp"   // expression, expr_layer,
-                                                    // expr_leaf/apply, annotated_expression
-#include "../../../../modules/parse/cpp/expression/expression_ops.hpp" // evaluate (for annotate)
-#include "../../../functional/cofree.hpp"              // annotated_cata + env-pair wiring
-#include "../templates/document_attributes.hpp"                // DDocAttributes
+#include "../../../djinterp.hpp"                                        // framework root
+#include "../../../../modules/parse/cpp/expression/expression.hpp"      // expression, expr_layer,
+                                                                        // expr_leaf/apply, annotated_expression
+#include "../../../../modules/parse/cpp/expression/expression_ops.hpp"  // evaluate (for annotate)
+#include "../../../functional/cofree.hpp"                               // annotated_cata + env-pair wiring
+#include "../templates/document_attributes.hpp"                         // DDocAttributes
 
 
 // The layout term leans on the expression / recursion / cofree layer, which is
@@ -101,7 +114,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DLayoutAtom
+// 1.  ATOMS (DLayoutAtom)
 //==============================================================================
 
 // DLayoutAtom
@@ -131,17 +144,26 @@ struct DLayoutAtom
     std::string key;     // body_ref / meta_ref: the name
     std::string value;   // literal: the text
 
-    // DLayoutAtom (default)
-    //   an empty literal - the default a boxed expr_layer leaf needs.
+    /**
+     * @brief Constructs an empty literal, the default a boxed expr_layer leaf
+     *        needs.
+     */
     DLayoutAtom()
         : kind (kind_literal),
           key  (),
           value()
     {}
 
-    // body_ref
-    //   factory: a leaf naming body content resolved externally by _key.
-    D_NODISCARD static DLayoutAtom body_ref(
+    /**
+     * @brief Makes a leaf naming body content, resolved outside the layout by
+     *        its key.
+     *
+     * @param[in] _key  the key.
+     * @return the atom.
+     */
+    D_NODISCARD
+    static
+    DLayoutAtom body_ref(
         std::string _key
     )
     {
@@ -152,10 +174,16 @@ struct DLayoutAtom
         return _a;
     }
 
-    // meta_ref
-    //   factory: a leaf naming a metadata field resolved against the metadata
-    // bag by _key.
-    D_NODISCARD static DLayoutAtom meta_ref(
+    /**
+     * @brief Makes a leaf naming a metadata field, resolved against the
+     *        metadata bag by its key.
+     *
+     * @param[in] _key  the key.
+     * @return the atom.
+     */
+    D_NODISCARD
+    static
+    DLayoutAtom meta_ref(
         std::string _key
     )
     {
@@ -166,9 +194,15 @@ struct DLayoutAtom
         return _a;
     }
 
-    // literal
-    //   factory: a leaf carrying inline text _value emitted verbatim.
-    D_NODISCARD static DLayoutAtom literal(
+    /**
+     * @brief Makes a leaf carrying inline text, emitted verbatim.
+     *
+     * @param[in] _value  the text.
+     * @return the atom.
+     */
+    D_NODISCARD
+    static
+    DLayoutAtom literal(
         std::string _value
     )
     {
@@ -212,14 +246,23 @@ using DLayoutDoc = annotated_expression<OpId, Atom, DDocAttributes>;
 // node from an atom and its bag.  A dialect's fluent / combinator / aggregate
 // surfaces all bottom out here.
 
-// apply_node
-//   function: an annotated application - operator _op applied to _children
-// (which may be empty), carrying the parameter bag _bag.  The children are
-// boxed into the shared_ptr holes cofree stores.
+/**
+ * @brief Makes an annotated application: an operator applied to children, which
+ *        may be none, with a parameter bag; the children are boxed into the
+ *        shared_ptr holes cofree keeps.
+ *
+ * @tparam    OpId       the operator id's type.
+ * @tparam    Atom       the leaf atom's type.
+ * @param[in] _bag       the parameter bag.
+ * @param[in] _op        the operator.
+ * @param[in] _children  the children.
+ * @return the node.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-DLayoutDoc<OpId, Atom> apply_node(
+DLayoutDoc<OpId, Atom>
+apply_node(
     DDocAttributes                       _bag,
     const OpId&                          _op,
     std::vector<DLayoutDoc<OpId, Atom> > _children
@@ -239,17 +282,25 @@ DLayoutDoc<OpId, Atom> apply_node(
                 static_cast<node_type&&>(_children[_i])));
     }
 
-    return node_type::make(
-        _bag,
-        layer_type::apply(_op, _boxed));
+    return node_type::make(_bag,
+                           layer_type::apply(_op,
+                                             _boxed));
 }
 
-// make_leaf_node
-//   function: an annotated leaf carrying the atom _atom and the bag _bag.
+/**
+ * @brief Makes an annotated leaf from an atom and a bag.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _bag   the bag.
+ * @param[in] _atom  the atom.
+ * @return the node.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-DLayoutDoc<OpId, Atom> make_leaf_node(
+DLayoutDoc<OpId, Atom>
+make_leaf_node(
     DDocAttributes _bag,
     const Atom&    _atom
 )
@@ -257,9 +308,8 @@ DLayoutDoc<OpId, Atom> make_leaf_node(
     using node_type  = DLayoutDoc<OpId, Atom>;
     using layer_type = typename node_type::layer_type;
 
-    return node_type::make(
-        _bag,
-        layer_type::leaf(_atom));
+    return node_type::make(_bag,
+                           layer_type::leaf(_atom));
 }
 
 
@@ -269,60 +319,95 @@ DLayoutDoc<OpId, Atom> make_leaf_node(
 //   Thin readers over an annotated node.  The annotation is the head; the node
 // kind, atom, operator, and (boxed) children live in the layer.
 
-// bag_of
-//   function: the parameter / computed-data bag annotating this node.
+/**
+ * @brief Gives the bag of parameters and computed data annotating a node.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _node  the node.
+ * @return the bag.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-const DDocAttributes& bag_of(
+const DDocAttributes&
+bag_of(
     const DLayoutDoc<OpId, Atom>& _node
 )
 {
     return _node.head();
 }
 
-// is_leaf
-//   function: whether this node's root is a content leaf.
+/**
+ * @brief Tells whether a node's root is a content leaf.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _node  the node.
+ * @return true for a leaf.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-bool is_leaf(
+bool
+is_leaf(
     const DLayoutDoc<OpId, Atom>& _node
 )
 {
     return _node.unwrap().is_leaf();
 }
 
-// atom_of
-//   function: the atom at a leaf node.  Precondition: is_leaf.
+/**
+ * @brief Gives a leaf's atom.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _node  the node, which must be a leaf.
+ * @return the atom.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-const Atom& atom_of(
+const Atom&
+atom_of(
     const DLayoutDoc<OpId, Atom>& _node
 )
 {
     return _node.unwrap().atom();
 }
 
-// op_of
-//   function: the operator id at an application node.  Precondition: !is_leaf.
+/**
+ * @brief Gives an application's operator.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _node  the node, which must not be a leaf.
+ * @return the operator.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-const OpId& op_of(
+const OpId&
+op_of(
     const DLayoutDoc<OpId, Atom>& _node
 )
 {
     return _node.unwrap().op();
 }
 
-// children_of
-//   function: the boxed child subtrees at an application node.
+/**
+ * @brief Gives an application's boxed child subtrees.
+ *
+ * @tparam    OpId   the operator id's type.
+ * @tparam    Atom   the leaf atom's type.
+ * @param[in] _node  the node.
+ * @return the children.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-const std::vector<std::shared_ptr<DLayoutDoc<OpId, Atom> > >& children_of(
+const std::vector<std::shared_ptr<DLayoutDoc<OpId, Atom> > >&
+children_of(
     const DLayoutDoc<OpId, Atom>& _node
 )
 {
@@ -335,17 +420,26 @@ const std::vector<std::shared_ptr<DLayoutDoc<OpId, Atom> > >& children_of(
 //==============================================================================
 //   Bridges to the bare expression term.  The env-pair keeps everything in one
 // annotated tree; when an algebraic rewrite from expression_ops.hpp is wanted
-// (transform_bottom_up, rewrite_to_fixpoint, ...), drop the annotations, rewrite
-// the bare term, and re-annotate.  Both directions are one fold.
+// (transform_bottom_up, rewrite_to_fixpoint, ...), drop the annotations,
+// rewrite the bare term, and re-annotate.  Both directions are one fold.
 
-// forget
-//   function: drop every annotation, yielding the bare layout term - an
-// annotated_cata that rebuilds each node with expr_leaf / expr_apply.  After
-// this the expression_ops transforms apply unchanged.
+/**
+ * @brief Drops every annotation, giving the bare layout term, so the
+ *        expression_ops transforms apply unchanged.
+ *
+ * @note An annotated_cata that rebuilds each node with expr_leaf and
+ *       expr_apply.
+ *
+ * @tparam    OpId  the operator id's type.
+ * @tparam    Atom  the leaf atom's type.
+ * @param[in] _doc  the annotated layout.
+ * @return the bare term.
+ */
 template<typename OpId,
          typename Atom>
 D_NODISCARD
-DLayout<OpId, Atom> forget(
+DLayout<OpId, Atom>
+forget(
     const DLayoutDoc<OpId, Atom>& _doc
 )
 {
@@ -361,24 +455,35 @@ DLayout<OpId, Atom> forget(
                 return expr_leaf<OpId, Atom>(_layer.atom());
             }
 
-            return expr_apply<OpId, Atom>(_layer.op(), _layer.children());
+            return expr_apply<OpId, Atom>(_layer.op(),
+                                          _layer.children());
         },
         _doc);
 }
 
-// annotate
-//   function: lift a bare layout term into an annotated one, giving every node
-// the bag produced by _tag (a node-shape -> DDocAttributes).  Pass a tagger
-// that returns an empty bag to re-enter the annotated world after a rewrite;
-// pass a richer one to seed params structurally.  A cata over the bare term
-// building make_leaf_node / apply_node.
+/**
+ * @brief Lifts a bare layout term into an annotated one, each node given the
+ *        bag a tagger makes from its shape.
+ *
+ * @note A tagger that returns an empty bag re-enters the annotated world after
+ *       a rewrite; a richer one seeds parameters from the structure. A cata
+ *       over the bare term building make_leaf_node and apply_node.
+ *
+ * @tparam    OpId    the operator id's type.
+ * @tparam    Atom    the leaf atom's type.
+ * @tparam    Tagger  a callable from a node's shape to a DDocAttributes.
+ * @param[in] _term   the bare term.
+ * @param[in] _tag    the tagger.
+ * @return the annotated layout.
+ */
 template<typename OpId,
          typename Atom,
          typename Tagger>
 D_NODISCARD
-DLayoutDoc<OpId, Atom> annotate(
+DLayoutDoc<OpId, Atom>
+annotate(
     const DLayout<OpId, Atom>& _term,
-    Tagger                    _tag
+    Tagger                     _tag
 )
 {
     return evaluate<DLayoutDoc<OpId, Atom> >(
@@ -386,14 +491,17 @@ DLayoutDoc<OpId, Atom> annotate(
         // on_leaf - tag the atom, wrap as a leaf node
         [_tag](const Atom& _atom) -> DLayoutDoc<OpId, Atom>
         {
-            return make_leaf_node<OpId, Atom>(_tag(_atom), _atom);
+            return make_leaf_node<OpId, Atom>(_tag(_atom),
+                                              _atom);
         },
         // on_apply - tag the op, wrap the (already-annotated) children
         [_tag](const OpId&                                       _op,
                const std::vector<DLayoutDoc<OpId, Atom> >&        _children)
             -> DLayoutDoc<OpId, Atom>
         {
-            return apply_node<OpId, Atom>(_tag(_op), _op, _children);
+            return apply_node<OpId, Atom>(_tag(_op),
+                                          _op,
+                                          _children);
         });
 }
 
@@ -403,4 +511,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_LAYOUT_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_LAYOUT_HPP

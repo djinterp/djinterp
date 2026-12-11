@@ -1,57 +1,76 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                document_attributes.hpp
 *
-*   The hint bag every document-template node carries.  A document template
-* (a table, a title page, a table of contents) is DIALECT-AGNOSTIC: it names
-* semantics and presentation HINTS, and a per-dialect DDocumentRenderer decides
-* how (or whether) to realise each hint.  This header supplies the hint carrier
-* and the small shared vocabulary the templates and the renderers agree on.
+* The hint bag every document-template node carries.
+*   A document template (a table, a title page, a table of contents) is
+* dialect-agnostic: it names semantics and presentation hints, and a per-dialect
+* DDocumentRenderer decides how (or whether) to realise each hint. This header
+* supplies the hint carrier and the small shared vocabulary the templates and
+* the renderers agree on.
 *
-*   THE CARRIER IS METADATA, NOT A NEW TYPE.  A node's hints are exactly a
-* COLLECTION OF KEY-VALUE PAIRS, so `DDocAttributes` is nothing more than a
+*   The carrier is metadata, not a new type. A node's hints are exactly a
+* collection of key-value pairs, so `DDocAttributes` is nothing more than a
 * DContainerMetadata<std::string, std::string> - the framework's open kv store,
-* reused wholesale (set / find / contains / iterate).  String values keep the
-* bag portable across every output dialect: a colour is "#2E7D32", a width is
-* "12", a flag is "true".  A renderer reads the keys it understands and ignores
-* the rest, so a `.txt` back end never consults `font` or `color` while an HTML
-* or PDF back end does - the "ignored when not applicable" rule the templates
-* rest on.
+* reused wholesale (set / find / contains / iterate). String values keep the bag
+* portable across every output dialect: a colour is "#2E7D32", a width is "12",
+* a flag is "true". A renderer reads the keys it understands and ignores the
+* rest, so a `.txt` back end never consults `font` or `color` while an HTML or
+* PDF back end does - the "ignored when not applicable" rule the templates rest
+* on.
 *
-*   WHY STRING-KEYED RUNTIME METADATA (NOT option_set):
-*   option_set<> is a COMPILE-TIME, NTTP-keyed policy bag - the right tool to
-* configure a renderer once, at construction.  A document's per-node hints, by
-* contrast, vary at RUN TIME and per node, so the runtime kv store is the fit
-* here.  The two compose: a renderer may take an option_set for its fixed policy
-* and read DDocAttributes for per-node hints.
+*   Why string-keyed runtime metadata (not option_set). option_set<> is a
+* compile-time, NTTP-keyed policy bag - the right tool to configure a renderer
+* once, at construction. A document's per-node hints, by contrast, vary at run
+* time and per node, so the runtime kv store is the fit here. The two compose: a
+* renderer may take an option_set for its fixed policy and read DDocAttributes
+* for per-node hints.
 *
-*   THE VOCABULARY (Section II) is a documented, OPEN set of key names.  It is a
-* convention, not a closed enum: a dialect-specific hint a renderer invents
-* (say "latex_env") is just another key the others ignore.  `align` is given a
+*   The vocabulary (section 2) is a documented, open set of key names. It is a
+* convention, not a closed enum: a dialect-specific hint a renderer invents (say
+* "latex_env") is just another key the others ignore. `align` is given a
 * first-class accessor because it maps onto the framework's DTextAlignment; the
 * rest are read as strings (or as flags) through the generic accessors.
 *
-*   PORTABILITY:
-*   C++11 baseline (DContainerMetadata is C++11); the `_v`-style companions and
-* the concept parallels live with the renderer, not here.
+*   Portability. C++11 baseline (DContainerMetadata is C++11); the `_v`-style
+* companions and the concept parallels live with the renderer, not here.
+*
+* HOW TO USE
+* ----------
+*   Set hints by key, and read them with the accessors:
+*
+*     DDocAttributes a;
+*
+*     a.set(doc_attr_align, "center");
+*     a.set(doc_attr_bold, "true");
+*     DTextAlignment al = attr_align(a, DTextAlignment::left);
+*     bool           b  = attr_flag(a, doc_attr_bold, false);
+*
+* OPTIONS
+* -------
+*   Every hint, a key and a value set at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/document_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DDocAttributes                 (the hint bag: a DContainerMetadata alias)
-    -------------------------------------------------------------------------
-2.  Standard hint keys             (the shared key vocabulary)
-    ----------------------------------------------------------
-3.  Alignment interchange          (DTextAlignment <-> string)
-    ----------------------------------------------------------
-4.  Accessors                      (attr_has / attr_or / attr_flag / attr_align)
-    ----------------------------------------------------------------------------
+1.  THE ATTRIBUTES (DDocAttributes)
+    -------------------------------
+2.  STANDARD HINT KEYS
+    ------------------
+3.  ALIGNMENT INTERCHANGE
+    ---------------------
+4.  ACCESSORS
+    ---------
 */
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_DOCUMENT_ATTRIBUTES_HPP
@@ -60,24 +79,23 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
+#include <string>  // std::string
 // djinterp
-#include "../../../djinterp.hpp"                       // framework root
-#include "../../../text/text_align.hpp"                // DTextAlignment
-#include "../../../container/container_metadata.hpp"   // DContainerMetadata
+#include "../../../djinterp.hpp"                      // framework root
+#include "../../../text/text_align.hpp"               // DTextAlignment
+#include "../../../container/container_metadata.hpp"  // DContainerMetadata
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DDocAttributes
+// 1.  THE ATTRIBUTES (DDocAttributes)
 //==============================================================================
 
 // DDocAttributes
@@ -88,7 +106,7 @@ using DDocAttributes = DContainerMetadata<std::string, std::string>;
 
 
 //==============================================================================
-// 2.  Standard hint keys
+// 2.  STANDARD HINT KEYS
 //==============================================================================
 //   The shared key names templates set and renderers read.  A convention, not
 // a closed set: any renderer may honour additional keys, and any renderer may
@@ -154,7 +172,7 @@ using DDocAttributes = DContainerMetadata<std::string, std::string>;
     inline constexpr const char* doc_attr_colspan    = "colspan";
     inline constexpr const char* doc_attr_rowspan    = "rowspan";
 
-#else  // pre-C++17: internal-linkage constants (used by value, never by address)
+#else  // pre-C++17: internal-linkage constants, used by value, never by address
 
     static constexpr const char* doc_attr_style      = "style";
     static constexpr const char* doc_attr_align      = "align";
@@ -175,13 +193,20 @@ using DDocAttributes = DContainerMetadata<std::string, std::string>;
 
 
 //==============================================================================
-// 3.  Alignment interchange
+// 3.  ALIGNMENT INTERCHANGE
 //==============================================================================
 
-// align_to_string
-//   function: the canonical token for an alignment, for writing into the
-// `align` hint.  The tokens round-trip through align_from_string.
-D_NODISCARD inline const char* align_to_string(
+/**
+ * @brief Spells an alignment as the canonical token for the `align` hint, which
+ *        align_from_string reads back.
+ *
+ * @param[in] _align  the alignment.
+ * @return "left", "center", "right" or "justify".
+ */
+D_NODISCARD
+inline
+const char*
+align_to_string(
     DTextAlignment _align
 ) D_NOEXCEPT
 {
@@ -196,11 +221,18 @@ D_NODISCARD inline const char* align_to_string(
     return "left";
 }
 
-// align_from_string
-//   function: the alignment named by a token, or _fallback when the token is
-// empty or unrecognised.  Only the first character is significant (l/c/r/j),
-// so "centre" and "center" both read as center.
-D_NODISCARD inline DTextAlignment align_from_string(
+/**
+ * @brief Reads an alignment from a token, by its first character alone, l, c, r
+ *        or j, so "centre" and "center" both read as center.
+ *
+ * @param[in] _token     the token.
+ * @param[in] _fallback  what an empty or unknown token gives.
+ * @return the alignment.
+ */
+D_NODISCARD
+inline
+DTextAlignment
+align_from_string(
     const std::string& _token,
     DTextAlignment     _fallback = DTextAlignment::left
 )
@@ -213,24 +245,47 @@ D_NODISCARD inline DTextAlignment align_from_string(
 
     switch (_token[0])
     {
-        case 'l': case 'L': { return DTextAlignment::left;    }
-        case 'c': case 'C': { return DTextAlignment::center;  }
-        case 'r': case 'R': { return DTextAlignment::right;   }
-        case 'j': case 'J': { return DTextAlignment::justify; }
-        default:            { return _fallback;               }
+        case 'l': case 'L':
+        {
+            return DTextAlignment::left;
+        }
+        case 'c': case 'C':
+        {
+            return DTextAlignment::center;
+        }
+        case 'r': case 'R':
+        {
+            return DTextAlignment::right;
+        }
+        case 'j': case 'J':
+        {
+            return DTextAlignment::justify;
+        }
+        default:
+        {
+            return _fallback;
+        }
     }
 }
 
 
 //==============================================================================
-// 4.  Accessors
+// 4.  ACCESSORS
 //==============================================================================
 //   Thin readers over DDocAttributes so a renderer need not repeat the
 // find-or-default dance.  All are non-throwing (unlike DDocAttributes::at).
 
-// attr_has
-//   function: whether _attrs binds _key at all.
-D_NODISCARD inline bool attr_has(
+/**
+ * @brief Tells whether a bag binds a key at all.
+ *
+ * @param[in] _attrs  the bag.
+ * @param[in] _key    the key.
+ * @return true if it does.
+ */
+D_NODISCARD
+inline
+bool
+attr_has(
     const DDocAttributes& _attrs,
     const std::string&    _key
 )
@@ -238,9 +293,18 @@ D_NODISCARD inline bool attr_has(
     return _attrs.contains(_key);
 }
 
-// attr_or
-//   function: the value bound to _key, or _fallback when _key is absent.
-D_NODISCARD inline std::string attr_or(
+/**
+ * @brief Gives the value a bag binds to a key.
+ *
+ * @param[in] _attrs     the bag.
+ * @param[in] _key       the key.
+ * @param[in] _fallback  what an absent key gives.
+ * @return the value.
+ */
+D_NODISCARD
+inline
+std::string
+attr_or(
     const DDocAttributes& _attrs,
     const std::string&    _key,
     const std::string&    _fallback = std::string()
@@ -257,11 +321,19 @@ D_NODISCARD inline std::string attr_or(
     return *_p;
 }
 
-// attr_flag
-//   function: _key read as a boolean - true for "true" / "1" / "yes" / "on"
-// (first character t/1/y/o, case-insensitive), _fallback when _key is absent,
-// false otherwise.
-D_NODISCARD inline bool attr_flag(
+/**
+ * @brief Reads a key as a boolean: true for "true", "1", "yes" or "on", by the
+ *        first character, t, 1, y or o, in either case; false otherwise.
+ *
+ * @param[in] _attrs     the bag.
+ * @param[in] _key       the key.
+ * @param[in] _fallback  what an absent key gives.
+ * @return the flag.
+ */
+D_NODISCARD
+inline
+bool
+attr_flag(
     const DDocAttributes& _attrs,
     const std::string&    _key,
     bool                  _fallback = false
@@ -283,16 +355,26 @@ D_NODISCARD inline bool attr_flag(
 
     const char _c = (*_p)[0];
 
-    return ( (_c == 't') || (_c == 'T') ||
-             (_c == '1')                ||
-             (_c == 'y') || (_c == 'Y') ||
-             (_c == 'o') || (_c == 'O') );
+    return ( (_c == 't') ||
+             (_c == 'T') ||
+             (_c == '1') ||
+             (_c == 'y') ||
+             (_c == 'Y') ||
+             (_c == 'o') ||
+             (_c == 'O') );
 }
 
-// attr_align
-//   function: the `align` hint as a DTextAlignment, or _fallback when the hint
-// is absent.
-D_NODISCARD inline DTextAlignment attr_align(
+/**
+ * @brief Reads the `align` hint as an alignment.
+ *
+ * @param[in] _attrs     the bag.
+ * @param[in] _fallback  what an absent hint gives.
+ * @return the alignment.
+ */
+D_NODISCARD
+inline
+DTextAlignment
+attr_align(
     const DDocAttributes& _attrs,
     DTextAlignment        _fallback = DTextAlignment::left
 )
@@ -305,7 +387,8 @@ D_NODISCARD inline DTextAlignment attr_align(
         return _fallback;
     }
 
-    return align_from_string(*_p, _fallback);
+    return align_from_string(*_p,
+                             _fallback);
 }
 
 NS_END  // djinterp

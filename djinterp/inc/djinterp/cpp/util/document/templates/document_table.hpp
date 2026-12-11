@@ -1,52 +1,65 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                     document_table.hpp
 *
-*   A dialect-agnostic TABLE for documents.  DDocumentTable is a pure content
-* model - columns (each a header plus alignment / width / style hints) and rows
-* of string cells - with a single render() that streams the table through a
-* DDocumentRenderer.  It computes no widths, escapes nothing, and knows no
-* format: it declares the columns, opens a row per record, emits a cell per
-* value, and lets the renderer decide realisation.  The plain renderer lays it
-* out as aligned monospace columns; an HTML renderer would emit <table>; a
-* Markdown one a pipe table; a PDF one a ruled grid - all from this one model.
+* A dialect-agnostic table for documents.
+*   DDocumentTable is a pure content model - columns (each a header plus
+* alignment / width / style hints) and rows of string cells - with a single
+* render() that streams the table through a DDocumentRenderer. It computes no
+* widths, escapes nothing, and knows no format: it declares the columns, opens a
+* row per record, emits a cell per value, and lets the renderer decide
+* realisation. The plain renderer lays it out as aligned monospace columns; an
+* HTML renderer would emit <table>; a Markdown one a pipe table; a PDF one a
+* ruled grid - all from this one model.
 *
-*   HINTS, NOT STYLING.  A column carries typed conveniences (a DTextAlignment,
-* a width, a style name) that render() folds into the per-column DDocAttributes
-* the renderer reads.  A dialect that cannot honour a hint ignores it: a `.txt`
+*   Hints, not styling. A column carries typed conveniences (a DTextAlignment, a
+* width, a style name) that render() folds into the per-column DDocAttributes
+* the renderer reads. A dialect that cannot honour a hint ignores it: a `.txt`
 * table drops the style name and keeps the alignment; an HTML table keeps both.
 * Extra, dialect-specific hints (a colour, say) go in a column's `extra` bag and
 * ride along untouched.
 *
-*   WHERE LAYOUT LIVES.  Column widths, padding, and separators are the
-* RENDERER's business, not the table's - so the same DDocumentTable is exact
-* in monospace and idiomatic in HTML without the model knowing either.  This is
-* the division the subframework rests on: the template supplies structure and
-* hints; the renderer supplies the dialect.
+*   Where layout lives. Column widths, padding, and separators are the
+* RENDERER's business, not the table's - so the same DDocumentTable is exact in
+* monospace and idiomatic in HTML without the model knowing either. This is the
+* division the subframework rests on: the template supplies structure and hints;
+* the renderer supplies the dialect.
 *
-*   PORTABILITY:
-*   C++11 baseline (matches DDocumentRenderer).
+*   Portability. C++11 baseline (matches DDocumentRenderer).
+*
+* HOW TO USE
+* ----------
+*   Make a table, add rows, and render it:
+*
+*     DDocumentTable t = make_document_table({ "name", "result" });
+*
+*     t.add_row({ "parse", "pass" });
+*     std::string text = t.to_string();          // plain text
+*
+* OPTIONS
+* -------
+*   Each column's alignment, width and style, and the caption, set at run time;
+* the renderer, which chooses the dialect.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/document_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DDocumentColumn              (a column: header + alignment / width / style)
-    ---------------------------------------------------------------------------
-2.  DDocumentTable (class)
-    ----------------------
-    a. construction / configuration
-    b. columns
-    c.    rows
-          d. queries
-          e. render / to_string
-3.  make_document_table          (factory)
-    --------------------------------------
+1.  COLUMNS (DDocumentColumn)
+    -------------------------
+2.  THE TABLE (DDocumentTable)
+    --------------------------
+3.  MAKING ONE (make_document_table)
+    --------------------------------
 */
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_DOCUMENT_TABLE_HPP
@@ -55,26 +68,26 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>           // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string, std::to_string
+#include <vector>            // std::vector
 // djinterp
-#include "../../../djinterp.hpp"        // framework root
-#include "./document_attributes.hpp"    // DDocAttributes, doc_attr_*, DTextAlignment
-#include "./document_renderer.hpp"      // DDocumentRenderer, DPlainDocumentRenderer
+#include "../../../djinterp.hpp"  // framework root
+#include "./document_attributes.hpp"  // DDocAttributes, doc_attr_*, DTextAlignment
+#include "./document_renderer.hpp"  // DDocumentRenderer, DPlainDocumentRenderer
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DDocumentColumn
+// 1.  COLUMNS (DDocumentColumn)
 //==============================================================================
 
 // DDocumentColumn
@@ -119,7 +132,7 @@ struct DDocumentColumn
 
 
 //==============================================================================
-// 2.  DDocumentTable (class)
+// 2.  THE TABLE (DDocumentTable)
 //==============================================================================
 
 // DDocumentTable
@@ -140,13 +153,13 @@ struct DDocumentColumn
 class DDocumentTable
 {
 public:
-    // - public type aliases -------------------------------------------------
+    // public type aliases
 
     using size_type   = std::size_t;
     using column_type = DDocumentColumn;
     using row_type    = std::vector<std::string>;
 
-    // - a. construction / configuration -------------------------------------
+    // construction / configuration
 
     // DDocumentTable
     //   constructor: an empty table (no columns, no rows, no caption).
@@ -180,7 +193,8 @@ public:
         const std::string& _value
     )
     {
-        m_attrs.set(_key, _value);
+        m_attrs.set(_key,
+                    _value);
 
         return *this;
     }
@@ -197,7 +211,7 @@ public:
         return m_attrs;
     }
 
-    // - b. columns ----------------------------------------------------------
+    // columns
 
     // add_column
     //   append a column with a header and optional alignment / width / style.
@@ -236,7 +250,7 @@ public:
         return m_columns;
     }
 
-    // - c. rows -------------------------------------------------------------
+    // rows
 
     // add_row
     //   append a row of cells.  A row shorter than the column list is padded
@@ -257,7 +271,8 @@ public:
         std::initializer_list<std::string> _cells
     )
     {
-        m_rows.push_back(row_type(_cells.begin(), _cells.end()));
+        m_rows.push_back(row_type(_cells.begin(),
+                                  _cells.end()));
 
         return *this;
     }
@@ -269,7 +284,7 @@ public:
         return m_rows;
     }
 
-    // - d. queries ----------------------------------------------------------
+    // queries
 
     D_NODISCARD size_type column_count() const D_NOEXCEPT
     {
@@ -283,11 +298,11 @@ public:
 
     D_NODISCARD bool empty() const D_NOEXCEPT
     {
-        return ( m_columns.empty() &&
-                 m_rows.empty() );
+        return ( (m_columns.empty()) &&
+                 (m_rows.empty()) );
     }
 
-    // - e. render / to_string -----------------------------------------------
+    // render / to_string
 
     // render
     //   stream the table through _renderer: the optional caption, then
@@ -301,14 +316,17 @@ public:
         // the caption rides above the table, as a heading
         if (!m_caption.empty())
         {
-            _renderer.heading(m_caption_level, m_caption, DDocAttributes());
+            _renderer.heading(m_caption_level,
+                              m_caption,
+                              DDocAttributes());
         }
 
         // per-column hint bags, built once and reused across every row
         std::vector<DDocAttributes> _col_attrs;
         std::vector<DDocAttributes> _cell_attrs;
 
-        build_column_attrs(_col_attrs, _cell_attrs);
+        build_column_attrs(_col_attrs,
+                           _cell_attrs);
 
         _renderer.begin_table(m_attrs);
 
@@ -317,7 +335,8 @@ public:
 
         for (_c = 0; _c < m_columns.size(); ++_c)
         {
-            _renderer.table_column(m_columns[_c].header, _col_attrs[_c]);
+            _renderer.table_column(m_columns[_c].header,
+                                   _col_attrs[_c]);
         }
 
         // emit the data rows
@@ -384,18 +403,21 @@ private:
             // the typed hints on top
             DDocAttributes _ca = _col.extra;
 
-            _ca.set(doc_attr_align, std::string(align_to_string(_col.align)));
+            _ca.set(doc_attr_align,
+                    std::string(align_to_string(_col.align)));
 
             // a width of 0 means "size to content" - no hint emitted
             if (_col.width > size_type(0))
             {
-                _ca.set(doc_attr_width, std::to_string(_col.width));
+                _ca.set(doc_attr_width,
+                        std::to_string(_col.width));
             }
 
             // a style name is optional
             if (!_col.style.empty())
             {
-                _ca.set(doc_attr_style, _col.style);
+                _ca.set(doc_attr_style,
+                        _col.style);
             }
 
             _col_attrs.push_back(_ca);
@@ -405,7 +427,8 @@ private:
 
             if (!_col.style.empty())
             {
-                _da.set(doc_attr_style, _col.style);
+                _da.set(doc_attr_style,
+                        _col.style);
             }
 
             _cell_attrs.push_back(_da);
@@ -418,7 +441,7 @@ private:
     //   the heading level a caption is emitted at when none is given.
     static constexpr size_type k_default_caption_level = size_type(3);
 
-    // - storage -------------------------------------------------------------
+    // storage
 
     std::vector<DDocumentColumn> m_columns;
     std::vector<row_type>        m_rows;
@@ -429,7 +452,7 @@ private:
 
 
 //==============================================================================
-// 3.  make_document_table
+// 3.  MAKING ONE (make_document_table)
 //==============================================================================
 
 // make_document_table

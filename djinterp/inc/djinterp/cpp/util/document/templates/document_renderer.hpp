@@ -1,56 +1,76 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                  document_renderer.hpp
 *
-*   The DIALECT BOUNDARY of the document-template subframework.  A document
-* template (table, title page, table of contents, update section) is a pure
-* CONTENT model; it names blocks and hints and knows nothing of text vs PDF vs
-* HTML.  A DDocumentRenderer is the other half: a per-dialect back end that
-* turns those semantic calls into bytes.  Templates drive a renderer; a renderer
-* realises them.  Swap the renderer, change the dialect - the template is
-* untouched.
+* The dialect boundary of the document-template subframework.
+*   A document template (table, title page, table of contents, update section)
+* is a pure content model; it names blocks and hints and knows nothing of text
+* vs PDF vs HTML. A DDocumentRenderer is the other half: a per-dialect back end
+* that turns those semantic calls into bytes. Templates drive a renderer; a
+* renderer realises them. Swap the renderer, change the dialect - the template
+* is untouched.
 *
-*   A SEMANTIC SINK, NOT A TREE.  The protocol is imperative (begin_table /
+*   A semantic sink, not a tree. The protocol is imperative (begin_table /
 * table_column / begin_row / cell / end_row / end_table, heading, paragraph,
-* rule, ...), exactly as pdf_template's flow surface and DDocumentWriter's tree
-* surface are imperative.  No intermediate document object is materialised: a
-* template streams events, the renderer places them.  This is a COLD assembly
-* path (a whole document is built once, then serialised), so - like DPdfBackend
-* - the renderer is a genuine runtime plug-in and a virtual base is the right
-* tool, not compile-time dispatch.
+* rule, ...), exactly as DPdfTemplate's flow surface and DDocumentWriter's tree
+* surface are imperative. No intermediate document object is materialised: a
+* template streams events, the renderer places them. This is a cold assembly
+* path (a whole document is built once, then serialised), so - like
+* DPdfBackend - the renderer is a genuine runtime plug-in and a virtual base is
+* the right tool, not compile-time dispatch.
 *
-*   HINTS ARE ADVISORY.  Every call carries a DDocAttributes bag; a renderer
+*   Hints are advisory. Every call carries a DDocAttributes bag; a renderer
 * reads the keys it understands (`align`, `style`, `font`, `color`, `width`,
-* ...) and IGNORES the rest.  A `.txt` renderer never consults `font`; an HTML
-* or PDF renderer does.  That is the whole of "dialect-agnostic": the template
+* ...) and ignores the rest. A `.txt` renderer never consults `font`; an HTML or
+* PDF renderer does. That is the whole of "dialect-agnostic": the template
 * offers semantics plus hints, the renderer decides realisation.
 *
-*   ONE PRIMITIVE, MANY DEFAULTS.  The single pure-virtual is `write_line`;
-* every other method has a default that funnels to it or is a no-op, so a
-* minimal back end implements one function and gets headings, paragraphs,
-* lists, and key-values as plain lines (silently dropping rules, spacing, and
-* tables until it overrides them).  A richer back end overrides only what it
-* improves.  DPlainDocumentRenderer (Section II) is the reference realisation:
-* the plain-text / console dialect, complete with a monospace table engine, and
-* the thing that makes a DDocumentTable demonstrable out of the box.
+*   One primitive, many defaults. The single pure-virtual is `write_line`; every
+* other method has a default that funnels to it or is a no-op, so a minimal back
+* end implements one function and gets headings, paragraphs, lists, and
+* key-values as plain lines (silently dropping rules, spacing, and tables until
+* it overrides them). A richer back end overrides only what it improves.
+* DPlainDocumentRenderer (section 2) is the reference realisation: the
+* plain-text / console dialect, complete with a monospace table engine, and the
+* thing that makes a DDocumentTable demonstrable out of the box.
 *
-*   PORTABILITY:
-*   C++11 baseline (std::string / std::vector + a virtual base); no third-party
-* dependency.
+*   Portability. C++11 baseline (std::string / std::vector + a virtual base); no
+* third-party dependency.
+*
+* HOW TO USE
+* ----------
+*   Hand a renderer to a template's render(), then read what it produced;
+* DPlainDocumentRenderer is the plain-text one:
+*
+*     DPlainDocumentRenderer out;
+*
+*     table.render(out);
+*     std::string text = out.str();
+*
+*   A new dialect derives from DDocumentRenderer and overrides write_line, then
+* whatever it renders better.
+*
+* OPTIONS
+* -------
+*   The renderer, which chooses the dialect; the hints each call carries.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/templates/document_renderer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  DDocumentRenderer            (the abstract semantic sink)
-    ---------------------------------------------------------
-2.  DPlainDocumentRenderer      (the plain-text reference realisation)
-    -------------------------------------------------------------------
+1.  THE RENDERER (DDocumentRenderer)
+    --------------------------------
+2.  THE PLAIN RENDERER (DPlainDocumentRenderer)
+    -------------------------------------------
 */
 
 #ifndef DJINTERP_UTIL_DOCUMENT_TEMPLATES_DOCUMENT_RENDERER_HPP
@@ -59,17 +79,17 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cstddef>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <string>   // std::string, std::to_string
+#include <vector>   // std::vector
 // djinterp
-#include "../../../djinterp.hpp"        // framework root
-#include "./document_attributes.hpp"    // DDocAttributes, attr_*, DTextAlignment
+#include "../../../djinterp.hpp"  // framework root
+#include "./document_attributes.hpp"  // DDocAttributes, attr_*, DTextAlignment
 #include "../../output/output_stream.hpp"  // DOutputStream: write_to
 
 
@@ -77,7 +97,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  DDocumentRenderer
+// 1.  THE RENDERER (DDocumentRenderer)
 //==============================================================================
 
 // DDocumentRenderer
@@ -95,47 +115,79 @@ public:
     virtual
     ~DDocumentRenderer() = default;
 
-    // - document frame ------------------------------------------------------
+    // document frame
 
-    // begin_document / end_document
-    //   open and close the whole document.  A streaming dialect writes a
-    // preamble / epilogue here (an HTML <head>, a PDF first page); a plain one
-    // needs neither, so the defaults are no-ops.
-    virtual void begin_document(const DDocAttributes&) {}
-    virtual void end_document() {}
+    /**
+     * @brief Opens the whole document: where a streaming dialect writes its
+     *        preamble, an HTML <head> or a PDF's first page. The default does
+     *        nothing.
+     */
+    virtual
+    void begin_document(
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
 
-    // - blocks --------------------------------------------------------------
+    /**
+     * @brief Closes the whole document: where a streaming dialect writes its
+     *        epilogue. The default does nothing.
+     */
+    virtual
+    void end_document()
+    {
+        return;
+    }
 
-    // heading
-    //   a section title at _level (1 = outermost).  Default: the text as one
-    // line; a dialect decorates it (an underline, an <h1>, a \section).
-    virtual void
-    heading(
-        std::size_t        /*_level*/,
-        const std::string& _text,
+    // blocks
+
+    /**
+     * @brief Writes a section title; a dialect decorates it, with an underline,
+     *        an <h1> or a \section. The default writes the text as one line.
+     *
+     * @param[in] _text   the title.
+     * @param[in] _attrs  the block's hints.
+     */
+    virtual
+    void heading(
+        std::size_t           /*_level*/,
+        const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        write_line(_text, _attrs);
+        write_line(_text,
+                   _attrs);
 
         return;
     }
 
-    // paragraph
-    //   a block of running text.  Default: one line.
+    /**
+     * @brief Writes a block of running text. The default writes it as one line.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _attrs  the block's hints.
+     */
     virtual
     void paragraph(
         const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        write_line(_text, _attrs);
+        write_line(_text,
+                   _attrs);
 
         return;
     }
 
-    // key_value
-    //   a labelled value ("Author: teer").  Default: "key: value" on one line.
+    /**
+     * @brief Writes a labelled value, such as "Author: teer". The default
+     *        writes "key: value" as one line.
+     *
+     * @param[in] _key    the label.
+     * @param[in] _value  the value.
+     * @param[in] _attrs  the block's hints.
+     */
     virtual
     void key_value(
         const std::string&    _key,
@@ -143,64 +195,173 @@ public:
         const DDocAttributes& _attrs
     )
     {
-        write_line(_key + ": " + _value, _attrs);
+        write_line(_key + ": " + _value,
+                   _attrs);
 
         return;
     }
 
-    // rule
-    //   a horizontal separator.  Default: nothing (a dialect draws its own).
-    virtual void rule(const DDocAttributes&) {}
+    /**
+     * @brief Writes a horizontal separator. The default writes nothing; a
+     *        dialect draws its own.
+     */
+    virtual
+    void rule(
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
 
-    // vertical_space
-    //   blank vertical space of _amount (points, or a dialect's own unit).
-    // Default: nothing.
-    virtual void vertical_space(double /*_amount*/, const DDocAttributes&) {}
+    /**
+     * @brief Writes blank vertical space, in points or a dialect's own unit.
+     *        The default writes nothing.
+     */
+    virtual
+    void vertical_space(
+        double /*_amount*/,
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
 
-    // page_break
-    //   force subsequent content onto a new page.  Default: nothing (a
-    // continuous dialect has no pages).
-    virtual void page_break() {}
+    /**
+     * @brief Forces the content that follows onto a new page. The default does
+     *        nothing, as a continuous dialect has no pages.
+     */
+    virtual
+    void page_break()
+    {
+        return;
+    }
 
-    // - lists ---------------------------------------------------------------
+    // lists
 
-    // begin_list / list_item / end_list
-    //   an (optionally ordered) list; nest by opening another list inside an
-    // item's scope.  Default item: one line; default open/close: nothing.
-    virtual void begin_list(bool /*_ordered*/, const DDocAttributes&) {}
+    /**
+     * @brief Opens a list, ordered or not; a list nests by opening another
+     *        inside an item's scope. The default does nothing.
+     */
+    virtual
+    void begin_list(
+        bool /*_ordered*/,
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
 
+    /**
+     * @brief Writes one list item. The default writes it as one line.
+     *
+     * @param[in] _text   the item's text.
+     * @param[in] _attrs  the item's hints.
+     */
     virtual
     void list_item(
         const std::string&    _text,
         const DDocAttributes& _attrs
     )
     {
-        write_line(_text, _attrs);
+        write_line(_text,
+                   _attrs);
 
         return;
     }
 
-    virtual void end_list() {}
+    /**
+     * @brief Closes the innermost list. The default does nothing.
+     */
+    virtual
+    void end_list()
+    {
+        return;
+    }
 
-    // - tables --------------------------------------------------------------
+    // tables
     //   A table is streamed: begin_table, then one table_column per column
     // (its header text and per-column hints such as `align` / `width`), then a
     // begin_row / cell.../ end_row for each data row, then end_table.  Headers
     // are declared once, up front; rows carry data only.  Defaults are no-ops,
     // so a dialect without a table notion drops the table cleanly.
 
-    virtual void begin_table(const DDocAttributes&) {}
-    virtual void table_column(const std::string& /*_header*/, const DDocAttributes&) {}
-    virtual void begin_row(const DDocAttributes&) {}
-    virtual void cell(const std::string& /*_text*/, const DDocAttributes&) {}
-    virtual void end_row() {}
-    virtual void end_table() {}
+    /**
+     * @brief Opens a table, streamed: a table_column per column, then
+     *        begin_row, the cells and end_row for each data row, then
+     *        end_table. The defaults do nothing, so a dialect without tables
+     *        drops them cleanly.
+     */
+    virtual
+    void begin_table(
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Declares a column, with its header's text and its hints, such as
+     *        `align` and `width`; columns are declared once, up front.
+     */
+    virtual
+    void table_column(
+        const std::string& /*_header*/,
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Opens a data row.
+     */
+    virtual
+    void begin_row(
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Writes one cell of the open row.
+     */
+    virtual
+    void cell(
+        const std::string& /*_text*/,
+        const DDocAttributes&
+    )
+    {
+        return;
+    }
+
+    /**
+     * @brief Closes the open row.
+     */
+    virtual
+    void end_row()
+    {
+        return;
+    }
+
+    /**
+     * @brief Closes the table.
+     */
+    virtual
+    void end_table()
+    {
+        return;
+    }
 
 protected:
-    // write_line
-    //   the one primitive a concrete renderer must supply: emit _text as a
-    // single line in the target format, honouring whichever of _attrs it
-    // understands.  The block defaults above funnel here.
+    /**
+     * @brief Writes text as one line in the target format, honouring whichever
+     *        of the hints it understands: the one primitive a renderer must
+     *        supply, which the block defaults funnel into.
+     *
+     * @param[in] _text   the line.
+     * @param[in] _attrs  the hints.
+     */
     virtual
     void write_line(
         const std::string&    _text,
@@ -210,7 +371,7 @@ protected:
 
 
 //==============================================================================
-// 2.  DPlainDocumentRenderer
+// 2.  THE PLAIN RENDERER (DPlainDocumentRenderer)
 //==============================================================================
 
 // DPlainDocumentRenderer
@@ -226,12 +387,15 @@ class DPlainDocumentRenderer
     : public DDocumentRenderer
 {
 public:
-    // - public type aliases -------------------------------------------------
+    // public type aliases
 
     using size_type = std::size_t;
 
-    // - construction --------------------------------------------------------
+    // construction
 
+    /**
+     * @brief Constructs a plain-text renderer with an empty document.
+     */
     DPlainDocumentRenderer()
         : m_out(),
           m_ordered(),
@@ -243,28 +407,38 @@ public:
           m_row()
     {}
 
-    // - result --------------------------------------------------------------
+    // result
 
-    // str
-    //   the accumulated document.
-    D_NODISCARD const std::string& str() const D_NOEXCEPT
+    /**
+     * @brief Gives the document written so far.
+     *
+     * @return the text.
+     */
+    D_NODISCARD
+    const std::string& str() const D_NOEXCEPT
     {
         return m_out;
     }
 
-    // write_to
-    //   writes the accumulated document to an output stream - the console,
-    // a file, a dj_string, a caller's array, several at once. True only when
-    // every byte arrived; the stream keeps why it did not.
+    /**
+     * @brief Writes the document so far to a stream: the console, a file, a
+     *        dj_string, a caller's array, several at once.
+     *
+     * @param[in,out] _os  the stream, which keeps why it fell short.
+     * @return true only if every byte arrived.
+     */
     bool write_to(
         DOutputStream& _os
     ) const D_NOEXCEPT
     {
-        return _os.write(m_out.data(), m_out.size());
+        return _os.write(m_out.data(),
+                         m_out.size());
     }
 
-    // clear
-    //   discard the accumulated document (and any in-flight table / list).
+    /**
+     * @brief Discards the document written so far, and any table or list still
+     *        open.
+     */
     void clear()
     {
         m_out.clear();
@@ -275,10 +449,17 @@ public:
         return;
     }
 
-    // - overrides -----------------------------------------------------------
+    // overrides
 
-    void
-    heading(
+    /**
+     * @brief Writes a title on a line of its own, after a blank line if
+     *        anything came before; levels 1 and 2 gain an underline of '=' and
+     *        '-'.
+     *
+     * @param[in] _level  the level, 1 for the outermost.
+     * @param[in] _text   the title.
+     */
+    void heading(
         std::size_t           _level,
         const std::string&    _text,
         const DDocAttributes& /*_attrs*/
@@ -298,18 +479,26 @@ public:
         {
             const char _u = (_level <= size_type(1)) ? '=' : '-';
 
-            m_out += std::string(display_width(_text), _u);
+            m_out += std::string(display_width(_text),
+                                 _u);
             m_out += '\n';
         }
 
         return;
     }
 
+    /**
+     * @brief Writes a line of '-': as many as the `width` hint says, or 64.
+     *
+     * @param[in] _attrs  the hints.
+     */
     void rule(
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
-        size_type _w = parse_size(attr_or(_attrs, doc_attr_width, std::string()));
+        size_type _w = parse_size(attr_or(_attrs,
+                                          doc_attr_width,
+                                          std::string()));
 
         // no width hint: a sensible default page-width rule
         if (_w == size_type(0))
@@ -317,14 +506,17 @@ public:
             _w = k_default_rule_cells;
         }
 
-        m_out += std::string(_w, '-');
+        m_out += std::string(_w,
+                             '-');
         m_out += '\n';
 
         return;
     }
 
-    void
-    vertical_space(
+    /**
+     * @brief Writes a blank line; the amount means nothing in monospace.
+     */
+    void vertical_space(
         double                /*_amount*/,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -335,6 +527,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Writes a form feed, the plain-text page break.
+     */
     void page_break() D_OVERRIDE
     {
         // the conventional plain-text page break
@@ -343,8 +538,13 @@ public:
         return;
     }
 
-    void
-    begin_list(
+    /**
+     * @brief Opens a list, nested in any list already open.
+     *
+     * @param[in] _ordered  true to number its items, false to bullet them with
+     *                      '-'.
+     */
+    void begin_list(
         bool                  _ordered,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -355,8 +555,14 @@ public:
         return;
     }
 
-    void
-    list_item(
+    /**
+     * @brief Writes a list item, numbered or bulleted, indented two spaces for
+     *        each level past the first; an item outside any list writes at the
+     *        margin.
+     *
+     * @param[in] _text  the item's text.
+     */
+    void list_item(
         const std::string&    _text,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -368,11 +574,12 @@ public:
             (_depth > size_type(0)) ? ((_depth - size_type(1)) * k_list_indent)
                                     : size_type(0);
 
-        m_out += std::string(_indent, ' ');
+        m_out += std::string(_indent,
+                             ' ');
 
         // ordered lists number their items; unordered use a bullet
         if ( (_depth > size_type(0)) &&
-             m_ordered.back() )
+             (m_ordered.back()) )
         {
             ++m_counter.back();
             m_out += std::to_string(m_counter.back());
@@ -389,6 +596,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Closes the innermost list; with none open, does nothing.
+     */
     void end_list() D_OVERRIDE
     {
         // close the innermost list, if any
@@ -401,8 +611,10 @@ public:
         return;
     }
 
-    void
-    begin_table(
+    /**
+     * @brief Opens a table, dropping any state left from before.
+     */
+    void begin_table(
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
@@ -411,21 +623,33 @@ public:
         return;
     }
 
+    /**
+     * @brief Declares a column: its header and its hints, `align` and `width`
+     *        among them.
+     *
+     * @param[in] _header  the header's text.
+     * @param[in] _attrs   the column's hints.
+     */
     void table_column(
         const std::string&    _header,
         const DDocAttributes& _attrs
     ) D_OVERRIDE
     {
         m_headers.push_back(_header);
-        m_aligns.push_back(attr_align(_attrs, DTextAlignment::left));
+        m_aligns.push_back(attr_align(_attrs,
+                                      DTextAlignment::left));
         m_hints.push_back(
-            parse_size(attr_or(_attrs, doc_attr_width, std::string())));
+            parse_size(attr_or(_attrs,
+                               doc_attr_width,
+                               std::string())));
 
         return;
     }
 
-    void
-    begin_row(
+    /**
+     * @brief Opens a data row.
+     */
+    void begin_row(
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
     {
@@ -434,8 +658,12 @@ public:
         return;
     }
 
-    void
-    cell(
+    /**
+     * @brief Adds a cell to the open row.
+     *
+     * @param[in] _text  the cell's text.
+     */
+    void cell(
         const std::string&    _text,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -445,6 +673,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Closes the open row, buffering it.
+     */
     void end_row() D_OVERRIDE
     {
         m_rows.push_back(m_row);
@@ -453,6 +684,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Writes the buffered table: the header row, a row of dashes under
+     *        it, then the data rows, each cell padded to its column; an empty
+     *        table writes nothing.
+     */
     void end_table() D_OVERRIDE
     {
         const size_type _cols = column_count();
@@ -468,7 +704,9 @@ public:
         std::vector<size_type> _widths = computed_widths(_cols);
 
         // header row
-        emit_row(m_headers, _widths, _cols);
+        emit_row(m_headers,
+                 _widths,
+                 _cols);
 
         // header underline: dashes per column, joined at the separators
         std::string _rule;
@@ -481,7 +719,8 @@ public:
                 _rule += k_rule_join;
             }
 
-            _rule += std::string(_widths[_c], '-');
+            _rule += std::string(_widths[_c],
+                                 '-');
         }
 
         m_out += _rule;
@@ -492,7 +731,9 @@ public:
 
         for (_r = 0; _r < m_rows.size(); ++_r)
         {
-            emit_row(m_rows[_r], _widths, _cols);
+            emit_row(m_rows[_r],
+                     _widths,
+                     _cols);
         }
 
         clear_table();
@@ -501,8 +742,12 @@ public:
     }
 
 protected:
-    void
-    write_line(
+    /**
+     * @brief Appends text and a newline.
+     *
+     * @param[in] _text  the line.
+     */
+    void write_line(
         const std::string&    _text,
         const DDocAttributes& /*_attrs*/
     ) D_OVERRIDE
@@ -514,12 +759,16 @@ protected:
     }
 
 private:
-    // - table layout helpers ------------------------------------------------
+    // table layout helpers
 
-    // column_count
-    //   the table width: the number of declared columns, widened to the widest
-    // data row so a ragged row is never truncated.
-    D_NODISCARD size_type column_count() const
+    /**
+     * @brief Gives the table's width: the declared columns, widened to the
+     *        widest data row, so a ragged row is never cut.
+     *
+     * @return how many columns.
+     */
+    D_NODISCARD
+    size_type column_count() const
     {
         size_type _cols = m_headers.size();
         size_type _r    = 0;
@@ -535,14 +784,20 @@ private:
         return _cols;
     }
 
-    // computed_widths
-    //   the print width of each of _cols columns: the max of the header width,
-    // every cell width in that column, and the column's `width` hint.
-    D_NODISCARD std::vector<size_type> computed_widths(
+    /**
+     * @brief Gives each column's print width: the widest of its header, its
+     *        cells and its `width` hint.
+     *
+     * @param[in] _cols  how many columns.
+     * @return the widths.
+     */
+    D_NODISCARD
+    std::vector<size_type> computed_widths(
         size_type _cols
     ) const
     {
-        std::vector<size_type> _w(_cols, size_type(0));
+        std::vector<size_type> _w(_cols,
+                                  size_type(0));
         size_type              _c = 0;
 
         // seed from headers and per-column hints
@@ -579,11 +834,17 @@ private:
         return _w;
     }
 
-    // emit_row
-    //   append one row of _cells to the buffer, each padded to its column
-    // width and alignment and joined by the separator.  A short row is padded
-    // with empty cells; the alignment falls back to left past the declared
-    // columns.
+    /**
+     * @brief Appends one row, each cell padded to its column's width and
+     *        alignment and joined by the separator.
+     *
+     * @note A short row is padded with empty cells; past the declared columns,
+     *       alignment falls back to left.
+     *
+     * @param[in] _cells   the row's cells.
+     * @param[in] _widths  the column widths.
+     * @param[in] _cols    how many columns.
+     */
     void emit_row(
         const std::vector<std::string>& _cells,
         const std::vector<size_type>&   _widths,
@@ -605,7 +866,9 @@ private:
             const DTextAlignment _align =
                 (_c < m_aligns.size()) ? m_aligns[_c] : DTextAlignment::left;
 
-            _line += pad_cell(_text, _widths[_c], _align);
+            _line += pad_cell(_text,
+                              _widths[_c],
+                              _align);
         }
 
         m_out += _line;
@@ -614,8 +877,9 @@ private:
         return;
     }
 
-    // clear_table
-    //   drop all in-flight table state.
+    /**
+     * @brief Drops every buffered column and row.
+     */
     void clear_table()
     {
         m_headers.clear();
@@ -627,22 +891,37 @@ private:
         return;
     }
 
-    // - small static helpers ------------------------------------------------
+    // small static helpers
 
-    // display_width
-    //   the print width of a string.  Bytes, not glyphs: exact for ASCII
-    // (which test output is); wide-character width is a future refinement.
-    D_NODISCARD static size_type display_width(
+    /**
+     * @brief Gives a string's print width: bytes, not glyphs, exact for ASCII,
+     *        as test output is; wide characters are a refinement to come.
+     *
+     * @param[in] _s  the string.
+     * @return the width.
+     */
+    D_NODISCARD
+    static
+    size_type display_width(
         const std::string& _s
     )
     {
         return _s.size();
     }
 
-    // pad_cell
-    //   _text padded to _width under _align.  Over-wide text is returned as-is
-    // (never truncated); `justify` pads like `left` for a single cell.
-    D_NODISCARD static std::string pad_cell(
+    /**
+     * @brief Pads text to a width under an alignment; justify pads as left does
+     *        for a single cell.
+     *
+     * @param[in] _text   the text.
+     * @param[in] _width  the width.
+     * @param[in] _align  the alignment.
+     * @return the padded text; text already too wide comes back as it is, never
+     *         cut.
+     */
+    D_NODISCARD
+    static
+    std::string pad_cell(
         const std::string& _text,
         size_type          _width,
         DTextAlignment     _align
@@ -660,33 +939,43 @@ private:
 
         if (_align == DTextAlignment::right)
         {
-            return std::string(_pad, ' ') + _text;
+            return std::string(_pad,
+                               ' ') + _text;
         }
 
         if (_align == DTextAlignment::center)
         {
             const size_type _left = _pad / size_type(2);
 
-            return std::string(_left, ' ') + _text +
-                   std::string(_pad - _left, ' ');
+            return std::string(_left,
+                               ' ') + _text +
+                   std::string(_pad - _left,
+                               ' ');
         }
 
         // left / justify
-        return _text + std::string(_pad, ' ');
+        return _text + std::string(_pad,
+                                   ' ');
     }
 
-    // parse_size
-    //   the leading unsigned decimal of _s as a size_type, or 0 when _s holds
-    // no leading digit (an absent / non-numeric hint).
-    D_NODISCARD static size_type parse_size(
+    /**
+     * @brief Reads a string's leading unsigned decimal, as a hint's size.
+     *
+     * @param[in] _s  the string.
+     * @return the number, or 0 where it starts with no digit, as an absent or
+     *         non-numeric hint does.
+     */
+    D_NODISCARD
+    static
+    size_type parse_size(
         const std::string& _s
     )
     {
         size_type _v = 0;
         size_type _i = 0;
 
-        while ( (_i < _s.size())    &&
-                (_s[_i] >= '0')     &&
+        while ( (_i < _s.size()) &&
+                (_s[_i] >= '0')  &&
                 (_s[_i] <= '9') )
         {
             _v = (_v * size_type(10)) +
@@ -697,7 +986,7 @@ private:
         return _v;
     }
 
-    // - layout constants ----------------------------------------------------
+    // layout constants
 
     // k_col_sep / k_rule_join
     //   the inter-column separator and its matching run in the header rule.
@@ -714,7 +1003,7 @@ private:
     //   the width of a rule that carries no `width` hint.
     static constexpr size_type k_default_rule_cells = size_type(64);
 
-    // - storage -------------------------------------------------------------
+    // storage
 
     std::string                           m_out;       // the document so far
 
@@ -723,7 +1012,7 @@ private:
 
     std::vector<std::string>              m_headers;   // table: column headers
     std::vector<DTextAlignment>           m_aligns;    // table: column aligns
-    std::vector<size_type>                m_hints;     // table: column width hints
+    std::vector<size_type>                m_hints;     // table: width hints
     std::vector<std::vector<std::string>> m_rows;      // table: buffered rows
     std::vector<std::string>              m_row;       // table: row in progress
 };

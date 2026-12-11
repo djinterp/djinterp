@@ -1,73 +1,91 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                             document_format_policy.hpp
 *
-*   The runtime bridge from a `DDocumentFormat` selector to a boxed print
-* policy - the piece that was split out of document_format.hpp so that header
-* could stay a dependency-free C++11 value module.  Everything here needs the
-* `DDocument<>` façade and `std::optional`, so everything here is C++17 and
-* pulls in document.hpp; a translation unit that only SELECTS a format never
-* includes this and never pays for the serialiser.
+* The runtime bridge from a `DDocumentFormat` selector to a boxed print policy -
+* the piece that was split out of document_format.hpp so that header could stay
+* a dependency-free C++11 value module. Everything here needs the `DDocument<>`
+* façade and `std::optional`, so everything here is C++17 and pulls in
+* document.hpp; a translation unit that only selects a format never includes
+* this and never pays for the serialiser.
 *
-*   WHAT THE FACTORY COVERS:
-*   `make_print_policy` bridges the ANGLE-BRACKET MARKUP formats to a boxed
-* print policy for the runtime-policy façade (`DDocument<DBoxedPrintPolicy>`).
-* Today only `xml` is wired; `html` is one line away once an `DHtmlPrintPolicy`
-* exists, and `markdown` / `tex` / `wiki` / `text` need their own serialiser
-* (they are not just different escaping over the same tree), so they return
-* `std::nullopt` until one is written.
+*   What the factory covers. `make_print_policy` bridges the angle-bracket
+* markup formats to a boxed print policy for the runtime-policy façade
+* (`DDocument<DBoxedPrintPolicy>`). Today only `xml` is wired; `html` is one
+* line away once an `DHtmlPrintPolicy` exists, and `markdown` / `tex` / `wiki` /
+* `text` need their own serialiser (they are not just different escaping over
+* the same tree), so they return `std::nullopt` until one is written.
 *
-*   THE OTHER ROUTE TO THE SAME FORMATS:
-*   A print policy serialises a document TREE (the DDocumentWriter arena).  The
-* semantic-renderer stack reaches text / markdown / xml / html by a different
-* road - `make_document_dialect` (document_dialect.hpp) hands back a
-* DDocumentRenderer a template streams into.  The two are complementary, not
-* rivals: use a policy when you already hold a node tree, a renderer when you
-* are emitting a template or a layout term.  Both are selected by the same
-* `DDocumentFormat`.
+*   The other route to the same formats. A print policy serialises a document
+* tree (the DDocumentWriter arena). The semantic-renderer stack reaches text /
+* markdown / xml / html by a different road - `make_document_dialect`
+* (document_dialect.hpp) hands back a DDocumentRenderer a template streams into.
+* The two are complementary, not rivals: use a policy when you already hold a
+* node tree, a renderer when you are emitting a template or a layout term. Both
+* are selected by the same `DDocumentFormat`.
 *
-*   PDF IS DIFFERENT (read this):
-*   `pdf` is a first-class built-in, but it is NOT a print policy - it renders
-* through the separate `DPdfDocument` drawing pipeline (pdf.hpp), which has a
-* page/canvas build model, not a node tree.  `make_print_policy(DDocumentFormat
-* ::pdf)` therefore returns `std::nullopt` on purpose; a pipeline that supports
-* PDF branches on `format_is_binary(fmt)` and routes to `DPdfDocument` before it
-* reaches this factory.
+*   PDF is different (read this). `pdf` is a first-class built-in, but it is not
+* a print policy - it renders through the separate `DPdfDocument` drawing
+* pipeline (pdf.hpp), which has a page/canvas build model, not a node tree.
+* `make_print_policy(DDocumentFormat ::pdf)` therefore returns `std::nullopt` on
+* purpose; a pipeline that supports PDF branches on `format_is_binary(fmt)` and
+* routes to `DPdfDocument` before it reaches this factory.
 *
-*   Requires C++17 (`std::optional`, and the façade it bridges to); self-
-* suppresses below it.
+*   Requires C++17 (`std::optional`, and the façade it bridges to);
+* self-suppresses below it.
+*
+* HOW TO USE
+* ----------
+*   Ask for a format's policy, and check that one came back:
+*
+*     auto policy = make_print_policy(DDocumentFormat::xml);
+*
+*     if (policy)
+*     {
+*         DDocument<DBoxedPrintPolicy> doc(*policy);
+*     }
+*
+*   make_boxed_document does both steps.
+*
+* OPTIONS
+* -------
+*   The format, a value at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/document/document_format_policy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  RUNTIME FACTORY               (make_print_policy / make_boxed_document)
-    -----------------------------------------------------------------------
+1.  RUNTIME FACTORY
+    ---------------
 */
 
-#ifndef DJINTERP_UTIL_DOCUMENT_DOCUMENT_FORMAT_POLICY_HPP
-#define DJINTERP_UTIL_DOCUMENT_DOCUMENT_FORMAT_POLICY_HPP 1
+#ifndef DJINTERP_UTIL_DOCUMENT_FORMAT_POLICY_HPP
+#define DJINTERP_UTIL_DOCUMENT_FORMAT_POLICY_HPP 1
 
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <optional>
-#include <utility>
+#include <optional>  // std::optional, std::nullopt
 // djinterp
-#include "../../djinterp.hpp"
-#include "./document_format.hpp"   // DDocumentFormat (the selector)
-#include "./document.hpp"          // document, and (transitively)
-                                   // DBoxedPrintPolicy, DXmlPrintPolicy,
-                                   // DPrintOptions
+#include "../../djinterp.hpp"     // framework root
+#include "./document_format.hpp"  // DDocumentFormat (the selector)
+#include "./document.hpp"         // document, and (transitively)
+                                  // DBoxedPrintPolicy, DXmlPrintPolicy,
+                                  // DPrintOptions
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -79,13 +97,19 @@ NS_DJINTERP
 // 1.  RUNTIME FACTORY
 //==============================================================================
 
-// make_print_policy
-//   function: bridge a runtime format selector to a boxed print policy for the
-// runtime-policy façade, or `std::nullopt` when the format is not served by a
-// print policy.  See the header note: markup dialects without a policy yet, and
-// `pdf` (which renders via the separate DPdfDocument pipeline), all yield
-// nullopt.
-D_NODISCARD inline std::optional<DBoxedPrintPolicy> make_print_policy(
+/**
+ * @brief Bridges a format chosen at run time to a boxed print policy for the
+ *        run-time façade.
+ *
+ * @param[in] _format  the format.
+ * @return the policy; nullopt for a format no print policy serves: a markup
+ *         dialect with no policy yet, and pdf, which renders through
+ *         DPdfDocument; the header's note says more.
+ */
+D_NODISCARD
+inline
+std::optional<DBoxedPrintPolicy>
+make_print_policy(
     DDocumentFormat _format
 )
 {
@@ -119,11 +143,18 @@ D_NODISCARD inline std::optional<DBoxedPrintPolicy> make_print_policy(
     return std::nullopt;
 }
 
-// make_boxed_document
-//   function: build a runtime-policy façade for `_format`, ready to build a
-// tree into and serialise.  `std::nullopt` when the format has no print policy
-// (see make_print_policy) - notably `pdf`, which uses DPdfDocument instead.
-D_NODISCARD inline std::optional<DDocument<DBoxedPrintPolicy>> make_boxed_document(
+/**
+ * @brief Makes a run-time-policy façade for a format, ready to build a tree
+ *        into and serialise.
+ *
+ * @param[in] _format  the format.
+ * @return the document; nullopt for a format with no print policy, pdf among
+ *         them, which uses DPdfDocument.
+ */
+D_NODISCARD
+inline
+std::optional<DDocument<DBoxedPrintPolicy>>
+make_boxed_document(
     DDocumentFormat _format
 )
 {
@@ -145,4 +176,4 @@ NS_END  // djinterp
 
 #endif  // floor, for now
 
-#endif  // DJINTERP_UTIL_DOCUMENT_DOCUMENT_FORMAT_POLICY_HPP
+#endif  // DJINTERP_UTIL_DOCUMENT_FORMAT_POLICY_HPP
