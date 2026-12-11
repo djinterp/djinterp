@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/c/desc/desc_book_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 // std
@@ -199,7 +199,6 @@ static const struct dj_tests_desc_book_part dj_tests_desc_book_excel[] =
 //   macro: how many parts a package has.
 #define D_TESTS_DESC_BOOK_COUNT(_parts) (sizeof(_parts) / sizeof((_parts)[0]))
 
-
 //==============================================================================
 // 2.  ZIPPING AND READING PARTS
 //==============================================================================
@@ -234,13 +233,23 @@ d_tests_desc_book_zip(
     }
 
     *_size = 0u;
-    (void)d_archive_create(D_FORMAT_ID_ZIP, entries, _count, NULL, NULL, 0u,
+    (void)d_archive_create(D_FORMAT_ID_ZIP,
+                           entries,
+                           _count,
+                           NULL,
+                           NULL,
+                           0u,
                            _size);
     out = malloc(*_size);
 
     if ( (out != NULL) &&
-         (d_archive_create(D_FORMAT_ID_ZIP, entries, _count, NULL, out,
-                           *_size, _size) != D_PACK_STATUS_OK) )
+         (d_archive_create(D_FORMAT_ID_ZIP,
+                           entries,
+                           _count,
+                           NULL,
+                           out,
+                           *_size,
+                           _size) != D_PACK_STATUS_OK) )
     {
         free(out);
         out = NULL;
@@ -268,15 +277,25 @@ d_tests_desc_book_read(
     size_t size = 0u;
     char*  text = NULL;
 
-    (void)d_archive_extract_entry(D_FORMAT_ID_ZIP, _zip, _size,
-                                  d_pack_text_from_cstr(_name), NULL, NULL,
-                                  0u, &size);
+    (void)d_archive_extract_entry(D_FORMAT_ID_ZIP,
+                                  _zip,
+                                  _size,
+                                  d_pack_text_from_cstr(_name),
+                                  NULL,
+                                  NULL,
+                                  0u,
+                                  &size);
     text = (char*)malloc(size + 1u);
 
     if ( (text != NULL) &&
-         (d_archive_extract_entry(D_FORMAT_ID_ZIP, _zip, _size,
-                                  d_pack_text_from_cstr(_name), NULL, text,
-                                  size, &size) != D_PACK_STATUS_OK) )
+         (d_archive_extract_entry(D_FORMAT_ID_ZIP,
+                                  _zip,
+                                  _size,
+                                  d_pack_text_from_cstr(_name),
+                                  NULL,
+                                  text,
+                                  size,
+                                  &size) != D_PACK_STATUS_OK) )
     {
         free(text);
 
@@ -313,7 +332,8 @@ d_tests_desc_book_same(
                                               _size,
                                               _name);
     const bool  same = ( (read != NULL) &&
-                         (strcmp(read, _text) == 0) );
+                         (strcmp(read,
+                                 _text) == 0) );
 
     free(read);
 
@@ -342,22 +362,34 @@ d_tests_desc_book_round(
 )
 {
     size_t               size = 0u;
-    void* const          zip  = d_tests_desc_book_zip(_parts, _count, &size);
+    void* const          zip  = d_tests_desc_book_zip(_parts,
+                                                      _count,
+                                                      &size);
     struct dj_desc_book* book = (zip != NULL)
-        ? d_desc_book_open(zip, size, NULL, 0u) : NULL;
+        ? d_desc_book_open(zip,
+                           size,
+                           NULL,
+                           0u) : NULL;
     bool                 held = ( (book != NULL) &&
-                                  ( (_set == NULL) || (_set(book)) ) );
+                                  ( (_set == NULL) ||
+                                    (_set(book)) ) );
 
     *_zip  = NULL;
     *_size = 0u;
     held   = ( (held) &&
-               (d_desc_book_save(book, _zip, _size, NULL, 0u) == 0) );
+               (d_desc_book_save(book,
+                                 _zip,
+                                 _size,
+                                 NULL,
+                                 0u) == 0) );
     free(zip);
     d_desc_book_free(book);
 
-    return (held) ? d_desc_book_open(*_zip, *_size, NULL, 0u) : NULL;
+    return (held) ? d_desc_book_open(*_zip,
+                                     *_size,
+                                     NULL,
+                                     0u) : NULL;
 }
-
 
 //==============================================================================
 // 3.  THE TESTS
@@ -386,10 +418,22 @@ d_tests_desc_book_calc_set(
                                                     0u);
 
     return ( (tab != NULL) &&
-             (d_desc_tab_set(tab, 1u, 1u, "make a drawing of") == 0) &&
-             (d_desc_tab_set(tab, 1u, 2u, "Change") == 0) &&
-             (d_desc_tab_set(tab, 2u, 2u, "Keep") == 0) &&
-             (d_desc_tab_set(tab, 4u, 1u, "made") == 0) );
+             (d_desc_tab_set(tab,
+                             1u,
+                             1u,
+                             "make a drawing of") == 0) &&
+             (d_desc_tab_set(tab,
+                             1u,
+                             2u,
+                             "Change") == 0) &&
+             (d_desc_tab_set(tab,
+                             2u,
+                             2u,
+                             "Keep") == 0) &&
+             (d_desc_tab_set(tab,
+                             4u,
+                             1u,
+                             "made") == 0) );
 }
 
 /*
@@ -404,18 +448,28 @@ d_tests_desc_book_calc(void)
     void*                      zip   = NULL;
     size_t                     size  = 0u;
     struct dj_desc_book* const book  =
-        d_tests_desc_book_round(dj_tests_desc_book_calc,
-                                D_TESTS_DESC_BOOK_COUNT(
-                                    dj_tests_desc_book_calc),
-                                d_tests_desc_book_calc_set, &zip, &size);
+        d_tests_desc_book_round(
+            dj_tests_desc_book_calc,
+            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc),
+            d_tests_desc_book_calc_set,
+            &zip,
+            &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
-                                           D_TESTS_DESC_BOOK_VERBS, NULL, 0u);
-    struct dj_desc_tab* const  words = d_desc_book_tab(book, "Words", NULL,
+                                                       D_TESTS_DESC_BOOK_VERBS,
+                                                       NULL,
                                                        0u);
-    char* const                sheet = d_tests_desc_book_read(zip, size,
-                                           "xl/worksheets/sheet2.xml");
-    char* const                sst   = d_tests_desc_book_read(zip, size,
-                                           "xl/sharedStrings.xml");
+    struct dj_desc_tab* const  words = d_desc_book_tab(book,
+                                                       "Words",
+                                                       NULL,
+                                                       0u);
+    char* const                sheet =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/worksheets/sheet2.xml");
+    char* const                sst   =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/sharedStrings.xml");
     bool                       held  = true;
 
     held = D_TEST_EXPECT( (verbs != NULL) && (words != NULL) ) && held;
@@ -434,7 +488,8 @@ d_tests_desc_book_calc(void)
                               d_test_text_cstr("Word")) && held;
 
     // the parts not written, the same bytes
-    for (size_t i = 0u; i < D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc);
+    for (size_t i = 0u;
+         i < D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_calc);
          ++i)
     {
         const char* const name = dj_tests_desc_book_calc[i].name;
@@ -442,8 +497,11 @@ d_tests_desc_book_calc(void)
         if ( (strcmp(name, "xl/worksheets/sheet2.xml") != 0) &&
              (strcmp(name, "xl/sharedStrings.xml") != 0) )
         {
-            held = D_TEST_EXPECT(d_tests_desc_book_same(zip, size, name,
-                       dj_tests_desc_book_calc[i].text)) && held;
+            held = D_TEST_EXPECT(d_tests_desc_book_same(
+                                     zip,
+                                     size,
+                                     name,
+                                     dj_tests_desc_book_calc[i].text)) && held;
         }
     }
 
@@ -451,13 +509,14 @@ d_tests_desc_book_calc(void)
     held = D_TEST_EXPECT( (sst != NULL) &&
                           (strstr(sst, "count=\"11\" uniqueCount=\"12\"") !=
                            NULL) ) && held;
-    held = D_TEST_EXPECT( (sheet != NULL) &&
-                          (strstr(sheet, "<c r=\"C2\" s=\"2\" t=\"s\"><v>6</v>"
-                                         "</c>") != NULL) &&
-                          (strstr(sheet, "<row r=\"2\" ht=\"12.8\">") !=
-                           NULL) &&
-                          (strstr(sheet, "<dimension ref=\"A1:C5\"/>") !=
-                           NULL) ) && held;
+    held = D_TEST_EXPECT( (sheet != NULL) && (strstr(
+        sheet,
+        "<c r=\"C2\" s=\"2\" t=\"s\"><v>6</v>"
+        "</c>") != NULL) && (strstr(
+            sheet,
+            "<row r=\"2\" ht=\"12.8\">") != NULL) && (strstr(
+                sheet,
+                "<dimension ref=\"A1:C5\"/>") != NULL) ) && held;
 
     free(sheet);
     free(sst);
@@ -479,9 +538,13 @@ d_tests_desc_book_openpyxl_set(
     struct dj_desc_book* _book
 )
 {
-    return (d_desc_tab_set(d_desc_book_tab(_book, D_TESTS_DESC_BOOK_VERBS,
-                                           NULL, 0u),
-                           2u, 2u, "Keep & see <this>") == 0);
+    return (d_desc_tab_set(d_desc_book_tab(_book,
+                                           D_TESTS_DESC_BOOK_VERBS,
+                                           NULL,
+                                           0u),
+                           2u,
+                           2u,
+                           "Keep & see <this>") == 0);
 }
 
 /*
@@ -496,16 +559,24 @@ d_tests_desc_book_openpyxl(void)
     void*                      zip   = NULL;
     size_t                     size  = 0u;
     struct dj_desc_book* const book  =
-        d_tests_desc_book_round(dj_tests_desc_book_openpyxl,
-                                D_TESTS_DESC_BOOK_COUNT(
-                                    dj_tests_desc_book_openpyxl),
-                                d_tests_desc_book_openpyxl_set, &zip, &size);
+        d_tests_desc_book_round(
+            dj_tests_desc_book_openpyxl,
+            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_openpyxl),
+            d_tests_desc_book_openpyxl_set,
+            &zip,
+            &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
-                                           D_TESTS_DESC_BOOK_VERBS, NULL, 0u);
-    char* const                sheet = d_tests_desc_book_read(zip, size,
-                                           "xl/worksheets/sheet2.xml");
-    char* const                sst   = d_tests_desc_book_read(zip, size,
-                                           "xl/sharedStrings.xml");
+                                                       D_TESTS_DESC_BOOK_VERBS,
+                                                       NULL,
+                                                       0u);
+    char* const                sheet =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/worksheets/sheet2.xml");
+    char* const                sst   =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/sharedStrings.xml");
     bool                       held  = true;
 
     held = D_TEST_EXPECT(verbs != NULL) && held;
@@ -515,13 +586,15 @@ d_tests_desc_book_openpyxl(void)
                               d_test_text_cstr("")) && held;
     held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(verbs, 2u, 2u)),
                               d_test_text_cstr("Keep & see <this>")) && held;
-    held = D_TEST_EXPECT( (sheet != NULL) &&
-                          (strstr(sheet, "<c r=\"C3\" t=\"inlineStr\"><is><t "
-                                         "xml:space=\"preserve\">Keep &amp; "
-                                         "see &lt;this&gt;</t></is></c>") !=
-                           NULL) ) && held;
+    held = D_TEST_EXPECT( (sheet != NULL) && (strstr(
+        sheet,
+        "<c r=\"C3\" t=\"inlineStr\"><is><t "
+        "xml:space=\"preserve\">Keep &amp; "
+        "see &lt;this&gt;</t></is></c>") != NULL) ) && held;
     held = D_TEST_EXPECT(sst == NULL) && held;
-    held = D_TEST_EXPECT(d_tests_desc_book_same(zip, size,
+    held = D_TEST_EXPECT(d_tests_desc_book_same(
+                             zip,
+                             size,
                              "xl/worksheets/sheet1.xml",
                              dj_tests_desc_book_openpyxl[0].text)) && held;
 
@@ -547,13 +620,26 @@ d_tests_desc_book_excel_set(
 )
 {
     struct dj_desc_tab* const verbs = d_desc_book_tab(_book,
-                                          D_TESTS_DESC_BOOK_VERBS, NULL, 0u);
-    struct dj_desc_tab* const words = d_desc_book_tab(_book, "Words", NULL,
+                                                      D_TESTS_DESC_BOOK_VERBS,
+                                                      NULL,
+                                                      0u);
+    struct dj_desc_tab* const words = d_desc_book_tab(_book,
+                                                      "Words",
+                                                      NULL,
                                                       0u);
 
-    return ( (d_desc_tab_set(verbs, 1u, 2u, "yes") == 0) &&
-             (d_desc_tab_set(words, 2u, 1u, "later") == 0) &&
-             (d_desc_tab_set(words, 0u, 0u, "Word") == 0) );
+    return ( (d_desc_tab_set(verbs,
+                             1u,
+                             2u,
+                             "yes") == 0) &&
+             (d_desc_tab_set(words,
+                             2u,
+                             1u,
+                             "later") == 0) &&
+             (d_desc_tab_set(words,
+                             0u,
+                             0u,
+                             "Word") == 0) );
 }
 
 /*
@@ -569,18 +655,28 @@ d_tests_desc_book_excel(void)
     void*                      zip   = NULL;
     size_t                     size  = 0u;
     struct dj_desc_book* const book  =
-        d_tests_desc_book_round(dj_tests_desc_book_excel,
-                                D_TESTS_DESC_BOOK_COUNT(
-                                    dj_tests_desc_book_excel),
-                                d_tests_desc_book_excel_set, &zip, &size);
+        d_tests_desc_book_round(
+            dj_tests_desc_book_excel,
+            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
+            d_tests_desc_book_excel_set,
+            &zip,
+            &size);
     struct dj_desc_tab* const  verbs = d_desc_book_tab(book,
-                                           D_TESTS_DESC_BOOK_VERBS, NULL, 0u);
-    struct dj_desc_tab* const  words = d_desc_book_tab(book, "Words", NULL,
+                                                       D_TESTS_DESC_BOOK_VERBS,
+                                                       NULL,
                                                        0u);
-    char* const                sheet = d_tests_desc_book_read(zip, size,
-                                           "xl/worksheets/sheet2.xml");
-    char* const                empty = d_tests_desc_book_read(zip, size,
-                                           "xl/worksheets/sheet1.xml");
+    struct dj_desc_tab* const  words = d_desc_book_tab(book,
+                                                       "Words",
+                                                       NULL,
+                                                       0u);
+    char* const                sheet =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/worksheets/sheet2.xml");
+    char* const                empty =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/worksheets/sheet1.xml");
     bool                       held  = true;
 
     held = D_TEST_EXPECT( (verbs != NULL) && (words != NULL) ) && held;
@@ -596,20 +692,21 @@ d_tests_desc_book_excel(void)
                               d_test_text_cstr("yes")) && held;
     held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(words, 2u, 1u)),
                               d_test_text_cstr("later")) && held;
-    held = D_TEST_EXPECT( (sheet != NULL) &&
-                          (strstr(sheet, "<row r=\"1\" spans=\"1:3\"") !=
-                           NULL) &&
-                          (strstr(sheet, "<row r=\"2\" x14ac:dyDescent=\""
-                                         "0.25\"><c t=\"s\"><v>3</v></c>") !=
-                           NULL) &&
-                          (strstr(sheet, "<c r=\"C2\" s=\"3\" t=\"s\"><v>5"
-                                         "</v></c>") != NULL) ) && held;
-    held = D_TEST_EXPECT( (empty != NULL) &&
-                          (strstr(empty, "<sheetData><row r=\"1\"><c r=\"A1"
-                                         "\" t=\"s\"><v>7</v></c></row><row "
-                                         "r=\"3\"><c r=\"B3\" t=\"s\"><v>6"
-                                         "</v></c></row></sheetData>") !=
-                           NULL) ) && held;
+    held = D_TEST_EXPECT( (sheet != NULL) && (strstr(
+        sheet,
+        "<row r=\"1\" spans=\"1:3\"") != NULL) && (strstr(
+            sheet,
+            "<row r=\"2\" x14ac:dyDescent=\""
+            "0.25\"><c t=\"s\"><v>3</v></c>") != NULL) && (strstr(
+                sheet,
+                "<c r=\"C2\" s=\"3\" t=\"s\"><v>5"
+                "</v></c>") != NULL) ) && held;
+    held = D_TEST_EXPECT( (empty != NULL) && (strstr(
+        empty,
+        "<sheetData><row r=\"1\"><c r=\"A1"
+        "\" t=\"s\"><v>7</v></c></row><row "
+        "r=\"3\"><c r=\"B3\" t=\"s\"><v>6"
+        "</v></c></row></sheetData>") != NULL) ) && held;
 
     free(sheet);
     free(empty);
@@ -632,19 +729,45 @@ d_tests_desc_book_add_set(
     struct dj_desc_book* _book
 )
 {
-    struct dj_desc_tab* const tab = d_desc_book_add_tab(_book, "Nouns", NULL,
+    struct dj_desc_tab* const tab = d_desc_book_add_tab(_book,
+                                                        "Nouns",
+                                                        NULL,
                                                         0u);
 
     return ( (tab != NULL) &&
-             (d_desc_book_add_tab(_book, "Nouns", NULL, 0u) == tab) &&
-             (d_desc_book_add_tab(_book, "nouns", NULL, 0u) == NULL) &&
-             (d_desc_book_add_tab(_book, "a:b", NULL, 0u) == NULL) &&
-             (d_desc_book_add_tab(_book, "History", NULL, 0u) == NULL) &&
-             (d_desc_book_add_tab(_book, "", NULL, 0u) == NULL) &&
-             (d_desc_book_add_tab(_book, "a name longer than thirty-one "
-                                         "characters", NULL, 0u) == NULL) &&
-             (d_desc_tab_set(tab, 0u, 0u, "Word") == 0) &&
-             (d_desc_tab_set(tab, 1u, 0u, "box") == 0) );
+             (d_desc_book_add_tab(_book,
+                                  "Nouns",
+                                  NULL,
+                                  0u) == tab) &&
+             (d_desc_book_add_tab(_book,
+                                  "nouns",
+                                  NULL,
+                                  0u) == NULL) &&
+             (d_desc_book_add_tab(_book,
+                                  "a:b",
+                                  NULL,
+                                  0u) == NULL) &&
+             (d_desc_book_add_tab(_book,
+                                  "History",
+                                  NULL,
+                                  0u) == NULL) &&
+             (d_desc_book_add_tab(_book,
+                                  "",
+                                  NULL,
+                                  0u) == NULL) &&
+             (d_desc_book_add_tab(_book,
+                                  "a name longer than thirty-one "
+                                  "characters",
+                                  NULL,
+                                  0u) == NULL) &&
+             (d_desc_tab_set(tab,
+                             0u,
+                             0u,
+                             "Word") == 0) &&
+             (d_desc_tab_set(tab,
+                             1u,
+                             0u,
+                             "box") == 0) );
 }
 
 /*
@@ -660,44 +783,59 @@ d_tests_desc_book_add(void)
     void*                      zip   = NULL;
     size_t                     size  = 0u;
     struct dj_desc_book* const book  =
-        d_tests_desc_book_round(dj_tests_desc_book_excel,
-                                D_TESTS_DESC_BOOK_COUNT(
-                                    dj_tests_desc_book_excel),
-                                d_tests_desc_book_add_set, &zip, &size);
-    struct dj_desc_tab* const  nouns = d_desc_book_tab(book, "Nouns", NULL,
+        d_tests_desc_book_round(
+            dj_tests_desc_book_excel,
+            D_TESTS_DESC_BOOK_COUNT(dj_tests_desc_book_excel),
+            d_tests_desc_book_add_set,
+            &zip,
+            &size);
+    struct dj_desc_tab* const  nouns = d_desc_book_tab(book,
+                                                       "Nouns",
+                                                       NULL,
                                                        0u);
-    char* const                part  = d_tests_desc_book_read(zip, size,
-                                           "xl/worksheets/sheet3.xml");
-    char* const                work  = d_tests_desc_book_read(zip, size,
-                                           "xl/workbook.xml");
-    char* const                rels  = d_tests_desc_book_read(zip, size,
-                                           "xl/_rels/workbook.xml.rels");
-    char* const                types = d_tests_desc_book_read(zip, size,
-                                           "[Content_Types].xml");
+    char* const                part  =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/worksheets/sheet3.xml");
+    char* const                work  =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/workbook.xml");
+    char* const                rels  =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "xl/_rels/workbook.xml.rels");
+    char* const                types =
+        d_tests_desc_book_read(zip,
+                               size,
+                               "[Content_Types].xml");
     bool                       held  = true;
 
     held = D_TEST_EXPECT( (nouns != NULL) && (part != NULL) ) && held;
     held = D_TEST_EXPECT_TEXT(d_test_text_cstr(d_desc_tab_cell(nouns, 1u, 0u)),
                               d_test_text_cstr("box")) && held;
-    held = D_TEST_EXPECT( (work != NULL) &&
-                          (strstr(work, "<sheet name=\"Nouns\" sheetId=\"3\" "
-                                        "r:id=\"rId6\"/></sheets>") !=
-                           NULL) ) && held;
-    held = D_TEST_EXPECT( (rels != NULL) &&
-                          (strstr(rels, "<Relationship Id=\"rId6\" Type=\""
-                                        "http://schemas.openxmlformats.org/"
-                                        "officeDocument/2006/relationships/"
-                                        "worksheet\" Target=\"worksheets/"
-                                        "sheet3.xml\"/></Relationships>") !=
-                           NULL) ) && held;
-    held = D_TEST_EXPECT( (types != NULL) &&
-                          (strstr(types, "<Override PartName=\"/xl/"
-                                         "worksheets/sheet3.xml\" "
-                                         "ContentType=\"application/vnd."
-                                         "openxmlformats-officedocument."
-                                         "spreadsheetml.worksheet+xml\"/>"
-                                         "</Types>") != NULL) ) && held;
-    held = D_TEST_EXPECT(d_tests_desc_book_same(zip, size,
+    held = D_TEST_EXPECT( (work != NULL) && (strstr(
+        work,
+        "<sheet name=\"Nouns\" sheetId=\"3\" "
+        "r:id=\"rId6\"/></sheets>") != NULL) ) && held;
+    held = D_TEST_EXPECT( (rels != NULL) && (strstr(
+        rels,
+        "<Relationship Id=\"rId6\" Type=\""
+        "http://schemas.openxmlformats.org/"
+        "officeDocument/2006/relationships/"
+        "worksheet\" Target=\"worksheets/"
+        "sheet3.xml\"/></Relationships>") != NULL) ) && held;
+    held = D_TEST_EXPECT( (types != NULL) && (strstr(
+        types,
+        "<Override PartName=\"/xl/"
+        "worksheets/sheet3.xml\" "
+        "ContentType=\"application/vnd."
+        "openxmlformats-officedocument."
+        "spreadsheetml.worksheet+xml\"/>"
+        "</Types>") != NULL) ) && held;
+    held = D_TEST_EXPECT(d_tests_desc_book_same(
+                             zip,
+                             size,
                              "xl/worksheets/sheet2.xml",
                              dj_tests_desc_book_excel[5].text)) && held;
 
@@ -727,7 +865,9 @@ d_tests_desc_book_refusals(void)
                                         D_TESTS_DESC_BOOK_COUNT(
                                             dj_tests_desc_book_calc),
                                         &size);
-    struct dj_desc_book* book     = d_desc_book_open("not a zip", 9u, why,
+    struct dj_desc_book* book     = d_desc_book_open("not a zip",
+                                                     9u,
+                                                     why,
                                                      sizeof(why));
     struct dj_desc_tab*  tab      = NULL;
     bool                 held     = true;

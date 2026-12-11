@@ -17,7 +17,8 @@
 // std
 #include <string.h>  // strcmp, strlen
 // djinterp
-#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's choices
+#include "../../../../inc/djinterp/c/desc/desc_machines.h"  // describe's
+                                                            // choices
 
 
 #if D_DESC_OPTIONS_BUILT
@@ -224,15 +225,20 @@ static const struct dj_option_env_var SCHEMA[D_DESC_VARS] =
                              D_CFG_DESC_JSON_UTF8,
                              "invalid UTF-8 in describe's JSON: as the stream "
                              "says, replace, or refuse"),
-    D_OPTION_ENV_CHOICE_KNOB("ties", TIES, D_CFG_DESC_TIES,
+    D_OPTION_ENV_CHOICE_KNOB("ties",
+                             TIES,
+                             D_CFG_DESC_TIES,
                              "what a session does with readings that mean "
                              "different things at the best cost: refuse "
                              "them, or resolve them by tie_rules"),
-    D_OPTION_ENV_TEXT_KNOB("tie_rules", D_CFG_DESC_TIE_RULES,
+    D_OPTION_ENV_TEXT_KNOB("tie_rules",
+                           D_CFG_DESC_TIE_RULES,
                            "the rules that resolve a tie, in order, joined "
                            "by commas: near, far, fewer, more, shallow, "
                            "deep, order, rank, known, heard, machine, first"),
-    D_OPTION_ENV_CHOICE_KNOB("tie_offer", TIE_OFFERS, D_CFG_DESC_TIE_OFFER,
+    D_OPTION_ENV_CHOICE_KNOB("tie_offer",
+                             TIE_OFFERS,
+                             D_CFG_DESC_TIE_OFFER,
                              "whether a reading the rules set aside is "
                              "offered once those before it are refused: "
                              "chosen (never) or all"),

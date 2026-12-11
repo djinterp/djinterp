@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fopen, fread, fwrite
@@ -27,6 +27,7 @@
 // djinterp
 #include "djinterp/c/desc/desc_session.h"   // sessions, packs
 #include "djinterp/c/desc/desc_en.h"        // English
+
 
 /**
  * @brief A file's bytes, NUL-ended, in malloc's memory.

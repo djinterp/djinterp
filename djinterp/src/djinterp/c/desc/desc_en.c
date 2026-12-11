@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_en.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"                          // the engine's parts
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // corresponding header
@@ -223,7 +223,6 @@ d_internal_desc_en_numbered(
     return 0;
 }
 
-
 //==============================================================================
 // 2.  ARTICLES
 //==============================================================================
@@ -393,7 +392,6 @@ d_internal_desc_en_article(
                              _size,
                              _flags);
 }
-
 
 //==============================================================================
 // 3.  NUMBERS
@@ -1363,6 +1361,5 @@ d_internal_desc_en_number_read(
                                                negative,
                                                _out);
 }
-
 
 #endif  // D_CFG_DESC_ENGLISH

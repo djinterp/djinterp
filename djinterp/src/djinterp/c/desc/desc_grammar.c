@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -68,7 +68,6 @@ d_desc_grammar_category(
 
     return (int)g->category_count++;
 }
-
 
 //==============================================================================
 // 2.  THE PATTERN
@@ -1647,7 +1646,10 @@ d_internal_desc_header(
     int      field = 0;
     int      bad = 0;
 
-    for (field = 0; (at < _colon) && !bad; ++field)
+    for (field = 0;
+         (at < _colon) &&
+         !bad;
+         ++field)
     {
         at = d_internal_desc_piece(_line,
                                    _colon,
@@ -1870,7 +1872,6 @@ d_internal_desc_construction(
     return 0;
 }
 
-
 //==============================================================================
 // 4.  CATEGORIES THAT READ NO WORDS, AND LEFT RECURSION
 //==============================================================================
@@ -2062,8 +2063,8 @@ d_internal_desc_empties(
                  (d_internal_desc_category_bit(&g->elems[k]) & *_empty) )
             {
                 const char* name = d_desc_symbol_text(
-                                _c->session,
-                                g->categories[g->elems[k].take & 0xFFu]);
+                                       _c->session,
+                                       g->categories[g->elems[k].take & 0xFFu]);
                 d_internal_desc_refuse(_c,
                                        "a run, list or join of a "
                                        "category that can read no words",
@@ -2176,7 +2177,6 @@ d_internal_desc_left(
 
     return 0;
 }
-
 
 //==============================================================================
 // 5.  EXPECT LINES AND TERMINALS
@@ -3221,7 +3221,6 @@ d_internal_desc_expect(
     return 0;
 }
 
-
 /**
  * @brief An open line: "open CAT ...", the categories a pack may add
  *        constructions to (desc_pack.h), each one the grammar has by now, one
@@ -3310,7 +3309,6 @@ d_internal_desc_open(
 
     return 0;
 }
-
 
 /**
  * @brief Whether a text is a word an adjunct line names: small letters,
@@ -3557,7 +3555,6 @@ d_internal_desc_adjunct(
 
     return 0;
 }
-
 
 //==============================================================================
 // 6.  LOADING A GRAMMAR

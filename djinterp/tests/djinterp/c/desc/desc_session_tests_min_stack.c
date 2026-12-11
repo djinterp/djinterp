@@ -12,14 +12,15 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
 #include <string.h>  // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
-#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // the stack
+#include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // the
+                                                                        // stack
 
 
 //==============================================================================
@@ -99,7 +100,6 @@ static const struct dj_tests_desc_exchange d_tests_desc_echoed[] =
     { "push seven",               "I pushed seven; seven is on top." },
     { NULL, NULL }
 };
-
 
 // sums (desc_calc.h): pushed as their values, said back as desc says them;
 // refused where they have no value a stack holds; asked about; counted
@@ -329,7 +329,6 @@ d_tests_desc_converse(
     return;
 }
 
-
 /*
 d_tests_desc_cut
   A reply written into a buffer too small for it is cut between characters,
@@ -397,7 +396,6 @@ d_tests_desc_cut(
     return;
 }
 
-
 //==============================================================================
 // 2.  EVERY REPLY READ BACK
 //==============================================================================
@@ -413,7 +411,6 @@ static const char* const d_tests_desc_said[] =
     "push 2 plus 3 times 4", "push the quantity 7 modulo 3, times 2",
     "is 2 plus 2 on top?", "pop 2 plus 1 numbers", NULL
 };
-
 
 /*
 d_tests_desc_read_back
@@ -521,7 +518,6 @@ d_tests_desc_read_back(
         }
     }
 
-
     D_TEST_CHECK(_suite,
                  terms >= 15u);
     D_TEST_CHECK(_suite,
@@ -532,7 +528,6 @@ d_tests_desc_read_back(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  NAMES AND PREFERENCES
@@ -613,7 +608,6 @@ d_tests_desc_name_kept(
     return;
 }
 
-
 //==============================================================================
 // 4.  THE SECTION
 //==============================================================================
@@ -680,7 +674,6 @@ d_tests_desc_min_stack(
     d_tests_desc_read_back(_suite,
                            &dj_desc_en,
                            d_tests_desc_said);
-
 
     return;
 }

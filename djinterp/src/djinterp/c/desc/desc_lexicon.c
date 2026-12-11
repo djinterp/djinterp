@@ -303,7 +303,6 @@ d_desc_form_choose(
     return best;
 }
 
-
 //==============================================================================
 // 2.  FEATURES
 //==============================================================================
@@ -517,7 +516,6 @@ d_desc_features_write(
     return at;
 }
 
-
 //==============================================================================
 // 3.  MAKING AND FREEING
 //==============================================================================
@@ -601,7 +599,6 @@ d_desc_lexicon_free(
 
     return;
 }
-
 
 //==============================================================================
 // 4.  THE INDEX
@@ -766,7 +763,8 @@ d_internal_desc_index(
                                    D_DESC_FNV_OFFSET) &
                         (_lexicon->bucket_count - 1u));
 
-    for (uint32_t i = _lexicon->buckets[b]; i != D_DESC_NO_ITEM;
+    for (uint32_t i = _lexicon->buckets[b];
+         i != D_DESC_NO_ITEM;
          i = _lexicon->items[i].next)
     {
         if ( (_lexicon->items[i].entry == _entry) &&
@@ -836,7 +834,6 @@ d_internal_desc_index(
     return 0;
 }
 
-
 //==============================================================================
 // 5.  ADDING
 //==============================================================================
@@ -878,7 +875,8 @@ d_internal_desc_find_live(
                                      D_DESC_FNV_OFFSET);
 
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
-         i != D_DESC_NO_ITEM; i = _lexicon->items[i].next)
+         i != D_DESC_NO_ITEM;
+         i = _lexicon->items[i].next)
     {
         if ( (_lexicon->items[i].hash != hash) ||
              (_lexicon->items[i].form != D_DESC_WORD_FORM_BASE) ||
@@ -1211,7 +1209,6 @@ d_desc_entry_form(
 
     return size;
 }
-
 
 //==============================================================================
 // 6.  THE .LEX TEXT
@@ -2295,8 +2292,6 @@ d_desc_lexicon_load_lines(
     return line;
 }
 
-
-
 //==============================================================================
 // 7.  MERGING, SPLITTING AND READING
 //==============================================================================
@@ -2724,7 +2719,8 @@ d_desc_lexicon_analyse(
                                      D_DESC_FNV_OFFSET);
 
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
-         i != D_DESC_NO_ITEM; i = _lexicon->items[i].next)
+         i != D_DESC_NO_ITEM;
+         i = _lexicon->items[i].next)
     {
         if ( (_lexicon->items[i].hash != hash) ||
              (_lexicon->items[i].size != size) ||
@@ -2773,7 +2769,6 @@ d_desc_lexicon_source(
 
     return;
 }
-
 
 //==============================================================================
 // 8.  WRITING
@@ -3256,7 +3251,6 @@ d_desc_lexicon_hash(
     return hash;
 }
 
-
 //==============================================================================
 // 9.  PLACING A LINE
 //==============================================================================
@@ -3483,7 +3477,8 @@ d_internal_desc_place_scan(
         if (heading != 0)
         {
             in_part = (heading == 1) ? 1 : 0;
-            found   = (found != 0) || (in_part != 0);
+            found   = (found != 0) ||
+                      (in_part != 0);
         }
         else if (d_internal_desc_place_entry(_text + at,
                                              bare - at,

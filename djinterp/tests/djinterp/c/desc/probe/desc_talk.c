@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_talk.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, fgets, stderr, stdin
@@ -20,6 +20,7 @@
 // djinterp
 #include "djinterp/c/desc/desc_en.h"  // English
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
+
 
 static int
 put(void* _context, const char* _text, size_t _size)

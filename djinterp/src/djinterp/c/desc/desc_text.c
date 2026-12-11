@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -88,7 +88,6 @@ d_desc_arena_text(
 
     return out;
 }
-
 
 //==============================================================================
 // 2.  LETTERS, DISTANCE AND HASHING
@@ -232,8 +231,10 @@ d_desc_letter_at(
                  (c == '_') ) ? 1u : 0u;
     }
 
-    for (size_t i = 0; i < sizeof(dj_internal_desc_not_letters) /
-                    sizeof(dj_internal_desc_not_letters[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(dj_internal_desc_not_letters) /
+             sizeof(dj_internal_desc_not_letters[0]);
+         ++i)
     {
         if ( (c >= dj_internal_desc_not_letters[i][0]) &&
              (c <= dj_internal_desc_not_letters[i][1]) )
@@ -695,7 +696,6 @@ d_desc_fnv(
 
     return _hash;
 }
-
 
 //==============================================================================
 // 3.  NUMBERS IN DIGITS
@@ -1231,7 +1231,6 @@ d_desc_number_write_digits(
     return at;
 }
 
-
 //==============================================================================
 // 4.  THE TOKENIZER
 //==============================================================================
@@ -1526,7 +1525,8 @@ d_internal_desc_scan_digits(
             break;
         }
 
-        spaced = spaced || space;
+        spaced = spaced ||
+                 space;
         run    = 0;
         i     += w;
     }

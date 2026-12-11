@@ -148,7 +148,6 @@ private:
 
 }  // namespace
 
-
 //==============================================================================
 // 1.  ONE ROOT
 //==============================================================================
@@ -222,7 +221,6 @@ d_tests_desc_object_root(
 
     return;
 }
-
 
 //==============================================================================
 // 2.  HOOKS IN C++, CALLED FROM C
@@ -302,7 +300,6 @@ d_tests_desc_object_hooks(
     return;
 }
 
-
 //==============================================================================
 // 3.  FEATURES, TYPED
 //==============================================================================
@@ -373,7 +370,6 @@ d_tests_desc_object_features(
     return;
 }
 
-
 //==============================================================================
 // 4.  CONSTRUCTIONS AS HANDLES
 //==============================================================================
@@ -423,7 +419,6 @@ d_tests_desc_object_constructions(
 
     return;
 }
-
 
 //==============================================================================
 // 5.  LIVE WORDS FROM C++
@@ -488,7 +483,6 @@ d_tests_desc_object_source(
     return;
 }
 
-
 //==============================================================================
 // 6.  THE STACK NAMED, THROUGH THE FACE AND THROUGH C
 //==============================================================================
@@ -541,8 +535,7 @@ d_tests_desc_object_naming(
 )
 {
     struct dj_desc*             c_session = ::d_desc_new(&::dj_desc_en);
-    struct dj_min_stack_desc*   c_stack   = ::d_min_stack_desc_new(
-                                                c_session);
+    struct dj_min_stack_desc*   c_stack   = ::d_min_stack_desc_new(c_session);
     struct dj_desc_style        c_style = {};
     DEnglish                    english;
     DSession                    session(english);
@@ -596,7 +589,6 @@ d_tests_desc_object_naming(
 
     return;
 }
-
 
 //==============================================================================
 // 7.  THE SECTION

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_tests_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -222,12 +222,12 @@ d_tests_of_say(
                        _capacity);
 
     return d_desc_units_say(_type,
-                      _object,
-                      _ring,
-                      D_DESC_LAYERS_ALL,
-                      0u,
-                      d_desc_put_buffer,
-                      &buffer);
+                            _object,
+                            _ring,
+                            D_DESC_LAYERS_ALL,
+                            0u,
+                            d_desc_put_buffer,
+                            &buffer);
 }
 
 //==============================================================================

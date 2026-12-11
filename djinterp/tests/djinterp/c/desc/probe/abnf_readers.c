@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/desc/probe/abnf_readers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>  // fprintf, stderr, stdin
@@ -28,6 +28,7 @@
 #include "djinterp/c/desc/desc_en.h"  // English
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
 #include "djinterp/c/desc/desc_term.h"  // terms
+
 
 static char        text[1 << 16];
 static char        whole[(1 << 16) + 64];
@@ -52,7 +53,8 @@ d_internal_probe_elicit(
     size_t n = 0u;
 
     for (char* at = _text;
-         (*at != '\0') && (n < sizeof(lines) / sizeof(lines[0]) - 1u); )
+         (*at != '\0') &&
+         (n < sizeof(lines) / sizeof(lines[0]) - 1u); )
     {
         char* end = strchr(at,
                            '\n');

@@ -151,7 +151,6 @@ d_tests_desc_pack_put(
                             _capacity);
 }
 
-
 //==============================================================================
 // 2.  LOADING AND UNLOADING
 //==============================================================================
@@ -381,7 +380,6 @@ d_tests_desc_pack_order(
     return;
 }
 
-
 //==============================================================================
 // 3.  REFUSALS
 //==============================================================================
@@ -463,8 +461,10 @@ d_tests_desc_pack_refused(
 
     const uint64_t before = d_desc_digest(session);
 
-    for (size_t i = 0; i < sizeof(d_tests_desc_refusals) /
-                    sizeof(d_tests_desc_refusals[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(d_tests_desc_refusals) /
+             sizeof(d_tests_desc_refusals[0]);
+         ++i)
     {
         pack   = NULL;
         const int status = d_tests_desc_pack_put(session,
@@ -607,7 +607,6 @@ d_tests_desc_pack_limits(
 
     return;
 }
-
 
 //==============================================================================
 // 4.  STAMPS AND CHECKS
@@ -781,7 +780,6 @@ d_tests_desc_pack_check(
     return;
 }
 
-
 //==============================================================================
 // 5.  SCOPED SENSES
 //==============================================================================
@@ -894,8 +892,10 @@ d_tests_desc_pack_senses(
     receiver.context     = seen;
     receiver.accept      = d_tests_desc_pack_take;
 
-    for (size_t i = 0; i < sizeof(d_tests_desc_senses) /
-                    sizeof(d_tests_desc_senses[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(d_tests_desc_senses) /
+             sizeof(d_tests_desc_senses[0]);
+         ++i)
     {
         receiver.domain = d_tests_desc_senses[i].domain;
         seen[0]         = '\0';
@@ -986,7 +986,6 @@ d_tests_desc_pack_senses(
 
     return;
 }
-
 
 //==============================================================================
 // 6.  THE SECTION

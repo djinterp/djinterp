@@ -521,7 +521,9 @@ NS_INTERNAL
 
     extern "C"
     {
-        inline int d_internal_desc_cpp_accept(
+        inline
+        int
+        d_internal_desc_cpp_accept(
             void*                   _context,
             ::dj_desc*              _session,
             const ::dj_desc_term*   _meaning,
@@ -529,7 +531,9 @@ NS_INTERNAL
             ::dj_desc_reply*        _reply
         );
 
-        inline int d_internal_desc_cpp_put(
+        inline
+        int
+        d_internal_desc_cpp_put(
             void*       _context,
             const char* _text,
             std::size_t _size

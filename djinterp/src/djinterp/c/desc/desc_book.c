@@ -22,7 +22,7 @@
 * path:      /src/djinterp/c/desc/desc_book.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // its API
 // std
@@ -167,26 +167,33 @@ d_internal_desc_book_escape(
 {
     int held = 0;
 
-    for (const char* at = _string; ( (held == 0) && (*at != '\0') ); ++at)
+    for (const char* at = _string;
+         ( (held == 0) &&
+           (*at != '\0') );
+         ++at)
     {
         const unsigned char c          = (unsigned char)*at;
         char                code[16]   = { 0 };
 
         if (c == '&')
         {
-            held = d_internal_desc_book_put(_text, "&amp;");
+            held = d_internal_desc_book_put(_text,
+                                            "&amp;");
         }
         else if (c == '<')
         {
-            held = d_internal_desc_book_put(_text, "&lt;");
+            held = d_internal_desc_book_put(_text,
+                                            "&lt;");
         }
         else if (c == '>')
         {
-            held = d_internal_desc_book_put(_text, "&gt;");
+            held = d_internal_desc_book_put(_text,
+                                            "&gt;");
         }
         else if (c == '"')
         {
-            held = d_internal_desc_book_put(_text, "&quot;");
+            held = d_internal_desc_book_put(_text,
+                                            "&quot;");
         }
         else if ( (c < 0x20u) &&
                   (c != '\t') &&
@@ -197,11 +204,14 @@ d_internal_desc_book_escape(
                            sizeof(code),
                            "_x%04X_",
                            (unsigned)c);
-            held = d_internal_desc_book_put(_text, code);
+            held = d_internal_desc_book_put(_text,
+                                            code);
         }
         else
         {
-            held = d_internal_desc_book_add(_text, at, 1u);
+            held = d_internal_desc_book_add(_text,
+                                            at,
+                                            1u);
         }
     }
 
@@ -267,7 +277,6 @@ d_internal_desc_book_why(
     }
 }
 
-
 //==============================================================================
 // 2.  XML
 //==============================================================================
@@ -308,7 +317,8 @@ d_internal_desc_book_is(
 
     // the name runs to a space, '>' or '/'
     while ( (end < _size) &&
-            (strchr(" \t\r\n>/", _xml[end]) == NULL) )
+            (strchr(" \t\r\n>/",
+                    _xml[end]) == NULL) )
     {
         ++end;
     }
@@ -467,9 +477,14 @@ d_internal_desc_book_decode(
     size_t                             _size
 )
 {
-    int held = d_internal_desc_book_add(_out, "", 0u);
+    int held = d_internal_desc_book_add(_out,
+                                        "",
+                                        0u);
 
-    for (size_t i = 0u; ( (held == 0) && (i < _size) ); ++i)
+    for (size_t i = 0u;
+         ( (held == 0) &&
+           (i < _size) );
+         ++i)
     {
         unsigned long code = 0ul;
         size_t        used = 0u;
@@ -486,7 +501,9 @@ d_internal_desc_book_decode(
                 const size_t length = strlen(names[n]);
 
                 if ( (i + 1u + length <= _size) &&
-                     (memcmp(_xml + i + 1u, names[n], length) == 0) )
+                     (memcmp(_xml + i + 1u,
+                             names[n],
+                             length) == 0) )
                 {
                     code = (unsigned long)(unsigned char)chars[n];
                     used = 1u + length;
@@ -523,12 +540,15 @@ d_internal_desc_book_decode(
                            &end,
                            16);
             used = ( (end == hex + 4) &&
-                     (strchr(hex, ' ') == NULL) ) ? 7u : 0u;
+                     (strchr(hex,
+                             ' ') == NULL) ) ? 7u : 0u;
         }
 
         if (used == 0u)
         {
-            held = d_internal_desc_book_add(_out, _xml + i, 1u);
+            held = d_internal_desc_book_add(_out,
+                                            _xml + i,
+                                            1u);
         }
         else
         {
@@ -558,7 +578,9 @@ d_internal_desc_book_decode(
                 utf8[n++] = (char)(0x80ul | (code & 0x3Ful));
             }
 
-            held = d_internal_desc_book_add(_out, utf8, n);
+            held = d_internal_desc_book_add(_out,
+                                            utf8,
+                                            n);
             i   += used - 1u;
         }
     }
@@ -593,7 +615,8 @@ d_internal_desc_book_attribute(
 
     // past the element's name
     while ( (i < _end) &&
-            (strchr(" \t\r\n>/", _xml[i]) == NULL) )
+            (strchr(" \t\r\n>/",
+                    _xml[i]) == NULL) )
     {
         ++i;
     }
@@ -606,7 +629,8 @@ d_internal_desc_book_attribute(
         char   quote = '\0';
 
         while ( (i < _end) &&
-                (strchr(" \t\r\n", _xml[i]) != NULL) )
+                (strchr(" \t\r\n",
+                        _xml[i]) != NULL) )
         {
             ++i;
         }
@@ -614,7 +638,8 @@ d_internal_desc_book_attribute(
         name = i;
 
         while ( (i < _end) &&
-                (strchr(" \t\r\n=>/", _xml[i]) == NULL) )
+                (strchr(" \t\r\n=>/",
+                        _xml[i]) == NULL) )
         {
             ++i;
         }
@@ -653,7 +678,9 @@ d_internal_desc_book_attribute(
             }
 
             if ( (stop - colon == local) &&
-                 (memcmp(_xml + colon, _local, local) == 0) )
+                 (memcmp(_xml + colon,
+                         _local,
+                         local) == 0) )
             {
                 return (d_internal_desc_book_decode(_out,
                                                     _xml + value,
@@ -692,13 +719,23 @@ d_internal_desc_book_runs(
     int    held = 0;
 
     _out->length = 0u;
-    held         = d_internal_desc_book_add(_out, "", 0u);
+    held         = d_internal_desc_book_add(_out,
+                                            "",
+                                            0u);
 
     while ( (held == 0) &&
             (at < _to) )
     {
-        const size_t t   = d_internal_desc_book_find(_xml, at, _to, "t", 0);
-        const size_t rph = d_internal_desc_book_find(_xml, at, _to, "rPh", 0);
+        const size_t t   = d_internal_desc_book_find(_xml,
+                                                     at,
+                                                     _to,
+                                                     "t",
+                                                     0);
+        const size_t rph = d_internal_desc_book_find(_xml,
+                                                     at,
+                                                     _to,
+                                                     "rPh",
+                                                     0);
         size_t       open = 0u;
         size_t       close = 0u;
 
@@ -707,7 +744,10 @@ d_internal_desc_book_runs(
              ( (t == D_INTERNAL_DESC_BOOK_NONE) ||
                (rph < t) ) )
         {
-            at = d_internal_desc_book_element_end(_xml, rph, _to, "rPh");
+            at = d_internal_desc_book_element_end(_xml,
+                                                  rph,
+                                                  _to,
+                                                  "rPh");
             at = (at == D_INTERNAL_DESC_BOOK_NONE) ? _to : at;
 
             continue;
@@ -718,12 +758,18 @@ d_internal_desc_book_runs(
             break;
         }
 
-        open  = d_internal_desc_book_tag_end(_xml, t, _to);
+        open  = d_internal_desc_book_tag_end(_xml,
+                                             t,
+                                             _to);
         close = (open == D_INTERNAL_DESC_BOOK_NONE)
             ? D_INTERNAL_DESC_BOOK_NONE
             : (_xml[open - 2u] == '/')
                 ? open
-                : d_internal_desc_book_find(_xml, open, _to, "t", 1);
+                : d_internal_desc_book_find(_xml,
+                                            open,
+                                            _to,
+                                            "t",
+                                            1);
 
         if (close == D_INTERNAL_DESC_BOOK_NONE)
         {
@@ -743,7 +789,6 @@ d_internal_desc_book_runs(
 
     return held;
 }
-
 
 //==============================================================================
 // 3.  THE PACKAGE
@@ -832,7 +877,9 @@ d_internal_desc_book_part(
         const struct dj_archive_entry* const entry = &_book->entries[i];
 
         if ( (entry->name.length == length) &&
-             (memcmp(entry->name.data, _name, length) == 0) )
+             (memcmp(entry->name.data,
+                     _name,
+                     length) == 0) )
         {
             return i;
         }
@@ -871,18 +918,23 @@ d_internal_desc_book_resolve(
     else if (strlen(_folder) < _capacity)
     {
         length = strlen(_folder);
-        memcpy(_out, _folder, length);
+        memcpy(_out,
+               _folder,
+               length);
     }
 
     // each segment: "..", ".", or a name and its '/'
     while (*_target != '\0')
     {
-        const char* const slash = strchr(_target, '/');
+        const char* const slash = strchr(_target,
+                                         '/');
         const size_t      size  = (slash != NULL) ? (size_t)(slash - _target)
                                                   : strlen(_target);
 
         if ( (size == 2u) &&
-             (memcmp(_target, "..", 2u) == 0) )
+             (memcmp(_target,
+                     "..",
+                     2u) == 0) )
         {
             length -= (length > 0u) ? 1u : 0u;
 
@@ -900,7 +952,9 @@ d_internal_desc_book_resolve(
                 return -1;
             }
 
-            memcpy(_out + length, _target, size);
+            memcpy(_out + length,
+                   _target,
+                   size);
             length += size;
             _out[length] = '/';
             length += (slash != NULL) ? 1u : 0u;
@@ -946,10 +1000,18 @@ d_internal_desc_book_rels(
         return -1;
     }
 
-    memcpy(_out, _part, folder);
-    memcpy(_out + folder, "_rels/", 6u);
-    memcpy(_out + folder + 6u, _part + folder, _length - folder);
-    memcpy(_out + 6u + _length, ".rels", sizeof(".rels"));
+    memcpy(_out,
+           _part,
+           folder);
+    memcpy(_out + folder,
+           "_rels/",
+           6u);
+    memcpy(_out + folder + 6u,
+           _part + folder,
+           _length - folder);
+    memcpy(_out + 6u + _length,
+           ".rels",
+           sizeof(".rels"));
 
     return 0;
 }
@@ -979,7 +1041,8 @@ d_internal_desc_book_relation(
     size_t                     _capacity
 )
 {
-    const size_t part   = d_internal_desc_book_part(_book, _rels);
+    const size_t part   = d_internal_desc_book_part(_book,
+                                                    _rels);
     const char*  xml    = NULL;
     size_t       size   = 0u;
     size_t       at     = 0u;
@@ -996,11 +1059,16 @@ d_internal_desc_book_relation(
 
     // each relationship, until one matches
     while ( (found == 0) &&
-            ( (at = d_internal_desc_book_find(xml, at, size, "Relationship",
+            ( (at = d_internal_desc_book_find(xml,
+                                              at,
+                                              size,
+                                              "Relationship",
                                               0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end = d_internal_desc_book_tag_end(xml, at, size);
+        const size_t end = d_internal_desc_book_tag_end(xml,
+                                                        at,
+                                                        size);
         int          held = 1;
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
@@ -1012,24 +1080,39 @@ d_internal_desc_book_relation(
         {
             const char* slash = NULL;
 
-            held = d_internal_desc_book_attribute(xml, at, end, "Type", &value);
-            slash = (held == 1) ? strrchr(value.data, '/') : NULL;
+            held = d_internal_desc_book_attribute(xml,
+                                                  at,
+                                                  end,
+                                                  "Type",
+                                                  &value);
+            slash = (held == 1) ? strrchr(value.data,
+                                          '/') : NULL;
             held  = ( (slash != NULL) &&
-                      (strcmp(slash + 1, _type) == 0) ) ? held : 0;
+                      (strcmp(slash + 1,
+                              _type) == 0) ) ? held : 0;
         }
 
         if ( (held == 1) &&
              (_id != NULL) )
         {
-            held = d_internal_desc_book_attribute(xml, at, end, "Id", &value);
+            held = d_internal_desc_book_attribute(xml,
+                                                  at,
+                                                  end,
+                                                  "Id",
+                                                  &value);
             held = ( (held == 1) &&
-                     (strcmp(value.data, _id) == 0) ) ? 1 : held;
+                     (strcmp(value.data,
+                             _id) == 0) ) ? 1 : held;
             held = ( (held == 1) &&
-                     (strcmp(value.data, _id) != 0) ) ? 0 : held;
+                     (strcmp(value.data,
+                             _id) != 0) ) ? 0 : held;
         }
 
         if ( (held == 1) &&
-             (d_internal_desc_book_attribute(xml, at, end, "Target",
+             (d_internal_desc_book_attribute(xml,
+                                             at,
+                                             end,
+                                             "Target",
                                              &value) == 1) )
         {
             found = (d_internal_desc_book_resolve(_folder,
@@ -1046,7 +1129,6 @@ d_internal_desc_book_relation(
 
     return found;
 }
-
 
 //==============================================================================
 // 4.  THE SHARED STRINGS
@@ -1110,10 +1192,16 @@ d_internal_desc_book_strings(
 
     // each item
     while ( (held == 0) &&
-            ( (at = d_internal_desc_book_find(xml, at, size, "si", 0)) !=
+            ( (at = d_internal_desc_book_find(xml,
+                                              at,
+                                              size,
+                                              "si",
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end = d_internal_desc_book_element_end(xml, at, size,
+        const size_t end = d_internal_desc_book_element_end(xml,
+                                                            at,
+                                                            size,
                                                             "si");
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
@@ -1121,14 +1209,18 @@ d_internal_desc_book_strings(
             break;
         }
 
-        held = d_internal_desc_book_runs(xml, at, end, &text);
+        held = d_internal_desc_book_runs(xml,
+                                         at,
+                                         end,
+                                         &text);
 
         if (held == 0)
         {
             char* const copy = d_internal_desc_book_copy(text.data,
                                                          text.length);
 
-            held = (copy != NULL) ? d_internal_desc_book_share(_book, copy)
+            held = (copy != NULL) ? d_internal_desc_book_share(_book,
+                                                               copy)
                                   : -1;
         }
 
@@ -1160,7 +1252,8 @@ d_internal_desc_book_index(
 
     for (size_t i = 0u; i < _book->shared_count; ++i)
     {
-        if (strcmp(_book->shared[i], _text) == 0)
+        if (strcmp(_book->shared[i],
+                   _text) == 0)
         {
             return i;
         }
@@ -1175,7 +1268,6 @@ d_internal_desc_book_index(
         ? _book->shared_count - 1u
         : D_INTERNAL_DESC_BOOK_NONE;
 }
-
 
 //==============================================================================
 // 5.  A TAB'S ROWS
@@ -1295,29 +1387,49 @@ d_internal_desc_book_cell_text(
 {
     struct dj_internal_desc_book_text kind  = { NULL, 0u, 0u };
     struct dj_internal_desc_book_text text  = { NULL, 0u, 0u };
-    const size_t open = d_internal_desc_book_tag_end(_xml, _at, _end);
-    int          held = (d_internal_desc_book_attribute(_xml, _at, open, "t",
+    const size_t open = d_internal_desc_book_tag_end(_xml,
+                                                     _at,
+                                                     _end);
+    int          held = (d_internal_desc_book_attribute(_xml,
+                                                        _at,
+                                                        open,
+                                                        "t",
                                                         &kind) < 0) ? -1 : 0;
     const char*  type = (kind.data != NULL) ? kind.data : "";
 
     // an inline string: its runs
     if ( (held == 0) &&
-         (strcmp(type, "inlineStr") == 0) )
+         (strcmp(type,
+                 "inlineStr") == 0) )
     {
-        held = d_internal_desc_book_runs(_xml, open, _end, &text);
+        held = d_internal_desc_book_runs(_xml,
+                                         open,
+                                         _end,
+                                         &text);
     }
     else if (held == 0)
     {
-        const size_t v     = d_internal_desc_book_find(_xml, open, _end, "v",
+        const size_t v     = d_internal_desc_book_find(_xml,
+                                                       open,
+                                                       _end,
+                                                       "v",
                                                        0);
         const size_t start = (v != D_INTERNAL_DESC_BOOK_NONE)
-            ? d_internal_desc_book_tag_end(_xml, v, _end)
+            ? d_internal_desc_book_tag_end(_xml,
+                                           v,
+                                           _end)
             : D_INTERNAL_DESC_BOOK_NONE;
         const size_t stop  = (start != D_INTERNAL_DESC_BOOK_NONE)
-            ? d_internal_desc_book_find(_xml, start, _end, "v", 1)
+            ? d_internal_desc_book_find(_xml,
+                                        start,
+                                        _end,
+                                        "v",
+                                        1)
             : D_INTERNAL_DESC_BOOK_NONE;
 
-        held = d_internal_desc_book_add(&text, "", 0u);
+        held = d_internal_desc_book_add(&text,
+                                        "",
+                                        0u);
 
         // its value, decoded
         if ( (held == 0) &&
@@ -1330,14 +1442,20 @@ d_internal_desc_book_cell_text(
 
         // a shared string's index: the string
         if ( (held == 0) &&
-             (strcmp(type, "s") == 0) )
+             (strcmp(type,
+                     "s") == 0) )
         {
-            const unsigned long index = strtoul(text.data, NULL, 10);
+            const unsigned long index = strtoul(text.data,
+                                                NULL,
+                                                10);
 
             _cell->shared = 1;
             text.length   = 0u;
-            held          = d_internal_desc_book_put(&text,
-                (index < _book->shared_read) ? _book->shared[index] : "");
+            held          =
+                d_internal_desc_book_put(&text,
+                                         (index < _book->shared_read)
+                                             ? _book->shared[index]
+                                             : "");
         }
     }
 
@@ -1400,22 +1518,35 @@ d_internal_desc_book_cells(
     struct dj_desc_tab*               _tab
 )
 {
-    size_t at     = d_internal_desc_book_tag_end(_xml, _at, _end);
+    size_t at     = d_internal_desc_book_tag_end(_xml,
+                                                 _at,
+                                                 _end);
     size_t column = 0u;
     struct dj_internal_desc_book_text reference = { NULL, 0u, 0u };
 
     while ( (at != D_INTERNAL_DESC_BOOK_NONE) &&
-            ( (at = d_internal_desc_book_find(_xml, at, _end, "c", 0)) !=
+            ( (at = d_internal_desc_book_find(_xml,
+                                              at,
+                                              _end,
+                                              "c",
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t stop = d_internal_desc_book_element_end(_xml, at, _end,
+        const size_t stop = d_internal_desc_book_element_end(_xml,
+                                                             at,
+                                                             _end,
                                                              "c");
-        const size_t open = d_internal_desc_book_tag_end(_xml, at, _end);
+        const size_t open = d_internal_desc_book_tag_end(_xml,
+                                                         at,
+                                                         _end);
         size_t       row  = 0u;
         struct dj_internal_desc_book_cell cell = { 0u, NULL, NULL, 0 };
 
         if ( (stop == D_INTERNAL_DESC_BOOK_NONE) ||
-             (d_internal_desc_book_attribute(_xml, at, open, "r",
+             (d_internal_desc_book_attribute(_xml,
+                                             at,
+                                             open,
+                                             "r",
                                              &reference) < 0) )
         {
             break;
@@ -1424,7 +1555,8 @@ d_internal_desc_book_cells(
         // its column: by its reference, else the one after the last
         if (reference.length > 0u)
         {
-            (void)d_internal_desc_book_reference(reference.data, &row,
+            (void)d_internal_desc_book_reference(reference.data,
+                                                 &row,
                                                  &column);
         }
 
@@ -1437,10 +1569,14 @@ d_internal_desc_book_cells(
             break;
         }
 
-        cell.xml = d_internal_desc_book_copy(_xml + at, stop - at);
+        cell.xml = d_internal_desc_book_copy(_xml + at,
+                                             stop - at);
 
         if ( (cell.xml == NULL) ||
-             (d_internal_desc_book_cell_text(_book, _xml, at, stop,
+             (d_internal_desc_book_cell_text(_book,
+                                             _xml,
+                                             at,
+                                             stop,
                                              &cell) != 0) )
         {
             free(cell.xml);
@@ -1534,17 +1670,25 @@ d_internal_desc_book_row(
     size_t              _number
 )
 {
-    const size_t open   = d_internal_desc_book_tag_end(_xml, _at, _end);
+    const size_t open   = d_internal_desc_book_tag_end(_xml,
+                                                       _at,
+                                                       _end);
     size_t       name   = _at + 1u;
     struct dj_internal_desc_book_text number = { NULL, 0u, 0u };
     struct dj_internal_desc_book_row  row    =
         { _number, NULL, NULL, NULL, 0u, 0u, 0 };
-    int held = d_internal_desc_book_attribute(_xml, _at, open, "r", &number);
+    int held = d_internal_desc_book_attribute(_xml,
+                                              _at,
+                                              open,
+                                              "r",
+                                              &number);
 
     // its number, by its r
     if (held == 1)
     {
-        const unsigned long r = strtoul(number.data, NULL, 10);
+        const unsigned long r = strtoul(number.data,
+                                        NULL,
+                                        10);
 
         row.number = ( (r >= 1ul) &&
                        (r <= D_INTERNAL_DESC_BOOK_ROWS) ) ? (size_t)r - 1u
@@ -1553,21 +1697,28 @@ d_internal_desc_book_row(
 
     free(number.data);
 
-    while (strchr(" \t\r\n>/", _xml[name]) == NULL)
+    while (strchr(" \t\r\n>/",
+                  _xml[name]) == NULL)
     {
         ++name;
     }
 
     // its start tag's attributes, the row as read, and its cells
-    row.attributes = d_internal_desc_book_copy(_xml + name,
-        open - name - ((_xml[open - 2u] == '/') ? 2u : 1u));
-    row.xml        = d_internal_desc_book_copy(_xml + _at, _end - _at);
+    row.attributes = d_internal_desc_book_copy(
+                         _xml + name,
+                         open - name - ((_xml[open - 2u] == '/') ? 2u : 1u));
+    row.xml        = d_internal_desc_book_copy(_xml + _at,
+                                               _end - _at);
 
     if ( (held < 0) ||
          (row.number >= D_INTERNAL_DESC_BOOK_ROWS) ||
          (row.attributes == NULL) ||
          (row.xml == NULL) ||
-         (d_internal_desc_book_cells(_tab->book, _xml, _at, _end, &row,
+         (d_internal_desc_book_cells(_tab->book,
+                                     _xml,
+                                     _at,
+                                     _end,
+                                     &row,
                                      _tab) != 0) ||
          (d_internal_desc_book_room(_tab) != 0) )
     {
@@ -1599,18 +1750,27 @@ d_internal_desc_book_sheet(
         &_tab->book->entries[_tab->part];
     const char*  xml   = (const char*)entry->data.data;
     const size_t size  = entry->data.size;
-    const size_t data  = d_internal_desc_book_find(xml, 0u, size, "sheetData",
+    const size_t data  = d_internal_desc_book_find(xml,
+                                                   0u,
+                                                   size,
+                                                   "sheetData",
                                                    0);
     const size_t open  = (data != D_INTERNAL_DESC_BOOK_NONE)
-        ? d_internal_desc_book_tag_end(xml, data, size)
+        ? d_internal_desc_book_tag_end(xml,
+                                       data,
+                                       size)
         : D_INTERNAL_DESC_BOOK_NONE;
     const int    empty = ( (open != D_INTERNAL_DESC_BOOK_NONE) &&
                            (xml[open - 2u] == '/') ) ? 1 : 0;
     const size_t close = (empty != 0)
         ? open
         : (open != D_INTERNAL_DESC_BOOK_NONE)
-            ? d_internal_desc_book_find(xml, open, size, "sheetData", 1)
-            : D_INTERNAL_DESC_BOOK_NONE;
+        ? d_internal_desc_book_find(xml,
+                                    open,
+                                    size,
+                                    "sheetData",
+                                    1)
+        : D_INTERNAL_DESC_BOOK_NONE;
     size_t       at    = open;
     size_t       next  = 0u;
 
@@ -1622,8 +1782,10 @@ d_internal_desc_book_sheet(
     _tab->empty = empty;
 
     // before the rows: to sheetData's start tag, ended, where it closed itself
-    _tab->head = d_internal_desc_book_copy(xml, (empty != 0) ? data : open);
-    _tab->tail = d_internal_desc_book_copy(xml + close, size - close);
+    _tab->head = d_internal_desc_book_copy(xml,
+                                           (empty != 0) ? data : open);
+    _tab->tail = d_internal_desc_book_copy(xml + close,
+                                           size - close);
 
     if ( (_tab->head == NULL) ||
          (_tab->tail == NULL) )
@@ -1633,14 +1795,24 @@ d_internal_desc_book_sheet(
 
     // each row
     while ( (empty == 0) &&
-            ( (at = d_internal_desc_book_find(xml, at, close, "row", 0)) !=
+            ( (at = d_internal_desc_book_find(xml,
+                                              at,
+                                              close,
+                                              "row",
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end = d_internal_desc_book_element_end(xml, at, close,
+        const size_t end = d_internal_desc_book_element_end(xml,
+                                                            at,
+                                                            close,
                                                             "row");
 
         if ( (end == D_INTERNAL_DESC_BOOK_NONE) ||
-             (d_internal_desc_book_row(_tab, xml, at, end, next) != 0) )
+             (d_internal_desc_book_row(_tab,
+                                       xml,
+                                       at,
+                                       end,
+                                       next) != 0) )
         {
             return -1;
         }
@@ -1651,7 +1823,6 @@ d_internal_desc_book_sheet(
 
     return 0;
 }
-
 
 //==============================================================================
 // 6.  THE WORKBOOK
@@ -1685,9 +1856,12 @@ d_internal_desc_book_extract(
                           NULL,
                           &layout) != D_PACK_STATUS_OK)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
+        d_internal_desc_book_why(
+            _why,
+            _why_capacity,
             "not a zip archive this build reads (an .xlsx file's parts "
-            "are DEFLATE'd: D_CFG_COMPRESS_CODEC_DEFLATE)", NULL);
+            "are DEFLATE'd: D_CFG_COMPRESS_CODEC_DEFLATE)",
+            NULL);
 
         return -1;
     }
@@ -1710,7 +1884,8 @@ d_internal_desc_book_extract(
                             layout.arena_size,
                             &layout) != D_PACK_STATUS_OK) )
     {
-        d_internal_desc_book_why(_why, _why_capacity,
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
                                  "the archive's parts could not be read",
                                  NULL);
 
@@ -1743,41 +1918,63 @@ d_internal_desc_book_find_parts(
     char   name[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
     char   rels[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
     char*  slash = NULL;
-    int    found = d_internal_desc_book_relation(_book, "_rels/.rels", "",
-                                                 "officeDocument", NULL,
-                                                 name, sizeof(name));
+    int    found = d_internal_desc_book_relation(_book,
+                                                 "_rels/.rels",
+                                                 "",
+                                                 "officeDocument",
+                                                 NULL,
+                                                 name,
+                                                 sizeof(name));
 
     if (found <= 0)
     {
-        memcpy(name, "xl/workbook.xml", sizeof("xl/workbook.xml"));
+        memcpy(name,
+               "xl/workbook.xml",
+               sizeof("xl/workbook.xml"));
     }
 
-    _book->workbook = d_internal_desc_book_part(_book, name);
+    _book->workbook = d_internal_desc_book_part(_book,
+                                                name);
 
     if (_book->workbook == D_INTERNAL_DESC_BOOK_NONE)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
-                                 "no workbook part, as", name);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "no workbook part, as",
+                                 name);
 
         return -1;
     }
 
     // its folder, and its relationships' part: folder/_rels/name.rels
-    slash = strrchr(name, '/');
-    memcpy(_book->folder, name, (slash != NULL) ? (size_t)(slash - name) + 1u
-                                                : 0u);
-    (void)d_internal_desc_book_rels(name, strlen(name), rels, sizeof(rels));
+    slash = strrchr(name,
+                    '/');
+    memcpy(_book->folder,
+           name,
+           (slash != NULL) ? (size_t)(slash - name) + 1u : 0u);
+    (void)d_internal_desc_book_rels(name,
+                                    strlen(name),
+                                    rels,
+                                    sizeof(rels));
 
-    found = d_internal_desc_book_relation(_book, rels, _book->folder,
-                                          "sharedStrings", NULL, name,
+    found = d_internal_desc_book_relation(_book,
+                                          rels,
+                                          _book->folder,
+                                          "sharedStrings",
+                                          NULL,
+                                          name,
                                           sizeof(name));
-    _book->strings = (found == 1) ? d_internal_desc_book_part(_book, name)
+    _book->strings = (found == 1) ? d_internal_desc_book_part(_book,
+                                                              name)
                                   : D_INTERNAL_DESC_BOOK_NONE;
 
     if ( (_book->strings != D_INTERNAL_DESC_BOOK_NONE) &&
          (d_internal_desc_book_strings(_book) != 0) )
     {
-        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "no memory",
+                                 NULL);
 
         return -1;
     }
@@ -1803,7 +2000,10 @@ d_desc_book_open(
 
     if (book == NULL)
     {
-        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "no memory",
+                                 NULL);
 
         return NULL;
     }
@@ -1811,9 +2011,14 @@ d_desc_book_open(
     book->strings = D_INTERNAL_DESC_BOOK_NONE;
 
     if ( (_xlsx == NULL) ||
-         (d_internal_desc_book_extract(book, _xlsx, _size, _why,
+         (d_internal_desc_book_extract(book,
+                                       _xlsx,
+                                       _size,
+                                       _why,
                                        _why_capacity) != 0) ||
-         (d_internal_desc_book_find_parts(book, _why, _why_capacity) != 0) )
+         (d_internal_desc_book_find_parts(book,
+                                          _why,
+                                          _why_capacity) != 0) )
     {
         d_desc_book_free(book);
 
@@ -1911,15 +2116,23 @@ d_internal_desc_book_sheet_part(
     const char*  file  = (const char*)entry->name.data;
 
     // the workbook's relationships part: folder/_rels/name.rels
-    (void)d_internal_desc_book_rels(file, entry->name.length, rels,
+    (void)d_internal_desc_book_rels(file,
+                                    entry->name.length,
+                                    rels,
                                     sizeof(rels));
 
     // each <sheet>, until one of that name
     while ( (found == 0) &&
-            ( (at = d_internal_desc_book_find(xml, at, size, "sheet", 0)) !=
+            ( (at = d_internal_desc_book_find(xml,
+                                              at,
+                                              size,
+                                              "sheet",
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end  = d_internal_desc_book_tag_end(xml, at, size);
+        const size_t end  = d_internal_desc_book_tag_end(xml,
+                                                         at,
+                                                         size);
         int          held = 0;
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
@@ -1927,16 +2140,28 @@ d_internal_desc_book_sheet_part(
             break;
         }
 
-        held = d_internal_desc_book_attribute(xml, at, end, "name", &value);
+        held = d_internal_desc_book_attribute(xml,
+                                              at,
+                                              end,
+                                              "name",
+                                              &value);
 
         if ( (held == 1) &&
-             (strcmp(value.data, _name) == 0) )
+             (strcmp(value.data,
+                     _name) == 0) )
         {
-            held  = d_internal_desc_book_attribute(xml, at, end, "id",
+            held  = d_internal_desc_book_attribute(xml,
+                                                   at,
+                                                   end,
+                                                   "id",
                                                    &value);
             found = (held == 1)
-                ? d_internal_desc_book_relation(_book, rels, _book->folder,
-                                                NULL, value.data, part,
+                ? d_internal_desc_book_relation(_book,
+                                                rels,
+                                                _book->folder,
+                                                NULL,
+                                                value.data,
+                                                part,
                                                 sizeof(part))
                 : held;
             found = (found == 0) ? -2 : found;
@@ -1947,7 +2172,8 @@ d_internal_desc_book_sheet_part(
     }
 
     free(value.data);
-    *_part = (found == 1) ? d_internal_desc_book_part(_book, part)
+    *_part = (found == 1) ? d_internal_desc_book_part(_book,
+                                                      part)
                           : D_INTERNAL_DESC_BOOK_NONE;
 
     return ( (found == 1) &&
@@ -1980,24 +2206,30 @@ d_desc_book_tab(
 
     for (size_t t = 0u; t < _book->tab_count; ++t)
     {
-        if (strcmp(_book->tabs[t]->name, _name) == 0)
+        if (strcmp(_book->tabs[t]->name,
+                   _name) == 0)
         {
             return _book->tabs[t];
         }
     }
 
-    if (d_internal_desc_book_sheet_part(_book, _name, &part) != 1)
+    if (d_internal_desc_book_sheet_part(_book,
+                                        _name,
+                                        &part) != 1)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
                                  "the workbook has no worksheet named",
                                  _name);
 
         return NULL;
     }
 
-    tab   = (struct dj_desc_tab*)calloc(1u, sizeof(*tab));
-    grown = (struct dj_desc_tab**)realloc(_book->tabs,
-                (_book->tab_count + 1u) * sizeof(*grown));
+    tab   = (struct dj_desc_tab*)calloc(1u,
+                                        sizeof(*tab));
+    grown =
+        (struct dj_desc_tab**)realloc(_book->tabs,
+                                      (_book->tab_count + 1u) * sizeof(*grown));
 
     if (grown != NULL)
     {
@@ -2006,11 +2238,15 @@ d_desc_book_tab(
 
     if ( (tab == NULL) ||
          (grown == NULL) ||
-         ( (tab->name = d_internal_desc_book_copy(_name, strlen(_name))) ==
+         ( (tab->name = d_internal_desc_book_copy(_name,
+                                                  strlen(_name))) ==
            NULL ) )
     {
         free(tab);
-        d_internal_desc_book_why(_why, _why_capacity, "no memory", NULL);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "no memory",
+                                 NULL);
 
         return NULL;
     }
@@ -2021,8 +2257,10 @@ d_desc_book_tab(
     if (d_internal_desc_book_sheet(tab) != 0)
     {
         d_internal_desc_book_tab_free(tab);
-        d_internal_desc_book_why(_why, _why_capacity,
-                                 "the worksheet does not read:", _name);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "the worksheet does not read:",
+                                 _name);
 
         return NULL;
     }
@@ -2031,7 +2269,6 @@ d_desc_book_tab(
 
     return tab;
 }
-
 
 //==============================================================================
 // 7.  READING AND WRITING CELLS
@@ -2117,7 +2354,9 @@ d_desc_tab_cell(
     size_t place = 0u;
 
     if ( (_tab != NULL) &&
-         (d_internal_desc_book_find_row(_tab, _row, &place) != 0) )
+         (d_internal_desc_book_find_row(_tab,
+                                        _row,
+                                        &place) != 0) )
     {
         const struct dj_internal_desc_book_row* const row =
             &_tab->rows[place];
@@ -2146,9 +2385,15 @@ d_desc_tab_column(
 {
     const size_t columns = d_desc_tab_columns(_tab);
 
-    for (size_t c = 0u; ( (_heading != NULL) && (c < columns) ); ++c)
+    for (size_t c = 0u;
+         ( (_heading != NULL) &&
+           (c < columns) );
+         ++c)
     {
-        if (strcmp(d_desc_tab_cell(_tab, 0u, c), _heading) == 0)
+        if (strcmp(d_desc_tab_cell(_tab,
+                                   0u,
+                                   c),
+                   _heading) == 0)
         {
             return c;
         }
@@ -2187,51 +2432,73 @@ d_internal_desc_book_element(
     int    held          = 0;
     size_t index         = 0u;
 
-    d_internal_desc_book_name(_row, _column, reference);
+    d_internal_desc_book_name(_row,
+                              _column,
+                              reference);
 
     // its style, kept
     if (_old != NULL)
     {
-        held = (d_internal_desc_book_attribute(_old, 0u, strlen(_old), "s",
+        held = (d_internal_desc_book_attribute(_old,
+                                               0u,
+                                               strlen(_old),
+                                               "s",
                                                &style) < 0) ? -1 : 0;
     }
 
-    held = (held == 0) ? d_internal_desc_book_put(&xml, "<c r=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_put(&xml, reference) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&xml, "\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                  "<c r=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                  reference) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                  "\"") : held;
 
     if ( (held == 0) &&
          (style.length > 0u) )
     {
-        held = d_internal_desc_book_put(&xml, " s=\"");
-        held = (held == 0) ? d_internal_desc_book_escape(&xml, style.data)
+        held = d_internal_desc_book_put(&xml,
+                                        " s=\"");
+        held = (held == 0) ? d_internal_desc_book_escape(&xml,
+                                                         style.data)
                            : held;
-        held = (held == 0) ? d_internal_desc_book_put(&xml, "\"") : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                      "\"") : held;
     }
 
     // its value: none, a shared string, or an inline string
     if ( (held == 0) &&
          (_text[0] == '\0') )
     {
-        held = d_internal_desc_book_put(&xml, "/>");
+        held = d_internal_desc_book_put(&xml,
+                                        "/>");
     }
     else if ( (held == 0) &&
               (_book->strings != D_INTERNAL_DESC_BOOK_NONE) )
     {
-        index = d_internal_desc_book_index(_book, _text);
-        (void)snprintf(number, sizeof(number), "%lu", (unsigned long)index);
+        index = d_internal_desc_book_index(_book,
+                                           _text);
+        (void)snprintf(number,
+                       sizeof(number),
+                       "%lu",
+                       (unsigned long)index);
         held = (index != D_INTERNAL_DESC_BOOK_NONE)
-            ? d_internal_desc_book_put(&xml, " t=\"s\"><v>") : -1;
-        held = (held == 0) ? d_internal_desc_book_put(&xml, number) : held;
-        held = (held == 0) ? d_internal_desc_book_put(&xml, "</v></c>")
+            ? d_internal_desc_book_put(&xml,
+                                       " t=\"s\"><v>") : -1;
+        held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                      number) : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                      "</v></c>")
                            : held;
     }
     else if (held == 0)
     {
-        held = d_internal_desc_book_put(&xml, " t=\"inlineStr\"><is><t "
-                                              "xml:space=\"preserve\">");
-        held = (held == 0) ? d_internal_desc_book_escape(&xml, _text) : held;
-        held = (held == 0) ? d_internal_desc_book_put(&xml, "</t></is></c>")
+        held = d_internal_desc_book_put(&xml,
+                                        " t=\"inlineStr\"><is><t "
+                                        "xml:space=\"preserve\">");
+        held = (held == 0) ? d_internal_desc_book_escape(&xml,
+                                                         _text) : held;
+        held = (held == 0) ? d_internal_desc_book_put(&xml,
+                                                      "</t></is></c>")
                            : held;
     }
 
@@ -2264,12 +2531,16 @@ d_internal_desc_book_make_row(
     size_t place = 0u;
     char   attributes[32] = { 0 };
 
-    if (d_internal_desc_book_find_row(_tab, _number, &place) != 0)
+    if (d_internal_desc_book_find_row(_tab,
+                                      _number,
+                                      &place) != 0)
     {
         return &_tab->rows[place];
     }
 
-    (void)snprintf(attributes, sizeof(attributes), " r=\"%lu\"",
+    (void)snprintf(attributes,
+                   sizeof(attributes),
+                   " r=\"%lu\"",
                    (unsigned long)_number + 1ul);
 
     if (d_internal_desc_book_room(_tab) != 0)
@@ -2280,7 +2551,9 @@ d_internal_desc_book_make_row(
     memmove(&_tab->rows[place + 1u],
             &_tab->rows[place],
             (_tab->count - place) * sizeof(_tab->rows[0]));
-    memset(&_tab->rows[place], 0, sizeof(_tab->rows[0]));
+    memset(&_tab->rows[place],
+           0,
+           sizeof(_tab->rows[0]));
     ++_tab->count;
     _tab->rows[place].number     = _number;
     _tab->rows[place].attributes =
@@ -2312,7 +2585,8 @@ d_desc_tab_set(
          (_text == NULL) ||
          (_row >= D_INTERNAL_DESC_BOOK_ROWS) ||
          (_column >= D_INTERNAL_DESC_BOOK_COLUMNS) ||
-         ( (row = d_internal_desc_book_make_row(_tab, _row)) == NULL ) )
+         ( (row = d_internal_desc_book_make_row(_tab,
+                                                _row)) == NULL ) )
     {
         return -1;
     }
@@ -2325,14 +2599,20 @@ d_desc_tab_set(
     }
 
     xml  = d_internal_desc_book_element(_tab->book,
-        ( (at < row->count) && (row->cells[at].column == _column) )
-            ? row->cells[at].xml : NULL,
-        _row, _column, _text);
-    text = d_internal_desc_book_copy(_text, strlen(_text));
+                                        ( (at < row->count) &&
+                                          (row->cells[at].column == _column) )
+                                            ? row->cells[at].xml
+                                            : NULL,
+                                        _row,
+                                        _column,
+                                        _text);
+    text = d_internal_desc_book_copy(_text,
+                                     strlen(_text));
 
     if ( (xml == NULL) ||
          (text == NULL) ||
-         ( ( (at == row->count) || (row->cells[at].column != _column) ) &&
+         ( ( (at == row->count) ||
+             (row->cells[at].column != _column) ) &&
            (row->count == row->capacity) &&
            (d_internal_desc_book_grow(row) != 0) ) )
     {
@@ -2346,9 +2626,12 @@ d_desc_tab_set(
     if ( (at == row->count) ||
          (row->cells[at].column != _column) )
     {
-        memmove(&row->cells[at + 1u], &row->cells[at],
+        memmove(&row->cells[at + 1u],
+                &row->cells[at],
                 (row->count - at) * sizeof(row->cells[0]));
-        memset(&row->cells[at], 0, sizeof(row->cells[0]));
+        memset(&row->cells[at],
+               0,
+               sizeof(row->cells[0]));
         row->cells[at].column = _column;
         ++row->count;
     }
@@ -2371,7 +2654,6 @@ d_desc_tab_set(
 
     return 0;
 }
-
 
 //==============================================================================
 // 8.  ADDING A TAB
@@ -2447,10 +2729,12 @@ d_internal_desc_book_tab_name(
 
     return ( (characters >= 1u) &&
              (characters <= 31u) &&
-             (strpbrk(_name, "[]:*?/\\") == NULL) &&
+             (strpbrk(_name,
+                      "[]:*?/\\") == NULL) &&
              (_name[0] != '\'') &&
              (_name[size - 1u] != '\'') &&
-             (strcmp(_name, "History") != 0) ) ? 1 : 0;
+             (strcmp(_name,
+                     "History") != 0) ) ? 1 : 0;
 }
 
 /**
@@ -2478,22 +2762,35 @@ d_internal_desc_book_largest(
     unsigned long                     largest = 0ul;
     size_t                            at      = 0u;
 
-    while ( (at = d_internal_desc_book_find(_xml, at, _size, _local, 0)) !=
+    while ( (at = d_internal_desc_book_find(_xml,
+                                            at,
+                                            _size,
+                                            _local,
+                                            0)) !=
             D_INTERNAL_DESC_BOOK_NONE )
     {
-        const size_t end = d_internal_desc_book_tag_end(_xml, at, _size);
+        const size_t end = d_internal_desc_book_tag_end(_xml,
+                                                        at,
+                                                        _size);
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
         {
             break;
         }
 
-        if ( (d_internal_desc_book_attribute(_xml, at, end, _name, &value) ==
+        if ( (d_internal_desc_book_attribute(_xml,
+                                             at,
+                                             end,
+                                             _name,
+                                             &value) ==
               1) &&
-             (strncmp(value.data, _prefix, strlen(_prefix)) == 0) )
+             (strncmp(value.data,
+                      _prefix,
+                      strlen(_prefix)) == 0) )
         {
             const unsigned long n = strtoul(value.data + strlen(_prefix),
-                                            NULL, 10);
+                                            NULL,
+                                            10);
 
             largest = (n > largest) ? n : largest;
         }
@@ -2537,10 +2834,16 @@ d_internal_desc_book_like(
     int                               found = 0;
 
     while ( (found == 0) &&
-            ( (at = d_internal_desc_book_find(_xml, at, _size, _local, 0)) !=
+            ( (at = d_internal_desc_book_find(_xml,
+                                              at,
+                                              _size,
+                                              _local,
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end = d_internal_desc_book_tag_end(_xml, at, _size);
+        const size_t end = d_internal_desc_book_tag_end(_xml,
+                                                        at,
+                                                        _size);
         int          has = 0;
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
@@ -2548,13 +2851,21 @@ d_internal_desc_book_like(
             break;
         }
 
-        has = d_internal_desc_book_attribute(_xml, at, end, _key, &key);
+        has = d_internal_desc_book_attribute(_xml,
+                                             at,
+                                             end,
+                                             _key,
+                                             &key);
 
         if ( (has == 1) &&
              (key.length >= strlen(_end)) &&
-             (strcmp(key.data + key.length - strlen(_end), _end) == 0) )
+             (strcmp(key.data + key.length - strlen(_end),
+                     _end) == 0) )
         {
-            found = d_internal_desc_book_attribute(_xml, at, end, _name,
+            found = d_internal_desc_book_attribute(_xml,
+                                                   at,
+                                                   end,
+                                                   _name,
                                                    _out);
         }
 
@@ -2591,9 +2902,15 @@ d_internal_desc_book_open_up(
     struct dj_archive_entry* const entry = &_book->entries[_part];
     const char*  xml   = (const char*)entry->data.data;
     const size_t size  = entry->data.size;
-    const size_t at    = d_internal_desc_book_find(xml, 0u, size, _local, 0);
+    const size_t at    = d_internal_desc_book_find(xml,
+                                                   0u,
+                                                   size,
+                                                   _local,
+                                                   0);
     const size_t end   = (at != D_INTERNAL_DESC_BOOK_NONE)
-        ? d_internal_desc_book_tag_end(xml, at, size)
+        ? d_internal_desc_book_tag_end(xml,
+                                       at,
+                                       size)
         : D_INTERNAL_DESC_BOOK_NONE;
     size_t       name  = at + 1u;
     size_t       colon = 0u;
@@ -2608,26 +2925,38 @@ d_internal_desc_book_open_up(
     }
 
     // the element's name, and its prefix's length with its ':'
-    while (strchr(" \t\r\n/>", xml[name]) == NULL)
+    while (strchr(" \t\r\n/>",
+                  xml[name]) == NULL)
     {
         colon = (xml[name] == ':') ? name - at : colon;
         ++name;
     }
 
-    held = d_internal_desc_book_add(&out, xml, end - 2u);
-    held = (held == 0) ? d_internal_desc_book_put(&out, "><") : held;
-    held = (held == 0) ? d_internal_desc_book_add(&out, xml + at + 1u, colon)
+    held = d_internal_desc_book_add(&out,
+                                    xml,
+                                    end - 2u);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "><") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out,
+                                                  xml + at + 1u,
+                                                  colon)
                        : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, _line) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, "</") : held;
-    held = (held == 0) ? d_internal_desc_book_add(&out, xml + at + 1u,
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  _line) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "</") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out,
+                                                  xml + at + 1u,
                                                   name - at - 1u)
                        : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, ">") : held;
-    held = (held == 0) ? d_internal_desc_book_add(&out, xml + end,
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  ">") : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out,
+                                                  xml + end,
                                                   size - end)
                        : held;
-    text = (held == 0) ? d_internal_desc_book_own(_book, out.data) : NULL;
+    text = (held == 0) ? d_internal_desc_book_own(_book,
+                                                  out.data) : NULL;
 
     if (text == NULL)
     {
@@ -2666,7 +2995,11 @@ d_internal_desc_book_insert(
     struct dj_archive_entry* const entry = &_book->entries[_part];
     const char*  xml   = (const char*)entry->data.data;
     const size_t size  = entry->data.size;
-    const size_t close = d_internal_desc_book_find(xml, 0u, size, _local, 1);
+    const size_t close = d_internal_desc_book_find(xml,
+                                                   0u,
+                                                   size,
+                                                   _local,
+                                                   1);
     size_t       name  = close + 2u;
     int          held  = 0;
     char*        text  = NULL;
@@ -2674,7 +3007,10 @@ d_internal_desc_book_insert(
 
     if (close == D_INTERNAL_DESC_BOOK_NONE)
     {
-        return d_internal_desc_book_open_up(_book, _part, _local, _line);
+        return d_internal_desc_book_open_up(_book,
+                                            _part,
+                                            _local,
+                                            _line);
     }
 
     // the end tag's prefix: up to its ':', where it has one
@@ -2685,18 +3021,25 @@ d_internal_desc_book_insert(
         ++name;
     }
 
-    held = d_internal_desc_book_add(&out, xml, close);
-    held = (held == 0) ? d_internal_desc_book_put(&out, "<") : held;
+    held = d_internal_desc_book_add(&out,
+                                    xml,
+                                    close);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "<") : held;
     held = ( (held == 0) &&
              (xml[name] == ':') )
-        ? d_internal_desc_book_add(&out, xml + close + 2u,
+        ? d_internal_desc_book_add(&out,
+                                   xml + close + 2u,
                                    name - close - 1u)
         : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, _line) : held;
-    held = (held == 0) ? d_internal_desc_book_add(&out, xml + close,
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  _line) : held;
+    held = (held == 0) ? d_internal_desc_book_add(&out,
+                                                  xml + close,
                                                   size - close)
                        : held;
-    text = (held == 0) ? d_internal_desc_book_own(_book, out.data) : NULL;
+    text = (held == 0) ? d_internal_desc_book_own(_book,
+                                                  out.data) : NULL;
 
     if (text == NULL)
     {
@@ -2730,21 +3073,32 @@ d_internal_desc_book_id_prefix(
     size_t      _capacity
 )
 {
-    const size_t at  = d_internal_desc_book_find(_xml, 0u, _size, "sheet", 0);
+    const size_t at  = d_internal_desc_book_find(_xml,
+                                                 0u,
+                                                 _size,
+                                                 "sheet",
+                                                 0);
     const size_t end = (at != D_INTERNAL_DESC_BOOK_NONE)
-        ? d_internal_desc_book_tag_end(_xml, at, _size)
+        ? d_internal_desc_book_tag_end(_xml,
+                                       at,
+                                       _size)
         : D_INTERNAL_DESC_BOOK_NONE;
 
     // ":id=" in the tag, and the name before it
-    for (size_t i = at; ( (end != D_INTERNAL_DESC_BOOK_NONE) &&
-                          (i + 4u < end) ); ++i)
+    for (size_t i = at;
+         ( (end != D_INTERNAL_DESC_BOOK_NONE) &&
+           (i + 4u < end) );
+         ++i)
     {
-        if (memcmp(_xml + i, ":id=", 4u) == 0)
+        if (memcmp(_xml + i,
+                   ":id=",
+                   4u) == 0)
         {
             size_t start = i;
 
             while ( (start > at) &&
-                    (strchr(" \t\r\n", _xml[start - 1u]) == NULL) )
+                    (strchr(" \t\r\n",
+                            _xml[start - 1u]) == NULL) )
             {
                 --start;
             }
@@ -2754,7 +3108,9 @@ d_internal_desc_book_id_prefix(
                 return -1;
             }
 
-            memcpy(_out, _xml + start, i - start);
+            memcpy(_out,
+                   _xml + start,
+                   i - start);
             _out[i - start] = '\0';
 
             return 0;
@@ -2788,10 +3144,16 @@ d_internal_desc_book_named(
     struct dj_internal_desc_book_text value = { NULL, 0u, 0u };
 
     while ( (found == 0) &&
-            ( (at = d_internal_desc_book_find(xml, at, size, "sheet", 0)) !=
+            ( (at = d_internal_desc_book_find(xml,
+                                              at,
+                                              size,
+                                              "sheet",
+                                              0)) !=
               D_INTERNAL_DESC_BOOK_NONE ) )
     {
-        const size_t end  = d_internal_desc_book_tag_end(xml, at, size);
+        const size_t end  = d_internal_desc_book_tag_end(xml,
+                                                         at,
+                                                         size);
         int          held = 0;
 
         if (end == D_INTERNAL_DESC_BOOK_NONE)
@@ -2799,7 +3161,11 @@ d_internal_desc_book_named(
             break;
         }
 
-        held  = d_internal_desc_book_attribute(xml, at, end, "name", &value);
+        held  = d_internal_desc_book_attribute(xml,
+                                               at,
+                                               end,
+                                               "name",
+                                               &value);
         found = (held < 0) ? -1 : 0;
 
         // the same letters, ASCII's case set aside
@@ -2808,14 +3174,21 @@ d_internal_desc_book_named(
         {
             found = 1;
 
-            for (size_t i = 0u; ( (found == 1) && (i < value.length) ); ++i)
+            for (size_t i = 0u;
+                 ( (found == 1) &&
+                   (i < value.length) );
+                 ++i)
             {
                 const char a = value.data[i];
                 const char b = _name[i];
 
                 found = ( (a == b) ||
-                          ( (a >= 'A') && (a <= 'Z') && (a + 32 == b) ) ||
-                          ( (b >= 'A') && (b <= 'Z') && (b + 32 == a) ) )
+                          ( (a >= 'A') &&
+                            (a <= 'Z') &&
+                            (a + 32 == b) ) ||
+                          ( (b >= 'A') &&
+                            (b <= 'Z') &&
+                            (b + 32 == a) ) )
                     ? 1 : 0;
             }
         }
@@ -2847,17 +3220,21 @@ d_internal_desc_book_new_part(
 {
     struct dj_internal_desc_book_text text = { NULL, 0u, 0u };
     struct dj_archive_entry* const    grown =
-        (struct dj_archive_entry*)realloc(_book->entries,
+        (struct dj_archive_entry*)realloc(
+            _book->entries,
             (_book->count + 1u) * sizeof(struct dj_archive_entry));
     char* name = NULL;
     int   held = (grown != NULL) ? 0 : -1;
 
     _book->entries = (grown != NULL) ? grown : _book->entries;
-    held = (held == 0) ? d_internal_desc_book_put(&text,
+    held = (held == 0) ? d_internal_desc_book_put(
+        &text,
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"
         "<worksheet xmlns=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&text, _ns) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&text,
+    held = (held == 0) ? d_internal_desc_book_escape(&text,
+                                                     _ns) : held;
+    held = (held == 0) ? d_internal_desc_book_put(
+        &text,
         "\"><dimension ref=\"A1\"/><sheetViews><sheetView workbookViewId="
         "\"0\"/></sheetViews><sheetFormatPr defaultRowHeight=\"15\"/>"
         "<sheetData/><pageMargins left=\"0.7\" right=\"0.7\" top=\"0.75\" "
@@ -2869,7 +3246,8 @@ d_internal_desc_book_new_part(
         : NULL;
 
     if ( (name == NULL) ||
-         (d_internal_desc_book_own(_book, text.data) == NULL) )
+         (d_internal_desc_book_own(_book,
+                                   text.data) == NULL) )
     {
         free((name == NULL) ? text.data : NULL);
 
@@ -2919,16 +3297,22 @@ d_internal_desc_book_can_add(
     char rels[D_INTERNAL_DESC_BOOK_PATH] = { 0 };
 
     (void)d_internal_desc_book_rels((const char*)book->name.data,
-                                    book->name.length, rels, sizeof(rels));
-    *_relations = d_internal_desc_book_part(_book, rels);
-    *_types     = d_internal_desc_book_part(_book, "[Content_Types].xml");
+                                    book->name.length,
+                                    rels,
+                                    sizeof(rels));
+    *_relations = d_internal_desc_book_part(_book,
+                                            rels);
+    *_types     = d_internal_desc_book_part(_book,
+                                            "[Content_Types].xml");
 
     return ( (d_internal_desc_book_tab_name(_name) == 0) ||
-             (d_internal_desc_book_named(_book, _name) != 0) ||
+             (d_internal_desc_book_named(_book,
+                                         _name) != 0) ||
              (*_relations == D_INTERNAL_DESC_BOOK_NONE) ||
              (*_types == D_INTERNAL_DESC_BOOK_NONE) ||
              (d_internal_desc_book_id_prefix((const char*)book->data.data,
-                                             book->data.size, _prefix,
+                                             book->data.size,
+                                             _prefix,
                                              _capacity) != 0) ) ? -1 : 0;
 }
 
@@ -2959,22 +3343,35 @@ d_internal_desc_book_kinds(
     const struct dj_archive_entry* const book =
         &_book->entries[_book->workbook];
     const char* const xml  = (const char*)book->data.data;
-    const size_t      root = d_internal_desc_book_find(xml, 0u,
+    const size_t      root = d_internal_desc_book_find(xml,
+                                                       0u,
                                                        book->data.size,
-                                                       "workbook", 0);
+                                                       "workbook",
+                                                       0);
 
     return ( (d_internal_desc_book_like(
                   (const char*)_book->entries[_relations].data.data,
-                  _book->entries[_relations].data.size, "Relationship",
-                  "Type", "/worksheet", "Type", _type) < 0) ||
+                  _book->entries[_relations].data.size,
+                  "Relationship",
+                  "Type",
+                  "/worksheet",
+                  "Type",
+                  _type) < 0) ||
              (d_internal_desc_book_like(
                   (const char*)_book->entries[_types].data.data,
-                  _book->entries[_types].data.size, "Override",
-                  "ContentType", "worksheet+xml", "ContentType", _kind) <
+                  _book->entries[_types].data.size,
+                  "Override",
+                  "ContentType",
+                  "worksheet+xml",
+                  "ContentType",
+                  _kind) <
               0) ||
              ( (root != D_INTERNAL_DESC_BOOK_NONE) &&
-               (d_internal_desc_book_attribute(xml, root, book->data.size,
-                                               "xmlns", _ns) < 0) ) ) ? -1
+               (d_internal_desc_book_attribute(xml,
+                                               root,
+                                               book->data.size,
+                                               "xmlns",
+                                               _ns) < 0) ) ) ? -1
                                                                       : 0;
 }
 
@@ -3010,14 +3407,21 @@ d_internal_desc_book_relate(
     int          held   = d_internal_desc_book_put(&line,
                                                    "Relationship Id=\"");
 
-    held = (held == 0) ? d_internal_desc_book_put(&line, _id) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&line, "\" Type=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&line, _type) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&line, "\" Target=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&line, _part + folder)
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  _id) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "\" Type=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line,
+                                                     _type) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "\" Target=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line,
+                                                     _part + folder)
                        : held;
-    held = (held == 0) ? d_internal_desc_book_put(&line, "\"/>") : held;
-    held = (held == 0) ? d_internal_desc_book_insert(_book, _relations,
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "\"/>") : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book,
+                                                     _relations,
                                                      "Relationships",
                                                      line.data)
                        : held;
@@ -3025,12 +3429,17 @@ d_internal_desc_book_relate(
     held = (held == 0) ? d_internal_desc_book_put(&line,
                                                   "Override PartName=\"/")
                        : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&line, _part) : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&line,
+                                                     _part) : held;
     held = (held == 0) ? d_internal_desc_book_put(&line,
                                                   "\" ContentType=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&line, _kind) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&line, "\"/>") : held;
-    held = (held == 0) ? d_internal_desc_book_insert(_book, _types, "Types",
+    held = (held == 0) ? d_internal_desc_book_escape(&line,
+                                                     _kind) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&line,
+                                                  "\"/>") : held;
+    held = (held == 0) ? d_internal_desc_book_insert(_book,
+                                                     _types,
+                                                     "Types",
                                                      line.data)
                        : held;
     free(line.data);
@@ -3076,18 +3485,29 @@ d_desc_book_add_tab(
     }
 
     // a tab the workbook has
-    if (d_internal_desc_book_sheet_part(_book, _name, &found) == 1)
+    if (d_internal_desc_book_sheet_part(_book,
+                                        _name,
+                                        &found) == 1)
     {
-        return d_desc_book_tab(_book, _name, _why, _why_capacity);
+        return d_desc_book_tab(_book,
+                               _name,
+                               _why,
+                               _why_capacity);
     }
 
     book = &_book->entries[_book->workbook];
 
-    if (d_internal_desc_book_can_add(_book, _name, &relations, &types,
-                                     prefix, sizeof(prefix)) != 0)
+    if (d_internal_desc_book_can_add(_book,
+                                     _name,
+                                     &relations,
+                                     &types,
+                                     prefix,
+                                     sizeof(prefix)) != 0)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
-            "the workbook cannot take a tab named", _name);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "the workbook cannot take a tab named",
+                                 _name);
 
         return NULL;
     }
@@ -3095,44 +3515,81 @@ d_desc_book_add_tab(
     // the part: the smallest worksheets/sheetN.xml no part has
     do
     {
-        (void)snprintf(part, sizeof(part), "%.400sworksheets/sheet%lu.xml",
-                       _book->folder, number++);
+        (void)snprintf(part,
+                       sizeof(part),
+                       "%.400sworksheets/sheet%lu.xml",
+                       _book->folder,
+                       number++);
     }
-    while (d_internal_desc_book_part(_book, part) !=
+    while (d_internal_desc_book_part(_book,
+                                     part) !=
            D_INTERNAL_DESC_BOOK_NONE);
 
     // the types and namespace the package's own parts use
-    held = d_internal_desc_book_kinds(_book, relations, types, &type, &kind,
+    held = d_internal_desc_book_kinds(_book,
+                                      relations,
+                                      types,
+                                      &type,
+                                      &kind,
                                       &ns);
 
     // the workbook's <sheet>, the relationship, the content type, the part
-    (void)snprintf(line, sizeof(line), "%lu",
+    (void)snprintf(line,
+                   sizeof(line),
+                   "%lu",
                    d_internal_desc_book_largest((const char*)book->data.data,
-                       book->data.size, "sheet", "sheetId", "") + 1ul);
-    held = (held == 0) ? d_internal_desc_book_put(&out, "sheet name=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_escape(&out, _name) : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, "\" sheetId=\"") : held;
-    held = (held == 0) ? d_internal_desc_book_put(&out, line) : held;
-    (void)snprintf(id, sizeof(id), "rId%lu",
+                                                book->data.size,
+                                                "sheet",
+                                                "sheetId",
+                                                "") + 1ul);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "sheet name=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_escape(&out,
+                                                     _name) : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  "\" sheetId=\"") : held;
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  line) : held;
+    (void)snprintf(id,
+                   sizeof(id),
+                   "rId%lu",
                    d_internal_desc_book_largest(
                        (const char*)_book->entries[relations].data.data,
-                       _book->entries[relations].data.size, "Relationship",
-                       "Id", "rId") + 1ul);
-    (void)snprintf(line, sizeof(line), "\" %s:id=\"%s\"/>", prefix, id);
-    held = (held == 0) ? d_internal_desc_book_put(&out, line) : held;
-    held = (held == 0) ? d_internal_desc_book_relate(_book, relations, types,
-                             id, part,
-                             (type.length > 0u) ? type.data
+                       _book->entries[relations].data.size,
+                       "Relationship",
+                       "Id",
+                       "rId") + 1ul);
+    (void)snprintf(line,
+                   sizeof(line),
+                   "\" %s:id=\"%s\"/>",
+                   prefix,
+                   id);
+    held = (held == 0) ? d_internal_desc_book_put(&out,
+                                                  line) : held;
+    held = (held == 0) ? d_internal_desc_book_relate(
+                             _book,
+                             relations,
+                             types,
+                             id,
+                             part,
+                             (type.length > 0u)
+                                 ? type.data
                                  : D_INTERNAL_DESC_BOOK_WORKSHEET_TYPE,
-                             (kind.length > 0u) ? kind.data
+                             (kind.length > 0u)
+                                 ? kind.data
                                  : D_INTERNAL_DESC_BOOK_WORKSHEET_CONTENT)
                        : held;
-    held = (held == 0) ? d_internal_desc_book_insert(_book, _book->workbook,
-                                                     "sheets", out.data)
+    held = (held == 0) ? d_internal_desc_book_insert(_book,
+                                                     _book->workbook,
+                                                     "sheets",
+                                                     out.data)
                        : held;
     held = ( (held == 0) &&
-             (d_internal_desc_book_new_part(_book, part,
-                  (ns.length > 0u) ? ns.data
+             (d_internal_desc_book_new_part(
+                  _book,
+                  part,
+                  (ns.length > 0u)
+                      ? ns.data
                       : "http://schemas.openxmlformats.org/spreadsheetml/"
                         "2006/main") == D_INTERNAL_DESC_BOOK_NONE) ) ? -1
                                                                     : held;
@@ -3143,15 +3600,19 @@ d_desc_book_add_tab(
 
     if (held != 0)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
-                                 "no memory for the tab", _name);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "no memory for the tab",
+                                 _name);
 
         return NULL;
     }
 
-    return d_desc_book_tab(_book, _name, _why, _why_capacity);
+    return d_desc_book_tab(_book,
+                           _name,
+                           _why,
+                           _why_capacity);
 }
-
 
 //==============================================================================
 // 9.  SAVING
@@ -3182,18 +3643,25 @@ d_internal_desc_book_with(
 )
 {
     const size_t end    = (_tag != D_INTERNAL_DESC_BOOK_NONE)
-        ? d_internal_desc_book_tag_end(_xml, _tag, _size)
+        ? d_internal_desc_book_tag_end(_xml,
+                                       _tag,
+                                       _size)
         : D_INTERNAL_DESC_BOOK_NONE;
     const size_t length = strlen(_name);
     size_t       value  = D_INTERNAL_DESC_BOOK_NONE;
 
     // the attribute's value: after ` name=` and its quote
-    for (size_t i = _tag; ( (end != D_INTERNAL_DESC_BOOK_NONE) && (i < end) );
+    for (size_t i = _tag;
+         ( (end != D_INTERNAL_DESC_BOOK_NONE) &&
+           (i < end) );
          ++i)
     {
-        if ( (strchr(" \t\r\n", _xml[i]) != NULL) &&
+        if ( (strchr(" \t\r\n",
+                     _xml[i]) != NULL) &&
              (i + 2u + length < end) &&
-             (memcmp(_xml + i + 1u, _name, length) == 0) &&
+             (memcmp(_xml + i + 1u,
+                     _name,
+                     length) == 0) &&
              (_xml[i + 1u + length] == '=') &&
              ( (_xml[i + 2u + length] == '"') ||
                (_xml[i + 2u + length] == '\'') ) )
@@ -3205,17 +3673,24 @@ d_internal_desc_book_with(
 
     if (value == D_INTERNAL_DESC_BOOK_NONE)
     {
-        return d_internal_desc_book_add(_out, _xml, _size);
+        return d_internal_desc_book_add(_out,
+                                        _xml,
+                                        _size);
     }
 
     {
-        const char* const close = strchr(_xml + value, _xml[value - 1u]);
+        const char* const close = strchr(_xml + value,
+                                         _xml[value - 1u]);
         const size_t      after = (close != NULL) ? (size_t)(close - _xml)
                                                   : value;
 
-        return ( (d_internal_desc_book_add(_out, _xml, value) == 0) &&
-                 (d_internal_desc_book_put(_out, _value) == 0) &&
-                 (d_internal_desc_book_add(_out, _xml + after,
+        return ( (d_internal_desc_book_add(_out,
+                                           _xml,
+                                           value) == 0) &&
+                 (d_internal_desc_book_put(_out,
+                                           _value) == 0) &&
+                 (d_internal_desc_book_add(_out,
+                                           _xml + after,
                                            _size - after) == 0) ) ? 0 : -1;
     }
 }
@@ -3241,11 +3716,14 @@ d_internal_desc_book_put_row(
     if ( (_row->changed == 0) &&
          (_row->xml != NULL) )
     {
-        return d_internal_desc_book_put(_out, _row->xml);
+        return d_internal_desc_book_put(_out,
+                                        _row->xml);
     }
 
-    spans = strstr(_row->attributes, " spans=");
-    held  = d_internal_desc_book_put(_out, "<row");
+    spans = strstr(_row->attributes,
+                   " spans=");
+    held  = d_internal_desc_book_put(_out,
+                                     "<row");
 
     // its attributes, but spans
     if ( (held == 0) &&
@@ -3253,27 +3731,37 @@ d_internal_desc_book_put_row(
          ( (spans[7] == '"') ||
            (spans[7] == '\'') ) )
     {
-        const char* const close = strchr(spans + 8, spans[7]);
+        const char* const close = strchr(spans + 8,
+                                         spans[7]);
 
-        held = d_internal_desc_book_add(_out, _row->attributes,
+        held = d_internal_desc_book_add(_out,
+                                        _row->attributes,
                                         (size_t)(spans - _row->attributes));
         held = ( (held == 0) &&
-                 (close != NULL) ) ? d_internal_desc_book_put(_out, close + 1)
+                 (close != NULL) ) ? d_internal_desc_book_put(_out,
+                                                              close + 1)
                                    : held;
     }
     else if (held == 0)
     {
-        held = d_internal_desc_book_put(_out, _row->attributes);
+        held = d_internal_desc_book_put(_out,
+                                        _row->attributes);
     }
 
-    held = (held == 0) ? d_internal_desc_book_put(_out, ">") : held;
+    held = (held == 0) ? d_internal_desc_book_put(_out,
+                                                  ">") : held;
 
-    for (size_t i = 0u; ( (held == 0) && (i < _row->count) ); ++i)
+    for (size_t i = 0u;
+         ( (held == 0) &&
+           (i < _row->count) );
+         ++i)
     {
-        held = d_internal_desc_book_put(_out, _row->cells[i].xml);
+        held = d_internal_desc_book_put(_out,
+                                        _row->cells[i].xml);
     }
 
-    return (held == 0) ? d_internal_desc_book_put(_out, "</row>") : held;
+    return (held == 0) ? d_internal_desc_book_put(_out,
+                                                  "</row>") : held;
 }
 
 /**
@@ -3292,9 +3780,11 @@ d_internal_desc_book_put_sheet(
     struct dj_internal_desc_book_text* _out
 )
 {
-    const size_t dimension = d_internal_desc_book_find(_tab->head, 0u,
+    const size_t dimension = d_internal_desc_book_find(_tab->head,
+                                                       0u,
                                                        strlen(_tab->head),
-                                                       "dimension", 0);
+                                                       "dimension",
+                                                       0);
     char         last[16]  = { 0 };
     char         ref[40]   = { 0 };
     int          held      = 0;
@@ -3304,18 +3794,29 @@ d_internal_desc_book_put_sheet(
                                   ? d_desc_tab_rows(_tab) - 1u : 0u,
                               (_tab->columns > 0u) ? _tab->columns - 1u : 0u,
                               last);
-    (void)snprintf(ref, sizeof(ref), "A1:%s", last);
+    (void)snprintf(ref,
+                   sizeof(ref),
+                   "A1:%s",
+                   last);
 
-    held = d_internal_desc_book_with(_out, _tab->head, strlen(_tab->head),
-                                     dimension, "ref", ref);
+    held = d_internal_desc_book_with(_out,
+                                     _tab->head,
+                                     strlen(_tab->head),
+                                     dimension,
+                                     "ref",
+                                     ref);
     held = ( (held == 0) &&
              (_tab->empty != 0) ) ? d_internal_desc_book_put(_out,
                                                               "<sheetData>")
                                   : held;
 
-    for (size_t r = 0u; ( (held == 0) && (r < _tab->count) ); ++r)
+    for (size_t r = 0u;
+         ( (held == 0) &&
+           (r < _tab->count) );
+         ++r)
     {
-        held = d_internal_desc_book_put_row(_out, &_tab->rows[r]);
+        held = d_internal_desc_book_put_row(_out,
+                                            &_tab->rows[r]);
     }
 
     held = ( (held == 0) &&
@@ -3323,7 +3824,8 @@ d_internal_desc_book_put_sheet(
                                                               "</sheetData>")
                                   : held;
 
-    return (held == 0) ? d_internal_desc_book_put(_out, _tab->tail) : held;
+    return (held == 0) ? d_internal_desc_book_put(_out,
+                                                  _tab->tail) : held;
 }
 
 /**
@@ -3345,17 +3847,27 @@ d_internal_desc_book_put_strings(
         &_book->entries[_book->strings];
     const char*  xml   = (const char*)entry->data.data;
     const size_t size  = entry->data.size;
-    const size_t sst   = d_internal_desc_book_find(xml, 0u, size, "sst", 0);
+    const size_t sst   = d_internal_desc_book_find(xml,
+                                                   0u,
+                                                   size,
+                                                   "sst",
+                                                   0);
     const size_t open  = (sst != D_INTERNAL_DESC_BOOK_NONE)
-        ? d_internal_desc_book_tag_end(xml, sst, size)
+        ? d_internal_desc_book_tag_end(xml,
+                                       sst,
+                                       size)
         : D_INTERNAL_DESC_BOOK_NONE;
     const int    empty = ( (open != D_INTERNAL_DESC_BOOK_NONE) &&
                            (xml[open - 2u] == '/') ) ? 1 : 0;
     const size_t close = (empty != 0)
         ? open - 2u
         : (open != D_INTERNAL_DESC_BOOK_NONE)
-            ? d_internal_desc_book_find(xml, open, size, "sst", 1)
-            : D_INTERNAL_DESC_BOOK_NONE;
+        ? d_internal_desc_book_find(xml,
+                                    open,
+                                    size,
+                                    "sst",
+                                    1)
+        : D_INTERNAL_DESC_BOOK_NONE;
     struct dj_internal_desc_book_text count  = { NULL, 0u, 0u };
     struct dj_internal_desc_book_text head   = { NULL, 0u, 0u };
     char         number[32] = { 0 };
@@ -3363,48 +3875,76 @@ d_internal_desc_book_put_strings(
 
     // count: what it said, and the references the cells set moved
     if ( (held == 0) &&
-         (d_internal_desc_book_attribute(xml, sst, open, "count", &count) ==
+         (d_internal_desc_book_attribute(xml,
+                                         sst,
+                                         open,
+                                         "count",
+                                         &count) ==
           1) )
     {
-        const long said = (long)strtoul(count.data, NULL, 10);
+        const long said = (long)strtoul(count.data,
+                                        NULL,
+                                        10);
 
-        (void)snprintf(number, sizeof(number), "%ld",
+        (void)snprintf(number,
+                       sizeof(number),
+                       "%ld",
                        (said + _book->shared_references > 0l)
-                           ? said + _book->shared_references : 0l);
-        held = d_internal_desc_book_with(&head, xml, close, sst, "count",
+                           ? said + _book->shared_references
+                           : 0l);
+        held = d_internal_desc_book_with(&head,
+                                         xml,
+                                         close,
+                                         sst,
+                                         "count",
                                          number);
     }
     else if (held == 0)
     {
-        held = d_internal_desc_book_add(&head, xml, close);
+        held = d_internal_desc_book_add(&head,
+                                        xml,
+                                        close);
     }
 
     // uniqueCount: how many strings
-    (void)snprintf(number, sizeof(number), "%lu",
+    (void)snprintf(number,
+                   sizeof(number),
+                   "%lu",
                    (unsigned long)_book->shared_count);
-    held = (held == 0) ? d_internal_desc_book_with(_out, head.data,
-                                                   head.length, sst,
-                                                   "uniqueCount", number)
+    held = (held == 0) ? d_internal_desc_book_with(_out,
+                                                   head.data,
+                                                   head.length,
+                                                   sst,
+                                                   "uniqueCount",
+                                                   number)
                        : held;
     held = ( (held == 0) &&
-             (empty != 0) ) ? d_internal_desc_book_put(_out, ">") : held;
+             (empty != 0) ) ? d_internal_desc_book_put(_out,
+                                                       ">") : held;
 
     // each string added
-    for (size_t i = _book->shared_read; ( (held == 0) &&
-                                          (i < _book->shared_count) ); ++i)
+    for (size_t i = _book->shared_read;
+         ( (held == 0) &&
+           (i < _book->shared_count) );
+         ++i)
     {
-        held = d_internal_desc_book_put(_out, "<si><t xml:space=\"preserve\">");
+        held = d_internal_desc_book_put(_out,
+                                        "<si><t xml:space=\"preserve\">");
         held = (held == 0) ? d_internal_desc_book_escape(_out,
                                                          _book->shared[i])
                            : held;
-        held = (held == 0) ? d_internal_desc_book_put(_out, "</t></si>")
+        held = (held == 0) ? d_internal_desc_book_put(_out,
+                                                      "</t></si>")
                            : held;
     }
 
     held = ( (held == 0) &&
-             (empty != 0) ) ? d_internal_desc_book_put(_out, "</sst>")
-                            : (held == 0) ? d_internal_desc_book_add(_out,
-                                                xml + close, size - close)
+             (empty != 0) ) ? d_internal_desc_book_put(_out,
+                                                       "</sst>")
+                            : (held == 0) ? d_internal_desc_book_add(
+                                                _out,
+                                                xml + close,
+                                                size - close)
                                           : held;
     free(count.data);
     free(head.data);
@@ -3495,22 +4035,28 @@ d_desc_book_save(
 
     entries = (struct dj_archive_entry*)malloc(
         (_book->count + 1u) * sizeof(*entries));
-    parts   = (struct dj_internal_desc_book_text*)calloc(
-        _book->tab_count + 1u, sizeof(*parts));
+    parts   = (struct dj_internal_desc_book_text*)calloc(_book->tab_count + 1u,
+                                                         sizeof(*parts));
     held    = ( (entries != NULL) &&
                 (parts != NULL) ) ? 0 : -1;
 
     if (held == 0)
     {
-        memcpy(entries, _book->entries, _book->count * sizeof(*entries));
+        memcpy(entries,
+               _book->entries,
+               _book->count * sizeof(*entries));
     }
 
     // each tab with cells set
-    for (size_t t = 0u; ( (held == 0) && (t < _book->tab_count) ); ++t)
+    for (size_t t = 0u;
+         ( (held == 0) &&
+           (t < _book->tab_count) );
+         ++t)
     {
         if (_book->tabs[t]->changed != 0)
         {
-            held = d_internal_desc_book_put_sheet(_book->tabs[t], &parts[t]);
+            held = d_internal_desc_book_put_sheet(_book->tabs[t],
+                                                  &parts[t]);
             entries[_book->tabs[t]->part].data.data = parts[t].data;
             entries[_book->tabs[t]->part].data.size = parts[t].length;
         }
@@ -3528,17 +4074,24 @@ d_desc_book_save(
         entries[_book->strings].data.size = parts[_book->tab_count].length;
     }
 
-    held = (held == 0) ? d_internal_desc_book_archive(_book, entries, _out,
+    held = (held == 0) ? d_internal_desc_book_archive(_book,
+                                                      entries,
+                                                      _out,
                                                       _out_size)
                        : held;
 
     if (held != 0)
     {
-        d_internal_desc_book_why(_why, _why_capacity,
-                                 "the workbook could not be written", NULL);
+        d_internal_desc_book_why(_why,
+                                 _why_capacity,
+                                 "the workbook could not be written",
+                                 NULL);
     }
 
-    for (size_t t = 0u; ( (parts != NULL) && (t <= _book->tab_count) ); ++t)
+    for (size_t t = 0u;
+         ( (parts != NULL) &&
+           (t <= _book->tab_count) );
+         ++t)
     {
         free(parts[t].data);
     }

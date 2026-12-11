@@ -178,7 +178,6 @@ d_desc_message_fill(
     return;
 }
 
-
 //==============================================================================
 // 1.  MAKING AND FREEING
 //==============================================================================
@@ -429,7 +428,6 @@ d_desc_language(
 {
     return (_session != NULL) ? _session->language : NULL;
 }
-
 
 //==============================================================================
 // 2.  WORDS
@@ -916,7 +914,6 @@ d_desc_find_word(
 
     return NULL;
 }
-
 
 //==============================================================================
 // 3.  READING
@@ -2033,7 +2030,6 @@ d_internal_desc_nearest(
 
     return near.n;
 }
-
 
 /**
  * @brief The first word no lexicon had, anywhere in a term, depth first.
@@ -3222,7 +3218,6 @@ d_desc_reader(
     return (_session != NULL) ? _session->read_with : D_DESC_READER_CHART;
 }
 
-
 /*
 d_desc_source
   The text a term was read from, quoted from the session's last sentence, cut to
@@ -3263,7 +3258,6 @@ d_desc_source(
 
     return _term->size;
 }
-
 
 //==============================================================================
 // 4.  OFFERING
@@ -3566,7 +3560,6 @@ d_desc_offer(
 
     return _report->status;
 }
-
 
 //==============================================================================
 // 5.  RUNNING A TEXT

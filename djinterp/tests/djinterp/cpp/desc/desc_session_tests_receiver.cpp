@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -327,7 +327,6 @@ check_text(
 
 }  // namespace
 
-
 //==============================================================================
 // 1.  A RECEIVER IN C++
 //==============================================================================
@@ -490,7 +489,6 @@ d_tests_desc_receiver_tally(
     return;
 }
 
-
 //==============================================================================
 // 2.  LAMBDAS (C++11)
 //==============================================================================
@@ -550,17 +548,23 @@ d_tests_desc_receiver_lambdas(
         {
             ++calls;
 
-            return d_tests_desc_greet(_s, _m, _dry, _r);
+            return d_tests_desc_greet(_s,
+                                      _m,
+                                      _dry,
+                                      _r);
         });
 
     (void)words.load(TALLY_WORDS);
     (void)session.use(words);
 
-    D_TEST_CHECK(_suite, session.run_with("add 5", zero, DStyle(),
-                                          [&out](const std::string& _line)
-                                          {
-                                              out += _line;
-                                          }) == 0);
+    D_TEST_CHECK(_suite,
+                 session.run_with("add 5",
+                                  zero,
+                                  DStyle(),
+                                  [&out](const std::string& _line)
+                                  {
+                                      out += _line;
+                                  }) == 0);
     check_text(_suite,
                "add 5, by lambdas",
                out,
@@ -569,13 +573,16 @@ d_tests_desc_receiver_lambdas(
                  calls == 2);  // the dry run, and the act
 
     out.clear();
-    D_TEST_CHECK(_suite, session.run_with("add 5. add 6.", zero, DStyle(),
-                                          [&out](const std::string& _line)
-                                          {
-                                              out += _line;
+    D_TEST_CHECK(_suite,
+                 session.run_with("add 5. add 6.",
+                                  zero,
+                                  DStyle(),
+                                  [&out](const std::string& _line)
+                                  {
+                                      out += _line;
 
-                                              return false;
-                                          }) == 0);
+                                      return false;
+                                  }) == 0);
     check_text(_suite,
                "a put that stops",
                out,
@@ -589,7 +596,6 @@ d_tests_desc_receiver_lambdas(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  PACKS AND DOMAINS
@@ -694,7 +700,6 @@ d_tests_desc_receiver_pack(
 
     return;
 }
-
 
 //==============================================================================
 // 4.  THE SECTION

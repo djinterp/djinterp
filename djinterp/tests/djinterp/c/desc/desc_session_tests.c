@@ -65,7 +65,6 @@ static const char* const d_tests_desc_stack_words =
     "noun stack\nnoun number\nnoun top\nverb push\nverb pop\nverb hold "
     "past=held\nadj empty\n";
 
-
 //==============================================================================
 // 2.  TEXT AND NUMBERS
 //==============================================================================
@@ -160,11 +159,11 @@ d_tests_desc_numbers(
     value.ordinal  = 0;
     value.form     = 0;
     (void)dj_desc_en.number_write(&dj_desc_en,
-                                 &value,
-                                 D_DESC_EN_HYPHENS,
-                                 0u,
-                                 text,
-                                 sizeof(text));
+                                  &value,
+                                  D_DESC_EN_HYPHENS,
+                                  0u,
+                                  text,
+                                  sizeof(text));
     D_TEST_CHECK_TEXT(_suite,
                       "22.692",
                       d_test_text_cstr(text),
@@ -228,7 +227,6 @@ d_tests_desc_articles(
 
     return;
 }
-
 
 /*
 d_tests_desc_utf8
@@ -377,7 +375,6 @@ d_tests_desc_characters(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  LEXICONS
@@ -788,7 +785,6 @@ d_tests_desc_place(
     return;
 }
 
-
 //==============================================================================
 // 4.  THE GRAMMAR AND READING
 //==============================================================================
@@ -1031,7 +1027,6 @@ d_tests_desc_grammar(
 
     return;
 }
-
 
 // lines that the readers once misread, each now refused by its line, with
 // why (res/abnf/desc/desc_gram.abnf and desc_lex.abnf say what a line is)
@@ -1500,10 +1495,11 @@ d_tests_desc_tie_reading(
 )
 {
     static const char* const   top = "the top of the stack that is empty is 5";
-    struct dj_desc_receiver    take = D_DESC_RECEIVER_INIT("take",
-                                                       NULL,
-                                                       &d_tests_desc_tie_take,
-                                                       NULL);
+    struct dj_desc_receiver    take =
+        D_DESC_RECEIVER_INIT("take",
+                             NULL,
+                             &d_tests_desc_tie_take,
+                             NULL);
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties = *d_desc_ties(_session);
@@ -1665,10 +1661,11 @@ d_tests_desc_tie_rules(
 {
     static const char* const   flat = "(statement (flat 5))";
     static const char* const   core = "(command (clause push (obj 5)))";
-    struct dj_desc_receiver    picky = D_DESC_RECEIVER_INIT("picky",
-                                                        &picky,
-                                                        &d_tests_desc_tie_take,
-                                                        NULL);
+    struct dj_desc_receiver    picky =
+        D_DESC_RECEIVER_INIT("picky",
+                             &picky,
+                             &d_tests_desc_tie_take,
+                             NULL);
     struct dj_desc_report      report;
     struct dj_desc_reply       reply;
     struct dj_desc_ties        ties;
@@ -1965,7 +1962,6 @@ d_tests_desc_ties(
     return;
 }
 
-
 //==============================================================================
 // 6.  STYLE
 //==============================================================================
@@ -2048,7 +2044,6 @@ d_tests_desc_evidence(
 
     return;
 }
-
 
 //==============================================================================
 // 7.  THE SECTION

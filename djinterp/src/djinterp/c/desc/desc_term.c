@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/desc/desc_term.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -91,7 +91,6 @@ d_desc_symbol_text(
     return d_text_intern_text(_session->names,
                               _symbol);
 }
-
 
 //==============================================================================
 // 2.  MAKING AND COPYING
@@ -364,7 +363,6 @@ d_desc_term_keep(
     return d_desc_term_copy(&_session->keep,
                             _term);
 }
-
 
 //==============================================================================
 // 3.  READING
@@ -812,7 +810,6 @@ d_desc_term_read(
                              1);
 }
 
-
 //==============================================================================
 // 4.  WRITING
 //==============================================================================
@@ -1120,7 +1117,6 @@ d_desc_term_write(
 
     return at;
 }
-
 
 //==============================================================================
 // 5.  COMPARING AND FINDING

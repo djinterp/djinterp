@@ -383,7 +383,8 @@ d_min_stack_desc_free(
         return;
     }
 
-    for (void* value = d_internal_min_stack_take(_stack->stack); value != NULL;
+    for (void* value = d_internal_min_stack_take(_stack->stack);
+         value != NULL;
          value = d_internal_min_stack_take(_stack->stack))
     {
         free(value);
@@ -453,7 +454,6 @@ d_min_stack_desc_name(
 {
     return (_stack != NULL) ? _stack->name : "";
 }
-
 
 //==============================================================================
 // 2.  TERMS
@@ -865,7 +865,6 @@ d_internal_min_stack_say(
     return;
 }
 
-
 //==============================================================================
 // 3.  WHAT THE STACK HOLDS, IN TERMS
 //==============================================================================
@@ -1044,7 +1043,6 @@ d_min_stack_desc_describe(
                                      NULL,
                                      NULL);
 }
-
 
 //==============================================================================
 // 4.  COMMANDS
@@ -2022,11 +2020,10 @@ d_internal_min_stack_new_name(
                      written,
                      n))
     {
-        d_internal_min_stack_fill(
-            _s->says[D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD],
-            written,
-            why,
-            sizeof(why));
+        d_internal_min_stack_fill(_s->says[D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD],
+                                  written,
+                                  why,
+                                  sizeof(why));
 
         return d_internal_min_stack_refuse(session,
                                            _reply,
@@ -2306,7 +2303,6 @@ d_internal_min_stack_command(
 
     return D_DESC_OK;
 }
-
 
 /**
  * @brief A refusal of one command of a sequence, from its own (_trial), and
@@ -2829,11 +2825,10 @@ d_internal_min_stack_answer(
                                  "number",
                                  "item") &&
          d_internal_min_stack_symbol(session,
-                                     d_desc_term_item(
-                                         d_desc_term_part(session,
-                                                          _subj,
-                                                          "det"),
-                                         1),
+                                     d_desc_term_item(d_desc_term_part(session,
+                                                                       _subj,
+                                                                       "det"),
+                                                      1),
                                      "how-many") &&
          (d_internal_min_stack_other(session,
                                      _subj,
@@ -2977,7 +2972,6 @@ d_internal_min_stack_question(
 
     return D_DESC_OK;
 }
-
 
 //==============================================================================
 // 6.  THE RECEIVER

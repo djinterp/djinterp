@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_units.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -259,12 +259,12 @@ say(
 )
 {
     return d_desc_units_say(&units<T>::type(),
-                      &_object,
-                      _ring,
-                      _layers,
-                      _flags,
-                      _put,
-                      _context);
+                            &_object,
+                            _ring,
+                            _layers,
+                            _flags,
+                            _put,
+                            _context);
 }
 
 // 2.2.2
@@ -289,12 +289,12 @@ describe(
     std::string text;
 
     (void)d_desc_units_say(&units<T>::type(),
-                     &_object,
-                     _ring,
-                     _layers,
-                     _flags,
-                     d_internal_desc_put_string,
-                     &text);
+                           &_object,
+                           _ring,
+                           _layers,
+                           _flags,
+                           d_internal_desc_put_string,
+                           &text);
 
     return text;
 }

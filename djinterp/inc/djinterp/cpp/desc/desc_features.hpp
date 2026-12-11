@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_features.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -123,8 +123,9 @@ public:
     //   function: a dimension set to a value (dimension::number::pl); the
     // dimension is the value's type's, and the language must have it.
     template<typename Value>
-        D_INTERNAL_DESC_REQUIRES((has_dimension<
-            Language, typename dimension_of<Value>::type>::value))
+        D_INTERNAL_DESC_REQUIRES(
+            (has_dimension<Language,
+                           typename dimension_of<Value>::type>::value))
     features&
     set(
         Value _value

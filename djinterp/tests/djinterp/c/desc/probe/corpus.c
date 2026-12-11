@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/c/desc/probe/corpus.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.25
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <ctype.h>   // isspace, tolower
@@ -159,7 +159,6 @@ meanings(
 
     return n;
 }
-
 
 //==============================================================================
 // 2.  THE ORACLE
@@ -335,7 +334,6 @@ oracle(
 
     return alike;
 }
-
 
 //==============================================================================
 // 3.  THE PROGRAM

@@ -253,7 +253,6 @@ d_internal_desc_djin_copy(
 
 #endif  // D_CFG_DESC_ENGLISH
 
-
 //==============================================================================
 // 2.  THE TREE
 //==============================================================================
@@ -706,7 +705,6 @@ d_internal_desc_djin_session(
 
 #endif  // D_CFG_DESC_ENGLISH
 
-
 //==============================================================================
 // 3.  ASKING
 //==============================================================================
@@ -740,7 +738,10 @@ d_internal_desc_djin_ask(
                                     line);
 
     // each choice, its number and its name
-    for (size_t i = 0u; ( (held) && (i < _question->count) ); ++i)
+    for (size_t i = 0u;
+         ( (held) &&
+           (i < _question->count) );
+         ++i)
     {
         (void)snprintf(line,
                        sizeof(line),
@@ -754,7 +755,8 @@ d_internal_desc_djin_ask(
 
     // what it takes
     return ( (held) &&
-             (d_internal_desc_djin_put(_call,
+             (d_internal_desc_djin_put(
+                  _call,
                   (_question->kind == D_DESC_ELICIT_JUDGE)
                       ? "yes or no:\n"
                   : (_question->kind == D_DESC_ELICIT_PICK)
@@ -919,9 +921,7 @@ d_internal_desc_djin_ask_all(
         : D_CLI_EXIT_TROUBLE;
 }
 
-
 #endif  // D_CFG_DESC_ENGLISH
-
 
 //==============================================================================
 // 4.  THE BATCH RUN
@@ -1023,9 +1023,15 @@ d_internal_desc_djin_find(
 {
     for (size_t r = 1u; r < d_desc_tab_rows(_tab); ++r)
     {
-        if ( (strcmp(d_desc_tab_cell(_tab, r, _column), _text) == 0) &&
+        if ( (strcmp(d_desc_tab_cell(_tab,
+                                     r,
+                                     _column),
+                     _text) == 0) &&
              ( (_also == D_INTERNAL_DESC_DJIN_NONE) ||
-               (strcmp(d_desc_tab_cell(_tab, r, _also), _also_text) == 0) ) )
+               (strcmp(d_desc_tab_cell(_tab,
+                                       r,
+                                       _also),
+                       _also_text) == 0) ) )
         {
             return r;
         }
@@ -1051,33 +1057,45 @@ d_internal_desc_djin_columns(
 )
 {
     char (*names)[D_DESC_ELICIT_NAME] = (char (*)[D_DESC_ELICIT_NAME])
-        calloc(D_INTERNAL_DESC_DJIN_NAMES, D_DESC_ELICIT_NAME);
+        calloc(D_INTERNAL_DESC_DJIN_NAMES,
+               D_DESC_ELICIT_NAME);
     struct dj_desc_elicit* const form = d_desc_elicit_new(_batch->session,
-        dj_desc_en_elicit, D_DESC_CATEGORY_VERB, _first, NULL, 0u);
+                                                          dj_desc_en_elicit,
+                                                          D_DESC_CATEGORY_VERB,
+                                                          _first,
+                                                          NULL,
+                                                          0u);
     const size_t count = (form != NULL)
-        ? d_desc_elicit_names(form, names, (names != NULL)
-                                               ? D_INTERNAL_DESC_DJIN_NAMES
-                                               : 0u)
+        ? d_desc_elicit_names(form,
+                              names,
+                              (names != NULL) ? D_INTERNAL_DESC_DJIN_NAMES : 0u)
         : 0u;
     int held = ( (names != NULL) &&
                  (form != NULL) &&
                  (count <= D_INTERNAL_DESC_DJIN_NAMES) ) ? 0 : -1;
 
     _batch->verb = (held == 0)
-        ? d_internal_desc_djin_heading(_batch->verbs, "Word")
+        ? d_internal_desc_djin_heading(_batch->verbs,
+                                       "Word")
         : D_INTERNAL_DESC_DJIN_NONE;
 
-    for (size_t i = 0u; ( (held == 0) && (i < count) ); ++i)
+    for (size_t i = 0u;
+         ( (held == 0) &&
+           (i < count) );
+         ++i)
     {
-        held = (d_internal_desc_djin_heading(_batch->verbs, names[i]) ==
+        held = (d_internal_desc_djin_heading(_batch->verbs,
+                                             names[i]) ==
                 D_INTERNAL_DESC_DJIN_NONE) ? -1 : 0;
     }
 
     _batch->next = (held == 0)
-        ? d_internal_desc_djin_heading(_batch->verbs, "Next")
+        ? d_internal_desc_djin_heading(_batch->verbs,
+                                       "Next")
         : D_INTERNAL_DESC_DJIN_NONE;
     _batch->line = (held == 0)
-        ? d_internal_desc_djin_heading(_batch->verbs, "Line")
+        ? d_internal_desc_djin_heading(_batch->verbs,
+                                       "Line")
         : D_INTERNAL_DESC_DJIN_NONE;
     d_desc_elicit_free(form);
     free(names);
@@ -1109,30 +1127,47 @@ d_internal_desc_djin_setup(
 {
     size_t first = D_INTERNAL_DESC_DJIN_NONE;
 
-    _batch->words    = d_desc_book_tab(_batch->book, "Words", _why, _cap);
-    _batch->word     = d_desc_tab_column(_batch->words, "Word");
-    _batch->category = d_desc_tab_column(_batch->words, "Category");
+    _batch->words    = d_desc_book_tab(_batch->book,
+                                       "Words",
+                                       _why,
+                                       _cap);
+    _batch->word     = d_desc_tab_column(_batch->words,
+                                         "Word");
+    _batch->category = d_desc_tab_column(_batch->words,
+                                         "Category");
     first            = ( (_batch->word != D_INTERNAL_DESC_DJIN_NONE) &&
                          (_batch->category != D_INTERNAL_DESC_DJIN_NONE) )
-        ? d_internal_desc_djin_find(_batch->words, _batch->category, "verb",
-                                    D_INTERNAL_DESC_DJIN_NONE, NULL)
+        ? d_internal_desc_djin_find(_batch->words,
+                                    _batch->category,
+                                    "verb",
+                                    D_INTERNAL_DESC_DJIN_NONE,
+                                    NULL)
         : D_INTERNAL_DESC_DJIN_NONE;
 
     if (first == D_INTERNAL_DESC_DJIN_NONE)
     {
-        (void)snprintf(_why, _cap, "the Sheet has no Words tab with Word "
+        (void)snprintf(_why,
+                       _cap,
+                       "the Sheet has no Words tab with Word "
                        "and Category columns and a verb");
 
         return -1;
     }
 
-    _batch->verbs = d_desc_book_add_tab(_batch->book, "Verbs", _why, _cap);
+    _batch->verbs = d_desc_book_add_tab(_batch->book,
+                                        "Verbs",
+                                        _why,
+                                        _cap);
 
     if ( (_batch->verbs == NULL) ||
          (d_internal_desc_djin_columns(_batch,
-              d_desc_tab_cell(_batch->words, first, _batch->word)) != 0) )
+                                       d_desc_tab_cell(_batch->words,
+                                                       first,
+                                                       _batch->word)) != 0) )
     {
-        (void)snprintf(_why, _cap, "the Verbs tab could not be set up");
+        (void)snprintf(_why,
+                       _cap,
+                       "the Verbs tab could not be set up");
 
         return -1;
     }
@@ -1140,19 +1175,27 @@ d_internal_desc_djin_setup(
     // a row for each verb the Verbs tab has none for
     for (size_t r = 1u; r < d_desc_tab_rows(_batch->words); ++r)
     {
-        const char* const word = d_desc_tab_cell(_batch->words, r,
+        const char* const word = d_desc_tab_cell(_batch->words,
+                                                 r,
                                                  _batch->word);
 
-        if ( (strcmp(d_desc_tab_cell(_batch->words, r, _batch->category),
+        if ( (strcmp(d_desc_tab_cell(_batch->words,
+                                     r,
+                                     _batch->category),
                      "verb") == 0) &&
              (word[0] != '\0') &&
-             (d_internal_desc_djin_find(_batch->verbs, _batch->verb, word,
-                                        D_INTERNAL_DESC_DJIN_NONE, NULL) ==
+             (d_internal_desc_djin_find(_batch->verbs,
+                                        _batch->verb,
+                                        word,
+                                        D_INTERNAL_DESC_DJIN_NONE,
+                                        NULL) ==
               D_INTERNAL_DESC_DJIN_NONE) &&
              (d_desc_tab_set(_batch->verbs,
                              (d_desc_tab_rows(_batch->verbs) > 0u)
-                                 ? d_desc_tab_rows(_batch->verbs) : 1u,
-                             _batch->verb, word) != 0) )
+                                 ? d_desc_tab_rows(_batch->verbs)
+                                 : 1u,
+                             _batch->verb,
+                             word) != 0) )
         {
             return -1;
         }
@@ -1188,14 +1231,24 @@ d_internal_desc_djin_next_text(
         return NULL;
     }
 
-    used = (size_t)snprintf(text, room, "%s%s%s: %s", _why,
-                            (_why[0] != '\0') ? "\n" : "", _question->name,
+    used = (size_t)snprintf(text,
+                            room,
+                            "%s%s%s: %s",
+                            _why,
+                            (_why[0] != '\0') ? "\n" : "",
+                            _question->name,
                             _question->prompt);
 
-    for (size_t i = 0u; ( (i < _question->count) && (used < room) ); ++i)
+    for (size_t i = 0u;
+         ( (i < _question->count) &&
+           (used < room) );
+         ++i)
     {
-        used += (size_t)snprintf(text + used, room - used, "\n%u. %s (%s)",
-                                 (unsigned)(i + 1u), _question->choices[i],
+        used += (size_t)snprintf(text + used,
+                                 room - used,
+                                 "\n%u. %s (%s)",
+                                 (unsigned)(i + 1u),
+                                 _question->choices[i],
                                  _question->choice_names[i]);
     }
 
@@ -1216,7 +1269,8 @@ d_internal_desc_djin_tally(
     const char*                         _line
 )
 {
-    const char* at = strstr(_line, "refuses=\"");
+    const char* at = strstr(_line,
+                            "refuses=\"");
 
     at = (at != NULL) ? at + 9 : NULL;
 
@@ -1237,7 +1291,9 @@ d_internal_desc_djin_tally(
 
         while ( (t < _batch->tally_count) &&
                 ( (strlen(_batch->tally_names[t]) != length) ||
-                  (memcmp(_batch->tally_names[t], at, length) != 0) ) )
+                  (memcmp(_batch->tally_names[t],
+                          at,
+                          length) != 0) ) )
         {
             ++t;
         }
@@ -1246,7 +1302,9 @@ d_internal_desc_djin_tally(
              (t < D_INTERNAL_DESC_DJIN_TALLY) &&
              (length < sizeof(_batch->tally_names[0])) )
         {
-            memcpy(_batch->tally_names[t], at, length);
+            memcpy(_batch->tally_names[t],
+                   at,
+                   length);
             _batch->tally_names[t][length] = '\0';
             _batch->tally_counts[t]        = 0u;
             ++_batch->tally_count;
@@ -1276,36 +1334,57 @@ d_internal_desc_djin_settle(
 )
 {
     char         probe[1] = { 0 };
-    const size_t line_n   = d_desc_elicit_line(_form, probe, sizeof(probe));
-    const size_t row_n    = d_desc_elicit_row(_form, probe, sizeof(probe));
+    const size_t line_n   = d_desc_elicit_line(_form,
+                                               probe,
+                                               sizeof(probe));
+    const size_t row_n    = d_desc_elicit_row(_form,
+                                              probe,
+                                              sizeof(probe));
     char* const  line     = (char*)malloc(line_n + 1u);
     char* const  review   = (char*)malloc(row_n + 1u);
     char*        found    = NULL;
     size_t       at       = D_INTERNAL_DESC_DJIN_NONE;
-    int          held     = ( (line != NULL) && (review != NULL) ) ? 0 : -1;
+    int          held     = ( (line != NULL) &&
+                              (review != NULL) ) ? 0 : -1;
 
     if (held == 0)
     {
-        (void)d_desc_elicit_line(_form, line, line_n + 1u);
-        (void)d_desc_elicit_row(_form, review, row_n + 1u);
-        found = strstr(review, "found\t");
+        (void)d_desc_elicit_line(_form,
+                                 line,
+                                 line_n + 1u);
+        (void)d_desc_elicit_row(_form,
+                                review,
+                                row_n + 1u);
+        found = strstr(review,
+                       "found\t");
         found = ( (found != NULL) &&
-                  ( (found == review) || (found[-1] == '\n') ) ) ? found + 6
+                  ( (found == review) ||
+                    (found[-1] == '\n') ) ) ? found + 6
                                                                  : NULL;
 
         // the findings: their line, ended where it ends
         if ( (found != NULL) &&
-             (strchr(found, '\n') != NULL) )
+             (strchr(found,
+                     '\n') != NULL) )
         {
-            *strchr(found, '\n') = '\0';
+            *strchr(found,
+                    '\n') = '\0';
         }
 
-        at    = d_internal_desc_djin_find(_batch->words, _batch->word,
-                    d_desc_tab_cell(_batch->verbs, _row, _batch->verb),
-                    _batch->category, "verb");
-        held  = ( (d_desc_tab_set(_batch->verbs, _row, _batch->line,
+        at    = d_internal_desc_djin_find(_batch->words,
+                                          _batch->word,
+                                          d_desc_tab_cell(_batch->verbs,
+                                                          _row,
+                                                          _batch->verb),
+                                          _batch->category,
+                                          "verb");
+        held  = ( (d_desc_tab_set(_batch->verbs,
+                                  _row,
+                                  _batch->line,
                                   line) == 0) &&
-                  (d_desc_tab_set(_batch->verbs, _row, _batch->next,
+                  (d_desc_tab_set(_batch->verbs,
+                                  _row,
+                                  _batch->next,
                                   "") == 0) ) ? 0 : -1;
     }
 
@@ -1313,19 +1392,22 @@ d_internal_desc_djin_settle(
     if ( (held == 0) &&
          (at != D_INTERNAL_DESC_DJIN_NONE) )
     {
-        held = ( (d_desc_tab_set(_batch->words, at,
-                      d_internal_desc_djin_heading(_batch->words,
-                                                   "Form line"),
-                      line) == 0) &&
-                 (d_desc_tab_set(_batch->words, at,
-                      d_internal_desc_djin_heading(_batch->words,
-                                                   "Form found"),
-                      (found != NULL) ? found : "") == 0) ) ? 0 : -1;
+        held = ( (d_desc_tab_set(_batch->words,
+                                 at,
+                                 d_internal_desc_djin_heading(_batch->words,
+                                                              "Form line"),
+                                 line) == 0) &&
+                 (d_desc_tab_set(_batch->words,
+                                 at,
+                                 d_internal_desc_djin_heading(_batch->words,
+                                                              "Form found"),
+                                 (found != NULL) ? found : "") == 0) ) ? 0 : -1;
     }
 
     if (held == 0)
     {
-        d_internal_desc_djin_tally(_batch, line);
+        d_internal_desc_djin_tally(_batch,
+                                   line);
         ++_batch->settled;
     }
 
@@ -1353,9 +1435,13 @@ d_internal_desc_djin_wait(
 )
 {
     const int held = ( (_next != NULL) &&
-                       (d_desc_tab_set(_batch->verbs, _row, _batch->next,
+                       (d_desc_tab_set(_batch->verbs,
+                                       _row,
+                                       _batch->next,
                                        _next) == 0) &&
-                       (d_desc_tab_set(_batch->verbs, _row, _batch->line,
+                       (d_desc_tab_set(_batch->verbs,
+                                       _row,
+                                       _batch->line,
                                        "") == 0) ) ? 0 : -1;
 
     free(_next);
@@ -1387,18 +1473,25 @@ d_internal_desc_djin_drive(
     char   asked[D_INTERNAL_DESC_DJIN_NAMES][D_DESC_ELICIT_NAME];
     char   why[D_INTERNAL_DESC_DJIN_WHY + 32u] = { 0 };
     size_t count = 0u;
-    int    next  = d_desc_elicit_next(_form, &question);
+    int    next  = d_desc_elicit_next(_form,
+                                      &question);
 
     while (next == 1)
     {
         const size_t column = d_internal_desc_djin_heading(_batch->verbs,
                                                            question.name);
-        const char*  answer = d_desc_tab_cell(_batch->verbs, _row, column);
+        const char*  answer = d_desc_tab_cell(_batch->verbs,
+                                              _row,
+                                              column);
         int          again  = 0;
 
-        for (size_t i = 0u; ( (i < count) && (again == 0) ); ++i)
+        for (size_t i = 0u;
+             ( (i < count) &&
+               (again == 0) );
+             ++i)
         {
-            again = (strcmp(asked[i], question.name) == 0) ? 1 : 0;
+            again = (strcmp(asked[i],
+                            question.name) == 0) ? 1 : 0;
         }
 
         if ( (column == D_INTERNAL_DESC_DJIN_NONE) ||
@@ -1406,29 +1499,48 @@ d_internal_desc_djin_drive(
              (again != 0) ||
              (count == D_INTERNAL_DESC_DJIN_NAMES) )
         {
-            return d_internal_desc_djin_wait(_batch, _row,
-                d_internal_desc_djin_next_text((again != 0)
-                    ? "asked again: the check's answers and this one "
-                      "disagree" : "", &question));
+            return d_internal_desc_djin_wait(
+                _batch,
+                _row,
+                d_internal_desc_djin_next_text(
+                    (again != 0)
+                        ? "asked again: the check's answers and this one "
+                          "disagree"
+                        : "",
+                    &question));
         }
 
-        (void)snprintf(asked[count++], D_DESC_ELICIT_NAME, "%s",
+        (void)snprintf(asked[count++],
+                       D_DESC_ELICIT_NAME,
+                       "%s",
                        question.name);
-        (void)snprintf(why, sizeof(why), "not taken: ");
+        (void)snprintf(why,
+                       sizeof(why),
+                       "not taken: ");
 
-        if (d_desc_elicit_answer(_form, answer, why + 11,
+        if (d_desc_elicit_answer(_form,
+                                 answer,
+                                 why + 11,
                                  sizeof(why) - 11u) != 0)
         {
-            return d_internal_desc_djin_wait(_batch, _row,
-                d_internal_desc_djin_next_text(why, &question));
+            return d_internal_desc_djin_wait(_batch,
+                                             _row,
+                                             d_internal_desc_djin_next_text(
+                                                 why,
+                                                 &question));
         }
 
-        next = d_desc_elicit_next(_form, &question);
+        next = d_desc_elicit_next(_form,
+                                  &question);
     }
 
     return (next == 0)
-        ? d_internal_desc_djin_settle(_batch, _row, _form)
-        : d_internal_desc_djin_wait(_batch, _row,
+        ? d_internal_desc_djin_settle(_batch,
+                                      _row,
+                                      _form)
+        : d_internal_desc_djin_wait(
+              _batch,
+              _row,
               d_internal_desc_djin_copy("the form could not check the "
                                         "word"));
 }
@@ -1447,15 +1559,21 @@ d_internal_desc_djin_rows(
 {
     int held = 0;
 
-    for (size_t r = 1u; ( (held == 0) && (r < d_desc_tab_rows(_batch->verbs)) );
+    for (size_t r = 1u;
+         ( (held == 0) &&
+           (r < d_desc_tab_rows(_batch->verbs)) );
          ++r)
     {
         char                   why[D_INTERNAL_DESC_DJIN_WHY] = { 0 };
         char                   word[D_DESC_ELICIT_NAME]      = { 0 };
         struct dj_desc_elicit* form                          = NULL;
 
-        (void)snprintf(word, sizeof(word), "%s",
-                       d_desc_tab_cell(_batch->verbs, r, _batch->verb));
+        (void)snprintf(word,
+                       sizeof(word),
+                       "%s",
+                       d_desc_tab_cell(_batch->verbs,
+                                       r,
+                                       _batch->verb));
 
         if (word[0] == '\0')
         {
@@ -1463,12 +1581,18 @@ d_internal_desc_djin_rows(
         }
 
         ++_batch->rows;
-        form = d_desc_elicit_new(_batch->session, dj_desc_en_elicit,
-                                 D_DESC_CATEGORY_VERB, word, why,
+        form = d_desc_elicit_new(_batch->session,
+                                 dj_desc_en_elicit,
+                                 D_DESC_CATEGORY_VERB,
+                                 word,
+                                 why,
                                  sizeof(why));
         held = (form != NULL)
-            ? d_internal_desc_djin_drive(_batch, r, form)
-            : d_internal_desc_djin_wait(_batch, r,
+            ? d_internal_desc_djin_drive(_batch,
+                                         r,
+                                         form)
+            : d_internal_desc_djin_wait(_batch,
+                                        r,
                                         d_internal_desc_djin_copy(why));
         d_desc_elicit_free(form);
     }
@@ -1494,23 +1618,33 @@ d_internal_desc_djin_report(
     char line[128] = { 0 };
     int  held      = 1;
 
-    (void)snprintf(line, sizeof(line), "verbs: %lu, %lu settled, %lu waiting "
+    (void)snprintf(line,
+                   sizeof(line),
+                   "verbs: %lu, %lu settled, %lu waiting "
                    "for answers (their Next)\n",
                    (unsigned long)_batch->rows,
                    (unsigned long)_batch->settled,
                    (unsigned long)_batch->waiting);
-    held = d_internal_desc_djin_put(_call, line);
+    held = d_internal_desc_djin_put(_call,
+                                    line);
     held = ( (held != 0) &&
              (_batch->tally_count > 0u) )
-        ? d_internal_desc_djin_put(_call, "refused, by the settled verbs:")
+        ? d_internal_desc_djin_put(_call,
+                                   "refused, by the settled verbs:")
         : held;
 
-    for (size_t t = 0u; ( (held != 0) && (t < _batch->tally_count) ); ++t)
+    for (size_t t = 0u;
+         ( (held != 0) &&
+           (t < _batch->tally_count) );
+         ++t)
     {
-        (void)snprintf(line, sizeof(line), " %s %lu",
+        (void)snprintf(line,
+                       sizeof(line),
+                       " %s %lu",
                        _batch->tally_names[t],
                        (unsigned long)_batch->tally_counts[t]);
-        held = d_internal_desc_djin_put(_call, line);
+        held = d_internal_desc_djin_put(_call,
+                                        line);
     }
 
     return ( (held != 0) &&
@@ -1544,12 +1678,18 @@ d_internal_desc_djin_sheet(
     char*  bytes = NULL;
     size_t size  = 0u;
     void*  out   = NULL;
-    int    error = d_cli_read_file(_path, &bytes, &size);
+    int    error = d_cli_read_file(_path,
+                                   &bytes,
+                                   &size);
     int    held  = (error == 0) ? 0 : -1;
 
-    (void)snprintf(why, sizeof(why), "%s", (error != 0) ? strerror(error)
-                                                         : "");
-    batch.book    = (held == 0) ? d_desc_book_open(bytes, size, why,
+    (void)snprintf(why,
+                   sizeof(why),
+                   "%s",
+                   (error != 0) ? strerror(error) : "");
+    batch.book    = (held == 0) ? d_desc_book_open(bytes,
+                                                   size,
+                                                   why,
                                                    sizeof(why)) : NULL;
     batch.session = (batch.book != NULL)
         ? d_internal_desc_djin_session(_tree,
@@ -1558,23 +1698,34 @@ d_internal_desc_djin_sheet(
         : NULL;
     d_cli_free(bytes);
     held = ( (batch.session != NULL) &&
-             (d_internal_desc_djin_setup(&batch, why, sizeof(why)) == 0) &&
+             (d_internal_desc_djin_setup(&batch,
+                                         why,
+                                         sizeof(why)) == 0) &&
              (d_internal_desc_djin_rows(&batch) == 0) &&
-             (d_desc_book_save(batch.book, &out, &size, why,
+             (d_desc_book_save(batch.book,
+                               &out,
+                               &size,
+                               why,
                                sizeof(why)) == 0) ) ? 0 : -1;
-    error = (held == 0) ? d_cli_write_file(_path, out, size) : 0;
+    error = (held == 0) ? d_cli_write_file(_path,
+                                           out,
+                                           size) : 0;
     held  = (error != 0) ? -1 : held;
 
     if (held != 0)
     {
-        d_cli_report(_call->program, D_CLI_SEVERITY_ERROR,
-                     "desc form: %s: %s", _path,
-                     (error != 0) ? strerror(error)
-                     : (why[0] != '\0') ? why : "no memory");
+        d_cli_report(_call->program,
+                     D_CLI_SEVERITY_ERROR,
+                     "desc form: %s: %s",
+                     _path,
+                     (error != 0)
+                         ? strerror(error)
+                         : (why[0] != '\0') ? why : "no memory");
     }
 
     held = ( (held == 0) &&
-             (d_internal_desc_djin_report(_call, &batch) == 0) ) ? -1 : held;
+             (d_internal_desc_djin_report(_call,
+                                          &batch) == 0) ) ? -1 : held;
     free(out);
     d_desc_free(batch.session);
     d_internal_desc_djin_tree_free(_tree);
@@ -1773,8 +1924,8 @@ d_internal_desc_djin_args(
                                                    _args->domain,
                                                    sizeof(_args->domain));
     _args->replace    = (d_arg_option_count(d_arg_command_option(
-                             _call->parsed,
-                             D_DESC_DJIN_REPLACE)) > 0u) ? 1 : 0;
+        _call->parsed,
+        D_DESC_DJIN_REPLACE)) > 0u) ? 1 : 0;
 
     // the tree desc.tree names, where --tree names none
     if (_args->has_tree == 0)
@@ -2265,7 +2416,6 @@ d_internal_desc_djin_form_run(
     return D_CLI_EXIT_TROUBLE;
 #endif  // D_CFG_DESC_ENGLISH
 }
-
 
 //==============================================================================
 // 6.  THE RECORD

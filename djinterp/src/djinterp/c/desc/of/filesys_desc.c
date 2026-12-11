@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/filesys_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/filesys_desc.h"  // corresponding header
 
@@ -775,8 +775,7 @@ d_internal_fs_desc_entry_plan(
 
     if (_ring >= D_DESC_RING_SENTENCE)
     {
-        bits |= D_FS_DESC_KIND_BIT(
-                    d_internal_fs_desc_entry_kind(_entry->type));
+        bits |= D_FS_DESC_KIND_BIT(d_internal_fs_desc_entry_kind(_entry->type));
     }
 
     if ( (_ring >= D_DESC_RING_DETAILED) &&

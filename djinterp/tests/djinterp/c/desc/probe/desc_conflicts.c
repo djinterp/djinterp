@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_conflicts.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, fopen
@@ -27,6 +27,7 @@
 #include "djinterp/c/desc/desc_en.h"                    // English
 #include "djinterp/c/desc/desc_lr.h"                    // the tables
 #include "djinterp/c/container/stack/min_stack_desc.h"  // the stack
+
 
 // the texts a session is given, in turn: the core grammar, then the stack's
 static const char* const texts[] =

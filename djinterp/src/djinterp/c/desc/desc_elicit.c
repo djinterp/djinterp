@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // its API
 // std
@@ -402,7 +402,6 @@ struct dj_desc_elicit
                                                      // answer
 };
 
-
 //==============================================================================
 // 2.  TEXT
 //==============================================================================
@@ -566,7 +565,6 @@ d_internal_desc_elicit_name(
 
     return _out;
 }
-
 
 //==============================================================================
 // 3.  THE QUESTIONS, READ
@@ -1359,7 +1357,6 @@ d_internal_desc_elicit_complete(
     return NULL;
 }
 
-
 //==============================================================================
 // 4.  ANSWERS KEPT
 //==============================================================================
@@ -2095,7 +2092,6 @@ d_internal_desc_elicit_form(
     return;
 }
 
-
 //==============================================================================
 // 6.  SENTENCES
 //==============================================================================
@@ -2449,7 +2445,6 @@ d_internal_desc_elicit_sentence(
                                        _out,
                                        _capacity);
 }
-
 
 //==============================================================================
 // 7.  THE QUESTIONS, MADE
@@ -3036,7 +3031,6 @@ d_internal_desc_elicit_make(
                                           ask,
                                           _q);
 }
-
 
 //==============================================================================
 // 8.  WHICH QUESTION NEXT
@@ -3841,7 +3835,6 @@ d_internal_desc_elicit_choose(
     return 1;
 }
 
-
 //==============================================================================
 // 9.  ANSWERS TAKEN
 //==============================================================================
@@ -4335,7 +4328,6 @@ d_internal_desc_elicit_take(
            : 0;
 }
 
-
 //==============================================================================
 // 10.  THE LINE
 //==============================================================================
@@ -4783,7 +4775,6 @@ d_internal_desc_elicit_settle(
     return one;
 }
 
-
 //==============================================================================
 // 11.  THE CHECK
 //==============================================================================
@@ -5131,7 +5122,6 @@ d_internal_desc_elicit_check_question(
 
     return 0;
 }
-
 
 //==============================================================================
 // 12.  THE FORM
@@ -5897,7 +5887,10 @@ d_internal_desc_elicit_list_name(
     const char*    _name
 )
 {
-    for (size_t i = 0; ( (i < *_count) && (i < _capacity) ); ++i)
+    for (size_t i = 0;
+         ( (i < *_count) &&
+           (i < _capacity) );
+         ++i)
     {
         if (strcmp(_names[i],
                    _name) == 0)
@@ -5947,36 +5940,53 @@ d_internal_desc_elicit_ask_names(
 
     // CATEGORY.form: a question a form of the category
     if ( (n == 4u) &&
-         (memcmp(rest, "form", 4u) == 0) )
+         (memcmp(rest,
+                 "form",
+                 4u) == 0) )
     {
         for (size_t f = 0; f < D_INTERNAL_DESC_ELICIT_FORMS; ++f)
         {
             if (dj_internal_desc_elicit_forms[f].category ==
                 _form->kind->category)
             {
-                (void)snprintf(name, sizeof(name), "%s.form.%s", prefix,
+                (void)snprintf(name,
+                               sizeof(name),
+                               "%s.form.%s",
+                               prefix,
                                dj_internal_desc_elicit_forms[f].name);
-                d_internal_desc_elicit_list_name(_names, _capacity, _count,
+                d_internal_desc_elicit_list_name(_names,
+                                                 _capacity,
+                                                 _count,
                                                  name);
             }
         }
     }
     // CATEGORY.role: a question a preposition
     else if ( (n == 4u) &&
-              (memcmp(rest, "role", 4u) == 0) )
+              (memcmp(rest,
+                      "role",
+                      4u) == 0) )
     {
         for (size_t p = 0; p < _form->prep_count + _form->free_count; ++p)
         {
-            (void)snprintf(name, sizeof(name), "%s.role.%s", prefix,
+            (void)snprintf(name,
+                           sizeof(name),
+                           "%s.role.%s",
+                           prefix,
                            (p < _form->prep_count)
                                ? _form->preps[p]
                                : _form->free_[p - _form->prep_count]);
-            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+            d_internal_desc_elicit_list_name(_names,
+                                             _capacity,
+                                             _count,
+                                             name);
         }
     }
     // CATEGORY.adjuncts: a question a group, and one for those in none
     else if ( (n == 8u) &&
-              (memcmp(rest, "adjuncts", 8u) == 0) )
+              (memcmp(rest,
+                      "adjuncts",
+                      8u) == 0) )
     {
         const size_t groups = _form->q.counts[D_INTERNAL_DESC_ELICIT_GROUP];
         int          other  = 0;
@@ -5986,28 +5996,48 @@ d_internal_desc_elicit_ask_names(
             const struct dj_internal_desc_pair* const group =
                 &_form->q.tables[D_INTERNAL_DESC_ELICIT_GROUP][g];
 
-            (void)snprintf(name, sizeof(name), "%s.adjuncts.%.*s", prefix,
-                           (int)group->name.n, group->name.at);
-            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+            (void)snprintf(name,
+                           sizeof(name),
+                           "%s.adjuncts.%.*s",
+                           prefix,
+                           (int)group->name.n,
+                           group->name.at);
+            d_internal_desc_elicit_list_name(_names,
+                                             _capacity,
+                                             _count,
+                                             name);
         }
 
         for (size_t i = 0; i < _form->free_count; ++i)
         {
             other = other ||
-                    !d_internal_desc_elicit_in_group(_form, _form->free_[i]);
+                    !d_internal_desc_elicit_in_group(_form,
+                                                     _form->free_[i]);
         }
 
         if (other)
         {
-            (void)snprintf(name, sizeof(name), "%s.adjuncts.other", prefix);
-            d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+            (void)snprintf(name,
+                           sizeof(name),
+                           "%s.adjuncts.other",
+                           prefix);
+            d_internal_desc_elicit_list_name(_names,
+                                             _capacity,
+                                             _count,
+                                             name);
         }
     }
     else
     {
-        (void)snprintf(name, sizeof(name), "%.*s", (int)_ask->name.n,
+        (void)snprintf(name,
+                       sizeof(name),
+                       "%.*s",
+                       (int)_ask->name.n,
                        _ask->name.at);
-        d_internal_desc_elicit_list_name(_names, _capacity, _count, name);
+        d_internal_desc_elicit_list_name(_names,
+                                         _capacity,
+                                         _count,
+                                         name);
     }
 }
 
@@ -6043,7 +6073,10 @@ d_desc_elicit_names(
                      length) == 0) &&
              (ask->name.at[length] == '.') )
         {
-            d_internal_desc_elicit_ask_names(_form, ask, _names, _capacity,
+            d_internal_desc_elicit_ask_names(_form,
+                                             ask,
+                                             _names,
+                                             _capacity,
                                              &count);
         }
     }

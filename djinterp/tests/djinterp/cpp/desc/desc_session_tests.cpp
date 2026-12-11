@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -56,7 +56,6 @@ check_text(
 }
 
 }  // namespace
-
 
 //==============================================================================
 // 1.  SESSIONS AND REPORTS
@@ -201,7 +200,6 @@ d_tests_desc_face_sessions(
     return;
 }
 
-
 /*
 d_tests_desc_face_ties
   Ties through the face.
@@ -274,7 +272,6 @@ d_tests_desc_face_ties(
     return;
 }
 
-
 /*
 d_tests_desc_face_reader
   The reader, and filler words, through the face.
@@ -330,7 +327,6 @@ d_tests_desc_face_reader(
 
     return;
 }
-
 
 //==============================================================================
 // 2.  TERMS AND WRITING
@@ -452,7 +448,6 @@ d_tests_desc_face_terms(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  LEXICONS, STYLES AND ENGLISH
@@ -599,11 +594,8 @@ d_tests_desc_face_lexicons(
                  (english_article("unicorn") == "a") &&
                  (english_article("SQLite") == "an"));
 
-
-
     return;
 }
-
 
 //==============================================================================
 // 4.  THE SECTION

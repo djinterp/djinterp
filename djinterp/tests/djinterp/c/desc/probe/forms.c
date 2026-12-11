@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf, fprintf, snprintf, stderr
@@ -56,7 +56,6 @@ static const char* const FLAG[D_PROBE_FLAGS] =
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
     "function", "spelled", "aspirate"
 };
-
 
 //==============================================================================
 // 2.  THE DUMP
@@ -198,7 +197,6 @@ d_probe_dump(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  THE PROGRAM

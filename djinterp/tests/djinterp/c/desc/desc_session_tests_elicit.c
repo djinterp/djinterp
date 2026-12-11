@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -215,7 +215,6 @@ static const char* const d_tests_desc_elicit_push[] =
     NULL
 };
 
-
 //==============================================================================
 // 2.  THE QUESTIONS, READ
 //==============================================================================
@@ -343,7 +342,6 @@ d_tests_desc_elicit_questions(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  A VERB
@@ -775,7 +773,6 @@ d_tests_desc_elicit_roles(
     return;
 }
 
-
 //==============================================================================
 // 4.  A NOUN, AN ADJECTIVE, AN ADVERB
 //==============================================================================
@@ -1115,7 +1112,6 @@ d_tests_desc_elicit_adj_adv(
     return;
 }
 
-
 //==============================================================================
 // 5.  ANSWERS AND THE CHECK
 //==============================================================================
@@ -1313,16 +1309,21 @@ d_tests_desc_elicit_names(
                                        "verb.takes", "verb.role.at",
                                        "verb.adjuncts.where", "verb.check" };
 
-    for (size_t i = 0u; ( (i < count) && (i < 96u) ); ++i)
+    for (size_t i = 0u;
+         ( (i < count) &&
+           (i < 96u) );
+         ++i)
     {
         for (size_t w = 0u; w < 6u; ++w)
         {
-            at[w] = (strcmp(names[i], want[w]) == 0) ? i : at[w];
+            at[w] = (strcmp(names[i],
+                            want[w]) == 0) ? i : at[w];
         }
 
         for (size_t j = 0u; j < i; ++j)
         {
-            twice += (strcmp(names[i], names[j]) == 0) ? 1u : 0u;
+            twice += (strcmp(names[i],
+                             names[j]) == 0) ? 1u : 0u;
         }
     }
 
@@ -1330,25 +1331,41 @@ d_tests_desc_elicit_names(
                             "a verb's, in elicit.def's order, each kind "
                             "of question spread out");
     D_TEST_CHECK(_suite,
-                 (count > 40u) && (count <= 96u) &&
-                 (at[0] == 0u) && (at[0] < at[1]) && (at[1] < at[2]) &&
-                 (at[2] < at[3]) && (at[3] < at[4]) && (at[4] < at[5]) &&
+                 (count > 40u) &&
+                 (count <= 96u) &&
+                 (at[0] == 0u) &&
+                 (at[0] < at[1]) &&
+                 (at[1] < at[2]) &&
+                 (at[2] < at[3]) &&
+                 (at[3] < at[4]) &&
+                 (at[4] < at[5]) &&
                  (at[5] == count - 1u));
 
     (void)d_test_suite_test(_suite,
                             "each once, and the count past the room");
     D_TEST_CHECK(_suite,
                  (twice == 0u) &&
-                 (d_desc_elicit_names(verb, NULL, 0u) == count) &&
-                 (d_desc_elicit_names(verb, names, 2u) == count) &&
-                 (strcmp(names[1], "verb.form.s") == 0));
+                 (d_desc_elicit_names(verb,
+                                      NULL,
+                                      0u) == count) &&
+                 (d_desc_elicit_names(verb,
+                                      names,
+                                      2u) == count) &&
+                 (strcmp(names[1],
+                         "verb.form.s") == 0));
 
     (void)d_test_suite_test(_suite,
                             "a noun's, its own; no form, none");
     D_TEST_CHECK(_suite,
-                 (d_desc_elicit_names(noun, names, 96u) > 4u) &&
-                 (strncmp(names[0], "noun.", 5u) == 0) &&
-                 (d_desc_elicit_names(NULL, names, 96u) == 0u));
+                 (d_desc_elicit_names(noun,
+                                      names,
+                                      96u) > 4u) &&
+                 (strncmp(names[0],
+                          "noun.",
+                          5u) == 0) &&
+                 (d_desc_elicit_names(NULL,
+                                      names,
+                                      96u) == 0u));
     d_desc_elicit_free(verb);
     d_desc_elicit_free(noun);
     d_desc_free(session);
@@ -1468,7 +1485,6 @@ d_tests_desc_elicit_check(
 
     return;
 }
-
 
 //==============================================================================
 // 6.  THE SECTION

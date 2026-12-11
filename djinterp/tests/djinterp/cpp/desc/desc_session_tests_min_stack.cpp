@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -39,8 +39,6 @@ const char* const CONVERSATION[] =
     "Push 1,234 onto the stack.", "push 3; pop", "push 3. pop.",
     "clear the stack", "pop", "is the stack empty?", D_NULLPTR
 };
-
-
 
 extern "C"
 {
@@ -150,7 +148,6 @@ converse_in_cpp(
 
 }  // namespace
 
-
 //==============================================================================
 // 1.  THE STACK THROUGH THE FACE
 //==============================================================================
@@ -214,7 +211,6 @@ d_tests_desc_stack_face(
 
     return;
 }
-
 
 //==============================================================================
 // 2.  PARITY
@@ -286,7 +282,6 @@ d_tests_desc_stack_parity(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  THE SECTION

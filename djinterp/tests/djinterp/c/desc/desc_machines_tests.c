@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -23,7 +23,8 @@
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // the machines
 #include "../../../../inc/djinterp/c/desc/desc_options.h"   // the djin
-#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // a frame's facts
+#include "../../../../inc/djinterp/c/option/option_env_desc.h"  // a frame's
+                                                                // facts
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // fixed streams
 
 
@@ -788,7 +789,7 @@ d_tests_desc_machines_collect(
                      ( (d_desc_replay(&state,
                                       &COUNTING,
                                       &levels) ==
-                       0) &&
+                        0) &&
                        (levels == 0) ));
     }
 
@@ -876,7 +877,7 @@ d_tests_desc_machines_options(
                                      "box.style=facts").is_ok) ));
     D_TEST_CHECK(_suite,
                  ( (d_desc_option_format(&dj_desc_type_dj_tests_box) ==
-                   D_DESC_FORMAT_JSON) &&
+                    D_DESC_FORMAT_JSON) &&
                    (d_desc_option_format(NULL) ==
                     D_DESC_FORMAT_TEXT) ));
     (void)d_desc_write(d_tests_out_init(&out),
@@ -897,12 +898,10 @@ d_tests_desc_machines_options(
                             d_tests_box_contents,
                             d_tests_box_words,
                             &box);
-    D_TEST_CHECK(
-        _suite,
-        d_tests_out_is(
-            &out,
-            "items:\n  0                 nail\n"
-            "  1                 screw \"x\"\n"));
+    D_TEST_CHECK(_suite,
+                 d_tests_out_is(&out,
+                                "items:\n  0                 nail\n"
+                                "  1                 screw \"x\"\n"));
 #if D_CFG_DESC_TEXT
     D_TEST_CHECK(_suite,
                  d_option_env_put(d_desc_djin(),
@@ -920,12 +919,10 @@ d_tests_desc_machines_options(
                             d_tests_box_contents,
                             NULL,
                             &box);
-    D_TEST_CHECK(
-        _suite,
-        d_tests_out_is(
-            &out,
-            "items:\n  0                 nail\n"
-            "  1                 screw \"x\"\n"));
+    D_TEST_CHECK(_suite,
+                 d_tests_out_is(&out,
+                                "items:\n  0                 nail\n"
+                                "  1                 screw \"x\"\n"));
 #else
     D_TEST_CHECK(_suite,
                  !d_option_env_put(d_desc_djin(),
@@ -1310,7 +1307,10 @@ d_tests_desc_machines_frame(
                                      9,
                                      UNBOUNDED,
                                      "how deep"),
-        D_OPTION_ENV_FLAGS("mode", MODES, 2, NULL),
+        D_OPTION_ENV_FLAGS("mode",
+                           MODES,
+                           2,
+                           NULL),
         D_OPTION_ENV_ROW_REFUSING(D_OPTION_ENV_KIND_TEXT,
                                   "plugin_search",
                                   NULL,

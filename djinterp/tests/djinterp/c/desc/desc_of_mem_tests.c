@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_mem_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -210,7 +210,8 @@ d_tests_desc_of_mem_caught(
 {
     static const struct dj_desc_of_layout rows[] =
     {
-        D_DESC_OF_LAYOUT_SIZE(dj_tests_of_kept, dj_tests_of_kept_record),
+        D_DESC_OF_LAYOUT_SIZE(dj_tests_of_kept,
+                              dj_tests_of_kept_record),
         D_DESC_OF_LAYOUT_FIELD(dj_tests_of_kept,
                                dj_tests_of_kept_record,
                                weight),

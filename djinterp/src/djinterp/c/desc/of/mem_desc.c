@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/of/mem_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/desc/of/mem_desc.h"  // corresponding header
 

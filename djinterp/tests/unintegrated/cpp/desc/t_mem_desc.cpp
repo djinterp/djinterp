@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/cpp/desc/t_mem_desc.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <cstdio>   // std::printf
@@ -112,12 +112,12 @@ d_tests_said(
                        room,
                        sizeof(room));
     (void)d_desc_units_say(_type,
-                     _object,
-                     _ring,
-                     D_DESC_LAYERS_ALL,
-                     0u,
-                     d_desc_put_buffer,
-                     &buffer);
+                           _object,
+                           _ring,
+                           D_DESC_LAYERS_ALL,
+                           0u,
+                           d_desc_put_buffer,
+                           &buffer);
 
     return std::string(room);
 }

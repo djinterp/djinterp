@@ -29,7 +29,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -224,7 +224,6 @@ struct dj_internal_desc_glr_key
                                                      // by its result
 };
 
-
 //==============================================================================
 // 2.  THE TABLES, AND WHAT EACH PRODUCTION DOES
 //==============================================================================
@@ -412,8 +411,8 @@ d_internal_desc_glr_form(
     char                  name[256] = { 0 };
 
     const char* said = d_parsegen_tables_symbol_name(
-                    _tables,
-                    _tables->rhs[_tables->production_rhs[_production]]);
+                           _tables,
+                           _tables->rhs[_tables->production_rhs[_production]]);
     memset(&lit,
            0,
            sizeof(lit));
@@ -814,7 +813,6 @@ d_internal_desc_glr_ready(
 
     return glr;
 }
-
 
 //==============================================================================
 // 3.  PIECES, EACH MADE ONCE
@@ -1227,7 +1225,6 @@ d_internal_desc_glr_first(
     return D_DESC_PIECE_NOWHERE;
 }
 
-
 //==============================================================================
 // 4.  REDUCTIONS
 //==============================================================================
@@ -1619,7 +1616,6 @@ d_internal_desc_glr_reduce(
     return 1;
 }
 
-
 //==============================================================================
 // 5.  THE LATTICE
 //==============================================================================
@@ -1942,7 +1938,6 @@ d_internal_desc_glr_lattice(
 
     return bad ? -1 : 0;
 }
-
 
 //==============================================================================
 // 6.  THE CHART READER'S ORDER
@@ -2277,10 +2272,9 @@ d_internal_desc_glr_flat(
     }
 
     return d_internal_desc_glr_flat_tail(_order,
-                                         d_parsegen_forest_child(
-                                             _order->forest,
-                                             _family,
-                                             1u),
+                                         d_parsegen_forest_child(_order->forest,
+                                                                 _family,
+                                                                 1u),
                                          _items,
                                          _steps,
                                          _capacity,
@@ -2601,7 +2595,6 @@ d_internal_desc_glr_derivation_order(
     return c;
 }
 
-
 //==============================================================================
 // 7.  READINGS
 //==============================================================================
@@ -2767,9 +2760,8 @@ d_internal_desc_glr_again(
 
     return (made != NULL)
                ? &made->piece
-               : d_internal_desc_glr_piece_of(
-                     d_parsegen_forest_value(f,
-                                             _node));
+               : d_internal_desc_glr_piece_of(d_parsegen_forest_value(f,
+                                                                      _node));
 }
 
 // dj_internal_desc_glr_reading
@@ -3095,7 +3087,6 @@ d_internal_desc_glr_readings(
     return D_DESC_OK;
 }
 
-
 //==============================================================================
 // 8.  READING A SENTENCE
 //==============================================================================
@@ -3393,17 +3384,16 @@ d_internal_desc_glr_named(
                                                _dot);
     start = (start != D_DESC_PIECE_NOWHERE)
                 ? start : _w->forest->stacks.nodes[_node].position;
-    (void)d_desc_read_expect_after(
-        _w->parse->session,
-        _w->parse->chart,
-        &_w->parse->session->grammar.constructions[
-            t->production_handle[_production]],
-        start,
-        _w->kids[_level],
-        _dot,
-        into,
-        _level,
-        _w->parse->chart->far);
+    (void)d_desc_read_expect_after(_w->parse->session,
+                                   _w->parse->chart,
+                                   &_w->parse->session->grammar.constructions[
+                                       t->production_handle[_production]],
+                                   start,
+                                   _w->kids[_level],
+                                   _dot,
+                                   into,
+                                   _level,
+                                   _w->parse->chart->far);
 
     return 0;
 }

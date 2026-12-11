@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -379,7 +379,6 @@ d_tests_desc_lr_lines(
 
     return;
 }
-
 
 //==============================================================================
 // 2.  ENGLISH'S CORE GRAMMAR

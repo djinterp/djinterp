@@ -492,7 +492,9 @@ public:
     // source
     //   function: has the lexicon read a source's live words after its own;
     // the source must outlive the lexicon's use of it (section 3).
-    inline void source(
+    inline
+    void
+    source(
         const DSource& _source
     ) D_NOEXCEPT;
 

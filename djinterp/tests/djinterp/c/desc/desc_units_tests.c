@@ -465,12 +465,12 @@ d_tests_shelf_say(
                        _capacity);
 
     return d_desc_units_say(D_DESC_OF(dj_tests_shelf),
-                      _shelf,
-                      _ring,
-                      _layers,
-                      _flags,
-                      d_desc_put_buffer,
-                      &buffer);
+                            _shelf,
+                            _ring,
+                            _layers,
+                            _flags,
+                            d_desc_put_buffer,
+                            &buffer);
 }
 
 // D_TESTS_DESC_FULL_BUILD
@@ -845,12 +845,12 @@ d_tests_desc_units_stop(
 
         D_TEST_CHECK(_suite,
                      d_desc_units_say(D_DESC_OF(dj_tests_shelf),
-                                &shelf,
-                                D_DESC_RING_NAME,
-                                D_DESC_LAYERS_ALL,
-                                D_DESC_CAPITAL,
-                                d_tests_desc_put_refuse,
-                                &calls) == 1);
+                                      &shelf,
+                                      D_DESC_RING_NAME,
+                                      D_DESC_LAYERS_ALL,
+                                      D_DESC_CAPITAL,
+                                      d_tests_desc_put_refuse,
+                                      &calls) == 1);
         D_TEST_CHECK(_suite,
                      calls == 1u);
     }
@@ -881,28 +881,28 @@ d_tests_desc_units_stop(
                        sizeof(text));
     D_TEST_CHECK(_suite,
                  d_desc_units_say(NULL,
-                            &shelf,
-                            0u,
-                            0u,
-                            0u,
-                            d_desc_put_buffer,
-                            &buffer) == -1);
+                                  &shelf,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  d_desc_put_buffer,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
                  d_desc_units_say(D_DESC_OF(dj_tests_shelf),
-                            NULL,
-                            0u,
-                            0u,
-                            0u,
-                            d_desc_put_buffer,
-                            &buffer) == -1);
+                                  NULL,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  d_desc_put_buffer,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
                  d_desc_units_say(D_DESC_OF(dj_tests_shelf),
-                            &shelf,
-                            0u,
-                            0u,
-                            0u,
-                            NULL,
-                            &buffer) == -1);
+                                  &shelf,
+                                  0u,
+                                  0u,
+                                  0u,
+                                  NULL,
+                                  &buffer) == -1);
     D_TEST_CHECK(_suite,
                  ( (buffer.size == 0u) &&
                    (text[0] == '\0') ));

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/probe/desc_glosses.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 // std
 #include <stdio.h>   // FILE, fopen, fread, printf
@@ -22,6 +22,7 @@
 #include "djinterp/c/desc/desc_en.h"       // English
 #include "djinterp/c/desc/desc_lexicon.h"  // lexicons
 #include "djinterp/c/desc/desc_session.h"  // sessions
+
 
 // D_INTERNAL_PROBE_LEXICONS
 //   constant: the most lexicons the gate reads.

@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -528,7 +528,6 @@ d_internal_desc_expect(
     return;
 }
 
-
 //==============================================================================
 // 2.  TERMS READ
 //==============================================================================
@@ -963,7 +962,6 @@ d_internal_desc_trace(
 
     return node;
 }
-
 
 //==============================================================================
 // 3.  LEXEMES
@@ -1507,7 +1505,6 @@ d_internal_desc_function_at(
 
     return 0;
 }
-
 
 //==============================================================================
 // 4.  WHAT A SLOT READS
@@ -2077,11 +2074,11 @@ d_internal_desc_sense_term(
     size_t                        n = 2u * (size_t)_lexeme->sense_count;
 
     struct dj_desc_term* term = d_internal_desc_word_term(
-                             _r,
-                             d_internal_desc_sense_of(_lexeme->analysis.entry),
-                             0,
-                             _at,
-                             _at + _lexeme->analysis.words);
+        _r,
+        d_internal_desc_sense_of(_lexeme->analysis.entry),
+        0,
+        _at,
+        _at + _lexeme->analysis.words);
 
     if ( (term == NULL) ||
          (n == 0u) )
@@ -2637,7 +2634,6 @@ d_internal_desc_slot(
 
     return out.head;
 }
-
 
 //==============================================================================
 // 5.  ELEMENTS
@@ -3657,9 +3653,8 @@ d_internal_desc_step_agree(
                               _s,
                               _e,
                               said,
-                              d_internal_desc_said_number(
-                                  _r->session->language,
-                                  said),
+                              d_internal_desc_said_number(_r->session->language,
+                                                          said),
                               NULL,
                               0u);
     d_internal_desc_add_state(_out,
@@ -4092,7 +4087,6 @@ d_internal_desc_sequence(
 
     return;
 }
-
 
 //==============================================================================
 // 6.  CATEGORIES
@@ -4659,7 +4653,6 @@ d_internal_desc_category(
     return out.head;
 }
 
-
 //==============================================================================
 // 7.  THE CHART
 //==============================================================================
@@ -4748,7 +4741,6 @@ d_desc_chart_read(
 
     return out.head;
 }
-
 
 //==============================================================================
 // 8.  THE READER, AS STEP 5'S PARSER SEES IT
@@ -5827,15 +5819,15 @@ d_desc_read_run(
                                             _at);
     kids[1]   = _more->trace;
     struct dj_desc_result* run = d_internal_desc_result(
-                         &r,
-                         _more->end,
-                         d_internal_desc_list_term(
-                             &r,
-                             (_so_far != NULL) ? _so_far->term->items : NULL,
-                             (_so_far != NULL) ? _so_far->term->count : 0u,
-                             _more->term),
-                         0u,
-                         0u);
+        &r,
+        _more->end,
+        d_internal_desc_list_term(
+            &r,
+            (_so_far != NULL) ? _so_far->term->items : NULL,
+            (_so_far != NULL) ? _so_far->term->count : 0u,
+            _more->term),
+        0u,
+        0u);
 
     if (run == NULL)
     {

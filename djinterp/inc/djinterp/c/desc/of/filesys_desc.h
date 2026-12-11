@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/desc/of/filesys_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*
@@ -301,7 +301,8 @@ d_desc_of_filesys_layout_here(
 #endif
         D_FS_DESC_STAT_ROWS(32),
         D_FS_DESC_DIRENT_ROWS(32),
-        D_DESC_OF_LAYOUT_SIZE(dj_file_notice, dj_fs_desc_notice_record),
+        D_DESC_OF_LAYOUT_SIZE(dj_file_notice,
+                              dj_fs_desc_notice_record),
         D_DESC_OF_LAYOUT_FIELD(dj_file_notice,
                                dj_fs_desc_notice_record,
                                level),

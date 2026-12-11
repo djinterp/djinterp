@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_ties.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -123,7 +123,6 @@ d_desc_tie_find(
 
     return D_DESC_TIE_END;
 }
-
 
 //==============================================================================
 // 2.  A CHAIN AS TEXT
@@ -291,7 +290,6 @@ d_desc_ties_write(
     return length;
 }
 
-
 //==============================================================================
 // 3.  A SESSION'S TIES
 //==============================================================================
@@ -420,7 +418,6 @@ d_desc_set_ties_text(
     return d_desc_set_ties(_session,
                            &ties);
 }
-
 
 //==============================================================================
 // 4.  A READING'S PARTS
@@ -654,7 +651,6 @@ d_desc_reading_parts(
 
     return 0;
 }
-
 
 //==============================================================================
 // 5.  THE RULES

@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -258,7 +258,6 @@ d_desc_frame_read(
     return 0;
 }
 
-
 //==============================================================================
 // 2.  A CONSTRUCTION'S PLAN
 //==============================================================================
@@ -311,7 +310,10 @@ d_internal_desc_frames_where(
         return (_meaning->count >= 2u) ? 1u : 0u;
     }
 
-    for (size_t i = 1; (i < _meaning->count) && (i + 2u < 0x80u); ++i)
+    for (size_t i = 1;
+         (i < _meaning->count) &&
+         (i + 2u < 0x80u);
+         ++i)
     {
         const struct dj_desc_term* item = _meaning->items[i];
 
@@ -454,7 +456,6 @@ d_desc_frames_plan(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  A CLAUSE HELD TO ITS VERB'S FRAMES
@@ -735,7 +736,10 @@ d_internal_desc_frames_parts(
 {
     size_t at = 0u;
 
-    for (size_t i = 0; (i < _meaning->count) && (at < _made->count); ++i)
+    for (size_t i = 0;
+         (i < _meaning->count) &&
+         (at < _made->count);
+         ++i)
     {
         const struct dj_desc_term* item = _meaning->items[i];
 
@@ -760,7 +764,11 @@ d_internal_desc_frames_parts(
                 : (filled->kind == D_DESC_TERM_LIST) ? filled->count : 1u;
         }
 
-        for (size_t k = 0; phrase && (k < n) && (at + k < _made->count); ++k)
+        for (size_t k = 0;
+             phrase &&
+             (k < n) &&
+             (at + k < _made->count);
+             ++k)
         {
             if (d_internal_desc_frames_phrase(_session,
                                               _made->items[at + k],
@@ -949,10 +957,9 @@ d_internal_desc_frames_try(
             continue;
         }
 
-        const struct dj_desc_adjunct* a = d_internal_desc_frames_free(
-            _session,
-            _c,
-            k);
+        const struct dj_desc_adjunct* a = d_internal_desc_frames_free(_session,
+                                                                      _c,
+                                                                      k);
 
         if (a == NULL)
         {
@@ -1290,7 +1297,6 @@ d_desc_frames_fit(
 
     return 0;
 }
-
 
 //==============================================================================
 // 4.  A CLAUSE WRITTEN

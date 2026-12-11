@@ -25,7 +25,7 @@
 * path:      /src/djinterp/c/desc/desc_calc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.09
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 #include "./desc_internal.h"                            // the engine
 #include "../../../../inc/djinterp/c/desc/desc_calc.h"  // the API
@@ -196,7 +196,6 @@ d_desc_calc_words(
 
     return NULL;
 }
-
 
 //==============================================================================
 // 2.  THE SIGNATURE
@@ -436,7 +435,6 @@ d_desc_calc_free(
 
     return;
 }
-
 
 //==============================================================================
 // 3.  THE TOKENS
@@ -850,7 +848,6 @@ d_internal_desc_calc_next(
 
     return 1;
 }
-
 
 //==============================================================================
 // 4.  READING
@@ -1276,7 +1273,6 @@ d_desc_calc_read(
 
     return spot->sum;
 }
-
 
 //==============================================================================
 // 5.  VALUES
