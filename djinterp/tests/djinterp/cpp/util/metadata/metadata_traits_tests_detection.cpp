@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "metadata_traits_tests.hpp"
+#include "./metadata_traits_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -25,8 +24,10 @@ tests_metadata_shapes
   - a class carrying none of them registers on nothing
   - names that merely resemble the canonical one - meta_data, metadata_,
     Metadata - are not detected, so matching is exact rather than fuzzy
+
 */
-bool tests_metadata_shapes()
+bool
+tests_metadata_shapes()
 {
     // each shape is seen by its own trait
     D_MT_CHECK(has_metadata_data_member<DMdMember>::value);
@@ -63,8 +64,10 @@ tests_metadata_unifier
   - it agrees with the OR of the three component traits on every fixture,
     which is the property that keeps it honest if a fourth shape is ever
     added and wired into only some of them
+
 */
-bool tests_metadata_unifier()
+bool
+tests_metadata_unifier()
 {
     // true for each shape in turn
     D_MT_CHECK(has_metadata<DMdMember>::value);
@@ -79,17 +82,17 @@ bool tests_metadata_unifier()
 
     // and it is exactly the OR of its three components
     D_MT_CHECK(has_metadata<DMdMember>::value ==
-               (has_metadata_data_member<DMdMember>::value ||
-                has_metadata_method<DMdMember>::value      ||
-                has_metadata_nested_type<DMdMember>::value));
+               ( (has_metadata_data_member<DMdMember>::value) ||
+                 (has_metadata_method<DMdMember>::value) ||
+                 (has_metadata_nested_type<DMdMember>::value) ));
     D_MT_CHECK(has_metadata<DMdMethod>::value ==
-               (has_metadata_data_member<DMdMethod>::value ||
-                has_metadata_method<DMdMethod>::value      ||
-                has_metadata_nested_type<DMdMethod>::value));
+               ( (has_metadata_data_member<DMdMethod>::value) ||
+                 (has_metadata_method<DMdMethod>::value) ||
+                 (has_metadata_nested_type<DMdMethod>::value) ));
     D_MT_CHECK(has_metadata<DMdNone>::value ==
-               (has_metadata_data_member<DMdNone>::value ||
-                has_metadata_method<DMdNone>::value      ||
-                has_metadata_nested_type<DMdNone>::value));
+               ( (has_metadata_data_member<DMdNone>::value) ||
+                 (has_metadata_method<DMdNone>::value) ||
+                 (has_metadata_nested_type<DMdNone>::value) ));
 
     return true;
 }
@@ -111,9 +114,11 @@ tests_metadata_const_requirement
     `t.metadata()` both well-formed, so two shapes report true at once.
     The exclusivity argument is about the class member name space, which
     is real, but the probes test EXPRESSIONS, and one member can satisfy
-    two expression forms.  Section III shows the extractors survive it
+    two expression forms.  The extraction group shows the extractors survive it
+
 */
-bool tests_metadata_const_requirement()
+bool
+tests_metadata_const_requirement()
 {
     // a non-const member function is reachable through no probe
     D_MT_CHECK(!has_metadata_method<DMdNonconstMethod>::value);
@@ -137,8 +142,8 @@ bool tests_metadata_const_requirement()
     // ... whereas an ordinary, non-callable member satisfies only one,
     // so the overlap is a property of the member's type and not of every
     // data member
-    D_MT_CHECK(has_metadata_data_member<DMdMember>::value &&
-               !has_metadata_method<DMdMember>::value);
+    D_MT_CHECK( (has_metadata_data_member<DMdMember>::value) &&
+                (!has_metadata_method<DMdMember>::value) );
 
     return true;
 }

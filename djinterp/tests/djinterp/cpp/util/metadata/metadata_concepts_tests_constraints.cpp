@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "metadata_concepts_tests.hpp"
+#include "./metadata_concepts_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same_v, std::integral_constant
 
 
 NS_DJINTERP
@@ -29,8 +30,10 @@ tests_metadata_concepts_constrained_use
     a constrained call be used in a template argument
   A concept evaluated only in a bool context has not been exercised as a
   concept; these checks put them on a signature.
+
 */
-bool tests_metadata_concepts_constrained_use()
+bool
+tests_metadata_concepts_constrained_use()
 {
     // the constrained function accepts each shape
     D_MC_CHECK(mc_accepts(DMcMember{}) == 7);
@@ -83,8 +86,10 @@ tests_metadata_concepts_subsumption
   This is the property a plain bool cannot provide, and so the reason for
   this module to exist beside metadata_traits.hpp rather than as an alias
   for it.
+
 */
-bool tests_metadata_concepts_subsumption()
+bool
+tests_metadata_concepts_subsumption()
 {
     // the atomic overload wins where its constraint is satisfied
     D_MC_CHECK(mc_pick(DMcMember{}) == 2);
@@ -130,8 +135,10 @@ tests_metadata_concepts_reexports
   Extraction has no concept form of its own - a type alias is not a
   predicate - so these re-exports are the whole of the module's extraction
   surface, and a missing one would only show up at a caller.
+
 */
-bool tests_metadata_concepts_reexports()
+bool
+tests_metadata_concepts_reexports()
 {
     // the same alias, reached through either namespace
     D_MC_CHECK((std::is_same_v<concepts::metadata_t<DMcMember>,

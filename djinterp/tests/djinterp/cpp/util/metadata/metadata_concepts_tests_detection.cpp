@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "metadata_concepts_tests.hpp"
+#include "./metadata_concepts_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -27,8 +26,10 @@ tests_metadata_concepts_shapes
   a fault common to BOTH implementations - a shape genuinely undetectable
   by either - shows up as a failure here rather than as agreement on a
   wrong answer.
+
 */
-bool tests_metadata_concepts_shapes()
+bool
+tests_metadata_concepts_shapes()
 {
     // each shape by its own concept
     D_MC_CHECK(concepts::has_metadata_data_member<DMcMember>);
@@ -69,8 +70,10 @@ tests_metadata_concepts_mirrors
     others.  The names share a prefix, so a requires-expression that
     reached for the wrong one is invisible on inspection and detectable
     only against a fixture carrying a single name
+
 */
-bool tests_metadata_concepts_mirrors()
+bool
+tests_metadata_concepts_mirrors()
 {
     // `metadata_type`, each shape by its own concept
     D_MC_CHECK(concepts::has_metadata_type_data_member<DMctMember>);
@@ -101,20 +104,20 @@ bool tests_metadata_concepts_mirrors()
     D_MC_CHECK(!concepts::has_metadata_container_type<DMcNone>);
 
     // cross-name independence, in all three shapes
-    D_MC_CHECK(concepts::has_metadata<DMcMember> &&
-               !concepts::has_metadata_type<DMcMember> &&
-               !concepts::has_metadata_container_type<DMcMember>);
-    D_MC_CHECK(concepts::has_metadata_type<DMctNested> &&
-               !concepts::has_metadata<DMctNested> &&
-               !concepts::has_metadata_container_type<DMctNested>);
-    D_MC_CHECK(concepts::has_metadata_container_type<DMccMethod> &&
-               !concepts::has_metadata<DMccMethod> &&
-               !concepts::has_metadata_type<DMccMethod>);
+    D_MC_CHECK( (concepts::has_metadata<DMcMember>)       &&
+                (!concepts::has_metadata_type<DMcMember>) &&
+                (!concepts::has_metadata_container_type<DMcMember>) );
+    D_MC_CHECK( (concepts::has_metadata_type<DMctNested>) &&
+                (!concepts::has_metadata<DMctNested>)     &&
+                (!concepts::has_metadata_container_type<DMctNested>) );
+    D_MC_CHECK( (concepts::has_metadata_container_type<DMccMethod>) &&
+                (!concepts::has_metadata<DMccMethod>)               &&
+                (!concepts::has_metadata_type<DMccMethod>) );
 
     // all three at once, for a conforming type
-    D_MC_CHECK(concepts::has_metadata<DMcAllNames> &&
-               concepts::has_metadata_type<DMcAllNames> &&
-               concepts::has_metadata_container_type<DMcAllNames>);
+    D_MC_CHECK( (concepts::has_metadata<DMcAllNames>)      &&
+                (concepts::has_metadata_type<DMcAllNames>) &&
+                (concepts::has_metadata_container_type<DMcAllNames>) );
 
     return true;
 }
@@ -137,8 +140,10 @@ tests_metadata_concepts_edge_shapes
   Both edges are checked in the concept form as well as the trait form
   because the two are separate implementations - agreeing on the ordinary
   cases is no guarantee of agreeing on these.
+
 */
-bool tests_metadata_concepts_edge_shapes()
+bool
+tests_metadata_concepts_edge_shapes()
 {
     // a non-const member function satisfies nothing
     D_MC_CHECK(!concepts::has_metadata_method<DMcNonconstMethod>);
@@ -161,13 +166,16 @@ bool tests_metadata_concepts_edge_shapes()
 
     // an ordinary data member satisfies only one, so the overlap belongs
     // to the member's type rather than to data members generally
-    D_MC_CHECK(concepts::has_metadata_data_member<DMcMember> &&
-               !concepts::has_metadata_method<DMcMember>);
+    D_MC_CHECK( (concepts::has_metadata_data_member<DMcMember>) &&
+                (!concepts::has_metadata_method<DMcMember>) );
 
     // both edges are reported identically by the trait implementation
-    D_MC_AGREES(has_metadata_method, DMcNonconstMethod);
-    D_MC_AGREES(has_metadata_data_member, DMcCallableMember);
-    D_MC_AGREES(has_metadata_method, DMcCallableMember);
+    D_MC_AGREES(has_metadata_method,
+                DMcNonconstMethod);
+    D_MC_AGREES(has_metadata_data_member,
+                DMcCallableMember);
+    D_MC_AGREES(has_metadata_method,
+                DMcCallableMember);
 
     return true;
 }

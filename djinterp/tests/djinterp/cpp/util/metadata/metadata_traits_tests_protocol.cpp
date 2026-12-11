@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "metadata_traits_tests.hpp"
+#include "./metadata_traits_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same_v
 
 
 NS_DJINTERP
@@ -27,8 +28,10 @@ tests_metadata_hostile_types
     an earlier false
   - each trait is a genuine bool trait, so the results above are real
     answers rather than accidental conversions
+
 */
-bool tests_metadata_hostile_types()
+bool
+tests_metadata_hostile_types()
 {
     // no hostile type carries the protocol
     D_MT_CHECK((test::holds_for_none<has_metadata,
@@ -72,8 +75,10 @@ tests_metadata_value_companions
   - a companion that had drifted onto a neighbouring trait would disagree
     on a fixture where the two differ, which is why each is checked
     against a fixture that satisfies it and one that does not
+
 */
-bool tests_metadata_value_companions()
+bool
+tests_metadata_value_companions()
 {
     // macro-generated companions, `metadata` family
     D_MT_CHECK(has_metadata_data_member_v<DMdMember> ==
@@ -138,8 +143,10 @@ tests_metadata_qualifier_transparency
     type whether asked about T, const T, or T&
   - the transparency does not manufacture answers: a qualified form of a
     type that lacks the protocol still lacks it
+
 */
-bool tests_metadata_qualifier_transparency()
+bool
+tests_metadata_qualifier_transparency()
 {
     // the expression shapes, through qualified forms
     D_MT_CHECK(has_metadata<const DMdMember>::value);
@@ -161,11 +168,12 @@ bool tests_metadata_qualifier_transparency()
     D_MT_CHECK(has_metadata_type<DMdtMember&>::value);
 
     // extraction is transparent too, and yields the cleaned type
-    D_MT_CHECK(
-     std::is_same_v<metadata_t<const DMdMember&>, DMdPayload>);
-    D_MT_CHECK(std::is_same_v<metadata_t<DMdNested&>, DMdPayload>);
-    D_MT_CHECK(
-     std::is_same_v<metadata_t<DMdMember>, metadata_t<DMdMember&>>);
+    D_MT_CHECK(std::is_same_v<metadata_t<const DMdMember&>,
+               DMdPayload>);
+    D_MT_CHECK(std::is_same_v<metadata_t<DMdNested&>,
+               DMdPayload>);
+    D_MT_CHECK(std::is_same_v<metadata_t<DMdMember>,
+               metadata_t<DMdMember&>>);
 
     // ... and none of this invents a protocol that was never there
     D_MT_CHECK(!has_metadata<const DMdNone&>::value);
