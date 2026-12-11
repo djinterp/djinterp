@@ -464,7 +464,7 @@ public:
         return iterator(re_std::begin(m_base), re_std::end(m_base), m_n);
     }
 
-    RE_STD_CONSTEXPR sentinel
+    RE_STD_CONSTEXPR_CPP14 sentinel
     end()
     {
         return sentinel(re_std::end(m_base));

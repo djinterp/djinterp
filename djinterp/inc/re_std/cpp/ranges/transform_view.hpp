@@ -399,13 +399,13 @@ public:
     }
 
     // begin / end
-    RE_STD_CONSTEXPR iterator
+    RE_STD_CONSTEXPR_CPP14 iterator
     begin()
     {
         return iterator(this, re_std::begin(m_base));
     }
 
-    RE_STD_CONSTEXPR sentinel
+    RE_STD_CONSTEXPR_CPP14 sentinel
     end()
     {
         return sentinel(re_std::end(m_base));
