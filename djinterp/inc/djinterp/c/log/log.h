@@ -452,7 +452,7 @@ struct dj_log_module
 #define D_INTERNAL_LOG_CODES_ROWS(m, table)                                    \
     table(D_INTERNAL_LOG_DEFINE_ROW,                                           \
           m)                                                                   \
-    static const struct dj_log_code* const d_internal_log_codes_##m[] =        \
+    static const struct dj_log_code* const dj_internal_log_codes_##m[] =       \
     {                                                                          \
         table(D_INTERNAL_LOG_POINTER_ROW,                                      \
               m)                                                               \
@@ -473,9 +473,9 @@ struct dj_log_module
                               table)                                           \
     const struct dj_log_module dj_log_module_##m =                             \
     {                                                                          \
-        (name), d_internal_log_codes_##m,                                      \
-        sizeof(d_internal_log_codes_##m) /                                     \
-            sizeof(d_internal_log_codes_##m[0]),                               \
+        (name), dj_internal_log_codes_##m,                                     \
+        sizeof(dj_internal_log_codes_##m) /                                    \
+            sizeof(dj_internal_log_codes_##m[0]),                              \
         NULL, 0u                                                               \
     };
 
@@ -487,18 +487,19 @@ struct dj_log_module
 #define D_LOG_CODES_DEFINE_NAMED(m, name, table, names)                        \
     D_INTERNAL_LOG_CODES_ROWS(m,                                               \
                               table)                                           \
-    static const struct dj_log_fact_name d_internal_log_names_##m[] =          \
+    static const struct dj_log_fact_name dj_internal_log_names_##m[] =         \
     {                                                                          \
         names(D_INTERNAL_LOG_NAME_ROW,                                         \
               m)                                                               \
     };                                                                         \
     const struct dj_log_module dj_log_module_##m =                             \
     {                                                                          \
-        (name), d_internal_log_codes_##m,                                      \
-        sizeof(d_internal_log_codes_##m) /                                     \
-            sizeof(d_internal_log_codes_##m[0]),                               \
-        d_internal_log_names_##m,                                              \
-        sizeof(d_internal_log_names_##m) / sizeof(d_internal_log_names_##m[0]) \
+        (name), dj_internal_log_codes_##m,                                     \
+        sizeof(dj_internal_log_codes_##m) /                                    \
+            sizeof(dj_internal_log_codes_##m[0]),                              \
+        dj_internal_log_names_##m,                                             \
+        sizeof(dj_internal_log_names_##m) /                                    \
+            sizeof(dj_internal_log_names_##m[0])                               \
     };
 
 // 2.5    Finding codes

@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.09
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -545,7 +545,7 @@ d_internal_log_text_record(
     return 0;
 }
 
-static const struct dj_log_writer TEXT_WRITER =
+static const struct dj_log_writer dj_internal_log_text_writer =
 {
     NULL, d_internal_log_text_record, NULL, NULL
 };
@@ -560,7 +560,7 @@ const struct dj_log_writer*
 d_log_writer_text(void)
 {
 #if (D_CFG_LOG_FORMATS & 0x1)
-    return &TEXT_WRITER;
+    return &dj_internal_log_text_writer;
 #else
     return NULL;
 #endif
@@ -666,7 +666,7 @@ d_internal_log_dotted_enter(
     return 0;
 }
 
-static const struct dj_desc_machine DOTTED =
+static const struct dj_desc_machine dj_internal_log_dotted_machine =
 {
     NULL, d_internal_log_dotted_fact, d_internal_log_dotted_enter, NULL,
     NULL, NULL
@@ -726,7 +726,7 @@ d_internal_log_json_attributes(
     {
         dotted.json = &json;
         (void)d_desc_replay(_entry->facts,
-                            &DOTTED,
+                            &dj_internal_log_dotted_machine,
                             &dotted);
     }
     else
@@ -906,7 +906,7 @@ d_internal_log_json_record(
     return 0;
 }
 
-static const struct dj_log_writer JSON_WRITER =
+static const struct dj_log_writer dj_internal_log_json_writer =
 {
     NULL, d_internal_log_json_record, NULL, NULL
 };
@@ -922,7 +922,7 @@ const struct dj_log_writer*
 d_log_writer_json(void)
 {
 #if (D_CFG_LOG_FORMATS & 0x2)
-    return &JSON_WRITER;
+    return &dj_internal_log_json_writer;
 #else
     return NULL;
 #endif
@@ -1218,7 +1218,7 @@ d_internal_log_otlp_leave(
     return 0;
 }
 
-static const struct dj_desc_machine OTLP_ATTRIBUTES =
+static const struct dj_desc_machine dj_internal_log_otlp_attributes =
 {
     NULL, d_internal_log_otlp_fact, d_internal_log_otlp_enter,
     d_internal_log_otlp_leave, NULL, NULL
@@ -1393,7 +1393,7 @@ d_internal_log_otlp_attributes(
                              "module",
                              _entry->code->module->name);
     (void)d_desc_replay(_entry->facts,
-                        &OTLP_ATTRIBUTES,
+                        &dj_internal_log_otlp_attributes,
                         &list);
     (void)d_ostream_write_char(_os,
                                ']');
@@ -1512,7 +1512,7 @@ d_internal_log_otlp_record(
     return 0;
 }
 
-static const struct dj_log_writer OTLP_WRITER =
+static const struct dj_log_writer dj_internal_log_otlp_writer =
 {
     NULL, d_internal_log_otlp_record, NULL, NULL
 };
@@ -1527,7 +1527,7 @@ const struct dj_log_writer*
 d_log_writer_otlp(void)
 {
 #if (D_CFG_LOG_FORMATS & 0x4)
-    return &OTLP_WRITER;
+    return &dj_internal_log_otlp_writer;
 #else
     return NULL;
 #endif
