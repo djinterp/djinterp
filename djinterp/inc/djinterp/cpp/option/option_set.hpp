@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/option/option_set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -566,15 +566,21 @@ public:
         D_STATIC_ASSERT(contains<Key>(),
                         "option_set::get: Key is not one of this set's keys.");
         D_STATIC_ASSERT(
-            (!std::is_same<std::tuple_element_t<slot_of<Key>,
-            values_type>,
-            unit>::value),
+            (!std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
+                           unit>::value),
             "option_set::get: Key carries no runtime value (a unary flag or a "
             "compile-time val_t<> option); query it with contains<Key>().");
 
         return std::get<slot_of<Key> >(m_values);
     }
 
+    /**
+     * @brief A const reference to the field bound to Key, at its exact declared
+     *        type. Rejected for a unit slot (a unary or compile-time-only
+     *        option).
+     *
+     * @return the slot's value.
+     */
     template<auto Key>
     D_NODISCARD
     D_CONSTEXPR
@@ -583,9 +589,8 @@ public:
         D_STATIC_ASSERT(contains<Key>(),
                         "option_set::get: Key is not one of this set's keys.");
         D_STATIC_ASSERT(
-            (!std::is_same<std::tuple_element_t<slot_of<Key>,
-            values_type>,
-            unit>::value),
+            (!std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
+                           unit>::value),
             "option_set::get: Key carries no runtime value (a unary flag or a "
             "compile-time val_t<> option); query it with contains<Key>().");
 
@@ -608,9 +613,8 @@ public:
         D_STATIC_ASSERT(contains<Key>(),
                         "option_set::set: Key is not one of this set's keys.");
         D_STATIC_ASSERT(
-            (!std::is_same<std::tuple_element_t<slot_of<Key>,
-            values_type>,
-            unit>::value),
+            (!std::is_same<std::tuple_element_t<slot_of<Key>, values_type>,
+                           unit>::value),
             "option_set::set: Key carries no runtime value.");
 
         std::get<slot_of<Key> >(m_values) = _value;

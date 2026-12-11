@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/option/option_conformance.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 // std
@@ -490,7 +490,7 @@ d_internal_option_conformance_precedence(void)
     struct dj_internal_option_fixture o3 = { 0 };
     struct dj_internal_option_fixture sc = { 0 };
     struct dj_option_policy replace = d_option_policy_replace();
-    int32_t                v       = 0;
+    int32_t                 v       = 0;
 
     fx_counterexample(&o1,
                       &o2,
@@ -712,8 +712,8 @@ d_internal_option_conformance_carriers(void)
     printf("\nCarriers\n");
 
     {
-        struct dj_option_carrier absent = D_OPTION_CARRIER_ABSENT;
-        int32_t                 datum  = 5;
+        struct dj_option_carrier absent  = D_OPTION_CARRIER_ABSENT;
+        int32_t                  datum   = 5;
         struct dj_option_carrier present = { 0 };
 
         present.data      = &datum;

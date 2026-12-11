@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/optionator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.18
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -234,6 +234,12 @@ NS_INTERNAL
     public:
         using tag_type = Tag;
 
+        /**
+         * @brief Holds a stage's arguments until the option_set it is
+         *        configured against is known.
+         *
+         * @param[in] _args  the stage's arguments, moved in.
+         */
         explicit
         D_CONSTEXPR
         DPendingStage(
@@ -256,6 +262,12 @@ NS_INTERNAL
         }
 
     private:
+        /**
+         * @brief Configures the stage against Options from the held arguments,
+         *        unpacked by I.
+         *
+         * @return the materialized stage: a producer<> or a transducer.
+         */
         template<typename       Options,
                  std::size_t... I>
         D_CONSTEXPR
@@ -312,6 +324,11 @@ NS_INTERNAL
     class DIntoTerminal
     {
     public:
+        /**
+         * @brief Holds the sink a drain writes into.
+         *
+         * @param[in] _sink  the sink, moved in.
+         */
         explicit
         DIntoTerminal(
             Sink _sink
@@ -319,8 +336,25 @@ NS_INTERNAL
             : m_sink(std::move(_sink))
         {}
 
-        const Sink& sink() const D_NOEXCEPT { return m_sink; }
-        Sink&       sink()       D_NOEXCEPT { return m_sink; }
+        /**
+         * @brief The sink, read-only.
+         *
+         * @return the sink.
+         */
+        const Sink& sink() const D_NOEXCEPT
+        {
+            return m_sink;
+        }
+
+        /**
+         * @brief The sink.
+         *
+         * @return the sink.
+         */
+        Sink& sink() D_NOEXCEPT
+        {
+            return m_sink;
+        }
 
     private:
         Sink m_sink;
@@ -355,6 +389,12 @@ NS_INTERNAL
     public:
         using tag_type = Tag;
 
+        /**
+         * @brief Holds a terminal's arguments until the option_set it is
+         *        configured against is known.
+         *
+         * @param[in] _args  the terminal's arguments, moved in.
+         */
         explicit
         D_CONSTEXPR
         DPendingTerminal(
@@ -377,6 +417,12 @@ NS_INTERNAL
         }
 
     private:
+        /**
+         * @brief Configures the terminal against Options from the held
+         *        arguments, unpacked by I.
+         *
+         * @return the materialized terminal's consumer.
+         */
         template<typename       Options,
                  std::size_t... I>
         D_CONSTEXPR
@@ -471,6 +517,12 @@ NS_INTERNAL
     // no trivial pass survives into the composed chain.
     struct identity_xform : DTransducerBase<identity_xform>
     {
+        /**
+         * @brief The identity transform: the downstream reducer, unchanged.
+         *
+         * @param[in] _downstream  the reducer.
+         * @return _downstream.
+         */
         template<typename Reducer>
         D_CONSTEXPR
         Reducer operator()(
@@ -614,13 +666,20 @@ NS_INTERNAL
     class DOptionChain
     {
     public:
-        using options_t     = Set;
+        using options_t  = Set;
         using producer_t = Producer;
         using xform_t    = Xform;
 
+        /**
+         * @brief Constructs a chain from a producer and the transform composed
+         *        so far.
+         *
+         * @param[in] _producer  the producer, moved in.
+         * @param[in] _xform     the transform, moved in.
+         */
         DOptionChain(
             Producer _producer,
-            Xform     _xform
+            Xform    _xform
         )
             : m_producer(std::move(_producer)),
               m_xform(std::move(_xform))
@@ -710,12 +769,29 @@ NS_INTERNAL
             return result;
         }
 
-        const Producer& source()     const D_NOEXCEPT { return m_producer; }
-        const Xform&    transducer() const D_NOEXCEPT { return m_xform; }
+        /**
+         * @brief The chain's producer.
+         *
+         * @return the producer.
+         */
+        const Producer& source() const D_NOEXCEPT
+        {
+            return m_producer;
+        }
+
+        /**
+         * @brief The chain's composed transform.
+         *
+         * @return the transform.
+         */
+        const Xform& transducer() const D_NOEXCEPT
+        {
+            return m_xform;
+        }
 
     private:
         Producer m_producer;
-        Xform     m_xform;
+        Xform    m_xform;
     };
 
 NS_END  // internal
@@ -883,6 +959,7 @@ operator|(
  * @brief Run the assembled pipeline, draining survivors into a std::vector.
  *
  * @param[in] _chain  the chain.
+ * @return the survivors, in order.
  */
 template<typename Set,
          typename Producer,

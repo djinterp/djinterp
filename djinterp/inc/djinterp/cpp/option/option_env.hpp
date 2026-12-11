@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -215,6 +215,13 @@ public:
     //   The value in force, through the chain; a variable that is not one
     // reads as false, 0, 0.0 or null.
 
+    /**
+     * @brief The value in force as a bool: a BOOL's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; false for a variable that does not exist.
+     */
     D_NODISCARD
     bool boolean(
         uint32_t _var,
@@ -226,6 +233,13 @@ public:
                                  _var);
     }
 
+    /**
+     * @brief The value in force as an integer: an INT's, a CHOICE's or FLAGS's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; 0 for a variable that does not exist.
+     */
     D_NODISCARD
     int64_t integer(
         uint32_t _var,
@@ -237,6 +251,13 @@ public:
                                 _var);
     }
 
+    /**
+     * @brief The value in force as a real: a REAL's.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the value; 0 for a variable that does not exist.
+     */
     D_NODISCARD
     double real(
         uint32_t _var,
@@ -248,6 +269,15 @@ public:
                                  _var);
     }
 
+    /**
+     * @brief The value in force as text: a TEXT's, a CHOICE's name, or an INT's
+     *        name where its value has one.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the text, borrowed until a binding changes; null for a variable
+     *         that does not exist or a value with no text.
+     */
     D_NODISCARD
     const char* text(
         uint32_t _var,
@@ -324,8 +354,14 @@ public:
                        true);
     }
 
-    // where the value in force came from: enum dj_option_env_source, DEFAULT
-    // for one unbound, -1 for a variable that is not one
+    /**
+     * @brief Where the value in force came from.
+     *
+     * @param[in] _var    the variable's id.
+     * @param[in] _scope  the scope; D_OPTION_ENV_GLOBAL by default.
+     * @return the source, enum dj_option_env_source; DEFAULT for one unbound;
+     *         -1 for a variable that does not exist.
+     */
     D_NODISCARD
     int32_t source(
         uint32_t _var,
@@ -535,14 +571,25 @@ public:
 
     // 1.2.6
     // State
-    // the last binding's option status; the generation in force, which moves
-    // with every change of the chain
+    //   What the last binding did, and the chain's generation.
+
+    /**
+     * @brief The last binding's option status.
+     *
+     * @return the status, an option status code.
+     */
     D_NODISCARD
     int32_t status() const
     {
         return m_status;
     }
 
+    /**
+     * @brief The generation in force, which moves with every change of the
+     *        chain.
+     *
+     * @return the generation.
+     */
     D_NODISCARD
     uint32_t generation() const
     {
@@ -790,7 +837,9 @@ public:
                                           _name));
     }
 
-    // every binding of this frame removed
+    /**
+     * @brief Removes every binding of this frame.
+     */
     void clear()
     {
         d_option_env_clear(&m_frame);
@@ -955,13 +1004,22 @@ public:
         }
     }
 
-    // whether the override holds; the option status of making it
+    /**
+     * @brief Whether the override holds.
+     *
+     * @return true when it does.
+     */
     D_NODISCARD
     bool ok() const
     {
         return (m_var != D_OPTION_ENV_NONE);
     }
 
+    /**
+     * @brief The option status of making the override.
+     *
+     * @return the status, an option status code.
+     */
     D_NODISCARD
     int32_t status() const
     {

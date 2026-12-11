@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/option/option_diff_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_diff_common.h"  // corresponding header
 // std
@@ -302,7 +302,7 @@ d_internal_option_diff_walk(
     {
         const struct dj_option* const base_option = &_base->options[i];
         const struct dj_option*       delta_option = NULL;
-        int32_t                      verdict      = D_OPTION_DIFF_REMOVED;
+        int32_t                       verdict      = D_OPTION_DIFF_REMOVED;
 
         if (d_option_set_find(_delta,
                               base_option->key,

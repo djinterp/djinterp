@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/option/option_record.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -150,9 +150,15 @@ struct option_record
                                         : &found->second;
     }
 
-    // as_bool / as_long / as_double / as_string
-    //   function: the value under _key as that type, or _fallback when the
-    // key is absent or holds another type.
+    /**
+     * @brief The value under _key as a bool, or _fallback when the key is
+     *        absent or holds another type.
+     *
+     * @param[in] _key       the key.
+     * @param[in] _fallback  what to return where the key is absent or holds
+     *                       another type.
+     * @return the value, or _fallback.
+     */
     D_NODISCARD
     bool as_bool(
         const std::string& _key,
@@ -162,6 +168,15 @@ struct option_record
         return read<bool>(_key, _fallback);
     }
 
+    /**
+     * @brief The value under _key as a long, or _fallback when the key is
+     *        absent or holds another type.
+     *
+     * @param[in] _key       the key.
+     * @param[in] _fallback  what to return where the key is absent or holds
+     *                       another type.
+     * @return the value, or _fallback.
+     */
     D_NODISCARD
     long as_long(
         const std::string& _key,
@@ -171,6 +186,15 @@ struct option_record
         return read<long>(_key, _fallback);
     }
 
+    /**
+     * @brief The value under _key as a double, or _fallback when the key is
+     *        absent or holds another type.
+     *
+     * @param[in] _key       the key.
+     * @param[in] _fallback  what to return where the key is absent or holds
+     *                       another type.
+     * @return the value, or _fallback.
+     */
     D_NODISCARD
     double as_double(
         const std::string& _key,
@@ -180,6 +204,15 @@ struct option_record
         return read<double>(_key, _fallback);
     }
 
+    /**
+     * @brief The value under _key as a string, or _fallback when the key is
+     *        absent or holds another type.
+     *
+     * @param[in] _key       the key.
+     * @param[in] _fallback  what to return where the key is absent or holds
+     *                       another type.
+     * @return a copy of the value, or of _fallback.
+     */
     D_NODISCARD
     std::string as_string(
         const std::string& _key,
@@ -189,14 +222,22 @@ struct option_record
         return read<std::string>(_key, _fallback);
     }
 
-    // size / empty
-    //   function: how many keys the record holds.
+    /**
+     * @brief How many keys the record holds.
+     *
+     * @return the count.
+     */
     D_NODISCARD
     std::size_t size() const
     {
         return entries.size();
     }
 
+    /**
+     * @brief Whether the record holds no key.
+     *
+     * @return true when it holds none.
+     */
     D_NODISCARD
     bool empty() const
     {
@@ -248,6 +289,12 @@ private:
         return option_value(_value);
     }
 
+    /**
+     * @brief A text as an option_value: a string, null being the empty string.
+     *
+     * @param[in] _value  the text, or null.
+     * @return the value as an option_value.
+     */
     static
     option_value to_value(
         const char* _value
@@ -256,6 +303,12 @@ private:
         return option_value(std::string(_value ? _value : ""));
     }
 
+    /**
+     * @brief A string as an option_value, copied.
+     *
+     * @param[in] _value  the string.
+     * @return the value as an option_value.
+     */
     static
     option_value to_value(
         const std::string& _value
@@ -264,6 +317,12 @@ private:
         return option_value(_value);
     }
 
+    /**
+     * @brief A string as an option_value, moved in.
+     *
+     * @param[in] _value  the string, moved from.
+     * @return the value as an option_value.
+     */
     static
     option_value to_value(
         std::string&& _value
@@ -272,6 +331,12 @@ private:
         return option_value(std::move(_value));
     }
 
+    /**
+     * @brief An option_value as itself.
+     *
+     * @param[in] _value  the value.
+     * @return a copy of _value.
+     */
     static
     option_value to_value(
         const option_value& _value
@@ -280,6 +345,13 @@ private:
         return _value;
     }
 
+    /**
+     * @brief A number as an option_value: an integer as a long, a
+     *        floating-point number as a double.
+     *
+     * @param[in] _value  the number.
+     * @return the value as an option_value.
+     */
     template<typename Number>
     static
     option_value to_value(

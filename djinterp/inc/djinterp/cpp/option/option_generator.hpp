@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/option/option_generator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -131,6 +131,11 @@ NS_INTERNAL
         using option_t =
             option<Key, field<std::remove_cvref_t<decltype(Value)> > >;
 
+        /**
+         * @brief The slot's seed: the spec's value.
+         *
+         * @return Value.
+         */
         static
         D_CONSTEXPR
         auto initial()
@@ -148,6 +153,11 @@ NS_INTERNAL
     {
         using option_t = DUnaryOption<Key>;
 
+        /**
+         * @brief The slot's seed: unit, the key being presence-only.
+         *
+         * @return unit{}.
+         */
         static
         D_CONSTEXPR
         unit initial()
@@ -265,6 +275,11 @@ NS_INTERNAL
     {
         using type = option_set<typename Specs::option_t...>;
 
+        /**
+         * @brief Builds the option_set, each slot seeded by its spec.
+         *
+         * @return the set.
+         */
         static
         D_CONSTEXPR
         type make()
@@ -305,6 +320,11 @@ struct DOptionGenerator
     // field<T>>..., DUnaryOption<unary_key>... >.
     using type = typename internal::emit_set<specs>::type;
 
+    /**
+     * @brief Builds the populated option_set the stream describes.
+     *
+     * @return the set.
+     */
     static
     D_CONSTEXPR
     type make()

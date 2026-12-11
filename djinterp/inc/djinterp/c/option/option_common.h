@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.08
 *******************************************************************************/
 
 /*
@@ -317,12 +317,12 @@ d_option_result_status(
 // comment is not.
 struct dj_option
 {
-    uint64_t      key;           // the key's value, or its interned id
-    uint32_t      value_offset;  // byte offset of the slot in the value block
-    uint32_t      value_size;    // byte width of the slot; 0 when unary
+    uint64_t       key;           // the key's value, or its interned id
+    uint32_t       value_offset;  // byte offset of the slot in the value block
+    uint32_t       value_size;    // byte width of the slot; 0 when unary
     dj_type_info16 key_type;      // the key's declared type
     dj_type_info16 value_type;    // the value's declared type
-    uint32_t      flags;         // D_OPTION_FLAG_*
+    uint32_t       flags;         // D_OPTION_FLAG_*
 };
 
 // D_OPTION_INIT
