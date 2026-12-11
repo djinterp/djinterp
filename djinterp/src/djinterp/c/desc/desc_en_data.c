@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_en_data.c
+* djinterp [desc]                                                 desc_en_data.c
 *
 *   desc's English, whole: its profile, its feature layout, its forms and the
 * rules that make them, the tables its functions read, its messages, and its

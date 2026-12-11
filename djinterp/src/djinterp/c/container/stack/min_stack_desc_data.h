@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                  min_stack_desc_data.h
+* djinterp [container]                                     min_stack_desc_data.h
 *
 *   min_stack's pack in each language desc has, and the names of its sentences:
 * the tables min_stack_desc.c reads.

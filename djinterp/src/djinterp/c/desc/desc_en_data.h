@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                              desc_en_data.h
+* djinterp [desc]                                                 desc_en_data.h
 *
 *   the tables desc's English functions read (desc_en.c), as desc_en_data.c
 * defines them: each a list of words, NULL-ended.

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                           desc_specs_data.h
+* djinterp [desc]                                              desc_specs_data.h
 *
 *   The ABNF specs a session holds a pack to (desc_pack.h): the pack's own and
 * its parts', each as the lines of its text, which desc_pack.c makes a reader of

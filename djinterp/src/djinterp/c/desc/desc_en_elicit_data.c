@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                       desc_en_elicit_data.c
+* djinterp [desc]                                          desc_en_elicit_data.c
 *
 *   The word form's questions in English (desc_elicit.h): elicit.def's lines,
 * which d_desc_elicit_new reads.

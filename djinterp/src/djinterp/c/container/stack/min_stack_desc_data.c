@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][container]                                  min_stack_desc_data.c
+* djinterp [container]                                     min_stack_desc_data.c
 *
 *   min_stack's pack in each language desc has, its parts in it, and its
 * sentences' keys.

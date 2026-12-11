@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                               desc_layout.h
+* djinterp [desc]                                                  desc_layout.h
 *
 *   desc's feature layout: where each grammatical dimension sits in a word's
 * features, and each language's word. A dimension sits at one place, coded one

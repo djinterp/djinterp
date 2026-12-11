@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                       desc_en_grammar.hpp
+* djinterp [desc]                                            desc_en_grammar.hpp
 *
 *   English's core constructions (core.gram) as handles: each a construction's
 * name and category, typed by its language, so that naming one that is not

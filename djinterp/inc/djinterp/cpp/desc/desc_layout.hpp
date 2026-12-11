@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][desc]                                           desc_layout.hpp
+* djinterp [desc]                                                desc_layout.hpp
 *
 *   desc's feature layout as types: a tag for each built language, a type for
 * each dimension with its values, and the traits that say which dimensions and

@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [cpp][container]                           min_stack_desc_grammar.hpp
+* djinterp [container]                                min_stack_desc_grammar.hpp
 *
 *   min_stack's English constructions (container.stack.gram) as handles: each a
 * construction's name and category, typed by its language, so that naming one

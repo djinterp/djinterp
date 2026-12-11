@@ -1,5 +1,5 @@
 /*******************************************************************************
-* djinterp [c][desc]                                           desc_specs_data.c
+* djinterp [desc]                                              desc_specs_data.c
 *
 *   The ABNF specs a session holds a pack to, as lines.
 *

@@ -59,9 +59,10 @@ TABLE OF CONTENTS
 #define D_INTERNAL_DESC_GEN_WIDTH 78u
 
 /**
- * @brief A made file's tag in its banner, "[c][desc]", from its path: its
- *        language by its extension or its folder, and its first folder past
- *        djinterp/ and c/ or cpp/.
+ * @brief A made file's tag in its banner, from its path, as check_style.py
+ *        derives it (decision 102, ruled 2026.12.11): its first folder past
+ *        djinterp/ and c/ or cpp/, "[desc]"; "[core]" for a file directly
+ *        in the language's folder.
  *
  * @param[in,out] _gen   the run's memory.
  * @param[in]     _path  the file's path under the root.
@@ -79,13 +80,6 @@ d_internal_desc_gen_tag(
                                             '/');
     const char*             at    = strchr(_path,
                                            '/');
-    const size_t            size  = strlen(_path);
-    const char*             lang  = ( (size > 2u) &&
-                                      ( (strcmp(_path + size - 2u,
-                                                ".h") == 0) ||
-                                        (strcmp(_path + size - 2u,
-                                                ".c") == 0) ) ) ? "c"
-                                                                : "cpp";
     size_t                  first = 0u;
 
     // past the top folder: djinterp/, then c/ or cpp/
@@ -107,8 +101,7 @@ d_internal_desc_gen_tag(
                     "cpp/",
                     4u) == 0) ) )
     {
-        lang = (at[1] == '/') ? "c" : "cpp";
-        at  += (at[1] == '/') ? 2 : 4;
+        at += (at[1] == '/') ? 2 : 4;
     }
 
     first = (at < last) ? (size_t)(strchr(at,
@@ -117,8 +110,7 @@ d_internal_desc_gen_tag(
 
     return (d_desc_gen_format(_gen,
                               &tag,
-                              (at < last) ? "[%s][%.*s]" : "[%s]",
-                              lang,
+                              (at < last) ? "[%.*s]" : "[core]",
                               (int)first,
                               at) == 0) ? tag.data : NULL;
 }
