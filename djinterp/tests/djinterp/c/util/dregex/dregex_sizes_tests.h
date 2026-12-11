@@ -17,11 +17,9 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-/*
-d_tests_dregex_sizes
-  section: every test of the suite, under its module.
-*/
-void d_tests_dregex_sizes(
+// the suite's section: every test, under its module
+void
+d_tests_dregex_sizes(
     struct dj_test_suite* _suite
 );
 

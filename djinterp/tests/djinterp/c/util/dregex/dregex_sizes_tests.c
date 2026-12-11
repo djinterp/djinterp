@@ -35,17 +35,18 @@ static struct dj_test_suite* g_suite = NULL;
 #define D_TESTS_DREGEX_SIZES_CHECK(_passed, _what)                            \
     (void)d_test_suite_check(g_suite, (_passed), (_what), __FILE__, __LINE__)
 
-/*
-d_tests_node_pool
-  The parse tree's pool, full at a capacity whose double wraps, and at one
-whose double fits but whose bytes wrap:
-  - d_internal_node_new returns -1 and latches D_REGEX_ERR_MEMORY
-  - the pool is not reallocated, so its pointer and counts are as they were
-*/
+/**
+ * @brief The parse tree's pool, full at a capacity whose double wraps, and at
+ *        one whose double fits but whose bytes wrap: - d_internal_node_new
+ *        returns -1 and latches D_REGEX_ERR_MEMORY - the pool is not
+ *        reallocated, so its pointer and counts are as they were
+ */
 static
-void d_tests_node_pool(void)
+void
+d_tests_node_pool(void)
 {
-    (void)d_test_suite_test(g_suite, "the node pool");
+    (void)d_test_suite_test(g_suite,
+                            "the node pool");
 
     const size_t capacities[2] =
     {
@@ -53,11 +54,14 @@ void d_tests_node_pool(void)
         ((SIZE_MAX / sizeof(struct dj_internal_node)) / 2u) + 1u
     };
 
+    // a size whose bytes wrap, and one whose double does
     for (size_t i = 0u; i < 2u; ++i)
     {
-        struct dj_internal_parser parser;
+        struct dj_internal_parser parser = {0};
 
-        memset(&parser, 0, sizeof(parser));
+        memset(&parser,
+               0,
+               sizeof(parser));
         parser.node_count    = capacities[i];
         parser.node_capacity = capacities[i];
         parser.status        = D_REGEX_OK;
@@ -77,17 +81,17 @@ void d_tests_node_pool(void)
     return;
 }
 
-/*
-d_tests_class_pool
-  The bracket-expression pool, 32 bytes a class, full at a capacity whose
-double wraps and at one whose bytes wrap:
-  - d_internal_class_new returns -1 and latches D_REGEX_ERR_MEMORY
-  - the pool is untouched
-*/
+/**
+ * @brief The bracket-expression pool, 32 bytes a class, full at a capacity
+ *        whose double wraps and at one whose bytes wrap: - d_internal_class_new
+ *        returns -1 and latches D_REGEX_ERR_MEMORY - the pool is untouched
+ */
 static
-void d_tests_class_pool(void)
+void
+d_tests_class_pool(void)
 {
-    (void)d_test_suite_test(g_suite, "the class pool");
+    (void)d_test_suite_test(g_suite,
+                            "the class pool");
 
     const size_t capacities[2] =
     {
@@ -95,11 +99,14 @@ void d_tests_class_pool(void)
         ((SIZE_MAX / 32u) / 2u) + 1u
     };
 
+    // likewise for the class pool
     for (size_t i = 0u; i < 2u; ++i)
     {
-        struct dj_internal_parser parser;
+        struct dj_internal_parser parser = {0};
 
-        memset(&parser, 0, sizeof(parser));
+        memset(&parser,
+               0,
+               sizeof(parser));
         parser.class_count    = capacities[i];
         parser.class_capacity = capacities[i];
         parser.status         = D_REGEX_OK;
@@ -117,17 +124,17 @@ void d_tests_class_pool(void)
     return;
 }
 
-/*
-d_tests_program
-  The instruction buffer, full at a capacity whose double wraps and at one
-whose bytes wrap:
-  - d_internal_emit returns -1 and latches D_REGEX_ERR_MEMORY
-  - the buffer is untouched
-*/
+/**
+ * @brief The instruction buffer, full at a capacity whose double wraps and at
+ *        one whose bytes wrap: - d_internal_emit returns -1 and latches
+ *        D_REGEX_ERR_MEMORY - the buffer is untouched
+ */
 static
-void d_tests_program(void)
+void
+d_tests_program(void)
 {
-    (void)d_test_suite_test(g_suite, "the program");
+    (void)d_test_suite_test(g_suite,
+                            "the program");
 
     const size_t capacities[2] =
     {
@@ -135,11 +142,14 @@ void d_tests_program(void)
         ((SIZE_MAX / sizeof(struct dj_internal_inst)) / 2u) + 1u
     };
 
+    // and the program
     for (size_t i = 0u; i < 2u; ++i)
     {
-        struct dj_internal_emitter emitter;
+        struct dj_internal_emitter emitter = {0};
 
-        memset(&emitter, 0, sizeof(emitter));
+        memset(&emitter,
+               0,
+               sizeof(emitter));
         emitter.count    = capacities[i];
         emitter.capacity = capacities[i];
         emitter.status   = D_REGEX_OK;
@@ -158,18 +168,19 @@ void d_tests_program(void)
     return;
 }
 
-/*
-d_tests_scratch
-  A compiled pattern's scratch buffers, for a program too long to size:
-  - a slot count whose start offsets' bytes wrap allocates nothing and fails
-  - so does one whose program counters' bytes wrap too; the closure stack's
-    2n + 8 entries cannot wrap first, as each entry is wider than two bytes
-  - a small program still gets all six buffers
-*/
+/**
+ * @brief A compiled pattern's scratch buffers, for a program too long to size:
+ *        - a slot count whose start offsets' bytes wrap allocates nothing and
+ *        fails - so does one whose program counters' bytes wrap too; the
+ *        closure stack's 2n + 8 entries cannot wrap first, as each entry is
+ *        wider than two bytes - a small program still gets all six buffers
+ */
 static
-void d_tests_scratch(void)
+void
+d_tests_scratch(void)
 {
-    (void)d_test_suite_test(g_suite, "the scratch buffers");
+    (void)d_test_suite_test(g_suite,
+                            "the scratch buffers");
 
     const size_t slots[2] =
     {
@@ -179,9 +190,11 @@ void d_tests_scratch(void)
 
     for (size_t i = 0u; i < 2u; ++i)
     {
-        struct dj_regex regex;
+        struct dj_regex regex = {0};
 
-        memset(&regex, 0, sizeof(regex));
+        memset(&regex,
+               0,
+               sizeof(regex));
 
         const bool made = d_internal_scratch_new(&regex,
                                                  slots[i]);
@@ -198,9 +211,11 @@ void d_tests_scratch(void)
                                         : "scratch: every list's bytes wrap");
     }
 
-    struct dj_regex small;
+    struct dj_regex small = {0};
 
-    memset(&small, 0, sizeof(small));
+    memset(&small,
+           0,
+           sizeof(small));
 
     const bool made = d_internal_scratch_new(&small,
                                              4u);
@@ -217,20 +232,19 @@ void d_tests_scratch(void)
     return;
 }
 
-/*
-d_tests_capture_state
-  The capturing pass's buffers, for a pattern or window too large to size:
-  - group count + 1 wraps
-  - program length + window wraps
-  - (program + window + 8) * 8 entries wraps
-  - the stacks' bytes wrap, though their entry count fits
-  - in each, nothing is allocated and the state stays zero
-  - a small pattern still gets all four buffers
-*/
+/**
+ * @brief The capturing pass's buffers, for a pattern or window too large to
+ *        size: - group count + 1 wraps - program length + window wraps -
+ *        (program + window + 8) * 8 entries wraps - the stacks' bytes wrap,
+ *        though their entry count fits - in each, nothing is allocated and the
+ *        state stays zero - a small pattern still gets all four buffers
+ */
 static
-void d_tests_capture_state(void)
+void
+d_tests_capture_state(void)
 {
-    (void)d_test_suite_test(g_suite, "the capture state");
+    (void)d_test_suite_test(g_suite,
+                            "the capture state");
 
     struct
     {
@@ -250,13 +264,18 @@ void d_tests_capture_state(void)
           "capture: the stacks' bytes wrap" }
     };
 
+    // each way the capture state's size can wrap
     for (size_t i = 0u; i < 4u; ++i)
     {
-        struct dj_regex                  regex;
-        struct dj_internal_capture_state state;
+        struct dj_regex                  regex = {0};
+        struct dj_internal_capture_state state = {0};
 
-        memset(&regex, 0, sizeof(regex));
-        memset(&state, 0, sizeof(state));
+        memset(&regex,
+               0,
+               sizeof(regex));
+        memset(&state,
+               0,
+               sizeof(state));
         regex.group_count   = cases[i].groups;
         regex.program_count = cases[i].program;
 
@@ -274,11 +293,15 @@ void d_tests_capture_state(void)
                                     cases[i].what);
     }
 
-    struct dj_regex                  small;
-    struct dj_internal_capture_state state;
+    struct dj_regex                  small = {0};
+    struct dj_internal_capture_state state = {0};
 
-    memset(&small, 0, sizeof(small));
-    memset(&state, 0, sizeof(state));
+    memset(&small,
+           0,
+           sizeof(small));
+    memset(&state,
+           0,
+           sizeof(state));
     small.group_count   = 2u;
     small.loop_count    = 1u;
     small.program_count = 12u;
@@ -301,18 +324,27 @@ void d_tests_capture_state(void)
 
 /*
 d_tests_dregex_sizes
-  The suite's section: each group, in order.
+  The suite's section: each group, in order, under the module dregex_sizes.
+  Tests the following:
+  - the node pool's size
+  - the class pool's size
+  - the program's size
+  - the scratch space's size
+  - the capture state's size
 */
-void d_tests_dregex_sizes(
+void
+d_tests_dregex_sizes(
     struct dj_test_suite* _suite
 )
 {
     g_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "dregex_sizes");
+    (void)d_test_suite_module(_suite,
+                              "dregex_sizes");
     (void)d_test_suite_describe(_suite,
                                 "c/util/dregex: sizes that would wrap");
-    (void)d_test_suite_block(_suite, "dregex");
+    (void)d_test_suite_block(_suite,
+                             "dregex");
 
     d_tests_node_pool();
     d_tests_class_pool();

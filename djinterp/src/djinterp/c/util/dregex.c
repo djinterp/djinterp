@@ -71,9 +71,9 @@ enum dj_internal_op
 struct dj_internal_inst
 {
     enum dj_internal_op op;
-    int                value;
-    int                x;
-    int                y;
+    int                 value;
+    int                 x;
+    int                 y;
 };
 
 // 1.2    Pattern tree
@@ -98,18 +98,18 @@ enum dj_internal_node_kind
 };
 
 // 1.2.2
-// d_internal_node
+// dj_internal_node
 //   struct: one parse-tree node.  Children are indices into the node pool
 //   rather than pointers, so the whole tree is freed in one call and survives
 //   reallocation of the pool.
 struct dj_internal_node
 {
     enum dj_internal_node_kind kind;
-    int                       value;  // byte, class index, or group number
-    int                       left;
-    int                       right;
-    int                       min;
-    int                       max;    // negative denotes unbounded
+    int                        value;  // byte, class index, or group number
+    int                        left;
+    int                        right;
+    int                        min;
+    int                        max;    // negative denotes unbounded
 };
 
 // 1.3    Execution state
@@ -133,16 +133,16 @@ struct dj_internal_list
 struct dj_regex
 {
     struct dj_internal_inst* program;
-    size_t                  program_count;
-    unsigned char*          classes;      // class_count blocks of 32 bytes
-    size_t                  class_count;
-    size_t                  group_count;
-    size_t                  loop_count;
+    size_t                   program_count;
+    unsigned char*           classes;      // class_count blocks of 32 bytes
+    size_t                   class_count;
+    size_t                   group_count;
+    size_t                   loop_count;
     struct dj_internal_list  list_a;
     struct dj_internal_list  list_b;
-    unsigned*               seen;
-    unsigned                generation;
-    int*                    stack;
+    unsigned*                seen;
+    unsigned                 generation;
+    int*                     stack;
 };
 
 // 1.4    Parser state
@@ -153,16 +153,16 @@ struct dj_regex
 //   latches the first error, after which every production returns immediately.
 struct dj_internal_parser
 {
-    const char*             pattern;
-    size_t                  position;
-    size_t                  length;
+    const char*              pattern;
+    size_t                   position;
+    size_t                   length;
     struct dj_internal_node* nodes;
-    size_t                  node_count;
-    size_t                  node_capacity;
-    unsigned char*          classes;
-    size_t                  class_count;
-    size_t                  class_capacity;
-    int                     group_count;
+    size_t                   node_count;
+    size_t                   node_capacity;
+    unsigned char*           classes;
+    size_t                   class_count;
+    size_t                   class_capacity;
+    int                      group_count;
     enum dj_regex_status     status;
 };
 
@@ -172,9 +172,9 @@ struct dj_internal_parser
 struct dj_internal_emitter
 {
     struct dj_internal_inst* program;
-    size_t                  count;
-    size_t                  capacity;
-    int                     loop_count;
+    size_t                   count;
+    size_t                   capacity;
+    int                      loop_count;
     enum dj_regex_status     status;
 };
 
@@ -183,18 +183,15 @@ struct dj_internal_emitter
 // 2.  CHARACTER CLASSES
 //==============================================================================
 
-/*
-d_internal_class_set
-  Sets the bit for one byte in a 32-byte class bitmap.
-
-Parameter(s):
-  _bitmap: the bitmap to modify.
-  _byte:   the byte whose bit to set.
-Return:
-  none.
-*/
+/**
+ * @brief Sets the bit for one byte in a 32-byte class bitmap.
+ *
+ * @param[in,out] _bitmap  the bitmap to modify.
+ * @param[in]     _byte    the byte whose bit to set.
+ */
 static
-void d_internal_class_set(
+void
+d_internal_class_set(
     unsigned char* _bitmap,
     unsigned char  _byte
 )
@@ -204,20 +201,16 @@ void d_internal_class_set(
     return;
 }
 
-/*
-d_internal_class_test
-  Reports whether a byte is a member of a class bitmap.
-
-Parameter(s):
-  _bitmap: the bitmap to query.
-  _byte:   the byte to test.
-Return:
-  A boolean value corresponding to either:
-  - true, if the byte is a member, or
-  - false, otherwise.
-*/
+/**
+ * @brief Reports whether a byte is a member of a class bitmap.
+ *
+ * @param[in] _bitmap  the bitmap to query.
+ * @param[in] _byte    the byte to test.
+ * @return true if the byte is a member; false otherwise.
+ */
 static
-bool d_internal_class_test(
+bool
+d_internal_class_test(
     const unsigned char* _bitmap,
     unsigned char        _byte
 )
@@ -225,24 +218,20 @@ bool d_internal_class_test(
     return ((_bitmap[_byte >> 3] & (unsigned char)(1u << (_byte & 7u))) != 0);
 }
 
-/*
-d_internal_class_add_named
-  Adds every member of a POSIX named class to a bitmap.
-NOTE:
-  The ctype predicates are passed an unsigned value, since passing a plain
-  `char` is undefined for negative values.
-
-Parameter(s):
-  _bitmap: the bitmap to modify.
-  _name:   the class name, without the enclosing `[:` and `:]`.
-  _length: length of the name in bytes.
-Return:
-  A boolean value corresponding to either:
-  - true, if the name is a recognized class, or
-  - false, otherwise.
-*/
+/**
+ * @brief Adds every member of a POSIX named class to a bitmap.
+ *
+ * @note The ctype predicates are passed an unsigned value, since passing a
+ *       plain `char` is undefined for negative values.
+ *
+ * @param[in,out] _bitmap  the bitmap to modify.
+ * @param[in]     _name    the class name, without the enclosing `[:` and `:]`.
+ * @param[in]     _length  length of the name in bytes.
+ * @return true if the name is a recognized class; false otherwise.
+ */
 static
-bool d_internal_class_add_named(
+bool
+d_internal_class_add_named(
     unsigned char* _bitmap,
     const char*    _name,
     size_t         _length
@@ -269,7 +258,9 @@ bool d_internal_class_add_named(
     for (size_t index = 0; index < (sizeof(names) / sizeof(names[0])); ++index)
     {
         if ( (strlen(names[index]) == _length) &&
-             (strncmp(names[index], _name, _length) == 0) )
+             (strncmp(names[index],
+                      _name,
+                      _length) == 0) )
         {
             kind = (int)index;
             break;
@@ -295,7 +286,8 @@ bool d_internal_class_add_named(
             case 3:  member = (isupper(byte)  != 0); break;
             case 4:  member = (islower(byte)  != 0); break;
             case 5:  member = (isspace(byte)  != 0); break;
-            case 6:  member = ((byte == ' ') || (byte == '\t')); break;
+            case 6:  member = ( (byte == ' ')  ||
+                                (byte == '\t') ); break;
             case 7:  member = (ispunct(byte)  != 0); break;
             case 8:  member = (isprint(byte)  != 0); break;
             case 9:  member = (isgraph(byte)  != 0); break;
@@ -306,7 +298,8 @@ bool d_internal_class_add_named(
         // record the byte when the predicate accepts it
         if (member)
         {
-            d_internal_class_set(_bitmap, (unsigned char)byte);
+            d_internal_class_set(_bitmap,
+                                 (unsigned char)byte);
         }
     }
 
@@ -317,29 +310,34 @@ bool d_internal_class_add_named(
 //==============================================================================
 // 3.  PARSER
 //==============================================================================
-// Recursive descent over POSIX ERE.  Precedence runs alternation, then
+// recursive descent over POSIX ERE.  Precedence runs alternation, then
 // concatenation, then repetition, then atoms.  An error latches in the parser
 // status and every production unwinds without further consumption.
 
+/**
+ * @brief Parses one or more concatenations separated by `|`.
+ *
+ * @param[in,out] _parser  the parser positioned at the start of the expression.
+ * @return The index of the resulting node, or -1 on failure.
+ */
 static
-int d_internal_parse_alternation(
+int
+d_internal_parse_alternation(
     struct dj_internal_parser* _parser
 );
 
-/*
-d_internal_node_new
-  Appends a node to the parse-tree pool.
-
-Parameter(s):
-  _parser: the parser whose pool to extend.
-  _kind:   the kind of node to append.
-Return:
-  The index of the new node, or -1 on failure.
-*/
-static int
+/**
+ * @brief Appends a node to the parse-tree pool.
+ *
+ * @param[in,out] _parser  the parser whose pool to extend.
+ * @param[in]     _kind    the kind of node to append.
+ * @return The index of the new node, or -1 on failure.
+ */
+static
+int
 d_internal_node_new(
-    struct dj_internal_parser*  _parser,
-    enum dj_internal_node_kind  _kind
+    struct dj_internal_parser* _parser,
+    enum dj_internal_node_kind _kind
 )
 {
     // grow the pool when it is full
@@ -362,12 +360,14 @@ d_internal_node_new(
             return -1;
         }
 
-        struct dj_internal_node* grown = realloc(_parser->nodes, bytes);
+        struct dj_internal_node* grown = realloc(_parser->nodes,
+                                                 bytes);
 
         // abandon parsing when the pool cannot grow
         if (!grown)
         {
             _parser->status = D_REGEX_ERR_MEMORY;
+
             return -1;
         }
 
@@ -387,17 +387,15 @@ d_internal_node_new(
     return (int)(_parser->node_count++);
 }
 
-/*
-d_internal_class_new
-  Appends a zeroed 32-byte class bitmap to the parser's class pool.
-
-Parameter(s):
-  _parser: the parser whose class pool to extend.
-Return:
-  The index of the new bitmap, or -1 on failure.
-*/
+/**
+ * @brief Appends a zeroed 32-byte class bitmap to the parser's class pool.
+ *
+ * @param[in,out] _parser  the parser whose class pool to extend.
+ * @return The index of the new bitmap, or -1 on failure.
+ */
 static
-int d_internal_class_new(
+int
+d_internal_class_new(
     struct dj_internal_parser* _parser
 )
 {
@@ -421,12 +419,14 @@ int d_internal_class_new(
             return -1;
         }
 
-        unsigned char* grown = realloc(_parser->classes, bytes);
+        unsigned char* grown = realloc(_parser->classes,
+                                       bytes);
 
         // abandon parsing when the pool cannot grow
         if (!grown)
         {
             _parser->status = D_REGEX_ERR_MEMORY;
+
             return -1;
         }
 
@@ -434,22 +434,22 @@ int d_internal_class_new(
         _parser->class_capacity = capacity;
     }
 
-    memset(&_parser->classes[_parser->class_count * 32u], 0, 32u);
+    memset(&_parser->classes[_parser->class_count * 32u],
+           0,
+           32u);
 
     return (int)(_parser->class_count++);
 }
 
-/*
-d_internal_peek
-  Returns the byte at the cursor without consuming it.
-
-Parameter(s):
-  _parser: the parser to inspect.
-Return:
-  The byte at the cursor, or -1 at end of pattern.
-*/
+/**
+ * @brief Returns the byte at the cursor without consuming it.
+ *
+ * @param[in] _parser  the parser to inspect.
+ * @return The byte at the cursor, or -1 at end of pattern.
+ */
 static
-int d_internal_peek(
+int
+d_internal_peek(
     const struct dj_internal_parser* _parser
 )
 {
@@ -462,21 +462,21 @@ int d_internal_peek(
     return (int)(unsigned char)_parser->pattern[_parser->position];
 }
 
-/*
-d_internal_parse_escape_byte
-  Consumes the byte following a backslash and resolves it to a literal value.
-NOTE:
-  awk resolves the C escapes in regular-expression context, and a backslash
-  before any other byte yields that byte.  `\b` is a backspace, not a word
-  boundary, which POSIX ERE does not define.
-
-Parameter(s):
-  _parser: the parser positioned just after the backslash.
-Return:
-  The resolved byte value, or -1 when the pattern ends after the backslash.
-*/
+/**
+ * @brief Consumes the byte following a backslash and resolves it to a literal
+ *        value.
+ *
+ * @note awk resolves the C escapes in regular-expression context, and a
+ *       backslash before any other byte yields that byte.  `\b` is a backspace,
+ *       not a word boundary, which POSIX ERE does not define.
+ *
+ * @param[in,out] _parser  the parser positioned just after the backslash.
+ * @return The resolved byte value, or -1 when the pattern ends after the
+ *         backslash.
+ */
 static
-int d_internal_parse_escape_byte(
+int
+d_internal_parse_escape_byte(
     struct dj_internal_parser* _parser
 )
 {
@@ -486,6 +486,7 @@ int d_internal_parse_escape_byte(
     if (next < 0)
     {
         _parser->status = D_REGEX_ERR_SYNTAX;
+
         return -1;
     }
 
@@ -505,7 +506,8 @@ int d_internal_parse_escape_byte(
     }
 
     // an octal escape takes up to three digits
-    if ((next >= '0') && (next <= '7'))
+    if ( (next >= '0') &&
+         (next <= '7') )
     {
         int value = next - '0';
 
@@ -514,7 +516,8 @@ int d_internal_parse_escape_byte(
             const int digit = d_internal_peek(_parser);
 
             // stop at the first byte that is not an octal digit
-            if ((digit < '0') || (digit > '7'))
+            if ( (digit < '0') ||
+                 (digit > '7') )
             {
                 break;
             }
@@ -529,21 +532,21 @@ int d_internal_parse_escape_byte(
     return next;
 }
 
-/*
-d_internal_parse_bracket_sub
-  Parses a bracketed sub-expression of a bracket expression - a named class
-[:name:], a collating element [.c.] or an equivalence class [=c=] - when one
-starts at the parser's position, and adds its members to the set.
-
-Parameter(s):
-  _parser: the parser positioned at a '[' inside a bracket expression.
-  _bitmap: the set being built.
-Return:
-  1 when a sub-expression was read and added; 0 when none starts here, the
-position unchanged; -1 on failure, with the parser's status set.
-*/
+/**
+ * @brief Parses a bracketed sub-expression of a bracket expression - a named
+ *        class [:name:], a collating element [.c.] or an equivalence class
+ *        [=c=] - when one starts at the parser's position, and adds its members
+ *        to the set.
+ *
+ * @param[in,out] _parser  the parser positioned at a '[' inside a bracket
+ *                         expression.
+ * @param[in,out] _bitmap  the set being built.
+ * @return 1 when a sub-expression was read and added; 0 when none starts here,
+ *         the position unchanged; -1 on failure, with the parser's status set.
+ */
 static
-int d_internal_parse_bracket_sub(
+int
+d_internal_parse_bracket_sub(
     struct dj_internal_parser* _parser,
     unsigned char*             _bitmap
 )
@@ -553,14 +556,17 @@ int d_internal_parse_bracket_sub(
                    : -1;
 
     // only ':', '.' and '=' introduce a bracketed sub-expression
-    if ((kind != ':') && (kind != '.') && (kind != '='))
+    if ( (kind != ':') &&
+         (kind != '.') &&
+         (kind != '=') )
     {
         return 0;
     }
 
     const char        terminator[3] = { (char)kind, ']', '\0' };
     const char* const found         =
-        strstr(&_parser->pattern[_parser->position + 2], terminator);
+        strstr(&_parser->pattern[_parser->position + 2],
+               terminator);
 
     // an unterminated sub-expression is a literal bracket
     if (!found)
@@ -575,7 +581,9 @@ int d_internal_parse_bracket_sub(
     if (kind == ':')
     {
         // reject a class name the implementation lacks
-        if (!d_internal_class_add_named(_bitmap, body, body_length))
+        if (!d_internal_class_add_named(_bitmap,
+                                        body,
+                                        body_length))
         {
             _parser->status = D_REGEX_ERR_SYNTAX;
 
@@ -584,7 +592,8 @@ int d_internal_parse_bracket_sub(
     }
     else if (body_length >= 1)
     {
-        d_internal_class_set(_bitmap, (unsigned char)body[0]);
+        d_internal_class_set(_bitmap,
+                             (unsigned char)body[0]);
     }
 
     _parser->position = (size_t)(found - _parser->pattern) + 2u;
@@ -592,20 +601,18 @@ int d_internal_parse_bracket_sub(
     return 1;
 }
 
-/*
-d_internal_parse_bracket_member
-  Parses one member of a bracket expression - a byte, escaped or not, or a
-range of them - and adds it to the set.
-
-Parameter(s):
-  _parser: the parser positioned at the member.
-  _bitmap: the set being built.
-Return:
-  0 when the member was added; -1 on failure, with the parser's status set
-where the member itself is malformed.
-*/
+/**
+ * @brief Parses one member of a bracket expression - a byte, escaped or not, or
+ *        a range of them - and adds it to the set.
+ *
+ * @param[in,out] _parser  the parser positioned at the member.
+ * @param[in,out] _bitmap  the set being built.
+ * @return 0 when the member was added; -1 on failure, with the parser's status
+ *         set where the member itself is malformed.
+ */
 static
-int d_internal_parse_bracket_member(
+int
+d_internal_parse_bracket_member(
     struct dj_internal_parser* _parser,
     unsigned char*             _bitmap
 )
@@ -652,7 +659,8 @@ int d_internal_parse_bracket_member(
         }
 
         // reject an inverted or malformed range
-        if ((upper < 0) || (upper < current))
+        if ( (upper < 0)       ||
+             (upper < current) )
         {
             _parser->status = D_REGEX_ERR_SYNTAX;
 
@@ -662,28 +670,28 @@ int d_internal_parse_bracket_member(
         // add every byte in the inclusive range
         for (int byte = current; byte <= upper; ++byte)
         {
-            d_internal_class_set(_bitmap, (unsigned char)byte);
+            d_internal_class_set(_bitmap,
+                                 (unsigned char)byte);
         }
 
         return 0;
     }
 
-    d_internal_class_set(_bitmap, (unsigned char)current);
+    d_internal_class_set(_bitmap,
+                         (unsigned char)current);
 
     return 0;
 }
 
-/*
-d_internal_parse_bracket
-  Parses a bracket expression and produces a CLASS node.
-
-Parameter(s):
-  _parser: the parser positioned at the opening bracket.
-Return:
-  The index of the new node, or -1 on failure.
-*/
+/**
+ * @brief Parses a bracket expression and produces a CLASS node.
+ *
+ * @param[in,out] _parser  the parser positioned at the opening bracket.
+ * @return The index of the new node, or -1 on failure.
+ */
 static
-int d_internal_parse_bracket(
+int
+d_internal_parse_bracket(
     struct dj_internal_parser* _parser
 )
 {
@@ -723,7 +731,8 @@ int d_internal_parse_bracket(
         }
 
         // the closing bracket ends the expression unless it is the first byte
-        if ((current == ']') && (!first))
+        if ( (current == ']') &&
+             (!first) )
         {
             _parser->position++;
             break;
@@ -734,7 +743,8 @@ int d_internal_parse_bracket(
         // a named class, collating element or equivalence class
         if (current == '[')
         {
-            const int sub = d_internal_parse_bracket_sub(_parser, bitmap);
+            const int sub = d_internal_parse_bracket_sub(_parser,
+                                                         bitmap);
 
             // a sub-expression read, or a failure in one
             if (sub != 0)
@@ -749,7 +759,8 @@ int d_internal_parse_bracket(
         }
 
         // any other member: a byte or a range
-        if (d_internal_parse_bracket_member(_parser, bitmap) < 0)
+        if (d_internal_parse_bracket_member(_parser,
+                                            bitmap) < 0)
         {
             return -1;
         }
@@ -764,7 +775,8 @@ int d_internal_parse_bracket(
         }
     }
 
-    const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_CLASS);
+    const int node = d_internal_node_new(_parser,
+                                         D_INTERNAL_NODE_CLASS);
 
     // propagate a pool-growth failure
     if (node < 0)
@@ -777,25 +789,25 @@ int d_internal_parse_bracket(
     return node;
 }
 
-/*
-d_internal_parse_interval
-  Attempts to read a `{n,m}` interval at the cursor.
-NOTE:
-  A brace that does not introduce a well-formed interval is not an error: the
-  caller falls back to treating it as a literal byte, which is what awk
-  implementations do in practice.
-
-Parameter(s):
-  _parser:   the parser positioned at the opening brace.
-  _out_min:  receives the lower bound.
-  _out_max:  receives the upper bound, or -1 when unbounded.
-Return:
-  A boolean value corresponding to either:
-  - true, if a well-formed interval was read and consumed, or
-  - false, otherwise, with the cursor unchanged.
-*/
+/**
+ * @brief Attempts to read a `{n,m}` interval at the cursor.
+ *
+ * @note A brace that does not introduce a well-formed interval is not an error:
+ *       the caller falls back to treating it as a literal byte, which is what
+ *       awk implementations do in practice.
+ *
+ * @param[in,out] _parser   the parser positioned at the opening brace.
+ * @param[out]    _out_min  receives the lower bound.
+ * @param[out]    _out_max  receives the upper bound, or -1 when unbounded.
+ * @return true if a well-formed interval was read and consumed; false
+ *         otherwise, with the cursor unchanged.
+ *
+ * Long as an interval's lower bound, its comma, its upper bound and its close
+ * are each read and checked in turn.
+ */
 static
-bool d_internal_parse_interval(
+bool
+d_internal_parse_interval(
     struct dj_internal_parser* _parser,
     int*                       _out_min,
     int*                       _out_max
@@ -815,7 +827,8 @@ bool d_internal_parse_interval(
         const int digit = d_internal_peek(_parser);
 
         // stop at the first byte that is not a digit
-        if ((digit < '0') || (digit > '9'))
+        if ( (digit < '0') ||
+             (digit > '9') )
         {
             break;
         }
@@ -829,6 +842,7 @@ bool d_internal_parse_interval(
         {
             _parser->position = saved;
             _parser->status   = D_REGEX_ERR_RANGE;
+
             return false;
         }
     }
@@ -837,6 +851,7 @@ bool d_internal_parse_interval(
     if (!has_min)
     {
         _parser->position = saved;
+
         return false;
     }
 
@@ -854,7 +869,8 @@ bool d_internal_parse_interval(
             const int digit = d_internal_peek(_parser);
 
             // stop at the first byte that is not a digit
-            if ((digit < '0') || (digit > '9'))
+            if ( (digit < '0') ||
+                 (digit > '9') )
             {
                 break;
             }
@@ -868,6 +884,7 @@ bool d_internal_parse_interval(
             {
                 _parser->position = saved;
                 _parser->status   = D_REGEX_ERR_RANGE;
+
                 return false;
             }
         }
@@ -883,15 +900,18 @@ bool d_internal_parse_interval(
     if (d_internal_peek(_parser) != '}')
     {
         _parser->position = saved;
+
         return false;
     }
 
     _parser->position++;
 
     // reject an inverted range
-    if ((maximum >= 0) && (maximum < minimum))
+    if ( (maximum >= 0)      &&
+         (maximum < minimum) )
     {
         _parser->status = D_REGEX_ERR_RANGE;
+
         return false;
     }
 
@@ -901,18 +921,16 @@ bool d_internal_parse_interval(
     return true;
 }
 
-/*
-d_internal_parse_group
-  Parses a parenthesised group, which contains a full alternation and
-captures; groups are numbered by their opening parenthesis.
-
-Parameter(s):
-  _parser: the parser positioned at the opening parenthesis.
-Return:
-  The index of the new GROUP node, or -1 on failure.
-*/
+/**
+ * @brief Parses a parenthesised group, which contains a full alternation and
+ *        captures; groups are numbered by their opening parenthesis.
+ *
+ * @param[in,out] _parser  the parser positioned at the opening parenthesis.
+ * @return The index of the new GROUP node, or -1 on failure.
+ */
 static
-int d_internal_parse_group(
+int
+d_internal_parse_group(
     struct dj_internal_parser* _parser
 )
 {
@@ -946,7 +964,8 @@ int d_internal_parse_group(
 
     _parser->position++;
 
-    const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_GROUP);
+    const int node = d_internal_node_new(_parser,
+                                         D_INTERNAL_NODE_GROUP);
 
     // propagate a pool-growth failure
     if (node < 0)
@@ -960,17 +979,15 @@ int d_internal_parse_group(
     return node;
 }
 
-/*
-d_internal_parse_literal
-  Parses a literal atom: a byte, or an escape standing for one.
-
-Parameter(s):
-  _parser: the parser positioned at the atom.
-Return:
-  The index of the new CHAR node, or -1 on failure.
-*/
+/**
+ * @brief Parses a literal atom: a byte, or an escape standing for one.
+ *
+ * @param[in,out] _parser  the parser positioned at the atom.
+ * @return The index of the new CHAR node, or -1 on failure.
+ */
 static
-int d_internal_parse_literal(
+int
+d_internal_parse_literal(
     struct dj_internal_parser* _parser
 )
 {
@@ -993,7 +1010,8 @@ int d_internal_parse_literal(
         _parser->position++;
     }
 
-    const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_CHAR);
+    const int node = d_internal_node_new(_parser,
+                                         D_INTERNAL_NODE_CHAR);
 
     // propagate a pool-growth failure
     if (node < 0)
@@ -1006,18 +1024,16 @@ int d_internal_parse_literal(
     return node;
 }
 
-/*
-d_internal_parse_atom
-  Parses a single atom: a group, a bracket expression, an anchor, a wildcard,
-  an escape, or a literal byte.
-
-Parameter(s):
-  _parser: the parser positioned at the atom.
-Return:
-  The index of the new node, or -1 on failure.
-*/
+/**
+ * @brief Parses a single atom: a group, a bracket expression, an anchor, a
+ *        wildcard, an escape, or a literal byte.
+ *
+ * @param[in,out] _parser  the parser positioned at the atom.
+ * @return The index of the new node, or -1 on failure.
+ */
 static
-int d_internal_parse_atom(
+int
+d_internal_parse_atom(
     struct dj_internal_parser* _parser
 )
 {
@@ -1055,34 +1071,35 @@ int d_internal_parse_atom(
         case '.':
             _parser->position++;
 
-            return d_internal_node_new(_parser, D_INTERNAL_NODE_ANY);
+            return d_internal_node_new(_parser,
+                                       D_INTERNAL_NODE_ANY);
 
         case '^':
             _parser->position++;
 
-            return d_internal_node_new(_parser, D_INTERNAL_NODE_BOL);
+            return d_internal_node_new(_parser,
+                                       D_INTERNAL_NODE_BOL);
 
         case '$':
             _parser->position++;
 
-            return d_internal_node_new(_parser, D_INTERNAL_NODE_EOL);
+            return d_internal_node_new(_parser,
+                                       D_INTERNAL_NODE_EOL);
 
         default:
             return d_internal_parse_literal(_parser);
     }
 }
 
-/*
-d_internal_parse_repeat
-  Parses an atom together with any repetition operators applied to it.
-
-Parameter(s):
-  _parser: the parser positioned at the atom.
-Return:
-  The index of the resulting node, or -1 on failure.
-*/
+/**
+ * @brief Parses an atom together with any repetition operators applied to it.
+ *
+ * @param[in,out] _parser  the parser positioned at the atom.
+ * @return The index of the resulting node, or -1 on failure.
+ */
 static
-int d_internal_parse_repeat(
+int
+d_internal_parse_repeat(
     struct dj_internal_parser* _parser
 )
 {
@@ -1123,7 +1140,9 @@ int d_internal_parse_repeat(
         else if (current == '{')
         {
             // a brace that is not an interval is a literal, handled elsewhere
-            if (!d_internal_parse_interval(_parser, &minimum, &maximum))
+            if (!d_internal_parse_interval(_parser,
+                                           &minimum,
+                                           &maximum))
             {
                 break;
             }
@@ -1133,7 +1152,8 @@ int d_internal_parse_repeat(
             break;
         }
 
-        const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_REP);
+        const int node = d_internal_node_new(_parser,
+                                             D_INTERNAL_NODE_REP);
 
         // propagate a pool-growth failure
         if (node < 0)
@@ -1151,17 +1171,15 @@ int d_internal_parse_repeat(
     return result;
 }
 
-/*
-d_internal_parse_concat
-  Parses a sequence of repeated atoms up to `|`, `)` or end of pattern.
-
-Parameter(s):
-  _parser: the parser positioned at the start of the sequence.
-Return:
-  The index of the resulting node, or -1 on failure.
-*/
+/**
+ * @brief Parses a sequence of repeated atoms up to `|`, `)` or end of pattern.
+ *
+ * @param[in,out] _parser  the parser positioned at the start of the sequence.
+ * @return The index of the resulting node, or -1 on failure.
+ */
 static
-int d_internal_parse_concat(
+int
+d_internal_parse_concat(
     struct dj_internal_parser* _parser
 )
 {
@@ -1173,7 +1191,9 @@ int d_internal_parse_concat(
         const int current = d_internal_peek(_parser);
 
         // stop at end of pattern or at either terminator
-        if ((current < 0) || (current == '|') || (current == ')'))
+        if ( (current < 0)    ||
+             (current == '|') ||
+             (current == ')') )
         {
             break;
         }
@@ -1193,7 +1213,8 @@ int d_internal_parse_concat(
         }
         else
         {
-            const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_CAT);
+            const int node = d_internal_node_new(_parser,
+                                                 D_INTERNAL_NODE_CAT);
 
             // propagate a pool-growth failure
             if (node < 0)
@@ -1210,23 +1231,22 @@ int d_internal_parse_concat(
     // an empty branch matches the empty string
     if (result < 0)
     {
-        result = d_internal_node_new(_parser, D_INTERNAL_NODE_EMPTY);
+        result = d_internal_node_new(_parser,
+                                     D_INTERNAL_NODE_EMPTY);
     }
 
     return result;
 }
 
-/*
-d_internal_parse_alternation
-  Parses one or more concatenations separated by `|`.
-
-Parameter(s):
-  _parser: the parser positioned at the start of the expression.
-Return:
-  The index of the resulting node, or -1 on failure.
-*/
+/**
+ * @brief Parses one or more concatenations separated by `|`.
+ *
+ * @param[in,out] _parser  the parser positioned at the start of the expression.
+ * @return The index of the resulting node, or -1 on failure.
+ */
 static
-int d_internal_parse_alternation(
+int
+d_internal_parse_alternation(
     struct dj_internal_parser* _parser
 )
 {
@@ -1251,7 +1271,8 @@ int d_internal_parse_alternation(
             return -1;
         }
 
-        const int node = d_internal_node_new(_parser, D_INTERNAL_NODE_ALT);
+        const int node = d_internal_node_new(_parser,
+                                             D_INTERNAL_NODE_ALT);
 
         // propagate a pool-growth failure
         if (node < 0)
@@ -1271,21 +1292,19 @@ int d_internal_parse_alternation(
 //==============================================================================
 // 4.  COMPILER
 //==============================================================================
-// Thompson construction.  Each node lowers to a contiguous block of
+// thompson construction.  Each node lowers to a contiguous block of
 // instructions whose entry point is the first address emitted, so control flow
 // needs only forward patching of SPLIT and JMP targets.
 
-/*
-d_internal_emit
-  Appends one instruction to the program under construction.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _op:      the opcode to append.
-Return:
-  The address of the new instruction, or -1 on failure.
-*/
-static int
+/**
+ * @brief Appends one instruction to the program under construction.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _op       the opcode to append.
+ * @return The address of the new instruction, or -1 on failure.
+ */
+static
+int
 d_internal_emit(
     struct dj_internal_emitter* _emitter,
     enum dj_internal_op         _op
@@ -1311,12 +1330,14 @@ d_internal_emit(
             return -1;
         }
 
-        struct dj_internal_inst* grown = realloc(_emitter->program, bytes);
+        struct dj_internal_inst* grown = realloc(_emitter->program,
+                                                 bytes);
 
         // abandon compilation when the buffer cannot grow
         if (!grown)
         {
             _emitter->status = D_REGEX_ERR_MEMORY;
+
             return -1;
         }
 
@@ -1334,29 +1355,34 @@ d_internal_emit(
     return (int)(_emitter->count++);
 }
 
+/**
+ * @brief Lowers one parse-tree node and its children into the program.
+ *
+ * @param[in] _emitter  the emitter to extend.
+ * @param[in] _nodes    the parse-tree pool.
+ * @param[in] _index    the index of the node to lower.
+ * @return true if the node lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_node(
+bool
+d_internal_compile_node(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _index
 );
 
-/*
-d_internal_compile_copies
-  Lowers `_count` copies of a repetition's body, one after another.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _body:    the index of the body.
-  _count:   how many copies; none when not positive.
-Return:
-  A boolean value corresponding to either:
-  - true, if every copy lowered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers `_count` copies of a repetition's body, one after another.
+ *
+ * @param[in] _emitter  the emitter to extend.
+ * @param[in] _nodes    the parse-tree pool.
+ * @param[in] _body     the index of the body.
+ * @param[in] _count    how many copies; none when not positive.
+ * @return true if every copy lowered; false otherwise.
+ */
 static
-bool d_internal_compile_copies(
+bool
+d_internal_compile_copies(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _body,
@@ -1366,7 +1392,9 @@ bool d_internal_compile_copies(
     for (int copy = 0; copy < _count; ++copy)
     {
         // abandon compilation when a copy fails to lower
-        if (!d_internal_compile_node(_emitter, _nodes, _body))
+        if (!d_internal_compile_node(_emitter,
+                                     _nodes,
+                                     _body))
         {
             return false;
         }
@@ -1375,35 +1403,36 @@ bool d_internal_compile_copies(
     return true;
 }
 
-/*
-d_internal_compile_star
-  Lowers the loop of an unbounded repetition with a zero lower bound: a loop
-around an optional body.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _body:    the index of the body.
-  _loop:    the loop's counter.
-Return:
-  A boolean value corresponding to either:
-  - true, if the loop lowered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers the loop of an unbounded repetition with a zero lower bound: a
+ *        loop around an optional body.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _body     the index of the body.
+ * @param[in]     _loop     the loop's counter.
+ * @return true if the loop lowered; false otherwise.
+ */
 static
-bool d_internal_compile_star(
+bool
+d_internal_compile_star(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _body,
     int                            _loop
 )
 {
-    const int reset = d_internal_emit(_emitter, D_INTERNAL_OP_LOOP);
-    const int split = d_internal_emit(_emitter, D_INTERNAL_OP_SPLIT);
-    const int mark  = d_internal_emit(_emitter, D_INTERNAL_OP_MARK);
+    const int reset = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_LOOP);
+    const int split = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_SPLIT);
+    const int mark  = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_MARK);
 
     // propagate a buffer-growth failure
-    if ((reset < 0) || (split < 0) || (mark < 0))
+    if ( (reset < 0) ||
+         (split < 0) ||
+         (mark < 0) )
     {
         return false;
     }
@@ -1414,16 +1443,21 @@ bool d_internal_compile_star(
     _emitter->program[mark].value  = _loop;
 
     // abandon compilation when the body fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _body))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _body))
     {
         return false;
     }
 
-    const int check = d_internal_emit(_emitter, D_INTERNAL_OP_PROGRESS);
-    const int jump  = d_internal_emit(_emitter, D_INTERNAL_OP_JMP);
+    const int check = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_PROGRESS);
+    const int jump  = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_JMP);
 
     // propagate a buffer-growth failure
-    if ((check < 0) || (jump < 0))
+    if ( (check < 0) ||
+         (jump < 0) )
     {
         return false;
     }
@@ -1436,35 +1470,34 @@ bool d_internal_compile_star(
     return true;
 }
 
-/*
-d_internal_compile_plus
-  Lowers the loop of an unbounded repetition with a lower bound of at least
-one: the body, then a branch back to it.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _body:    the index of the body.
-  _loop:    the loop's counter.
-Return:
-  A boolean value corresponding to either:
-  - true, if the loop lowered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers the loop of an unbounded repetition with a lower bound of at
+ *        least one: the body, then a branch back to it.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _body     the index of the body.
+ * @param[in]     _loop     the loop's counter.
+ * @return true if the loop lowered; false otherwise.
+ */
 static
-bool d_internal_compile_plus(
+bool
+d_internal_compile_plus(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _body,
     int                            _loop
 )
 {
-    const int reset = d_internal_emit(_emitter, D_INTERNAL_OP_LOOP);
+    const int reset = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_LOOP);
     const int entry = (int)_emitter->count;
-    const int mark  = d_internal_emit(_emitter, D_INTERNAL_OP_MARK);
+    const int mark  = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_MARK);
 
     // propagate a buffer-growth failure
-    if ((reset < 0) || (mark < 0))
+    if ( (reset < 0) ||
+         (mark < 0) )
     {
         return false;
     }
@@ -1474,16 +1507,21 @@ bool d_internal_compile_plus(
     _emitter->program[mark].value  = _loop;
 
     // abandon compilation when the body fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _body))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _body))
     {
         return false;
     }
 
-    const int check = d_internal_emit(_emitter, D_INTERNAL_OP_PROGRESS);
-    const int split = d_internal_emit(_emitter, D_INTERNAL_OP_SPLIT);
+    const int check = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_PROGRESS);
+    const int split = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_SPLIT);
 
     // propagate a buffer-growth failure
-    if ((check < 0) || (split < 0))
+    if ( (check < 0) ||
+         (split < 0) )
     {
         return false;
     }
@@ -1500,26 +1538,22 @@ bool d_internal_compile_plus(
     return true;
 }
 
-/*
-d_internal_compile_optional_copy
-  Lowers one optional copy of a bounded repetition's body behind its own
-split, and reports the split and the progress check, both of which leave to
-the shared exit once its address is known.
-
-Parameter(s):
-  _emitter:   the emitter to extend.
-  _nodes:     the parse-tree pool.
-  _body:      the index of the body.
-  _bound:     the repetition's counter.
-  _out_split: receives the copy's split.
-  _out_check: receives the copy's progress check.
-Return:
-  A boolean value corresponding to either:
-  - true, if the copy lowered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers one optional copy of a bounded repetition's body behind its own
+ *        split, and reports the split and the progress check, both of which
+ *        leave to the shared exit once its address is known.
+ *
+ * @param[in,out] _emitter    the emitter to extend.
+ * @param[in]     _nodes      the parse-tree pool.
+ * @param[in]     _body       the index of the body.
+ * @param[in]     _bound      the repetition's counter.
+ * @param[out]    _out_split  receives the copy's split.
+ * @param[out]    _out_check  receives the copy's progress check.
+ * @return true if the copy lowered; false otherwise.
+ */
 static
-bool d_internal_compile_optional_copy(
+bool
+d_internal_compile_optional_copy(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _body,
@@ -1528,7 +1562,8 @@ bool d_internal_compile_optional_copy(
     int*                           _out_check
 )
 {
-    const int split = d_internal_emit(_emitter, D_INTERNAL_OP_SPLIT);
+    const int split = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_SPLIT);
 
     // propagate a buffer-growth failure
     if (split < 0)
@@ -1536,7 +1571,8 @@ bool d_internal_compile_optional_copy(
         return false;
     }
 
-    const int mark = d_internal_emit(_emitter, D_INTERNAL_OP_MARK);
+    const int mark = d_internal_emit(_emitter,
+                                     D_INTERNAL_OP_MARK);
 
     // propagate a buffer-growth failure
     if (mark < 0)
@@ -1548,12 +1584,15 @@ bool d_internal_compile_optional_copy(
     _emitter->program[mark].value = _bound;
 
     // abandon compilation when the body fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _body))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _body))
     {
         return false;
     }
 
-    const int check = d_internal_emit(_emitter, D_INTERNAL_OP_PROGRESS);
+    const int check = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_PROGRESS);
 
     // propagate a buffer-growth failure
     if (check < 0)
@@ -1568,29 +1607,25 @@ bool d_internal_compile_optional_copy(
     return true;
 }
 
-/*
-d_internal_compile_optional
-  Lowers the optional copies of a bounded repetition, after its mandatory
-ones.
-NOTE:
-  The optional copies follow the same rule as an unbounded repetition: an
-  empty copy is kept only when no copy consumed.  The mandatory copies seed
-  the count, so /(b{0,0}[^c]?){1,2}/ does not let an empty second copy
-  overwrite what the first one captured.
-
-Parameter(s):
-  _emitter:  the emitter to extend.
-  _nodes:    the parse-tree pool.
-  _body:     the index of the body.
-  _min:      the mandatory copies already lowered.
-  _optional: how many optional copies; at least one.
-Return:
-  A boolean value corresponding to either:
-  - true, if every copy lowered, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers the optional copies of a bounded repetition, after its
+ *        mandatory ones.
+ *
+ * @note The optional copies follow the same rule as an unbounded repetition: an
+ *       empty copy is kept only when no copy consumed.  The mandatory copies
+ *       seed the count, so /(b{0,0}[^c]?){1,2}/ does not let an empty second
+ *       copy overwrite what the first one captured.
+ *
+ * @param[in,out] _emitter   the emitter to extend.
+ * @param[in]     _nodes     the parse-tree pool.
+ * @param[in]     _body      the index of the body.
+ * @param[in]     _min       the mandatory copies already lowered.
+ * @param[in]     _optional  how many optional copies; at least one.
+ * @return true if every copy lowered; false otherwise.
+ */
 static
-bool d_internal_compile_optional(
+bool
+d_internal_compile_optional(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _body,
@@ -1599,7 +1634,8 @@ bool d_internal_compile_optional(
 )
 {
     const int bound = _emitter->loop_count++;
-    const int reset = d_internal_emit(_emitter, D_INTERNAL_OP_LOOP);
+    const int reset = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_LOOP);
     int*      exits = NULL;
     size_t    bytes = 0;
 
@@ -1665,40 +1701,39 @@ bool d_internal_compile_optional(
     return true;
 }
 
-/*
-d_internal_compile_repeat
-  Lowers a repetition node by replicating its body.
-NOTE:
-  An unbounded repetition emits `min - 1` copies of the body followed by a
-  loop, and a bounded one emits `min` copies followed by `max - min` optional
-  copies whose exits all patch to the same address.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _index:   the index of the repetition node.
-Return:
-  A boolean value corresponding to either:
-  - true, if the body lowered successfully, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers a repetition node by replicating its body.
+ *
+ * @note An unbounded repetition emits `min - 1` copies of the body followed by
+ *       a loop, and a bounded one emits `min` copies followed by `max - min`
+ *       optional copies whose exits all patch to the same address.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _index    the index of the repetition node.
+ * @return true if the body lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_repeat(
+bool
+d_internal_compile_repeat(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _index
 )
 {
     const struct dj_internal_node* node = &_nodes[_index];
-    const int                     body = node->left;
-    const int                     min  = node->min;
-    const int                     max  = node->max;
+    const int                      body = node->left;
+    const int                      min  = node->min;
+    const int                      max  = node->max;
 
     // an unbounded repetition: the copies that precede its loop, then the loop
     if (max < 0)
     {
         // abandon compilation when a copy fails to lower
-        if (!d_internal_compile_copies(_emitter, _nodes, body, min - 1))
+        if (!d_internal_compile_copies(_emitter,
+                                       _nodes,
+                                       body,
+                                       min - 1))
         {
             return false;
         }
@@ -1706,12 +1741,21 @@ bool d_internal_compile_repeat(
         const int loop = _emitter->loop_count++;
 
         return (min == 0)
-                   ? d_internal_compile_star(_emitter, _nodes, body, loop)
-                   : d_internal_compile_plus(_emitter, _nodes, body, loop);
+                   ? d_internal_compile_star(_emitter,
+                                             _nodes,
+                                             body,
+                                             loop)
+                   : d_internal_compile_plus(_emitter,
+                                             _nodes,
+                                             body,
+                                             loop);
     }
 
     // a bounded one: the mandatory copies, then the optional ones
-    if (!d_internal_compile_copies(_emitter, _nodes, body, min))
+    if (!d_internal_compile_copies(_emitter,
+                                   _nodes,
+                                   body,
+                                   min))
     {
         return false;
     }
@@ -1725,21 +1769,17 @@ bool d_internal_compile_repeat(
                : true;
 }
 
-/*
-d_internal_compile_leaf
-  Lowers a leaf - a byte, a class, the wildcard or an anchor - to its one
-instruction.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _node:    the leaf.
-Return:
-  A boolean value corresponding to either:
-  - true, if the leaf lowered successfully, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers a leaf - a byte, a class, the wildcard or an anchor - to its
+ *        one instruction.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _node     the leaf.
+ * @return true if the leaf lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_leaf(
+bool
+d_internal_compile_leaf(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _node
 )
@@ -1764,7 +1804,8 @@ bool d_internal_compile_leaf(
         op = D_INTERNAL_OP_EOL;
     }
 
-    const int address = d_internal_emit(_emitter, op);
+    const int address = d_internal_emit(_emitter,
+                                        op);
 
     // propagate a buffer-growth failure
     if (address < 0)
@@ -1777,28 +1818,25 @@ bool d_internal_compile_leaf(
     return true;
 }
 
-/*
-d_internal_compile_group
-  Lowers a capturing group: its body between the two SAVE instructions that
-record where the group starts and ends.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _node:    the group.
-Return:
-  A boolean value corresponding to either:
-  - true, if the group lowered successfully, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers a capturing group: its body between the two SAVE instructions
+ *        that record where the group starts and ends.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _node     the group.
+ * @return true if the group lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_group(
+bool
+d_internal_compile_group(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     const struct dj_internal_node* _node
 )
 {
-    const int open = d_internal_emit(_emitter, D_INTERNAL_OP_SAVE);
+    const int open = d_internal_emit(_emitter,
+                                     D_INTERNAL_OP_SAVE);
 
     // propagate a buffer-growth failure
     if (open < 0)
@@ -1809,12 +1847,15 @@ bool d_internal_compile_group(
     _emitter->program[open].value = _node->value * 2;
 
     // abandon compilation when the body fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _node->left))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _node->left))
     {
         return false;
     }
 
-    const int close = d_internal_emit(_emitter, D_INTERNAL_OP_SAVE);
+    const int close = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_SAVE);
 
     // propagate a buffer-growth failure
     if (close < 0)
@@ -1827,28 +1868,25 @@ bool d_internal_compile_group(
     return true;
 }
 
-/*
-d_internal_compile_alternation
-  Lowers an alternation: a split to either branch, the first jumping past
-the second.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _node:    the alternation.
-Return:
-  A boolean value corresponding to either:
-  - true, if both branches lowered successfully, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers an alternation: a split to either branch, the first jumping
+ *        past the second.
+ *
+ * @param[in,out] _emitter  the emitter to extend.
+ * @param[in]     _nodes    the parse-tree pool.
+ * @param[in]     _node     the alternation.
+ * @return true if both branches lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_alternation(
+bool
+d_internal_compile_alternation(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     const struct dj_internal_node* _node
 )
 {
-    const int split = d_internal_emit(_emitter, D_INTERNAL_OP_SPLIT);
+    const int split = d_internal_emit(_emitter,
+                                      D_INTERNAL_OP_SPLIT);
 
     // propagate a buffer-growth failure
     if (split < 0)
@@ -1859,12 +1897,15 @@ bool d_internal_compile_alternation(
     _emitter->program[split].x = split + 1;
 
     // abandon compilation when the first branch fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _node->left))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _node->left))
     {
         return false;
     }
 
-    const int jump = d_internal_emit(_emitter, D_INTERNAL_OP_JMP);
+    const int jump = d_internal_emit(_emitter,
+                                     D_INTERNAL_OP_JMP);
 
     // propagate a buffer-growth failure
     if (jump < 0)
@@ -1875,7 +1916,9 @@ bool d_internal_compile_alternation(
     _emitter->program[split].y = (int)_emitter->count;
 
     // abandon compilation when the second branch fails to lower
-    if (!d_internal_compile_node(_emitter, _nodes, _node->right))
+    if (!d_internal_compile_node(_emitter,
+                                 _nodes,
+                                 _node->right))
     {
         return false;
     }
@@ -1885,21 +1928,17 @@ bool d_internal_compile_alternation(
     return true;
 }
 
-/*
-d_internal_compile_node
-  Lowers one parse-tree node and its children into the program.
-
-Parameter(s):
-  _emitter: the emitter to extend.
-  _nodes:   the parse-tree pool.
-  _index:   the index of the node to lower.
-Return:
-  A boolean value corresponding to either:
-  - true, if the node lowered successfully, or
-  - false, otherwise.
-*/
+/**
+ * @brief Lowers one parse-tree node and its children into the program.
+ *
+ * @param[in] _emitter  the emitter to extend.
+ * @param[in] _nodes    the parse-tree pool.
+ * @param[in] _index    the index of the node to lower.
+ * @return true if the node lowered successfully; false otherwise.
+ */
 static
-bool d_internal_compile_node(
+bool
+d_internal_compile_node(
     struct dj_internal_emitter*    _emitter,
     const struct dj_internal_node* _nodes,
     int                            _index
@@ -1917,21 +1956,32 @@ bool d_internal_compile_node(
         case D_INTERNAL_NODE_ANY:
         case D_INTERNAL_NODE_BOL:
         case D_INTERNAL_NODE_EOL:
-            return d_internal_compile_leaf(_emitter, node);
+            return d_internal_compile_leaf(_emitter,
+                                           node);
 
         case D_INTERNAL_NODE_CAT:
             // abandon compilation when either side fails to lower
-            return ( (d_internal_compile_node(_emitter, _nodes, node->left)) &&
-                     (d_internal_compile_node(_emitter, _nodes, node->right)) );
+            return ( (d_internal_compile_node(_emitter,
+                                              _nodes,
+                                              node->left)) &&
+                     (d_internal_compile_node(_emitter,
+                                              _nodes,
+                                              node->right)) );
 
         case D_INTERNAL_NODE_GROUP:
-            return d_internal_compile_group(_emitter, _nodes, node);
+            return d_internal_compile_group(_emitter,
+                                            _nodes,
+                                            node);
 
         case D_INTERNAL_NODE_ALT:
-            return d_internal_compile_alternation(_emitter, _nodes, node);
+            return d_internal_compile_alternation(_emitter,
+                                                  _nodes,
+                                                  node);
 
         default:
-            return d_internal_compile_repeat(_emitter, _nodes, _index);
+            return d_internal_compile_repeat(_emitter,
+                                             _nodes,
+                                             _index);
     }
 }
 
@@ -1944,26 +1994,24 @@ bool d_internal_compile_node(
 // threads are added before the freshly seeded one, the surviving duplicate is
 // always the leftmost, which is exactly the POSIX tie-break.
 
-/*
-d_internal_add_thread
-  Adds a thread and its epsilon closure to a list.
-NOTE:
-  The closure is walked with an explicit stack rather than by recursion, since
-  a pathological pattern could otherwise exhaust the call stack.
-
-Parameter(s):
-  _regex:      the pattern being run; supplies the stack and seen buffers.
-  _list:       the list to extend.
-  _pc:         the program counter at which to enter.
-  _start:      the offset at which the thread began matching.
-  _position:   the current offset in the subject.
-  _length:     the length of the subject.
-  _generation: the stamp identifying this list at this position.
-Return:
-  none.
-*/
+/**
+ * @brief Adds a thread and its epsilon closure to a list.
+ *
+ * @note The closure is walked with an explicit stack rather than by recursion,
+ *       since a pathological pattern could otherwise exhaust the call stack.
+ *
+ * @param[in,out] _regex       the pattern being run; supplies the stack and
+ *                             seen buffers.
+ * @param[in,out] _list        the list to extend.
+ * @param[in]     _pc          the program counter at which to enter.
+ * @param[in]     _start       the offset at which the thread began matching.
+ * @param[in]     _position    the current offset in the subject.
+ * @param[in]     _length      the length of the subject.
+ * @param[in]     _generation  the stamp identifying this list at this position.
+ */
 static
-void d_internal_add_thread(
+void
+d_internal_add_thread(
     struct dj_regex*         _regex,
     struct dj_internal_list* _list,
     int                      _pc,
@@ -2062,23 +2110,22 @@ void d_internal_add_thread(
     return;
 }
 
-/*
-d_internal_run_accept
-  Records every thread of a list that has reached the accepting instruction,
-keeping the leftmost start, and the longest extent within it.
-
-Parameter(s):
-  _regex:      the compiled pattern.
-  _list:       the threads at this position.
-  _position:   the input position the threads have reached.
-  _found:      whether a match is held; set when one is recorded.
-  _best_start: the held match's start; updated.
-  _best_end:   the held match's end; updated.
-Return:
-  None.
-*/
+/**
+ * @brief Records every thread of a list that has reached the accepting
+ *        instruction, keeping the leftmost start, and the longest extent within
+ *        it.
+ *
+ * @param[in]     _regex       the compiled pattern.
+ * @param[in]     _list        the threads at this position.
+ * @param[in]     _position    the input position the threads have reached.
+ * @param[in,out] _found       whether a match is held; set when one is
+ *                             recorded.
+ * @param[in,out] _best_start  the held match's start; updated.
+ * @param[in,out] _best_end    the held match's end; updated.
+ */
 static
-void d_internal_run_accept(
+void
+d_internal_run_accept(
     const struct dj_regex*         _regex,
     const struct dj_internal_list* _list,
     size_t                         _position,
@@ -2101,9 +2148,10 @@ void d_internal_run_accept(
         const size_t start = _list->starts[index];
 
         // keep the leftmost start, and the longest extent within it
-        if ( (!*_found)                                            ||
-             (start < *_best_start)                                ||
-             ((start == *_best_start) && (_position > *_best_end)) )
+        if ( (!*_found)                   ||
+             (start < *_best_start)       ||
+             ( (start == *_best_start)  &&
+               (_position > *_best_end) ) )
         {
             *_found      = true;
             *_best_start = start;
@@ -2114,23 +2162,20 @@ void d_internal_run_accept(
     return;
 }
 
-/*
-d_internal_run_step
-  Steps every thread of a list that consumes the byte at a position into the
-next list, which it empties first.
-
-Parameter(s):
-  _regex:    the compiled pattern.
-  _current:  the threads at this position.
-  _next:     receives the threads at the next.
-  _byte:     the byte at this position.
-  _position: the position.
-  _length:   the length of the subject.
-Return:
-  None.
-*/
+/**
+ * @brief Steps every thread of a list that consumes the byte at a position into
+ *        the next list, which it empties first.
+ *
+ * @param[in,out] _regex     the compiled pattern.
+ * @param[in]     _current   the threads at this position.
+ * @param[in,out] _next      receives the threads at the next.
+ * @param[in]     _byte      the byte at this position.
+ * @param[in]     _position  the position.
+ * @param[in]     _length    the length of the subject.
+ */
 static
-void d_internal_run_step(
+void
+d_internal_run_step(
     struct dj_regex*               _regex,
     const struct dj_internal_list* _current,
     struct dj_internal_list*       _next,
@@ -2144,9 +2189,9 @@ void d_internal_run_step(
 
     for (size_t index = 0; index < _current->count; ++index)
     {
-        const int                     address = _current->pc[index];
+        const int                      address = _current->pc[index];
         const struct dj_internal_inst* inst    = &_regex->program[address];
-        bool                          consume = false;
+        bool                           consume = false;
 
         // decide whether this instruction accepts the byte
         if (inst->op == D_INTERNAL_OP_CHAR)
@@ -2162,7 +2207,8 @@ void d_internal_run_step(
             const unsigned char* bitmap =
                 &_regex->classes[(size_t)inst->value * 32u];
 
-            consume = d_internal_class_test(bitmap, _byte);
+            consume = d_internal_class_test(bitmap,
+                                            _byte);
         }
 
         // carry the thread forward when the byte is accepted
@@ -2181,25 +2227,22 @@ void d_internal_run_step(
     return;
 }
 
-/*
-d_internal_run
-  Executes the program over a subject and reports the best match.
-
-Parameter(s):
-  _regex:      the compiled pattern.
-  _text:       the subject bytes.
-  _length:     the length of the subject.
-  _from:       the offset at which to begin.
-  _anchored:   when true, only a match beginning at `_from` is accepted.
-  _out_start:  receives the offset of the match.
-  _out_length: receives the length of the match.
-Return:
-  A boolean value corresponding to either:
-  - true, if a match was found, or
-  - false, otherwise.
-*/
+/**
+ * @brief Executes the program over a subject and reports the best match.
+ *
+ * @param[in,out] _regex       the compiled pattern.
+ * @param[in]     _text        the subject bytes.
+ * @param[in]     _length      the length of the subject.
+ * @param[in]     _from        the offset at which to begin.
+ * @param[in]     _anchored    when true, only a match beginning at `_from` is
+ *                             accepted.
+ * @param[out]    _out_start   receives the offset of the match.
+ * @param[out]    _out_length  receives the length of the match.
+ * @return true if a match was found; false otherwise.
+ */
 static
-bool d_internal_run(
+bool
+d_internal_run(
     struct dj_regex* _regex,
     const char*      _text,
     size_t           _length,
@@ -2260,7 +2303,8 @@ bool d_internal_run(
         next    = swap;
 
         // seed a later start only while no match has been established
-        if ((!found) && (!_anchored))
+        if ( (!found)     &&
+             (!_anchored) )
         {
             d_internal_add_thread(_regex,
                                   current,
@@ -2274,7 +2318,8 @@ bool d_internal_run(
         // nothing further can improve on an established match, and an
         // anchored run cannot recover once every thread has died
         if ( (current->count == 0) &&
-             ((found) || (_anchored)) )
+             ( (found)     ||
+               (_anchored) ) )
         {
             break;
         }
@@ -2296,7 +2341,7 @@ bool d_internal_run(
 //==============================================================================
 // 6.  CAPTURE PASS
 //==============================================================================
-// The second execution path.  Its input is a window already fixed by the
+// the second execution path.  Its input is a window already fixed by the
 // simulation, so it never decides where the match is - only how the groups
 // divide it.  Anchoring both ends discards most candidate parses before they
 // are built, and the step budget bounds what remains.
@@ -2333,14 +2378,14 @@ struct dj_internal_choice
 //   capturing is the slow path and the fast path must not carry its cost.
 struct dj_internal_capture_state
 {
-    size_t*                   marks;
-    size_t*                   best;
+    size_t*                    marks;
+    size_t*                    best;
     struct dj_internal_undo*   undo;
-    size_t                    undo_count;
-    size_t                    undo_capacity;
+    size_t                     undo_count;
+    size_t                     undo_capacity;
     struct dj_internal_choice* choice;
-    size_t                    choice_count;
-    size_t                    choice_capacity;
+    size_t                     choice_count;
+    size_t                     choice_capacity;
 };
 
 // 6.2    The pass's steps
@@ -2356,25 +2401,21 @@ enum dj_internal_step
     D_INTERNAL_STEP_BUDGET = 3
 };
 
-/*
-d_internal_capture_trail
-  Writes a mark, first recording the value it displaces on the trail, so a
-backtrack can restore it.
-
-Parameter(s):
-  _state: the per-call backtracking buffers.
-  _index: the mark to write.
-  _value: its new value.
-Return:
-  A boolean value corresponding to either:
-  - true, if the mark was written, or
-  - false, if the trail is full.
-*/
+/**
+ * @brief Writes a mark, first recording the value it displaces on the trail, so
+ *        a backtrack can restore it.
+ *
+ * @param[in,out] _state  the per-call backtracking buffers.
+ * @param[in]     _index  the mark to write.
+ * @param[in]     _value  its new value.
+ * @return true if the mark was written; false if the trail is full.
+ */
 static
-bool d_internal_capture_trail(
+bool
+d_internal_capture_trail(
     struct dj_internal_capture_state* _state,
-    size_t                           _index,
-    size_t                           _value
+    size_t                            _index,
+    size_t                            _value
 )
 {
     // the trail must be able to hold the displaced value
@@ -2392,23 +2433,21 @@ bool d_internal_capture_trail(
     return true;
 }
 
-/*
-d_internal_capture_consume
-  Steps a consuming instruction - a byte, the wildcard or a class - over
-the byte at the position, within the window.
-
-Parameter(s):
-  _regex:    the compiled pattern.
-  _inst:     the instruction.
-  _text:     the subject bytes.
-  _end:      the offset at which the window ends.
-  _pc:       the program counter; advanced on success.
-  _position: the input position; advanced on success.
-Return:
-  D_INTERNAL_STEP_ON when the byte was consumed, D_INTERNAL_STEP_FAIL
-otherwise.
-*/
-static enum dj_internal_step
+/**
+ * @brief Steps a consuming instruction - a byte, the wildcard or a class - over
+ *        the byte at the position, within the window.
+ *
+ * @param[in] _regex     the compiled pattern.
+ * @param[in] _inst      the instruction.
+ * @param[in] _text      the subject bytes.
+ * @param[in] _end       the offset at which the window ends.
+ * @param[in] _pc        the program counter; advanced on success.
+ * @param[in] _position  the input position; advanced on success.
+ * @return D_INTERNAL_STEP_ON when the byte was consumed, D_INTERNAL_STEP_FAIL
+ *         otherwise.
+ */
+static
+enum dj_internal_step
 d_internal_capture_consume(
     const struct dj_regex*         _regex,
     const struct dj_internal_inst* _inst,
@@ -2437,7 +2476,8 @@ d_internal_capture_consume(
         const unsigned char* bitmap =
             &_regex->classes[(size_t)_inst->value * 32u];
 
-        fail = (!d_internal_class_test(bitmap, byte));
+        fail = (!d_internal_class_test(bitmap,
+                                       byte));
     }
 
     // consume the byte when it was accepted
@@ -2452,34 +2492,33 @@ d_internal_capture_consume(
     return D_INTERNAL_STEP_ON;
 }
 
-/*
-d_internal_capture_progress
-  Steps a repetition's PROGRESS check: an iteration that consumed takes the
-back-edge and counts; an empty iteration is kept only when it is the only
-one.
-NOTE:
-  GNU regex reports group 1 of /(a{0,1})*b/ against "b" as an empty match at
-  offset zero, but reports (a?)* against "aa" as (1,1) - the trailing
-  empty iteration is discarded once an earlier one consumed.  Diverting keeps
-  the writes; failing unwinds them.
-
-Parameter(s):
-  _state:    the per-call backtracking buffers.
-  _inst:     the PROGRESS instruction.
-  _pairs:    the marks the capture slots take, before the loops' own.
-  _pc:       the program counter.
-  _position: the input position.
-Return:
-  D_INTERNAL_STEP_ON, D_INTERNAL_STEP_FAIL, or D_INTERNAL_STEP_BUDGET when
-the trail is full.
-*/
-static enum dj_internal_step
+/**
+ * @brief Steps a repetition's PROGRESS check: an iteration that consumed takes
+ *        the back-edge and counts; an empty iteration is kept only when it is
+ *        the only one.
+ *
+ * @note GNU regex reports group 1 of /(a{0,1})*b/ against "b" as an empty match
+ *       at offset zero, but reports (a?)* against "aa" as (1,1) - the trailing
+ *       empty iteration is discarded once an earlier one consumed.  Diverting
+ *       keeps the writes; failing unwinds them.
+ *
+ * @param[in]     _state     the per-call backtracking buffers.
+ * @param[in]     _inst      the PROGRESS instruction.
+ * @param[in]     _pairs     the marks the capture slots take, before the loops'
+ *                           own.
+ * @param[in,out] _pc        the program counter.
+ * @param[in]     _position  the input position.
+ * @return D_INTERNAL_STEP_ON, D_INTERNAL_STEP_FAIL, or D_INTERNAL_STEP_BUDGET
+ *         when the trail is full.
+ */
+static
+enum dj_internal_step
 d_internal_capture_progress(
     struct dj_internal_capture_state* _state,
     const struct dj_internal_inst*    _inst,
-    size_t                           _pairs,
-    int*                             _pc,
-    size_t                           _position
+    size_t                            _pairs,
+    int*                              _pc,
+    size_t                            _position
 )
 {
     const size_t base    = _pairs + ((size_t)_inst->value * 2u);
@@ -2490,7 +2529,9 @@ d_internal_capture_progress(
     if (_position != entered)
     {
         // the trail must be able to hold the displaced value
-        if (!d_internal_capture_trail(_state, base + 1u, taken + 1u))
+        if (!d_internal_capture_trail(_state,
+                                      base + 1u,
+                                      taken + 1u))
         {
             return D_INTERNAL_STEP_BUDGET;
         }
@@ -2511,32 +2552,31 @@ d_internal_capture_progress(
     return D_INTERNAL_STEP_FAIL;
 }
 
-/*
-d_internal_capture_step
-  Steps one instruction of the capture pass.
-
-Parameter(s):
-  _regex:    the compiled pattern.
-  _state:    the per-call backtracking buffers.
-  _pairs:    the marks the capture slots take, before the loops' own.
-  _text:     the subject bytes.
-  _length:   the length of the subject.
-  _end:      the offset at which the window ends.
-  _pc:       the program counter.
-  _position: the input position.
-Return:
-  What the instruction did (dj_internal_step).
-*/
-static enum dj_internal_step
+/**
+ * @brief Steps one instruction of the capture pass.
+ *
+ * @param[in,out] _regex     the compiled pattern.
+ * @param[in,out] _state     the per-call backtracking buffers.
+ * @param[in]     _pairs     the marks the capture slots take, before the loops'
+ *                           own.
+ * @param[in]     _text      the subject bytes.
+ * @param[in]     _length    the length of the subject.
+ * @param[in]     _end       the offset at which the window ends.
+ * @param[in,out] _pc        the program counter.
+ * @param[in,out] _position  the input position.
+ * @return What the instruction did (dj_internal_step).
+ */
+static
+enum dj_internal_step
 d_internal_capture_step(
     struct dj_regex*                  _regex,
     struct dj_internal_capture_state* _state,
-    size_t                           _pairs,
-    const char*                      _text,
-    size_t                           _length,
-    size_t                           _end,
-    int*                             _pc,
-    size_t*                          _position
+    size_t                            _pairs,
+    const char*                       _text,
+    size_t                            _length,
+    size_t                            _end,
+    int*                              _pc,
+    size_t*                           _position
 )
 {
     const struct dj_internal_inst* inst = &_regex->program[*_pc];
@@ -2581,7 +2621,9 @@ d_internal_capture_step(
                                : *_position;
 
             // the trail must be able to hold the displaced value
-            if (!d_internal_capture_trail(_state, index, value))
+            if (!d_internal_capture_trail(_state,
+                                          index,
+                                          value))
             {
                 return D_INTERNAL_STEP_BUDGET;
             }
@@ -2626,25 +2668,21 @@ d_internal_capture_step(
     }
 }
 
-/*
-d_internal_capture_backtrack
-  Takes the most recent deferred branch, restoring every mark written since
-it was deferred.
-
-Parameter(s):
-  _state:    the per-call backtracking buffers.
-  _pc:       receives the branch's program counter.
-  _position: receives the branch's input position.
-Return:
-  A boolean value corresponding to either:
-  - true, if a branch was taken, or
-  - false, if nothing remains to try.
-*/
+/**
+ * @brief Takes the most recent deferred branch, restoring every mark written
+ *        since it was deferred.
+ *
+ * @param[in,out] _state     the per-call backtracking buffers.
+ * @param[in,out] _pc        receives the branch's program counter.
+ * @param[in,out] _position  receives the branch's input position.
+ * @return true if a branch was taken; false if nothing remains to try.
+ */
 static
-bool d_internal_capture_backtrack(
+bool
+d_internal_capture_backtrack(
     struct dj_internal_capture_state* _state,
-    int*                             _pc,
-    size_t*                          _position
+    int*                              _pc,
+    size_t*                           _position
 )
 {
     // the exploration is complete when nothing remains to try
@@ -2672,43 +2710,40 @@ bool d_internal_capture_backtrack(
     return true;
 }
 
-/*
-d_internal_capture
-  Assigns capture groups within a window whose extent is already known.
-NOTE:
-  The assignment rule is GNU's, not strict POSIX's, and the difference is
-  deliberate.  POSIX says each subexpression matches the longest string
-  consistent with the whole match, which would give /(a|ab)(b?)/ on "ab" the
-  groups ("ab", ""); GNU regex reports ("a", "b"), preferring the earlier
-  alternative.  gawk is built on GNU regex, and gensub() compatibility with
-  gawk is the reason capture groups exist here at all, so the first parse
-  found under greedy, left-first exploration wins.
-CAUTION:
-  An iteration of a repetition that consumes nothing must not take the
-  back-edge, which is what makes the pattern (a?)* on "aa" report (1,1).  The
-  compiler brackets each repetition body with MARK and PROGRESS so the test is
-  per iteration rather than per address; nesting therefore works, and the fast
-  path treats both as epsilon transitions.
-
-Parameter(s):
-  _regex:  the compiled pattern.
-  _state:  the per-call backtracking buffers.
-  _text:   the subject bytes.
-  _length: the length of the subject.
-  _start:  the offset at which the match begins.
-  _end:    the offset at which the match ends.
-Return:
-  D_REGEX_OK when a parse of the window was completed, and
-  D_REGEX_ERR_BUDGET when the step budget ran out before any was.
-*/
-static enum dj_regex_status
+/**
+ * @brief Assigns capture groups within a window whose extent is already known.
+ *
+ * @note The assignment rule is GNU's, not strict POSIX's, and the difference is
+ *       deliberate.  POSIX says each subexpression matches the longest string
+ *       consistent with the whole match, which would give /(a|ab)(b?)/ on "ab"
+ *       the groups ("ab", ""); GNU regex reports ("a", "b"), preferring the
+ *       earlier alternative.  gawk is built on GNU regex, and gensub()
+ *       compatibility with gawk is the reason capture groups exist here at all,
+ *       so the first parse found under greedy, left-first exploration wins.
+ *       CAUTION: An iteration of a repetition that consumes nothing must not
+ *       take the back-edge, which is what makes the pattern (a?)* on "aa"
+ *       report (1,1).  The compiler brackets each repetition body with MARK and
+ *       PROGRESS so the test is per iteration rather than per address; nesting
+ *       therefore works, and the fast path treats both as epsilon transitions.
+ *
+ * @param[in]     _regex   the compiled pattern.
+ * @param[in,out] _state   the per-call backtracking buffers.
+ * @param[in]     _text    the subject bytes.
+ * @param[in]     _length  the length of the subject.
+ * @param[in]     _start   the offset at which the match begins.
+ * @param[in]     _end     the offset at which the match ends.
+ * @return D_REGEX_OK when a parse of the window was completed, and
+ *         D_REGEX_ERR_BUDGET when the step budget ran out before any was.
+ */
+static
+enum dj_regex_status
 d_internal_capture(
     struct dj_regex*                  _regex,
     struct dj_internal_capture_state* _state,
-    const char*                      _text,
-    size_t                           _length,
-    size_t                           _start,
-    size_t                           _end
+    const char*                       _text,
+    size_t                            _length,
+    size_t                            _start,
+    size_t                            _end
 )
 {
     const size_t pairs = (_regex->group_count + 1u) * 2u;
@@ -2760,7 +2795,9 @@ d_internal_capture(
 
         // take the most recent deferred branch when the current one died
         if ( (step == D_INTERNAL_STEP_FAIL) &&
-             (!d_internal_capture_backtrack(_state, &pc, &position)) )
+             (!d_internal_capture_backtrack(_state,
+                                            &pc,
+                                            &position)) )
         {
             break;
         }
@@ -2788,7 +2825,8 @@ d_internal_capture(
  * Every size is checked before the first allocation, so a slot count too
  * large allocates nothing at all.
  */
-static bool
+static
+bool
 d_internal_scratch_new(
     struct dj_regex* _regex,
     size_t           _slots
@@ -2823,7 +2861,8 @@ d_internal_scratch_new(
     _regex->list_a.starts = malloc(start_bytes);
     _regex->list_b.pc     = malloc(pc_bytes);
     _regex->list_b.starts = malloc(start_bytes);
-    _regex->seen          = calloc(_slots, sizeof(*_regex->seen));
+    _regex->seen          = calloc(_slots,
+                                   sizeof(*_regex->seen));
     _regex->stack         = malloc(stack_bytes);
 
     return ( (_regex->list_a.pc)     &&
@@ -2834,18 +2873,15 @@ d_internal_scratch_new(
              (_regex->stack) );
 }
 
-/*
-d_internal_report
-  Reports an outcome where the caller asked for one.
-
-Parameter(s):
-  _out_status: where to report it; may be NULL.
-  _status:     the outcome.
-Return:
-  None.
-*/
+/**
+ * @brief Reports an outcome where the caller asked for one.
+ *
+ * @param[out] _out_status  where to report it; may be NULL.
+ * @param[in]  _status      the outcome.
+ */
 static
-void d_internal_report(
+void
+d_internal_report(
     enum dj_regex_status* _out_status,
     enum dj_regex_status  _status
 )
@@ -2858,27 +2894,28 @@ void d_internal_report(
     return;
 }
 
-/*
-d_internal_compile_parse
-  Parses a whole pattern to its tree. On failure the parser's pools are
-released.
-
-Parameter(s):
-  _parser:   the parser to fill.
-  _pattern:  the pattern text, NUL-terminated.
-  _out_root: receives the tree's root.
-Return:
-  D_REGEX_OK, or the first error the parser latched; a pattern not wholly
-consumed is D_REGEX_ERR_SYNTAX.
-*/
-static enum dj_regex_status
+/**
+ * @brief Parses a whole pattern to its tree.
+ *
+ * @param[in,out] _parser    the parser to fill.
+ * @param[in]     _pattern   the pattern text, NUL-terminated.
+ * @param[out]    _out_root  receives the tree's root.
+ * @return D_REGEX_OK, or the first error the parser latched; a pattern not
+ *         wholly consumed is D_REGEX_ERR_SYNTAX.
+ *
+ * On failure the parser's pools are released.
+ */
+static
+enum dj_regex_status
 d_internal_compile_parse(
     struct dj_internal_parser* _parser,
     const char*                _pattern,
     int*                       _out_root
 )
 {
-    memset(_parser, 0, sizeof(*_parser));
+    memset(_parser,
+           0,
+           sizeof(*_parser));
     _parser->pattern = _pattern;
     _parser->length  = strlen(_pattern);
     _parser->status  = D_REGEX_OK;
@@ -2886,13 +2923,15 @@ d_internal_compile_parse(
     const int root = d_internal_parse_alternation(_parser);
 
     // the whole pattern must be consumed
-    if ((root >= 0) && (_parser->position != _parser->length))
+    if ( (root >= 0)                            &&
+         (_parser->position != _parser->length) )
     {
         _parser->status = D_REGEX_ERR_SYNTAX;
     }
 
     // abandon compilation when parsing failed
-    if ((root < 0) || (_parser->status != D_REGEX_OK))
+    if ( (root < 0)                      ||
+         (_parser->status != D_REGEX_OK) )
     {
         free(_parser->nodes);
         free(_parser->classes);
@@ -2909,35 +2948,38 @@ d_internal_compile_parse(
     return D_REGEX_OK;
 }
 
-/*
-d_internal_compile_lower
-  Lowers a parsed tree to the program, ending in the accepting instruction.
-The tree is released either way; on failure, the program and the parser's
-classes are too.
-
-Parameter(s):
-  _emitter: the emitter to fill.
-  _parser:  the parser holding the tree and its classes.
-  _root:    the tree's root.
-Return:
-  D_REGEX_OK, or the error the emitter latched; a failure it latched none
-for is D_REGEX_ERR_MEMORY.
-*/
-static enum dj_regex_status
+/**
+ * @brief Lowers a parsed tree to the program, ending in the accepting
+ *        instruction.
+ *
+ * @param[in,out] _emitter  the emitter to fill.
+ * @param[in,out] _parser   the parser holding the tree and its classes.
+ * @param[in]     _root     the tree's root.
+ * @return D_REGEX_OK, or the error the emitter latched; a failure it latched
+ *         none for is D_REGEX_ERR_MEMORY.
+ *
+ * The tree is released either way; on failure, the program and the parser's
+ * classes are too.
+ */
+static
+enum dj_regex_status
 d_internal_compile_lower(
     struct dj_internal_emitter* _emitter,
     struct dj_internal_parser*  _parser,
     int                         _root
 )
 {
-    memset(_emitter, 0, sizeof(*_emitter));
+    memset(_emitter,
+           0,
+           sizeof(*_emitter));
     _emitter->status = D_REGEX_OK;
 
     const bool lowered = d_internal_compile_node(_emitter,
                                                  _parser->nodes,
                                                  _root);
     const int  accept  = lowered
-                       ? d_internal_emit(_emitter, D_INTERNAL_OP_MATCH)
+                       ? d_internal_emit(_emitter,
+                                         D_INTERNAL_OP_MATCH)
                        : -1;
 
     free(_parser->nodes);
@@ -2962,54 +3004,56 @@ d_internal_compile_lower(
 /*
 d_regex_compile
   Parses and compiles a POSIX extended regular expression.
-
-Parameter(s):
-  _pattern:     the pattern text, NUL-terminated.
-  _out_status:  receives the outcome; may be NULL.
-Return:
-  The compiled pattern, or NULL on failure.
 */
 struct dj_regex*
 d_regex_compile(
-    const char*          _pattern,
+    const char*           _pattern,
     enum dj_regex_status* _out_status
 )
 {
-    struct dj_internal_parser  parser;
-    struct dj_internal_emitter emitter;
-    int                        root   = -1;
-    enum dj_regex_status       status = D_REGEX_ERR_SYNTAX;
+    struct dj_internal_parser  parser  = {0};
+    struct dj_internal_emitter emitter = {0};
+    int                        root    = -1;
+    enum dj_regex_status       status  = D_REGEX_ERR_SYNTAX;
 
     // parameter validation first
     if (!_pattern)
     {
-        d_internal_report(_out_status, D_REGEX_ERR_SYNTAX);
+        d_internal_report(_out_status,
+                          D_REGEX_ERR_SYNTAX);
 
         return NULL;
     }
 
-    status = d_internal_compile_parse(&parser, _pattern, &root);
+    status = d_internal_compile_parse(&parser,
+                                      _pattern,
+                                      &root);
 
     // abandon compilation when parsing failed
     if (status == D_REGEX_OK)
     {
-        status = d_internal_compile_lower(&emitter, &parser, root);
+        status = d_internal_compile_lower(&emitter,
+                                          &parser,
+                                          root);
     }
 
     // abandon compilation when parsing or lowering failed
     if (status != D_REGEX_OK)
     {
-        d_internal_report(_out_status, status);
+        d_internal_report(_out_status,
+                          status);
 
         return NULL;
     }
 
-    struct dj_regex* regex = calloc(1, sizeof(*regex));
+    struct dj_regex* regex = calloc(1,
+                                    sizeof(*regex));
 
     // abandon compilation when the handle cannot be held
     if (!regex)
     {
-        d_internal_report(_out_status, D_REGEX_ERR_MEMORY);
+        d_internal_report(_out_status,
+                          D_REGEX_ERR_MEMORY);
         free(emitter.program);
         free(parser.classes);
 
@@ -3029,12 +3073,14 @@ d_regex_compile(
                                 emitter.count))
     {
         d_regex_free(regex);
-        d_internal_report(_out_status, D_REGEX_ERR_MEMORY);
+        d_internal_report(_out_status,
+                          D_REGEX_ERR_MEMORY);
 
         return NULL;
     }
 
-    d_internal_report(_out_status, D_REGEX_OK);
+    d_internal_report(_out_status,
+                      D_REGEX_OK);
 
     return regex;
 }
@@ -3042,13 +3088,9 @@ d_regex_compile(
 /*
 d_regex_free
   Releases a compiled pattern and its scratch buffers.
-
-Parameter(s):
-  _regex: the pattern to release; may be NULL.
-Return:
-  none.
 */
-void d_regex_free(
+void
+d_regex_free(
     struct dj_regex* _regex
 )
 {
@@ -3071,19 +3113,9 @@ void d_regex_free(
 /*
 d_regex_search
   Locates the leftmost-longest match at or after an offset.
-
-Parameter(s):
-  _regex:      the compiled pattern.
-  _text:       the subject bytes.
-  _length:     the length of the subject.
-  _from:       the offset at which to begin.
-  _out_match:  receives the extent of the match; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if a match was found, or
-  - false, otherwise.
 */
-bool d_regex_search(
+bool
+d_regex_search(
     struct dj_regex*       _regex,
     const char*            _text,
     size_t                 _length,
@@ -3092,8 +3124,9 @@ bool d_regex_search(
 )
 {
     // parameter validation first
-    if ( (!_regex)            ||
-         ((!_text) && (_length > 0)) ||
+    if ( (!_regex)         ||
+         ( (!_text)      &&
+           (_length > 0) ) ||
          (_from > _length) )
     {
         return false;
@@ -3111,7 +3144,8 @@ bool d_regex_search(
                                       &extent);
 
     // report the extent when the caller asked for it
-    if ((found) && (_out_match))
+    if ( (found)      &&
+         (_out_match) )
     {
         _out_match->start  = start;
         _out_match->length = extent;
@@ -3123,19 +3157,9 @@ bool d_regex_search(
 /*
 d_regex_match_at
   Reports the longest match beginning exactly at an offset.
-
-Parameter(s):
-  _regex:      the compiled pattern.
-  _text:       the subject bytes.
-  _length:     the length of the subject.
-  _at:         the offset at which the match must begin.
-  _out_length: receives the length of the match; may be NULL.
-Return:
-  A boolean value corresponding to either:
-  - true, if a match begins at the offset, or
-  - false, otherwise.
 */
-bool d_regex_match_at(
+bool
+d_regex_match_at(
     struct dj_regex* _regex,
     const char*      _text,
     size_t           _length,
@@ -3144,8 +3168,9 @@ bool d_regex_match_at(
 )
 {
     // parameter validation first
-    if ( (!_regex)                   ||
-         ((!_text) && (_length > 0)) ||
+    if ( (!_regex)         ||
+         ( (!_text)      &&
+           (_length > 0) ) ||
          (_at > _length) )
     {
         return false;
@@ -3163,7 +3188,8 @@ bool d_regex_match_at(
                                       &extent);
 
     // report the extent when the caller asked for it
-    if ((found) && (_out_length))
+    if ( (found)       &&
+         (_out_length) )
     {
         *_out_length = extent;
     }
@@ -3174,33 +3200,24 @@ bool d_regex_match_at(
 /*
 d_regex_test
   Reports whether a pattern matches anywhere in a subject.
-
-Parameter(s):
-  _regex:  the compiled pattern.
-  _text:   the subject bytes.
-  _length: the length of the subject.
-Return:
-  A boolean value corresponding to either:
-  - true, if the pattern matches, or
-  - false, otherwise.
 */
-bool d_regex_test(
+bool
+d_regex_test(
     struct dj_regex* _regex,
     const char*      _text,
     size_t           _length
 )
 {
-    return d_regex_search(_regex, _text, _length, 0, NULL);
+    return d_regex_search(_regex,
+                          _text,
+                          _length,
+                          0,
+                          NULL);
 }
 
 /*
 d_regex_status_text
   Returns a stable description of a status value.
-
-Parameter(s):
-  _status: the status to describe.
-Return:
-  A NUL-terminated description owned by the library.
 */
 const char*
 d_regex_status_text(
@@ -3223,13 +3240,9 @@ d_regex_group_count
   Returns the number of capturing groups in a compiled pattern.
 NOTE:
   Group 0 denotes the whole match and is not included in the count.
-
-Parameter(s):
-  _regex: the pattern to inspect.
-Return:
-  The number of capturing groups, or zero when the pattern is NULL.
 */
-size_t d_regex_group_count(
+size_t
+d_regex_group_count(
     const struct dj_regex* _regex
 )
 {
@@ -3257,7 +3270,8 @@ size_t d_regex_group_count(
  * window, and eight more; each product and sum is checked before the first
  * allocation, so a window too large allocates nothing.
  */
-static bool
+static
+bool
 d_internal_capture_state_new(
     struct dj_internal_capture_state* _state,
     const struct dj_regex*            _regex,
@@ -3330,7 +3344,9 @@ d_internal_capture_state_new(
         free(_state->best);
         free(_state->undo);
         free(_state->choice);
-        memset(_state, 0, sizeof(*_state));
+        memset(_state,
+               0,
+               sizeof(*_state));
 
         return false;
     }
@@ -3353,35 +3369,23 @@ CAUTION:
   A pathological pattern may exhaust D_REGEX_BACKTRACK_MAX and report
   D_REGEX_ERR_BUDGET even though the fast path found a match.  The fast path
   is unaffected.
-
-Parameter(s):
-  _regex:      the compiled pattern.
-  _text:       the subject bytes.
-  _length:     the length of the subject.
-  _from:       the offset at which to begin.
-  _out_groups: receives one extent per group, with index zero the whole match.
-  _count:      the number of entries in `_out_groups`.
-Return:
-  D_REGEX_OK, with a group-zero start of D_REGEX_NO_MATCH where there is no
-  match; D_REGEX_ERR_SYNTAX for an argument that cannot be right;
-  D_REGEX_ERR_MEMORY when the pass's buffers cannot be held; and
-  D_REGEX_ERR_BUDGET when the pass completes no parse within its budget.
 */
 enum dj_regex_status
 d_regex_search_groups(
     struct dj_regex*       _regex,
-    const char*           _text,
-    size_t                _length,
-    size_t                _from,
+    const char*            _text,
+    size_t                 _length,
+    size_t                 _from,
     struct dj_regex_match* _out_groups,
-    size_t                _count
+    size_t                 _count
 )
 {
     // parameter validation first
-    if ( (!_regex)                    ||
-         ((!_text) && (_length > 0))  ||
-         (!_out_groups)               ||
-         (_count == 0)                ||
+    if ( (!_regex)         ||
+         ( (!_text)      &&
+           (_length > 0) ) ||
+         (!_out_groups)    ||
+         (_count == 0)     ||
          (_from > _length) )
     {
         return D_REGEX_ERR_SYNTAX;
@@ -3398,7 +3402,13 @@ d_regex_search_groups(
     size_t extent = 0;
 
     // the simulation fixes the window before any parse of it is considered
-    if (!d_internal_run(_regex, _text, _length, _from, false, &start, &extent))
+    if (!d_internal_run(_regex,
+                        _text,
+                        _length,
+                        _from,
+                        false,
+                        &start,
+                        &extent))
     {
         return D_REGEX_OK;
     }
@@ -3412,9 +3422,11 @@ d_regex_search_groups(
         return D_REGEX_OK;
     }
 
-    struct dj_internal_capture_state state;
+    struct dj_internal_capture_state state = {0};
 
-    memset(&state, 0, sizeof(state));
+    memset(&state,
+           0,
+           sizeof(state));
 
     // abandon the pass when any buffer could not be held
     if (!d_internal_capture_state_new(&state,
@@ -3425,11 +3437,11 @@ d_regex_search_groups(
     }
 
     const enum dj_regex_status status = d_internal_capture(_regex,
-                                                          &state,
-                                                          _text,
-                                                          _length,
-                                                          start,
-                                                          start + extent);
+                                                           &state,
+                                                           _text,
+                                                           _length,
+                                                           start,
+                                                           start + extent);
 
     // transcribe the winning assignment into the caller's array
     if (status == D_REGEX_OK)
@@ -3466,13 +3478,9 @@ d_regex_search_groups(
 /*
 d_regex_program_size
   Returns the instruction count of a compiled pattern.
-
-Parameter(s):
-  _regex: the pattern to measure.
-Return:
-  The number of instructions, or zero when the pattern is NULL.
 */
-size_t d_regex_program_size(
+size_t
+d_regex_program_size(
     const struct dj_regex* _regex
 )
 {

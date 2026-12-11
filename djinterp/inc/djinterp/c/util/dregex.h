@@ -91,7 +91,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
-// The compiled-pattern handle, the status enumeration returned by compilation,
+// the compiled-pattern handle, the status enumeration returned by compilation,
 // and the structure describing a located match.
 
 // 1.1    Constants
@@ -160,7 +160,7 @@ struct dj_regex_match
 //==============================================================================
 // 2.  OPERATIONS
 //==============================================================================
-// Compilation is separate from matching so that a pattern used in a loop is
+// compilation is separate from matching so that a pattern used in a loop is
 // translated once.  Every matching entry point takes an explicit length, so
 // subjects may contain embedded NUL bytes.
 
@@ -177,16 +177,19 @@ struct dj_regex_match
  *         than D_REGEX_GROUP_MAX groups, and D_REGEX_ERR_MEMORY when memory
  *         runs out.
  */
-struct dj_regex* d_regex_compile(
+struct dj_regex*
+d_regex_compile(
     const char*           _pattern,
     enum dj_regex_status* _out_status
 );
+
 /**
  * @brief Releases a compiled pattern and its scratch buffers.
  *
  * @param[in] _regex  the pattern; NULL does nothing.
  */
-void d_regex_free(
+void
+d_regex_free(
     struct dj_regex* _regex
 );
 
@@ -204,13 +207,15 @@ void d_regex_free(
  * @return true when a match was found; false when none was, and for a NULL
  *         pattern, a NULL subject with a length, or `_from` past the end.
  */
-bool d_regex_search(
+bool
+d_regex_search(
     struct dj_regex*       _regex,
     const char*            _text,
     size_t                 _length,
     size_t                 _from,
     struct dj_regex_match* _out_match
 );
+
 /**
  * @brief Finds the longest match that starts exactly at `_at`.
  *
@@ -223,13 +228,15 @@ bool d_regex_search(
  * @return true when a match starts there; false otherwise, and for the
  *         arguments d_regex_search refuses.
  */
-bool d_regex_match_at(
+bool
+d_regex_match_at(
     struct dj_regex* _regex,
     const char*      _text,
     size_t           _length,
     size_t           _at,
     size_t*          _out_length
 );
+
 /**
  * @brief Whether the pattern matches anywhere in the subject: d_regex_search
  *        from 0, without the extent.
@@ -239,7 +246,8 @@ bool d_regex_match_at(
  * @param[in] _length  the subject's length in bytes.
  * @return true when it matches.
  */
-bool d_regex_test(
+bool
+d_regex_test(
     struct dj_regex* _regex,
     const char*      _text,
     size_t           _length
@@ -260,9 +268,11 @@ bool d_regex_test(
  * @param[in] _regex  the compiled pattern.
  * @return the count; 0 for NULL.
  */
-size_t d_regex_group_count(
+size_t
+d_regex_group_count(
     const struct dj_regex* _regex
 );
+
 /**
  * @brief Finds the leftmost-longest match from `_from`, and each group's
  *        extent within it, as GNU regex assigns them (dregex.c 6).
@@ -284,7 +294,8 @@ size_t d_regex_group_count(
  *         D_REGEX_ERR_BUDGET when the pass completes no parse within
  *         D_REGEX_BACKTRACK_MAX steps, though the match exists.
  */
-enum dj_regex_status d_regex_search_groups(
+enum dj_regex_status
+d_regex_search_groups(
     struct dj_regex*       _regex,
     const char*            _text,
     size_t                 _length,
@@ -301,9 +312,11 @@ enum dj_regex_status d_regex_search_groups(
  * @param[in] _status  the status.
  * @return a description the library owns; never NULL.
  */
-const char* d_regex_status_text(
+const char*
+d_regex_status_text(
     enum dj_regex_status _status
 );
+
 /**
  * @brief The compiled program's instruction count, a measure of what a
  *        pattern costs to run.
@@ -311,7 +324,8 @@ const char* d_regex_status_text(
  * @param[in] _regex  the compiled pattern.
  * @return the count; 0 for NULL.
  */
-size_t d_regex_program_size(
+size_t
+d_regex_program_size(
     const struct dj_regex* _regex
 );
 

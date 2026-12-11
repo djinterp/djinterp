@@ -30,17 +30,14 @@
 
 static uint64_t g_state = 0x2545F4914F6CDD1DULL;
 
-/*
-d_fuzz_next
-  Produces the next value of the xorshift generator driving the test.
-
-Parameter(s):
-  none.
-Return:
-  A pseudo-random 64-bit value.
-*/
+/**
+ * @brief Produces the next value of the xorshift generator driving the test.
+ *
+ * @return A pseudo-random 64-bit value.
+ */
 static
-uint64_t d_fuzz_next(void)
+uint64_t
+d_fuzz_next(void)
 {
     g_state ^= (g_state << 13);
     g_state ^= (g_state >> 7);
@@ -49,57 +46,49 @@ uint64_t d_fuzz_next(void)
     return g_state;
 }
 
-/*
-d_fuzz_below
-  Produces a pseudo-random value below a bound.
-
-Parameter(s):
-  _bound: the exclusive upper bound; must be non-zero.
-Return:
-  A value in the range [0, _bound).
-*/
+/**
+ * @brief Produces a pseudo-random value below a bound.
+ *
+ * @param[in] _bound  the exclusive upper bound; must be non-zero.
+ * @return A value in the range [0, _bound).
+ */
 static
-unsigned d_fuzz_below(
+unsigned
+d_fuzz_below(
     unsigned _bound
 )
 {
     return (unsigned)(d_fuzz_next() % _bound);
 }
 
-/*
-d_fuzz_atom
-  Appends one randomly chosen atom to the pattern under construction.
-
-Parameter(s):
-  _buffer: the pattern buffer.
-  _used:   the current length, advanced by this call.
-  _limit:  the capacity of the buffer.
-  _depth:  remaining nesting budget for parenthesised groups.
-Return:
-  none.
-*/
+/**
+ * @brief Appends one randomly chosen atom to the pattern under construction.
+ *
+ * @param[in]     _buffer  the pattern buffer.
+ * @param[in,out] _used    the current length, advanced by this call.
+ * @param[in]     _limit   the capacity of the buffer.
+ * @param[in]     _depth   remaining nesting budget for parenthesised groups.
+ */
 static
-void d_fuzz_atom(
+void
+d_fuzz_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
     int     _depth
 );
 
-/*
-d_fuzz_branch
-  Appends a concatenation of one to three quantified atoms.
-
-Parameter(s):
-  _buffer: the pattern buffer.
-  _used:   the current length, advanced by this call.
-  _limit:  the capacity of the buffer.
-  _depth:  remaining nesting budget for parenthesised groups.
-Return:
-  none.
-*/
+/**
+ * @brief Appends a concatenation of one to three quantified atoms.
+ *
+ * @param[out]    _buffer  the pattern buffer.
+ * @param[in,out] _used    the current length, advanced by this call.
+ * @param[in]     _limit   the capacity of the buffer.
+ * @param[in]     _depth   remaining nesting budget for parenthesised groups.
+ */
 static
-void d_fuzz_branch(
+void
+d_fuzz_branch(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -113,7 +102,10 @@ void d_fuzz_branch(
     {
         const size_t before = *_used;
 
-        d_fuzz_atom(_buffer, _used, _limit, _depth);
+        d_fuzz_atom(_buffer,
+                    _used,
+                    _limit,
+                    _depth);
 
         // an atom that did not fit ends the branch
         if (*_used == before)
@@ -124,13 +116,15 @@ void d_fuzz_branch(
         const unsigned choice = d_fuzz_below(8u);
 
         // leave most atoms unquantified so subjects still match often
-        if ((choice >= 4u) || ((*_used + 8u) >= _limit))
+        if ( (choice >= 4u)            ||
+             ((*_used + 8u) >= _limit) )
         {
             continue;
         }
 
         // an anchor must not be quantified; POSIX leaves that undefined
-        if ((_buffer[*_used - 1] == '^') || (_buffer[*_used - 1] == '$'))
+        if ( (_buffer[*_used - 1] == '^') ||
+             (_buffer[*_used - 1] == '$') )
         {
             continue;
         }
@@ -164,20 +158,17 @@ void d_fuzz_branch(
     return;
 }
 
-/*
-d_fuzz_alternation
-  Appends one to three branches separated by `|`.
-
-Parameter(s):
-  _buffer: the pattern buffer.
-  _used:   the current length, advanced by this call.
-  _limit:  the capacity of the buffer.
-  _depth:  remaining nesting budget for parenthesised groups.
-Return:
-  none.
-*/
+/**
+ * @brief Appends one to three branches separated by `|`.
+ *
+ * @param[out] _buffer  the pattern buffer.
+ * @param[in]  _used    the current length, advanced by this call.
+ * @param[in]  _limit   the capacity of the buffer.
+ * @param[in]  _depth   remaining nesting budget for parenthesised groups.
+ */
 static
-void d_fuzz_alternation(
+void
+d_fuzz_alternation(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -190,19 +181,29 @@ void d_fuzz_alternation(
     for (unsigned branch = 0; branch < branches; ++branch)
     {
         // an empty branch is undefined in POSIX, so never emit a bare bar
-        if ((branch > 0u) && ((*_used + 2u) < _limit))
+        if ( (branch > 0u)            &&
+             ((*_used + 2u) < _limit) )
         {
             _buffer[(*_used)++] = '|';
         }
 
-        d_fuzz_branch(_buffer, _used, _limit, _depth);
+        d_fuzz_branch(_buffer,
+                      _used,
+                      _limit,
+                      _depth);
     }
 
     return;
 }
 
+/*
+d_fuzz_atom
+  Leaves room for a quantifier and the terminator, and below that appends
+nothing; a group is chosen only while the nesting budget lasts.
+*/
 static
-void d_fuzz_atom(
+void
+d_fuzz_atom(
     char*   _buffer,
     size_t* _used,
     size_t  _limit,
@@ -218,10 +219,14 @@ void d_fuzz_atom(
     const unsigned choice = d_fuzz_below(10u);
 
     // a group recurses while the nesting budget allows
-    if ((choice == 0u) && (_depth > 0))
+    if ( (choice == 0u) &&
+         (_depth > 0) )
     {
         _buffer[(*_used)++] = '(';
-        d_fuzz_alternation(_buffer, _used, _limit - 2u, _depth - 1);
+        d_fuzz_alternation(_buffer,
+                           _used,
+                           _limit - 2u,
+                           _depth - 1);
         _buffer[(*_used)++] = ')';
 
         return;
@@ -283,27 +288,32 @@ Parameter(s):
 Return:
   Zero when every comparison agreed, and one otherwise.
 */
-int main(
-    int    argc,
-    char** argv
+int
+main(
+    int    _argc,
+    char** _argv
 )
 {
     unsigned long rounds  = 200000ul;
     unsigned long allowed = 0ul;
 
     // accept an iteration count from the command line
-    if (argc > 1)
+    if (_argc > 1)
     {
-        rounds = strtoul(argv[1], NULL, 10);
+        rounds = strtoul(_argv[1],
+                         NULL,
+                         10);
     }
 
     // A second argument is a tolerance, in mismatches per thousand rounds.
     // It exists for the group comparison, where one documented class of
     // divergence remains; see README section 6.4.  The rate is reported
     // whether or not it is tolerated, so a regression is still visible.
-    if (argc > 2)
+    if (_argc > 2)
     {
-        allowed = strtoul(argv[2], NULL, 10);
+        allowed = strtoul(_argv[2],
+                          NULL,
+                          10);
     }
 
     unsigned long compared    = 0ul;
@@ -312,8 +322,8 @@ int main(
 
     for (unsigned long round = 0ul; round < rounds; ++round)
     {
-        char   pattern[128];
-        size_t used = 0;
+        char   pattern[128] = {0};
+        size_t used         = 0;
 
         // anchor the pattern only at its ends, where every engine agrees
         const bool anchor_start = (d_fuzz_below(8u) == 0u);
@@ -324,7 +334,10 @@ int main(
             pattern[used++] = '^';
         }
 
-        d_fuzz_alternation(pattern, &used, sizeof(pattern) - 2u, 2);
+        d_fuzz_alternation(pattern,
+                           &used,
+                           sizeof(pattern) - 2u,
+                           2);
 
         if (anchor_end)
         {
@@ -339,7 +352,7 @@ int main(
             continue;
         }
 
-        char         subject[17];
+        char         subject[17]    = {0};
         const size_t subject_length = (size_t)d_fuzz_below(16u);
 
         // subjects are drawn from the same three-letter alphabet
@@ -350,14 +363,18 @@ int main(
 
         subject[subject_length] = '\0';
 
-        regex_t   oracle;
-        const int oracle_status = regcomp(&oracle, pattern, REG_EXTENDED);
+        regex_t   oracle        = {0};
+        const int oracle_status = regcomp(&oracle,
+                                          pattern,
+                                          REG_EXTENDED);
 
         enum dj_regex_status status = D_REGEX_OK;
-        struct dj_regex*     regex  = d_regex_compile(pattern, &status);
+        struct dj_regex*     regex  = d_regex_compile(pattern,
+                                                      &status);
 
         // both must accept the pattern before the results can be compared
-        if ((oracle_status != 0) || (!regex))
+        if ( (oracle_status != 0) ||
+             (!regex) )
         {
             unsupported++;
 
@@ -380,30 +397,38 @@ int main(
         const size_t slots = (size_t)oracle.re_nsub + 1u;
 #endif
 
-        regmatch_t oracle_groups[D_REGEX_GROUP_MAX + 1];
+        regmatch_t oracle_groups[D_REGEX_GROUP_MAX + 1] = {0};
         const bool oracle_found =
-            (regexec(&oracle, subject, slots, oracle_groups, 0) == 0);
+            (regexec(&oracle,
+                     subject,
+                     slots,
+                     oracle_groups,
+                     0) == 0);
 
-        struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1];
-        bool found = false;
+        struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
+        bool                  found                         = false;
 
         // FASTONLY builds compare only the overall extent, which is what the
         // interpreter uses everywhere except gensub
 #ifdef FASTONLY
         struct dj_regex_match overall = { 0, 0 };
 
-        found = d_regex_search(regex, subject, subject_length, 0, &overall);
+        found = d_regex_search(regex,
+                               subject,
+                               subject_length,
+                               0,
+                               &overall);
         groups[0].start  = found ? overall.start : D_REGEX_NO_MATCH;
         groups[0].length = overall.length;
 
         const size_t compare_slots = 1u;
 #else
         const enum dj_regex_status pass = d_regex_search_groups(regex,
-                                                               subject,
-                                                               subject_length,
-                                                               0,
-                                                               groups,
-                                                               slots);
+                                                                subject,
+                                                                subject_length,
+                                                                0,
+                                                                groups,
+                                                                slots);
 
         // a pass that ran out of budget is not a disagreement
         if (pass != D_REGEX_OK)
@@ -425,7 +450,8 @@ int main(
         bool   agrees  = (found == oracle_found);
 
         // when both matched, every group extent must agree exactly
-        if ((agrees) && (found))
+        if ( (agrees) &&
+             (found) )
         {
             for (size_t slot = 0; slot < compare_slots; ++slot)
             {
@@ -502,7 +528,9 @@ int main(
     // a tolerance of zero is the default, so the fast path stays strict
     if (rate > (double)allowed)
     {
-        printf("rate exceeds the tolerance of %lu per thousand\n", allowed);
+        printf("rate exceeds the tolerance of %lu per thousand\n",
+               allowed);
+
         return 1;
     }
 

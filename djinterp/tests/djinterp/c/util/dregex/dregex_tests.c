@@ -31,50 +31,55 @@
 //   state: the suite every check goes to, set by the section.
 static struct dj_test_suite* g_suite = NULL;
 
-/*
-d_tests_dregex_check
-  Records one check, named by a formatted description of what was expected.
-
-Parameter(s):
-  _ok:     whether the expectation held.
-  _line:   the line of the expectation.
-  _format: the description, as printf formats it.
-Return:
-  `_ok`.
-*/
+/**
+ * @brief Records one check, named by a formatted description of what was
+ *        expected.
+ *
+ * @param[in] _ok      whether the expectation held.
+ * @param[in] _line    the line of the expectation.
+ * @param[in] _format  the description, as printf formats it.
+ * @return `_ok`.
+ */
 static
-bool d_tests_dregex_check(
+bool
+d_tests_dregex_check(
     bool        _ok,
     int         _line,
     const char* _format,
     ...
 )
 {
-    char    what[256];
+    char    what[256] = {0};
     va_list args;
 
-    va_start(args, _format);
-    (void)vsnprintf(what, sizeof(what), _format, args);
+    va_start(args,
+             _format);
+    (void)vsnprintf(what,
+                    sizeof(what),
+                    _format,
+                    args);
     va_end(args);
 
-    return d_test_suite_check(g_suite, _ok, what, __FILE__, _line);
+    return d_test_suite_check(g_suite,
+                              _ok,
+                              what,
+                              __FILE__,
+                              _line);
 }
 
-/*
-d_tests_dregex_start
-  Opens a test.
-
-Parameter(s):
-  _name: the test's name.
-Return:
-  none.
-*/
+/**
+ * @brief Opens a test.
+ *
+ * @param[in] _name  the test's name.
+ */
 static
-void d_tests_dregex_start(
+void
+d_tests_dregex_start(
     const char* _name
 )
 {
-    (void)d_test_suite_test(g_suite, _name);
+    (void)d_test_suite_test(g_suite,
+                            _name);
 
     return;
 }
@@ -84,22 +89,19 @@ void d_tests_dregex_start(
 // TESTS
 //==============================================================================
 
-/*
-d_tests_expect
-  Compares one located match against the expected extent and records the
-  outcome.
-
-Parameter(s):
-  _pattern:  the pattern under test.
-  _subject:  the subject text.
-  _expect:   true when a match is expected.
-  _start:    expected offset; ignored when no match is expected.
-  _length:   expected length; ignored when no match is expected.
-Return:
-  none.
-*/
+/**
+ * @brief Compares one located match against the expected extent and records the
+ *        outcome.
+ *
+ * @param[in] _pattern  the pattern under test.
+ * @param[in] _subject  the subject text.
+ * @param[in] _expect   true when a match is expected.
+ * @param[in] _start    expected offset; ignored when no match is expected.
+ * @param[in] _length   expected length; ignored when no match is expected.
+ */
 static
-void d_tests_expect(
+void
+d_tests_expect(
     const char* _pattern,
     const char* _subject,
     bool        _expect,
@@ -108,7 +110,8 @@ void d_tests_expect(
 )
 {
     enum dj_regex_status status = D_REGEX_OK;
-    struct dj_regex*     regex  = d_regex_compile(_pattern, &status);
+    struct dj_regex*     regex  = d_regex_compile(_pattern,
+                                                  &status);
 
     // a pattern that fails to compile cannot be evaluated
     if (!d_tests_dregex_check((regex != NULL),
@@ -116,7 +119,9 @@ void d_tests_expect(
                               "/%s/ compiles",
                               _pattern))
     {
-        (void)d_test_suite_note(g_suite, "%s", d_regex_status_text(status));
+        (void)d_test_suite_note(g_suite,
+                                "%s",
+                                d_regex_status_text(status));
 
         return;
     }
@@ -164,7 +169,8 @@ void d_tests_expect(
     }
     else if (!ok)
     {
-        (void)d_test_suite_note(g_suite, "got no match");
+        (void)d_test_suite_note(g_suite,
+                                "got no match");
     }
 
     d_regex_free(regex);
@@ -172,22 +178,20 @@ void d_tests_expect(
     return;
 }
 
-/*
-d_tests_expect_error
-  Asserts that a pattern is rejected at compile time.
-
-Parameter(s):
-  _pattern: the pattern under test.
-Return:
-  none.
-*/
+/**
+ * @brief Asserts that a pattern is rejected at compile time.
+ *
+ * @param[in] _pattern  the pattern under test.
+ */
 static
-void d_tests_expect_error(
+void
+d_tests_expect_error(
     const char* _pattern
 )
 {
     enum dj_regex_status status = D_REGEX_OK;
-    struct dj_regex*     regex  = d_regex_compile(_pattern, &status);
+    struct dj_regex*     regex  = d_regex_compile(_pattern,
+                                                  &status);
 
     // the pattern should not have compiled
     (void)d_tests_dregex_check((regex == NULL),
@@ -208,22 +212,51 @@ d_tests_leftmost_longest
   - repetition is greedy across an alternation boundary
 */
 static
-void d_tests_leftmost_longest(void)
+void
+d_tests_leftmost_longest(void)
 {
     d_tests_dregex_start("leftmost-longest");
 
     // a backtracking engine reports (0,1) for each of the next three
-    d_tests_expect("a|ab",        "abc",   true, 0, 2);
-    d_tests_expect("a|ab|abc",    "abcd",  true, 0, 3);
-    d_tests_expect("(a|ab)(c|bcd)", "abcd", true, 0, 4);
+    d_tests_expect("a|ab",
+                   "abc",
+                   true,
+                   0,
+                   2);
+    d_tests_expect("a|ab|abc",
+                   "abcd",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("(a|ab)(c|bcd)",
+                   "abcd",
+                   true,
+                   0,
+                   4);
 
     // the leftmost start wins regardless of the length available later
-    d_tests_expect("a+",          "aa baaa", true, 0, 2);
-    d_tests_expect("x|yyy",       "zyyy",    true, 1, 3);
+    d_tests_expect("a+",
+                   "aa baaa",
+                   true,
+                   0,
+                   2);
+    d_tests_expect("x|yyy",
+                   "zyyy",
+                   true,
+                   1,
+                   3);
 
     // an empty branch still permits a longer alternative to win
-    d_tests_expect("|ab",         "ab",      true, 0, 2);
-    d_tests_expect("(a*)(ab)?",   "aab",     true, 0, 3);
+    d_tests_expect("|ab",
+                   "ab",
+                   true,
+                   0,
+                   2);
+    d_tests_expect("(a*)(ab)?",
+                   "aab",
+                   true,
+                   0,
+                   3);
 
     return;
 }
@@ -237,22 +270,71 @@ d_tests_basics
   - an empty match is distinguished from no match
 */
 static
-void d_tests_basics(void)
+void
+d_tests_basics(void)
 {
     d_tests_dregex_start("basics");
 
-    d_tests_expect("abc",   "xxabcyy", true,  2, 3);
-    d_tests_expect("abc",   "xxabyy",  false, 0, 0);
-    d_tests_expect("a.c",   "xabcx",   true,  1, 3);
-    d_tests_expect("a.c",   "xa\ncx",  true,  1, 3);
-    d_tests_expect("^abc",  "abcx",    true,  0, 3);
-    d_tests_expect("^abc",  "xabc",    false, 0, 0);
-    d_tests_expect("abc$",  "xabc",    true,  1, 3);
-    d_tests_expect("abc$",  "abcx",    false, 0, 0);
-    d_tests_expect("^$",    "",        true,  0, 0);
-    d_tests_expect("^a*$",  "aaa",     true,  0, 3);
-    d_tests_expect("b*",    "aaa",     true,  0, 0);
-    d_tests_expect("x*",    "",        true,  0, 0);
+    d_tests_expect("abc",
+                   "xxabcyy",
+                   true,
+                   2,
+                   3);
+    d_tests_expect("abc",
+                   "xxabyy",
+                   false,
+                   0,
+                   0);
+    d_tests_expect("a.c",
+                   "xabcx",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("a.c",
+                   "xa\ncx",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("^abc",
+                   "abcx",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("^abc",
+                   "xabc",
+                   false,
+                   0,
+                   0);
+    d_tests_expect("abc$",
+                   "xabc",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("abc$",
+                   "abcx",
+                   false,
+                   0,
+                   0);
+    d_tests_expect("^$",
+                   "",
+                   true,
+                   0,
+                   0);
+    d_tests_expect("^a*$",
+                   "aaa",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("b*",
+                   "aaa",
+                   true,
+                   0,
+                   0);
+    d_tests_expect("x*",
+                   "",
+                   true,
+                   0,
+                   0);
 
     return;
 }
@@ -266,19 +348,56 @@ d_tests_classes
   - escapes are honoured inside a bracket expression
 */
 static
-void d_tests_classes(void)
+void
+d_tests_classes(void)
 {
     d_tests_dregex_start("bracket expressions");
 
-    d_tests_expect("[a-c]+",       "xxabcyy",  true,  2, 3);
-    d_tests_expect("[^a-c]+",      "abcxyz",   true,  3, 3);
-    d_tests_expect("[]]",          "x]y",      true,  1, 1);
-    d_tests_expect("[[:digit:]]+", "ab1234cd", true,  2, 4);
-    d_tests_expect("[[:space:]]",  "ab cd",    true,  2, 1);
-    d_tests_expect("[[:alpha:]]+", "12abc34",  true,  2, 3);
-    d_tests_expect("[a-]",         "x-y",      true,  1, 1);
-    d_tests_expect("[\\t]",        "a\tb",     true,  1, 1);
-    d_tests_expect("[^[:digit:]]", "123a",     true,  3, 1);
+    d_tests_expect("[a-c]+",
+                   "xxabcyy",
+                   true,
+                   2,
+                   3);
+    d_tests_expect("[^a-c]+",
+                   "abcxyz",
+                   true,
+                   3,
+                   3);
+    d_tests_expect("[]]",
+                   "x]y",
+                   true,
+                   1,
+                   1);
+    d_tests_expect("[[:digit:]]+",
+                   "ab1234cd",
+                   true,
+                   2,
+                   4);
+    d_tests_expect("[[:space:]]",
+                   "ab cd",
+                   true,
+                   2,
+                   1);
+    d_tests_expect("[[:alpha:]]+",
+                   "12abc34",
+                   true,
+                   2,
+                   3);
+    d_tests_expect("[a-]",
+                   "x-y",
+                   true,
+                   1,
+                   1);
+    d_tests_expect("[\\t]",
+                   "a\tb",
+                   true,
+                   1,
+                   1);
+    d_tests_expect("[^[:digit:]]",
+                   "123a",
+                   true,
+                   3,
+                   1);
 
     return;
 }
@@ -291,17 +410,46 @@ d_tests_intervals
   - a malformed brace is treated as a literal rather than an error
 */
 static
-void d_tests_intervals(void)
+void
+d_tests_intervals(void)
 {
     d_tests_dregex_start("intervals");
 
-    d_tests_expect("a{3}",    "aaaaa",   true, 0, 3);
-    d_tests_expect("a{2,}",   "aaaa",    true, 0, 4);
-    d_tests_expect("a{2,3}",  "aaaaa",   true, 0, 3);
-    d_tests_expect("a{0,2}",  "bbb",     true, 0, 0);
-    d_tests_expect("(ab){2}", "ababab",  true, 0, 4);
-    d_tests_expect("a{1,2}b", "xaab",    true, 1, 3);
-    d_tests_expect("a{x}",    "a{x}",    true, 0, 4);
+    d_tests_expect("a{3}",
+                   "aaaaa",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("a{2,}",
+                   "aaaa",
+                   true,
+                   0,
+                   4);
+    d_tests_expect("a{2,3}",
+                   "aaaaa",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("a{0,2}",
+                   "bbb",
+                   true,
+                   0,
+                   0);
+    d_tests_expect("(ab){2}",
+                   "ababab",
+                   true,
+                   0,
+                   4);
+    d_tests_expect("a{1,2}b",
+                   "xaab",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("a{x}",
+                   "a{x}",
+                   true,
+                   0,
+                   4);
 
     return;
 }
@@ -314,17 +462,46 @@ d_tests_escapes
   - octal escapes resolve to the corresponding byte
 */
 static
-void d_tests_escapes(void)
+void
+d_tests_escapes(void)
 {
     d_tests_dregex_start("escapes");
 
-    d_tests_expect("a\\tb",   "xa\tb",  true, 1, 3);
-    d_tests_expect("a\\nb",   "a\nb",   true, 0, 3);
-    d_tests_expect("a\\.b",   "axb",    false, 0, 0);
-    d_tests_expect("a\\.b",   "a.b",    true, 0, 3);
-    d_tests_expect("\\*",     "x*y",    true, 1, 1);
-    d_tests_expect("\\101",   "xAy",    true, 1, 1);
-    d_tests_expect("a\\\\b",  "a\\b",   true, 0, 3);
+    d_tests_expect("a\\tb",
+                   "xa\tb",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("a\\nb",
+                   "a\nb",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("a\\.b",
+                   "axb",
+                   false,
+                   0,
+                   0);
+    d_tests_expect("a\\.b",
+                   "a.b",
+                   true,
+                   0,
+                   3);
+    d_tests_expect("\\*",
+                   "x*y",
+                   true,
+                   1,
+                   1);
+    d_tests_expect("\\101",
+                   "xAy",
+                   true,
+                   1,
+                   1);
+    d_tests_expect("a\\\\b",
+                   "a\\b",
+                   true,
+                   0,
+                   3);
 
     return;
 }
@@ -338,7 +515,8 @@ d_tests_errors
   - an inverted range is rejected
 */
 static
-void d_tests_errors(void)
+void
+d_tests_errors(void)
 {
     d_tests_dregex_start("rejections");
 
@@ -361,17 +539,21 @@ d_tests_iteration
   - the count of non-overlapping matches matches awk's gsub return
 */
 static
-void d_tests_iteration(void)
+void
+d_tests_iteration(void)
 {
     d_tests_dregex_start("iteration");
 
     enum dj_regex_status status  = D_REGEX_OK;
-    struct dj_regex*     regex   = d_regex_compile("x*", &status);
-    const char* const   subject = "abc";
-    const size_t        length  = strlen(subject);
+    struct dj_regex*     regex   = d_regex_compile("x*",
+                                                   &status);
+    const char* const    subject = "abc";
+    const size_t         length  = strlen(subject);
 
     // the engine must compile before the scan can run
-    if (!d_tests_dregex_check((regex != NULL), __LINE__, "/x*/ compiles"))
+    if (!d_tests_dregex_check((regex != NULL),
+                              __LINE__,
+                              "/x*/ compiles"))
     {
         return;
     }
@@ -385,7 +567,11 @@ void d_tests_iteration(void)
         struct dj_regex_match match = { 0, 0 };
 
         // stop when no further match is available
-        if (!d_regex_search(regex, subject, length, position, &match))
+        if (!d_regex_search(regex,
+                            subject,
+                            length,
+                            position,
+                            &match))
         {
             break;
         }
@@ -408,7 +594,9 @@ void d_tests_iteration(void)
                               __LINE__,
                               "/x*/ over \"abc\" matches 4 times"))
     {
-        (void)d_test_suite_note(g_suite, "got %d", matches);
+        (void)d_test_suite_note(g_suite,
+                                "got %d",
+                                matches);
     }
 
     d_regex_free(regex);
@@ -423,16 +611,20 @@ d_tests_offsets
   - an anchored match reports only what begins at the offset
 */
 static
-void d_tests_offsets(void)
+void
+d_tests_offsets(void)
 {
     d_tests_dregex_start("offsets");
 
     enum dj_regex_status status = D_REGEX_OK;
-    struct dj_regex*     regex  = d_regex_compile("ab", &status);
-    const char* const   text   = "abxxab";
+    struct dj_regex*     regex  = d_regex_compile("ab",
+                                                  &status);
+    const char* const    text   = "abxxab";
 
     // the engine must compile before the offsets can be probed
-    if (!d_tests_dregex_check((regex != NULL), __LINE__, "/ab/ compiles"))
+    if (!d_tests_dregex_check((regex != NULL),
+                              __LINE__,
+                              "/ab/ compiles"))
     {
         return;
     }
@@ -440,7 +632,11 @@ void d_tests_offsets(void)
     struct dj_regex_match match = { 0, 0 };
 
     // a search from the middle skips the first occurrence
-    (void)d_tests_dregex_check( (d_regex_search(regex, text, 6, 1, &match)) &&
+    (void)d_tests_dregex_check( (d_regex_search(regex,
+                                                text,
+                                                6,
+                                                1,
+                                                &match)) &&
                                 (match.start == 4),
                                 __LINE__,
                                 "/ab/ from offset 1 finds the match at 4");
@@ -449,13 +645,21 @@ void d_tests_offsets(void)
 
     // an anchored probe succeeds exactly where the text begins with it
     (void)d_tests_dregex_check(
-        (d_regex_match_at(regex, text, 6, 0, &extent)) &&
+        (d_regex_match_at(regex,
+                          text,
+                          6,
+                          0,
+                          &extent)) &&
         (extent == 2),
-                                __LINE__,
-                                "/ab/ anchored at 0 matches 2 bytes");
+        __LINE__,
+        "/ab/ anchored at 0 matches 2 bytes");
 
     // an anchored probe fails where the text does not begin with it
-    (void)d_tests_dregex_check(!d_regex_match_at(regex, text, 6, 1, &extent),
+    (void)d_tests_dregex_check(!d_regex_match_at(regex,
+                                                 text,
+                                                 6,
+                                                 1,
+                                                 &extent),
                                __LINE__,
                                "/ab/ anchored at 1 does not match");
 
@@ -464,22 +668,23 @@ void d_tests_offsets(void)
     return;
 }
 
-/*
-d_tests_expect_groups
-  Compares a located group assignment against an expected list and records the
-  outcome.  An expected start of D_REGEX_NO_MATCH asserts that the group did
-  not participate.
-
-Parameter(s):
-  _pattern:  the pattern under test.
-  _subject:  the subject text.
-  _expected: alternating start and length values, one pair per group.
-  _count:    the number of pairs, including the whole match at index zero.
-Return:
-  none.
-*/
+/**
+ * @brief Compares a located group assignment against an expected list and
+ *        records the outcome.
+ *
+ * @param[in] _pattern   the pattern under test.
+ * @param[in] _subject   the subject text.
+ * @param[in] _expected  alternating start and length values, one pair per
+ *                       group.
+ * @param[in] _count     the number of pairs, including the whole match at index
+ *                       zero.
+ *
+ * An expected start of D_REGEX_NO_MATCH asserts that the group did not
+ * participate.
+ */
 static
-void d_tests_expect_groups(
+void
+d_tests_expect_groups(
     const char*   _pattern,
     const char*   _subject,
     const size_t* _expected,
@@ -487,7 +692,8 @@ void d_tests_expect_groups(
 )
 {
     enum dj_regex_status status = D_REGEX_OK;
-    struct dj_regex*     regex  = d_regex_compile(_pattern, &status);
+    struct dj_regex*     regex  = d_regex_compile(_pattern,
+                                                  &status);
 
     // a pattern that fails to compile cannot be evaluated
     if (!d_tests_dregex_check((regex != NULL),
@@ -498,7 +704,7 @@ void d_tests_expect_groups(
         return;
     }
 
-    struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1];
+    struct dj_regex_match groups[D_REGEX_GROUP_MAX + 1] = {0};
 
     status = d_regex_search_groups(regex,
                                    _subject,
@@ -514,7 +720,9 @@ void d_tests_expect_groups(
                               _pattern,
                               _subject))
     {
-        (void)d_test_suite_note(g_suite, "%s", d_regex_status_text(status));
+        (void)d_test_suite_note(g_suite,
+                                "%s",
+                                d_regex_status_text(status));
         d_regex_free(regex);
 
         return;
@@ -570,7 +778,8 @@ d_tests_captures
   - a pattern with no groups still reports the whole match at index zero
 */
 static
-void d_tests_captures(void)
+void
+d_tests_captures(void)
 {
     d_tests_dregex_start("capture extents");
 
@@ -580,41 +789,74 @@ void d_tests_captures(void)
     static const size_t repeat[]  = { 0, 6,  4, 2 };
     static const size_t whole[]   = { 2, 3 };
 
-    d_tests_expect_groups("(a)(b)",     "ab",   simple, 3);
-    d_tests_expect_groups("((a)(b))c",  "xabc", nested, 4);
-    d_tests_expect_groups("(a)|(b)",    "a",    absent, 3);
-    d_tests_expect_groups("(ab){3}",    "ababab", repeat, 2);
-    d_tests_expect_groups("abc",        "xxabc", whole,  1);
+    d_tests_expect_groups("(a)(b)",
+                          "ab",
+                          simple,
+                          3);
+    d_tests_expect_groups("((a)(b))c",
+                          "xabc",
+                          nested,
+                          4);
+    d_tests_expect_groups("(a)|(b)",
+                          "a",
+                          absent,
+                          3);
+    d_tests_expect_groups("(ab){3}",
+                          "ababab",
+                          repeat,
+                          2);
+    d_tests_expect_groups("abc",
+                          "xxabc",
+                          whole,
+                          1);
 
     // GNU regex, which gawk uses, prefers the earlier alternative rather than
     // the longest one, so /(a|ab)(b?)/ on "ab" gives ("a", "b").  Strict POSIX
     // would give ("ab", ""); gensub compatibility decides the case.
     static const size_t gnu_pref[] = { 0, 2,  0, 1,  1, 1 };
 
-    d_tests_expect_groups("(a|ab)(b?)", "ab", gnu_pref, 3);
+    d_tests_expect_groups("(a|ab)(b?)",
+                          "ab",
+                          gnu_pref,
+                          3);
 
     // a repeated group reports its last iteration, and an iteration that
     // consumes nothing ends the loop rather than spinning at the subject end
     static const size_t last_iter[]  = { 0, 3,  2, 1 };
     static const size_t empty_iter[] = { 0, 2,  1, 1 };
 
-    d_tests_expect_groups("(a)*",  "aaa", last_iter,  2);
-    d_tests_expect_groups("(a?)*", "aa",  empty_iter, 2);
+    d_tests_expect_groups("(a)*",
+                          "aaa",
+                          last_iter,
+                          2);
+    d_tests_expect_groups("(a?)*",
+                          "aa",
+                          empty_iter,
+                          2);
 
     // the classic POSIX example: the whole match wins, then groups left to
     // right; group 1 cannot be "ab" because no branch of group 2 matches "cd"
     static const size_t classic[] = { 0, 4,  0, 1,  1, 3 };
 
-    d_tests_expect_groups("(a|ab)(c|bcd)", "abcd", classic, 3);
+    d_tests_expect_groups("(a|ab)(c|bcd)",
+                          "abcd",
+                          classic,
+                          3);
 
     // an empty iteration is kept only when no iteration consumed
     static const size_t only_empty[] = { 0, 1,  0, 0 };
     static const size_t plus_last[]  = { 0, 3,  1, 1 };
 
-    d_tests_expect_groups("(a{0,1})*b",   "b",    only_empty, 2);
-    d_tests_expect_groups("([abc]|a?)+b", "aabc", plus_last,  2);
+    d_tests_expect_groups("(a{0,1})*b",
+                          "b",
+                          only_empty,
+                          2);
+    d_tests_expect_groups("([abc]|a?)+b",
+                          "aabc",
+                          plus_last,
+                          2);
 
-    // Bounded repetition around a group that can match empty is the one place
+    // bounded repetition around a group that can match empty is the one place
     // this engine and GNU regex still part company, and GNU is not itself
     // consistent there: it skips the empty optional copy of
     // /(b{0,0}[^c]?){1,2}/ but takes one in /[^c](b|a?){1,3}c/.  These two pin
@@ -622,22 +864,36 @@ void d_tests_captures(void)
     static const size_t bounded_skip[] = { 0, 1,  0, 1 };
     static const size_t bounded_take[] = { 0, 4,  2, 1 };
 
-    d_tests_expect_groups("(b{0,0}[^c]?){1,2}b*", "accacc", bounded_skip, 2);
-    d_tests_expect_groups("[^c](b|a?){1,3}c",     "abbccb", bounded_take, 2);
+    d_tests_expect_groups("(b{0,0}[^c]?){1,2}b*",
+                          "accacc",
+                          bounded_skip,
+                          2);
+    d_tests_expect_groups("[^c](b|a?){1,3}c",
+                          "abbccb",
+                          bounded_take,
+                          2);
 
     // an unmatched pattern reports OK with an absent whole match
-    enum dj_regex_status  status = D_REGEX_OK;
-    struct dj_regex*      regex  = d_regex_compile("(z)", &status);
-    struct dj_regex_match groups[2];
+    enum dj_regex_status  status    = D_REGEX_OK;
+    struct dj_regex*      regex     = d_regex_compile("(z)",
+                                                      &status);
+    struct dj_regex_match groups[2] = {0};
 
     // the pattern must compile before the absent case can be probed
-    if (!d_tests_dregex_check((regex != NULL), __LINE__, "/(z)/ compiles"))
+    if (!d_tests_dregex_check((regex != NULL),
+                              __LINE__,
+                              "/(z)/ compiles"))
     {
         return;
     }
 
     (void)d_tests_dregex_check(
-        (d_regex_search_groups(regex, "ab", 2, 0, groups, 2) == D_REGEX_OK) &&
+        (d_regex_search_groups(regex,
+                               "ab",
+                               2,
+                               0,
+                               groups,
+                               2) == D_REGEX_OK) &&
         (groups[0].start == D_REGEX_NO_MATCH),
         __LINE__,
         "/(z)/ on \"ab\": OK, with no match");
@@ -656,7 +912,8 @@ d_tests_groups
   - d_regex_search_groups fails loudly rather than reporting wrong extents
 */
 static
-void d_tests_groups(void)
+void
+d_tests_groups(void)
 {
     d_tests_dregex_start("capture groups");
 
@@ -681,7 +938,7 @@ void d_tests_groups(void)
     {
         enum dj_regex_status status = D_REGEX_OK;
         struct dj_regex*     regex  = d_regex_compile(counts[index].pattern,
-                                                     &status);
+                                                      &status);
 
         // a pattern that fails to compile cannot be counted
         if (!d_tests_dregex_check((regex != NULL),
@@ -704,9 +961,21 @@ void d_tests_groups(void)
     }
 
     // emitting group boundaries must not perturb the overall match
-    d_tests_expect("(a|ab)",       "abc",  true, 0, 2);
-    d_tests_expect("((a)(b))c",    "xabc", true, 1, 3);
-    d_tests_expect("(a*)(b*)",     "aabb", true, 0, 4);
+    d_tests_expect("(a|ab)",
+                   "abc",
+                   true,
+                   0,
+                   2);
+    d_tests_expect("((a)(b))c",
+                   "xabc",
+                   true,
+                   1,
+                   3);
+    d_tests_expect("(a*)(b*)",
+                   "aabb",
+                   true,
+                   0,
+                   4);
 
     // a pattern beyond the group limit is rejected rather than truncated
     char many[(D_REGEX_GROUP_MAX * 3) + 8];
@@ -732,18 +1001,27 @@ void d_tests_groups(void)
 
 /*
 d_tests_dregex
-  The suite's section: every test, in order.
+  The suite's section: every test, in order, under the module dregex.
+  Tests the following:
+  - leftmost-longest matching
+  - the basics, classes, intervals and escapes
+  - the errors a pattern can raise
+  - iteration over matches, and their offsets
+  - groups, and the captures they make
 */
-void d_tests_dregex(
+void
+d_tests_dregex(
     struct dj_test_suite* _suite
 )
 {
     g_suite = _suite;
 
-    (void)d_test_suite_module(_suite, "dregex");
+    (void)d_test_suite_module(_suite,
+                              "dregex");
     (void)d_test_suite_describe(_suite,
                                 "c/util/dregex: POSIX EREs, leftmost-longest");
-    (void)d_test_suite_block(_suite, "dregex");
+    (void)d_test_suite_block(_suite,
+                             "dregex");
 
     d_tests_leftmost_longest();
     d_tests_basics();
