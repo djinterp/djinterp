@@ -1933,8 +1933,8 @@ d_tests_random_change(
     const size_t                   k       = d_tests_random(_state,
                                                             4u);
     const enum dj_make_part        part    = (enum dj_make_part)d_tests_random(
-              _state,
-              6u);
+                                                                    _state,
+                                                                    6u);
     static const enum dj_make_part lists[] =
     {
         D_MAKE_PART_TEXT, D_MAKE_PART_TARGETS, D_MAKE_PART_ORDER_ONLY
@@ -1951,10 +1951,10 @@ d_tests_random_change(
     const size_t               start = d_tests_random(_state,
                                                       length + 1u);
     const size_t               end   = start + d_tests_random(
-                                           _state,
-                                           ((length - start) < 12u)
-                                               ? (length - start + 1u)
-                                               : 12u);
+                                                   _state,
+                                                   ((length - start) < 12u)
+                                                       ? (length - start + 1u)
+                                                       : 12u);
 
     d_tests_random_text(_state,
                         text);

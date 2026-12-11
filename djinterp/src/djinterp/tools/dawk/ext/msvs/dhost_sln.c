@@ -2308,11 +2308,11 @@ d_internal_sln_remove_config(
     struct dj_internal_span*    spans    = malloc(capacity * sizeof(*spans));
     size_t                      count    = 0;
     const size_t                solution = d_internal_sln_section(
-         records,
-         "SolutionConfigurationPlatforms");
+        records,
+        "SolutionConfigurationPlatforms");
     const size_t                projects = d_internal_sln_section(
-         records,
-         "ProjectConfigurationPlatforms");
+                                               records,
+                                               "ProjectConfigurationPlatforms");
 
     // the spans need room of their own
     if (!spans)
@@ -3086,11 +3086,11 @@ d_internal_sln_project(
 )
 {
     const struct dj_msvs_doc* const     doc       = d_internal_solution(
-         _user,
-         _args[0]);
+                                                        _user,
+                                                        _args[0]);
     const struct dj_msvs_project* const project   = d_internal_project_of(
-         doc,
-         _args[1]);
+                                                        doc,
+                                                        _args[1]);
     char                                field[16] = {0};
 
     (void)_count;
@@ -3456,8 +3456,8 @@ d_internal_sln_add_project(
 )
 {
     struct dj_msvs_doc* const doc                     = d_internal_solution(
-         _user,
-         _args[0]);
+                                                            _user,
+                                                            _args[0]);
     char                      path[D_INTERNAL_PATH]   = {0};
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[64]                  = "";
@@ -3558,8 +3558,8 @@ d_internal_sln_remove_project(
 )
 {
     struct dj_msvs_doc* const doc                   = d_internal_solution(
-         _user,
-         _args[0]);
+                                                          _user,
+                                                          _args[0]);
     char                      path[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -3640,8 +3640,8 @@ d_internal_sln_add_folder_fn(
 )
 {
     struct dj_msvs_doc* const doc                     = d_internal_solution(
-         _user,
-         _args[0]);
+                                                            _user,
+                                                            _args[0]);
     char                      folder[D_INTERNAL_PATH] = {0};
     char                      id[37]                  = {0};
 
@@ -3972,8 +3972,8 @@ d_internal_sln_add_config_fn(
 )
 {
     struct dj_msvs_doc* const doc                     = d_internal_solution(
-         _user,
-         _args[0]);
+                                                            _user,
+                                                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;
@@ -4104,8 +4104,8 @@ d_internal_sln_remove_config_fn(
 )
 {
     struct dj_msvs_doc* const doc                     = d_internal_solution(
-         _user,
-         _args[0]);
+                                                            _user,
+                                                            _args[0]);
     char                      config[D_INTERNAL_PATH] = {0};
 
     (void)_count;

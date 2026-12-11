@@ -7123,11 +7123,11 @@ d_internal_gallery(
     size_t                    at          = _gallery->content;
     size_t                    caption_end = 0;
     const size_t              caption     = d_internal_attribute(
-         _mw->text,
-         _gallery->attributes,
-         _gallery->attributes_end,
-         "caption",
-         &caption_end);
+                                                _mw->text,
+                                                _gallery->attributes,
+                                                _gallery->attributes_end,
+                                                "caption",
+                                                &caption_end);
     struct dj_internal_stream stream      = {0};
 
     // its caption, wikitext read on its own

@@ -1594,11 +1594,11 @@ d_internal_git_problem(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_problems_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_problems_of,
+                                             &index);
 
     (void)_count;
     (void)_problem;
@@ -1734,11 +1734,11 @@ d_internal_git_line(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_lines_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_lines_of,
+                                             &index);
 
     (void)_count;
     (void)_problem;
@@ -2105,11 +2105,11 @@ d_internal_git_pattern(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_patterns_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_patterns_of,
+                                             &index);
 
     (void)_count;
     (void)_problem;
@@ -2214,11 +2214,11 @@ d_internal_git_state(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_patterns_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_patterns_of,
+                                             &index);
     const size_t              nth      = d_internal_index(_args[2]);
 
     (void)_count;
@@ -2656,11 +2656,11 @@ d_internal_git_section(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_sections_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_sections_of,
+                                             &index);
 
     (void)_count;
     (void)_problem;
@@ -2783,11 +2783,11 @@ d_internal_git_entry(
     struct dj_host_git* const host     = _user;
     size_t                    index    = 0u;
     const struct dj_git_doc*  doc      = d_internal_record(
-         host,
-         _args[0],
-         _args[1],
-         d_internal_entries_of,
-         &index);
+                                             host,
+                                             _args[0],
+                                             _args[1],
+                                             d_internal_entries_of,
+                                             &index);
 
     (void)_count;
     (void)_problem;
@@ -7649,7 +7649,7 @@ d_host_git_install(
 {
     size_t                                   count     = 0;
     const struct dj_awk_host_function* const functions = d_internal_functions(
-                                                            &count);
+                                                             &count);
 
     // parameter validation first
     if ( (!_host) ||

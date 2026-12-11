@@ -1229,16 +1229,16 @@ d_tests_attribute_values(
         {
             const struct dj_git_text_value* const value   = &values.items[at];
             const int                             written = snprintf(
-                  &_out[used],
-                  _capacity - used,
-                  "%.*s: %.*s\n",
-                  (int)value->name_length,
-                  value->name,
-                  (int)((value->state == D_GIT_TEXT_VALUE)
-                        ? value->value_length
-                        : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
-                  (value->state == D_GIT_TEXT_VALUE) ? value->value
-                  : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
+                &_out[used],
+                _capacity - used,
+                "%.*s: %.*s\n",
+                (int)value->name_length,
+                value->name,
+                (int)((value->state == D_GIT_TEXT_VALUE)
+                      ? value->value_length
+                      : (value->state == D_GIT_TEXT_SET) ? 3u : 5u),
+                (value->state == D_GIT_TEXT_VALUE) ? value->value
+                : (value->state == D_GIT_TEXT_SET) ? "set" : "unset");
 
             used += ( (written > 0) &&
                       ((size_t)written < (_capacity - used)) )
@@ -2098,10 +2098,10 @@ d_tests_saving(
     char                     path[1024] = {0};
     char                     why[256]   = {0};
     struct dj_git_doc* const doc        = d_tests_make(
-         "",
-         D_GIT_TEXT_CONFIG,
-         "\xef\xbb\xbf[a]\n\tb = 1\n",
-         "a marked file is made");
+                                              "",
+                                              D_GIT_TEXT_CONFIG,
+                                              "\xef\xbb\xbf[a]\n\tb = 1\n",
+                                              "a marked file is made");
 
     (void)snprintf(path,
                    sizeof(path),
@@ -5352,12 +5352,12 @@ d_tests_fresh(
     const char* const               text     = d_git_doc_text(_doc,
                                                               &length);
     bool                            same     = d_git_text_read(
-         &fresh,
-         text,
-         length,
-         records->kind,
-         why,
-         sizeof(why));
+                                                   &fresh,
+                                                   text,
+                                                   length,
+                                                   records->kind,
+                                                   why,
+                                                   sizeof(why));
 
     same = ( (same) &&
              (fresh.line_count == records->line_count) &&

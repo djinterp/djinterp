@@ -2242,9 +2242,9 @@ d_internal_link_reads_back(
                                 _candidate->old_end)
                              : link->start;
     const size_t found = d_internal_find_link_at(
-         now,
-         moved,
-         link->form);
+                             now,
+                             moved,
+                             link->form);
 
     // the link, and as many as there were
     if ( (found == D_WIKI_NONE) ||
@@ -3366,8 +3366,8 @@ d_wiki_doc_set_region(
     const struct dj_wiki_region region = _doc->records.regions[index];
     const size_t                count  = _doc->records.region_count;
     bool                        ok     = ( (d_internal_region_text(
-          (_text) ? _text : "",
-          &text))                                                       &&
+        (_text) ? _text : "",
+        &text))                                                       &&
                                            (d_internal_try(_doc,
                                                            region.content,
                                                            region.close,
@@ -3811,9 +3811,9 @@ d_wiki_doc_set_argument(
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
     const char* const             value    = (_value) ? _value : "";
     const size_t                  argument = d_internal_find_argument(
-         &_doc->records,
-         _template,
-         _key);
+                                                 &_doc->records,
+                                                 _template,
+                                                 _key);
 
     // an argument there: its value, the space about a named one kept
     if (argument != D_WIKI_NONE)
@@ -3961,9 +3961,9 @@ d_wiki_doc_remove_argument(
 
     const struct dj_wiki_template tmpl     = _doc->records.templates[_template];
     const size_t                  argument = d_internal_find_argument(
-         &_doc->records,
-         _template,
-         _key);
+                                                 &_doc->records,
+                                                 _template,
+                                                 _key);
 
     // no argument of the key
     if (argument == D_WIKI_NONE)

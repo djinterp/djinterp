@@ -1669,9 +1669,9 @@ d_internal_attribute_scopes(
     }
 
     char* const                 user  = d_internal_user_file(
-         _repo,
-         "core.attributesfile",
-         "git/attributes");
+                                            _repo,
+                                            "core.attributesfile",
+                                            "git/attributes");
     char* const                 info  = d_git_path_join(_repo->common_dir,
                                                         "info/attributes");
     const enum dj_git_text_kind kind  = D_GIT_TEXT_ATTRIBUTES;
@@ -2022,11 +2022,11 @@ d_internal_crlf_action(
 {
     char                  value[16] = {0};
     enum dj_internal_crlf action    = d_internal_crlf_of(
-                                       d_internal_state_of(_values,
-                                                           "text",
-                                                           value,
-                                                           sizeof(value)),
-                                       value);
+                                          d_internal_state_of(_values,
+                                                              "text",
+                                                              value,
+                                                              sizeof(value)),
+                                          value);
 
     // the old crlf attribute, when text says nothing
     if (action == D_INTERNAL_CRLF_UNDEFINED)
@@ -3308,9 +3308,9 @@ d_internal_submodule_changed(
 
     bool                            set      = false;
     const char* const               value    = d_git_repo_config(
-              _repo,
-              "diff.ignoresubmodules",
-              &set);
+                                                   _repo,
+                                                   "diff.ignoresubmodules",
+                                                   &set);
     enum dj_internal_ignoring       ignoring = (set)
                                              ? d_internal_ignoring_of(value)
                                              : D_INTERNAL_IGNORE_NONE;

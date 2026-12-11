@@ -634,7 +634,7 @@ d_internal_vcxproj_new(
     struct dj_host_vcxproj* const host     = _user;
     char                          why[384] = {0};
     char* const                   path     = malloc(strlen(d_internal_text(
-                                                    _args[0])) + 1u);
+                                                               _args[0])) + 1u);
 
     (void)_problem;
     (void)_capacity;

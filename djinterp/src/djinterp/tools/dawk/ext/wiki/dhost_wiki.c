@@ -5776,7 +5776,7 @@ d_host_wiki_install(
 {
     size_t                                   count     = 0;
     const struct dj_awk_host_function* const functions = d_internal_functions(
-                                                            &count);
+                                                             &count);
 
     // parameter validation first
     if ( (!_host) ||

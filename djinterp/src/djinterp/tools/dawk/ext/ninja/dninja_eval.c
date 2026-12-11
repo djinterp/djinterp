@@ -2416,9 +2416,9 @@ d_internal_include(
     const struct dj_ninja* const ninja        = &_graph->files[_file].records;
     const size_t                 value        = _statement->value;
     const size_t                 line         = d_ninja_line_of(
-         ninja,
-         ninja->values[value]
-             .end);
+                                                    ninja,
+                                                    ninja->values[value]
+                                                        .end);
     char* const                  path         = d_internal_evaluate(_graph,
                                                                     _file,
                                                                     value,

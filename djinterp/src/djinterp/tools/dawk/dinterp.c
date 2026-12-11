@@ -2488,10 +2488,10 @@ d_internal_format(
                 }
 
                 spec_length += (size_t)snprintf(
-                                   &spec[spec_length],
-                                   sizeof(spec) - spec_length,
-                                   "%d",
-                                   d_internal_star(d_awk_value_number(cell)));
+                    &spec[spec_length],
+                    sizeof(spec) - spec_length,
+                    "%d",
+                    d_internal_star(d_awk_value_number(cell)));
                 d_internal_release(_in,
                                    cell);
             }
@@ -2615,7 +2615,7 @@ d_internal_format(
                 // string gives its first byte
                 const int byte = numeric
                                ? (int)(unsigned char)d_internal_star(
-                                     d_awk_value_number(cell))
+                                   d_awk_value_number(cell))
                                : (int)(unsigned char)text[0];
 
                 spec[spec_length++] = 'c';
@@ -3861,9 +3861,9 @@ d_internal_call(
         {
             size_t                    outer_at = 0;
             struct dj_internal_frame* outer    = d_internal_local(
-                                                    _in,
-                                                    argument->text,
-                                                    &outer_at);
+                                                     _in,
+                                                     argument->text,
+                                                     &outer_at);
 
             if ( (outer)                   &&
                  (outer->arrays[outer_at]) )
@@ -6389,8 +6389,8 @@ d_internal_next_stream(
     struct dj_awk_array* const argv = d_internal_array(_in,
                                                        "ARGV");
     const double               argc = d_awk_value_number(
-                                         d_internal_cell(_in,
-                                                         "ARGC"));
+                                          d_internal_cell(_in,
+                                                          "ARGC"));
 
     while ( (argv)                        &&
             ((double)_in->argv_at < argc) )
@@ -7910,9 +7910,9 @@ d_awk_interp_set_environ(
         }
 
         struct dj_awk_value* const slot = d_awk_array_lookup(
-                                             array,
-                                             _vars[at],
-                                             (size_t)(split - _vars[at]));
+                                              array,
+                                              _vars[at],
+                                              (size_t)(split - _vars[at]));
 
         // an entry that cannot be stored is skipped rather than fatal
         if (slot)

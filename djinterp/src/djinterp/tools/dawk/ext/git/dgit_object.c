@@ -2338,9 +2338,9 @@ d_git_repo_has(
     for (size_t store = 0u; store < _repo->store_count; ++store)
     {
         char* const             path  = d_internal_loose_path(
-             _repo,
-             _repo->stores[store].path,
-             _oid);
+                                            _repo,
+                                            _repo->stores[store].path,
+                                            _oid);
         struct dj_git_file_info info  = {0};
         const bool              loose = ( (path)                   &&
                                           (d_git_file_info(path,

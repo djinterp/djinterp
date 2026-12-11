@@ -1558,21 +1558,21 @@ d_internal_words_back(
     struct dj_make_span old_words[D_INTERNAL_WORDS] = {0};
     struct dj_make_span new_words[D_INTERNAL_WORDS] = {0};
     const size_t        old_count                   = d_make_words(
-                                       &_doc->records,
-                                       d_internal_part_of(
-                                           &_doc->records
-                                                .statements[_statement],
-                                           _change->part),
-                                       old_words,
-                                       D_INTERNAL_WORDS);
+        &_doc->records,
+        d_internal_part_of(
+            &_doc->records
+                 .statements[_statement],
+            _change->part),
+        old_words,
+        D_INTERNAL_WORDS);
     const size_t        new_count                   = d_make_words(
-                                       &_candidate->records,
-                                       d_internal_part_of(
-                                           &_candidate->records
-                                                .statements[_statement],
-                                           _change->part),
-                                       new_words,
-                                       D_INTERNAL_WORDS);
+        &_candidate->records,
+        d_internal_part_of(
+            &_candidate->records
+                 .statements[_statement],
+            _change->part),
+        new_words,
+        D_INTERNAL_WORDS);
     const size_t        length                      = strlen(_change->written);
 
     // as many words as asked, all of them seen

@@ -704,8 +704,8 @@ d_tests_json(void)
                                                           strlen(source),
                                                           "-");
     char* const                      json = (ex) ? d_awk_explain_json(
-          ex,
-          NULL) : NULL;
+                                                       ex,
+                                                       NULL) : NULL;
 
     d_tests_check(json != NULL,
                   "json: rendered");

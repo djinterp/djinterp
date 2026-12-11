@@ -2010,10 +2010,11 @@ d_git_doc_set_state(
     const size_t             at    = (state != D_GIT_TEXT_NONE)
                                    ? text->attributes[state].start
                                    : ( (pattern->attribute_count > 0u)
-                           ? text->attributes[pattern->first_attribute
-                                              + pattern->attribute_count
-                                              - 1u].end
-                           : pattern->end );
+                                       ? text->attributes[
+                                             pattern->first_attribute +
+                                             pattern->attribute_count -
+                                             1u].end
+                                       : pattern->end );
     const size_t             end   = (state != D_GIT_TEXT_NONE)
                                    ? text->attributes[state].end
                                    : at;

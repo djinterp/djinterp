@@ -1238,12 +1238,12 @@ d_internal_dependency(
                                                   ":!");
     const struct dj_make_span empty = { at, at };
     const size_t              index = d_internal_record(
-                                         _bsd,
-                                         _line,
-                                         (op < _comment) ? D_MAKE_RULE
-                                                         : D_MAKE_EXPANSION,
-                                         empty,
-                                         _comment);
+                                          _bsd,
+                                          _line,
+                                          (op < _comment) ? D_MAKE_RULE
+                                                          : D_MAKE_EXPANSION,
+                                          empty,
+                                          _comment);
 
     _bsd->in_rule = true;
 
