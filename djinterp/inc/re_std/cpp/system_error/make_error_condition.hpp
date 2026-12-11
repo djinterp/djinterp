@@ -6,6 +6,20 @@
 *   generic_category(). The mapping is runtime-provided, so re_std re-exports
 *   std::make_error_condition.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::make_error_condition, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/make_error_condition.hpp
 * link(s):   TBA

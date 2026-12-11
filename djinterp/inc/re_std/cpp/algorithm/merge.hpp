@@ -15,11 +15,24 @@
 *     only when it is STRICTLY less than *first1; otherwise write
 *     *first1 (preserves left-before-right for equivalents).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::merge, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/merge.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

@@ -27,6 +27,20 @@
 * char32_t int_type aliases (uint_least16_t / uint_least32_t). <cwchar>
 * for wchar_t's int_type (wint_t) and WEOF.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::char_traits, re_std::not_eof, re_std::lt and
+* re_std::compare, part of re_std's <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/char_traits.hpp
 * link(s):   TBA

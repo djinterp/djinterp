@@ -21,6 +21,20 @@
 * because it is additive and because the trait answering correctly is what lets
 * generic allocator-aware code compile against re_std::tuple at all.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::uses_allocator, part of re_std's <tuple>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/tuple_uses_allocator.hpp
 * link(s):   TBA

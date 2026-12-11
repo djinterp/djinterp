@@ -26,6 +26,20 @@
 * unusual and only meaningful on member functions; a future is_function
 * extension may add them.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_function and re_std::is_function_v, part
+* of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_function.hpp
 * link(s):   TBA

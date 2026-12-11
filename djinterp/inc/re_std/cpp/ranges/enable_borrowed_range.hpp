@@ -14,6 +14,21 @@
 *     is the equivalent boolean. The trait works on any conforming
 *     compiler.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_borrowed_range and
+* re_std::enable_borrowed_range_v, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/enable_borrowed_range.hpp
 * link(s):   TBA

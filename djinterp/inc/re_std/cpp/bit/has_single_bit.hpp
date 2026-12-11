@@ -13,6 +13,20 @@
 *   PORTABILITY:
 *   C++20 in std, back-ported to C++11 and constexpr from C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::has_single_bit, part of re_std's <bit>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/has_single_bit.hpp
 * link(s):   TBA

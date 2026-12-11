@@ -15,6 +15,20 @@
 * with nullopt being a value below all others, which is what lets optional<T> be
 * used as a map key or sorted without surprises.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional_greater_equal.hpp
 * link(s):   TBA

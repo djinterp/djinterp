@@ -15,6 +15,19 @@
 *     one argument; the algorithm takes three iterator arguments.
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::move, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/move.hpp
 * link(s):   TBA

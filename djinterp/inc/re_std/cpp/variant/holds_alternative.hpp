@@ -10,6 +10,20 @@
 *     holds_alternative<int>(v)    -> true
 *     holds_alternative<string>(v) -> false
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::holds_alternative, part of re_std's
+* <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/holds_alternative.hpp
 * link(s):   TBA

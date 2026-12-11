@@ -26,6 +26,20 @@
 *   STD IS C++20; re_std IS C++20 - a hard ceiling, since the return type is a
 * comparison category and those do not exist below C++20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::lexicographical_compare_three_way, part of
+* re_std's <algorithm>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/lexicographical_compare_three_way.hpp
 * link(s):   TBA

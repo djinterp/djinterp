@@ -13,6 +13,20 @@
 *   - C++98/03/11: trait-struct fallback. enable_view<T>::value is the
 *     equivalent boolean. The trait works on any conforming compiler.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_view and re_std::enable_view_v, part
+* of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/enable_view.hpp
 * link(s):   TBA

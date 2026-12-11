@@ -26,6 +26,21 @@
 *   4. pipe_composition<C1, C2> — itself a closure (derives from
 *      range_adaptor_closure), so compositions chain.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range_adaptor_closure,
+* re_std::is_range_adaptor_closure, re_std::is_range_adaptor_closure_v and
+* re_std::pipe_composition, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range_adaptor_closure.hpp
 * link(s):   TBA

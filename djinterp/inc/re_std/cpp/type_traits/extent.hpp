@@ -16,6 +16,20 @@
 *     extent<int[][5], 1>::value        -> 5         (bounded inner)
 *     extent<int>::value                -> 0         (not array)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::extent and re_std::extent_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/extent.hpp
 * link(s):   TBA

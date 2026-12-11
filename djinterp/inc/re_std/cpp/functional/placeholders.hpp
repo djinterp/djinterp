@@ -30,6 +30,20 @@
 *   STD IS C++11; re_std IS C++11.  Variadic templates and the tuple that
 * stores the bound arguments are both hard C++11 requirements.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_placeholder, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/placeholders.hpp
 * link(s):   TBA

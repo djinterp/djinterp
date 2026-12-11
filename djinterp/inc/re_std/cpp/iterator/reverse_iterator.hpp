@@ -41,6 +41,20 @@
 *     Local RE_STD_CONSTEXPR_CPP14 macro below; gated on
 *     RE_STD_LANG_IS_CPP14_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iterator_type and re_std::operator, part of
+* re_std's <iterator>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/reverse_iterator.hpp
 * link(s):   TBA

@@ -12,6 +12,20 @@
 * are defined here. Code that uses those needs to #include this file
 * (the re_std/cpp/memory umbrella does it transitively).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::weak_ptr, part of re_std's <memory>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/weak_ptr.hpp
 * link(s):   TBA

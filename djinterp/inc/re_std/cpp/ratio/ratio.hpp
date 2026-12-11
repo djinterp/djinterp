@@ -39,6 +39,20 @@
 * back-port, because intmax_t and the template machinery both arrive
 * with C++11 and there is nothing below it to reach.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ratio, part of re_std's <ratio>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio.hpp
 * link(s):   TBA

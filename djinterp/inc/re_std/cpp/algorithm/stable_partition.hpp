@@ -34,6 +34,20 @@
 *   - Requires BidirectionalIterator.
 *   - Recursive; stack depth O(log N).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::stable_partition, part of re_std's
+* <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/stable_partition.hpp
 * link(s):   TBA

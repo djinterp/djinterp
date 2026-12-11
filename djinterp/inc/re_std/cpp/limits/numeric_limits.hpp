@@ -11,6 +11,20 @@
 *   <cfloat>), and infinity / NaN use compiler builtins. Works on C++98 up; the
 *   C++11 lowest() observer is back-ported to every tier (RE_STD AHEAD OF STD).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::numeric_limits, re_std::is_specialized,
+* re_std::is_signed and re_std::is_integer, part of re_std's <limits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA

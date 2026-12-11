@@ -4,6 +4,20 @@
 * is_nothrow_copy_constructible trait header:
 *   Equivalent to is_nothrow_constructible<Type, Type const&>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_nothrow_copy_constructible and
+* re_std::is_nothrow_copy_constructible_v, part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_copy_constructible.hpp
 * link(s):   TBA

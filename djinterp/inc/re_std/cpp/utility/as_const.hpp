@@ -15,6 +15,20 @@
 *   Introduced in C++17. re_std back-ports to C++11+ (the implementation
 * needs only `= delete` and add_const, both available since C++11).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::as_const, part of re_std's <utility>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/as_const.hpp
 * link(s):   TBA

@@ -18,6 +18,20 @@
 * library. That is the mechanism behind "you cannot subtract a
 * steady_clock reading from a system_clock reading".
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::common_type, part of re_std's <chrono>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_common_type.hpp
 * link(s):   TBA

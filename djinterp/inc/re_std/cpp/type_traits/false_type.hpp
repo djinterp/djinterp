@@ -5,6 +5,19 @@
 *   Provides the false_type typedef as integral_constant<bool, false>.
 * Used as a base class for boolean traits that report false.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::false_type, part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/false_type.hpp
 * link(s):   TBA

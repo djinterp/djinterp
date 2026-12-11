@@ -34,6 +34,20 @@
 *     heavy; deferred to a follow-up phase.
 *   - visit<R> (C++20 explicit return type)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::visit and re_std::Ret, part of re_std's
+* <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/visit.hpp
 * link(s):   TBA

@@ -34,6 +34,20 @@
 *   std added <numbers> in C++20 as constexpr; re_std back-ports to
 * C++14, the earliest tier the interface can exist on.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::e_v, re_std::e, re_std::log2e_v and
+* re_std::log2e, part of re_std's <numbers>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numbers/numbers.hpp
 * link(s):   TBA

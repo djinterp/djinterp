@@ -29,6 +29,19 @@
 * [0, Size) are diagnosed at instantiation time, matching std's
 * static_assert behaviour.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_get.hpp
 * link(s):   TBA

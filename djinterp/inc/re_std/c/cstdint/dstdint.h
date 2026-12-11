@@ -57,6 +57,25 @@
 * c/re_std/, with the backend selection of cfg_dstdint.h folded into section
 * 1 and every djinterp name spelled RE_STD_.
 *
+* HOW TO USE
+* ----------
+*   Include this header for the fixed-width integer types, their limits and
+* constant macros, and the <inttypes.h> format macros, in C or C++ at any level
+* re_std supports: int8_t to uint64_t, intmax_t, intptr_t, INT32_C, PRId64 and
+* the rest, as <stdint.h> names them.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_CFG_STDINT_BACKEND chooses where the types come from:
+* RE_STD_CFG_STDINT_BACKEND_PLATFORM, the platform's headers;
+* RE_STD_CFG_STDINT_BACKEND_OWN, this header's own definitions; or
+* RE_STD_CFG_STDINT_BACKEND_AUTO, the default, the platform's where it has them.
+* RE_STD_CFG_ISO_STRICT keeps a C++98 build to its own definitions.
+*
 *
 * path:      /inc/re_std/c/cstdint/dstdint.h
 * link(s):   TBA

@@ -24,6 +24,20 @@
 * single_view<decay_t<T>>{static_cast<T&&>(t)}. Mirrors C++20
 * std::views::single as a constructor function.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::single_view and re_std::single, part of
+* re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/single_view.hpp
 * link(s):   TBA

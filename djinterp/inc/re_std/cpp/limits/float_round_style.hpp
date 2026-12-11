@@ -6,11 +6,25 @@
 *   behaviour, used as numeric_limits<T>::round_style. A plain enum (not enum
 *   class, matching std) so it works unchanged on C++98. C++98 baseline.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::float_round_style, part of re_std's
+* <limits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/limits/float_round_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_FLOAT_ROUND_STYLE_HPP

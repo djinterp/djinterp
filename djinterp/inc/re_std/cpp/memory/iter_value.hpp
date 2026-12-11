@@ -17,11 +17,24 @@
 * the const-pointer specialisations strip top-level const to match
 * std::iterator_traits<const T*>::value_type, which is T (not const T).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iter_value, part of re_std's <memory>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/iter_value.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ITER_VALUE_HPP

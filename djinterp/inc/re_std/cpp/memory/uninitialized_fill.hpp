@@ -8,6 +8,20 @@
 * exception safety: strong. Any thrown ctor leads to all already-
 * constructed elements being destroyed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uninitialized_fill.hpp
 * link(s):   TBA

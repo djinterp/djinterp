@@ -33,6 +33,20 @@
 * one-byte strategy needs no hash at all, which is why default_searcher (no
 * table) reaches C++98 while the Boyer-Moore searchers stop at C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/searcher_detail.hpp
 * link(s):   TBA

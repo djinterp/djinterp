@@ -14,6 +14,20 @@
 * make_optional(x) always yields optional of a value type, never
 * optional<const T&>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/make_optional.hpp
 * link(s):   TBA

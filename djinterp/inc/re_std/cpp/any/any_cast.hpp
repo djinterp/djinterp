@@ -20,6 +20,20 @@
 *     types (require RE_STD_HAS_HEADER_NEW): a pointer or a reference to a
 *     type kept converted in the small buffer is refused at compile time.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::any_cast and re_std::Value, part of re_std's
+* <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/any_cast.hpp
 * link(s):   TBA

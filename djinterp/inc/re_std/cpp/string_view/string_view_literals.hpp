@@ -15,6 +15,20 @@
 * a compiler-diagnostic suppression to keep -Wall -Wextra clean while
 * still matching the standard spelling users expect.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <string_view> at once: it
+* includes each header of its folder, string_view/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/string_view_literals.hpp
 * link(s):   TBA

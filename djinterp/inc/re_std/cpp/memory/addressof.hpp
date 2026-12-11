@@ -17,11 +17,24 @@
 * present only on C++11+. On C++98/03 there are no rvalue references to
 * delete, so the misuse is impossible to express in the first place.
 *
+* HOW TO USE
+* ----------
+*   Include this header for its macros, RE_STD_HAS_BUILTIN_ADDRESSOF.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/addressof.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ADDRESSOF_HPP

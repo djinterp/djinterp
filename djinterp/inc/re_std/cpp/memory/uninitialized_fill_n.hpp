@@ -11,6 +11,20 @@
 *   re_std matches the C++11 signature on every tier — code that wants
 *   to discard the return value can do so explicitly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uninitialized_fill_n.hpp
 * link(s):   TBA

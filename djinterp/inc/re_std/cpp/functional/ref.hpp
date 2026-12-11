@@ -8,6 +8,19 @@
 * own deleted rvalue ctor). The reference_wrapper-of-reference_wrapper
 * overload unwraps one level so `ref(ref(x))` is just `ref(x)`.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ref, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/ref.hpp
 * link(s):   TBA

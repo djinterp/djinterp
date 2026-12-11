@@ -37,6 +37,21 @@
 * provides all four from C++11, since each is a ratio typedef and needs
 * nothing C++20 supplies - a nine-year lead.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::nanoseconds, re_std::microseconds,
+* re_std::milliseconds and re_std::seconds, part of re_std's <chrono>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/duration_typedefs.hpp
 * link(s):   TBA

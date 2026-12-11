@@ -20,6 +20,20 @@
 * header is empty. Code that needs construct_at on C++98 must do the
 * placement-new directly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::construct_at, part of re_std's <memory>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/construct_at.hpp
 * link(s):   TBA

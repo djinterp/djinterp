@@ -23,6 +23,21 @@
 *   re_std::views::chunk_by(r, pred) — direct form.
 *   re_std::views::chunk_by(pred)    — bound form for pipe syntax.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::chunk_by_view, re_std::base_view,
+* re_std::predicate_type and re_std::chunk_by, part of re_std's <ranges>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/chunk_by_view.hpp
 * link(s):   TBA

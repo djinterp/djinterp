@@ -10,6 +10,20 @@
 *   Requires alias templates (C++11+). Not available on C++98/03;
 * use integral_constant<bool, Value> directly instead.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bool_constant, part of re_std's
+* <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/bool_constant.hpp
 * link(s):   TBA

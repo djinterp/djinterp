@@ -11,6 +11,20 @@
 * re_std makes the call operator constexpr from C++11 (single-return
 * body).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::not_fn, part of re_std's <functional>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/not_fn.hpp
 * link(s):   TBA

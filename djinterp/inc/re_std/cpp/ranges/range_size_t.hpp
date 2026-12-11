@@ -11,6 +11,19 @@
 * be a sized_range — either expose .size() or have known compile-time
 * extent).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range_size_t, part of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range_size_t.hpp
 * link(s):   TBA

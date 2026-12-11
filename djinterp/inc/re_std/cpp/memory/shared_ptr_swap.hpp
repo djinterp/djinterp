@@ -5,6 +5,20 @@
 * non-member ADL swap overload for shared_ptr. Delegates to the
 * member swap. Mirrors any_swap.hpp / unique_ptr_swap.hpp.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/shared_ptr_swap.hpp
 * link(s):   TBA

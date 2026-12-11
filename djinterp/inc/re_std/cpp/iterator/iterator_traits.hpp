@@ -45,6 +45,20 @@
 *   iterator_traits<T*>           random-access (or contiguous on C++20+)
 *   iterator_traits<const T*>     same, with const T as value_type
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iterator_traits, part of re_std's
+* <iterator>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/iterator_traits.hpp
 * link(s):   TBA

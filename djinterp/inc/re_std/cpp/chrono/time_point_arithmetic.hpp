@@ -26,6 +26,20 @@
 * removes itself. Subtracting a steady_clock reading from a system_clock
 * reading is not a runtime surprise - it does not compile.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_arithmetic.hpp
 * link(s):   TBA

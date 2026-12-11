@@ -33,6 +33,20 @@
 *   PORTABILITY:
 *   C++11+ (constexpr ctors and static members).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partial_ordering and re_std::internal, part
+* of re_std's <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/partial_ordering.hpp
 * link(s):   TBA

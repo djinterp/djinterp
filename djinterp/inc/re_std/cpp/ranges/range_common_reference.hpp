@@ -18,6 +18,20 @@
 *   STD IS C++20; re_std IS C++11 - it needs only alias templates and
 * common_reference, both of which re_std already has.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range_common_reference_t, part of re_std's
+* <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range_common_reference.hpp
 * link(s):   TBA

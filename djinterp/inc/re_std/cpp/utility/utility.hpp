@@ -27,6 +27,20 @@
 *     project's earlier sequencing (optional shipped first); only
 *     in_place_type / in_place_index are here.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/utility.hpp
 * link(s):   TBA

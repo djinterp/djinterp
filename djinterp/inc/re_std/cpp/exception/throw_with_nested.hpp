@@ -11,6 +11,20 @@
 * would pull in type-traits not yet in re_std). No C++98 path — it is
 * built on nested_exception / current_exception.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::throw_with_nested, part of re_std's
+* <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/throw_with_nested.hpp
 * link(s):   TBA

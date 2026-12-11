@@ -34,6 +34,20 @@
 * full-range difference may not be representable; that boundary case
 * is documented in coverage_data.py and not enforced here.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iota_view, re_std::enable_borrowed_range and
+* re_std::iota, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/iota_view.hpp
 * link(s):   TBA

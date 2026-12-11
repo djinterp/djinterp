@@ -10,6 +10,19 @@
 *   The void overload is not `constexpr` on C++11 because C++11 forbids
 * constexpr void functions; from C++14 it is `RE_STD_CONSTEXPR`-qualified.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::invoke_r, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/invoke_r.hpp
 * link(s):   TBA

@@ -8,6 +8,20 @@
 *
 *   Value: static_cast<size_t>(-1).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant_npos, part of re_std's <variant>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_npos.hpp
 * link(s):   TBA

@@ -17,11 +17,25 @@
 *   Tag type is trivial — empty struct with an explicit default
 * ctor and a single named instance. Works on every tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unexpect and re_std::unexpect_t, part of
+* re_std's <expected>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/expected/unexpect.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

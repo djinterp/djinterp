@@ -13,6 +13,20 @@
 * added in std C++98; constexpr in C++20. re_std back-ports constexpr
 * to C++14+ where the loop body is permitted.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::inner_product, part of re_std's <numeric>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/inner_product.hpp
 * link(s):   TBA

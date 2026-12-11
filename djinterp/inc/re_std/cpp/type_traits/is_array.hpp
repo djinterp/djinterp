@@ -15,6 +15,20 @@
 * on a const-qualified array type is still true because const-qualifying
 * an array type yields an array of const elements.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_array and re_std::is_array_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_array.hpp
 * link(s):   TBA

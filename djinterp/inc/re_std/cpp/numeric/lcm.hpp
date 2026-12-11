@@ -12,6 +12,20 @@
 * to reduce intermediate overflow. UB if the result is not
 * representable in the common type — std requires the same.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <numeric> at once: it
+* includes each header of its folder, numeric/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/lcm.hpp
 * link(s):   TBA

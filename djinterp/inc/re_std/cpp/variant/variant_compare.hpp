@@ -19,6 +19,20 @@
 * explicitly on every tier and gates it out on C++20+ to avoid
 * ambiguity with the compiler-synthesised version.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <variant> at once: it
+* includes each header of its folder, variant/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_compare.hpp
 * link(s):   TBA

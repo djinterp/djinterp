@@ -38,6 +38,20 @@
 *   Constexpr from C++11 (these are integral constant expressions).
 * std waited for C++17. RE_STD AHEAD OF STD.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hardware_destructive_interference_size and
+* re_std::hardware_constructive_interference_size, part of re_std's <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/hardware_interference_size.hpp
 * link(s):   TBA

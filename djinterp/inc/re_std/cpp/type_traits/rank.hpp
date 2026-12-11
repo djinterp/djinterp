@@ -11,6 +11,20 @@
 *     rank<int[3][5]>::value       -> 2
 *     rank<int[1][2][3][4]>::value -> 4
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rank and re_std::rank_v, part of re_std's
+* <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/rank.hpp
 * link(s):   TBA

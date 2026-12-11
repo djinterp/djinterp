@@ -28,6 +28,20 @@
 * through 10^30); those need at least a 128-bit intmax_t and are not
 * provided here, since no platform re_std targets has one.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::atto, re_std::femto, re_std::pico and
+* re_std::nano, part of re_std's <ratio>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ratio/ratio_typedefs.hpp
 * link(s):   TBA

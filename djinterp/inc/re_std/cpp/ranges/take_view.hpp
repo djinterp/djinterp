@@ -26,6 +26,20 @@
 *   re_std::views::take(r, n) — function template that constructs
 * take_view over views::all(r).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::take_view, re_std::base_view, re_std::take
+* and re_std::view_type, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/take_view.hpp
 * link(s):   TBA

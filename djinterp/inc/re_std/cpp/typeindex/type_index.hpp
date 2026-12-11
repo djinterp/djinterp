@@ -21,6 +21,20 @@
 * candidates. Not constexpr on any tier: type_info::before / hash_code /
 * name are not constant expressions (true of std::type_index too).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::type_index, part of re_std's <typeindex>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/typeindex/type_index.hpp
 * link(s):   TBA

@@ -48,6 +48,21 @@
 *     in_place.hpp                 - in_place_t tag
 *     plus assorted type_traits granular headers (see includes)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::expected, re_std::error_type,
+* re_std::unexpected_type and re_std::emplace, part of re_std's <expected>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/expected/expected.hpp
 * link(s):   TBA

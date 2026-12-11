@@ -31,6 +31,20 @@
 *   BACK-PORT: C++17 in std, C++11 here. The C++11 form runs through
 * internal helpers, since the natural body wants local variables.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/round.hpp
 * link(s):   TBA

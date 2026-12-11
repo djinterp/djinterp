@@ -17,6 +17,19 @@
 * permit (RE_STD_AGENT_README.html, "Dependency Rules" 3) precisely because
 * of this: the fundamental types cannot be reimplemented, only surfaced.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::size_t, part of re_std's <cstddef>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstddef/size_t.hpp
 * link(s):   TBA

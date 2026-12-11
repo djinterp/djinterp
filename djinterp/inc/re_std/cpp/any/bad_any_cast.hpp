@@ -9,6 +9,19 @@
 *   - <exception> available -> inherits std::exception
 *   - neither               -> standalone class (no base, non-virtual what())
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_any_cast, part of re_std's <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/bad_any_cast.hpp
 * link(s):   TBA

@@ -25,11 +25,25 @@
 *     C++98: not provided. struct definition needs constexpr default
 *            ctor for the named instance pattern; constexpr is C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::destroying_delete and
+* re_std::destroying_delete_t, part of re_std's <new>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/destroying_delete.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

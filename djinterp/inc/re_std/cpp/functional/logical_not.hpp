@@ -4,6 +4,19 @@
 * logical_not class header:
 * function object: logical negation (!).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::logical_not, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/logical_not.hpp
 * link(s):   TBA

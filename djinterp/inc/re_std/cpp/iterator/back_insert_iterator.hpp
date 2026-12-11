@@ -23,6 +23,20 @@
 * an OUTPUT iterator only — algorithms that read the dereferenced value
 * won't compile against it (they shouldn't — there's nothing to read).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::back_insert_iterator and
+* re_std::container_type, part of re_std's <iterator>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/back_insert_iterator.hpp
 * link(s):   TBA

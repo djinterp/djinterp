@@ -12,6 +12,20 @@
 *   The single Clock parameter shared by both arguments keeps the
 * mixed-clock case out, exactly as in the legacy operators.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/time_point_compare_three_way.hpp
 * link(s):   TBA

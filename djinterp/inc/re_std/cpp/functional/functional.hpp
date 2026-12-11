@@ -14,6 +14,20 @@
 * `bind_back`, the `placeholders::_N`, the searchers) are not part of
 * this umbrella because their granular headers do not yet exist.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA

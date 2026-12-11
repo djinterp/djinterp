@@ -16,6 +16,20 @@
 * is_convertible. Both are C++11+ in re_std. On C++98/03 the header is
 * empty; code that needs uses_allocator must itself be gated.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::uses_allocator and re_std::uses_allocator_v,
+* part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/uses_allocator.hpp
 * link(s):   TBA

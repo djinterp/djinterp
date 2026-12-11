@@ -31,6 +31,20 @@
 *   re_std::views::slide(r, n) — direct form.
 *   re_std::views::slide(n)    — bound form for pipe syntax.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::slide_view, re_std::base_view, re_std::slide
+* and re_std::view_type, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/slide_view.hpp
 * link(s):   TBA

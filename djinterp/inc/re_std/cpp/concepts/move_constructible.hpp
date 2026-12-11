@@ -17,6 +17,20 @@
 * immediate, localised compile error.  Test RE_STD_LANG_IS_CPP20_OR_HIGHER, or
 * use the trait-shaped equivalents in re_std::type_traits, which reach C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <concepts> at once: it
+* includes each header of its folder, concepts/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/concepts/move_constructible.hpp
 * link(s):   TBA

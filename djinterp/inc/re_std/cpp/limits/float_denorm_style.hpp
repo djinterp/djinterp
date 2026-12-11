@@ -8,11 +8,25 @@
 *   re_std still provides it for portability and does not attach a deprecation
 *   attribute. C++98 baseline.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::float_denorm_style, part of re_std's
+* <limits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/limits/float_denorm_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_FLOAT_DENORM_STYLE_HPP

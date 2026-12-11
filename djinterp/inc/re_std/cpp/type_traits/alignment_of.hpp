@@ -17,6 +17,20 @@
 * alignof or compiler intrinsic is available. When neither is present,
 * the trait is omitted; consumer code must gate on that macro.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::alignment_of and re_std::alignment_of_v,
+* part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/alignment_of.hpp
 * link(s):   TBA

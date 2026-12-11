@@ -29,6 +29,20 @@
 *   STD IS C++26; re_std IS C++11 (noexcept forms C++17) - a fifteen-year
 * back-port.  Nothing here needs more than variadic templates.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::function_ref, part of re_std's <functional>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/function_ref.hpp
 * link(s):   TBA

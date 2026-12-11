@@ -21,6 +21,20 @@
 * until then user code should prefer the portable variable spelling
 * range_v<T> (C++14+) over the trait form range<T>::value.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range and re_std::range_v, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range.hpp
 * link(s):   TBA

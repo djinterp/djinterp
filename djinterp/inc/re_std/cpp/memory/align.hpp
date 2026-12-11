@@ -16,6 +16,19 @@
 *
 * added in std C++11; re_std matches the C++11 signature.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::align, part of re_std's <memory>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/align.hpp
 * link(s):   TBA

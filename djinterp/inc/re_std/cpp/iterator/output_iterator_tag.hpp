@@ -12,11 +12,25 @@
 * that needs "this iterator can write" should check both branches
 * of the hierarchy independently when necessary.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::output_iterator_tag, part of re_std's
+* <iterator>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/output_iterator_tag.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_OUTPUT_ITERATOR_TAG_HPP

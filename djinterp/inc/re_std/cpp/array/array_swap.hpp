@@ -17,6 +17,19 @@
 *   constexpr from C++20 (P1023, applied through to the member swap).
 * Pre-C++20 the qualifier degrades to empty via RE_STD_CONSTEXPR_CPP20.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::swap, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_swap.hpp
 * link(s):   TBA

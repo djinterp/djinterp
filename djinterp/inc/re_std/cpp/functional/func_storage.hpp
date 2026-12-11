@@ -34,6 +34,20 @@
 * move_only_function.  Sharing one table shape between the copyable and
 * move-only wrappers is what lets them share this entire file.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/func_storage.hpp
 * link(s):   TBA

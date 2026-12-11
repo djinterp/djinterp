@@ -15,11 +15,25 @@
 *   STANDARD STATUS:
 *   Introduced in C++17 alongside <variant>.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::in_place_index and re_std::in_place_index_t,
+* part of re_std's <utility>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/in_place_index.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_IN_PLACE_INDEX_HPP

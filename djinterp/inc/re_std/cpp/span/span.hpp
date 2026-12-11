@@ -15,6 +15,20 @@
 * The contiguous-range constructor and the ranges borrowed/view opt-ins
 * are deferred pending re_std::ranges (see span umbrella notes).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::span and re_std::extent, part of re_std's
+* <span>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/span.hpp
 * link(s):   TBA

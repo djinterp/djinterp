@@ -22,6 +22,20 @@
 * by RE_STD_LANG_HAS_ALIAS_TEMPLATES because the std spec
 * forms the generators as alias templates and we mirror that exactly.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::make_index_sequence and
+* re_std::index_sequence_for, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/make_integer_sequence.hpp
 * link(s):   TBA

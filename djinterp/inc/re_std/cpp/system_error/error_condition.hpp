@@ -7,6 +7,20 @@
 *   std::error_condition (identity preserved). Comparison operators arrive
 *   via ADL on the std operand type, exactly as for error_code.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::error_condition, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/error_condition.hpp
 * link(s):   TBA

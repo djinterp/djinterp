@@ -18,6 +18,20 @@
 *     they remain valid regardless of the ref_view's lifetime
 *     (the underlying range outlives the ref_view by construction).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::ref_view and re_std::enable_borrowed_range,
+* part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/ref_view.hpp
 * link(s):   TBA

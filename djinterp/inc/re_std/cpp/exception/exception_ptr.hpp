@@ -11,6 +11,20 @@
 * on C++11+ and ships nothing on C++98 — exactly the posture <new>
 * takes toward operator new (runtime-provided, not reimplementable).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::exception_ptr, re_std::current_exception and
+* re_std::rethrow_exception, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/exception_ptr.hpp
 * link(s):   TBA

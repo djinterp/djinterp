@@ -18,6 +18,20 @@
 *   std added it in C++20 as constexpr; re_std back-ports to C++11 and
 * is constexpr from C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_width, part of re_std's <bit>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_width.hpp
 * link(s):   TBA

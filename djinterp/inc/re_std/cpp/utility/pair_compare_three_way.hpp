@@ -27,6 +27,20 @@
 * as part of the original re_std::pair) remain the only comparison
 * surface.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <utility> at once: it
+* includes each header of its folder, utility/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/pair_compare_three_way.hpp
 * link(s):   TBA

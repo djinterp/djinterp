@@ -21,6 +21,20 @@
 *     the running min and the larger against the running max (2 more),
 *     giving 3 comparisons per 2 elements.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::minmax_element, part of re_std's
+* <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/minmax_element.hpp
 * link(s):   TBA

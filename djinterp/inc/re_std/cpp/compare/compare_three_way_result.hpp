@@ -31,6 +31,20 @@
 * Rvalue inputs are converted to const-lvalues; cv-qualifiers on the
 * reference are preserved.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::compare_three_way_result, part of re_std's
+* <compare>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/compare_three_way_result.hpp
 * link(s):   TBA

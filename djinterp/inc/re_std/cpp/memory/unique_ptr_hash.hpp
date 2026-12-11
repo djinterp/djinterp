@@ -20,6 +20,20 @@
 *   PORTABILITY:
 *   std added this in C++11; re_std matches.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <memory>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/unique_ptr_hash.hpp
 * link(s):   TBA

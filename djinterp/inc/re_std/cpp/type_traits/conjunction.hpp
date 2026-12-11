@@ -17,6 +17,20 @@
 * available on C++98/03; consumer code should be gated on the
 * corresponding feature macros.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::conjunction and re_std::conjunction_v, part
+* of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/conjunction.hpp
 * link(s):   TBA

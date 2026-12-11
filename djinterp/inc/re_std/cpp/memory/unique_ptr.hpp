@@ -49,6 +49,20 @@
 *      [unique.ptr.single.ctor] is not exhaustively implemented. Use
 *      with caution.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::unique_ptr and re_std::deleter_type, part of
+* re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/unique_ptr.hpp
 * link(s):   TBA

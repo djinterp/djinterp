@@ -27,6 +27,20 @@
 *   7. Comparison operators use raw < rather than less<CT>; same
 *      caveat as unique_ptr.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::shared_ptr, re_std::cb_t and
+* re_std::cb_traits, part of re_std's <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/shared_ptr.hpp
 * link(s):   TBA

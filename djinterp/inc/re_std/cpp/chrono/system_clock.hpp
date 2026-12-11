@@ -43,6 +43,20 @@
 * represent the next three centuries is a worse trade than a thousand-fold
 * precision reduction no wall-clock source delivers anyway.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::system_clock, re_std::rep, re_std::period
+* and re_std::duration, part of re_std's <chrono>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/system_clock.hpp
 * link(s):   TBA

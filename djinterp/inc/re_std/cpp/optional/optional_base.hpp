@@ -41,6 +41,20 @@
 *   STD IS C++17; re_std IS C++11 - a six-year back-port, and constexpr six
 * years early with it.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <optional> at once: it
+* includes each header of its folder, optional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional_base.hpp
 * link(s):   TBA

@@ -33,6 +33,20 @@
 * statement. Depth is bounded by the operand width, so 64 frames at
 * worst, all evaluated at compile time.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_internal, part of re_std's <bit>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_internal.hpp
 * link(s):   TBA

@@ -11,6 +11,20 @@
 *   PORTABILITY:
 *   Both have been in <new> since C++98. No back-port needed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::nothrow and re_std::nothrow_t, part of
+* re_std's <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/nothrow.hpp
 * link(s):   TBA

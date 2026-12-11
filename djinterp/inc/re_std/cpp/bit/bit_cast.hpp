@@ -40,6 +40,20 @@
 *   PORTABILITY:
 *   std added bit_cast in C++20; re_std back-ports it to C++11.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bit_cast, part of re_std's <bit>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/bit/bit_cast.hpp
 * link(s):   TBA

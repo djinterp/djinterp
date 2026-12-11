@@ -36,6 +36,20 @@
 *   - C++17+ uses inline-constexpr CPO instances; C++11/14 use
 *     static-constexpr instances (same pattern as iter_move in R22).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::fn, re_std::begin, re_std::end and
+* re_std::size, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/ranges_access.hpp
 * link(s):   TBA

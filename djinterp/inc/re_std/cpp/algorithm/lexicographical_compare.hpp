@@ -15,11 +15,25 @@
 *   - Two overloads: default operator< and custom comparator.
 *   - Input iterators suffice: each range is traversed once.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::lexicographical_compare, part of re_std's
+* <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/lexicographical_compare.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.24
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

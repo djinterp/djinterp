@@ -47,6 +47,21 @@
 * made from, and <stdexcept> (when available) for the out_of_range
 * thrown by at / substr / copy.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::basic_string_view, re_std::at,
+* re_std::remove_prefix and re_std::remove_suffix, part of re_std's
+* <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA

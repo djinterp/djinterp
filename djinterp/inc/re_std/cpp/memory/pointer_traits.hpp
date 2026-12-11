@@ -32,6 +32,20 @@
 * code that needs pointer_traits must itself be gated on
 * RE_STD_LANG_IS_CPP11_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::pointer_traits, part of re_std's <memory>;
+* it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/pointer_traits.hpp
 * link(s):   TBA

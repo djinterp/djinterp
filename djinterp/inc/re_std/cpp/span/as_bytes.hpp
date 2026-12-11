@@ -10,6 +10,20 @@
 *   Not constexpr on any tier: the implementation relies on
 * reinterpret_cast, which is never a constant expression.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <span> at once: it
+* includes each header of its folder, span/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/as_bytes.hpp
 * link(s):   TBA

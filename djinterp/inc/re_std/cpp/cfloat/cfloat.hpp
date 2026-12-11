@@ -35,6 +35,19 @@
 * every floating-point type including ones that have no macro family
 * here. These macros are for preprocessor conditionals.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cfloat, part of re_std's <cfloat>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cfloat/cfloat.hpp
 * link(s):   TBA

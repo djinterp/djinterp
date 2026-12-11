@@ -37,6 +37,19 @@
 *     (_stable_in_place_merge_); when that file refactors it should
 *     delete the private version and call re_std::inplace_merge.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::inplace_merge, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/inplace_merge.hpp
 * link(s):   TBA

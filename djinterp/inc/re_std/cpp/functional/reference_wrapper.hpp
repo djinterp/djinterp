@@ -17,6 +17,20 @@
 *
 *   Min standard: C++11 (the deleted rvalue ctor needs rvalue refs).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::reference_wrapper, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/reference_wrapper.hpp
 * link(s):   TBA

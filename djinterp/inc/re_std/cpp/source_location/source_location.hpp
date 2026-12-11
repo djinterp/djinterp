@@ -23,6 +23,20 @@
 * source_location, so identity with std::source_location buys nothing, and
 * owning the type keeps behaviour identical across every tier.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::source_location, part of re_std's
+* <source_location>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/source_location/source_location.hpp
 * link(s):   TBA

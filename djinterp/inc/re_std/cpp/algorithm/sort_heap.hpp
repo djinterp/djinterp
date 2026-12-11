@@ -16,6 +16,19 @@
 *     translation-unit dependencies orthogonal. The two implementations
 *     are observably equivalent.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::sort_heap, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/sort_heap.hpp
 * link(s):   TBA

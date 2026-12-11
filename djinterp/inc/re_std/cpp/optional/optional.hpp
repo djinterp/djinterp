@@ -40,6 +40,20 @@
 * engagement has already been tested, and a hidden branch there would be paid
 * on every iteration.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::optional and re_std::allows_value_ctor, part
+* of re_std's <optional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/optional/optional.hpp
 * link(s):   TBA

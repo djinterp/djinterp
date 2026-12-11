@@ -8,6 +8,20 @@
 * Built on the exception_ptr facility, so re_std re-exports the std type
 * on C++11+; no portable C++98 path exists.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::nested_exception, part of re_std's
+* <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/nested_exception.hpp
 * link(s):   TBA

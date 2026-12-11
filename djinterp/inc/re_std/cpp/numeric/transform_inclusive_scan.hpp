@@ -11,6 +11,20 @@
 *   d[0] = bin_op(init, unary(src[0]))
 *   d[i] = bin_op(d[i-1], unary(src[i]))
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::transform_inclusive_scan, part of re_std's
+* <numeric>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/transform_inclusive_scan.hpp
 * link(s):   TBA

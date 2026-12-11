@@ -16,6 +16,19 @@
 *     is tail-recursive; re_std converts to an outer while(true) loop to
 *     avoid relying on the compiler's TCO.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rotate, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/rotate.hpp
 * link(s):   TBA

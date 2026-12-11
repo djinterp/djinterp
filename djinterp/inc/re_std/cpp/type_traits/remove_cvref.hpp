@@ -21,6 +21,20 @@
 *   remove_reference, the final type is `int*`. (Edit: result is `int*`,
 *   not `int* const`. Corrected mentally; canonical example.)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::remove_cvref and re_std::remove_cvref_t,
+* part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/remove_cvref.hpp
 * link(s):   TBA

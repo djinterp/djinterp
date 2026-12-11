@@ -24,6 +24,21 @@
 * for a fundamental type is undefined - the library already knows the
 * answer for those.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::treat_as_floating_point and
+* re_std::treat_as_floating_point_v, part of re_std's <chrono>; it needs C++11
+* or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/treat_as_floating_point.hpp
 * link(s):   TBA

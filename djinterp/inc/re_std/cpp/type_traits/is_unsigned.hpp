@@ -14,6 +14,20 @@
 *     is_unsigned<unsigned char>::value -> true
 *     is_unsigned<int*>::value         -> false
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_unsigned and re_std::is_unsigned_v, part
+* of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_unsigned.hpp
 * link(s):   TBA

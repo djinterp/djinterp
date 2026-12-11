@@ -28,6 +28,19 @@
 *   - C++11+ uses iter_swap (which delegates to swap with ADL); on
 *     C++98 the same code path is used since iter_swap exists at C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partition, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/partition.hpp
 * link(s):   TBA

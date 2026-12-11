@@ -14,6 +14,20 @@
 *     is reimplemented over a function-local-static handler slot, with
 *     terminate() invoking the slot (default: abort()).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::terminate, re_std::terminate_handler,
+* re_std::set_terminate and re_std::get_terminate, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/terminate.hpp
 * link(s):   TBA

@@ -17,6 +17,20 @@
 * automatically forward cv-qualified array<...> to the unqualified
 * specialisation here — no extra work needed.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::tuple_size, part of re_std's <array>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_tuple_size.hpp
 * link(s):   TBA

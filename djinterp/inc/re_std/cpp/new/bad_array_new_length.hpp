@@ -18,6 +18,20 @@
 * C++98 the same way it does on C++11+. re_std modules that want
 * to surface this error condition just throw the back-port.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_array_new_length, part of re_std's
+* <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/bad_array_new_length.hpp
 * link(s):   TBA

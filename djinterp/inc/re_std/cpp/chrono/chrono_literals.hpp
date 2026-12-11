@@ -43,6 +43,20 @@
 * chrono suffixes in C++14 and d / y in C++20, so this is a three-year
 * back-port for the first six and a nine-year one for the last two.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <chrono> at once: it
+* includes each header of its folder, chrono/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA

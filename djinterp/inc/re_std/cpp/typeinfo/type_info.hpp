@@ -25,6 +25,19 @@
 * a build with RTTI disabled (e.g. -fno-rtti) the symbol is not surfaced,
 * matching re_std's policy of not exposing RTTI types when RTTI is off.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::type_info, part of re_std's <typeinfo>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/typeinfo/type_info.hpp
 * link(s):   TBA

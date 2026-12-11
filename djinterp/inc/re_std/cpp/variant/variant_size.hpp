@@ -9,6 +9,20 @@
 *
 *   Cv-qualified specialisations forward to the unqualified primary.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant_size and re_std::variant_size_v,
+* part of re_std's <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_size.hpp
 * link(s):   TBA

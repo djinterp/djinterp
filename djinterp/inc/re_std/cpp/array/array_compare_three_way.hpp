@@ -26,6 +26,20 @@
 *     array.hpp        - the array class
 *     <compare>        - common_comparison_category_t, strong_ordering
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <array> at once: it
+* includes each header of its folder, array/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array_compare_three_way.hpp
 * link(s):   TBA

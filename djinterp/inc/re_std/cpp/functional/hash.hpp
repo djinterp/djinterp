@@ -18,11 +18,24 @@
 * yield distinct hashes; `+0.0` and `-0.0` both normalise to a zero
 * hash so equal-comparing values hash equally.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/hash.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HASH_HPP

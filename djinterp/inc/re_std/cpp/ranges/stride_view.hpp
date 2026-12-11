@@ -25,6 +25,21 @@
 *   re_std::views::stride(r, n) — direct form.
 *   re_std::views::stride(n)    — bound form for pipe syntax.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::stride_view, re_std::base_view,
+* re_std::stride and re_std::view_type, part of re_std's <ranges>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/stride_view.hpp
 * link(s):   TBA

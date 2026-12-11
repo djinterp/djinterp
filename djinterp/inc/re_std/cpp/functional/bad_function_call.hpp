@@ -11,6 +11,20 @@
 * tiered-base-class pattern used by `bad_any_cast` and
 * `bad_optional_access`.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::bad_function_call, part of re_std's
+* <functional>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/bad_function_call.hpp
 * link(s):   TBA

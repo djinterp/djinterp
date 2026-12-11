@@ -11,6 +11,21 @@
 *   - C++11+; depends on iterator_t (Phase R1) and
 *     iter_const_reference_t (Phase R22).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::range_const_reference_t and
+* re_std::range_const_reference, part of re_std's <ranges>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/range_const_reference_t.hpp
 * link(s):   TBA

@@ -16,6 +16,20 @@
 *     is_compound<E>::value           -> true   (enum, when intrinsic available)
 *     is_compound<void>::value        -> false  (fundamental)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_compound and re_std::is_compound_v, part
+* of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_compound.hpp
 * link(s):   TBA

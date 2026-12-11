@@ -32,6 +32,20 @@
 *   DEPENDENCIES:
 *   invoke_result.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::result_of and re_std::result_of_t, part of
+* re_std's <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/result_of.hpp
 * link(s):   TBA

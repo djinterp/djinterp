@@ -12,6 +12,19 @@
 *   - constexpr in std from C++20 (P0202); re_std lifts to C++14.
 *   - Forwards through find_if for the skip-prefix scan.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::remove_if, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/remove_if.hpp
 * link(s):   TBA

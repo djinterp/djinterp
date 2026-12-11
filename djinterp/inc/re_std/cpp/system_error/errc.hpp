@@ -8,6 +8,20 @@
 *   machinery, so re_std re-exports std::errc rather than back-porting a
 *   struct-wrapper enum to C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::errc, part of re_std's <system_error>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/errc.hpp
 * link(s):   TBA

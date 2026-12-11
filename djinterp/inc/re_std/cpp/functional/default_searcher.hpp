@@ -23,6 +23,20 @@
 *   COMPLEXITY: O(n*m) worst case, and that is by design - the constant factor
 * is tiny and no memory is allocated.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::default_searcher, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/default_searcher.hpp
 * link(s):   TBA

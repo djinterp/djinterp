@@ -22,6 +22,20 @@
 * C++11+ the std::get_new_handler is properly atomic and we defer
 * to it.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::new_handler and re_std::set_new_handler,
+* part of re_std's <new>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/new/new_handler.hpp
 * link(s):   TBA

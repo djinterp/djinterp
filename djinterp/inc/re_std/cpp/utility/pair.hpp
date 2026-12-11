@@ -29,6 +29,20 @@
 *
 *   piecewise_construct: not provided (depends on tuple).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::pair, re_std::first_type,
+* re_std::second_type and re_std::operator, part of re_std's <utility>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA

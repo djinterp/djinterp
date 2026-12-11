@@ -34,6 +34,20 @@
 * equality_comparable_with, which is a STRONGER requirement (it demands a
 * common reference type) and would reject types the standard accepts.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::three_way_comparable, part of re_std's
+* <compare>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/three_way_comparable.hpp
 * link(s):   TBA

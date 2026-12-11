@@ -18,6 +18,20 @@
 *   On C++98/03, std::nullptr_t does not exist; the trait reports based
 * on arithmetic + void only. On C++11+, nullptr_t is also recognized.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_fundamental and re_std::is_fundamental_v,
+* part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_fundamental.hpp
 * link(s):   TBA

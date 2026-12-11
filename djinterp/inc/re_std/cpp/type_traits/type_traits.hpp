@@ -14,6 +14,20 @@
 *   Each granular header gates its own contents based on the active C++
 * standard tier and feature macros.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <type_traits> at once: it
+* includes each header of its folder, type_traits/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/type_traits.hpp
 * link(s):   TBA

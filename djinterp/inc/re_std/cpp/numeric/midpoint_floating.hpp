@@ -38,6 +38,20 @@
 *   NaN propagates: every comparison against a NaN is false, so a NaN input
 * falls to the a/2 + b/2 branch and yields NaN, matching std.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::midpoint_floating, part of re_std's
+* <numeric>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/midpoint_floating.hpp
 * link(s):   TBA

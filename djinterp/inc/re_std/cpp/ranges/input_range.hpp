@@ -19,6 +19,20 @@
 * requirements. Sufficient for SFINAE constraint use; not a strict
 * concept binding.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::input_range and re_std::input_range_v, part
+* of re_std's <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/input_range.hpp
 * link(s):   TBA

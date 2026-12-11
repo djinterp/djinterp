@@ -32,6 +32,20 @@
 *   STD IS C++11; re_std IS C++11.  Hard ceiling: variadic templates plus the
 * tuple holding the bound arguments.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_bind_expression, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/bind.hpp
 * link(s):   TBA

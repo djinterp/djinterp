@@ -17,6 +17,20 @@
 * that need negation must themselves be gated on the alias-templates
 * feature macro.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::negation and re_std::negation_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/negation.hpp
 * link(s):   TBA

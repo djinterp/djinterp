@@ -4,6 +4,20 @@
 * cend function header:
 * cend(c) — explicit const-iteration end. Pairs with cbegin(c).
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/cend.hpp
 * link(s):   TBA

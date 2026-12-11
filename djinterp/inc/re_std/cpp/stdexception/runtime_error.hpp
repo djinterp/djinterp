@@ -9,6 +9,19 @@
 * from re_std::exception otherwise, reusing the non-allocating message
 * holder defined alongside logic_error.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::runtime_error, part of re_std's <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/runtime_error.hpp
 * link(s):   TBA

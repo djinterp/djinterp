@@ -54,6 +54,20 @@
 *   STD IS C++17; re_std IS C++11 (floor is re_std::hash - see
 * searcher_detail.hpp).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::boyer_moore_searcher, part of re_std's
+* <functional>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/boyer_moore_searcher.hpp
 * link(s):   TBA

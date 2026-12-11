@@ -48,11 +48,25 @@
 *   DEPENDENCIES:
 *   None beyond the re_std core macros.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::basic_common_reference, part of re_std's
+* <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/basic_common_reference.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_BASIC_COMMON_REFERENCE_HPP

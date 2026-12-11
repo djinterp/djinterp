@@ -28,6 +28,20 @@
 * It correctly handles cases where T derives from enable_shared_from_this<U>
 * via several inheritance hops.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::enable_shared_from_this, part of re_std's
+* <memory>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/enable_shared_from_this.hpp
 * link(s):   TBA

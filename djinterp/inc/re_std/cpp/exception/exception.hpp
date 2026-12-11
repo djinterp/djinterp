@@ -11,6 +11,19 @@
 * (freestanding), re_std degrades to a minimal standalone base so that
 * dependent code still compiles.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::exception, part of re_std's <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/exception.hpp
 * link(s):   TBA

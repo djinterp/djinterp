@@ -27,6 +27,19 @@
 * this header expands to nothing — pair is still usable directly via
 * its .first / .second members.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::get, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/pair_get.hpp
 * link(s):   TBA

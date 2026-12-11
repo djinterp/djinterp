@@ -17,6 +17,20 @@
 *   RE_STD_HAS_IS_UNION is defined to 1 when the intrinsic is present,
 * 0 otherwise. Predefinable.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_union and re_std::is_union_v, part of
+* re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_union.hpp
 * link(s):   TBA

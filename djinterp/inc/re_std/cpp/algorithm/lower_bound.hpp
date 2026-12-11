@@ -15,6 +15,19 @@
 *     stepping; on random access it is O(log N) overall.
 *   - Two overloads: default operator< and custom comparator.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::lower_bound, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/lower_bound.hpp
 * link(s):   TBA

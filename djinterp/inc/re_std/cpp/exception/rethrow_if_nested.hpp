@@ -10,6 +10,20 @@
 * is_base_of / dynamic_cast plumbing not yet in re_std's type_traits.
 * No C++98 path — depends on the nested_exception facility.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::rethrow_if_nested, part of re_std's
+* <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/rethrow_if_nested.hpp
 * link(s):   TBA

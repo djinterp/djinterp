@@ -6,11 +6,25 @@
 * re_std::span, selecting the run-time-sized (rather than fixed-extent)
 * specialization. Equal to (size_t)-1, matching std::dynamic_extent.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::dynamic_extent, part of re_std's <span>; it
+* needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/span/dynamic_extent.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_DYNAMIC_EXTENT_HPP

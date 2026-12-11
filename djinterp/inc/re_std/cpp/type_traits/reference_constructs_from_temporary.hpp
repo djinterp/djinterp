@@ -62,12 +62,26 @@
 * remove_reference<Source>::type shall be complete types, cv void, or arrays
 * of unknown bound.  Mirrors std; not portably enforceable.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::reference_constructs_from_temporary, part of
+* re_std's <type_traits>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/reference_constructs_from_temporary.hpp
 *                                    reference_constructs_from_temporary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_REFERENCE_CONSTRUCTS_FROM_TEMPORARY_HPP

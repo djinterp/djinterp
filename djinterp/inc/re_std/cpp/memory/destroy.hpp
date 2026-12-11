@@ -19,6 +19,20 @@
 *   Both functions are constexpr from C++20+ (matches std). On C++11
 * and C++14 the bodies are non-constexpr because they iterate.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/destroy.hpp
 * link(s):   TBA

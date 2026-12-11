@@ -20,6 +20,20 @@
 * constexpr to C++14 via RE_STD_CONSTEXPR_CPP14: these are void functions with
 * loops, which C++11's constexpr rules cannot hold.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <iterator> at once: it
+* includes each header of its folder, iterator/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/iterator/advance.hpp
 * link(s):   TBA

@@ -5,6 +5,19 @@
 *   Provides the true_type typedef as integral_constant<bool, true>. Used
 * as a base class for boolean traits that report true.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::true_type, part of re_std's <type_traits>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/true_type.hpp
 * link(s):   TBA

@@ -52,6 +52,20 @@
 *                          headers, RE_STD_CONSTEXPR and its levels
 *     type_traits/       - re_std type traits (no <type_traits> dependency)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::any, re_std::any_type_id_of,
+* re_std::any_type_id_of_v and re_std::DAnyCategory, part of re_std's <any>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA

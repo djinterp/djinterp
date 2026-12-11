@@ -19,6 +19,20 @@
 * templates and a tuple, both available since C++11.  std was simply late to
 * add it, so this is a twelve-year back-port.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <functional> at once: it
+* includes each header of its folder, functional/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/functional/bind_back.hpp
 * link(s):   TBA

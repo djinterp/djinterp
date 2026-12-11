@@ -19,6 +19,20 @@
 *     mirroring the std::ranges::enable_borrowed_range opt-in for
 *     std::ranges::subrange.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::subrange, re_std::advance, re_std::next and
+* re_std::prev, part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/subrange.hpp
 * link(s):   TBA

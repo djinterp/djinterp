@@ -8,6 +8,20 @@
 * re_std re-exports std::make_exception_ptr on C++11+. No C++98 path —
 * it depends on current_exception(), which is itself ABI-provided.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::make_exception_ptr, part of re_std's
+* <exception>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/exception/make_exception_ptr.hpp
 * link(s):   TBA

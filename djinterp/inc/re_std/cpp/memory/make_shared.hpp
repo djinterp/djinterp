@@ -12,6 +12,20 @@
 *
 * see make_shared_for_overwrite.hpp for the default-init variants.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cb_t, part of re_std's <memory>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/make_shared.hpp
 * link(s):   TBA

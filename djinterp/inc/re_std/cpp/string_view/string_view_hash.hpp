@@ -18,6 +18,19 @@
 *   ../functional/hash.hpp for the primary re_std::hash template that
 * these specialise, plus the view aliases from this module.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::hash, part of re_std's <string_view>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/string_view/string_view_hash.hpp
 * link(s):   TBA

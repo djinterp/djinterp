@@ -14,6 +14,20 @@
 *   - O(log N) predicate evaluations; O(log N) iterator stepping on
 *     random access, O(N) on forward.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partition_point, part of re_std's
+* <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/partition_point.hpp
 * link(s):   TBA

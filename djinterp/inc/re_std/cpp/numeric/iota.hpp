@@ -10,11 +10,24 @@
 * added in std C++11; constexpr in C++20. re_std back-ports the
 * function to C++98+ tier and the constexpr to C++14+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::iota, part of re_std's <numeric>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/numeric/iota.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_IOTA_HPP

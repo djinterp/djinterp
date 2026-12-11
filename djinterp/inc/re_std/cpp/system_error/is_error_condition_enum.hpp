@@ -7,6 +7,20 @@
 *   and back-ports the _v variable from std's C++17 to C++14 (variable
 *   templates), computed from the C++11 trait's ::value.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_error_condition_enum_v, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/is_error_condition_enum.hpp
 * link(s):   TBA

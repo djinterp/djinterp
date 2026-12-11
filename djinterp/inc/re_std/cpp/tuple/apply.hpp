@@ -28,6 +28,19 @@
 *   PORTABILITY:
 *   Requires variadic templates and rvalue references (C++11+).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::apply, part of re_std's <tuple>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/tuple/apply.hpp
 * link(s):   TBA

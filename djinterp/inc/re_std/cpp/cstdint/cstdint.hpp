@@ -47,6 +47,20 @@
 * and the platform's int64_t below. A name dstdint.h leaves out is absent
 * here too, gated on its limit macro.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::int8_t, re_std::uint8_t, re_std::int16_t and
+* re_std::uint16_t, part of re_std's <cstdint>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdint/cstdint.hpp
 * link(s):   TBA

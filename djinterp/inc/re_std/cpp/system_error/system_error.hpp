@@ -8,6 +8,20 @@
 *   a re_std-thrown system_error and vice versa, and so it remains catchable
 *   as re_std::runtime_error / re_std::exception.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::system_error, part of re_std's
+* <system_error>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/system_error/system_error.hpp
 * link(s):   TBA

@@ -46,6 +46,20 @@
 *     (correctness over optimisation, documented)
 *   - constexpr — not constexpr at this phase (back-port simplification)
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::variant, re_std::T and re_std::swap, part of
+* re_std's <variant>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant.hpp
 * link(s):   TBA

@@ -23,6 +23,20 @@
 *     form (the spec also requires *it++ = t etc., but the basic
 *     form catches the cases that matter).
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::output_range and re_std::output_range_v,
+* part of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/output_range.hpp
 * link(s):   TBA

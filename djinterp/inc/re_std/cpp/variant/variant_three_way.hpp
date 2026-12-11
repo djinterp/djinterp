@@ -26,6 +26,20 @@
 *   STD IS C++20; re_std IS C++20 - hard ceiling, operator<=> is a core
 * language feature.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <variant> at once: it
+* includes each header of its folder, variant/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/variant/variant_three_way.hpp
 * link(s):   TBA

@@ -26,6 +26,21 @@
 *   PORTABILITY:
 *   Definition gated on RE_STD_LANG_IS_CPP20_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::partial_order, re_std::priority,
+* re_std::impl and re_std::partial_order_fn, part of re_std's <compare>; it
+* needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/partial_order.hpp
 * link(s):   TBA

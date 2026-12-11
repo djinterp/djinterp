@@ -40,6 +40,20 @@
 *
 *   STD IS C++98; re_std IS C++98.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::fmtflags, re_std::iostate, re_std::openmode
+* and re_std::seekdir, part of re_std's <ios>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ios/ios_base.hpp
 * link(s):   TBA

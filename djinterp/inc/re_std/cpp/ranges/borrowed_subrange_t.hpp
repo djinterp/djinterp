@@ -10,6 +10,20 @@
 *   PORTABILITY:
 *   Requires alias templates, decltype, conditional. Available C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::borrowed_subrange_t, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/borrowed_subrange_t.hpp
 * link(s):   TBA

@@ -33,6 +33,20 @@
 * not apply - an interval clock counts from boot, so int64 nanoseconds
 * covers 292 years of uptime.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::steady_clock, re_std::rep, re_std::period
+* and re_std::duration, part of re_std's <chrono>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/chrono/steady_clock.hpp
 * link(s):   TBA

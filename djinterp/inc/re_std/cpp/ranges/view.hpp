@@ -21,6 +21,20 @@
 *
 *   Both simplifications are documented in coverage_data.py.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::view and re_std::view_v, part of re_std's
+* <ranges>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/view.hpp
 * link(s):   TBA

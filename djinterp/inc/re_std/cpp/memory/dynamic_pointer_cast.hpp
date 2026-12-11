@@ -16,6 +16,20 @@
 *   function) for dynamic_cast to work. This is a runtime requirement
 *   inherited from C++ itself, not specific to re_std.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <memory> at once: it
+* includes each header of its folder, memory/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/dynamic_pointer_cast.hpp
 * link(s):   TBA

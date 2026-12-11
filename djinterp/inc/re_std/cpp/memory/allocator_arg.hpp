@@ -23,11 +23,25 @@
 *                                 Fine: tag is used by value, not address.
 *   C++98/03 static const      -  internal linkage. Same rationale.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::allocator_arg and re_std::allocator_arg_t,
+* part of re_std's <memory>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/allocator_arg.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_ARG_HPP

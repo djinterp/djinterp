@@ -11,11 +11,29 @@
 * Each value answers exactly as its djinterp env counterpart did (noted at
 * each), so a build that read both before sees no difference.
 *
+* HOW TO USE
+* ----------
+*   Every re_std header includes this one, or config.hpp, which includes it; a C
+* file that wants re_std's view of the language, the compiler and the C library
+* includes it directly, then tests its RE_STD_LANG_IS_* levels and RE_STD_HAS_*
+* features.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_CFG_ISO_STRICT, defined before this header is first included, asks
+* for ISO strictness: no extension headers or types where the language level
+* does not have them. Every value it defines may be defined first instead, and
+* this header keeps it.
+*
 *
 * path:      /inc/re_std/config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.10.02
+*                                                            revised: 2026.12.11
 *******************************************************************************/
 
 /*

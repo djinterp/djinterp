@@ -14,6 +14,20 @@
 * this is the make_shared analogue of make_unique_for_overwrite.
 * added in std C++20; re_std back-ports unconditionally to C++11+.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::cb_t, part of re_std's <memory>; it needs
+* C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/memory/make_shared_for_overwrite.hpp
 * link(s):   TBA

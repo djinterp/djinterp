@@ -53,6 +53,20 @@
 *     env_cpp_features.h - fine-grained feature detection
 *     config.hpp         - RE_STD_CONSTEXPR, RE_STD_NOEXCEPT, RE_STD_NULLPTR
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::array, re_std::at, re_std::fill and
+* re_std::swap, part of re_std's <array>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA

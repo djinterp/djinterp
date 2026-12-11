@@ -12,6 +12,19 @@
 * deriving from re_std::exception is provided, storing the message in a
 * fixed internal buffer and exposing the const char* constructor only.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::logic_error, part of re_std's <stdexcept>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/stdexception/logic_error.hpp
 * link(s):   TBA

@@ -21,6 +21,20 @@
 *     when R is an lvalue non-view range, and owning_view<decay_t<R>>
 *     when R is an rvalue non-view range.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::all, re_std::all_fn and re_std::all_t, part
+* of re_std's <ranges>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/ranges/all.hpp
 * link(s):   TBA

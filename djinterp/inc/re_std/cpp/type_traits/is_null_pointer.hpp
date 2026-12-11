@@ -16,6 +16,21 @@
 * trait is omitted entirely. Consumer code must gate on
 * RE_STD_LANG_IS_CPP11_OR_HIGHER.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::is_null_pointer and
+* re_std::is_null_pointer_v, part of re_std's <type_traits>; it needs C++11 or
+* later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/type_traits/is_null_pointer.hpp
 * link(s):   TBA

@@ -31,6 +31,20 @@
 * builtin operator<=> yields std's categories and the language will never
 * produce re_std's. three_way_comparable.hpp documents the reasoning.
 *
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <compare> at once: it
+* includes each header of its folder, compare/.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/three_way_comparable_with.hpp
 * link(s):   TBA

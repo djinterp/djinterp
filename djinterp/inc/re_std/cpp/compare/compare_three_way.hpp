@@ -20,6 +20,20 @@
 * feature. On C++11-17 the symbol does not exist. Users on lower
 * tiers should guard with the same macro before referencing it.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::compare_three_way, part of re_std's
+* <compare>; it needs C++20 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/compare/compare_three_way.hpp
 * link(s):   TBA

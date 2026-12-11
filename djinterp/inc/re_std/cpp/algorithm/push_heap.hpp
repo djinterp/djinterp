@@ -14,6 +14,19 @@
 *   - Implementation uses iter_swap-based sift-up; see header comment in
 *     pop_heap.hpp for the swap-vs-hole-walking trade-off.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::push_heap, part of re_std's <algorithm>.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/algorithm/push_heap.hpp
 * link(s):   TBA

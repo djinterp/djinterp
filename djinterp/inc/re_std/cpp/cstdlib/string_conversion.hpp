@@ -26,6 +26,20 @@
 * additions; the rest are C++98. The module floors at C++11 regardless,
 * so all eleven are surfaced unconditionally.
 *
+* HOW TO USE
+* ----------
+*   Include this header for re_std::string_conversion, part of re_std's
+* <cstdlib>; it needs C++11 or later.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no RE_STD_CFG_ knob changes it; the language level config.hpp finds
+* chooses what it declares.
+*
 *
 * path:      /inc/re_std/cpp/cstdlib/string_conversion.hpp
 * link(s):   TBA
