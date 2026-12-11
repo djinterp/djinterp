@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_ycbcr_tests.hpp"
+#include "./color_ycbcr_tests.hpp"  // corresponding header
+// std
+#include <limits>  // std::numeric_limits
 
 
 NS_DJINTERP
@@ -22,18 +23,26 @@ tests_color_ycbcr_equality_is_reflexive
   - self-comparison holds
   - two independently constructed equal values compare equal
   - the default-constructed value equals an explicit all-zero value
+
 */
-bool tests_color_ycbcr_equality_is_reflexive()
+bool
+tests_color_ycbcr_equality_is_reflexive()
 {
-    const ycbcr v(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
+    const DYcbcr v(channel_t(0.5),
+                   channel_t(0.25),
+                   channel_t(-0.25));
 
     D_CY_CHECK(v == v);
 
-    const ycbcr twin(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
+    const DYcbcr twin(channel_t(0.5),
+                      channel_t(0.25),
+                      channel_t(-0.25));
     D_CY_CHECK(v == twin);
 
-    const ycbcr defaulted;
-    const ycbcr explicit_zero(channel_t(0), channel_t(0), channel_t(0));
+    const DYcbcr defaulted;
+    const DYcbcr explicit_zero(channel_t(0),
+                               channel_t(0),
+                               channel_t(0));
     D_CY_CHECK(defaulted == explicit_zero);
 
     return true;
@@ -45,21 +54,33 @@ tests_color_ycbcr_equality_detects_each_channel
   omitted from the comparison.
   Tests the following:
   - three one-channel perturbations of a base value each compare unequal
-*/
-bool tests_color_ycbcr_equality_detects_each_channel()
-{
-    const ycbcr base(channel_t(0.5), channel_t(0.1), channel_t(-0.1));
 
-    const ycbcr diff_y(channel_t(0.9), channel_t(0.1), channel_t(-0.1));
-    const ycbcr diff_cb(channel_t(0.5), channel_t(0.4), channel_t(-0.1));
-    const ycbcr diff_cr(channel_t(0.5), channel_t(0.1), channel_t(0.3));
+*/
+bool
+tests_color_ycbcr_equality_detects_each_channel()
+{
+    const DYcbcr base(channel_t(0.5),
+                      channel_t(0.1),
+                      channel_t(-0.1));
+
+    const DYcbcr diff_y(channel_t(0.9),
+                        channel_t(0.1),
+                        channel_t(-0.1));
+    const DYcbcr diff_cb(channel_t(0.5),
+                         channel_t(0.4),
+                         channel_t(-0.1));
+    const DYcbcr diff_cr(channel_t(0.5),
+                         channel_t(0.1),
+                         channel_t(0.3));
 
     D_CY_CHECK(!(base == diff_y));
     D_CY_CHECK(!(base == diff_cb));
     D_CY_CHECK(!(base == diff_cr));
 
     // Cb and Cr are distinct slots: swapping them is observable
-    const ycbcr swapped(channel_t(0.5), channel_t(-0.1), channel_t(0.1));
+    const DYcbcr swapped(channel_t(0.5),
+                         channel_t(-0.1),
+                         channel_t(0.1));
     D_CY_CHECK(!(base == swapped));
 
     return true;
@@ -70,12 +91,20 @@ tests_color_ycbcr_equality_is_symmetric
   Verifies the comparison gives the same verdict in either operand order.
   Tests the following:
   - equal and unequal pairs agree under operand swap
+
 */
-bool tests_color_ycbcr_equality_is_symmetric()
+bool
+tests_color_ycbcr_equality_is_symmetric()
 {
-    const ycbcr a(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
-    const ycbcr b(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
-    const ycbcr c(channel_t(1), channel_t(-0.5), channel_t(0.5));
+    const DYcbcr a(channel_t(0.5),
+                   channel_t(0.25),
+                   channel_t(-0.25));
+    const DYcbcr b(channel_t(0.5),
+                   channel_t(0.25),
+                   channel_t(-0.25));
+    const DYcbcr c(channel_t(1),
+                   channel_t(-0.5),
+                   channel_t(0.5));
 
     D_CY_CHECK((a == b) == (b == a));
     D_CY_CHECK((a == c) == (c == a));
@@ -92,19 +121,28 @@ tests_color_ycbcr_equality_is_exact_not_approximate
   Tests the following:
   - a value perturbed by one epsilon is not equal
   - approx_equal on the same pair DOES accept it, isolating the distinction
+
 */
-bool tests_color_ycbcr_equality_is_exact_not_approximate()
+bool
+tests_color_ycbcr_equality_is_exact_not_approximate()
 {
     const channel_t eps = std::numeric_limits<channel_t>::epsilon();
 
-    const ycbcr base(channel_t(1), channel_t(0.5), channel_t(-0.5));
-    const ycbcr nudged(channel_t(1) + eps, channel_t(0.5), channel_t(-0.5));
+    const DYcbcr base(channel_t(1),
+                      channel_t(0.5),
+                      channel_t(-0.5));
+    const DYcbcr nudged(channel_t(1) + eps,
+                        channel_t(0.5),
+                        channel_t(-0.5));
 
     D_CY_CHECK(!(base == nudged));
     D_CY_CHECK(base.y != nudged.y);
 
-    D_CY_CHECK(approx_equal(base.y, nudged.y, eps));
-    D_CY_CHECK(cy_near(base.y, nudged.y));
+    D_CY_CHECK(approx_equal(base.y,
+                            nudged.y,
+                            eps));
+    D_CY_CHECK(cy_near(base.y,
+                       nudged.y));
 
     return true;
 }
@@ -116,20 +154,30 @@ tests_color_ycbcr_equality_signed_zero_and_nan
   - negative zero compares equal to positive zero
   - a channel holding NaN makes the value unequal even to itself
   - the inequality is confined to the offending channel
+
 */
-bool tests_color_ycbcr_equality_signed_zero_and_nan()
+bool
+tests_color_ycbcr_equality_signed_zero_and_nan()
 {
-    const ycbcr pos_zero(channel_t(0), channel_t(0), channel_t(0));
-    const ycbcr neg_zero(-channel_t(0), -channel_t(0), -channel_t(0));
+    const DYcbcr pos_zero(channel_t(0),
+                          channel_t(0),
+                          channel_t(0));
+    const DYcbcr neg_zero(-channel_t(0),
+                          -channel_t(0),
+                          -channel_t(0));
 
     D_CY_CHECK(pos_zero == neg_zero);
 
-    const ycbcr with_nan(cy_nan(), channel_t(0), channel_t(0));
+    const DYcbcr with_nan(cy_nan(),
+                          channel_t(0),
+                          channel_t(0));
     D_CY_CHECK(!(with_nan == with_nan));
     D_CY_CHECK(with_nan.y != with_nan.y);
     D_CY_CHECK(with_nan.cb == with_nan.cb);
 
-    const ycbcr nan_cr(channel_t(0.5), channel_t(0), cy_nan());
+    const DYcbcr nan_cr(channel_t(0.5),
+                        channel_t(0),
+                        cy_nan());
     D_CY_CHECK(!(nan_cr == nan_cr));
 
     return true;
@@ -140,18 +188,28 @@ tests_color_ycbcr_equality_is_constexpr
   Verifies operator== is usable in a constant expression.
   Tests the following:
   - a true and a false comparison both evaluate at compile time
+
 */
-bool tests_color_ycbcr_equality_is_constexpr()
+bool
+tests_color_ycbcr_equality_is_constexpr()
 {
-    D_CONSTEXPR ycbcr a(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
-    D_CONSTEXPR ycbcr b(channel_t(0.5), channel_t(0.25), channel_t(-0.25));
-    D_CONSTEXPR ycbcr c(channel_t(0), channel_t(0), channel_t(0));
+    D_CONSTEXPR DYcbcr a(channel_t(0.5),
+                         channel_t(0.25),
+                         channel_t(-0.25));
+    D_CONSTEXPR DYcbcr b(channel_t(0.5),
+                         channel_t(0.25),
+                         channel_t(-0.25));
+    D_CONSTEXPR DYcbcr c(channel_t(0),
+                         channel_t(0),
+                         channel_t(0));
 
     D_CONSTEXPR bool same = (a == b);
     D_CONSTEXPR bool diff = (a == c);
 
-    static_assert(same, "operator== true case must be constexpr");
-    static_assert(!diff, "operator== false case must be constexpr");
+    static_assert(same,
+                  "operator== true case must be constexpr");
+    static_assert(!diff,
+                  "operator== false case must be constexpr");
 
     D_CY_CHECK(same);
     D_CY_CHECK(!diff);
@@ -167,12 +225,20 @@ tests_color_ycbcr_inequality_is_the_negation_of_equality
   Tests the following:
   - != is false for equal values and true for a differing one
   - != always equals !(==)
+
 */
-bool tests_color_ycbcr_inequality_is_the_negation_of_equality()
+bool
+tests_color_ycbcr_inequality_is_the_negation_of_equality()
 {
-    const ycbcr a(channel_t(0.5), channel_t(0.1), channel_t(-0.1));
-    const ycbcr b(channel_t(0.5), channel_t(0.1), channel_t(-0.1));
-    const ycbcr c(channel_t(0.5), channel_t(0.1), channel_t(0.4));
+    const DYcbcr a(channel_t(0.5),
+                   channel_t(0.1),
+                   channel_t(-0.1));
+    const DYcbcr b(channel_t(0.5),
+                   channel_t(0.1),
+                   channel_t(-0.1));
+    const DYcbcr c(channel_t(0.5),
+                   channel_t(0.1),
+                   channel_t(0.4));
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     D_CY_CHECK(!(a != b));

@@ -13,20 +13,23 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
 *                                                            revised: 2026.11.17
 *******************************************************************************/
+#include "./color_tests.hpp"  // corresponding header
+
 
 // djinterp: two of the headers the umbrella gathers, BEFORE it ...
-#include <djinterp/cpp/util/color/color_cmyk.hpp>     // cmyk
-#include <djinterp/cpp/util/color/color_convert.hpp>  // the facade
+// std
+#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
+// djinterp
+#include "../../../../../inc/djinterp/cpp/util/color/color_cmyk.hpp"  // DCmyk
+#include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the facade
 // ... the umbrella, through the suite header ...
-#include "color_tests.hpp"                            // color.hpp
 // ... and three more, AFTER it
-#include <djinterp/cpp/util/color/color_hsl.hpp>      // hsl
-#include <djinterp/cpp/util/color/color_ycbcr.hpp>    // ycbcr
-#include <djinterp/c/util/color/color.h>              // the C operations
+#include "../../../../../inc/djinterp/cpp/util/color/color_hsl.hpp"  // DHsl
+#include "../../../../../inc/djinterp/cpp/util/color/color_ycbcr.hpp"  // DYcbcr
+#include "../../../../../inc/djinterp/c/util/color/color.h"  // the C operations
 // the two layers that include the umbrella (each empty below C++17)
-#include <djinterp/cpp/util/pdf/pdf_primitives.hpp>   // pdf_color
-#include <djinterp/cpp/text/css/css.hpp>              // css::to_css_color
-
+#include "../../../../../inc/djinterp/cpp/util/pdf/pdf_primitives.hpp"  // DPdfColor
+#include "../../../../../inc/djinterp/cpp/text/css/css.hpp"             // css::to_css_color
 
 NS_DJINTERP
 NS_TESTING
@@ -43,30 +46,42 @@ tests_color_umbrella_sits_beside_the_model_headers
   - it goes on to YCbCr and comes back to the same ink
   - color_cast returns the type named, whichever side of the umbrella its
     header was included on
+
 */
-bool tests_color_umbrella_sits_beside_the_model_headers()
+bool
+tests_color_umbrella_sits_beside_the_model_headers()
 {
-    D_CU_CHECK((std::is_base_of<dj_color_cmyk, cmyk>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_ycbcr, ycbcr>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_cmyk, DCmyk>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_ycbcr, DYcbcr>::value));
 
-    const cmyk ink(channel_t(0), channel_t(1), channel_t(1), channel_t(0));
-    const hsl  h = color_cast<hsl>(ink);
+    const DCmyk ink(channel_t(0),
+                    channel_t(1),
+                    channel_t(1),
+                    channel_t(0));
+    const DHsl h = color_cast<DHsl>(ink);
 
-    D_CU_CHECK(cu_near(h.h, channel_t(0)));
-    D_CU_CHECK(cu_near(h.s, channel_t(1)));
-    D_CU_CHECK(cu_near(h.l, channel_t(0.5)));
+    D_CU_CHECK(cu_near(h.h,
+                       channel_t(0)));
+    D_CU_CHECK(cu_near(h.s,
+                       channel_t(1)));
+    D_CU_CHECK(cu_near(h.l,
+                       channel_t(0.5)));
 
-    const ycbcr y    = color_cast<ycbcr>(h);
-    const cmyk  back = color_cast<cmyk>(y);
+    const DYcbcr y   = color_cast<DYcbcr>(h);
+    const DCmyk back = color_cast<DCmyk>(y);
 
-    D_CU_CHECK(cu_near(back.c, ink.c));
-    D_CU_CHECK(cu_near(back.m, ink.m));
-    D_CU_CHECK(cu_near(back.y, ink.y));
-    D_CU_CHECK(cu_near(back.k, ink.k));
+    D_CU_CHECK(cu_near(back.c,
+                       ink.c));
+    D_CU_CHECK(cu_near(back.m,
+                       ink.m));
+    D_CU_CHECK(cu_near(back.y,
+                       ink.y));
+    D_CU_CHECK(cu_near(back.k,
+                       ink.k));
 
-    D_CU_CHECK((std::is_same<decltype(color_cast<cmyk>(y)), cmyk>::value));
-    D_CU_CHECK((std::is_same<decltype(color_cast<ycbcr>(ink)),
-                             ycbcr>::value));
+    D_CU_CHECK((std::is_same<decltype(color_cast<DCmyk>(y)), DCmyk>::value));
+    D_CU_CHECK((std::is_same<decltype(color_cast<DYcbcr>(ink)),
+                             DYcbcr>::value));
 
     return true;
 }
@@ -79,21 +94,25 @@ tests_color_umbrella_sits_beside_the_c_header
   Tests the following:
   - RGB to HSL, HSV, CMYK, YCbCr, XYZ and L*a*b* through the C kernel
     equal color_cast's results, bit for bit
-*/
-bool tests_color_umbrella_sits_beside_the_c_header()
-{
-    const rgb col(channel_t(0.2), channel_t(0.6), channel_t(0.4));
 
-    D_CU_CHECK(hsl(d_color_convert_rgb_to_hsl(col)) == color_cast<hsl>(col));
-    D_CU_CHECK(hsv(d_color_convert_rgb_to_hsv(col)) == color_cast<hsv>(col));
-    D_CU_CHECK(cmyk(d_color_convert_rgb_to_cmyk(col))
-               == color_cast<cmyk>(col));
-    D_CU_CHECK(ycbcr(d_color_convert_rgb_to_ycbcr(col))
-               == color_cast<ycbcr>(col));
-    D_CU_CHECK(cie_xyz(d_color_convert_rgb_to_xyz(col))
-               == color_cast<cie_xyz>(col));
-    D_CU_CHECK(cie_lab(d_color_convert_rgb_to_lab(col))
-               == color_cast<cie_lab>(col));
+*/
+bool
+tests_color_umbrella_sits_beside_the_c_header()
+{
+    const DRgb col(channel_t(0.2),
+                   channel_t(0.6),
+                   channel_t(0.4));
+
+    D_CU_CHECK(DHsl(d_color_convert_rgb_to_hsl(col)) == color_cast<DHsl>(col));
+    D_CU_CHECK(DHsv(d_color_convert_rgb_to_hsv(col)) == color_cast<DHsv>(col));
+    D_CU_CHECK(DCmyk(d_color_convert_rgb_to_cmyk(col))
+               == color_cast<DCmyk>(col));
+    D_CU_CHECK(DYcbcr(d_color_convert_rgb_to_ycbcr(col))
+               == color_cast<DYcbcr>(col));
+    D_CU_CHECK(DCieXyz(d_color_convert_rgb_to_xyz(col))
+               == color_cast<DCieXyz>(col));
+    D_CU_CHECK(DCieLab(d_color_convert_rgb_to_lab(col))
+               == color_cast<DCieLab>(col));
 
     return true;
 }
@@ -107,28 +126,37 @@ tests_color_umbrella_sits_beside_the_pdf_and_css
   - a cmyk stays DeviceCMYK in pdf_color, with its channels kept
   - an hsl goes to pdf_color through the RGB hub, as DeviceRGB
   - CSS writes an hsl as the RGB color it converts to
+
 */
-bool tests_color_umbrella_sits_beside_the_pdf_and_css()
+bool
+tests_color_umbrella_sits_beside_the_pdf_and_css()
 {
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
-    const cmyk      ink(channel_t(0), channel_t(1), channel_t(1),
+    const DCmyk     ink(channel_t(0),
+                        channel_t(1),
+                        channel_t(1),
                         channel_t(0));
-    const pdf_color inked(ink);
+    const DPdfColor inked(ink);
 
     D_CU_CHECK(inked.space == DPdfColorSpace::cmyk);
     D_CU_CHECK(inked.m == 1.0);
     D_CU_CHECK(inked.k == 0.0);
 
-    const hsl       red(channel_t(0), channel_t(1), channel_t(0.5));
-    const pdf_color routed(red);
+    const DHsl      red(channel_t(0),
+                        channel_t(1),
+                        channel_t(0.5));
+    const DPdfColor routed(red);
 
     D_CU_CHECK(routed.space == DPdfColorSpace::rgb);
-    D_CU_CHECK(cu_near(channel_t(routed.r), channel_t(1)));
-    D_CU_CHECK(cu_near(channel_t(routed.g), channel_t(0)));
-    D_CU_CHECK(cu_near(channel_t(routed.b), channel_t(0)));
+    D_CU_CHECK(cu_near(channel_t(routed.r),
+                       channel_t(1)));
+    D_CU_CHECK(cu_near(channel_t(routed.g),
+                       channel_t(0)));
+    D_CU_CHECK(cu_near(channel_t(routed.b),
+                       channel_t(0)));
 
     D_CU_CHECK(css::to_css_color(red)
-               == css::to_css_color(color_cast<rgb>(red)));
+               == css::to_css_color(color_cast<DRgb>(red)));
 #endif
 
     return true;

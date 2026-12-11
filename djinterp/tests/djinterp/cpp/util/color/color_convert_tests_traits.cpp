@@ -11,8 +11,9 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-// djinterp
-#include "color_convert_tests.hpp"  // the suite
+#include "./color_convert_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::integral_constant, std::true_type
 
 
 NS_DJINTERP
@@ -25,64 +26,66 @@ tests_color_convert_is_convertible_color_accepts_every_model_pair
   run time.
   Tests the following:
   - each of the seven models is convertible to each of the seven models
+
 */
-bool tests_color_convert_is_convertible_color_accepts_every_model_pair()
+bool
+tests_color_convert_is_convertible_color_accepts_every_model_pair()
 {
-    D_CX_CHECK((is_convertible_color<rgb, rgb>::value));
-    D_CX_CHECK((is_convertible_color<rgb, hsl>::value));
-    D_CX_CHECK((is_convertible_color<rgb, hsv>::value));
-    D_CX_CHECK((is_convertible_color<rgb, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<rgb, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<rgb, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<rgb, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<hsl, rgb>::value));
-    D_CX_CHECK((is_convertible_color<hsl, hsl>::value));
-    D_CX_CHECK((is_convertible_color<hsl, hsv>::value));
-    D_CX_CHECK((is_convertible_color<hsl, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<hsl, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<hsl, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<hsl, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DHsl, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<hsv, rgb>::value));
-    D_CX_CHECK((is_convertible_color<hsv, hsl>::value));
-    D_CX_CHECK((is_convertible_color<hsv, hsv>::value));
-    D_CX_CHECK((is_convertible_color<hsv, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<hsv, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<hsv, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<hsv, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DHsv, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<cmyk, rgb>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, hsl>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, hsv>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<cmyk, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DCmyk, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<ycbcr, rgb>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, hsl>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, hsv>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<ycbcr, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DYcbcr, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<cie_xyz, rgb>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, hsl>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, hsv>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<cie_xyz, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DCieXyz, DCieLab>::value));
 
-    D_CX_CHECK((is_convertible_color<cie_lab, rgb>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, hsl>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, hsv>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, cmyk>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, ycbcr>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, cie_xyz>::value));
-    D_CX_CHECK((is_convertible_color<cie_lab, cie_lab>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DRgb>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DHsv>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DYcbcr>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DCieXyz>::value));
+    D_CX_CHECK((is_convertible_color<DCieLab, DCieLab>::value));
 
     return true;
 }
@@ -96,19 +99,21 @@ tests_color_convert_is_convertible_color_rejects_non_models
   - rgba is rejected as source and as target
   - the bare kernel PODs are rejected, since the tag lives on the wrapper
   - unrelated types are rejected
-*/
-bool tests_color_convert_is_convertible_color_rejects_non_models()
-{
-    D_CX_CHECK(!(is_convertible_color<rgba, rgb>::value));
-    D_CX_CHECK(!(is_convertible_color<rgb, rgba>::value));
-    D_CX_CHECK(!(is_convertible_color<rgba, rgba>::value));
 
-    D_CX_CHECK(!(is_convertible_color<dj_color_hsl, rgb>::value));
-    D_CX_CHECK(!(is_convertible_color<rgb, dj_color_hsl>::value));
+*/
+bool
+tests_color_convert_is_convertible_color_rejects_non_models()
+{
+    D_CX_CHECK(!(is_convertible_color<DRgba, DRgb>::value));
+    D_CX_CHECK(!(is_convertible_color<DRgb, DRgba>::value));
+    D_CX_CHECK(!(is_convertible_color<DRgba, DRgba>::value));
+
+    D_CX_CHECK(!(is_convertible_color<dj_color_hsl, DRgb>::value));
+    D_CX_CHECK(!(is_convertible_color<DRgb, dj_color_hsl>::value));
     D_CX_CHECK(!(is_convertible_color<dj_color_cmyk, dj_color_hsv>::value));
 
-    D_CX_CHECK(!(is_convertible_color<int, rgb>::value));
-    D_CX_CHECK(!(is_convertible_color<rgb, void*>::value));
+    D_CX_CHECK(!(is_convertible_color<int, DRgb>::value));
+    D_CX_CHECK(!(is_convertible_color<DRgb, void*>::value));
     D_CX_CHECK(!(is_convertible_color<channel_t, channel_t>::value));
 
     return true;
@@ -120,20 +125,22 @@ tests_color_convert_is_convertible_color_v_matches_the_trait
   probe.
   Tests the following:
   - accepted and rejected pairs agree between the two spellings
-*/
-bool tests_color_convert_is_convertible_color_v_matches_the_trait()
-{
-    D_CX_CHECK((is_convertible_color_v<rgb, hsl>)
-               == (is_convertible_color<rgb, hsl>::value));
-    D_CX_CHECK((is_convertible_color_v<cie_lab, cmyk>)
-               == (is_convertible_color<cie_lab, cmyk>::value));
-    D_CX_CHECK((is_convertible_color_v<rgba, rgb>)
-               == (is_convertible_color<rgba, rgb>::value));
-    D_CX_CHECK((is_convertible_color_v<int, rgb>)
-               == (is_convertible_color<int, rgb>::value));
 
-    D_CX_CHECK((is_convertible_color_v<rgb, hsl>));
-    D_CX_CHECK(!(is_convertible_color_v<rgba, rgb>));
+*/
+bool
+tests_color_convert_is_convertible_color_v_matches_the_trait()
+{
+    D_CX_CHECK((is_convertible_color_v<DRgb, DHsl>)
+               == (is_convertible_color<DRgb, DHsl>::value));
+    D_CX_CHECK((is_convertible_color_v<DCieLab, DCmyk>)
+               == (is_convertible_color<DCieLab, DCmyk>::value));
+    D_CX_CHECK((is_convertible_color_v<DRgba, DRgb>)
+               == (is_convertible_color<DRgba, DRgb>::value));
+    D_CX_CHECK((is_convertible_color_v<int, DRgb>)
+               == (is_convertible_color<int, DRgb>::value));
+
+    D_CX_CHECK((is_convertible_color_v<DRgb, DHsl>));
+    D_CX_CHECK(!(is_convertible_color_v<DRgba, DRgb>));
 
     return true;
 }
@@ -149,25 +156,27 @@ tests_color_convert_is_convertible_color_has_integral_constant_shape
   - value_type is bool, and ::type is the integral_constant itself
   - an instance converts to bool in a constant expression
   - std::is_same<..., std::true_type> holds through ::type
+
 */
-bool tests_color_convert_is_convertible_color_has_integral_constant_shape()
+bool
+tests_color_convert_is_convertible_color_has_integral_constant_shape()
 {
     D_CX_CHECK((std::is_base_of<std::integral_constant<bool, true>,
-                                is_convertible_color<hsl, cie_lab> >::value));
+                                is_convertible_color<DHsl, DCieLab> >::value));
     D_CX_CHECK((std::is_base_of<std::integral_constant<bool, false>,
-                                is_convertible_color<rgba, rgb> >::value));
+                                is_convertible_color<DRgba, DRgb> >::value));
 
-    D_CX_CHECK((std::is_same<is_convertible_color<rgb, cmyk>::value_type,
+    D_CX_CHECK((std::is_same<is_convertible_color<DRgb, DCmyk>::value_type,
                              bool>::value));
-    D_CX_CHECK((std::is_same<is_convertible_color<rgb, cmyk>::type,
+    D_CX_CHECK((std::is_same<is_convertible_color<DRgb, DCmyk>::type,
                              std::true_type>::value));
-    D_CX_CHECK((std::is_same<is_convertible_color<int, rgb>::type,
+    D_CX_CHECK((std::is_same<is_convertible_color<int, DRgb>::type,
                              std::false_type>::value));
 
-    D_CONSTEXPR bool as_value = is_convertible_color<ycbcr, hsv>();
+    D_CONSTEXPR bool as_value = is_convertible_color<DYcbcr, DHsv>();
 
     D_CX_CHECK(as_value);
-    D_CX_CHECK(!(is_convertible_color<rgb, rgba>()));
+    D_CX_CHECK(!(is_convertible_color<DRgb, DRgba>()));
 
     return true;
 }
@@ -181,22 +190,24 @@ tests_color_convert_traits_strip_cv_and_reference
   - const, volatile, lvalue-reference and rvalue-reference spellings all
     report convertible
   - the stripping applies in both operand positions
+
 */
-bool tests_color_convert_traits_strip_cv_and_reference()
+bool
+tests_color_convert_traits_strip_cv_and_reference()
 {
-    D_CX_CHECK((is_convertible_color<const rgb, hsl>::value));
-    D_CX_CHECK((is_convertible_color<rgb&, hsl>::value));
-    D_CX_CHECK((is_convertible_color<const rgb&, hsl>::value));
-    D_CX_CHECK((is_convertible_color<rgb&&, hsl>::value));
+    D_CX_CHECK((is_convertible_color<const DRgb, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DRgb&, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<const DRgb&, DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DRgb&&, DHsl>::value));
 
-    D_CX_CHECK((is_convertible_color<rgb, const hsl>::value));
-    D_CX_CHECK((is_convertible_color<rgb, hsl&>::value));
-    D_CX_CHECK((is_convertible_color<rgb, const hsl&>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, const DHsl>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DHsl&>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, const DHsl&>::value));
 
-    D_CX_CHECK((is_convertible_color<const rgb&, const hsl&>::value));
+    D_CX_CHECK((is_convertible_color<const DRgb&, const DHsl&>::value));
 
     // and stripping does not rescue a type that was never a model
-    D_CX_CHECK(!(is_convertible_color<const rgba&, const rgb&>::value));
+    D_CX_CHECK(!(is_convertible_color<const DRgba&, const DRgb&>::value));
 
     return true;
 }
@@ -212,27 +223,34 @@ tests_color_convert_argument_order_differs_between_api_and_trait
   - color_convert's FIRST parameter determines the return type
   - is_convertible_color's FIRST parameter is the source
   - both spellings of the one conversion agree that it is available
+
 */
-bool tests_color_convert_argument_order_differs_between_api_and_trait()
+bool
+tests_color_convert_argument_order_differs_between_api_and_trait()
 {
-    const rgb source(channel_t(1), channel_t(0), channel_t(0));
+    const DRgb source(channel_t(1),
+                      channel_t(0),
+                      channel_t(0));
 
     // target first: the leading argument is what comes back
-    D_CX_CHECK((std::is_same<decltype(color_convert<hsl, rgb>::apply(source)),
-                             hsl>::value));
-    D_CX_CHECK((std::is_same<decltype(color_convert<cmyk, rgb>::apply(source)),
-                             cmyk>::value));
+    D_CX_CHECK((std::is_same<decltype(color_convert<DHsl, DRgb>::apply(source)),
+                             DHsl>::value));
+    D_CX_CHECK((std::is_same<
+                    decltype(color_convert<DCmyk, DRgb>::apply(source)),
+                    DCmyk>::value));
 
     // source first: the leading argument is where we are coming from
-    D_CX_CHECK((is_convertible_color<rgb, hsl>::value));
+    D_CX_CHECK((is_convertible_color<DRgb, DHsl>::value));
 
     // the same conversion, its arguments reversed between the two spellings
-    const hsl converted = color_convert<hsl, rgb>::apply(source);
-    D_CX_CHECK(cx_near(converted.h, channel_t(0)));
-    D_CX_CHECK(cx_near(converted.s, channel_t(1)));
+    const DHsl converted = color_convert<DHsl, DRgb>::apply(source);
+    D_CX_CHECK(cx_near(converted.h,
+                       channel_t(0)));
+    D_CX_CHECK(cx_near(converted.s,
+                       channel_t(1)));
 
     // color_cast follows the API order, naming only the target
-    D_CX_CHECK((std::is_same<decltype(color_cast<hsl>(source)), hsl>::value));
+    D_CX_CHECK((std::is_same<decltype(color_cast<DHsl>(source)), DHsl>::value));
 
     return true;
 }
@@ -244,20 +262,24 @@ tests_color_cast_deduces_the_source_type
   Tests the following:
   - the deduced call and the explicit call produce identical results
   - the return type is the named target
-*/
-bool tests_color_cast_deduces_the_source_type()
-{
-    const rgb source(channel_t(0.25), channel_t(0.5), channel_t(0.75));
 
-    const hsl deduced  = color_cast<hsl>(source);
-    const hsl explicit_ = color_convert<hsl, rgb>::apply(source);
+*/
+bool
+tests_color_cast_deduces_the_source_type()
+{
+    const DRgb source(channel_t(0.25),
+                      channel_t(0.5),
+                      channel_t(0.75));
+
+    const DHsl deduced = color_cast<DHsl>(source);
+    const DHsl explicit_ = color_convert<DHsl, DRgb>::apply(source);
 
     D_CX_CHECK(deduced.h == explicit_.h);
     D_CX_CHECK(deduced.s == explicit_.s);
     D_CX_CHECK(deduced.l == explicit_.l);
 
-    D_CX_CHECK((std::is_same<decltype(color_cast<cie_lab>(source)),
-                             cie_lab>::value));
+    D_CX_CHECK((std::is_same<decltype(color_cast<DCieLab>(source)),
+                             DCieLab>::value));
 
     return true;
 }
@@ -269,25 +291,35 @@ tests_color_cast_accepts_const_and_reference_sources
   Tests the following:
   - a const value, a reference and a const reference all convert identically
   - an rvalue source converts too
-*/
-bool tests_color_cast_accepts_const_and_reference_sources()
-{
-    rgb        mutable_source(channel_t(1), channel_t(0), channel_t(0));
-    const rgb  const_source(channel_t(1), channel_t(0), channel_t(0));
-    const rgb& ref_source = const_source;
 
-    const hsl from_mutable = color_cast<hsl>(mutable_source);
-    const hsl from_const   = color_cast<hsl>(const_source);
-    const hsl from_ref     = color_cast<hsl>(ref_source);
-    const hsl from_rvalue  =
-        color_cast<hsl>(rgb(channel_t(1), channel_t(0), channel_t(0)));
+*/
+bool
+tests_color_cast_accepts_const_and_reference_sources()
+{
+    DRgb       mutable_source(channel_t(1),
+                              channel_t(0),
+                              channel_t(0));
+    const DRgb const_source(channel_t(1),
+                            channel_t(0),
+                            channel_t(0));
+    const DRgb& ref_source = const_source;
+
+    const DHsl from_mutable = color_cast<DHsl>(mutable_source);
+    const DHsl from_const  = color_cast<DHsl>(const_source);
+    const DHsl from_ref    = color_cast<DHsl>(ref_source);
+    const DHsl from_rvalue =
+        color_cast<DHsl>(DRgb(channel_t(1),
+                              channel_t(0),
+                              channel_t(0)));
 
     D_CX_CHECK(from_mutable == from_const);
     D_CX_CHECK(from_const == from_ref);
     D_CX_CHECK(from_ref == from_rvalue);
 
-    D_CX_CHECK(cx_near(from_const.h, channel_t(0)));
-    D_CX_CHECK(cx_near(from_const.s, channel_t(1)));
+    D_CX_CHECK(cx_near(from_const.h,
+                       channel_t(0)));
+    D_CX_CHECK(cx_near(from_const.s,
+                       channel_t(1)));
 
     return true;
 }
@@ -302,32 +334,34 @@ tests_color_convert_concepts_agree_with_the_traits
   - color_model_type agrees with is_color_model_v
   - convertible_color_type agrees with is_convertible_color_v
   - rgba is refused by both concepts, as it is by both traits
+
 */
-bool tests_color_convert_concepts_agree_with_the_traits()
+bool
+tests_color_convert_concepts_agree_with_the_traits()
 {
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-    D_CX_CHECK(color_model_type<rgb>);
-    D_CX_CHECK(color_model_type<cie_lab>);
-    D_CX_CHECK(!color_model_type<rgba>);
+    D_CX_CHECK(color_model_type<DRgb>);
+    D_CX_CHECK(color_model_type<DCieLab>);
+    D_CX_CHECK(!color_model_type<DRgba>);
     D_CX_CHECK(!color_model_type<int>);
 
-    D_CX_CHECK(color_model_type<rgb> == is_color_model_v<rgb>);
-    D_CX_CHECK(color_model_type<rgba> == is_color_model_v<rgba>);
+    D_CX_CHECK(color_model_type<DRgb> == is_color_model_v<DRgb>);
+    D_CX_CHECK(color_model_type<DRgba> == is_color_model_v<DRgba>);
 
-    D_CX_CHECK((convertible_color_type<rgb, hsl>));
-    D_CX_CHECK((convertible_color_type<cie_lab, cmyk>));
-    D_CX_CHECK(!(convertible_color_type<rgba, hsl>));
+    D_CX_CHECK((convertible_color_type<DRgb, DHsl>));
+    D_CX_CHECK((convertible_color_type<DCieLab, DCmyk>));
+    D_CX_CHECK(!(convertible_color_type<DRgba, DHsl>));
 
-    D_CX_CHECK((convertible_color_type<rgb, hsl>)
-               == (is_convertible_color_v<rgb, hsl>));
-    D_CX_CHECK((convertible_color_type<rgba, hsl>)
-               == (is_convertible_color_v<rgba, hsl>));
+    D_CX_CHECK((convertible_color_type<DRgb, DHsl>)
+               == (is_convertible_color_v<DRgb, DHsl>));
+    D_CX_CHECK((convertible_color_type<DRgba, DHsl>)
+               == (is_convertible_color_v<DRgba, DHsl>));
 #else
     // below C++20 only the traits exist; check them so the test still has
     // content at every language level
-    D_CX_CHECK(is_color_model<rgb>::value);
-    D_CX_CHECK(!is_color_model<rgba>::value);
-    D_CX_CHECK((is_convertible_color<rgb, hsl>::value));
+    D_CX_CHECK(is_color_model<DRgb>::value);
+    D_CX_CHECK(!is_color_model<DRgba>::value);
+    D_CX_CHECK((is_convertible_color<DRgb, DHsl>::value));
 #endif
 
     return true;

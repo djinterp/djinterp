@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_hsv_tests.hpp"
+#include "./color_hsv_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 NS_DJINTERP
@@ -21,20 +22,37 @@ tests_color_hsv_clamp_wraps_hue_above_range
   Tests the following:
   - 360 becomes 0, 400 becomes 40, 720.5 becomes 0.5
   - the wrapped result is strictly below 360
+
 */
-bool tests_color_hsv_clamp_wraps_hue_above_range()
+bool
+tests_color_hsv_clamp_wraps_hue_above_range()
 {
     const channel_t s = channel_t(0.5);
     const channel_t t = channel_t(0.5);
 
-    D_CV_CHECK(hsv(channel_t(360), s, t).clamp().h == channel_t(0));
-    D_CV_CHECK(cv_near(hsv(channel_t(400), s, t).clamp().h, channel_t(40)));
-    D_CV_CHECK(cv_near(hsv(channel_t(720.5), s, t).clamp().h, channel_t(0.5)));
-    D_CV_CHECK(cv_near(hsv(channel_t(1080), s, t).clamp().h, channel_t(0)));
+    D_CV_CHECK(DHsv(channel_t(360),
+                    s,
+                    t).clamp().h == channel_t(0));
+    D_CV_CHECK(cv_near(DHsv(channel_t(400),
+                            s,
+                            t).clamp().h,
+                       channel_t(40)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(720.5),
+                            s,
+                            t).clamp().h,
+                       channel_t(0.5)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(1080),
+                            s,
+                            t).clamp().h,
+                       channel_t(0)));
 
     // wrapping, not saturating: a large hue does NOT become 360
-    D_CV_CHECK(hsv(channel_t(400), s, t).clamp().h < channel_t(360));
-    D_CV_CHECK(hsv(channel_t(400), s, t).clamp().h != channel_t(360));
+    D_CV_CHECK(DHsv(channel_t(400),
+                    s,
+                    t).clamp().h < channel_t(360));
+    D_CV_CHECK(DHsv(channel_t(400),
+                    s,
+                    t).clamp().h != channel_t(360));
 
     return true;
 }
@@ -47,18 +65,34 @@ tests_color_hsv_clamp_wraps_negative_hue
   - -10 becomes 350 and -370 becomes 350
   - -360 becomes 0
   - every result lands in [0, 360)
+
 */
-bool tests_color_hsv_clamp_wraps_negative_hue()
+bool
+tests_color_hsv_clamp_wraps_negative_hue()
 {
     const channel_t s = channel_t(0.5);
     const channel_t t = channel_t(0.5);
 
-    D_CV_CHECK(cv_near(hsv(channel_t(-10), s, t).clamp().h, channel_t(350)));
-    D_CV_CHECK(cv_near(hsv(channel_t(-370), s, t).clamp().h, channel_t(350)));
-    D_CV_CHECK(cv_near(hsv(channel_t(-360), s, t).clamp().h, channel_t(0)));
-    D_CV_CHECK(cv_near(hsv(channel_t(-90), s, t).clamp().h, channel_t(270)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(-10),
+                            s,
+                            t).clamp().h,
+                       channel_t(350)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(-370),
+                            s,
+                            t).clamp().h,
+                       channel_t(350)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(-360),
+                            s,
+                            t).clamp().h,
+                       channel_t(0)));
+    D_CV_CHECK(cv_near(DHsv(channel_t(-90),
+                            s,
+                            t).clamp().h,
+                       channel_t(270)));
 
-    const channel_t wrapped = hsv(channel_t(-10), s, t).clamp().h;
+    const channel_t wrapped = DHsv(channel_t(-10),
+                                   s,
+                                   t).clamp().h;
     D_CV_CHECK(wrapped >= channel_t(0));
     D_CV_CHECK(wrapped < channel_t(360));
 
@@ -71,18 +105,30 @@ tests_color_hsv_clamp_preserves_canonical_hue
   inert on canonical input.
   Tests the following:
   - representative hues around the circle survive bit-exact
+
 */
-bool tests_color_hsv_clamp_preserves_canonical_hue()
+bool
+tests_color_hsv_clamp_preserves_canonical_hue()
 {
     const channel_t s = channel_t(0.5);
     const channel_t t = channel_t(0.5);
 
-    D_CV_CHECK(hsv(channel_t(0), s, t).clamp().h == channel_t(0));
-    D_CV_CHECK(hsv(channel_t(120), s, t).clamp().h == channel_t(120));
-    D_CV_CHECK(hsv(channel_t(359), s, t).clamp().h == channel_t(359));
-    D_CV_CHECK(hsv(channel_t(0.5), s, t).clamp().h == channel_t(0.5));
+    D_CV_CHECK(DHsv(channel_t(0),
+                    s,
+                    t).clamp().h == channel_t(0));
+    D_CV_CHECK(DHsv(channel_t(120),
+                    s,
+                    t).clamp().h == channel_t(120));
+    D_CV_CHECK(DHsv(channel_t(359),
+                    s,
+                    t).clamp().h == channel_t(359));
+    D_CV_CHECK(DHsv(channel_t(0.5),
+                    s,
+                    t).clamp().h == channel_t(0.5));
 
-    const hsv canonical(channel_t(210), channel_t(0.25), channel_t(0.75));
+    const DHsv canonical(channel_t(210),
+                         channel_t(0.25),
+                         channel_t(0.75));
     D_CV_CHECK(canonical.clamp() == canonical);
 
     return true;
@@ -95,19 +141,33 @@ tests_color_hsv_clamp_constrains_unit_channels
   Tests the following:
   - below-zero lifts to 0 and above-one lowers to 1
   - a value of 1.5 becomes 1 rather than wrapping to 0.5
+
 */
-bool tests_color_hsv_clamp_constrains_unit_channels()
+bool
+tests_color_hsv_clamp_constrains_unit_channels()
 {
     const channel_t h = channel_t(90);
 
-    D_CV_CHECK(hsv(h, channel_t(-1), channel_t(0.5)).clamp().s == channel_t(0));
-    D_CV_CHECK(hsv(h, channel_t(2), channel_t(0.5)).clamp().s == channel_t(1));
-    D_CV_CHECK(hsv(h, channel_t(0.5), channel_t(-1)).clamp().v == channel_t(0));
-    D_CV_CHECK(hsv(h, channel_t(0.5), channel_t(2)).clamp().v == channel_t(1));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(-1),
+                    channel_t(0.5)).clamp().s == channel_t(0));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(2),
+                    channel_t(0.5)).clamp().s == channel_t(1));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(0.5),
+                    channel_t(-1)).clamp().v == channel_t(0));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(0.5),
+                    channel_t(2)).clamp().v == channel_t(1));
 
     // saturating, not wrapping
-    D_CV_CHECK(hsv(h, channel_t(1.5), channel_t(0.5)).clamp().s == channel_t(1));
-    D_CV_CHECK(hsv(h, channel_t(1.5), channel_t(0.5)).clamp().s != channel_t(0.5));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(1.5),
+                    channel_t(0.5)).clamp().s == channel_t(1));
+    D_CV_CHECK(DHsv(h,
+                    channel_t(1.5),
+                    channel_t(0.5)).clamp().s != channel_t(0.5));
 
     return true;
 }
@@ -118,19 +178,28 @@ tests_color_hsv_clamp_is_per_channel
   Tests the following:
   - a value mixing an out-of-range hue with out-of-range unit channels
     resolves each on its own terms
-*/
-bool tests_color_hsv_clamp_is_per_channel()
-{
-    const hsv mixed(channel_t(400), channel_t(2), channel_t(-1));
-    const hsv c = mixed.clamp();
 
-    D_CV_CHECK(cv_near(c.h, channel_t(40)));   // wrapped
+*/
+bool
+tests_color_hsv_clamp_is_per_channel()
+{
+    const DHsv mixed(channel_t(400),
+                     channel_t(2),
+                     channel_t(-1));
+    const DHsv c = mixed.clamp();
+
+    // wrapped
+    D_CV_CHECK(cv_near(c.h,
+                       channel_t(40)));
     D_CV_CHECK(c.s == channel_t(1));            // saturated high
     D_CV_CHECK(c.v == channel_t(0));          // saturated low
 
-    const hsv other(channel_t(-10), channel_t(0.25), channel_t(3));
-    const hsv d = other.clamp();
-    D_CV_CHECK(cv_near(d.h, channel_t(350)));
+    const DHsv other(channel_t(-10),
+                     channel_t(0.25),
+                     channel_t(3));
+    const DHsv d = other.clamp();
+    D_CV_CHECK(cv_near(d.h,
+                       channel_t(350)));
     D_CV_CHECK(d.s == channel_t(0.25));         // untouched
     D_CV_CHECK(d.v == channel_t(1));
 
@@ -143,22 +212,32 @@ tests_color_hsv_clamp_is_idempotent
   projection onto the canonical domain.
   Tests the following:
   - clamp(clamp(v)) == clamp(v) for wrapped, saturated and canonical inputs
+
 */
-bool tests_color_hsv_clamp_is_idempotent()
+bool
+tests_color_hsv_clamp_is_idempotent()
 {
-    const hsv probes[] = {
-        hsv(channel_t(400), channel_t(2), channel_t(-1)),
-        hsv(channel_t(-370), channel_t(0.5), channel_t(0.5)),
-        hsv(channel_t(120), channel_t(0.25), channel_t(0.75)),
-        hsv(channel_t(360), channel_t(1), channel_t(0)),
-        hsv(),
+    const DHsv probes[] = {
+        DHsv(channel_t(400),
+             channel_t(2),
+             channel_t(-1)),
+        DHsv(channel_t(-370),
+             channel_t(0.5),
+             channel_t(0.5)),
+        DHsv(channel_t(120),
+             channel_t(0.25),
+             channel_t(0.75)),
+        DHsv(channel_t(360),
+             channel_t(1),
+             channel_t(0)),
+        DHsv(),
     };
 
     std::size_t i = 0;
     for (i = 0; i < sizeof(probes) / sizeof(probes[0]); ++i)
     {
-        const hsv once  = probes[i].clamp();
-        const hsv twice = once.clamp();
+        const DHsv once = probes[i].clamp();
+        const DHsv twice = once.clamp();
         D_CV_CHECK(once == twice);
     }
 
@@ -172,15 +251,27 @@ tests_color_hsv_clamp_result_is_valid
   Tests the following:
   - a spread of finite invalid inputs all become valid after clamping
   - the hue == 360 boundary is specifically repaired
+
 */
-bool tests_color_hsv_clamp_result_is_valid()
+bool
+tests_color_hsv_clamp_result_is_valid()
 {
-    const hsv probes[] = {
-        hsv(channel_t(360), channel_t(0.5), channel_t(0.5)),
-        hsv(channel_t(-1), channel_t(-1), channel_t(-1)),
-        hsv(channel_t(1000), channel_t(2), channel_t(2)),
-        hsv(channel_t(-1000), channel_t(0.5), channel_t(0.5)),
-        hsv(channel_t(720), channel_t(1), channel_t(0)),
+    const DHsv probes[] = {
+        DHsv(channel_t(360),
+             channel_t(0.5),
+             channel_t(0.5)),
+        DHsv(channel_t(-1),
+             channel_t(-1),
+             channel_t(-1)),
+        DHsv(channel_t(1000),
+             channel_t(2),
+             channel_t(2)),
+        DHsv(channel_t(-1000),
+             channel_t(0.5),
+             channel_t(0.5)),
+        DHsv(channel_t(720),
+             channel_t(1),
+             channel_t(0)),
     };
 
     std::size_t i = 0;
@@ -190,7 +281,9 @@ bool tests_color_hsv_clamp_result_is_valid()
     }
 
     // the specific repair: an invalid hue of exactly 360 becomes a valid 0
-    const hsv at_turn(channel_t(360), channel_t(0.5), channel_t(0.5));
+    const DHsv at_turn(channel_t(360),
+                       channel_t(0.5),
+                       channel_t(0.5));
     D_CV_CHECK(!at_turn.is_valid());
     D_CV_CHECK(at_turn.clamp().is_valid());
     D_CV_CHECK(at_turn.clamp().h == channel_t(0));
@@ -207,21 +300,27 @@ tests_color_hsv_clamp_non_finite_unit_channels
   Tests the following:
   - infinite saturation or value saturates to a bound and stays valid
   - a NaN unit channel survives clamping and leaves the result invalid
+
 */
-bool tests_color_hsv_clamp_non_finite_unit_channels()
+bool
+tests_color_hsv_clamp_non_finite_unit_channels()
 {
     const channel_t h   = channel_t(90);
     const channel_t inf = cv_inf();
     const channel_t nan = cv_nan();
 
-    const hsv inf_v(h, inf, -inf);
-    const hsv ci = inf_v.clamp();
+    const DHsv inf_v(h,
+                     inf,
+                     -inf);
+    const DHsv ci = inf_v.clamp();
     D_CV_CHECK(ci.s == channel_t(1));
     D_CV_CHECK(ci.v == channel_t(0));
     D_CV_CHECK(ci.is_valid());
 
-    const hsv nan_v(h, nan, channel_t(0.5));
-    const hsv cn = nan_v.clamp();
+    const DHsv nan_v(h,
+                     nan,
+                     channel_t(0.5));
+    const DHsv cn = nan_v.clamp();
     D_CV_CHECK(cn.s != cn.s);              // still NaN
     D_CV_CHECK(!cn.is_valid());            // and therefore still invalid
     D_CV_CHECK(cn.h == channel_t(90));     // hue untouched
@@ -236,19 +335,27 @@ tests_color_hsv_clamp_is_constexpr
   to stay constant-expression-safe.
   Tests the following:
   - wrapping and saturating arms both evaluate at compile time
-*/
-bool tests_color_hsv_clamp_is_constexpr()
-{
-    D_CONSTEXPR hsv raw(channel_t(400), channel_t(2), channel_t(-1));
-    D_CONSTEXPR hsv c = raw.clamp();
 
-    static_assert(c.s == channel_t(1), "clamp high arm must be constexpr");
-    static_assert(c.v == channel_t(0), "clamp low arm must be constexpr");
-    static_assert(c.h < channel_t(360), "hue wrap must be constexpr");
+*/
+bool
+tests_color_hsv_clamp_is_constexpr()
+{
+    D_CONSTEXPR DHsv raw(channel_t(400),
+                         channel_t(2),
+                         channel_t(-1));
+    D_CONSTEXPR DHsv c = raw.clamp();
+
+    static_assert(c.s == channel_t(1),
+                  "clamp high arm must be constexpr");
+    static_assert(c.v == channel_t(0),
+                  "clamp low arm must be constexpr");
+    static_assert(c.h < channel_t(360),
+                  "hue wrap must be constexpr");
 
     D_CV_CHECK(c.s == channel_t(1));
     D_CV_CHECK(c.v == channel_t(0));
-    D_CV_CHECK(cv_near(c.h, channel_t(40)));
+    D_CV_CHECK(cv_near(c.h,
+                       channel_t(40)));
 
     return true;
 }
@@ -259,16 +366,28 @@ tests_color_hsv_clamp_agrees_with_kernel
   the member adds no policy of its own.
   Tests the following:
   - wrapper and kernel agree channel-for-channel across every probe
+
 */
-bool tests_color_hsv_clamp_agrees_with_kernel()
+bool
+tests_color_hsv_clamp_agrees_with_kernel()
 {
-    const hsv probes[] = {
-        hsv(),
-        hsv(channel_t(120), channel_t(0.5), channel_t(0.5)),
-        hsv(channel_t(400), channel_t(2), channel_t(-1)),
-        hsv(channel_t(-370), channel_t(0.25), channel_t(0.75)),
-        hsv(channel_t(360), channel_t(1), channel_t(0)),
-        hsv(channel_t(90), cv_inf(), -cv_inf()),
+    const DHsv probes[] = {
+        DHsv(),
+        DHsv(channel_t(120),
+             channel_t(0.5),
+             channel_t(0.5)),
+        DHsv(channel_t(400),
+             channel_t(2),
+             channel_t(-1)),
+        DHsv(channel_t(-370),
+             channel_t(0.25),
+             channel_t(0.75)),
+        DHsv(channel_t(360),
+             channel_t(1),
+             channel_t(0)),
+        DHsv(channel_t(90),
+             cv_inf(),
+             -cv_inf()),
     };
 
     std::size_t i = 0;
@@ -276,7 +395,7 @@ bool tests_color_hsv_clamp_agrees_with_kernel()
     {
         const dj_color_hsv pod       = probes[i];
         const dj_color_hsv from_kern = d_color_hsv_clamp(pod);
-        const hsv         from_wrap = probes[i].clamp();
+        const DHsv        from_wrap = probes[i].clamp();
 
         D_CV_CHECK(from_wrap.h == from_kern.h);
         D_CV_CHECK(from_wrap.s == from_kern.s);

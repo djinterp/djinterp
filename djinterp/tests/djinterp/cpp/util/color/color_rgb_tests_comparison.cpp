@@ -7,8 +7,7 @@
 * author(s): TBA                                             created: 2026.10.15
 *                                                            revised: 2026.11.17
 *******************************************************************************/
-// djinterp
-#include "color_rgb_tests.hpp"  // the suite's declarations
+#include "./color_rgb_tests.hpp"  // corresponding header
 
 
 NS_DJINTERP
@@ -22,18 +21,26 @@ tests_color_rgb_equality_is_reflexive
   - self-comparison holds
   - two independently constructed equal values compare equal
   - the default-constructed value equals an explicit all-zero value
+
 */
-bool tests_color_rgb_equality_is_reflexive()
+bool
+tests_color_rgb_equality_is_reflexive()
 {
-    const rgb v(channel_t(0.25), channel_t(0.5), channel_t(0.75));
+    const DRgb v(channel_t(0.25),
+                 channel_t(0.5),
+                 channel_t(0.75));
 
     D_CR_CHECK(v == v);
 
-    const rgb twin(channel_t(0.25), channel_t(0.5), channel_t(0.75));
+    const DRgb twin(channel_t(0.25),
+                    channel_t(0.5),
+                    channel_t(0.75));
     D_CR_CHECK(v == twin);
 
-    const rgb defaulted;
-    const rgb explicit_zero(channel_t(0), channel_t(0), channel_t(0));
+    const DRgb defaulted;
+    const DRgb explicit_zero(channel_t(0),
+                             channel_t(0),
+                             channel_t(0));
     D_CR_CHECK(defaulted == explicit_zero);
 
     return true;
@@ -46,20 +53,32 @@ tests_color_rgb_equality_detects_each_channel
   Tests the following:
   - three one-channel perturbations of a base value each compare unequal
   - permuting the channels is observable
-*/
-bool tests_color_rgb_equality_detects_each_channel()
-{
-    const rgb base(channel_t(0.25), channel_t(0.5), channel_t(0.75));
 
-    const rgb diff_r(channel_t(0.9), channel_t(0.5), channel_t(0.75));
-    const rgb diff_g(channel_t(0.25), channel_t(0.9), channel_t(0.75));
-    const rgb diff_b(channel_t(0.25), channel_t(0.5), channel_t(0.9));
+*/
+bool
+tests_color_rgb_equality_detects_each_channel()
+{
+    const DRgb base(channel_t(0.25),
+                    channel_t(0.5),
+                    channel_t(0.75));
+
+    const DRgb diff_r(channel_t(0.9),
+                      channel_t(0.5),
+                      channel_t(0.75));
+    const DRgb diff_g(channel_t(0.25),
+                      channel_t(0.9),
+                      channel_t(0.75));
+    const DRgb diff_b(channel_t(0.25),
+                      channel_t(0.5),
+                      channel_t(0.9));
 
     D_CR_CHECK(!(base == diff_r));
     D_CR_CHECK(!(base == diff_g));
     D_CR_CHECK(!(base == diff_b));
 
-    const rgb permuted(channel_t(0.75), channel_t(0.5), channel_t(0.25));
+    const DRgb permuted(channel_t(0.75),
+                        channel_t(0.5),
+                        channel_t(0.25));
     D_CR_CHECK(!(base == permuted));
 
     return true;
@@ -70,12 +89,20 @@ tests_color_rgb_equality_is_symmetric
   Verifies the comparison gives the same verdict in either operand order.
   Tests the following:
   - equal and unequal pairs agree under operand swap
+
 */
-bool tests_color_rgb_equality_is_symmetric()
+bool
+tests_color_rgb_equality_is_symmetric()
 {
-    const rgb a(channel_t(1), channel_t(0), channel_t(0));
-    const rgb b(channel_t(1), channel_t(0), channel_t(0));
-    const rgb c(channel_t(0), channel_t(1), channel_t(0));
+    const DRgb a(channel_t(1),
+                 channel_t(0),
+                 channel_t(0));
+    const DRgb b(channel_t(1),
+                 channel_t(0),
+                 channel_t(0));
+    const DRgb c(channel_t(0),
+                 channel_t(1),
+                 channel_t(0));
 
     D_CR_CHECK((a == b) == (b == a));
     D_CR_CHECK((a == c) == (c == a));
@@ -94,12 +121,20 @@ tests_color_rgb_inequality_is_declared_not_rewritten
   Tests the following:
   - != is false for equal values and true for a differing one
   - != always equals !(==)
+
 */
-bool tests_color_rgb_inequality_is_declared_not_rewritten()
+bool
+tests_color_rgb_inequality_is_declared_not_rewritten()
 {
-    const rgb a(channel_t(0.25), channel_t(0.5), channel_t(0.75));
-    const rgb b(channel_t(0.25), channel_t(0.5), channel_t(0.75));
-    const rgb c(channel_t(0.25), channel_t(0.5), channel_t(0.9));
+    const DRgb a(channel_t(0.25),
+                 channel_t(0.5),
+                 channel_t(0.75));
+    const DRgb b(channel_t(0.25),
+                 channel_t(0.5),
+                 channel_t(0.75));
+    const DRgb c(channel_t(0.25),
+                 channel_t(0.5),
+                 channel_t(0.9));
 
     D_CR_CHECK(!(a != b));
     D_CR_CHECK(a != c);
@@ -117,16 +152,24 @@ tests_color_rgb_equality_signed_zero_and_nan
   - negative zero compares equal to positive zero
   - a NaN channel makes the value unequal even to itself, under == and !=
     alike
+
 */
-bool tests_color_rgb_equality_signed_zero_and_nan()
+bool
+tests_color_rgb_equality_signed_zero_and_nan()
 {
-    const rgb pos_zero(channel_t(0), channel_t(0), channel_t(0));
-    const rgb neg_zero(-channel_t(0), -channel_t(0), -channel_t(0));
+    const DRgb pos_zero(channel_t(0),
+                        channel_t(0),
+                        channel_t(0));
+    const DRgb neg_zero(-channel_t(0),
+                        -channel_t(0),
+                        -channel_t(0));
 
     D_CR_CHECK(pos_zero == neg_zero);
     D_CR_CHECK(!(pos_zero != neg_zero));
 
-    const rgb with_nan(cr_nan(), channel_t(0), channel_t(0));
+    const DRgb with_nan(cr_nan(),
+                        channel_t(0),
+                        channel_t(0));
     D_CR_CHECK(!(with_nan == with_nan));
     D_CR_CHECK(with_nan != with_nan);
     D_CR_CHECK(with_nan.g == with_nan.g);
@@ -140,20 +183,31 @@ tests_color_rgb_equality_is_constexpr
   Tests the following:
   - a true and a false comparison both evaluate at compile time, under both
     operators
+
 */
-bool tests_color_rgb_equality_is_constexpr()
+bool
+tests_color_rgb_equality_is_constexpr()
 {
-    D_CONSTEXPR rgb a(channel_t(1), channel_t(0), channel_t(0));
-    D_CONSTEXPR rgb b(channel_t(1), channel_t(0), channel_t(0));
-    D_CONSTEXPR rgb c(channel_t(0), channel_t(1), channel_t(0));
+    D_CONSTEXPR DRgb a(channel_t(1),
+                       channel_t(0),
+                       channel_t(0));
+    D_CONSTEXPR DRgb b(channel_t(1),
+                       channel_t(0),
+                       channel_t(0));
+    D_CONSTEXPR DRgb c(channel_t(0),
+                       channel_t(1),
+                       channel_t(0));
 
     D_CONSTEXPR bool same = (a == b);
     D_CONSTEXPR bool diff = (a == c);
     D_CONSTEXPR bool ne   = (a != c);
 
-    static_assert(same, "operator== true case must be constexpr");
-    static_assert(!diff, "operator== false case must be constexpr");
-    static_assert(ne, "operator!= must be constexpr");
+    static_assert(same,
+                  "operator== true case must be constexpr");
+    static_assert(!diff,
+                  "operator== false case must be constexpr");
+    static_assert(ne,
+                  "operator!= must be constexpr");
 
     D_CR_CHECK(same);
     D_CR_CHECK(!diff);
@@ -170,22 +224,32 @@ tests_color_rgba_equality_includes_alpha
   - same colour, different alpha compares unequal
   - same alpha, different colour compares unequal
   - identical values compare equal
-*/
-bool tests_color_rgba_equality_includes_alpha()
-{
-    const rgb colour(channel_t(0.25), channel_t(0.5), channel_t(0.75));
 
-    const rgba opaque(colour, channel_t(1));
-    const rgba clear(colour, channel_t(0));
+*/
+bool
+tests_color_rgba_equality_includes_alpha()
+{
+    const DRgb colour(channel_t(0.25),
+                      channel_t(0.5),
+                      channel_t(0.75));
+
+    const DRgba opaque(colour,
+                       channel_t(1));
+    const DRgba clear(colour,
+                      channel_t(0));
 
     D_CR_CHECK(!(opaque == clear));
     D_CR_CHECK(opaque != clear);
 
-    const rgba twin(colour, channel_t(1));
+    const DRgba twin(colour,
+                     channel_t(1));
     D_CR_CHECK(opaque == twin);
 
-    const rgb  other(channel_t(1), channel_t(0), channel_t(0));
-    const rgba other_opaque(other, channel_t(1));
+    const DRgb other(channel_t(1),
+                     channel_t(0),
+                     channel_t(0));
+    const DRgba other_opaque(other,
+                             channel_t(1));
     D_CR_CHECK(!(opaque == other_opaque));
 
     return true;
@@ -198,15 +262,23 @@ tests_color_rgba_inequality_is_declared_not_rewritten
   Tests the following:
   - != is false for equal values and true for a differing one
   - != always equals !(==), including when only alpha differs
+
 */
-bool tests_color_rgba_inequality_is_declared_not_rewritten()
+bool
+tests_color_rgba_inequality_is_declared_not_rewritten()
 {
-    const rgba a(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                 channel_t(0.4));
-    const rgba b(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                 channel_t(0.4));
-    const rgba c(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                 channel_t(0.9));
+    const DRgba a(channel_t(0.1),
+                  channel_t(0.2),
+                  channel_t(0.3),
+                  channel_t(0.4));
+    const DRgba b(channel_t(0.1),
+                  channel_t(0.2),
+                  channel_t(0.3),
+                  channel_t(0.4));
+    const DRgba c(channel_t(0.1),
+                  channel_t(0.2),
+                  channel_t(0.3),
+                  channel_t(0.9));
 
     D_CR_CHECK(!(a != b));
     D_CR_CHECK(a != c);
@@ -223,23 +295,34 @@ tests_color_rgba_equality_is_constexpr
   Tests the following:
   - a true and a false comparison both evaluate at compile time, under both
     operators
+
 */
-bool tests_color_rgba_equality_is_constexpr()
+bool
+tests_color_rgba_equality_is_constexpr()
 {
-    D_CONSTEXPR rgba a(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                       channel_t(0.4));
-    D_CONSTEXPR rgba b(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                       channel_t(0.4));
-    D_CONSTEXPR rgba c(channel_t(0.1), channel_t(0.2), channel_t(0.3),
-                       channel_t(0.9));
+    D_CONSTEXPR DRgba a(channel_t(0.1),
+                        channel_t(0.2),
+                        channel_t(0.3),
+                        channel_t(0.4));
+    D_CONSTEXPR DRgba b(channel_t(0.1),
+                        channel_t(0.2),
+                        channel_t(0.3),
+                        channel_t(0.4));
+    D_CONSTEXPR DRgba c(channel_t(0.1),
+                        channel_t(0.2),
+                        channel_t(0.3),
+                        channel_t(0.9));
 
     D_CONSTEXPR bool same = (a == b);
     D_CONSTEXPR bool diff = (a == c);
     D_CONSTEXPR bool ne   = (a != c);
 
-    static_assert(same, "operator== true case must be constexpr");
-    static_assert(!diff, "operator== false case must be constexpr");
-    static_assert(ne, "operator!= must be constexpr");
+    static_assert(same,
+                  "operator== true case must be constexpr");
+    static_assert(!diff,
+                  "operator== false case must be constexpr");
+    static_assert(ne,
+                  "operator!= must be constexpr");
 
     D_CR_CHECK(same);
     D_CR_CHECK(!diff);
@@ -257,18 +340,27 @@ tests_color_rgb_equality_accepts_the_c_struct
   Tests the following:
   - dj_color_rgb == rgb and rgb == dj_color_rgb, and the same for !=
   - dj_color_rgba == rgba and rgba == dj_color_rgba, and the same for !=
+
 */
-bool tests_color_rgb_equality_accepts_the_c_struct()
+bool
+tests_color_rgb_equality_accepts_the_c_struct()
 {
-    const rgb           c(channel_t(0.25), channel_t(0.5), channel_t(0.75));
+    const DRgb          c(channel_t(0.25),
+                          channel_t(0.5),
+                          channel_t(0.75));
     const dj_color_rgb  same = c;
-    const dj_color_rgb  other = rgb(channel_t(0.25), channel_t(0.5),
-                                    channel_t(0.125));
-    const rgba          ca(channel_t(0.25), channel_t(0.5), channel_t(0.75),
+    const dj_color_rgb  other = DRgb(channel_t(0.25),
+                                     channel_t(0.5),
+                                     channel_t(0.125));
+    const DRgba         ca(channel_t(0.25),
+                           channel_t(0.5),
+                           channel_t(0.75),
                            channel_t(0.5));
     const dj_color_rgba same_a = ca;
-    const dj_color_rgba other_a = rgba(channel_t(0.25), channel_t(0.5),
-                                       channel_t(0.75), channel_t(1.0));
+    const dj_color_rgba other_a = DRgba(channel_t(0.25),
+                                        channel_t(0.5),
+                                        channel_t(0.75),
+                                        channel_t(1.0));
 
     D_CR_CHECK(same == c);
     D_CR_CHECK(c == same);

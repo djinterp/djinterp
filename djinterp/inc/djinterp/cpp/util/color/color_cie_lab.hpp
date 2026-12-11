@@ -1,35 +1,43 @@
 /*******************************************************************************
 * djinterp [cpp][utility]                                      color_cie_lab.hpp
 *
-*   C++ ergonomic layer for the CIE XYZ and CIE L*a*b* color models. Both
-* wrappers derive from their shared-kernel PODs (color_lab.h) without adding
-* state. XYZ is the device-independent hub through which L*a*b* converts, so
-* the two types are grouped together here. Construction, comparison,
-* validation, and clamping forward to the C kernel; conversions are supplied
-* by the color_convert facade.
+* C++ ergonomic layer for the CIE XYZ and CIE L*a*b* color models.
+*   Both wrappers derive from their shared-kernel PODs (color_lab.h) without
+* adding state. XYZ is the device-independent hub through which L*a*b* converts,
+* so the two types are grouped together here. Construction, comparison,
+* validation, and clamping forward to the C kernel; conversions are supplied by
+* the color_convert facade.
+*
+* HOW TO USE
+* ----------
+*   Construct one from its channels, compare, validate and clamp it, and convert
+* it with color_cast (color_convert.hpp):
+*
+*     DCieLab lab = color_cast<DCieLab>(DRgb(1.0f, 0.0f, 0.0f));
+*     DCieXyz xyz = color_cast<DCieXyz>(lab);
+*
+* OPTIONS
+* -------
+*   The channel values, at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no D_CFG_* knob reaches this header.
 *
 *
 * path:      /inc/djinterp/cpp/util/color/color_cie_lab.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.11.17
+*                                                            revised: 2026.12.06
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  cie_xyz
-    -------
-    a. model_tag, value_type, channels
-    b. constructors / converting constructor
-    c.    operator==, operator!=
-          d. is_valid / clamp
-2.  cie_lab
-    -------
-    a. model_tag, value_type, channels
-    b. constructors / converting constructor
-    c.    operator==, operator!=
-          d. is_valid / clamp
+1.  THE XYZ MODEL (DCieXyz)
+    -----------------------
+2.  THE LAB MODEL (DCieLab)
+    -----------------------
 */
 
 #ifndef DJINTERP_UTIL_COLOR_CIE_LAB_HPP
@@ -38,39 +46,48 @@ TABLE OF CONTENTS
 // FLOOR, FOR NOW: below C++14 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
 // where something needs it.
+// djinterp
 #include "../../../env/env.h"  // D_ENV_LANG_*
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
 
 // djinterp
-#include "../../djinterp.hpp"  // framework root
+#include "../../djinterp.hpp"                 // framework root
 #include "../../../c/util/color/color_lab.h"  // dj_color_xyz, dj_color_lab
-#include "./color_common.hpp"  // channel_t, model tags
+#include "./color_common.hpp"                 // channel_t, model tags
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  cie_xyz
+// 1.  THE XYZ MODEL (DCieXyz)
 //==============================================================================
 
-// cie_xyz
+// DCieXyz
 //   struct: CIE 1931 XYZ color model. Wraps dj_color_xyz with
 // constexpr construction and self-operations.
-struct cie_xyz : dj_color_xyz
+struct DCieXyz : dj_color_xyz
 {
     using model_tag  = cie_xyz_tag;
     using value_type = channel_t;
 
-    // cie_xyz (default)
-    //   constructor: zeroed.
-    D_CONSTEXPR cie_xyz()
+    /**
+     * @brief Constructs the colour zeroed.
+     */
+    D_CONSTEXPR
+    DCieXyz()
         : dj_color_xyz{ value_type(0), value_type(0), value_type(0) }
     {}
 
-    // cie_xyz (parameterized)
-    //   constructor: from raw tristimulus values.
-    D_CONSTEXPR cie_xyz(
+    /**
+     * @brief Constructs a colour from its channels.
+     *
+     * @param[in] _x  X.
+     * @param[in] _y  Y.
+     * @param[in] _z  Z.
+     */
+    D_CONSTEXPR
+    DCieXyz(
         value_type _x,
         value_type _y,
         value_type _z
@@ -78,22 +95,35 @@ struct cie_xyz : dj_color_xyz
         : dj_color_xyz{ _x, _y, _z }
     {}
 
-    // cie_xyz (converting)
-    //   constructor: wraps a kernel-produced POD result.
-    D_CONSTEXPR cie_xyz(
+    /**
+     * @brief Wraps a dj_color_xyz the C kernel produced.
+     *
+     * @param[in] _pod  the C colour.
+     */
+    D_CONSTEXPR
+    DCieXyz(
         const dj_color_xyz& _pod
     )
         : dj_color_xyz(_pod)
     {}
 
-    // operator==
-    //   compare: exact channel equality. A hidden friend rather than a
-    // member, so either operand may be the C struct, converted, at every
-    // level; found only when one operand is a cie_xyz.
-    friend D_CONSTEXPR
-    bool operator==(
-        const cie_xyz& _lhs,
-        const cie_xyz& _rhs
+    /**
+     * @brief Compares two colours channel by channel, exactly.
+     *
+     * @note A hidden friend, not a member, so either operand may be the C
+     *       struct, converted, at every language level; found only when one
+     *       operand is a DCieXyz.
+     *
+     * @param[in] _lhs  the left colour.
+     * @param[in] _rhs  the right colour.
+     * @return true if every channel is equal.
+     */
+    friend
+    D_CONSTEXPR
+    bool
+    operator==(
+        const DCieXyz& _lhs,
+        const DCieXyz& _rhs
     )
     {
         return ( (_lhs.x == _rhs.x) &&
@@ -101,31 +131,45 @@ struct cie_xyz : dj_color_xyz
                  (_lhs.z == _rhs.z) );
     }
 
-    // operator!=
-    //   compare: the negation of operator==. Declared, so that it exists at
-    // every supported level; C++20 would otherwise rewrite a != b from ==,
-    // and earlier levels would not compile it at all.
-    friend D_CONSTEXPR
-    bool operator!=(
-        const cie_xyz& _lhs,
-        const cie_xyz& _rhs
+    /**
+     * @brief Compares two colours for inequality: the negation of operator==.
+     *
+     * @note Declared, so it exists at every language level: C++20 would rewrite
+     *       a != b from ==, and earlier levels would not compile it at all.
+     *
+     * @param[in] _lhs  the left colour.
+     * @param[in] _rhs  the right colour.
+     * @return true if any channel differs.
+     */
+    friend
+    D_CONSTEXPR
+    bool
+    operator!=(
+        const DCieXyz& _lhs,
+        const DCieXyz& _rhs
     )
     {
         return !(_lhs == _rhs);
     }
 
-    // is_valid
-    //   query: all tristimulus values non-negative.
+    /**
+     * @brief Tells whether the colour is in range.
+     *
+     * @return true if every tristimulus value is non-negative.
+     */
     D_CONSTEXPR_INLINE
     bool is_valid() const
     {
         return d_color_xyz_is_valid(*this);
     }
 
-    // clamp
-    //   transform: tristimulus values made non-negative.
+    /**
+     * @brief Brings the colour into range.
+     *
+     * @return the colour with each tristimulus value made non-negative.
+     */
     D_CONSTEXPR_INLINE
-    cie_xyz clamp() const
+    DCieXyz clamp() const
     {
         return d_color_xyz_clamp(*this);
     }
@@ -133,26 +177,34 @@ struct cie_xyz : dj_color_xyz
 
 
 //==============================================================================
-// 2.  cie_lab
+// 2.  THE LAB MODEL (DCieLab)
 //==============================================================================
 
-// cie_lab
+// DCieLab
 //   struct: CIE L*a*b* color model. Wraps dj_color_lab with
 // constexpr construction and self-operations.
-struct cie_lab : dj_color_lab
+struct DCieLab : dj_color_lab
 {
     using model_tag  = cie_lab_tag;
     using value_type = channel_t;
 
-    // cie_lab (default)
-    //   constructor: zeroed (black).
-    D_CONSTEXPR cie_lab()
+    /**
+     * @brief Constructs the colour zeroed: black.
+     */
+    D_CONSTEXPR
+    DCieLab()
         : dj_color_lab{ value_type(0), value_type(0), value_type(0) }
     {}
 
-    // cie_lab (parameterized)
-    //   constructor: from raw channels.
-    D_CONSTEXPR cie_lab(
+    /**
+     * @brief Constructs a colour from its channels.
+     *
+     * @param[in] _l  L*, lightness, 0 to 100.
+     * @param[in] _a  a*, green to red.
+     * @param[in] _b  b*, blue to yellow.
+     */
+    D_CONSTEXPR
+    DCieLab(
         value_type _l,
         value_type _a,
         value_type _b
@@ -160,22 +212,35 @@ struct cie_lab : dj_color_lab
         : dj_color_lab{ _l, _a, _b }
     {}
 
-    // cie_lab (converting)
-    //   constructor: wraps a kernel-produced POD result.
-    D_CONSTEXPR cie_lab(
+    /**
+     * @brief Wraps a dj_color_lab the C kernel produced.
+     *
+     * @param[in] _pod  the C colour.
+     */
+    D_CONSTEXPR
+    DCieLab(
         const dj_color_lab& _pod
     )
         : dj_color_lab(_pod)
     {}
 
-    // operator==
-    //   compare: exact channel equality. A hidden friend rather than a
-    // member, so either operand may be the C struct, converted, at every
-    // level; found only when one operand is a cie_lab.
-    friend D_CONSTEXPR
-    bool operator==(
-        const cie_lab& _lhs,
-        const cie_lab& _rhs
+    /**
+     * @brief Compares two colours channel by channel, exactly.
+     *
+     * @note A hidden friend, not a member, so either operand may be the C
+     *       struct, converted, at every language level; found only when one
+     *       operand is a DCieLab.
+     *
+     * @param[in] _lhs  the left colour.
+     * @param[in] _rhs  the right colour.
+     * @return true if every channel is equal.
+     */
+    friend
+    D_CONSTEXPR
+    bool
+    operator==(
+        const DCieLab& _lhs,
+        const DCieLab& _rhs
     )
     {
         return ( (_lhs.l == _rhs.l) &&
@@ -183,31 +248,45 @@ struct cie_lab : dj_color_lab
                  (_lhs.b == _rhs.b) );
     }
 
-    // operator!=
-    //   compare: the negation of operator==. Declared, so that it exists at
-    // every supported level; C++20 would otherwise rewrite a != b from ==,
-    // and earlier levels would not compile it at all.
-    friend D_CONSTEXPR
-    bool operator!=(
-        const cie_lab& _lhs,
-        const cie_lab& _rhs
+    /**
+     * @brief Compares two colours for inequality: the negation of operator==.
+     *
+     * @note Declared, so it exists at every language level: C++20 would rewrite
+     *       a != b from ==, and earlier levels would not compile it at all.
+     *
+     * @param[in] _lhs  the left colour.
+     * @param[in] _rhs  the right colour.
+     * @return true if any channel differs.
+     */
+    friend
+    D_CONSTEXPR
+    bool
+    operator!=(
+        const DCieLab& _lhs,
+        const DCieLab& _rhs
     )
     {
         return !(_lhs == _rhs);
     }
 
-    // is_valid
-    //   query: L* within [0, 100].
+    /**
+     * @brief Tells whether the colour is in range.
+     *
+     * @return true if L* lies in [0, 100].
+     */
     D_CONSTEXPR_INLINE
     bool is_valid() const
     {
         return d_color_lab_is_valid(*this);
     }
 
-    // clamp
-    //   transform: L* to [0, 100], a*/b* to [-128, 127].
+    /**
+     * @brief Brings the colour into range.
+     *
+     * @return the colour with L* clamped to [0, 100], a* and b* to [-128, 127].
+     */
     D_CONSTEXPR_INLINE
-    cie_lab clamp() const
+    DCieLab clamp() const
     {
         return d_color_lab_clamp(*this);
     }

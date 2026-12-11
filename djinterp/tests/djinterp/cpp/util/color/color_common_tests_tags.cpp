@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_common_tests.hpp"
+#include "./color_common_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
 
 
 NS_DJINTERP
@@ -21,25 +22,41 @@ tests_color_common_tags_derive_from_base
   Tests the following:
   - each of rgb/cmyk/hsl/hsv/ycbcr/cie_xyz/cie_lab derives from the base
   - derivation is public (each converts to the base)
+
 */
-bool tests_color_common_tags_derive_from_base()
+bool
+tests_color_common_tags_derive_from_base()
 {
-    D_CC_CHECK(std::is_base_of<DColorModelTag, rgb_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, cmyk_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, hsl_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, hsv_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, ycbcr_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, cie_xyz_tag>::value);
-    D_CC_CHECK(std::is_base_of<DColorModelTag, cie_lab_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               rgb_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               cmyk_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               hsl_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               hsv_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               ycbcr_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               cie_xyz_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               cie_lab_tag>::value);
 
     // public derivation: each tag converts to the base
-    D_CC_CHECK(std::is_convertible<rgb_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<cmyk_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<hsl_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<hsv_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<ycbcr_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<cie_xyz_tag*, DColorModelTag*>::value);
-    D_CC_CHECK(std::is_convertible<cie_lab_tag*, DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<rgb_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<cmyk_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<hsl_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<hsv_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<ycbcr_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<cie_xyz_tag*,
+               DColorModelTag*>::value);
+    D_CC_CHECK(std::is_convertible<cie_lab_tag*,
+               DColorModelTag*>::value);
 
     return true;
 }
@@ -51,8 +68,10 @@ tests_color_common_tags_are_distinct_types
   Tests the following:
   - every pair among the seven tags is distinct
   - no tag is the base type itself
+
 */
-bool tests_color_common_tags_are_distinct_types()
+bool
+tests_color_common_tags_are_distinct_types()
 {
     D_CC_CHECK(!(std::is_same<rgb_tag, cmyk_tag>::value));
     D_CC_CHECK(!(std::is_same<rgb_tag, hsl_tag>::value));
@@ -90,8 +109,10 @@ tests_color_common_tags_are_empty_and_default_constructible
   - std::is_empty holds for the base and all seven tags
   - each is default constructible and trivially so
   - each is a class type, not an enum or scalar
+
 */
-bool tests_color_common_tags_are_empty_and_default_constructible()
+bool
+tests_color_common_tags_are_empty_and_default_constructible()
 {
     D_CC_CHECK(std::is_empty<DColorModelTag>::value);
     D_CC_CHECK(std::is_empty<rgb_tag>::value);
@@ -125,8 +146,10 @@ tests_color_common_tag_base_is_not_a_model_tag_itself
   - is_color_model rejects the base tag
   - is_color_model also rejects each leaf TAG (tags mark models, they are not
     themselves models)
+
 */
-bool tests_color_common_tag_base_is_not_a_model_tag_itself()
+bool
+tests_color_common_tag_base_is_not_a_model_tag_itself()
 {
     D_CC_CHECK(!(is_color_model<DColorModelTag>::value));
     D_CC_CHECK(!(is_color_model<rgb_tag>::value));

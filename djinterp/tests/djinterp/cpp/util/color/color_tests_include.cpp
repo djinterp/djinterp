@@ -13,8 +13,9 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
-// djinterp
-#include "color_tests.hpp"  // the suite; brings color.hpp alone
+#include "./color_tests.hpp"  // corresponding header
+// std
+#include <type_traits>  // std::is_same, std::is_same, std::is_base_of
 
 
 NS_DJINTERP
@@ -30,35 +31,37 @@ tests_color_umbrella_gives_every_model
   - each derives from its C kernel's struct, and so is the production type
   - each carries its own model tag
   - rgba is reachable, derives from dj_color_rgba, and is not a model
+
 */
-bool tests_color_umbrella_gives_every_model()
+bool
+tests_color_umbrella_gives_every_model()
 {
-    D_CU_CHECK(is_color_model<rgb>::value);
-    D_CU_CHECK(is_color_model<cmyk>::value);
-    D_CU_CHECK(is_color_model<hsv>::value);
-    D_CU_CHECK(is_color_model<hsl>::value);
-    D_CU_CHECK(is_color_model<ycbcr>::value);
-    D_CU_CHECK(is_color_model<cie_xyz>::value);
-    D_CU_CHECK(is_color_model<cie_lab>::value);
+    D_CU_CHECK(is_color_model<DRgb>::value);
+    D_CU_CHECK(is_color_model<DCmyk>::value);
+    D_CU_CHECK(is_color_model<DHsv>::value);
+    D_CU_CHECK(is_color_model<DHsl>::value);
+    D_CU_CHECK(is_color_model<DYcbcr>::value);
+    D_CU_CHECK(is_color_model<DCieXyz>::value);
+    D_CU_CHECK(is_color_model<DCieLab>::value);
 
-    D_CU_CHECK((std::is_base_of<dj_color_rgb, rgb>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_cmyk, cmyk>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_hsv, hsv>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_hsl, hsl>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_ycbcr, ycbcr>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_xyz, cie_xyz>::value));
-    D_CU_CHECK((std::is_base_of<dj_color_lab, cie_lab>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_rgb, DRgb>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_cmyk, DCmyk>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_hsv, DHsv>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_hsl, DHsl>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_ycbcr, DYcbcr>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_xyz, DCieXyz>::value));
+    D_CU_CHECK((std::is_base_of<dj_color_lab, DCieLab>::value));
 
-    D_CU_CHECK((std::is_same<rgb::model_tag, rgb_tag>::value));
-    D_CU_CHECK((std::is_same<cmyk::model_tag, cmyk_tag>::value));
-    D_CU_CHECK((std::is_same<hsv::model_tag, hsv_tag>::value));
-    D_CU_CHECK((std::is_same<hsl::model_tag, hsl_tag>::value));
-    D_CU_CHECK((std::is_same<ycbcr::model_tag, ycbcr_tag>::value));
-    D_CU_CHECK((std::is_same<cie_xyz::model_tag, cie_xyz_tag>::value));
-    D_CU_CHECK((std::is_same<cie_lab::model_tag, cie_lab_tag>::value));
+    D_CU_CHECK((std::is_same<DRgb::model_tag, rgb_tag>::value));
+    D_CU_CHECK((std::is_same<DCmyk::model_tag, cmyk_tag>::value));
+    D_CU_CHECK((std::is_same<DHsv::model_tag, hsv_tag>::value));
+    D_CU_CHECK((std::is_same<DHsl::model_tag, hsl_tag>::value));
+    D_CU_CHECK((std::is_same<DYcbcr::model_tag, ycbcr_tag>::value));
+    D_CU_CHECK((std::is_same<DCieXyz::model_tag, cie_xyz_tag>::value));
+    D_CU_CHECK((std::is_same<DCieLab::model_tag, cie_lab_tag>::value));
 
-    D_CU_CHECK((std::is_base_of<dj_color_rgba, rgba>::value));
-    D_CU_CHECK(!is_color_model<rgba>::value);
+    D_CU_CHECK((std::is_base_of<dj_color_rgba, DRgba>::value));
+    D_CU_CHECK(!is_color_model<DRgba>::value);
 
     return true;
 }
@@ -73,39 +76,53 @@ tests_color_umbrella_gives_the_facade
   - a CMYK ink reaches YCbCr and returns
   - is_convertible_color and its _v form answer for models and refuse rgba
   - from C++20, the two concepts agree
+
 */
-bool tests_color_umbrella_gives_the_facade()
+bool
+tests_color_umbrella_gives_the_facade()
 {
-    const rgb red(channel_t(1), channel_t(0), channel_t(0));
+    const DRgb red(channel_t(1),
+                   channel_t(0),
+                   channel_t(0));
 
-    const hsl h = color_cast<hsl>(red);
+    const DHsl h = color_cast<DHsl>(red);
 
-    D_CU_CHECK(cu_near(h.h, channel_t(0)));
-    D_CU_CHECK(cu_near(h.s, channel_t(1)));
-    D_CU_CHECK(cu_near(h.l, channel_t(0.5)));
+    D_CU_CHECK(cu_near(h.h,
+                       channel_t(0)));
+    D_CU_CHECK(cu_near(h.s,
+                       channel_t(1)));
+    D_CU_CHECK(cu_near(h.l,
+                       channel_t(0.5)));
 
-    const cie_lab spelled = color_convert<cie_lab, rgb>::apply(red);
+    const DCieLab spelled = color_convert<DCieLab, DRgb>::apply(red);
 
-    D_CU_CHECK(spelled == color_cast<cie_lab>(red));
-    D_CU_CHECK(spelled == cie_lab(d_color_convert_rgb_to_lab(red)));
+    D_CU_CHECK(spelled == color_cast<DCieLab>(red));
+    D_CU_CHECK(spelled == DCieLab(d_color_convert_rgb_to_lab(red)));
 
-    const cmyk  ink(channel_t(0), channel_t(1), channel_t(1), channel_t(0));
-    const cmyk  back = color_cast<cmyk>(color_cast<ycbcr>(ink));
+    const DCmyk ink(channel_t(0),
+                    channel_t(1),
+                    channel_t(1),
+                    channel_t(0));
+    const DCmyk back = color_cast<DCmyk>(color_cast<DYcbcr>(ink));
 
-    D_CU_CHECK(cu_near(back.c, ink.c));
-    D_CU_CHECK(cu_near(back.m, ink.m));
-    D_CU_CHECK(cu_near(back.y, ink.y));
-    D_CU_CHECK(cu_near(back.k, ink.k));
+    D_CU_CHECK(cu_near(back.c,
+                       ink.c));
+    D_CU_CHECK(cu_near(back.m,
+                       ink.m));
+    D_CU_CHECK(cu_near(back.y,
+                       ink.y));
+    D_CU_CHECK(cu_near(back.k,
+                       ink.k));
 
-    D_CU_CHECK((is_convertible_color<ycbcr, cie_xyz>::value));
-    D_CU_CHECK((is_convertible_color_v<cmyk, hsv>));
-    D_CU_CHECK(!(is_convertible_color<rgba, rgb>::value));
-    D_CU_CHECK(!(is_convertible_color_v<rgb, rgba>));
+    D_CU_CHECK((is_convertible_color<DYcbcr, DCieXyz>::value));
+    D_CU_CHECK((is_convertible_color_v<DCmyk, DHsv>));
+    D_CU_CHECK(!(is_convertible_color<DRgba, DRgb>::value));
+    D_CU_CHECK(!(is_convertible_color_v<DRgb, DRgba>));
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-    D_CU_CHECK(color_model_type<hsv>);
-    D_CU_CHECK(!color_model_type<rgba>);
-    D_CU_CHECK((convertible_color_type<hsv, cie_lab>));
+    D_CU_CHECK(color_model_type<DHsv>);
+    D_CU_CHECK(!color_model_type<DRgba>);
+    D_CU_CHECK((convertible_color_type<DHsv, DCieLab>));
 #endif
 
     return true;
@@ -121,36 +138,61 @@ tests_color_umbrella_gives_the_c_operations
   - the RGB convenience agrees with converting to L*a*b* first
   - rotating red's hue by 120 degrees gives green
   - saturation scaled to zero gives grey; lightness scaled to zero, black
+
 */
-bool tests_color_umbrella_gives_the_c_operations()
+bool
+tests_color_umbrella_gives_the_c_operations()
 {
-    const cie_lab one(channel_t(50), channel_t(2.6772), channel_t(-79.7751));
-    const cie_lab two(channel_t(50), channel_t(0), channel_t(-82.7485));
+    const DCieLab one(channel_t(50),
+                      channel_t(2.6772),
+                      channel_t(-79.7751));
+    const DCieLab two(channel_t(50),
+                      channel_t(0),
+                      channel_t(-82.7485));
 
-    D_CU_CHECK(cu_near(d_color_delta_e(one, two), channel_t(2.0425),
+    D_CU_CHECK(cu_near(d_color_delta_e(one,
+                                       two),
+                       channel_t(2.0425),
                        channel_t(2e-4)));
-    D_CU_CHECK(d_color_delta_e(one, one) == 0.0f);
+    D_CU_CHECK(d_color_delta_e(one,
+                               one) == 0.0f);
 
-    const rgb red(channel_t(1), channel_t(0), channel_t(0));
-    const rgb teal(channel_t(0.2), channel_t(0.6), channel_t(0.6));
+    const DRgb red(channel_t(1),
+                   channel_t(0),
+                   channel_t(0));
+    const DRgb teal(channel_t(0.2),
+                    channel_t(0.6),
+                    channel_t(0.6));
 
-    D_CU_CHECK(cu_near(d_color_rgb_delta_e(red, teal),
-                       d_color_delta_e(color_cast<cie_lab>(red),
-                                       color_cast<cie_lab>(teal))));
+    D_CU_CHECK(cu_near(d_color_rgb_delta_e(red,
+                                           teal),
+                       d_color_delta_e(color_cast<DCieLab>(red),
+                                       color_cast<DCieLab>(teal))));
 
-    const rgb green = d_color_rgb_rotate_hue(red, 120.0f);
+    const DRgb green = d_color_rgb_rotate_hue(red,
+                                              120.0f);
 
-    D_CU_CHECK(cu_near(green.r, channel_t(0)));
-    D_CU_CHECK(cu_near(green.g, channel_t(1)));
-    D_CU_CHECK(cu_near(green.b, channel_t(0)));
+    D_CU_CHECK(cu_near(green.r,
+                       channel_t(0)));
+    D_CU_CHECK(cu_near(green.g,
+                       channel_t(1)));
+    D_CU_CHECK(cu_near(green.b,
+                       channel_t(0)));
 
-    const rgb grey  = d_color_rgb_adjust_saturation(red, 0.0f);
-    const rgb black = d_color_rgb_adjust_brightness(red, 0.0f);
+    const DRgb grey = d_color_rgb_adjust_saturation(red,
+                                                    0.0f);
+    const DRgb black = d_color_rgb_adjust_brightness(red,
+                                                     0.0f);
 
-    D_CU_CHECK(cu_near(grey.r, channel_t(0.5)));
-    D_CU_CHECK(cu_near(grey.g, channel_t(0.5)));
-    D_CU_CHECK(cu_near(grey.b, channel_t(0.5)));
-    D_CU_CHECK(black == rgb(channel_t(0), channel_t(0), channel_t(0)));
+    D_CU_CHECK(cu_near(grey.r,
+                       channel_t(0.5)));
+    D_CU_CHECK(cu_near(grey.g,
+                       channel_t(0.5)));
+    D_CU_CHECK(cu_near(grey.b,
+                       channel_t(0.5)));
+    D_CU_CHECK(black == DRgb(channel_t(0),
+                             channel_t(0),
+                             channel_t(0)));
 
     return true;
 }
@@ -165,8 +207,10 @@ tests_color_umbrella_exposes_the_foundation
   - is_color_model strips cv and reference, and has its _v form
   - clamp_channel and approx_equal work on channels
   - the flat layouts, and rgba's bridge to rgb
+
 */
-bool tests_color_umbrella_exposes_the_foundation()
+bool
+tests_color_umbrella_exposes_the_foundation()
 {
     D_CU_CHECK((std::is_same<channel_t, float>::value));
 
@@ -178,24 +222,30 @@ bool tests_color_umbrella_exposes_the_foundation()
     D_CU_CHECK((std::is_base_of<DColorModelTag, cie_xyz_tag>::value));
     D_CU_CHECK((std::is_base_of<DColorModelTag, cie_lab_tag>::value));
 
-    D_CU_CHECK(is_color_model<const hsl&>::value);
-    D_CU_CHECK(is_color_model_v<cie_lab>);
-    D_CU_CHECK(!is_color_model_v<rgba>);
+    D_CU_CHECK(is_color_model<const DHsl&>::value);
+    D_CU_CHECK(is_color_model_v<DCieLab>);
+    D_CU_CHECK(!is_color_model_v<DRgba>);
 
-    D_CU_CHECK(clamp_channel(channel_t(1.5), channel_t(0), channel_t(1))
+    D_CU_CHECK(clamp_channel(channel_t(1.5),
+                             channel_t(0),
+                             channel_t(1))
                == channel_t(1));
-    D_CU_CHECK(approx_equal(channel_t(0.5), channel_t(0.50001),
+    D_CU_CHECK(approx_equal(channel_t(0.5),
+                            channel_t(0.50001),
                             channel_t(1e-4)));
 
-    D_CU_CHECK(sizeof(rgb) == 3u * sizeof(channel_t));
-    D_CU_CHECK(sizeof(rgba) == 4u * sizeof(channel_t));
-    D_CU_CHECK(sizeof(cmyk) == 4u * sizeof(channel_t));
+    D_CU_CHECK(sizeof(DRgb) == 3u * sizeof(channel_t));
+    D_CU_CHECK(sizeof(DRgba) == 4u * sizeof(channel_t));
+    D_CU_CHECK(sizeof(DCmyk) == 4u * sizeof(channel_t));
 
-    const rgba transport(channel_t(1), channel_t(0), channel_t(0),
-                         channel_t(0.5));
+    const DRgba transport(channel_t(1),
+                          channel_t(0),
+                          channel_t(0),
+                          channel_t(0.5));
 
-    D_CU_CHECK(transport.to_rgb() == rgb(channel_t(1), channel_t(0),
-                                         channel_t(0)));
+    D_CU_CHECK(transport.to_rgb() == DRgb(channel_t(1),
+                                          channel_t(0),
+                                          channel_t(0)));
 
     return true;
 }

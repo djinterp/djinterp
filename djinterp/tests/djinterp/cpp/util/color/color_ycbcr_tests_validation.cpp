@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_ycbcr_tests.hpp"
+#include "./color_ycbcr_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 NS_DJINTERP
@@ -19,14 +20,20 @@ tests_color_ycbcr_is_valid_accepts_canonical_ranges
   Verifies interior values on all three channels are valid.
   Tests the following:
   - several mid-domain probes, including negative chroma, are accepted
+
 */
-bool tests_color_ycbcr_is_valid_accepts_canonical_ranges()
+bool
+tests_color_ycbcr_is_valid_accepts_canonical_ranges()
 {
-    D_CY_CHECK(ycbcr(channel_t(0.5), channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(channel_t(0.25), channel_t(0.25),
-                     channel_t(-0.25)).is_valid());
-    D_CY_CHECK(ycbcr(channel_t(0.9), channel_t(-0.4),
-                     channel_t(0.4)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0.5),
+                      channel_t(0),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0.25),
+                      channel_t(0.25),
+                      channel_t(-0.25)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0.9),
+                      channel_t(-0.4),
+                      channel_t(0.4)).is_valid());
 
     return true;
 }
@@ -37,13 +44,20 @@ tests_color_ycbcr_is_valid_luma_bounds_are_inclusive
   closed at both ends.
   Tests the following:
   - both luma bounds are accepted, with chroma held canonical
+
 */
-bool tests_color_ycbcr_is_valid_luma_bounds_are_inclusive()
+bool
+tests_color_ycbcr_is_valid_luma_bounds_are_inclusive()
 {
-    D_CY_CHECK(ycbcr(channel_t(0), channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(channel_t(1), channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(channel_t(1), channel_t(0.5),
-                     channel_t(-0.5)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0),
+                      channel_t(0),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(1),
+                      channel_t(0),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(1),
+                      channel_t(0.5),
+                      channel_t(-0.5)).is_valid());
 
     return true;
 }
@@ -53,16 +67,28 @@ tests_color_ycbcr_is_valid_chroma_bounds_are_inclusive
   Verifies chroma of exactly -0.5 and exactly +0.5 is valid on both Cb and Cr.
   Tests the following:
   - all four sign/channel bound combinations are accepted
+
 */
-bool tests_color_ycbcr_is_valid_chroma_bounds_are_inclusive()
+bool
+tests_color_ycbcr_is_valid_chroma_bounds_are_inclusive()
 {
     const channel_t y = channel_t(0.5);
 
-    D_CY_CHECK(ycbcr(y, channel_t(-0.5), channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(y, channel_t(0.5), channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(y, channel_t(0), channel_t(-0.5)).is_valid());
-    D_CY_CHECK(ycbcr(y, channel_t(0), channel_t(0.5)).is_valid());
-    D_CY_CHECK(ycbcr(y, channel_t(-0.5), channel_t(0.5)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(-0.5),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(0.5),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(0),
+                      channel_t(-0.5)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(0),
+                      channel_t(0.5)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(-0.5),
+                      channel_t(0.5)).is_valid());
 
     return true;
 }
@@ -72,15 +98,23 @@ tests_color_ycbcr_is_valid_rejects_out_of_range_luma
   Verifies luma below zero or above one invalidates the color.
   Tests the following:
   - barely-out and far-out luma on both sides are rejected
+
 */
-bool tests_color_ycbcr_is_valid_rejects_out_of_range_luma()
+bool
+tests_color_ycbcr_is_valid_rejects_out_of_range_luma()
 {
-    D_CY_CHECK(!ycbcr(channel_t(-0.001), channel_t(0),
-                      channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(1.001), channel_t(0),
-                      channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(-1), channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(2), channel_t(0), channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(-0.001),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(1.001),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(-1),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(2),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
 
     return true;
 }
@@ -91,21 +125,37 @@ tests_color_ycbcr_is_valid_rejects_out_of_range_chroma
   independently of the other.
   Tests the following:
   - each of Cb and Cr pushed past either bound in isolation is rejected
+
 */
-bool tests_color_ycbcr_is_valid_rejects_out_of_range_chroma()
+bool
+tests_color_ycbcr_is_valid_rejects_out_of_range_chroma()
 {
     const channel_t y = channel_t(0.5);
 
-    D_CY_CHECK(!ycbcr(y, channel_t(-0.501), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(y, channel_t(0.501), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(y, channel_t(0), channel_t(-0.501)).is_valid());
-    D_CY_CHECK(!ycbcr(y, channel_t(0), channel_t(0.501)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(-0.501),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(0.501),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(0),
+                       channel_t(-0.501)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(0),
+                       channel_t(0.501)).is_valid());
 
-    D_CY_CHECK(!ycbcr(y, channel_t(1), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(y, channel_t(0), channel_t(-1)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(1),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(y,
+                       channel_t(0),
+                       channel_t(-1)).is_valid());
 
     // the reference value on its own is fine, isolating each perturbation
-    D_CY_CHECK(ycbcr(y, channel_t(0), channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(y,
+                      channel_t(0),
+                      channel_t(0)).is_valid());
 
     return true;
 }
@@ -117,20 +167,34 @@ tests_color_ycbcr_is_valid_chroma_admits_negatives_luma_does_not
   Tests the following:
   - -0.25 is accepted on Cb and on Cr but rejected on Y
   - +0.75 is accepted on Y but rejected on both chroma channels
+
 */
-bool tests_color_ycbcr_is_valid_chroma_admits_negatives_luma_does_not()
+bool
+tests_color_ycbcr_is_valid_chroma_admits_negatives_luma_does_not()
 {
     const channel_t neg = channel_t(-0.25);
 
-    D_CY_CHECK(ycbcr(channel_t(0.5), neg, channel_t(0)).is_valid());
-    D_CY_CHECK(ycbcr(channel_t(0.5), channel_t(0), neg).is_valid());
-    D_CY_CHECK(!ycbcr(neg, channel_t(0), channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0.5),
+                      neg,
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(DYcbcr(channel_t(0.5),
+                      channel_t(0),
+                      neg).is_valid());
+    D_CY_CHECK(!DYcbcr(neg,
+                       channel_t(0),
+                       channel_t(0)).is_valid());
 
     const channel_t high = channel_t(0.75);
 
-    D_CY_CHECK(ycbcr(high, channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), high, channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), channel_t(0), high).is_valid());
+    D_CY_CHECK(DYcbcr(high,
+                      channel_t(0),
+                      channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       high,
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       channel_t(0),
+                       high).is_valid());
 
     return true;
 }
@@ -142,20 +206,36 @@ tests_color_ycbcr_is_valid_rejects_non_finite
   Tests the following:
   - a NaN on any channel is rejected
   - positive and negative infinity are rejected on any channel
+
 */
-bool tests_color_ycbcr_is_valid_rejects_non_finite()
+bool
+tests_color_ycbcr_is_valid_rejects_non_finite()
 {
     const channel_t nan = cy_nan();
     const channel_t inf = cy_inf();
 
-    D_CY_CHECK(!ycbcr(nan, channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), nan, channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), channel_t(0), nan).is_valid());
+    D_CY_CHECK(!DYcbcr(nan,
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       nan,
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       channel_t(0),
+                       nan).is_valid());
 
-    D_CY_CHECK(!ycbcr(inf, channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(-inf, channel_t(0), channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), inf, channel_t(0)).is_valid());
-    D_CY_CHECK(!ycbcr(channel_t(0.5), channel_t(0), -inf).is_valid());
+    D_CY_CHECK(!DYcbcr(inf,
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(-inf,
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       inf,
+                       channel_t(0)).is_valid());
+    D_CY_CHECK(!DYcbcr(channel_t(0.5),
+                       channel_t(0),
+                       -inf).is_valid());
 
     return true;
 }
@@ -165,17 +245,25 @@ tests_color_ycbcr_is_valid_is_constexpr
   Verifies is_valid is usable in a constant expression.
   Tests the following:
   - a valid and an invalid probe both evaluate at compile time
+
 */
-bool tests_color_ycbcr_is_valid_is_constexpr()
+bool
+tests_color_ycbcr_is_valid_is_constexpr()
 {
-    D_CONSTEXPR ycbcr good(channel_t(1), channel_t(-0.5), channel_t(0.5));
-    D_CONSTEXPR ycbcr bad(channel_t(1), channel_t(-0.6), channel_t(0.5));
+    D_CONSTEXPR DYcbcr good(channel_t(1),
+                            channel_t(-0.5),
+                            channel_t(0.5));
+    D_CONSTEXPR DYcbcr bad(channel_t(1),
+                           channel_t(-0.6),
+                           channel_t(0.5));
 
     D_CONSTEXPR bool good_v = good.is_valid();
     D_CONSTEXPR bool bad_v  = bad.is_valid();
 
-    static_assert(good_v, "is_valid true case must be constexpr");
-    static_assert(!bad_v, "is_valid false case must be constexpr");
+    static_assert(good_v,
+                  "is_valid true case must be constexpr");
+    static_assert(!bad_v,
+                  "is_valid false case must be constexpr");
 
     D_CY_CHECK(good_v);
     D_CY_CHECK(!bad_v);
@@ -190,18 +278,34 @@ tests_color_ycbcr_is_valid_agrees_with_kernel
   Tests the following:
   - wrapper and kernel agree across valid, boundary, out-of-range and
     non-finite probes
+
 */
-bool tests_color_ycbcr_is_valid_agrees_with_kernel()
+bool
+tests_color_ycbcr_is_valid_agrees_with_kernel()
 {
-    const ycbcr probes[] = {
-        ycbcr(),
-        ycbcr(channel_t(0.5), channel_t(0), channel_t(0)),
-        ycbcr(channel_t(1), channel_t(0.5), channel_t(-0.5)),
-        ycbcr(channel_t(-0.1), channel_t(0), channel_t(0)),
-        ycbcr(channel_t(0.5), channel_t(0.6), channel_t(0)),
-        ycbcr(channel_t(0.5), channel_t(0), channel_t(-0.6)),
-        ycbcr(cy_nan(), channel_t(0), channel_t(0)),
-        ycbcr(cy_inf(), channel_t(0), channel_t(0)),
+    const DYcbcr probes[] = {
+        DYcbcr(),
+        DYcbcr(channel_t(0.5),
+               channel_t(0),
+               channel_t(0)),
+        DYcbcr(channel_t(1),
+               channel_t(0.5),
+               channel_t(-0.5)),
+        DYcbcr(channel_t(-0.1),
+               channel_t(0),
+               channel_t(0)),
+        DYcbcr(channel_t(0.5),
+               channel_t(0.6),
+               channel_t(0)),
+        DYcbcr(channel_t(0.5),
+               channel_t(0),
+               channel_t(-0.6)),
+        DYcbcr(cy_nan(),
+               channel_t(0),
+               channel_t(0)),
+        DYcbcr(cy_inf(),
+               channel_t(0),
+               channel_t(0)),
     };
 
     std::size_t i = 0;

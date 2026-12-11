@@ -2,8 +2,8 @@
 * djinterp [cpp][utility]                                color_cie_lab_tests.hpp
 *
 *   Suite header for color_cie_lab.hpp - the C++ ergonomic layer over the CIE
-* shared kernel (color_lab.h).  The header wraps TWO models: cie_xyz, the
-* device-independent tristimulus hub, and cie_lab, the perceptual L*a*b*
+* shared kernel (color_lab.h).  The header wraps TWO models: DCieXyz, the
+* device-independent tristimulus hub, and DCieLab, the perceptual L*a*b*
 * space that converts through it.  Both derive from their kernel PODs without
 * adding state.  The four blocks below each cover both types, because the two
 * wrappers present the identical a/b/c/d surface.
@@ -17,20 +17,33 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  DECLARATIONS
+    ------------
+    1.  Construction & type identity (color_cie_lab_tests_construction.cpp)
+    2.  Comparison (color_cie_lab_tests_comparison.cpp)
+    3.  Validation (color_cie_lab_tests_validation.cpp)
+    4.  Clamping (color_cie_lab_tests_clamping.cpp)
+2.  THE SPEC PROVIDER
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_COLOR_CIE_LAB_TESTS_
 #define DJINTERP_TESTS_COLOR_CIE_LAB_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <limits>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_convertible, std::is_base_of
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/color/color_cie_lab.hpp"                    // the header under test
+#include "../../../../../inc/djinterp/cpp/util/color/color_cie_lab.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
 #endif
 
 
@@ -54,7 +67,8 @@ namespace dt = ::djinterp::test;
 // color_cie_lab_check
 //   helper: reports a failed check with its expression and source location.
 inline
-bool color_cie_lab_check(
+bool
+color_cie_lab_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -63,7 +77,10 @@ bool color_cie_lab_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -73,20 +90,23 @@ bool color_cie_lab_check(
 //   macro: evaluate once, report on failure, early-return false.  Variadic so
 // a top-level comma inside a trait expression passes through whole.
 #define D_CE_CHECK(...)                                                       \
-    do {                                                                      \
+    do                                                                        \
+    {                                                                         \
         if (!::djinterp::testing::color_cie_lab_check(                        \
                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))             \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
-    } while (0)
+    }                                                                         \
+    while (0)
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
 // ce_nan
 //   helper: a quiet NaN of the channel scalar type.
 inline
-channel_t ce_nan()
+channel_t
+ce_nan()
 {
     return std::numeric_limits<channel_t>::quiet_NaN();
 }
@@ -94,7 +114,8 @@ channel_t ce_nan()
 // ce_inf
 //   helper: positive infinity of the channel scalar type.
 inline
-channel_t ce_inf()
+channel_t
+ce_inf()
 {
     return std::numeric_limits<channel_t>::infinity();
 }
@@ -102,7 +123,8 @@ channel_t ce_inf()
 // ce_near
 //   helper: absolute-tolerance comparison of two channel values.
 inline
-bool ce_near(
+bool
+ce_near(
     channel_t _a,
     channel_t _b,
     channel_t _eps = channel_t(1e-4)
@@ -114,11 +136,12 @@ bool ce_near(
 }
 
 // ce_xyz_same
-//   helper: exact channel-wise comparison of a cie_xyz against three raw
+//   helper: exact channel-wise comparison of a DCieXyz against three raw
 // values, used where operator== is itself under test.
 inline
-bool ce_xyz_same(
-    const cie_xyz& _col,
+bool
+ce_xyz_same(
+    const DCieXyz& _col,
     channel_t      _x,
     channel_t      _y,
     channel_t      _z
@@ -130,11 +153,12 @@ bool ce_xyz_same(
 }
 
 // ce_lab_same
-//   helper: exact channel-wise comparison of a cie_lab against three raw
+//   helper: exact channel-wise comparison of a DCieLab against three raw
 // values, used where operator== is itself under test.
 inline
-bool ce_lab_same(
-    const cie_lab& _col,
+bool
+ce_lab_same(
+    const DCieLab& _col,
     channel_t      _l,
     channel_t      _a,
     channel_t      _b
@@ -147,68 +171,179 @@ bool ce_lab_same(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// - declarations - visible in BOTH modes ------------------------------------
 
-// I.   CONSTRUCTION & TYPE IDENTITY   (color_cie_lab_tests_construction.cpp)
-bool tests_color_cie_xyz_default_is_zeroed();
-bool tests_color_cie_xyz_parameterized_stores_channels_verbatim();
-bool tests_color_cie_xyz_converting_constructor_wraps_pod();
-bool tests_color_cie_xyz_adds_no_state_to_the_pod();
-bool tests_color_cie_xyz_construction_is_constexpr();
-bool tests_color_cie_xyz_model_type_identity();
-bool tests_color_cie_lab_default_is_zeroed();
-bool tests_color_cie_lab_parameterized_stores_channels_verbatim();
-bool tests_color_cie_lab_converting_constructor_wraps_pod();
-bool tests_color_cie_lab_adds_no_state_to_the_pod();
-bool tests_color_cie_lab_construction_is_constexpr();
-bool tests_color_cie_lab_model_type_identity();
-bool tests_color_cie_models_are_distinct_types();
+//==============================================================================
+// 1.  DECLARATIONS
+//==============================================================================
+// visible in both modes.
 
-// II.  COMPARISON                     (color_cie_lab_tests_comparison.cpp)
-bool tests_color_cie_xyz_equality_is_reflexive();
-bool tests_color_cie_xyz_equality_detects_each_channel();
-bool tests_color_cie_xyz_equality_signed_zero_and_nan();
-bool tests_color_cie_xyz_equality_is_constexpr();
-bool tests_color_cie_lab_equality_is_reflexive();
-bool tests_color_cie_lab_equality_detects_each_channel();
-bool tests_color_cie_lab_equality_is_exact_not_approximate();
-bool tests_color_cie_lab_equality_signed_zero_and_nan();
-bool tests_color_cie_lab_equality_is_constexpr();
-bool tests_color_cie_lab_inequality_is_the_negation_of_equality();
+// 1.1    Construction & type identity (color_cie_lab_tests_construction.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_cie_xyz_default_is_zeroed();
 
-// III. VALIDATION                     (color_cie_lab_tests_validation.cpp)
-bool tests_color_cie_xyz_is_valid_accepts_non_negative();
-bool tests_color_cie_xyz_is_valid_zero_is_valid();
-bool tests_color_cie_xyz_is_valid_has_no_upper_bound();
-bool tests_color_cie_xyz_is_valid_rejects_negative_per_channel();
-bool tests_color_cie_xyz_is_valid_rejects_nan();
-bool tests_color_cie_xyz_is_valid_agrees_with_kernel();
-bool tests_color_cie_lab_is_valid_accepts_lightness_range();
-bool tests_color_cie_lab_is_valid_lightness_bounds_are_inclusive();
-bool tests_color_cie_lab_is_valid_rejects_out_of_range_lightness();
-bool tests_color_cie_lab_is_valid_ignores_the_chroma_axes();
-bool tests_color_cie_lab_is_valid_rejects_nan_lightness_only();
-bool tests_color_cie_lab_is_valid_is_constexpr();
-bool tests_color_cie_lab_is_valid_agrees_with_kernel();
+bool
+tests_color_cie_xyz_parameterized_stores_channels_verbatim();
 
-// IV.  CLAMPING                       (color_cie_lab_tests_clamping.cpp)
-bool tests_color_cie_xyz_clamp_lifts_negative_to_zero();
-bool tests_color_cie_xyz_clamp_preserves_non_negative();
-bool tests_color_cie_xyz_clamp_has_no_upper_bound();
-bool tests_color_cie_xyz_clamp_is_idempotent();
-bool tests_color_cie_xyz_clamp_result_is_valid();
-bool tests_color_cie_xyz_clamp_is_constexpr();
-bool tests_color_cie_xyz_clamp_agrees_with_kernel();
-bool tests_color_cie_lab_clamp_constrains_lightness();
-bool tests_color_cie_lab_clamp_constrains_the_chroma_axes();
-bool tests_color_cie_lab_clamp_is_stricter_than_is_valid();
-bool tests_color_cie_lab_clamp_is_idempotent();
-bool tests_color_cie_lab_clamp_result_is_valid();
-bool tests_color_cie_lab_clamp_non_finite();
-bool tests_color_cie_lab_clamp_is_constexpr();
-bool tests_color_cie_lab_clamp_agrees_with_kernel();
+bool
+tests_color_cie_xyz_converting_constructor_wraps_pod();
 
-// - the spec provider - spec mode only --------------------------------------
+bool
+tests_color_cie_xyz_adds_no_state_to_the_pod();
+
+bool
+tests_color_cie_xyz_construction_is_constexpr();
+
+bool
+tests_color_cie_xyz_model_type_identity();
+
+bool
+tests_color_cie_lab_default_is_zeroed();
+
+bool
+tests_color_cie_lab_parameterized_stores_channels_verbatim();
+
+bool
+tests_color_cie_lab_converting_constructor_wraps_pod();
+
+bool
+tests_color_cie_lab_adds_no_state_to_the_pod();
+
+bool
+tests_color_cie_lab_construction_is_constexpr();
+
+bool
+tests_color_cie_lab_model_type_identity();
+
+bool
+tests_color_cie_models_are_distinct_types();
+
+// 1.2    Comparison (color_cie_lab_tests_comparison.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_cie_xyz_equality_is_reflexive();
+
+bool
+tests_color_cie_xyz_equality_detects_each_channel();
+
+bool
+tests_color_cie_xyz_equality_signed_zero_and_nan();
+
+bool
+tests_color_cie_xyz_equality_is_constexpr();
+
+bool
+tests_color_cie_lab_equality_is_reflexive();
+
+bool
+tests_color_cie_lab_equality_detects_each_channel();
+
+bool
+tests_color_cie_lab_equality_is_exact_not_approximate();
+
+bool
+tests_color_cie_lab_equality_signed_zero_and_nan();
+
+bool
+tests_color_cie_lab_equality_is_constexpr();
+
+bool
+tests_color_cie_lab_inequality_is_the_negation_of_equality();
+
+// 1.3    Validation (color_cie_lab_tests_validation.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_cie_xyz_is_valid_accepts_non_negative();
+
+bool
+tests_color_cie_xyz_is_valid_zero_is_valid();
+
+bool
+tests_color_cie_xyz_is_valid_has_no_upper_bound();
+
+bool
+tests_color_cie_xyz_is_valid_rejects_negative_per_channel();
+
+bool
+tests_color_cie_xyz_is_valid_rejects_nan();
+
+bool
+tests_color_cie_xyz_is_valid_agrees_with_kernel();
+
+bool
+tests_color_cie_lab_is_valid_accepts_lightness_range();
+
+bool
+tests_color_cie_lab_is_valid_lightness_bounds_are_inclusive();
+
+bool
+tests_color_cie_lab_is_valid_rejects_out_of_range_lightness();
+
+bool
+tests_color_cie_lab_is_valid_ignores_the_chroma_axes();
+
+bool
+tests_color_cie_lab_is_valid_rejects_nan_lightness_only();
+
+bool
+tests_color_cie_lab_is_valid_is_constexpr();
+
+bool
+tests_color_cie_lab_is_valid_agrees_with_kernel();
+
+// 1.4    Clamping (color_cie_lab_tests_clamping.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_cie_xyz_clamp_lifts_negative_to_zero();
+
+bool
+tests_color_cie_xyz_clamp_preserves_non_negative();
+
+bool
+tests_color_cie_xyz_clamp_has_no_upper_bound();
+
+bool
+tests_color_cie_xyz_clamp_is_idempotent();
+
+bool
+tests_color_cie_xyz_clamp_result_is_valid();
+
+bool
+tests_color_cie_xyz_clamp_is_constexpr();
+
+bool
+tests_color_cie_xyz_clamp_agrees_with_kernel();
+
+bool
+tests_color_cie_lab_clamp_constrains_lightness();
+
+bool
+tests_color_cie_lab_clamp_constrains_the_chroma_axes();
+
+bool
+tests_color_cie_lab_clamp_is_stricter_than_is_valid();
+
+bool
+tests_color_cie_lab_clamp_is_idempotent();
+
+bool
+tests_color_cie_lab_clamp_result_is_valid();
+
+bool
+tests_color_cie_lab_clamp_non_finite();
+
+bool
+tests_color_cie_lab_clamp_is_constexpr();
+
+bool
+tests_color_cie_lab_clamp_agrees_with_kernel();
+
+
+//==============================================================================
+// 2.  THE SPEC PROVIDER
+//==============================================================================
+// spec mode only.
+
 #ifdef DTEST_SPEC_MODE
 
 // color_cie_lab_spec
@@ -219,9 +354,9 @@ dt::DModuleSpec color_cie_lab_spec()
 {
     return dt::DModuleSpec{
         "color_cie_lab",
-        "The C++ ergonomic layer for the two CIE models. cie_xyz is the "
+        "The C++ ergonomic layer for the two CIE models. DCieXyz is the "
         "device-independent tristimulus hub, valid on the non-negative "
-        "orthant with no upper bound; cie_lab is the perceptual L*a*b* space, "
+        "orthant with no upper bound; DCieLab is the perceptual L*a*b* space, "
         "whose is_valid constrains ONLY the L* axis to [0, 100] while clamp "
         "additionally bounds a* and b* to [-128, 127].  Both wrappers derive "
         "from their kernel PODs without adding state, and each block below "
@@ -234,54 +369,54 @@ dt::DModuleSpec color_cie_lab_spec()
                 "conversion graph as distinct participants.",
                 {
                     { "tests_color_cie_xyz_default_is_zeroed",
-                      "the cie_xyz default constructor zeroes all three "
+                      "the DCieXyz default constructor zeroes all three "
                       "tristimulus values",
                       &tests_color_cie_xyz_default_is_zeroed },
                     { "tests_color_cie_xyz_parameterized_stores_channels_verbatim",
-                      "the cie_xyz channel constructor stores its arguments "
+                      "the DCieXyz channel constructor stores its arguments "
                       "unchanged, imposing no range policy",
                       &tests_color_cie_xyz_parameterized_stores_channels_verbatim },
                     { "tests_color_cie_xyz_converting_constructor_wraps_pod",
                       "a kernel-produced dj_color_xyz implicitly wraps into a "
-                      "cie_xyz with identical channels",
+                      "DCieXyz with identical channels",
                       &tests_color_cie_xyz_converting_constructor_wraps_pod },
                     { "tests_color_cie_xyz_adds_no_state_to_the_pod",
-                      "cie_xyz derives publicly from dj_color_xyz and adds no "
+                      "DCieXyz derives publicly from dj_color_xyz and adds no "
                       "members",
                       &tests_color_cie_xyz_adds_no_state_to_the_pod },
                     { "tests_color_cie_xyz_construction_is_constexpr",
-                      "every cie_xyz constructor is usable in a constant "
+                      "every DCieXyz constructor is usable in a constant "
                       "expression",
                       &tests_color_cie_xyz_construction_is_constexpr },
                     { "tests_color_cie_xyz_model_type_identity",
-                      "cie_xyz carries cie_xyz_tag and channel_t, and is "
+                      "DCieXyz carries cie_xyz_tag and channel_t, and is "
                       "accepted by is_color_model",
                       &tests_color_cie_xyz_model_type_identity },
                     { "tests_color_cie_lab_default_is_zeroed",
-                      "the cie_lab default constructor zeroes L*, a* and b*",
+                      "the DCieLab default constructor zeroes L*, a* and b*",
                       &tests_color_cie_lab_default_is_zeroed },
                     { "tests_color_cie_lab_parameterized_stores_channels_verbatim",
-                      "the cie_lab channel constructor stores its arguments "
+                      "the DCieLab channel constructor stores its arguments "
                       "unchanged, including far out-of-gamut chroma",
                       &tests_color_cie_lab_parameterized_stores_channels_verbatim },
                     { "tests_color_cie_lab_converting_constructor_wraps_pod",
                       "a kernel-produced dj_color_lab implicitly wraps into a "
-                      "cie_lab with identical channels",
+                      "DCieLab with identical channels",
                       &tests_color_cie_lab_converting_constructor_wraps_pod },
                     { "tests_color_cie_lab_adds_no_state_to_the_pod",
-                      "cie_lab derives publicly from dj_color_lab and adds no "
+                      "DCieLab derives publicly from dj_color_lab and adds no "
                       "members",
                       &tests_color_cie_lab_adds_no_state_to_the_pod },
                     { "tests_color_cie_lab_construction_is_constexpr",
-                      "every cie_lab constructor is usable in a constant "
+                      "every DCieLab constructor is usable in a constant "
                       "expression",
                       &tests_color_cie_lab_construction_is_constexpr },
                     { "tests_color_cie_lab_model_type_identity",
-                      "cie_lab carries cie_lab_tag and channel_t, and is "
+                      "DCieLab carries cie_lab_tag and channel_t, and is "
                       "accepted by is_color_model",
                       &tests_color_cie_lab_model_type_identity },
                     { "tests_color_cie_models_are_distinct_types",
-                      "cie_xyz and cie_lab are unrelated types with different "
+                      "DCieXyz and DCieLab are unrelated types with different "
                       "tags, so neither converts silently to the other",
                       &tests_color_cie_models_are_distinct_types },
                 }
@@ -293,25 +428,25 @@ dt::DModuleSpec color_cie_lab_spec()
                 "constant-expression use, and the C++20 rewritten operator!=.",
                 {
                     { "tests_color_cie_xyz_equality_is_reflexive",
-                      "a cie_xyz equals itself and equals a separately built "
+                      "a DCieXyz equals itself and equals a separately built "
                       "copy",
                       &tests_color_cie_xyz_equality_is_reflexive },
                     { "tests_color_cie_xyz_equality_detects_each_channel",
-                      "changing X, Y or Z alone breaks cie_xyz equality",
+                      "changing X, Y or Z alone breaks DCieXyz equality",
                       &tests_color_cie_xyz_equality_detects_each_channel },
                     { "tests_color_cie_xyz_equality_signed_zero_and_nan",
                       "negative zero equals positive zero, and a NaN channel "
-                      "makes a cie_xyz unequal to itself",
+                      "makes a DCieXyz unequal to itself",
                       &tests_color_cie_xyz_equality_signed_zero_and_nan },
                     { "tests_color_cie_xyz_equality_is_constexpr",
-                      "cie_xyz operator== is usable in a constant expression",
+                      "DCieXyz operator== is usable in a constant expression",
                       &tests_color_cie_xyz_equality_is_constexpr },
                     { "tests_color_cie_lab_equality_is_reflexive",
-                      "a cie_lab equals itself and equals a separately built "
+                      "a DCieLab equals itself and equals a separately built "
                       "copy",
                       &tests_color_cie_lab_equality_is_reflexive },
                     { "tests_color_cie_lab_equality_detects_each_channel",
-                      "changing L*, a* or b* alone breaks cie_lab equality",
+                      "changing L*, a* or b* alone breaks DCieLab equality",
                       &tests_color_cie_lab_equality_detects_each_channel },
                     { "tests_color_cie_lab_equality_is_exact_not_approximate",
                       "a one-ulp channel difference compares unequal - there "
@@ -319,10 +454,10 @@ dt::DModuleSpec color_cie_lab_spec()
                       &tests_color_cie_lab_equality_is_exact_not_approximate },
                     { "tests_color_cie_lab_equality_signed_zero_and_nan",
                       "negative zero equals positive zero, and a NaN channel "
-                      "makes a cie_lab unequal to itself",
+                      "makes a DCieLab unequal to itself",
                       &tests_color_cie_lab_equality_signed_zero_and_nan },
                     { "tests_color_cie_lab_equality_is_constexpr",
-                      "cie_lab operator== is usable in a constant expression",
+                      "DCieLab operator== is usable in a constant expression",
                       &tests_color_cie_lab_equality_is_constexpr },
                     { "tests_color_cie_lab_inequality_is_the_negation_of_equality",
                       "operator!= agrees with the negation of operator== "
@@ -332,9 +467,9 @@ dt::DModuleSpec color_cie_lab_spec()
             },
             dt::DBlockSpec{
                 "validation",
-                "The two very different is_valid predicates: cie_xyz admits "
+                "The two very different is_valid predicates: DCieXyz admits "
                 "the whole non-negative orthant with no ceiling, while "
-                "cie_lab constrains only L* and ignores the chroma axes "
+                "DCieLab constrains only L* and ignores the chroma axes "
                 "entirely.",
                 {
                     { "tests_color_cie_xyz_is_valid_accepts_non_negative",
@@ -378,7 +513,7 @@ dt::DModuleSpec color_cie_lab_spec()
                       "following directly from the predicate's scope",
                       &tests_color_cie_lab_is_valid_rejects_nan_lightness_only },
                     { "tests_color_cie_lab_is_valid_is_constexpr",
-                      "cie_lab is_valid is usable in a constant expression",
+                      "DCieLab is_valid is usable in a constant expression",
                       &tests_color_cie_lab_is_valid_is_constexpr },
                     { "tests_color_cie_lab_is_valid_agrees_with_kernel",
                       "the wrapper's verdict matches d_color_lab_is_valid on "
@@ -388,8 +523,8 @@ dt::DModuleSpec color_cie_lab_spec()
             },
             dt::DBlockSpec{
                 "clamping",
-                "The two clamps: cie_xyz projects onto the non-negative "
-                "orthant with no ceiling, while cie_lab bounds L* to "
+                "The two clamps: DCieXyz projects onto the non-negative "
+                "orthant with no ceiling, while DCieLab bounds L* to "
                 "[0, 100] AND the chroma axes to [-128, 127] - strictly more "
                 "than its own is_valid inspects.",
                 {
@@ -411,7 +546,7 @@ dt::DModuleSpec color_cie_lab_spec()
                       "is_valid",
                       &tests_color_cie_xyz_clamp_result_is_valid },
                     { "tests_color_cie_xyz_clamp_is_constexpr",
-                      "cie_xyz clamp is usable in a constant expression",
+                      "DCieXyz clamp is usable in a constant expression",
                       &tests_color_cie_xyz_clamp_is_constexpr },
                     { "tests_color_cie_xyz_clamp_agrees_with_kernel",
                       "the wrapper's result matches d_color_xyz_clamp on the "
@@ -430,7 +565,7 @@ dt::DModuleSpec color_cie_lab_spec()
                       "inspects",
                       &tests_color_cie_lab_clamp_is_stricter_than_is_valid },
                     { "tests_color_cie_lab_clamp_is_idempotent",
-                      "clamping an already-clamped cie_lab changes nothing",
+                      "clamping an already-clamped DCieLab changes nothing",
                       &tests_color_cie_lab_clamp_is_idempotent },
                     { "tests_color_cie_lab_clamp_result_is_valid",
                       "for any non-NaN input the clamped result satisfies "
@@ -441,7 +576,7 @@ dt::DModuleSpec color_cie_lab_spec()
                       "through unchanged",
                       &tests_color_cie_lab_clamp_non_finite },
                     { "tests_color_cie_lab_clamp_is_constexpr",
-                      "cie_lab clamp is usable in a constant expression",
+                      "DCieLab clamp is usable in a constant expression",
                       &tests_color_cie_lab_clamp_is_constexpr },
                     { "tests_color_cie_lab_clamp_agrees_with_kernel",
                       "the wrapper's result matches d_color_lab_clamp on the "

@@ -16,20 +16,33 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  DECLARATIONS
+    ------------
+    1.  Channel scalar (color_common_tests_channel.cpp)
+    2.  Scalar helpers (color_common_tests_scalar.cpp)
+    3.  Model-tag hierarchy (color_common_tests_tags.cpp)
+    4.  Detection trait (color_common_tests_detection.cpp)
+2.  THE SPEC PROVIDER
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_COLOR_COMMON_TESTS_
 #define DJINTERP_TESTS_COLOR_COMMON_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <limits>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_floating_point, std::is_arithmetic
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/color/color_common.hpp"                     // the header under test
+#include "../../../../../inc/djinterp/cpp/util/color/color_common.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
 #endif
 
 
@@ -56,7 +69,8 @@ namespace dt = ::djinterp::test;
 //   helper: reports a failed check with its expression and source location.
 // Self-contained (printf only), so it stays outside the fixture guard.
 inline
-bool color_common_check(
+bool
+color_common_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -65,7 +79,10 @@ bool color_common_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -75,20 +92,23 @@ bool color_common_check(
 //   macro: evaluate once, report on failure, early-return false.  Variadic so
 // a top-level comma inside a trait expression passes through whole.
 #define D_CC_CHECK(...)                                                       \
-    do {                                                                      \
+    do                                                                        \
+    {                                                                         \
         if (!::djinterp::testing::color_common_check(                         \
                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))             \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
-    } while (0)
+    }                                                                         \
+    while (0)
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
 // cc_nan
 //   helper: a quiet NaN of the channel scalar type.
 inline
-channel_t cc_nan()
+channel_t
+cc_nan()
 {
     return std::numeric_limits<channel_t>::quiet_NaN();
 }
@@ -96,7 +116,8 @@ channel_t cc_nan()
 // cc_inf
 //   helper: positive infinity of the channel scalar type.
 inline
-channel_t cc_inf()
+channel_t
+cc_inf()
 {
     return std::numeric_limits<channel_t>::infinity();
 }
@@ -147,54 +168,137 @@ struct cc_tag_member
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// - declarations - visible in BOTH modes ------------------------------------
 
-// I.   CHANNEL SCALAR          (color_common_tests_channel.cpp)
-bool tests_color_common_channel_is_floating_point();
-bool tests_color_common_channel_is_the_kernels_float();
-bool tests_color_common_channel_arithmetic_round_trips();
-bool tests_color_common_channel_holds_out_of_gamut_values();
+//==============================================================================
+// 1.  DECLARATIONS
+//==============================================================================
+// visible in both modes.
 
-// II.  SCALAR HELPERS          (color_common_tests_scalar.cpp)
-bool tests_color_common_clamp_channel_below_range();
-bool tests_color_common_clamp_channel_above_range();
-bool tests_color_common_clamp_channel_within_range();
-bool tests_color_common_clamp_channel_boundaries_inclusive();
-bool tests_color_common_clamp_channel_degenerate_range();
-bool tests_color_common_clamp_channel_inverted_range();
-bool tests_color_common_clamp_channel_non_finite();
-bool tests_color_common_clamp_channel_generic_over_int();
-bool tests_color_common_clamp_channel_is_constexpr();
-bool tests_color_common_approx_equal_identical();
-bool tests_color_common_approx_equal_within_tolerance();
-bool tests_color_common_approx_equal_tolerance_is_inclusive();
-bool tests_color_common_approx_equal_beyond_tolerance();
-bool tests_color_common_approx_equal_is_symmetric();
-bool tests_color_common_approx_equal_zero_tolerance();
-bool tests_color_common_approx_equal_negative_operands();
-bool tests_color_common_approx_equal_nan_is_never_equal();
-bool tests_color_common_approx_equal_is_constexpr();
+// 1.1    Channel scalar (color_common_tests_channel.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_common_channel_is_floating_point();
 
-// III. MODEL-TAG HIERARCHY     (color_common_tests_tags.cpp)
-bool tests_color_common_tags_derive_from_base();
-bool tests_color_common_tags_are_distinct_types();
-bool tests_color_common_tags_are_empty_and_default_constructible();
-bool tests_color_common_tag_base_is_not_a_model_tag_itself();
+bool
+tests_color_common_channel_is_the_kernels_float();
 
-// IV.  DETECTION TRAIT         (color_common_tests_detection.cpp)
-bool tests_color_common_is_color_model_accepts_tagged();
-bool tests_color_common_is_color_model_rejects_untagged();
-bool tests_color_common_is_color_model_rejects_scalars_and_void();
-bool tests_color_common_is_color_model_strips_cv_and_reference();
-bool tests_color_common_is_color_model_is_structural_not_semantic();
-bool tests_color_common_is_color_model_respects_access_control();
-bool tests_color_common_is_color_model_ignores_data_members();
-bool tests_color_common_is_color_model_trait_shape();
-bool tests_color_common_is_color_model_v_matches_trait();
-bool tests_color_common_has_model_tag_helper_direct();
-bool tests_color_common_detail_void_maps_to_void();
+bool
+tests_color_common_channel_arithmetic_round_trips();
 
-// - the spec provider - spec mode only --------------------------------------
+bool
+tests_color_common_channel_holds_out_of_gamut_values();
+
+// 1.2    Scalar helpers (color_common_tests_scalar.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_common_clamp_channel_below_range();
+
+bool
+tests_color_common_clamp_channel_above_range();
+
+bool
+tests_color_common_clamp_channel_within_range();
+
+bool
+tests_color_common_clamp_channel_boundaries_inclusive();
+
+bool
+tests_color_common_clamp_channel_degenerate_range();
+
+bool
+tests_color_common_clamp_channel_inverted_range();
+
+bool
+tests_color_common_clamp_channel_non_finite();
+
+bool
+tests_color_common_clamp_channel_generic_over_int();
+
+bool
+tests_color_common_clamp_channel_is_constexpr();
+
+bool
+tests_color_common_approx_equal_identical();
+
+bool
+tests_color_common_approx_equal_within_tolerance();
+
+bool
+tests_color_common_approx_equal_tolerance_is_inclusive();
+
+bool
+tests_color_common_approx_equal_beyond_tolerance();
+
+bool
+tests_color_common_approx_equal_is_symmetric();
+
+bool
+tests_color_common_approx_equal_zero_tolerance();
+
+bool
+tests_color_common_approx_equal_negative_operands();
+
+bool
+tests_color_common_approx_equal_nan_is_never_equal();
+
+bool
+tests_color_common_approx_equal_is_constexpr();
+
+// 1.3    Model-tag hierarchy (color_common_tests_tags.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_common_tags_derive_from_base();
+
+bool
+tests_color_common_tags_are_distinct_types();
+
+bool
+tests_color_common_tags_are_empty_and_default_constructible();
+
+bool
+tests_color_common_tag_base_is_not_a_model_tag_itself();
+
+// 1.4    Detection trait (color_common_tests_detection.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_common_is_color_model_accepts_tagged();
+
+bool
+tests_color_common_is_color_model_rejects_untagged();
+
+bool
+tests_color_common_is_color_model_rejects_scalars_and_void();
+
+bool
+tests_color_common_is_color_model_strips_cv_and_reference();
+
+bool
+tests_color_common_is_color_model_is_structural_not_semantic();
+
+bool
+tests_color_common_is_color_model_respects_access_control();
+
+bool
+tests_color_common_is_color_model_ignores_data_members();
+
+bool
+tests_color_common_is_color_model_trait_shape();
+
+bool
+tests_color_common_is_color_model_v_matches_trait();
+
+bool
+tests_color_common_has_model_tag_helper_direct();
+
+bool
+tests_color_common_detail_void_maps_to_void();
+
+
+//==============================================================================
+// 2.  THE SPEC PROVIDER
+//==============================================================================
+// spec mode only.
+
 #ifdef DTEST_SPEC_MODE
 
 // color_common_spec

@@ -2,7 +2,7 @@
 * djinterp [cpp][utility]                                    color_hsv_tests.hpp
 *
 *   Suite header for color_hsv.hpp - the C++ ergonomic layer over the HSV
-* shared kernel: `hsv` derives from dj_color_hsv without adding state and
+* shared kernel: `DHsv` derives from dj_color_hsv without adding state and
 * forwards construction, comparison, validation and canonicalizing clamp to
 * the C kernel.
 *
@@ -15,20 +15,33 @@
 *                                                            revised: 2026.09.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  DECLARATIONS
+    ------------
+    1.  Construction & type identity (color_hsv_tests_construction.cpp)
+    2.  Comparison (color_hsv_tests_comparison.cpp)
+    3.  Validation (color_hsv_tests_validation.cpp)
+    4.  Clamping (color_hsv_tests_clamping.cpp)
+2.  THE SPEC PROVIDER
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_COLOR_HSV_TESTS_
 #define DJINTERP_TESTS_COLOR_HSV_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <limits>
-#include <type_traits>
+#include <cstdio>       // std::printf
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_convertible, std::is_base_of
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/color/color_hsv.hpp"                        // the header under test
+#include "../../../../../inc/djinterp/cpp/util/color/color_hsv.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
 #endif
 
 
@@ -52,7 +65,8 @@ namespace dt = ::djinterp::test;
 // color_hsv_check
 //   helper: reports a failed check with its expression and source location.
 inline
-bool color_hsv_check(
+bool
+color_hsv_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -61,7 +75,10 @@ bool color_hsv_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -71,20 +88,23 @@ bool color_hsv_check(
 //   macro: evaluate once, report on failure, early-return false.  Variadic so
 // a top-level comma inside a trait expression passes through whole.
 #define D_CV_CHECK(...)                                                       \
-    do {                                                                     \
+    do                                                                       \
+    {                                                                        \
         if (!::djinterp::testing::color_hsv_check(                            \
                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))             \
         {                                                                    \
             return false;                                                     \
         }                                                                    \
-    } while (0)
+    }                                                                        \
+    while (0)
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
 // cv_nan
 //   helper: a quiet NaN of the channel scalar type.
 inline
-channel_t cv_nan()
+channel_t
+cv_nan()
 {
     return std::numeric_limits<channel_t>::quiet_NaN();
 }
@@ -92,7 +112,8 @@ channel_t cv_nan()
 // cv_inf
 //   helper: positive infinity of the channel scalar type.
 inline
-channel_t cv_inf()
+channel_t
+cv_inf()
 {
     return std::numeric_limits<channel_t>::infinity();
 }
@@ -100,7 +121,8 @@ channel_t cv_inf()
 // cv_near
 //   helper: absolute-tolerance comparison of two channel values.
 inline
-bool cv_near(
+bool
+cv_near(
     channel_t _a,
     channel_t _b,
     channel_t _eps = channel_t(1e-4)
@@ -115,8 +137,9 @@ bool cv_near(
 //   helper: exact channel-wise comparison against three raw values, used
 // where operator== is itself under test and must not be the oracle.
 inline
-bool cv_same(
-    const hsv& _col,
+bool
+cv_same(
+    const DHsv& _col,
     channel_t  _h,
     channel_t  _s,
     channel_t  _v
@@ -129,52 +152,131 @@ bool cv_same(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// - declarations - visible in BOTH modes ------------------------------------
 
-// I.   CONSTRUCTION & TYPE IDENTITY   (color_hsv_tests_construction.cpp)
-bool tests_color_hsv_default_is_zeroed();
-bool tests_color_hsv_parameterized_stores_channels_verbatim();
-bool tests_color_hsv_converting_constructor_wraps_pod();
-bool tests_color_hsv_slices_back_to_pod();
-bool tests_color_hsv_adds_no_state_to_the_pod();
-bool tests_color_hsv_copy_and_assignment();
-bool tests_color_hsv_construction_is_constexpr();
-bool tests_color_hsv_model_type_identity();
+//==============================================================================
+// 1.  DECLARATIONS
+//==============================================================================
+// visible in both modes.
 
-// II.  COMPARISON                     (color_hsv_tests_comparison.cpp)
-bool tests_color_hsv_equality_is_reflexive();
-bool tests_color_hsv_equality_detects_each_channel();
-bool tests_color_hsv_equality_is_symmetric();
-bool tests_color_hsv_equality_is_exact_not_approximate();
-bool tests_color_hsv_equality_signed_zero_and_nan();
-bool tests_color_hsv_equality_does_not_canonicalize_hue();
-bool tests_color_hsv_equality_is_constexpr();
-bool tests_color_hsv_inequality_is_the_negation_of_equality();
+// 1.1    Construction & type identity (color_hsv_tests_construction.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_hsv_default_is_zeroed();
 
-// III. VALIDATION                     (color_hsv_tests_validation.cpp)
-bool tests_color_hsv_is_valid_accepts_canonical_ranges();
-bool tests_color_hsv_is_valid_hue_lower_bound_is_inclusive();
-bool tests_color_hsv_is_valid_hue_upper_bound_is_exclusive();
-bool tests_color_hsv_is_valid_rejects_negative_hue();
-bool tests_color_hsv_is_valid_unit_bounds_are_inclusive();
-bool tests_color_hsv_is_valid_rejects_out_of_unit_range();
-bool tests_color_hsv_is_valid_rejects_non_finite();
-bool tests_color_hsv_is_valid_is_constexpr();
-bool tests_color_hsv_is_valid_agrees_with_kernel();
+bool
+tests_color_hsv_parameterized_stores_channels_verbatim();
 
-// IV.  CLAMPING                       (color_hsv_tests_clamping.cpp)
-bool tests_color_hsv_clamp_wraps_hue_above_range();
-bool tests_color_hsv_clamp_wraps_negative_hue();
-bool tests_color_hsv_clamp_preserves_canonical_hue();
-bool tests_color_hsv_clamp_constrains_unit_channels();
-bool tests_color_hsv_clamp_is_per_channel();
-bool tests_color_hsv_clamp_is_idempotent();
-bool tests_color_hsv_clamp_result_is_valid();
-bool tests_color_hsv_clamp_non_finite_unit_channels();
-bool tests_color_hsv_clamp_is_constexpr();
-bool tests_color_hsv_clamp_agrees_with_kernel();
+bool
+tests_color_hsv_converting_constructor_wraps_pod();
 
-// - the spec provider - spec mode only --------------------------------------
+bool
+tests_color_hsv_slices_back_to_pod();
+
+bool
+tests_color_hsv_adds_no_state_to_the_pod();
+
+bool
+tests_color_hsv_copy_and_assignment();
+
+bool
+tests_color_hsv_construction_is_constexpr();
+
+bool
+tests_color_hsv_model_type_identity();
+
+// 1.2    Comparison (color_hsv_tests_comparison.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_hsv_equality_is_reflexive();
+
+bool
+tests_color_hsv_equality_detects_each_channel();
+
+bool
+tests_color_hsv_equality_is_symmetric();
+
+bool
+tests_color_hsv_equality_is_exact_not_approximate();
+
+bool
+tests_color_hsv_equality_signed_zero_and_nan();
+
+bool
+tests_color_hsv_equality_does_not_canonicalize_hue();
+
+bool
+tests_color_hsv_equality_is_constexpr();
+
+bool
+tests_color_hsv_inequality_is_the_negation_of_equality();
+
+// 1.3    Validation (color_hsv_tests_validation.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_hsv_is_valid_accepts_canonical_ranges();
+
+bool
+tests_color_hsv_is_valid_hue_lower_bound_is_inclusive();
+
+bool
+tests_color_hsv_is_valid_hue_upper_bound_is_exclusive();
+
+bool
+tests_color_hsv_is_valid_rejects_negative_hue();
+
+bool
+tests_color_hsv_is_valid_unit_bounds_are_inclusive();
+
+bool
+tests_color_hsv_is_valid_rejects_out_of_unit_range();
+
+bool
+tests_color_hsv_is_valid_rejects_non_finite();
+
+bool
+tests_color_hsv_is_valid_is_constexpr();
+
+bool
+tests_color_hsv_is_valid_agrees_with_kernel();
+
+// 1.4    Clamping (color_hsv_tests_clamping.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_hsv_clamp_wraps_hue_above_range();
+
+bool
+tests_color_hsv_clamp_wraps_negative_hue();
+
+bool
+tests_color_hsv_clamp_preserves_canonical_hue();
+
+bool
+tests_color_hsv_clamp_constrains_unit_channels();
+
+bool
+tests_color_hsv_clamp_is_per_channel();
+
+bool
+tests_color_hsv_clamp_is_idempotent();
+
+bool
+tests_color_hsv_clamp_result_is_valid();
+
+bool
+tests_color_hsv_clamp_non_finite_unit_channels();
+
+bool
+tests_color_hsv_clamp_is_constexpr();
+
+bool
+tests_color_hsv_clamp_agrees_with_kernel();
+
+
+//==============================================================================
+// 2.  THE SPEC PROVIDER
+//==============================================================================
+// spec mode only.
+
 #ifdef DTEST_SPEC_MODE
 
 // color_hsv_spec
@@ -185,7 +287,7 @@ dt::DModuleSpec color_hsv_spec()
 {
     return dt::DModuleSpec{
         "color_hsv",
-        "The C++ ergonomic layer for the HSV cylindrical model. `hsv` derives "
+        "The C++ ergonomic layer for the HSV cylindrical model. `DHsv` derives "
         "from the shared-kernel POD dj_color_hsv without adding state, "
         "supplying constexpr construction, exact channel comparison, an "
         "is_valid predicate over the half-open hue interval [0, 360) with "
@@ -195,11 +297,12 @@ dt::DModuleSpec color_hsv_spec()
             dt::DBlockSpec{
                 "construction",
                 "The three constructors, the no-added-state guarantee over "
-                "the kernel POD, and the type identity that enrols hsv in "
+                "the kernel POD, and the type identity that enrols DHsv in "
                 "the conversion graph.",
                 {
                     { "tests_color_hsv_default_is_zeroed",
-                      "the default constructor zeroes hue, saturation and value",
+                      "the default constructor zeroes hue, saturation and "
+                      "value",
                       &tests_color_hsv_default_is_zeroed },
                     { "tests_color_hsv_parameterized_stores_channels_verbatim",
                       "the channel constructor stores its arguments unchanged, "
@@ -207,14 +310,14 @@ dt::DModuleSpec color_hsv_spec()
                       &tests_color_hsv_parameterized_stores_channels_verbatim },
                     { "tests_color_hsv_converting_constructor_wraps_pod",
                       "a kernel-produced dj_color_hsv implicitly wraps into "
-                      "a hsv with identical channels",
+                      "a DHsv with identical channels",
                       &tests_color_hsv_converting_constructor_wraps_pod },
                     { "tests_color_hsv_slices_back_to_pod",
-                      "a hsv slices to its dj_color_hsv base, so it can be "
+                      "a DHsv slices to its dj_color_hsv base, so it can be "
                       "handed straight to a kernel routine",
                       &tests_color_hsv_slices_back_to_pod },
                     { "tests_color_hsv_adds_no_state_to_the_pod",
-                      "hsv derives publicly from dj_color_hsv and adds no "
+                      "DHsv derives publicly from dj_color_hsv and adds no "
                       "members, so the two are the same size and layout",
                       &tests_color_hsv_adds_no_state_to_the_pod },
                     { "tests_color_hsv_copy_and_assignment",
@@ -227,7 +330,7 @@ dt::DModuleSpec color_hsv_spec()
                       &tests_color_hsv_construction_is_constexpr },
                     { "tests_color_hsv_model_type_identity",
                       "model_tag is hsv_tag, value_type is channel_t, and "
-                      "is_color_model accepts hsv",
+                      "is_color_model accepts DHsv",
                       &tests_color_hsv_model_type_identity },
                 }
             },

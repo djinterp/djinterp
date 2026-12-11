@@ -26,19 +26,35 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  DECLARATIONS
+    ------------
+    1.  Kernel dispatch (color_convert_tests_dispatch.cpp)
+    2.  Identity (color_convert_tests_identity.cpp)
+    3.  The RGB hub (color_convert_tests_hub.cpp)
+    4.  The CIE shortcut (color_convert_tests_lab.cpp)
+    5.  Cross-model routing (color_convert_tests_crossmodel.cpp)
+    6.  Traits & casting (color_convert_tests_traits.cpp)
+2.  THE SPEC PROVIDER
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_COLOR_CONVERT_TESTS_
 #define DJINTERP_TESTS_COLOR_CONVERT_TESTS_ 1
 
 // std
+#include <cstddef>      // std::size_t
 #include <cstdio>       // std::printf
 #include <type_traits>  // std::is_same, std::is_base_of
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"                    // the header under test
+#include "../../../../../inc/djinterp/cpp/util/color/color_convert.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"      // DModuleSpec + run_module
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec + run_module
 #endif
 
 
@@ -62,7 +78,8 @@ namespace dt = ::djinterp::test;
 // color_convert_check
 //   helper: reports a failed check with its expression and source location.
 inline
-bool color_convert_check(
+bool
+color_convert_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -71,7 +88,10 @@ bool color_convert_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -81,13 +101,15 @@ bool color_convert_check(
 //   macro: evaluate once, report on failure, early-return false.  Variadic so
 // a top-level comma inside a trait expression passes through whole.
 #define D_CX_CHECK(...)                                                       \
-    do {                                                                      \
+    do                                                                        \
+    {                                                                         \
         if (!::djinterp::testing::color_convert_check(                        \
                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))             \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
-    } while (0)
+    }                                                                         \
+    while (0)
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
@@ -96,7 +118,8 @@ bool color_convert_check(
 // are lossy, so almost nothing here can be compared exactly; the default
 // tolerance is loose enough for a full round trip through the RGB hub.
 inline
-bool cx_near(
+bool
+cx_near(
     channel_t _a,
     channel_t _b,
     channel_t _eps = channel_t(1e-4)
@@ -110,54 +133,85 @@ bool cx_near(
 // cx_rgb_near
 //   helper: tolerance comparison of an rgb against three expected channels.
 inline
-bool cx_rgb_near(
-    const rgb& _col,
+bool
+cx_rgb_near(
+    const DRgb& _col,
     channel_t  _r,
     channel_t  _g,
     channel_t  _b,
     channel_t  _eps = channel_t(1e-4)
 )
 {
-    return ( cx_near(_col.r, _r, _eps) &&
-             cx_near(_col.g, _g, _eps) &&
-             cx_near(_col.b, _b, _eps) );
+    return ( (cx_near(_col.r,
+                      _r,
+                      _eps)) &&
+             (cx_near(_col.g,
+                      _g,
+                      _eps)) &&
+             (cx_near(_col.b,
+                      _b,
+                      _eps)) );
 }
 
 // cx_rgb_round_trip
-//   helper: converts an rgb out to _Model and straight back, reporting
+//   helper: converts an rgb out to Model and straight back, reporting
 // whether every channel survived within tolerance.  The workhorse of the hub
 // section: it exercises both legs of a spoke in one call.
-template <typename _Model>
-bool cx_rgb_round_trip(
-    const rgb& _col,
+template<typename Model>
+bool
+cx_rgb_round_trip(
+    const DRgb& _col,
     channel_t  _eps = channel_t(1e-4)
 )
 {
-    const _Model out  = color_cast<_Model>(_col);
-    const rgb    back = color_cast<rgb>(out);
+    const Model out  = color_cast<Model>(_col);
+    const DRgb   back = color_cast<DRgb>(out);
 
-    return cx_rgb_near(back, _col.r, _col.g, _col.b, _eps);
+    return cx_rgb_near(back,
+                       _col.r,
+                       _col.g,
+                       _col.b,
+                       _eps);
 }
 
 // cx_primaries
 //   helper: the eight corners of the RGB cube plus mid grey, as the standard
 // probe set for a round trip.  Returned by index so the caller can loop.
 inline
-rgb cx_primaries(
+DRgb
+cx_primaries(
     std::size_t _i
 )
 {
     switch (_i)
     {
-        case 0:  return rgb(channel_t(0), channel_t(0), channel_t(0));
-        case 1:  return rgb(channel_t(1), channel_t(0), channel_t(0));
-        case 2:  return rgb(channel_t(0), channel_t(1), channel_t(0));
-        case 3:  return rgb(channel_t(0), channel_t(0), channel_t(1));
-        case 4:  return rgb(channel_t(1), channel_t(1), channel_t(0));
-        case 5:  return rgb(channel_t(0), channel_t(1), channel_t(1));
-        case 6:  return rgb(channel_t(1), channel_t(0), channel_t(1));
-        case 7:  return rgb(channel_t(1), channel_t(1), channel_t(1));
-        default: return rgb(channel_t(0.5), channel_t(0.5), channel_t(0.5));
+        case 0:  return DRgb(channel_t(0),
+                             channel_t(0),
+                             channel_t(0));
+        case 1:  return DRgb(channel_t(1),
+                             channel_t(0),
+                             channel_t(0));
+        case 2:  return DRgb(channel_t(0),
+                             channel_t(1),
+                             channel_t(0));
+        case 3:  return DRgb(channel_t(0),
+                             channel_t(0),
+                             channel_t(1));
+        case 4:  return DRgb(channel_t(1),
+                             channel_t(1),
+                             channel_t(0));
+        case 5:  return DRgb(channel_t(0),
+                             channel_t(1),
+                             channel_t(1));
+        case 6:  return DRgb(channel_t(1),
+                             channel_t(0),
+                             channel_t(1));
+        case 7:  return DRgb(channel_t(1),
+                             channel_t(1),
+                             channel_t(1));
+        default: return DRgb(channel_t(0.5),
+                             channel_t(0.5),
+                             channel_t(0.5));
     }
 }
 
@@ -167,66 +221,165 @@ D_STATIC_CONSTEXPR std::size_t cx_primary_count = 9;
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// - declarations - visible in BOTH modes ------------------------------------
 
-// I.   KERNEL DISPATCH                (color_convert_tests_dispatch.cpp)
-bool tests_color_convert_to_rgb_overload_per_model();
-bool tests_color_convert_to_rgb_from_rgb_is_the_identity();
-bool tests_color_convert_to_rgb_returns_a_wrapped_rgb();
-bool tests_color_convert_rgb_to_specialization_per_model();
-bool tests_color_convert_rgb_to_rgb_is_the_identity();
-bool tests_color_convert_rgb_to_returns_the_wrapped_target();
-bool tests_color_convert_dispatch_matches_the_public_entry_point();
+//==============================================================================
+// 1.  DECLARATIONS
+//==============================================================================
+// visible in both modes.
 
-// II.  IDENTITY                       (color_convert_tests_identity.cpp)
-bool tests_color_convert_identity_returns_the_input_unchanged();
-bool tests_color_convert_identity_covers_every_model();
-bool tests_color_convert_identity_does_not_round_trip_through_rgb();
-bool tests_color_convert_identity_preserves_out_of_gamut_values();
-bool tests_color_convert_identity_is_constexpr();
+// 1.1    Kernel dispatch (color_convert_tests_dispatch.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_to_rgb_overload_per_model();
 
-// III. THE RGB HUB                    (color_convert_tests_hub.cpp)
-bool tests_color_convert_rgb_to_hsl_known_values();
-bool tests_color_convert_rgb_to_hsv_known_values();
-bool tests_color_convert_rgb_to_cmyk_known_values();
-bool tests_color_convert_rgb_to_ycbcr_known_values();
-bool tests_color_convert_rgb_to_xyz_known_values();
-bool tests_color_convert_hsl_round_trip();
-bool tests_color_convert_hsv_round_trip();
-bool tests_color_convert_cmyk_round_trip();
-bool tests_color_convert_ycbcr_round_trip();
-bool tests_color_convert_xyz_round_trip();
-bool tests_color_convert_round_trip_residual_is_not_exactly_zero();
-bool tests_color_convert_grey_has_no_saturation();
+bool
+tests_color_convert_to_rgb_from_rgb_is_the_identity();
 
-// IV.  THE CIE SHORTCUT               (color_convert_tests_lab.cpp)
-bool tests_color_convert_xyz_to_lab_is_a_direct_edge();
-bool tests_color_convert_lab_to_xyz_is_a_direct_edge();
-bool tests_color_convert_xyz_lab_round_trip();
-bool tests_color_convert_white_point_maps_to_lightness_100();
-bool tests_color_convert_rgb_to_lab_known_values();
-bool tests_color_convert_lab_round_trip_through_the_hub();
-bool tests_color_convert_lab_lightness_tracks_luminance();
+bool
+tests_color_convert_to_rgb_returns_a_wrapped_rgb();
 
-// V.   CROSS-MODEL ROUTING            (color_convert_tests_crossmodel.cpp)
-bool tests_color_convert_hsl_to_hsv_composes_the_two_legs();
-bool tests_color_convert_cmyk_to_hsl_composes_the_two_legs();
-bool tests_color_convert_every_ordered_pair_is_reachable();
-bool tests_color_convert_cross_model_equals_manual_composition();
-bool tests_color_convert_routing_is_not_symmetric_in_precision();
+bool
+tests_color_convert_rgb_to_specialization_per_model();
 
-// VI.  TRAITS & CASTING               (color_convert_tests_traits.cpp)
-bool tests_color_convert_is_convertible_color_accepts_every_model_pair();
-bool tests_color_convert_is_convertible_color_rejects_non_models();
-bool tests_color_convert_is_convertible_color_v_matches_the_trait();
-bool tests_color_convert_is_convertible_color_has_integral_constant_shape();
-bool tests_color_convert_traits_strip_cv_and_reference();
-bool tests_color_convert_argument_order_differs_between_api_and_trait();
-bool tests_color_cast_deduces_the_source_type();
-bool tests_color_cast_accepts_const_and_reference_sources();
-bool tests_color_convert_concepts_agree_with_the_traits();
+bool
+tests_color_convert_rgb_to_rgb_is_the_identity();
 
-// - the spec provider - spec mode only --------------------------------------
+bool
+tests_color_convert_rgb_to_returns_the_wrapped_target();
+
+bool
+tests_color_convert_dispatch_matches_the_public_entry_point();
+
+// 1.2    Identity (color_convert_tests_identity.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_identity_returns_the_input_unchanged();
+
+bool
+tests_color_convert_identity_covers_every_model();
+
+bool
+tests_color_convert_identity_does_not_round_trip_through_rgb();
+
+bool
+tests_color_convert_identity_preserves_out_of_gamut_values();
+
+bool
+tests_color_convert_identity_is_constexpr();
+
+// 1.3    The RGB hub (color_convert_tests_hub.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_rgb_to_hsl_known_values();
+
+bool
+tests_color_convert_rgb_to_hsv_known_values();
+
+bool
+tests_color_convert_rgb_to_cmyk_known_values();
+
+bool
+tests_color_convert_rgb_to_ycbcr_known_values();
+
+bool
+tests_color_convert_rgb_to_xyz_known_values();
+
+bool
+tests_color_convert_hsl_round_trip();
+
+bool
+tests_color_convert_hsv_round_trip();
+
+bool
+tests_color_convert_cmyk_round_trip();
+
+bool
+tests_color_convert_ycbcr_round_trip();
+
+bool
+tests_color_convert_xyz_round_trip();
+
+bool
+tests_color_convert_round_trip_residual_is_not_exactly_zero();
+
+bool
+tests_color_convert_grey_has_no_saturation();
+
+// 1.4    The CIE shortcut (color_convert_tests_lab.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_xyz_to_lab_is_a_direct_edge();
+
+bool
+tests_color_convert_lab_to_xyz_is_a_direct_edge();
+
+bool
+tests_color_convert_xyz_lab_round_trip();
+
+bool
+tests_color_convert_white_point_maps_to_lightness_100();
+
+bool
+tests_color_convert_rgb_to_lab_known_values();
+
+bool
+tests_color_convert_lab_round_trip_through_the_hub();
+
+bool
+tests_color_convert_lab_lightness_tracks_luminance();
+
+// 1.5    Cross-model routing (color_convert_tests_crossmodel.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_hsl_to_hsv_composes_the_two_legs();
+
+bool
+tests_color_convert_cmyk_to_hsl_composes_the_two_legs();
+
+bool
+tests_color_convert_every_ordered_pair_is_reachable();
+
+bool
+tests_color_convert_cross_model_equals_manual_composition();
+
+bool
+tests_color_convert_routing_is_not_symmetric_in_precision();
+
+// 1.6    Traits & casting (color_convert_tests_traits.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_convert_is_convertible_color_accepts_every_model_pair();
+
+bool
+tests_color_convert_is_convertible_color_rejects_non_models();
+
+bool
+tests_color_convert_is_convertible_color_v_matches_the_trait();
+
+bool
+tests_color_convert_is_convertible_color_has_integral_constant_shape();
+
+bool
+tests_color_convert_traits_strip_cv_and_reference();
+
+bool
+tests_color_convert_argument_order_differs_between_api_and_trait();
+
+bool
+tests_color_cast_deduces_the_source_type();
+
+bool
+tests_color_cast_accepts_const_and_reference_sources();
+
+bool
+tests_color_convert_concepts_agree_with_the_traits();
+
+
+//==============================================================================
+// 2.  THE SPEC PROVIDER
+//==============================================================================
+// spec mode only.
+
 #ifdef DTEST_SPEC_MODE
 
 // color_convert_spec
@@ -255,19 +408,20 @@ dt::DModuleSpec color_convert_spec()
                       "the hub",
                       &tests_color_convert_to_rgb_overload_per_model },
                     { "tests_color_convert_to_rgb_from_rgb_is_the_identity",
-                      "to_rgb on an rgb returns it unchanged rather than "
+                      "to_rgb on a DRgb returns it unchanged rather than "
                       "routing it through a conversion",
                       &tests_color_convert_to_rgb_from_rgb_is_the_identity },
                     { "tests_color_convert_to_rgb_returns_a_wrapped_rgb",
                       "the overloads return the C++ wrapper, not the bare "
-                      "kernel POD, so results compose without manual rewrapping",
+                      "kernel POD, so results compose without manual "
+                      "rewrapping",
                       &tests_color_convert_to_rgb_returns_a_wrapped_rgb },
                     { "tests_color_convert_rgb_to_specialization_per_model",
                       "rgb_to is specialised for every model, so the hub can "
                       "reach any target",
                       &tests_color_convert_rgb_to_specialization_per_model },
                     { "tests_color_convert_rgb_to_rgb_is_the_identity",
-                      "rgb_to<rgb> returns its input unchanged",
+                      "rgb_to<DRgb> returns its input unchanged",
                       &tests_color_convert_rgb_to_rgb_is_the_identity },
                     { "tests_color_convert_rgb_to_returns_the_wrapped_target",
                       "each specialisation returns the wrapper type named in "
@@ -411,8 +565,8 @@ dt::DModuleSpec color_convert_spec()
                     { "tests_color_convert_hsl_to_hsv_composes_the_two_legs",
                       "HSL to HSV routes through RGB and lands on the expected "
                       "coordinates - including the cyclic case, where a hue of "
-                      "zero returns just BELOW 360 rather than just above 0, so "
-                      "hue tolerances must be taken modulo 360",
+                      "zero returns just BELOW 360 rather than just above 0, "
+                      "so hue tolerances must be taken modulo 360",
                       &tests_color_convert_hsl_to_hsv_composes_the_two_legs },
                     { "tests_color_convert_cmyk_to_hsl_composes_the_two_legs",
                       "CMYK to HSL routes through RGB and lands on the "
@@ -446,8 +600,8 @@ dt::DModuleSpec color_convert_spec()
                       "reported convertible",
                       &tests_color_convert_is_convertible_color_accepts_every_model_pair },
                     { "tests_color_convert_is_convertible_color_rejects_non_models",
-                      "types without a model_tag - including rgba and the bare "
-                      "kernel PODs - are rejected in either position",
+                      "types without a model_tag - including DRgba and the "
+                      "bare kernel PODs - are rejected in either position",
                       &tests_color_convert_is_convertible_color_rejects_non_models },
                     { "tests_color_convert_is_convertible_color_v_matches_the_trait",
                       "the _v shorthand agrees with the trait it abbreviates "

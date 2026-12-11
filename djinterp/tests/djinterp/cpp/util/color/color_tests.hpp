@@ -25,6 +25,17 @@
 *                                                            revised: 2026.11.17
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  DECLARATIONS
+    ------------
+    1.  One include (color_tests_include.cpp)
+    2.  Beside the headers it gathers (color_tests_beside.cpp)
+2.  THE SPEC PROVIDER
+    -----------------
+*/
+
 #ifndef DJINTERP_TESTS_COLOR_TESTS_
 #define DJINTERP_TESTS_COLOR_TESTS_ 1
 
@@ -32,12 +43,12 @@
 #include <cstdio>       // std::printf
 #include <type_traits>  // std::is_same, std::is_base_of
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>  // framework root
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include <djinterp/cpp/util/color/color.hpp>  // the header under test
+#include "../../../../../inc/djinterp/cpp/util/color/color.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
+#include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // module_spec
 #endif
 
 
@@ -61,7 +72,8 @@ namespace dt = ::djinterp::test;
 // color_umbrella_check
 //   helper: reports a failed check with its expression and source location.
 inline
-bool color_umbrella_check(
+bool
+color_umbrella_check(
     bool        _cond,
     const char* _expr,
     const char* _file,
@@ -70,7 +82,10 @@ bool color_umbrella_check(
 {
     if (!_cond)
     {
-        std::printf("    [FAIL] %s:%d: %s\n", _file, _line, _expr);
+        std::printf("    [FAIL] %s:%d: %s\n",
+                    _file,
+                    _line,
+                    _expr);
     }
 
     return _cond;
@@ -80,20 +95,23 @@ bool color_umbrella_check(
 //   macro: evaluate once, report on failure, early-return false.  Variadic so
 // a top-level comma inside a trait expression passes through whole.
 #define D_CU_CHECK(...)                                                       \
-    do {                                                                      \
+    do                                                                        \
+    {                                                                         \
         if (!::djinterp::testing::color_umbrella_check(                       \
                 (__VA_ARGS__), #__VA_ARGS__, __FILE__, __LINE__))             \
         {                                                                     \
             return false;                                                     \
         }                                                                     \
-    } while (0)
+    }                                                                         \
+    while (0)
 
 #ifndef DTEST_SPEC_MODE   // ---- fixtures (normal mode only) ----------------
 
 // cu_near
 //   helper: absolute-tolerance comparison of two channel values.
 inline
-bool cu_near(
+bool
+cu_near(
     channel_t _a,
     channel_t _b,
     channel_t _eps = channel_t(1e-4)
@@ -106,20 +124,43 @@ bool cu_near(
 
 #endif  // !DTEST_SPEC_MODE  (fixtures)
 
-// - declarations - visible in BOTH modes ------------------------------------
 
-// I.   ONE INCLUDE                    (color_tests_include.cpp)
-bool tests_color_umbrella_gives_every_model();
-bool tests_color_umbrella_gives_the_facade();
-bool tests_color_umbrella_gives_the_c_operations();
-bool tests_color_umbrella_exposes_the_foundation();
+//==============================================================================
+// 1.  DECLARATIONS
+//==============================================================================
+// visible in both modes.
 
-// II.  BESIDE THE HEADERS IT GATHERS  (color_tests_beside.cpp)
-bool tests_color_umbrella_sits_beside_the_model_headers();
-bool tests_color_umbrella_sits_beside_the_c_header();
-bool tests_color_umbrella_sits_beside_the_pdf_and_css();
+// 1.1    One include (color_tests_include.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_umbrella_gives_every_model();
 
-// - the spec provider - spec mode only --------------------------------------
+bool
+tests_color_umbrella_gives_the_facade();
+
+bool
+tests_color_umbrella_gives_the_c_operations();
+
+bool
+tests_color_umbrella_exposes_the_foundation();
+
+// 1.2    Beside the headers it gathers (color_tests_beside.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_color_umbrella_sits_beside_the_model_headers();
+
+bool
+tests_color_umbrella_sits_beside_the_c_header();
+
+bool
+tests_color_umbrella_sits_beside_the_pdf_and_css();
+
+
+//==============================================================================
+// 2.  THE SPEC PROVIDER
+//==============================================================================
+// spec mode only.
+
 #ifdef DTEST_SPEC_MODE
 
 // color_spec

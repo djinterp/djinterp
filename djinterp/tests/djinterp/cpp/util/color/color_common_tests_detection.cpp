@@ -7,8 +7,10 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_common_tests.hpp"
+#include "./color_common_tests.hpp"  // corresponding header
+// std
+#include <cstddef>      // std::nullptr_t
+#include <type_traits>  // std::is_same, std::integral_constant, std::true_type
 
 
 NS_DJINTERP
@@ -20,11 +22,14 @@ tests_color_common_is_color_model_accepts_tagged
   Tests the following:
   - a minimal tagged fixture is accepted
   - acceptance does not depend on the type having channels or operations
+
 */
-bool tests_color_common_is_color_model_accepts_tagged()
+bool
+tests_color_common_is_color_model_accepts_tagged()
 {
     D_CC_CHECK(is_color_model<cc_tagged>::value);
-    D_CC_CHECK(std::is_same<cc_tagged::model_tag, rgb_tag>::value);
+    D_CC_CHECK(std::is_same<cc_tagged::model_tag,
+               rgb_tag>::value);
     D_CC_CHECK(is_color_model<cc_tagged>::value == true);
 
     return true;
@@ -37,8 +42,10 @@ tests_color_common_is_color_model_rejects_untagged
   Tests the following:
   - the untagged fixture is rejected
   - rejection is by absence of the nested name, not by field layout
+
 */
-bool tests_color_common_is_color_model_rejects_untagged()
+bool
+tests_color_common_is_color_model_rejects_untagged()
 {
     D_CC_CHECK(!(is_color_model<cc_untagged>::value));
     D_CC_CHECK(is_color_model<cc_untagged>::value == false);
@@ -60,8 +67,10 @@ tests_color_common_is_color_model_rejects_scalars_and_void
   without a hard error - the probe must remain SFINAE-friendly.
   Tests the following:
   - fundamental, pointer, array, function and void types all read false
+
 */
-bool tests_color_common_is_color_model_rejects_scalars_and_void()
+bool
+tests_color_common_is_color_model_rejects_scalars_and_void()
 {
     D_CC_CHECK(!(is_color_model<int>::value));
     D_CC_CHECK(!(is_color_model<float>::value));
@@ -86,8 +95,10 @@ tests_color_common_is_color_model_strips_cv_and_reference
   - const / volatile / const volatile qualified models are accepted
   - lvalue and rvalue references to models are accepted
   - qualified NON-models stay rejected (stripping does not create tags)
+
 */
-bool tests_color_common_is_color_model_strips_cv_and_reference()
+bool
+tests_color_common_is_color_model_strips_cv_and_reference()
 {
     D_CC_CHECK(is_color_model<const cc_tagged>::value);
     D_CC_CHECK(is_color_model<volatile cc_tagged>::value);
@@ -112,17 +123,21 @@ tests_color_common_is_color_model_is_structural_not_semantic
   Tests the following:
   - a type whose model_tag is `int` is still detected as a model
   - the trait makes no claim that the tag derives from DColorModelTag
+
 */
-bool tests_color_common_is_color_model_is_structural_not_semantic()
+bool
+tests_color_common_is_color_model_is_structural_not_semantic()
 {
     D_CC_CHECK(is_color_model<cc_foreign_tag>::value);
-    D_CC_CHECK(std::is_same<cc_foreign_tag::model_tag, int>::value);
+    D_CC_CHECK(std::is_same<cc_foreign_tag::model_tag,
+               int>::value);
     D_CC_CHECK(!(std::is_base_of<DColorModelTag,
                                  cc_foreign_tag::model_tag>::value));
 
     // the stricter question - does the tag belong to the hierarchy? - is a
     // separate predicate the foundation deliberately does not fold in
-    D_CC_CHECK(std::is_base_of<DColorModelTag, cc_tagged::model_tag>::value);
+    D_CC_CHECK(std::is_base_of<DColorModelTag,
+               cc_tagged::model_tag>::value);
 
     return true;
 }
@@ -134,8 +149,10 @@ tests_color_common_is_color_model_respects_access_control
   Tests the following:
   - the private-tag fixture reads false
   - the public-tag fixture reads true, isolating access as the difference
+
 */
-bool tests_color_common_is_color_model_respects_access_control()
+bool
+tests_color_common_is_color_model_respects_access_control()
 {
     D_CC_CHECK(!(is_color_model<cc_private_tag>::value));
     D_CC_CHECK(is_color_model<cc_tagged>::value);
@@ -151,8 +168,10 @@ tests_color_common_is_color_model_ignores_data_members
   Tests the following:
   - the data-member fixture reads false
   - the member itself is nonetheless present and usable
+
 */
-bool tests_color_common_is_color_model_ignores_data_members()
+bool
+tests_color_common_is_color_model_ignores_data_members()
 {
     D_CC_CHECK(!(is_color_model<cc_tag_member>::value));
 
@@ -171,21 +190,29 @@ tests_color_common_is_color_model_trait_shape
   - it derives from integral_constant<bool, V>
   - value_type is bool and type is the matching true_type / false_type
   - the implicit conversion and the call operator agree with ::value
+
 */
-bool tests_color_common_is_color_model_trait_shape()
+bool
+tests_color_common_is_color_model_trait_shape()
 {
     using yes = is_color_model<cc_tagged>;
     using no  = is_color_model<cc_untagged>;
 
-    D_CC_CHECK(std::is_base_of<std::integral_constant<bool, true>,
-                               yes>::value);
-    D_CC_CHECK(std::is_base_of<std::integral_constant<bool, false>,
-                               no>::value);
+    D_CC_CHECK(std::is_base_of<std::integral_constant<bool,
+               true>,
+               yes>::value);
+    D_CC_CHECK(std::is_base_of<std::integral_constant<bool,
+               false>,
+               no>::value);
 
-    D_CC_CHECK(std::is_same<yes::value_type, bool>::value);
-    D_CC_CHECK(std::is_same<no::value_type, bool>::value);
-    D_CC_CHECK(std::is_same<yes::type, std::true_type>::value);
-    D_CC_CHECK(std::is_same<no::type, std::false_type>::value);
+    D_CC_CHECK(std::is_same<yes::value_type,
+               bool>::value);
+    D_CC_CHECK(std::is_same<no::value_type,
+               bool>::value);
+    D_CC_CHECK(std::is_same<yes::type,
+               std::true_type>::value);
+    D_CC_CHECK(std::is_same<no::type,
+               std::false_type>::value);
 
     // implicit conversion and call operator
     D_CC_CHECK(static_cast<bool>(yes()) == true);
@@ -194,8 +221,10 @@ bool tests_color_common_is_color_model_trait_shape()
     D_CC_CHECK(no()() == false);
 
     // value is a usable constant expression
-    static_assert(yes::value, "tagged fixture must be a color model");
-    static_assert(!no::value, "untagged fixture must not be a color model");
+    static_assert(yes::value,
+                  "tagged fixture must be a color model");
+    static_assert(!no::value,
+                  "untagged fixture must not be a color model");
 
     return true;
 }
@@ -207,8 +236,10 @@ tests_color_common_is_color_model_v_matches_trait
   degrades to a no-op assertion below C++14.
   Tests the following:
   - _v equals ::value for tagged, untagged, qualified and scalar probes
+
 */
-bool tests_color_common_is_color_model_v_matches_trait()
+bool
+tests_color_common_is_color_model_v_matches_trait()
 {
 #if D_ENV_LANG_IS_CPP14_OR_HIGHER
     D_CC_CHECK(is_color_model_v<cc_tagged> == is_color_model<cc_tagged>::value);
@@ -236,8 +267,10 @@ tests_color_common_has_model_tag_helper_direct
   Tests the following:
   - the helper reads true for tagged types and false for untagged ones
   - the helper does NOT strip cv-ref (that is is_color_model's job)
+
 */
-bool tests_color_common_has_model_tag_helper_direct()
+bool
+tests_color_common_has_model_tag_helper_direct()
 {
     D_CC_CHECK(internal::has_model_tag_helper<cc_tagged>::value);
     D_CC_CHECK(internal::has_model_tag_helper<cc_foreign_tag>::value);
@@ -261,24 +294,26 @@ tests_color_common_detail_void_maps_to_void
   Tests the following:
   - ::type is void for class, scalar, reference and cv-qualified arguments
   - the alias agrees with the framework's own void_t
+
 */
-bool tests_color_common_detail_void_maps_to_void()
+bool
+tests_color_common_detail_void_maps_to_void()
 {
     D_CC_CHECK(std::is_same<internal::color_detail_void<int>::type,
-                            void>::value);
+               void>::value);
     D_CC_CHECK(std::is_same<internal::color_detail_void<cc_tagged>::type,
-                            void>::value);
+               void>::value);
     D_CC_CHECK(std::is_same<internal::color_detail_void<const cc_tagged&>::type,
-                            void>::value);
+               void>::value);
     D_CC_CHECK(std::is_same<internal::color_detail_void<void>::type,
-                            void>::value);
+               void>::value);
     D_CC_CHECK(std::is_same<internal::color_detail_void<rgb_tag>::type,
-                            void>::value);
+               void>::value);
 
     // this is exactly the sink the probe uses on a real nested tag
-    D_CC_CHECK(std::is_same<
-                   internal::color_detail_void<cc_tagged::model_tag>::type,
-                   void>::value);
+    D_CC_CHECK(
+        std::is_same<internal::color_detail_void<cc_tagged::model_tag>::type,
+        void>::value);
 
     return true;
 }

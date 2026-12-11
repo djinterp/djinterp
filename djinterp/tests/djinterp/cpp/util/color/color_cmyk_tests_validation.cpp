@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_cmyk_tests.hpp"
+#include "./color_cmyk_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 NS_DJINTERP
@@ -19,15 +20,23 @@ tests_color_cmyk_is_valid_accepts_unit_range
   Verifies interior values in [0, 1] on every channel are valid.
   Tests the following:
   - a mid-gamut value and several interior probes are accepted
+
 */
-bool tests_color_cmyk_is_valid_accepts_unit_range()
+bool
+tests_color_cmyk_is_valid_accepts_unit_range()
 {
-    D_CK_CHECK(cmyk(channel_t(0.5), channel_t(0.5),
-                    channel_t(0.5), channel_t(0.5)).is_valid());
-    D_CK_CHECK(cmyk(channel_t(0.1), channel_t(0.25),
-                    channel_t(0.75), channel_t(0.9)).is_valid());
-    D_CK_CHECK(cmyk(channel_t(0.999), channel_t(0.001),
-                    channel_t(0.5), channel_t(0.5)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(0.5),
+                     channel_t(0.5),
+                     channel_t(0.5),
+                     channel_t(0.5)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(0.1),
+                     channel_t(0.25),
+                     channel_t(0.75),
+                     channel_t(0.9)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(0.999),
+                     channel_t(0.001),
+                     channel_t(0.5),
+                     channel_t(0.5)).is_valid());
 
     return true;
 }
@@ -39,22 +48,34 @@ tests_color_cmyk_is_valid_boundaries_are_inclusive
   Tests the following:
   - all-zero and all-one are valid
   - each channel individually at either bound is valid
-*/
-bool tests_color_cmyk_is_valid_boundaries_are_inclusive()
-{
-    D_CK_CHECK(cmyk(channel_t(0), channel_t(0),
-                    channel_t(0), channel_t(0)).is_valid());
-    D_CK_CHECK(cmyk(channel_t(1), channel_t(1),
-                    channel_t(1), channel_t(1)).is_valid());
 
-    D_CK_CHECK(cmyk(channel_t(0), channel_t(1),
-                    channel_t(0), channel_t(1)).is_valid());
-    D_CK_CHECK(cmyk(channel_t(1), channel_t(0),
-                    channel_t(1), channel_t(0)).is_valid());
+*/
+bool
+tests_color_cmyk_is_valid_boundaries_are_inclusive()
+{
+    D_CK_CHECK(DCmyk(channel_t(0),
+                     channel_t(0),
+                     channel_t(0),
+                     channel_t(0)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(1),
+                     channel_t(1),
+                     channel_t(1),
+                     channel_t(1)).is_valid());
+
+    D_CK_CHECK(DCmyk(channel_t(0),
+                     channel_t(1),
+                     channel_t(0),
+                     channel_t(1)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(1),
+                     channel_t(0),
+                     channel_t(1),
+                     channel_t(0)).is_valid());
 
     // just inside either bound is still valid
-    D_CK_CHECK(cmyk(channel_t(0.0000001), channel_t(0.9999999),
-                    channel_t(0.5), channel_t(0.5)).is_valid());
+    D_CK_CHECK(DCmyk(channel_t(0.0000001),
+                     channel_t(0.9999999),
+                     channel_t(0.5),
+                     channel_t(0.5)).is_valid());
 
     return true;
 }
@@ -66,22 +87,45 @@ tests_color_cmyk_is_valid_rejects_below_zero_per_channel
   Tests the following:
   - each of c, m, y, k made negative in isolation is rejected
   - a barely-negative value is rejected (the bound is not fuzzy)
+
 */
-bool tests_color_cmyk_is_valid_rejects_below_zero_per_channel()
+bool
+tests_color_cmyk_is_valid_rejects_below_zero_per_channel()
 {
     const channel_t ok  = channel_t(0.5);
     const channel_t bad = channel_t(-0.001);
 
-    D_CK_CHECK(!cmyk(bad, ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, bad, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, bad, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, ok, bad).is_valid());
+    D_CK_CHECK(!DCmyk(bad,
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      bad,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      bad,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      ok,
+                      bad).is_valid());
 
-    D_CK_CHECK(!cmyk(channel_t(-1), ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(-ck_inf(), ok, ok, ok).is_valid());
+    D_CK_CHECK(!DCmyk(channel_t(-1),
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(-ck_inf(),
+                      ok,
+                      ok,
+                      ok).is_valid());
 
     // the reference value on its own is fine, isolating the perturbation
-    D_CK_CHECK(cmyk(ok, ok, ok, ok).is_valid());
+    D_CK_CHECK(DCmyk(ok,
+                     ok,
+                     ok,
+                     ok).is_valid());
 
     return true;
 }
@@ -93,19 +137,39 @@ tests_color_cmyk_is_valid_rejects_above_one_per_channel
   Tests the following:
   - each of c, m, y, k pushed above one in isolation is rejected
   - a barely-above value is rejected
+
 */
-bool tests_color_cmyk_is_valid_rejects_above_one_per_channel()
+bool
+tests_color_cmyk_is_valid_rejects_above_one_per_channel()
 {
     const channel_t ok  = channel_t(0.5);
     const channel_t bad = channel_t(1.001);
 
-    D_CK_CHECK(!cmyk(bad, ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, bad, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, bad, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, ok, bad).is_valid());
+    D_CK_CHECK(!DCmyk(bad,
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      bad,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      bad,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      ok,
+                      bad).is_valid());
 
-    D_CK_CHECK(!cmyk(channel_t(2), ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, ok, ck_inf()).is_valid());
+    D_CK_CHECK(!DCmyk(channel_t(2),
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      ok,
+                      ck_inf()).is_valid());
 
     return true;
 }
@@ -117,21 +181,44 @@ tests_color_cmyk_is_valid_rejects_non_finite
   Tests the following:
   - a NaN on any channel is rejected
   - positive and negative infinity are rejected
+
 */
-bool tests_color_cmyk_is_valid_rejects_non_finite()
+bool
+tests_color_cmyk_is_valid_rejects_non_finite()
 {
     const channel_t ok  = channel_t(0.5);
     const channel_t nan = ck_nan();
     const channel_t inf = ck_inf();
 
-    D_CK_CHECK(!cmyk(nan, ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, nan, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, nan, ok).is_valid());
-    D_CK_CHECK(!cmyk(ok, ok, ok, nan).is_valid());
+    D_CK_CHECK(!DCmyk(nan,
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      nan,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      nan,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(ok,
+                      ok,
+                      ok,
+                      nan).is_valid());
 
-    D_CK_CHECK(!cmyk(inf, ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(-inf, ok, ok, ok).is_valid());
-    D_CK_CHECK(!cmyk(nan, nan, nan, nan).is_valid());
+    D_CK_CHECK(!DCmyk(inf,
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(-inf,
+                      ok,
+                      ok,
+                      ok).is_valid());
+    D_CK_CHECK(!DCmyk(nan,
+                      nan,
+                      nan,
+                      nan).is_valid());
 
     return true;
 }
@@ -142,14 +229,19 @@ tests_color_cmyk_is_valid_default_constructed
   no repair before use.
   Tests the following:
   - the defaulted value is valid and equals all-zero
+
 */
-bool tests_color_cmyk_is_valid_default_constructed()
+bool
+tests_color_cmyk_is_valid_default_constructed()
 {
-    const cmyk v;
+    const DCmyk v;
 
     D_CK_CHECK(v.is_valid());
-    D_CK_CHECK(ck_same(v, channel_t(0), channel_t(0),
-                          channel_t(0), channel_t(0)));
+    D_CK_CHECK(ck_same(v,
+                       channel_t(0),
+                       channel_t(0),
+                       channel_t(0),
+                       channel_t(0)));
 
     return true;
 }
@@ -159,19 +251,27 @@ tests_color_cmyk_is_valid_is_constexpr
   Verifies is_valid is usable in a constant expression.
   Tests the following:
   - a valid and an invalid probe both evaluate at compile time
+
 */
-bool tests_color_cmyk_is_valid_is_constexpr()
+bool
+tests_color_cmyk_is_valid_is_constexpr()
 {
-    D_CONSTEXPR cmyk good(channel_t(0), channel_t(0.5),
-                          channel_t(1), channel_t(0.25));
-    D_CONSTEXPR cmyk bad(channel_t(-1), channel_t(0.5),
-                         channel_t(1), channel_t(0.25));
+    D_CONSTEXPR DCmyk good(channel_t(0),
+                           channel_t(0.5),
+                           channel_t(1),
+                           channel_t(0.25));
+    D_CONSTEXPR DCmyk bad(channel_t(-1),
+                          channel_t(0.5),
+                          channel_t(1),
+                          channel_t(0.25));
 
     D_CONSTEXPR bool good_v = good.is_valid();
     D_CONSTEXPR bool bad_v  = bad.is_valid();
 
-    static_assert(good_v, "is_valid true case must be constexpr");
-    static_assert(!bad_v, "is_valid false case must be constexpr");
+    static_assert(good_v,
+                  "is_valid true case must be constexpr");
+    static_assert(!bad_v,
+                  "is_valid false case must be constexpr");
 
     D_CK_CHECK(good_v);
     D_CK_CHECK(!bad_v);
@@ -185,17 +285,37 @@ tests_color_cmyk_is_valid_agrees_with_kernel
   POD - the member adds no policy of its own.
   Tests the following:
   - wrapper and kernel agree across valid, out-of-range and non-finite probes
+
 */
-bool tests_color_cmyk_is_valid_agrees_with_kernel()
+bool
+tests_color_cmyk_is_valid_agrees_with_kernel()
 {
-    const cmyk probes[] = {
-        cmyk(),
-        cmyk(channel_t(0.5), channel_t(0.5), channel_t(0.5), channel_t(0.5)),
-        cmyk(channel_t(0), channel_t(1), channel_t(0), channel_t(1)),
-        cmyk(channel_t(-0.5), channel_t(0.5), channel_t(0.5), channel_t(0.5)),
-        cmyk(channel_t(0.5), channel_t(1.5), channel_t(0.5), channel_t(0.5)),
-        cmyk(ck_nan(), channel_t(0.5), channel_t(0.5), channel_t(0.5)),
-        cmyk(ck_inf(), channel_t(0.5), channel_t(0.5), channel_t(0.5)),
+    const DCmyk probes[] = {
+        DCmyk(),
+        DCmyk(channel_t(0.5),
+              channel_t(0.5),
+              channel_t(0.5),
+              channel_t(0.5)),
+        DCmyk(channel_t(0),
+              channel_t(1),
+              channel_t(0),
+              channel_t(1)),
+        DCmyk(channel_t(-0.5),
+              channel_t(0.5),
+              channel_t(0.5),
+              channel_t(0.5)),
+        DCmyk(channel_t(0.5),
+              channel_t(1.5),
+              channel_t(0.5),
+              channel_t(0.5)),
+        DCmyk(ck_nan(),
+              channel_t(0.5),
+              channel_t(0.5),
+              channel_t(0.5)),
+        DCmyk(ck_inf(),
+              channel_t(0.5),
+              channel_t(0.5),
+              channel_t(0.5)),
     };
 
     std::size_t i = 0;

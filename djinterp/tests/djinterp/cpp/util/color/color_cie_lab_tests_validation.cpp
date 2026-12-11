@@ -7,8 +7,9 @@
 * author(s): TBA                                             created: 2026.09.21
 *                                                            revised: 2026.09.21
 *******************************************************************************/
-// djinterp
-#include "color_cie_lab_tests.hpp"
+#include "./color_cie_lab_tests.hpp"  // corresponding header
+// std
+#include <cstddef>  // std::size_t
 
 
 NS_DJINTERP
@@ -19,14 +20,20 @@ tests_color_cie_xyz_is_valid_accepts_non_negative
   Verifies non-negative tristimulus values are valid.
   Tests the following:
   - the D65 white point and several interior probes are accepted
+
 */
-bool tests_color_cie_xyz_is_valid_accepts_non_negative()
+bool
+tests_color_cie_xyz_is_valid_accepts_non_negative()
 {
-    D_CE_CHECK(cie_xyz(channel_t(0.95047), channel_t(1),
+    D_CE_CHECK(DCieXyz(channel_t(0.95047),
+                       channel_t(1),
                        channel_t(1.08883)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(0.25), channel_t(0.5),
+    D_CE_CHECK(DCieXyz(channel_t(0.25),
+                       channel_t(0.5),
                        channel_t(0.75)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(1), channel_t(1), channel_t(1)).is_valid());
+    D_CE_CHECK(DCieXyz(channel_t(1),
+                       channel_t(1),
+                       channel_t(1)).is_valid());
 
     return true;
 }
@@ -39,15 +46,25 @@ tests_color_cie_xyz_is_valid_zero_is_valid
   - an explicit all-zero value and the default-constructed value are both
     accepted
   - a single zero axis alongside positive ones is fine
-*/
-bool tests_color_cie_xyz_is_valid_zero_is_valid()
-{
-    D_CE_CHECK(cie_xyz(channel_t(0), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(cie_xyz().is_valid());
 
-    D_CE_CHECK(cie_xyz(channel_t(0), channel_t(1), channel_t(1)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(1), channel_t(0), channel_t(1)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(1), channel_t(1), channel_t(0)).is_valid());
+*/
+bool
+tests_color_cie_xyz_is_valid_zero_is_valid()
+{
+    D_CE_CHECK(DCieXyz(channel_t(0),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CE_CHECK(DCieXyz().is_valid());
+
+    D_CE_CHECK(DCieXyz(channel_t(0),
+                       channel_t(1),
+                       channel_t(1)).is_valid());
+    D_CE_CHECK(DCieXyz(channel_t(1),
+                       channel_t(0),
+                       channel_t(1)).is_valid());
+    D_CE_CHECK(DCieXyz(channel_t(1),
+                       channel_t(1),
+                       channel_t(0)).is_valid());
 
     return true;
 }
@@ -60,17 +77,25 @@ tests_color_cie_xyz_is_valid_has_no_upper_bound
   Tests the following:
   - values far above the white point are accepted
   - even positive infinity is accepted, since it too satisfies "not negative"
+
 */
-bool tests_color_cie_xyz_is_valid_has_no_upper_bound()
+bool
+tests_color_cie_xyz_is_valid_has_no_upper_bound()
 {
-    D_CE_CHECK(cie_xyz(channel_t(2), channel_t(2), channel_t(2)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(1e6), channel_t(1e6),
+    D_CE_CHECK(DCieXyz(channel_t(2),
+                       channel_t(2),
+                       channel_t(2)).is_valid());
+    D_CE_CHECK(DCieXyz(channel_t(1e6),
+                       channel_t(1e6),
                        channel_t(1e6)).is_valid());
-    D_CE_CHECK(cie_xyz(channel_t(1e30), channel_t(1e30),
+    D_CE_CHECK(DCieXyz(channel_t(1e30),
+                       channel_t(1e30),
                        channel_t(1e30)).is_valid());
 
     // the predicate tests only the lower bound, so +inf passes
-    D_CE_CHECK(cie_xyz(ce_inf(), ce_inf(), ce_inf()).is_valid());
+    D_CE_CHECK(DCieXyz(ce_inf(),
+                       ce_inf(),
+                       ce_inf()).is_valid());
 
     return true;
 }
@@ -82,20 +107,33 @@ tests_color_cie_xyz_is_valid_rejects_negative_per_channel
   Tests the following:
   - each axis pushed below zero in isolation is rejected
   - the reference value on its own is accepted, isolating each perturbation
+
 */
-bool tests_color_cie_xyz_is_valid_rejects_negative_per_channel()
+bool
+tests_color_cie_xyz_is_valid_rejects_negative_per_channel()
 {
     const channel_t ok = channel_t(1);
 
-    D_CE_CHECK(!cie_xyz(channel_t(-0.001), ok, ok).is_valid());
-    D_CE_CHECK(!cie_xyz(ok, channel_t(-0.001), ok).is_valid());
-    D_CE_CHECK(!cie_xyz(ok, ok, channel_t(-0.001)).is_valid());
+    D_CE_CHECK(!DCieXyz(channel_t(-0.001),
+                        ok,
+                        ok).is_valid());
+    D_CE_CHECK(!DCieXyz(ok,
+                        channel_t(-0.001),
+                        ok).is_valid());
+    D_CE_CHECK(!DCieXyz(ok,
+                        ok,
+                        channel_t(-0.001)).is_valid());
 
-    D_CE_CHECK(!cie_xyz(channel_t(-1), channel_t(-1),
+    D_CE_CHECK(!DCieXyz(channel_t(-1),
+                        channel_t(-1),
                         channel_t(-1)).is_valid());
-    D_CE_CHECK(!cie_xyz(-ce_inf(), ok, ok).is_valid());
+    D_CE_CHECK(!DCieXyz(-ce_inf(),
+                        ok,
+                        ok).is_valid());
 
-    D_CE_CHECK(cie_xyz(ok, ok, ok).is_valid());
+    D_CE_CHECK(DCieXyz(ok,
+                       ok,
+                       ok).is_valid());
 
     return true;
 }
@@ -108,19 +146,33 @@ tests_color_cie_xyz_is_valid_rejects_nan
   Tests the following:
   - a NaN on any axis is rejected
   - negative infinity is rejected too
+
 */
-bool tests_color_cie_xyz_is_valid_rejects_nan()
+bool
+tests_color_cie_xyz_is_valid_rejects_nan()
 {
     const channel_t nan = ce_nan();
     const channel_t ok  = channel_t(1);
 
-    D_CE_CHECK(!cie_xyz(nan, ok, ok).is_valid());
-    D_CE_CHECK(!cie_xyz(ok, nan, ok).is_valid());
-    D_CE_CHECK(!cie_xyz(ok, ok, nan).is_valid());
-    D_CE_CHECK(!cie_xyz(nan, nan, nan).is_valid());
+    D_CE_CHECK(!DCieXyz(nan,
+                        ok,
+                        ok).is_valid());
+    D_CE_CHECK(!DCieXyz(ok,
+                        nan,
+                        ok).is_valid());
+    D_CE_CHECK(!DCieXyz(ok,
+                        ok,
+                        nan).is_valid());
+    D_CE_CHECK(!DCieXyz(nan,
+                        nan,
+                        nan).is_valid());
 
-    D_CE_CHECK(!cie_xyz(-ce_inf(), ok, ok).is_valid());
-    D_CE_CHECK(!cie_xyz(ok, -ce_inf(), ok).is_valid());
+    D_CE_CHECK(!DCieXyz(-ce_inf(),
+                        ok,
+                        ok).is_valid());
+    D_CE_CHECK(!DCieXyz(ok,
+                        -ce_inf(),
+                        ok).is_valid());
 
     return true;
 }
@@ -132,18 +184,34 @@ tests_color_cie_xyz_is_valid_agrees_with_kernel
   Tests the following:
   - wrapper and kernel agree across zero, interior, huge, negative and
     non-finite probes
+
 */
-bool tests_color_cie_xyz_is_valid_agrees_with_kernel()
+bool
+tests_color_cie_xyz_is_valid_agrees_with_kernel()
 {
-    const cie_xyz probes[] = {
-        cie_xyz(),
-        cie_xyz(channel_t(0.95047), channel_t(1), channel_t(1.08883)),
-        cie_xyz(channel_t(1e30), channel_t(1e30), channel_t(1e30)),
-        cie_xyz(channel_t(-0.001), channel_t(1), channel_t(1)),
-        cie_xyz(channel_t(1), channel_t(-1), channel_t(1)),
-        cie_xyz(ce_nan(), channel_t(1), channel_t(1)),
-        cie_xyz(ce_inf(), ce_inf(), ce_inf()),
-        cie_xyz(-ce_inf(), channel_t(1), channel_t(1)),
+    const DCieXyz probes[] = {
+        DCieXyz(),
+        DCieXyz(channel_t(0.95047),
+                channel_t(1),
+                channel_t(1.08883)),
+        DCieXyz(channel_t(1e30),
+                channel_t(1e30),
+                channel_t(1e30)),
+        DCieXyz(channel_t(-0.001),
+                channel_t(1),
+                channel_t(1)),
+        DCieXyz(channel_t(1),
+                channel_t(-1),
+                channel_t(1)),
+        DCieXyz(ce_nan(),
+                channel_t(1),
+                channel_t(1)),
+        DCieXyz(ce_inf(),
+                ce_inf(),
+                ce_inf()),
+        DCieXyz(-ce_inf(),
+                channel_t(1),
+                channel_t(1)),
     };
 
     std::size_t i = 0;
@@ -161,15 +229,22 @@ tests_color_cie_lab_is_valid_accepts_lightness_range
   Verifies L* inside [0, 100] is valid.
   Tests the following:
   - several interior lightness probes with canonical chroma are accepted
+
 */
-bool tests_color_cie_lab_is_valid_accepts_lightness_range()
+bool
+tests_color_cie_lab_is_valid_accepts_lightness_range()
 {
-    D_CE_CHECK(cie_lab(channel_t(50), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(53.2408), channel_t(80.0925),
-                       channel_t(67.2032)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(76.0693), channel_t(0),
+    D_CE_CHECK(DCieLab(channel_t(50),
+                       channel_t(0),
                        channel_t(0)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(1), channel_t(-50),
+    D_CE_CHECK(DCieLab(channel_t(53.2408),
+                       channel_t(80.0925),
+                       channel_t(67.2032)).is_valid());
+    D_CE_CHECK(DCieLab(channel_t(76.0693),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CE_CHECK(DCieLab(channel_t(1),
+                       channel_t(-50),
                        channel_t(50)).is_valid());
 
     return true;
@@ -181,14 +256,22 @@ tests_color_cie_lab_is_valid_lightness_bounds_are_inclusive
   lightness interval are closed, so black and reference white are admissible.
   Tests the following:
   - L* == 0 and L* == 100 are accepted, with varied chroma
+
 */
-bool tests_color_cie_lab_is_valid_lightness_bounds_are_inclusive()
+bool
+tests_color_cie_lab_is_valid_lightness_bounds_are_inclusive()
 {
-    D_CE_CHECK(cie_lab(channel_t(0), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(100), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(0), channel_t(50),
+    D_CE_CHECK(DCieLab(channel_t(0),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CE_CHECK(DCieLab(channel_t(100),
+                       channel_t(0),
+                       channel_t(0)).is_valid());
+    D_CE_CHECK(DCieLab(channel_t(0),
+                       channel_t(50),
                        channel_t(-50)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(100), channel_t(-127),
+    D_CE_CHECK(DCieLab(channel_t(100),
+                       channel_t(-127),
                        channel_t(127)).is_valid());
 
     return true;
@@ -199,19 +282,30 @@ tests_color_cie_lab_is_valid_rejects_out_of_range_lightness
   Verifies L* below 0 or above 100 invalidates the color.
   Tests the following:
   - barely-out and far-out lightness on both sides are rejected
+
 */
-bool tests_color_cie_lab_is_valid_rejects_out_of_range_lightness()
+bool
+tests_color_cie_lab_is_valid_rejects_out_of_range_lightness()
 {
-    D_CE_CHECK(!cie_lab(channel_t(-0.001), channel_t(0),
+    D_CE_CHECK(!DCieLab(channel_t(-0.001),
+                        channel_t(0),
                         channel_t(0)).is_valid());
-    D_CE_CHECK(!cie_lab(channel_t(100.001), channel_t(0),
+    D_CE_CHECK(!DCieLab(channel_t(100.001),
+                        channel_t(0),
                         channel_t(0)).is_valid());
-    D_CE_CHECK(!cie_lab(channel_t(-50), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(!cie_lab(channel_t(1000), channel_t(0),
+    D_CE_CHECK(!DCieLab(channel_t(-50),
+                        channel_t(0),
+                        channel_t(0)).is_valid());
+    D_CE_CHECK(!DCieLab(channel_t(1000),
+                        channel_t(0),
                         channel_t(0)).is_valid());
 
-    D_CE_CHECK(!cie_lab(ce_inf(), channel_t(0), channel_t(0)).is_valid());
-    D_CE_CHECK(!cie_lab(-ce_inf(), channel_t(0), channel_t(0)).is_valid());
+    D_CE_CHECK(!DCieLab(ce_inf(),
+                        channel_t(0),
+                        channel_t(0)).is_valid());
+    D_CE_CHECK(!DCieLab(-ce_inf(),
+                        channel_t(0),
+                        channel_t(0)).is_valid());
 
     return true;
 }
@@ -224,21 +318,30 @@ tests_color_cie_lab_is_valid_ignores_the_chroma_axes
   Tests the following:
   - absurd chroma leaves the value valid so long as L* is in range
   - conversely, canonical chroma cannot rescue an out-of-range L*
+
 */
-bool tests_color_cie_lab_is_valid_ignores_the_chroma_axes()
+bool
+tests_color_cie_lab_is_valid_ignores_the_chroma_axes()
 {
-    D_CE_CHECK(cie_lab(channel_t(50), channel_t(1000),
+    D_CE_CHECK(DCieLab(channel_t(50),
+                       channel_t(1000),
                        channel_t(-1000)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(50), channel_t(1e9),
+    D_CE_CHECK(DCieLab(channel_t(50),
+                       channel_t(1e9),
                        channel_t(-1e9)).is_valid());
-    D_CE_CHECK(cie_lab(channel_t(50), channel_t(-1e30),
+    D_CE_CHECK(DCieLab(channel_t(50),
+                       channel_t(-1e30),
                        channel_t(1e30)).is_valid());
 
     // even a non-finite chroma axis does not invalidate
-    D_CE_CHECK(cie_lab(channel_t(50), ce_inf(), -ce_inf()).is_valid());
+    D_CE_CHECK(DCieLab(channel_t(50),
+                       ce_inf(),
+                       -ce_inf()).is_valid());
 
     // but L* out of range is fatal regardless of how canonical chroma is
-    D_CE_CHECK(!cie_lab(channel_t(101), channel_t(0), channel_t(0)).is_valid());
+    D_CE_CHECK(!DCieLab(channel_t(101),
+                        channel_t(0),
+                        channel_t(0)).is_valid());
 
     return true;
 }
@@ -253,15 +356,23 @@ tests_color_cie_lab_is_valid_rejects_nan_lightness_only
   - NaN on a* or b* leaves the value valid
   - such a value is nonetheless unequal to itself, so validity and equality
     disagree here
+
 */
-bool tests_color_cie_lab_is_valid_rejects_nan_lightness_only()
+bool
+tests_color_cie_lab_is_valid_rejects_nan_lightness_only()
 {
     const channel_t nan = ce_nan();
 
-    D_CE_CHECK(!cie_lab(nan, channel_t(0), channel_t(0)).is_valid());
+    D_CE_CHECK(!DCieLab(nan,
+                        channel_t(0),
+                        channel_t(0)).is_valid());
 
-    const cie_lab nan_a(channel_t(50), nan, channel_t(0));
-    const cie_lab nan_b(channel_t(50), channel_t(0), nan);
+    const DCieLab nan_a(channel_t(50),
+                        nan,
+                        channel_t(0));
+    const DCieLab nan_b(channel_t(50),
+                        channel_t(0),
+                        nan);
 
     D_CE_CHECK(nan_a.is_valid());
     D_CE_CHECK(nan_b.is_valid());
@@ -279,20 +390,31 @@ tests_color_cie_lab_is_valid_is_constexpr
   Tests the following:
   - a valid and an invalid probe both evaluate at compile time
   - the chroma-ignoring behaviour also holds at compile time
+
 */
-bool tests_color_cie_lab_is_valid_is_constexpr()
+bool
+tests_color_cie_lab_is_valid_is_constexpr()
 {
-    D_CONSTEXPR cie_lab good(channel_t(100), channel_t(0), channel_t(0));
-    D_CONSTEXPR cie_lab bad(channel_t(100.5), channel_t(0), channel_t(0));
-    D_CONSTEXPR cie_lab wild(channel_t(50), channel_t(1e9), channel_t(-1e9));
+    D_CONSTEXPR DCieLab good(channel_t(100),
+                             channel_t(0),
+                             channel_t(0));
+    D_CONSTEXPR DCieLab bad(channel_t(100.5),
+                            channel_t(0),
+                            channel_t(0));
+    D_CONSTEXPR DCieLab wild(channel_t(50),
+                             channel_t(1e9),
+                             channel_t(-1e9));
 
     D_CONSTEXPR bool good_v = good.is_valid();
     D_CONSTEXPR bool bad_v  = bad.is_valid();
     D_CONSTEXPR bool wild_v = wild.is_valid();
 
-    static_assert(good_v, "is_valid true case must be constexpr");
-    static_assert(!bad_v, "is_valid false case must be constexpr");
-    static_assert(wild_v, "chroma is not inspected, even at compile time");
+    static_assert(good_v,
+                  "is_valid true case must be constexpr");
+    static_assert(!bad_v,
+                  "is_valid false case must be constexpr");
+    static_assert(wild_v,
+                  "chroma is not inspected, even at compile time");
 
     D_CE_CHECK(good_v);
     D_CE_CHECK(!bad_v);
@@ -308,20 +430,40 @@ tests_color_cie_lab_is_valid_agrees_with_kernel
   Tests the following:
   - wrapper and kernel agree across in-range, boundary, out-of-range, wild
     chroma and non-finite probes
+
 */
-bool tests_color_cie_lab_is_valid_agrees_with_kernel()
+bool
+tests_color_cie_lab_is_valid_agrees_with_kernel()
 {
-    const cie_lab probes[] = {
-        cie_lab(),
-        cie_lab(channel_t(50), channel_t(25), channel_t(-25)),
-        cie_lab(channel_t(0), channel_t(0), channel_t(0)),
-        cie_lab(channel_t(100), channel_t(0), channel_t(0)),
-        cie_lab(channel_t(-1), channel_t(0), channel_t(0)),
-        cie_lab(channel_t(101), channel_t(0), channel_t(0)),
-        cie_lab(channel_t(50), channel_t(1e9), channel_t(-1e9)),
-        cie_lab(ce_nan(), channel_t(0), channel_t(0)),
-        cie_lab(channel_t(50), ce_nan(), channel_t(0)),
-        cie_lab(ce_inf(), channel_t(0), channel_t(0)),
+    const DCieLab probes[] = {
+        DCieLab(),
+        DCieLab(channel_t(50),
+                channel_t(25),
+                channel_t(-25)),
+        DCieLab(channel_t(0),
+                channel_t(0),
+                channel_t(0)),
+        DCieLab(channel_t(100),
+                channel_t(0),
+                channel_t(0)),
+        DCieLab(channel_t(-1),
+                channel_t(0),
+                channel_t(0)),
+        DCieLab(channel_t(101),
+                channel_t(0),
+                channel_t(0)),
+        DCieLab(channel_t(50),
+                channel_t(1e9),
+                channel_t(-1e9)),
+        DCieLab(ce_nan(),
+                channel_t(0),
+                channel_t(0)),
+        DCieLab(channel_t(50),
+                ce_nan(),
+                channel_t(0)),
+        DCieLab(ce_inf(),
+                channel_t(0),
+                channel_t(0)),
     };
 
     std::size_t i = 0;

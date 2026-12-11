@@ -11,8 +11,10 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
 *                                                            revised: 2026.11.18
 *******************************************************************************/
-// djinterp
-#include "color_common_tests.hpp"  // the suite's declarations
+#include "./color_common_tests.hpp"  // corresponding header
+// std
+#include <limits>       // std::numeric_limits
+#include <type_traits>  // std::is_same, std::is_integral, std::is_same
 // djinterp
 #include "../../../../../inc/djinterp/c/util/color/color_rgb.h"  // dj_color_rgb
 
@@ -27,13 +29,16 @@ tests_color_common_channel_is_floating_point
   - std::is_floating_point / is_arithmetic hold
   - the type is not integral and not const/volatile qualified
   - it carries an IEEE-style epsilon and infinity
+
 */
-bool tests_color_common_channel_is_floating_point()
+bool
+tests_color_common_channel_is_floating_point()
 {
     D_CC_CHECK(std::is_floating_point<channel_t>::value);
     D_CC_CHECK(std::is_arithmetic<channel_t>::value);
     D_CC_CHECK(!std::is_integral<channel_t>::value);
-    D_CC_CHECK(std::is_same<channel_t, clean_t<channel_t>>::value);
+    D_CC_CHECK(std::is_same<channel_t,
+               clean_t<channel_t>>::value);
     D_CC_CHECK(std::numeric_limits<channel_t>::is_iec559);
     D_CC_CHECK(std::numeric_limits<channel_t>::epsilon() > channel_t(0));
     D_CC_CHECK(std::numeric_limits<channel_t>::has_infinity);
@@ -49,10 +54,13 @@ tests_color_common_channel_is_the_kernels_float
   Tests the following:
   - the alias is float
   - it is the type of the C structs' channels
+
 */
-bool tests_color_common_channel_is_the_kernels_float()
+bool
+tests_color_common_channel_is_the_kernels_float()
 {
-    D_CC_CHECK(std::is_same<channel_t, float>::value);
+    D_CC_CHECK(std::is_same<channel_t,
+               float>::value);
     D_CC_CHECK((std::is_same<channel_t,
                              decltype(dj_color_rgb::r)>::value));
     D_CC_CHECK((std::is_same<channel_t,
@@ -68,8 +76,10 @@ tests_color_common_channel_arithmetic_round_trips
   - binary fractions survive add/subtract and multiply/divide
   - unity and zero are exact
   - the type distinguishes values one epsilon apart
+
 */
-bool tests_color_common_channel_arithmetic_round_trips()
+bool
+tests_color_common_channel_arithmetic_round_trips()
 {
     const channel_t half    = channel_t(0.5);
     const channel_t quarter = channel_t(0.25);
@@ -93,8 +103,10 @@ tests_color_common_channel_holds_out_of_gamut_values
   Tests the following:
   - negative, above-unity and large magnitudes survive storage
   - infinities and NaN are representable
+
 */
-bool tests_color_common_channel_holds_out_of_gamut_values()
+bool
+tests_color_common_channel_holds_out_of_gamut_values()
 {
     const channel_t negative = channel_t(-3.5);
     const channel_t over     = channel_t(17.25);
