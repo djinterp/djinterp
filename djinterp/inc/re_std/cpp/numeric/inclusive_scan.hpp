@@ -66,7 +66,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = re_std::move(_acc) + *_first;
@@ -89,7 +90,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt inclusive_scan
     typedef typename iterator_traits<InputIt>::value_type T;
     T _acc = *_first;
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = _op(re_std::move(_acc), *_first);

@@ -61,7 +61,8 @@ RE_STD_CONSTEXPR_CPP14 OutputIt transform_inclusive_scan
     if (_first == _last) return _d_first;
     auto _acc = _unary_op(*_first);
     *_d_first = _acc;
-    for (++_first, (void)++_d_first; _first != _last;
+    for (++_first, (void)++_d_first;
+         _first != _last;
          ++_first, (void)++_d_first)
     {
         _acc = _bin_op(re_std::move(_acc), _unary_op(*_first));

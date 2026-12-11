@@ -78,7 +78,8 @@ lexicographical_compare(
     InputIt2 _last2
 )
 {
-    for (; (_first1 != _last1) && (_first2 != _last2);
+    for (;
+         (_first1 != _last1) && (_first2 != _last2);
          ++_first1, (void)++_first2)
     {
         if (*_first1 < *_first2)
@@ -115,7 +116,8 @@ lexicographical_compare(
     Compare  _comp
 )
 {
-    for (; (_first1 != _last1) && (_first2 != _last2);
+    for (;
+         (_first1 != _last1) && (_first2 != _last2);
          ++_first1, (void)++_first2)
     {
         if (_comp(*_first1, *_first2))
